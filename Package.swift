@@ -1,0 +1,77 @@
+// swift-tools-version: 6.3
+import PackageDescription
+
+let package = Package(
+    name: "Pixfin",
+    defaultLocalization: "en",
+    platforms: [
+        .iOS(.v26),
+        .watchOS(.v26),
+    ],
+    products: [
+        .library(name: "Models",       targets: ["Models"]),
+        .library(name: "SharedUI",     targets: ["SharedUI"]),
+        .library(name: "AppDependencies", targets: ["AppDependencies"]),
+        .library(name: "RootFeature",  targets: ["RootFeature"]),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.25.5"),
+        .package(url: "https://github.com/pointfreeco/swift-sharing",                 from: "2.8.0"),
+        .package(url: "https://github.com/pointfreeco/swift-dependencies",            from: "1.12.0"),
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing",        from: "1.19.2"),
+        .package(url: "https://github.com/TelemetryDeck/SwiftSDK",                    from: "2.12.0"),
+        .package(url: "https://github.com/getsentry/sentry-cocoa",                    from: "9.11.0"),
+    ],
+    targets: [
+        // MARK: Foundation
+
+        .target(
+            name: "Models",
+            dependencies: [
+                .product(name: "Sharing", package: "swift-sharing"),
+            ]
+        ),
+
+        .target(
+            name: "SharedUI",
+            dependencies: ["Models"]
+        ),
+
+        .target(
+            name: "AppDependencies",
+            dependencies: [
+                "Models",
+                .product(name: "Dependencies",  package: "swift-dependencies"),
+                .product(name: "TelemetryDeck", package: "SwiftSDK"),
+                .product(name: "Sentry",        package: "sentry-cocoa"),
+            ]
+        ),
+
+        // MARK: Features
+
+        .target(
+            name: "RootFeature",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ]
+        ),
+
+        // MARK: Tests
+
+        .testTarget(name: "ModelsTests",       dependencies: ["Models"]),
+        .testTarget(name: "SharedUITests",     dependencies: ["SharedUI"]),
+        .testTarget(name: "AppDependenciesTests", dependencies: ["AppDependencies"]),
+        .testTarget(
+            name: "RootFeatureTests",
+            dependencies: [
+                "RootFeature",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]
+        ),
+    ],
+    swiftLanguageModes: [.v6]
+)
