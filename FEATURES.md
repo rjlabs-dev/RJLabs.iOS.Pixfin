@@ -1,0 +1,327 @@
+# Pixfin — Feature Specification
+
+> Multi-metric pixel-aquarium iOS app. Daily habits grow the tank.
+> **Targets:** US + GB English-speaking iOS users. Free with optional lifetime unlock IAP.
+> **Launch channel:** organic TikTok/Instagram (per PixelPot's proven playbook).
+
+---
+
+## 1. Strategic context
+
+This product is a **copy-with-twist** synthesis of two independently-validated apps:
+
+| Reference | Mechanic | Proof point |
+|---|---|---|
+| **PixelPot: Step Tracker Garden** (2026, JP solo dev) | Steps → grow pixel garden, widget-driven | $173k MRR, 393k downloads in 60 days, organic SNS-driven growth |
+| **Drink Water Aquarium** (2017, DE solo dev, Andreas Budde) | Water intake → grow aquarium | $16.9k MRR, 867k downloads, 9-year retention |
+
+**The gap:** no app combines step tracking with the aquarium-as-gamification mechanic. Pixfin owns this lane.
+
+**The expansion:** Pixfin goes further than either reference by being **multi-metric** — steps, water intake, sleep, and mindful minutes all feed different parts of the tank ecosystem.
+
+**Validated demand (App Store keyword research, AppKittie):**
+- "virtual aquarium" — popularity 28 in both US + GB (cross-market signal)
+- "pixel aquarium" — popularity 17 GB / 18 US, low difficulty (~9)
+- "step tracker garden" — popularity 13 (PixelPot's category descriptor)
+
+---
+
+## 2. Core mechanic
+
+### The loop
+1. User connects HealthKit on first launch
+2. Pixfin reads daily metrics passively (no manual logging required for steps/sleep)
+3. User can manually log water intake and mindfulness sessions
+4. Each metric grows a different element of the aquarium
+5. Home-screen widget shows the live tank state — updates throughout the day
+6. Milestones (full coral, rare fish appearing, plant blooming) trigger push notifications
+7. Completed tank states get archived in a "tank gallery"
+8. User starts a new tank with a different theme/seed
+
+### Multi-metric input mapping
+
+| Metric | What it grows | Source |
+|---|---|---|
+| **Steps** | Coral colonies, plant growth, fish movement speed | HealthKit auto |
+| **Water intake** | New fish appearing, water clarity restoration | Manual log (with reminders) |
+| **Sleep duration** | Tank lighting cycles (day/night), rare nocturnal creatures | HealthKit auto |
+| **Mindful minutes** | Rare jellyfish, slow-bloom anemones | HealthKit auto (or manual) |
+
+This is the **killer differentiator vs every reference app** — they're all single-metric. Pixfin is a unified habit dashboard disguised as a charming pixel aquarium.
+
+---
+
+## 3. v1 feature set
+
+Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drink Water Aquarium review, X = cross-app pattern).
+
+### 3.1 — Real-time home-screen widget
+- **Source:** PP "I just glance at home screen and feel motivated" (most-cited 5★ theme)
+- Shows current tank state, animated where iOS allows (timeline reloads)
+- Multiple widget sizes: small (single fish), medium (tank slice), large (full tank)
+- Lock screen widget variant
+
+### 3.2 — Fluid fish animation
+- **Source:** DWA "fish are cardboard cutouts," "robot fish," "no fin or tail movement" (cited 3+ times)
+- Real swim cycles using SpriteKit (sine-wave body curvature, fin oscillation, gill animation)
+- Idle behavior: drifting, schooling, occasional darting
+- Distinct movement patterns per species
+- **Tap reactions:** single tap on a fish triggers an in-place reaction (leap, dart, bubble blow) — small delight, no UI takeover. DWA: EvBunny (4★) "tap fish to leap into the air"; mink'smissing (5★) "fish do little flips."
+
+### 3.3 — Apple HealthKit integration
+- **Source:** DWA "subtracted a star because no Apple Health integration" (most-cited DWA pain)
+- Read step count, sleep analysis, mindful minutes, water intake (if user logs there)
+- Write water intake when logged in Pixfin
+- Background delivery for live widget updates
+
+### 3.4 — Apple Watch companion
+- **Source:** DWA "wonderful additions would be Apple Watch support" (multiple requests)
+- One-tap water logging from the wrist
+- Complications showing tank state
+- Haptic milestone notifications
+
+### 3.5 — iCloud sync (free tier)
+- **Source:** PP "lost data on device migration," DWA "asks for info again on iPad" (X)
+- Free for all users — not behind paywall
+- CloudKit-based, automatic
+
+### 3.6 — Milestone push notifications
+- **Source:** PP "please notify me when my plant blooms!" (multiple feature requests)
+- Bloom events (rare creature appears, tank completion, streak milestones)
+- User-toggleable per category (don't be annoying)
+- **Quiet hours:** user-defined "do not disturb" window in Settings (e.g., 10pm–7am). Notifications scheduled inside the window are suppressed entirely, not queued for later. DWA: kdjsksjxjsiajshxoOa (5★) "custom time range for notifications."
+
+### 3.7 — Smooth visible progression
+- **Source:** PP "stages 3-6 look identical," "10k steps and plant barely changes" (most-cited PP pain)
+- Micro-stages: bud, opening, half-bloom, full-bloom, fade
+- Always-visible progress indicator (subtle bar or shimmer)
+- No "stuck plateaus" — every metric tick produces some visible response
+
+### 3.8 — Tank themes
+- **Source:** PP "Premium Gold seeds = different designs each time" (proven monetization mechanic)
+- Three themes at launch: Freshwater (free), Tropical Reef (subscription), Deep Sea (subscription)
+- Each theme has unique fish species, plants, lighting palette
+- More themes added post-launch as a subscriber benefit
+
+### 3.9 — Tank gallery / collection archive
+- **Source:** PP "collect fully bloomed plants in your digital gallery" (proven engagement loop)
+- Completed tanks save to a gallery
+- Stats per tank: days to complete, total steps/water/sleep contributed
+- Shareable as image (TikTok funnel)
+
+### 3.10 — Family-safe ad provider
+- **Source:** DWA "ads displayed nudity in a kid-friendly app" (1 review, 5★→2★)
+- **Network:** Google AdMob with strict family-safe configuration
+- **Content rating cap:** G (general audiences) — prevents DWA's failure mode
+- **Personalization:** OFF (non-personalized ads only, NPA mode globally)
+- **COPPA flag:** TFCD enabled (Tag for Child-Directed Treatment)
+- **GDPR consent:** Google UMP SDK
+- **Placement:** banner ads only, on secondary screens (Settings, Gallery, Stats) — never on the main Tank screen
+- **Never:** interstitials, autoplay video, ad-gated unlocks (DWA pain point: "no ads available, can't unlock fish")
+- Marketable as "safe for kids" — competitive moat
+- Ads only in free tier; subscription removes them
+
+### 3.11 — Onboarding for permissions
+- Clear value framing for each permission (don't dump them all at once)
+- **Sequence:** HealthKit steps → HealthKit sleep → HealthKit mindful → notifications (with quiet hours setup) → UMP consent (EEA/UK only) → ATT
+- Water tracking is manually logged — no system permission needed (explained on welcome screen)
+- **ATT prompt copy:** *"Pixfin shows light banner ads to support development. Allowing tracking helps fund future updates."* Shown AFTER value-establishing screens, never on first launch
+- For UK / EEA users: Google UMP (Universal Messaging Platform) consent form runs BEFORE ATT (Google's required sequence)
+- Skip-friendly — declining ATT just means non-personalized ads, which is our default anyway (NPA mode globally — see §3.10)
+- AdMob SDK is NOT initialized until both UMP and ATT prompts complete
+
+### 3.12 — Accessibility baseline
+- **Source:** DWA "with declining eyesight I'd love for the numbers to be darker" (5★ user)
+- Dynamic Type support
+- VoiceOver labels for tank state ("Coral 60% complete, 3 rare fish present")
+- High-contrast mode
+
+### 3.13 — Fish naming + personality
+- **Source:** DWA "wish I could name my fish" (star patty + multiple others); PP: 1 reviewer wanted customization. **[Strong]** evidence — promoted from v2 backlog.
+- **Single tap** on a fish → in-place reaction animation (see §3.2) — small delight, no UI takeover
+- **Long-press** on a fish → opens detail sheet with editable name, species, personality traits, and "did you know?" facts (links to §3.15 educational layer)
+- **Naming is free** — pet-style attachment is a baseline expectation, not a premium gate
+- **Personality system is subscriber-only** — 4-6 personality archetypes per species ("Curious," "Calm," "Bold," "Shy," etc.) with subtle behavioral effects on swim patterns
+- Names + personalities persist across tanks (a fish you named keeps its identity when it joins the gallery)
+
+### 3.14 — Tank decor store
+- **Source:** DWA "wish I could buy decorations" (allthecoolnicknameweretaken172), "little store from points earned" (Redvelvcake), detailed customization request (me-,-). **[Strong]** evidence — promoted from v2 backlog.
+- In-tank cosmetic items: rocks, anchors, treasure chests, ornaments, sand colors, background variants
+- Catalog browsable by category; tap to preview, drag to place inside the tank
+- **Free decor (~50% of catalog):** unlocked via gameplay milestones (e.g., 5th tank completion → "Coral Cluster," 30-day streak → "Driftwood")
+- **Premium decor (~50% of catalog):** subscriber-only, refreshed monthly with seasonal / themed drops (consistent with §4's "early access to themed content drops" promise)
+- Decor placement state persists per tank in the gallery
+
+### 3.15 — Educational layer
+- **Source:** PP 3★ critique (2bmm0): "tulips sprout from dicotyledons, 3 tulips bloom from one branch — doesn't match real plants, feels off." **[Strong]** evidence — promoted from v2 backlog.
+- Real, biologically/botanically accurate species — not procedurally generated. Each fish and plant in Pixfin maps to a real-world species.
+- **"Did you know?" facts** surface via long-press on a fish or via the species detail sheet
+- Content covers: fish behavior, habitat, feeding, conservation status; plants cover native habitat, growth pattern, real-world ecology
+- **Encyclopedia view** groups species by theme (Freshwater encyclopedia, Tropical Reef, Deep Sea) for browsable learning
+- **Free tier — full access to the educational layer.** Doubles as TikTok-shareable marketing content ("did you know clownfish change sex?")
+- Quality leap over PixelPot's procedural-AI plant generation; turns "feels off" into "feels carefully made"
+
+---
+
+## 4. Monetization
+
+### Subscription-first hybrid model
+
+| Tier | Price | Trial |
+|---|---|---|
+| **Yearly** (default offer) | $29.99 / yr | 7-day free trial |
+| **Monthly** | $4.99 / mo | None |
+
+**Pricing rationale:**
+- **Yearly $29.99** undercuts DWA's $35/yr while staying competitive (positions Pixfin as premium-but-fair)
+- **Monthly $4.99** matches DWA's $4/mo within psychological rounding
+- ~50% effective discount on yearly vs 12 monthly = standard anchor
+- 7-day free trial on yearly reduces commitment friction
+- Below Calm / Headspace ($69.99/yr) — Pixfin is a habit tracker, not therapeutic
+
+**Apple fee math:** with the Small Business Program (under $1M/yr revenue → 15% fee), yearly subscribers net **~$25.49** per year. Monthly subscribers net **~$4.24**/month. Switches to standard 30% only if/when annual revenue exceeds $1M.
+
+### What subscription unlocks (v1)
+
+- No ads
+- Premium themes: Tropical Reef + Deep Sea (free has Freshwater)
+- Unlimited gallery (free capped at 5 completed tanks)
+- Advanced stats: weekly habit pattern + tank growth correlations
+- Fish personality system (free users can name fish; sub unlocks 4-6 personality archetypes per species + subtle behavioral effects)
+- Premium decor catalog (~50% of decor items, refreshed monthly with seasonal/themed drops; the other ~50% unlocks via gameplay progression for free users)
+- Early access to seasonal / themed content drops
+
+### Free tier (always usable)
+
+- Full multi-metric mechanic (steps, water, sleep, mindfulness)
+- Default Freshwater theme
+- Real-time home-screen widget
+- HealthKit + Apple Watch integration
+- iCloud sync — **never paywalled** (universal principle from §5)
+- Up to 5 completed tanks in gallery
+- Fish naming (full naming UI — only personality archetypes are paywalled)
+- Basic decor catalog (~50% of decor items, unlocked via gameplay progression milestones)
+- Full educational layer (encyclopedia + "did you know" facts for every species)
+- Family-safe banner ads (see §3.10)
+
+### Why subscription over lifetime
+
+| Factor | Subscription (chosen) | Lifetime (rejected) |
+|---|---|---|
+| Cash flow | Predictable MRR | One-time spike then nothing |
+| LTV per user | Compounds with retention | Capped at one-time price |
+| Apple fee | 15% (Small Business Program) | 15% but only one transaction |
+| Funds ongoing maintenance | Yes — users keep paying for updates | No — lifetime users expect free updates forever |
+| Industry norm | Calm, Headspace, Strava, MyFitnessPal, DWA all use it | Mostly utility apps, not wellness |
+
+The single DWA review advocating for lifetime ("strictlyninja") was one data point, not a pattern. Most paying wellness-app users accept subscription as table stakes.
+
+### What we DON'T do
+- ❌ Paywall the core mechanic — free tier must be genuinely usable
+- ❌ Ad-gated progression unlocks (DWA review: "most of the time no ads available, can't unlock fish")
+- ❌ Pop-up interstitials — kills the calm aesthetic
+- ❌ Auto-renewing without a one-tap cancellation path in Settings
+- ❌ Themed tank packs as separate IAPs — themes are included in the subscription, simpler messaging, avoids the "Plant Nanny got greedy" trap
+
+### Optional later: Lifetime escape hatch
+
+If post-launch churn data shows meaningful lost demand from anti-subscription users, add a **Lifetime tier at $79.99** (priced high enough that yearly stays the better deal for committed users). Hide it on a secondary screen, don't promote it. **Not in v1.** Ship subscription only, evaluate after 90 days of real data.
+
+---
+
+## 5. Universal design principles (cross-app pattern)
+
+These are the **non-negotiable** principles distilled from 80 reviews across PixelPot + DWA:
+
+1. **Never punish the user.** Missed days lose nothing. No "your plant died" guilt loops. (DWA: "no repercussions when you don't meet your goal" was a top 5★ theme.)
+2. **Free tier must work.** All metrics, all sync, all core features. Premium unlocks aesthetic choice, not function.
+3. **Widget is the product.** Most engagement happens passively. Optimize for "glanceable joy."
+4. **Animation quality is differentiation.** PixelPot and DWA both fail here — modern animation easily beats them.
+5. **Notifications must earn attention.** Bloom events only. No streak nags, no shame messaging.
+6. **Family-safe by default.** Ad filtering, content rating 4+, no dark patterns.
+7. **Multi-device is table stakes.** iCloud sync free tier.
+8. **TikTok-shareability is a design constraint.** Every milestone moment must look good in a 5-second screen recording.
+
+---
+
+## 6. v2 backlog (post-launch)
+
+Features deferred from v1, labeled by **evidence strength** from the research:
+
+- **[Strong]** — multiple direct review requests, or one explicit detailed request
+- **[Medium]** — single explicit review request
+- **[Weak]** — vague single mention
+- **[Inference]** — no review evidence; synthesis from adjacent themes or iOS best practice
+
+Ordered by evidence strength, then estimated value:
+
+1. **[Medium] Auto-calculated hydration goals from weight + activity** — DWA: 1 explicit detailed request (CecretHdz): "When you update your weight it should tell you an update on the oz of water you drink." HealthKit makes this trivial to implement.
+
+2. **[Weak] Friend gardens / shared tanks** — PP: 1 vague review (Miiiiiiiiiiiiiiiiiiiis): "If I had to ask, I'd want to share with friends." DWA had zero social requests in 50 reviews. Would also require a remote DB (see STACK.md §5 — CloudKit Public DB or Supabase). **Defer until demand signal strengthens via TestFlight or post-launch review mining.**
+
+3. **[Weak] Carryover / overflow progression** — surplus metrics from a completed tank roll into the first plant/coral of the next tank instead of being lost. PP 5★ (音子ちゃんフレンズ): "Plant grow over goal carries to next plant — appreciation." Single explicit "this is appreciated" mention; small retention lift, low engineering effort, candidate for a fast post-launch update.
+
+4. **[Weak] Toggle ambient effects** — Settings switch to hide background sparkles and light effects so the plant/fish stands alone for purist users. PP 5★ (E D A): "Wish to hide environmental effects so I can see the plant alone." Aesthetic preference, low impact.
+
+5. **[Weak] Water-bottle measurement hint** — onboarding tip explaining how to figure out a custom container's volume (e.g., fill, pour into measuring cup, save preset). DWA 4★ (_Student_111): "Hard to know water bottle volume — instructions for measuring would help." Edge case for users with non-standard bottles.
+
+6. **[Inference] Streak insurance** (no shame, freeze streaks during sick days) — no reviewer requested this directly. Inferred from DWA "no punishment when you miss a day" being a recurring 5★ positive theme; extends the principle to streaks.
+
+7. **[Inference] iPad-optimized layouts** — no review evidence. iOS best practice for any consumer health app.
+
+8. **[Inference] Apple Health "trends" widget** (weekly habit pattern overlaid on tank growth) — no review evidence. My synthesis; could be a strong engagement loop, but unvalidated.
+
+**Stewardship rule:** before promoting any [Weak] or [Inference] item to an actual sprint, validate with TestFlight beta users or run fresh review mining (`mcp__appkittie__get_app_reviews` on Pixfin's own reviews once launched). Don't build features on assumed demand.
+
+---
+
+## 7. Launch strategy
+
+### Markets
+- US (primary) + GB (secondary) — both validated for "virtual aquarium" demand
+- English-only UI at launch (matches PixelPot's approach)
+
+### Distribution channel
+- **Organic TikTok/Instagram** — PixelPot's proven channel ($0 ad spend → $173k MRR)
+- 5-second loop content: tank growth time-lapses, milestone moments, widget reveal videos
+- Position as "Tamagotchi for adults" / "your aquarium grows when you're healthy"
+
+### ASO metadata
+- **App name:** Pixfin
+- **Subtitle:** "Pixel Aquarium Habit Tracker" (keyword: aquarium, habit tracker)
+- **Keywords:** virtual aquarium, step tracker, water tracker, sleep tracker, pixel art, fish tank, habit tracker, health, fitness, hydration
+- **Categories:** Health & Fitness (primary), Lifestyle (secondary)
+
+### Pre-launch checklist
+- [ ] Trademark search (USPTO + UK IPO + EUIPO)
+- [ ] Domain acquisition (pixfin.com / pixfin.app / getpixfin.com)
+- [ ] Social handle reservation (@pixfin on TikTok, IG, X, YouTube)
+- [ ] App Store Connect setup
+- [ ] TestFlight beta with 20-50 users (iOS dev community)
+- [ ] First TikTok content batch ready (5 videos pre-launch)
+
+---
+
+## 8. Out-of-scope for v1
+
+To keep scope honest, these are explicit non-goals:
+
+- Android version — iOS-first, not iOS-only forever, but not v1
+- Multiplayer / real-time features
+- AR tank viewing
+- Custom fish design (users drawing their own pixel art)
+- Integration with non-Apple wearables (Garmin, Fitbit, etc.)
+- Gym/workout tracking beyond what HealthKit gives us natively
+
+---
+
+## 9. Source attribution
+
+Every feature in this spec traces back to one of:
+
+- **PixelPot review mining** — 30 JP reviews via AppKittie `get_app_reviews` (2026-04-25 session)
+- **Drink Water Aquarium review mining** — 50 US reviews via AppKittie `get_app_reviews` (2026-04-25 session)
+- **AppKittie keyword difficulty research** — US + GB markets, 10 keywords each (2026-04-25 session)
+- **AppKittie category exploration** — Health & Fitness, Lifestyle, Productivity, Sports, Utilities (2026-04-25 session)
+
+This document should be updated as new research lands or assumptions get tested in TestFlight beta.
