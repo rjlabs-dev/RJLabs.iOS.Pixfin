@@ -99,6 +99,12 @@ Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drin
 - Micro-stages: bud, opening, half-bloom, full-bloom, fade
 - Always-visible progress indicator (subtle bar or shimmer)
 - No "stuck plateaus" — every metric tick produces some visible response
+- **Day counter + mood descriptor** at the top of the home screen — e.g., "Day 1 · Sprouting nicely," "Day 3 · Reef forming," "Day 7 · Coral thriving," "Day 12 · Tank near completion." Mood text updates with each stage transition; gives a temporal anchor + emotional read in one glance. Pattern borrowed from PixelPot's "Day 1 · Sprouting nicely."
+- **Segmented progress bar** with discrete chunks per growth stage (e.g., 6 segments for the 6 micro-stages). Visualizes both how far you are AND how many stages remain. Reinforces the "no plateaus" promise — every metric tick visibly fills the active segment.
+- **Two-level metric display** on the home screen tank card:
+  - **Today's contribution** — today's steps, water logs, sleep hours, mindful minutes (the last 24h of inputs)
+  - **Tank-cumulative** — total contribution from this tank's lifetime (e.g., "16,052 / 50,000 steps for this plant")
+  - Both shown simultaneously; user sees daily effort AND long-term tank progress without one hiding the other
 
 ### 3.8 — Tank themes
 - **Source:** PP "Premium Gold seeds = different designs each time" (proven monetization mechanic)
@@ -110,7 +116,14 @@ Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drin
 - **Source:** PP "collect fully bloomed plants in your digital gallery" (proven engagement loop)
 - Completed tanks save to a gallery
 - Stats per tank: days to complete, total steps/water/sleep contributed
-- Shareable as image (TikTok funnel)
+- **Shareable as image (TikTok funnel)** — the share affordance lives in **two places**:
+  - **Home screen** for the current in-progress tank (borrowed from PixelPot's home-screen Share button placement; share at the moment of pride, not after navigating away)
+  - **Per-completed-tank** in the gallery for retrospective sharing
+- **Lifetime stats header** at the top of the Collection tab — three quick numbers:
+  - **Days active** (lead metric — softer than starting with "Tanks completed: 0" on Day 1)
+  - **Tanks completed**
+  - **Composite tank score** — sum of all metrics contributed across every tank ever (single vanity number that grows from Day 1, even before the first tank completes; gives early-stage users a number they can watch climb)
+- **Friendly empty state** when no tanks are complete: *"Your reef awaits"* + clear instruction *"Keep walking, sleeping, and hydrating — your first tank is forming."* Avoid PixelPot's harsh "Plants Grown: 0" framing.
 
 ### 3.10 — Family-safe ad provider
 - **Source:** DWA "ads displayed nudity in a kid-friendly app" (1 review, 5★→2★)
@@ -182,6 +195,16 @@ Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drin
 - **Encyclopedia view** groups species by theme (Freshwater encyclopedia, Tropical Reef, Deep Sea) for browsable learning
 - **Free tier — full access to the educational layer.** Doubles as TikTok-shareable marketing content ("did you know clownfish change sex?")
 - Quality leap over PixelPot's procedural-AI plant generation; turns "feels off" into "feels carefully made"
+
+### 3.16 — Top-bar quick-stat pills
+- **Source:** PixelPot home-screen pattern — three small pill-shaped counters in the top-right of the home screen (gallery / plants / premium currency). Quick-glance vanity numbers without taking layout space.
+- Three pills in the top-right of the home screen:
+  - **Tanks completed** (lifetime — primary vanity number)
+  - **Decor items unlocked** (encourages catalog completion, ties to §3.14)
+  - **Days active** (streak-adjacent without the streak-loss punishment that violates §5 principle 1)
+- **Liquid Glass material** for the pill backgrounds (per STACK.md §3.0); concentric corner radii match the surrounding tank card
+- Each pill is **tappable** to navigate to the corresponding detail surface: Tanks → Gallery, Decor → Decor Store, Days → expanded stats
+- For active subscribers, a fourth pill optionally shows **"Days remaining in this seasonal pack"** while a themed decor drop is in its limited-time window — gentle scarcity nudge, never a countdown nag
 
 ---
 
