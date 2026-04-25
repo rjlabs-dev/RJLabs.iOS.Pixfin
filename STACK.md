@@ -121,6 +121,19 @@ The SKScene reads the latest TCA state via a `WeakStoreReference` and updates no
 - Water: shader-based ripple via `SKShader`
 - Avoid `CADisplayLink` — let SpriteKit own the render loop
 
+### 3.3 Localization
+
+- **Format:** String Catalog files (`.xcstrings`) — Xcode 15+ format. iOS 26 minimum means no legacy `.strings` / `.stringsdict` fallback is needed; we use String Catalogs exclusively.
+- **Files at app target root** (under `Localization/`):
+  - `Localizable.xcstrings` — all general user-facing strings (UI labels, button titles, accessibility labels, error messages)
+  - `InfoPlist.xcstrings` — Info.plist permission descriptions, app display name, the ATT prompt copy, all `NS*UsageDescription` strings
+- Per-feature catalogs added **only** if a feature has a large dedicated string surface. Likely candidates: `Encyclopedia.xcstrings` (hundreds of "did you know?" facts), `Decor.xcstrings` (catalog item names + descriptions). Default to a single `Localizable.xcstrings` until size justifies splitting.
+- All user-facing strings flow through `String(localized:)` (Swift) or `LocalizedStringKey` (SwiftUI) — Xcode auto-extracts keys into the catalog on each build
+- **Pluralization handled natively** by String Catalog plural variations (e.g., "1 fish" vs "2 fish"). No `.stringsdict` files.
+- **Default + only language at launch:** English (en-US). Other languages fall back automatically with no rating penalty (per FEATURES.md §7).
+- **Future locale additions** (Spanish / Portuguese / Japanese — triggers in FEATURES.md §7) ship via standard Xcode `.xliff` export → human translator → `.xliff` import. No third-party translation SDK in v1.
+- **Strict rule (enforced from day one):** zero hardcoded user-facing strings in code. Every string runs through the catalog even while only English is supported. SwiftLint custom rule flags any literal `String` passed to `Text(_:)`, `Label(_:)`, alert titles, etc. that's not a `LocalizedStringKey`. Prevents painful retrofitting when locales are added.
+
 ---
 
 ## 4. Module structure
@@ -165,8 +178,11 @@ Pixfin/                              // iOS app target source
 │   └── SharedComponents/
 ├── Scene/
 │   └── TankScene.swift              // SpriteKit
-└── Resources/
-    └── Assets.xcassets
+├── Resources/
+│   └── Assets.xcassets
+└── Localization/
+    ├── Localizable.xcstrings        // user-facing UI strings
+    └── InfoPlist.xcstrings          // permission prompts, app name, ATT copy
 
 PixfinTests/                         // unit + snapshot tests
 ├── Features/
