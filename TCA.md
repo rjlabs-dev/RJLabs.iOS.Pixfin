@@ -1,6 +1,6 @@
 # Pixfin — TCA Feature Authoring Guide
 
-> The patterns in this guide are extracted from the **RJTech.iOS.PhotoCRM** codebase, which has run them in production through ~20 features. They are not inventions — they are conventions to follow verbatim unless you have a specific reason not to. Pair this with [STACK.md](STACK.md) §4 (per-feature SPM targets) and §12 (naming conventions).
+> Conventions every feature in Pixfin must follow. Pair this with [STACK.md](STACK.md) §4 (per-feature SPM targets) and §12 (naming conventions).
 
 ---
 
@@ -155,19 +155,19 @@ Why:
 - Refactoring property names doesn't ripple across the package.
 - All mutation goes through `Action` cases or through explicit `mutating` methods on `State` that you publish on purpose.
 
-PhotoCRM example — every property in `SessionFeature.State` is fileprivate, including the loaded `session: Session?` and the editable form fields ([SessionFeature.swift:18-50](https://example/path)):
+Example — a detail feature loads its model, exposes form fields, and presents a child sheet. Every property is `fileprivate`:
 
 ```swift
 @ObservableState
 struct State: Hashable {
-    fileprivate let sessionId: UUID
-    fileprivate var session: Session?
+    fileprivate let tankId: UUID
+    fileprivate var tank: Tank?
     fileprivate var mode: ScreenMode
-    fileprivate var isPaid: Bool
+    fileprivate var isCompleted: Bool
     // ...
-    fileprivate var title: String
-    fileprivate var date: Date
-    @Presents fileprivate var invoiceFeature: InvoiceNavigationStackFeature.State?
+    fileprivate var name: String
+    fileprivate var startedAt: Date
+    @Presents fileprivate var decorStore: DecorStoreFeature.State?
 }
 ```
 
@@ -182,18 +182,18 @@ If a property *must* be readable from outside the file (e.g. for a snapshot test
 
 ## 4. Parent → child mutation: `mutating` reduce methods, not direct writes
 
-When a parent needs to push a value into already-presented child state — for example, a navigation pop returning an `Address` to a `SessionFeature` form — the parent **does not** write to `state.path[id:].sessionDetails.location = address`. That field is `fileprivate`; the compiler blocks you, and that is correct.
+When a parent needs to push a value into already-presented child state — for example, a navigation pop returning a `Theme` selection to a `TankFeature` form — the parent **does not** write to `state.path[id:].tankDetails.theme = theme`. That field is `fileprivate`; the compiler blocks you, and that is correct.
 
 Instead, the child publishes a small `mutating func reduce(...)` on `State` for the specific edit the parent is allowed to make:
 
 ```swift
 @ObservableState
 struct State: Hashable {
-    fileprivate var location: Address?
+    fileprivate var theme: Theme?
     // ...
 
-    mutating func reduce(address: Address?) {
-        self.location = address
+    mutating func reduce(theme: Theme?) {
+        self.theme = theme
     }
 }
 ```
@@ -201,11 +201,11 @@ struct State: Hashable {
 The parent calls it from its own reducer:
 
 ```swift
-// In SessionListNavigationStackFeature
-case .path(.element(let id, action: .address(.delegate(.saved(let address))))):
+// In TankNavigationStackFeature
+case .path(.element(let id, action: .themePicker(.delegate(.selected(let theme))))):
     state.path.pop(from: id)
     guard let lastId = state.path.ids.last else { return .none }
-    state.path[id: lastId, case: \.sessionDetails]?.reduce(address: address)
+    state.path[id: lastId, case: \.tankDetails]?.reduce(theme: theme)
     return .none
 ```
 
@@ -215,10 +215,10 @@ Same shape for "ask the child to fetch":
 @ObservableState
 struct State: Hashable {
     // ...
-    func fetch() -> Effect<SessionListFeature.Action> {
-        .merge(.send(.loadSummary), .send(.fetch))
+    func fetch() -> Effect<GalleryListFeature.Action> {
+        .merge(.send(.loadStats), .send(.fetch))
     }
-    func refreshEntitlement() -> Effect<SessionListFeature.Action> {
+    func refreshEntitlement() -> Effect<GalleryListFeature.Action> {
         .send(.refreshEntitlement)
     }
 }
@@ -227,9 +227,9 @@ struct State: Hashable {
 Parent invocation:
 
 ```swift
-case .invoices(.path(.element(_, action: .invoiceDetails(.delegate(.saved))))):
-    state.sessions.path = .init()
-    return state.sessions.sessions.fetch().map { .sessions(.sessions($0)) }
+case .settings(.path(.element(_, action: .subscription(.delegate(.subscribed))))):
+    state.gallery.path = .init()
+    return state.gallery.gallery.fetch().map { .gallery(.gallery($0)) }
 ```
 
 **Rules of thumb:**
@@ -275,90 +275,90 @@ case .deleteComplete(.success):
 The parent listens at the presentation seam:
 
 ```swift
-// In SessionListFeature, after presenting the paywall
+// In TankFeature, after presenting the paywall
 .ifLet(\.$paywall, action: \.paywall) { PaywallFeature() }
 
 // In the reduce body
 case .paywall(.presented(.delegate(.subscribed))):
     state.paywall = nil
-    state.selectClient = .init()
-    return .merge(.send(.refreshEntitlement), .send(.loadHasCreatedSession))
+    state.themePicker = .init()
+    return .merge(.send(.refreshEntitlement), .send(.loadGatedThemes))
 ```
 
 **Naming `Delegate` cases — non-negotiable rules:**
-- **Past-tense or noun phrases that name an event.** ✅ `saved(Entry)`, `deleted`, `subscribed`, `paidUpdated`. ❌ `closeAndRefreshList`, `tellParentToOpenInvoice`.
-- **Speak the child's vocabulary, not the parent's.** The child does not know which parent presents it; multiple parents may. `PaywallFeature.Delegate.subscribed` works for `SessionListFeature` and for `SettingsFeature` alike.
+- **Past-tense or noun phrases that name an event.** ✅ `saved(Entry)`, `deleted`, `subscribed`, `themeChanged`. ❌ `closeAndRefreshList`, `tellParentToOpenPaywall`.
+- **Speak the child's vocabulary, not the parent's.** The child does not know which parent presents it; multiple parents may. `PaywallFeature.Delegate.subscribed` works for `ThemePickerFeature` and for `SettingsFeature` alike.
 - **Carry just enough payload to be useful.** Pass the saved entity if downstream consumers will use it; pass nothing if a re-fetch is cheaper than a stale snapshot.
 - **`Delegate: Equatable`**, never `Sendable`-only. Equatability lets `TestStore.receive(\.delegate.saved)` work cleanly.
 
-**Side rule — the `@Presents` dismiss-after-delegate dance.** When the parent reacts to a delegate, it usually also needs to dismiss the child. PhotoCRM does this explicitly and synchronously by setting the optional to `nil`:
+**Side rule — the `@Presents` dismiss-after-delegate dance.** When the parent reacts to a delegate, it usually also needs to dismiss the child. Do this explicitly and synchronously by setting the optional to `nil`:
 
 ```swift
 case .paywall(.presented(.delegate(.subscribed))):
     state.paywall = nil          // ← dismiss
-    state.selectClient = .init()  // ← present next
+    state.themePicker = .init()  // ← present next
     return .merge(...)
 ```
 
-Don't rely on the child to dismiss itself by sending `.delegate(.dismissed)` and hoping the parent gets there. Some flows (like AddressFeature's deleted case) emit `.delegate(.deleted)` and the parent both pops and applies the change in one place ([SessionListNavigationStackFeature.swift:45-49](https://example/path)).
+Don't rely on the child to dismiss itself by sending `.delegate(.dismissed)` and hoping the parent gets there. For navigation-stack flows (e.g. a pushed sheet emits `.delegate(.deleted)`), the parent both pops and applies the change in one place — see §6.
 
 ---
 
 ## 6. The `*NavigationStackFeature` pattern
 
 A list-detail flow always lives in three features:
-- `<Name>ListFeature` — the root screen of the stack (e.g. `SessionListFeature`)
-- `<Name>Feature` — a detail or editor screen pushed onto the stack (e.g. `SessionFeature`)
+- `<Name>ListFeature` — the root screen of the stack (e.g. `GalleryListFeature`)
+- `<Name>Feature` — a detail or editor screen pushed onto the stack (e.g. `GalleryEntryFeature`)
 - `<Name>ListNavigationStackFeature` — owns the `StackState` + `Path` enum, scopes to the root feature, and is the **only** place that intercepts delegate actions from pushed children
 
 ```swift
 @Reducer
-struct SessionListNavigationStackFeature {
+struct GalleryListNavigationStackFeature {
 
     @Reducer
     enum Path {
-        case sessionDetails(SessionFeature)
-        case filteredSessions(FilteredSessionsFeature)
-        case address(AddressFeature)
+        case entryDetails(GalleryEntryFeature)
+        case filteredEntries(FilteredEntriesFeature)
+        case themePicker(ThemePickerFeature)
     }
 
     @ObservableState
     struct State: Hashable {
         var path = StackState<Path.State>()
-        var sessions = SessionListFeature.State()
+        var gallery = GalleryListFeature.State()
     }
 
     enum Action {
         case path(StackAction<Path.State, Path.Action>)
-        case sessions(SessionListFeature.Action)
+        case gallery(GalleryListFeature.Action)
     }
 
     var body: some ReducerOf<Self> {
-        Scope(state: \.sessions, action: \.sessions, child: SessionListFeature.init)
+        Scope(state: \.gallery, action: \.gallery, child: GalleryListFeature.init)
         Reduce { state, action in
             switch action {
 
-            // Address pushed deep in the stack saved → pop, push value into previous screen
-            case .path(.element(let id, action: .address(.delegate(.saved(let address))))):
+            // Theme picker pushed deep in the stack selected → pop, push value into previous screen
+            case .path(.element(let id, action: .themePicker(.delegate(.selected(let theme))))):
                 state.path.pop(from: id)
                 guard let lastId = state.path.ids.last else { return .none }
-                state.path[id: lastId, case: \.sessionDetails]?.reduce(address: address)
+                state.path[id: lastId, case: \.entryDetails]?.reduce(theme: theme)
                 return .none
 
-            case .path(.element(let id, action: .address(.delegate(.deleted)))):
+            case .path(.element(let id, action: .themePicker(.delegate(.cleared)))):
                 state.path.pop(from: id)
                 guard let lastId = state.path.ids.last else { return .none }
-                state.path[id: lastId, case: \.sessionDetails]?.reduce(address: nil)
+                state.path[id: lastId, case: \.entryDetails]?.reduce(theme: nil)
                 return .none
 
             // Detail screen deleted → pop + refresh root list
-            case .path(.element(let id, action: .sessionDetails(.delegate(.deleted)))):
+            case .path(.element(let id, action: .entryDetails(.delegate(.deleted)))):
                 state.path.pop(from: id)
-                return state.sessions.fetch().map(Action.sessions)
+                return state.gallery.fetch().map(Action.gallery)
 
-            // Detail screen edited paid status → refresh root list (no pop)
-            case .path(.element(_, action: .sessionDetails(.delegate(.paidUpdated)))):
-                return state.sessions.fetch().map(Action.sessions)
+            // Detail screen edited a stat → refresh root list (no pop)
+            case .path(.element(_, action: .entryDetails(.delegate(.statsUpdated)))):
+                return state.gallery.fetch().map(Action.gallery)
 
             default:
                 return .none
@@ -368,7 +368,7 @@ struct SessionListNavigationStackFeature {
     }
 }
 
-extension SessionListNavigationStackFeature.Path.State: Hashable {}
+extension GalleryListNavigationStackFeature.Path.State: Hashable {}
 ```
 
 **Five rules for navigation-stack features:**
@@ -383,40 +383,40 @@ extension SessionListNavigationStackFeature.Path.State: Hashable {}
 5. **The NavigationView wrapper is a sibling struct in the same file**, not buried elsewhere:
 
 ```swift
-struct SessionListNavigationStack: View {
+struct GalleryListNavigationStack: View {
 
-    @Bindable var store: StoreOf<SessionListNavigationStackFeature>
+    @Bindable var store: StoreOf<GalleryListNavigationStackFeature>
 
     var body: some View {
         NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
-            SessionListView(store: store.scope(state: \.sessions, action: \.sessions))
+            GalleryListView(store: store.scope(state: \.gallery, action: \.gallery))
         } destination: { store in
             switch store.case {
-            case .sessionDetails(let store): SessionView(store: store)
-            case .filteredSessions(let store): FilteredSessionsView(store: store)
-            case .address(let store): AddressView(store: store)
+            case .entryDetails(let store): GalleryEntryView(store: store)
+            case .filteredEntries(let store): FilteredEntriesView(store: store)
+            case .themePicker(let store): ThemePickerView(store: store)
             }
         }
     }
 }
 ```
 
-**Cross-tab coordination** lives one level up, in `AppFeature`. PhotoCRM does this when a session marked paid in the Sessions tab needs to invalidate the Invoices tab:
+**Cross-tab coordination** lives one level up, in `AppFeature`. For example: when a tank is completed inside the Home tab and that completion needs to invalidate the Gallery tab's stats:
 
 ```swift
 // In AppFeature.body
-case .sessions(.path(.element(_, action: .sessionDetails(.delegate(.paidUpdated))))):
-    state.invoices.path = .init()
-    return state.invoices.invoices.fetch().map { .invoices(.invoices($0)) }
+case .tank(.path(.element(_, action: .tankDetails(.delegate(.completed))))):
+    state.gallery.path = .init()
+    return state.gallery.gallery.fetch().map { .gallery(.gallery($0)) }
 ```
 
 `AppFeature` reaches into its child navigation features the same way: clear the path, then call the root feature's `fetch()` mutating-reduce-style helper.
 
 ---
 
-## 7. The `RootFeature` pattern (auth gating, not tabs)
+## 7. The `RootFeature` pattern (gating, not tabs)
 
-Above `AppFeature` sits a `RootFeature` whose only job is to decide which screen the app is showing right now: `loading`, `onboarding`, `login`, or `main`. State is an enum, not a struct:
+Above `AppFeature` sits a `RootFeature` whose only job is to decide which screen the app is showing right now: `loading`, `onboarding`, or `main`. State is an enum, not a struct, and there is no login screen because Pixfin has no auth (per FEATURES.md §8):
 
 ```swift
 @Reducer
@@ -428,7 +428,6 @@ struct RootFeature {
     enum State: Hashable {
         case loading
         case onboarding(OnboardingFeature.State)
-        case login(LoginFeature.State)
         case main(AppFeature.State)
 
         init() { self = .loading }
@@ -436,56 +435,33 @@ struct RootFeature {
 
     enum Action: Sendable {
         case onboarding(OnboardingFeature.Action)
-        case login(LoginFeature.Action)
         case main(AppFeature.Action)
-        case checkAuth
-        case checkAuthComplete(Result<User?, Error>)
-        case userDidLogin(User)
-        case userDidLogout
+        case checkOnboarding
     }
-
-    @Dependency(\.userRepository) var userRepository
 
     var body: some Reducer<State, Action> {
         Reduce { state, action in
             switch action {
-            case .checkAuth:
-                state = .loading
-                return .run { send in
-                    await send(.checkAuthComplete(
-                        Result { try await userRepository.user() }
-                    ))
+            case .checkOnboarding:
+                if hasSeenOnboarding {
+                    state = .main(.init())
+                } else {
+                    state = .onboarding(.init())
                 }
-
-            case .checkAuthComplete(.success(let user)):
-                if user != nil { state = .main(.init()) }
-                else if !hasSeenOnboarding { state = .onboarding(.init()) }
-                else { state = .login(.init()) }
                 return .none
 
             case .onboarding(.delegate(.completed)):
                 $hasSeenOnboarding.withLock { $0 = true }
-                state = .login(.init())
+                state = .main(.init())
                 return .none
 
-            // ...
-            default: return .none
+            default:
+                return .none
             }
         }
         .ifCaseLet(\.onboarding, action: \.onboarding) { OnboardingFeature() }
-        .ifCaseLet(\.login,      action: \.login)      { LoginFeature() }
         .ifCaseLet(\.main,       action: \.main)       { AppFeature() }
     }
-}
-```
-
-**For Pixfin** there is no login (per FEATURES.md §8 — no auth in v1), so the enum is leaner:
-
-```swift
-enum State: Hashable {
-    case loading
-    case onboarding(OnboardingFeature.State)
-    case main(AppFeature.State)
 }
 ```
 
@@ -495,38 +471,40 @@ enum State: Hashable {
 
 ## 8. The `EntryPoint.swift` boundary
 
-Each Apple-required Xcode target (`App/`, `Widget/`, `Watch/`) holds exactly one `EntryPoint.swift` with the `@main` attribute and nothing else. PhotoCRM's example:
+Each Apple-required Xcode target (`App/`, `Widget/`, `Watch/`) holds exactly one `EntryPoint.swift` with the `@main` attribute and nothing else. The iOS app target's looks like:
 
 ```swift
 import ComposableArchitecture
-import FirebaseCore
+import RootFeature
+import Sentry
 import SwiftUI
+import TelemetryDeck
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: ...) -> Bool {
-        FirebaseApp.configure()
+        SentrySDK.start { options in
+            options.dsn = "..."
+            options.environment = "release"
+        }
+        TelemetryDeck.initialize(config: .init(appID: "..."))
         return true
     }
 }
 
 @main
 struct EntryPoint: App {
-    @Environment(\.colorScheme) var colorScheme
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
 
     var body: some Scene {
         WindowGroup {
             RootView(store: .init(initialState: .init(), reducer: { RootFeature() }))
-                .preferredColorScheme(.light)
         }
     }
 }
 ```
 
-For Pixfin, the equivalent is identical except: no Firebase (replace with Sentry + TelemetryDeck init), and no `.preferredColorScheme(.light)` (Pixfin honors system Appearance — STACK.md §3.4).
-
-The entry point owns the global store. Everything below it is declared in package targets.
+No `.preferredColorScheme(...)` — Pixfin honors system Appearance per STACK.md §3.4. The entry point owns the global store. Everything below it is declared in package targets.
 
 ---
 
@@ -573,7 +551,7 @@ extension DependencyValues {
 
 **Conventions:**
 - One file per repository: `HydrationRepository.swift` contains the protocol, the impl, and the `DependencyValues` extension. Mock data lives in a same-file `extension HydrationRepositoryImpl { static var mockEntries: [...] }`.
-- The `liveValue` is a singleton `.shared` (PhotoCRM uses `final class … @unchecked Sendable` because the in-memory mock holds mutable state; replace with `struct` once the backing store is real).
+- The `liveValue` is a singleton `.shared`. Use `final class … @unchecked Sendable` while the backing store is an in-memory mock holding mutable state; flip to a `struct` once it is backed by `@Shared` / file storage / CloudKit.
 - Methods take **plain Swift types** (`Date`, `Int`, `UUID`), never `Response`/`Request` types — those are mapper concerns.
 
 ### 9.2 Mapper
@@ -649,7 +627,7 @@ extension DependencyValues {
 | `HapticsClient` | `UINotificationFeedbackGenerator` |
 | `AnalyticsClient` | TelemetryDeck SDK |
 
-(STACK.md uses `*Client` for these; PhotoCRM's `*Service` is interchangeable. Pick one and apply consistently — this guide writes new ones as `*Client` to match STACK.md §2.4.)
+(STACK.md §2.4 uses `*Client` for platform-API wrappers and this guide follows that — `*Service` and `*Client` are interchangeable in TCA literature, but pick one and apply consistently.)
 
 ### 9.4 Calling dependencies from a reducer
 
@@ -671,7 +649,7 @@ case .save:
 **Rules:**
 - **Capture state values into the closure** with `[amount = state.draftAmountML]` — never reference `state` inside `.run` (Swift 6 strict concurrency forbids it anyway).
 - **Wrap the throwing call in `Result { ... }`** and dispatch `.completion(.success/.failure(...))` — never let an effect silently swallow errors.
-- **Live values default to mocks during development** and switch to real implementations near launch. PhotoCRM's `SubscriptionServiceKey.liveValue = MockSubscriptionService.shared` is intentional — change to `StoreKitSubscriptionService()` only when you're ready to test against StoreKit Sandbox.
+- **Live values may default to mocks during development** and switch to real implementations near launch (e.g. `SubscriptionClientKey.liveValue = MockSubscriptionClient.shared` until you're ready to test against StoreKit Sandbox, then flip to `StoreKitSubscriptionClient()`).
 
 ### 9.5 Test overrides
 
@@ -737,8 +715,6 @@ A repository / mapper / service that this feature owns goes in the same target i
 
 ## 12. Checklist for a new feature
 
-Before opening a PR:
-
 - [ ] One `*Feature.swift` file with `@Reducer struct`, `@ObservableState struct State`, `enum Action: BindableAction, Sendable`, and `enum Delegate: Equatable` (if it has any cross-feature events).
 - [ ] **Every stored property in `State` is `fileprivate`.**
 - [ ] All side effects go through `@Dependency` — no inline `URLSession`, `HKHealthStore`, `Transaction.currentEntitlements`.
@@ -752,6 +728,6 @@ Before opening a PR:
 
 ---
 
-## 13. Source
+## 13. Maintenance
 
-This guide encodes the patterns observed in **RJTech.iOS.PhotoCRM** as of 2026-04-25. When PhotoCRM's conventions evolve, update this document — don't let it drift from the reference codebase.
+This guide is the source of truth for TCA conventions in Pixfin. Update it whenever a convention changes — don't let the codebase drift from this document, or vice versa.
