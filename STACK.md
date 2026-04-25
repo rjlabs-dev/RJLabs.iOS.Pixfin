@@ -124,10 +124,10 @@ The SKScene reads the latest TCA state via a `WeakStoreReference` and updates no
 ### 3.3 Localization
 
 - **Format:** String Catalog files (`.xcstrings`) — Xcode 15+ format. iOS 26 minimum means no legacy `.strings` / `.stringsdict` fallback is needed; we use String Catalogs exclusively.
-- **Files at app target root** (under `Localization/`):
-  - `Localizable.xcstrings` — all general user-facing strings (UI labels, button titles, accessibility labels, error messages)
+- **Global catalogs at the iOS app target** (under `App/Localization/`):
+  - `Localizable.xcstrings` — chrome, navigation, error messages, and any string used by more than one feature
   - `InfoPlist.xcstrings` — Info.plist permission descriptions, app display name, all `NS*UsageDescription` strings (HealthKit + Notifications)
-- Per-feature catalogs added **only** if a feature has a large dedicated string surface. Likely candidates: `Encyclopedia.xcstrings` (hundreds of "did you know?" facts), `Decor.xcstrings` (catalog item names + descriptions). Default to a single `Localizable.xcstrings` until size justifies splitting.
+- **Per-feature catalogs live inside their feature target** (`Sources/<FeatureName>/Resources/<FeatureName>.xcstrings`) when a feature owns a large dedicated string surface — e.g., `Encyclopedia.xcstrings` (hundreds of "did you know?" facts), `Decor.xcstrings` (catalog item names + descriptions). Each feature target declares its catalog as a `.process` resource in `Package.swift`. Default to the global catalog until a feature's strings clearly belong to it alone.
 - All user-facing strings flow through `String(localized:)` (Swift) or `LocalizedStringKey` (SwiftUI) — Xcode auto-extracts keys into the catalog on each build
 - **Pluralization handled natively** by String Catalog plural variations (e.g., "1 fish" vs "2 fish"). No `.stringsdict` files.
 - **Default + only language at launch:** English (en-US). Other languages fall back automatically with no rating penalty (per FEATURES.md §7).
@@ -154,95 +154,109 @@ The SKScene reads the latest TCA state via a `WeakStoreReference` and updates no
 
 ## 4. Module structure
 
-**Single iOS app target.** All source files compile together. No internal SPM packages — code is organized by feature folders inside the target. External SPM dependencies (TCA, swift-snapshot-testing, Sentry, TelemetryDeck) are still pulled in at the app-target level, but the Pixfin codebase itself is one target.
+**Per-feature SPM targets, one `Package.swift` at repo root.** The Pixfin codebase is a single Swift package with many internal targets — one per feature, plus shared `Models`, `SharedUI`, and `Dependencies` targets. The iOS app, widget extension, and watch app are thin Xcode targets that depend on the package products they actually need.
+
+This shape is chosen specifically because Pixfin ships **three Apple targets in v1** (iOS app, Widget, Watch — per FEATURES.md §3.1, §3.4). With three targets, the per-file Target Membership matrix becomes a maintenance burden almost immediately. SPM products replace that matrix with a declared dependency graph the compiler enforces.
 
 ### 4.1 Repository layout
 
 ```
-Pixfin/                              // iOS app target source
-├── App/
-│   ├── PixfinApp.swift              // @main entry
-│   └── AppFeature.swift             // root reducer (composes all features)
-├── Features/
-│   ├── Tank/
-│   │   ├── TankFeature.swift
-│   │   ├── TankView.swift
-│   │   ├── FishDetailFeature.swift
-│   │   └── Views/
-│   ├── WaterLog/
-│   ├── HealthSync/
-│   ├── Gallery/
-│   ├── ThemePicker/
-│   ├── DecorStore/
-│   ├── Encyclopedia/
-│   ├── Settings/
-│   ├── Onboarding/
-│   └── Paywall/
-├── Dependencies/
-│   ├── HealthKitClient.swift
-│   ├── NotificationsClient.swift
-│   ├── StoreKitClient.swift
-│   ├── CloudSyncClient.swift
-│   ├── HapticsClient.swift
-│   └── AnalyticsClient.swift
-├── Models/
-│   ├── Tank.swift
-│   ├── Fish.swift
-│   └── ...
-├── UI/
-│   ├── DesignTokens.swift
-│   └── SharedComponents/
-├── Scene/
-│   └── TankScene.swift              // SpriteKit
-├── Resources/
-│   └── Assets.xcassets
-└── Localization/
-    ├── Localizable.xcstrings        // user-facing UI strings
-    └── InfoPlist.xcstrings          // permission prompts, app name
-
-PixfinTests/                         // unit + snapshot tests
-├── Features/
-│   ├── Tank/
-│   │   ├── TankFeatureTests.swift
+Pixfin/
+├── Package.swift                    // single package, ~15 internal targets
+├── Sources/
+│   ├── Models/                      // Tank, Fish, Entitlements, @Shared keys — zero internal deps
+│   ├── SharedUI/                    // DesignTokens, reusable components — depends on Models
+│   ├── Dependencies/                // HealthKitClient, StoreKitClient, etc. — depends on Models
+│   │
+│   ├── PaywallFeature/              // leaf — depends on Models, SharedUI, Dependencies
+│   ├── EncyclopediaFeature/         // leaf
+│   ├── FishSimulationFeature/       // leaf (SpriteKit bridge state)
+│   ├── ProgressionFeature/          // leaf (metric → growth rules)
+│   ├── WaterLogFeature/             // leaf
+│   ├── HealthSyncFeature/           // leaf (background coordinator, no UI surface)
+│   ├── OnboardingFeature/           // leaf
+│   │
+│   ├── ThemePickerFeature/          // → PaywallFeature
+│   ├── DecorStoreFeature/           // → PaywallFeature
+│   ├── FishDetailFeature/           // → EncyclopediaFeature
+│   │
+│   ├── TankFeature/                 // → FishSimulation, Progression, FishDetail, WaterLog, ThemePicker, DecorStore
+│   ├── GalleryFeature/              // → EncyclopediaFeature
+│   ├── SettingsFeature/             // → PaywallFeature, ThemePickerFeature
+│   │
+│   ├── AppFeature/                  // → TankFeature, GalleryFeature, SettingsFeature, HealthSyncFeature
+│   └── RootFeature/                 // → AppFeature, OnboardingFeature
+│
+├── Tests/
+│   ├── ModelsTests/
+│   ├── PaywallFeatureTests/
+│   ├── TankFeatureTests/
 │   │   └── __Snapshots__/
-│   └── ...
-└── Helpers/                         // test fixtures, mock builders
-
-PixfinWidget/                        // widget extension target
-PixfinWatch/                         // watchOS target
+│   └── ... (one test target per Sources/ target that has logic worth testing)
+│
+├── App/                             // iOS app Xcode target
+│   ├── PixfinApp.swift              // @main entry — instantiates RootFeature store
+│   ├── Resources/
+│   │   └── Assets.xcassets          // app icon, launch screen, global tokens
+│   ├── Localization/
+│   │   ├── Localizable.xcstrings    // shared user-facing strings
+│   │   └── InfoPlist.xcstrings      // permission prompts, app name
+│   ├── Scene/
+│   │   └── TankScene.swift          // SpriteKit — depends on TankFeature state
+│   └── Info.plist / xcconfig
+│
+├── Widget/                          // widget extension Xcode target
+│   ├── PixfinWidget.swift
+│   └── Info.plist
+│
+└── Watch/                           // watchOS Xcode target
+    ├── PixfinWatchApp.swift
+    └── Info.plist
 ```
 
-### 4.2 Why a single target
-- **Simpler setup** — no per-package `Package.swift` boilerplate, no path-reference juggling
-- **Faster initial iteration** — adding a feature is "create a folder, drop in files," nothing else
-- **Smaller cognitive surface for a solo dev** — Xcode treats it as one project to reason about
-- **Avoids SPM compile-time overhead** that compounds at 15+ internal packages
-- **No need to extract until pain appears** — defer modularization until app size or build time actually justifies it
+**Per-feature String Catalogs** live next to their feature target (`Sources/EncyclopediaFeature/Resources/Encyclopedia.xcstrings`, `Sources/DecorStoreFeature/Resources/Decor.xcstrings` — per §3.3). Global strings (chrome, nav, errors) stay in `App/Localization/Localizable.xcstrings`.
 
-### 4.3 Cross-target file sharing
+### 4.2 Xcode target → package product wiring
 
-Watch and Widget extensions are separate targets (Apple requires). Files needed by multiple targets use Xcode **Target Membership** rather than packages.
+Each Apple-required target depends only on the package products it actually uses:
 
-Common shared files (typical target membership):
+| Target | Package products it depends on |
+|---|---|
+| iOS app (`App/`) | `RootFeature` (transitively pulls everything) |
+| Widget extension (`Widget/`) | `Models`, `SharedUI`, `TankFeature` (read-only — uses pre-baked sprite atlases, not the live SpriteKit scene) |
+| Watch app (`Watch/`) | `Models`, `SharedUI`, `WaterLogFeature`, `HealthSyncFeature`, `TankFeature` (state read for complications) |
 
-| File / folder | iOS app | Widget | Watch |
-|---|---|---|---|
-| `Models/` (Tank, Fish, etc.) | ✅ | ✅ | ✅ |
-| `UI/` design tokens | ✅ | ✅ | ✅ |
-| `Features/Tank/TankFeature.swift` (state, action, reducer) | ✅ | ✅ | partial |
-| `Scene/TankScene.swift` (SpriteKit) | ✅ | ❌ (widget uses pre-baked atlases) | ❌ |
-| `Dependencies/HealthKitClient.swift` | ✅ | ❌ | ✅ |
-| `Dependencies/StoreKitClient.swift` | ✅ | ❌ | ❌ |
+Per-file Target Membership reduces to **zero**. If a file needs to be in a target, it lives in a package product that target imports.
 
-When a file's target membership keeps growing across all three, that's the signal to extract — but only then.
+### 4.3 Why per-feature SPM targets (over single-target)
 
-### 4.4 Internal organization rules (convention, not enforced by Xcode)
+- **Cross-target sharing without the matrix.** Widget + Watch each declare their package-product dependencies once. No per-file Target Membership checkboxes.
+- **Compile-time layering enforcement.** A feature target *cannot* import a sibling that isn't in its `dependencies:` list — the compiler blocks it. The "no cross-feature imports" rule from §4.4 stops being convention and becomes a build error.
+- **Testable in isolation.** Each feature target gets its own test target — no test-helper bleed between unrelated features.
+- **Better incremental builds at scale.** Touching `EncyclopediaFeature` recompiles `EncyclopediaFeature` + `FishDetailFeature` + `GalleryFeature` + `RootFeature`, not the whole app.
+- **Forces clean delegation.** TCA's `delegate(.X)` actions become the contract between targets; child features stay leaves and never import parents.
 
-- **Features are folders, not packages.** But the discipline still applies:
-  - A feature only imports from `Models/`, `UI/`, `Dependencies/`, and external packages
-  - **No cross-feature imports.** If `TankFeature` and `WaterLogFeature` need to communicate, the shared concern lifts into `AppFeature` or into `Models/` via `@Shared` state
-- **Dependencies are stateless leaves.** No Dependency client imports a feature, ever
-- This is self-discipline. The cost of breaking it is technical debt; the cost of enforcing it via SPM is solo-dev velocity. We accept the trade.
+The trade is up-front Package.swift plumbing and a small Xcode/SPM overhead at ~15 targets. Acceptable price for solving the three-target sharing problem at v1.
+
+### 4.4 Dependency rules (compiler-enforced)
+
+The dependency graph is a strict DAG. Direction rules:
+
+- **Models** has zero internal deps — it is the bottom of the graph.
+- **SharedUI** and **Dependencies** depend only on `Models`.
+- **Leaf features** (Paywall, Encyclopedia, FishSimulation, Progression, WaterLog, HealthSync, Onboarding) depend on `Models`, `SharedUI`, `Dependencies` — and nothing else feature-shaped.
+- **Mid-tier features** (ThemePicker, DecorStore, FishDetail, Gallery, Settings) may depend on leaf features they present. They never depend on each other.
+- **TankFeature** is the thick aggregator — depends on every sub-feature it composes (FishSimulation, Progression, FishDetail, WaterLog, ThemePicker, DecorStore).
+- **AppFeature** depends on the three tab features + HealthSync.
+- **RootFeature** depends on `AppFeature` + `OnboardingFeature`.
+
+Convention layered on top of the compiler:
+
+- **Children expose `delegate` actions only; parents react.** The leaf rule `PaywallFeature` → presentable from any feature only works because `PaywallFeature` imports zero feature targets. Same for `EncyclopediaFeature`.
+- **Entry-point context flows down via `State.init(entryPoint:)`; results flow up via `delegate(...)`.** The paywall doesn't need to know who triggered it — just that an enum case identifies the trigger for analytics and post-purchase routing the parent owns.
+- **`Dependencies/` clients never import a feature.** Stateless leaves.
+
+If a planned dependency would create a cycle, lift the shared concern into `Models/` (via `@Shared` state) or into a new leaf feature. This rule is what prevents the navigation graph from collapsing back into a tangle.
 
 ---
 
@@ -397,23 +411,27 @@ Returns Timeline of TankEntry snapshots (every 15min for next hour)
 
 ### 12.2 File layout per feature
 
-Each feature is a folder inside `Features/`:
+Each feature is its own SPM target under `Sources/`:
 
 ```
-Features/Tank/
-├── TankFeature.swift          // reducer (State, Action, Reducer body)
+Sources/TankFeature/
+├── TankFeature.swift          // reducer (State, Action, Reducer body) — internal types stay `internal`
 ├── TankFeature+State.swift    // state extension if it gets large
 ├── TankFeature+Action.swift   // action extension if it gets large
 ├── TankFeature+Effects.swift  // effect helpers
-├── TankView.swift             // SwiftUI entry
-└── Views/
-    └── ...subviews
+├── TankView.swift             // SwiftUI entry — `public` so AppFeature can mount it
+├── Views/
+│   └── ...subviews
+└── Resources/                 // optional — only if the feature owns a String Catalog or asset
+    └── Tank.xcstrings
 ```
 
-Tests for that feature live in a parallel structure under `PixfinTests/`:
+Public API surface is intentionally narrow: only the `Reducer` type and its top-level `View` are `public`. State / Action are `public` because parents need to compose them, but their stored properties stay `internal` (or `package` once that becomes ergonomic).
+
+Tests live in a sibling test target:
 
 ```
-PixfinTests/Features/Tank/
+Tests/TankFeatureTests/
 ├── TankFeatureTests.swift
 └── __Snapshots__/
 ```
@@ -422,7 +440,7 @@ PixfinTests/Features/Tank/
 
 ## 13. External Swift Packages
 
-Pinned via SPM in `Package.swift`:
+Pinned in the root `Package.swift` and made available to internal targets that declare them as dependencies (e.g., every `*Feature` target depends on `ComposableArchitecture`; only `Dependencies` depends on Sentry / TelemetryDeck):
 
 | Package | Purpose |
 |---|---|
