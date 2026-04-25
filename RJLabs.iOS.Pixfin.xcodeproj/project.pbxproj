@@ -74,6 +74,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		D9436DF82F9D86FF0089792A /* Pixfin.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pixfin.entitlements; sourceTree = "<group>"; };
+		D9436DF92F9D87A70089792A /* PixfinWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWidget.entitlements; sourceTree = "<group>"; };
+		D9436DFA2F9D87C50089792A /* PixfinWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWatch.entitlements; sourceTree = "<group>"; };
 		D96FA46D2F9D725900F132C1 /* Pixfin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pixfin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9D424812F9D753F00AA6E97 /* PixfinWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PixfinWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9D424832F9D753F00AA6E97 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
@@ -142,10 +145,10 @@
 			children = (
 				D9F6DAC42F9D6A87004E9E13 /* Package.swift */,
 				D9F6DAE02F9D6DB6004E9E13 /* App */,
+				D9D424AB2F9D791100AA6E97 /* Watch */,
+				D9D424972F9D764600AA6E97 /* Widget */,
 				D9F6DACE2F9D6D56004E9E13 /* Sources */,
 				D9F6DAD72F9D6D56004E9E13 /* Tests */,
-				D9D424972F9D764600AA6E97 /* Widget */,
-				D9D424AB2F9D791100AA6E97 /* Watch */,
 				D9D424822F9D753F00AA6E97 /* Frameworks */,
 				D96271872F9CFC1A00CD962C /* Products */,
 			);
@@ -196,6 +199,7 @@
 		D9D424AC2F9D7B7300AA6E97 /* Configs */ = {
 			isa = PBXGroup;
 			children = (
+				D9436DF82F9D86FF0089792A /* Pixfin.entitlements */,
 				D9D424B02F9D7BC400AA6E97 /* Release.xcconfig */,
 				D9D424AF2F9D7BB800AA6E97 /* Debug.xcconfig */,
 				D9D424AD2F9D7B8A00AA6E97 /* Shared.xcconfig */,
@@ -206,6 +210,7 @@
 		D9D424B42F9D7D7600AA6E97 /* Configs */ = {
 			isa = PBXGroup;
 			children = (
+				D9436DF92F9D87A70089792A /* PixfinWidget.entitlements */,
 				D9D424B12F9D7D7600AA6E97 /* Debug.xcconfig */,
 				D9D424B22F9D7D7600AA6E97 /* Release.xcconfig */,
 				D9D424B32F9D7D7600AA6E97 /* Shared.xcconfig */,
@@ -216,6 +221,7 @@
 		D9D424BB2F9D7D7F00AA6E97 /* Configs */ = {
 			isa = PBXGroup;
 			children = (
+				D9436DFA2F9D87C50089792A /* PixfinWatch.entitlements */,
 				D9D424B82F9D7D7F00AA6E97 /* Debug.xcconfig */,
 				D9D424B92F9D7D7F00AA6E97 /* Release.xcconfig */,
 				D9D424BA2F9D7D7F00AA6E97 /* Shared.xcconfig */,
@@ -627,6 +633,7 @@
 				APP_DISPLAY_NAME = "$(APP_DISPLAY_NAME)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = App/Configs/Pixfin.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
 				ENABLE_APP_SANDBOX = YES;
@@ -671,6 +678,7 @@
 				APP_DISPLAY_NAME = "$(APP_DISPLAY_NAME)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = App/Configs/Pixfin.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
 				ENABLE_APP_SANDBOX = YES;
@@ -714,6 +722,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = Widget/Configs/PixfinWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -750,6 +759,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = Widget/Configs/PixfinWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -788,6 +798,7 @@
 				APP_DISPLAY_NAME = "$(APP_DISPLAY_NAME)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Watch/Configs/PixfinWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
 				ENABLE_PREVIEWS = YES;
@@ -821,6 +832,7 @@
 				APP_DISPLAY_NAME = "$(APP_DISPLAY_NAME)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Watch/Configs/PixfinWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
 				ENABLE_PREVIEWS = YES;
