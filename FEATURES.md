@@ -1,7 +1,10 @@
 # Pixfin — Feature Specification
 
 > Multi-metric pixel-aquarium iOS app. Daily habits grow the tank.
-> **Targets:** US + GB English-speaking iOS users. Free with optional lifetime unlock IAP.
+> **Available in:** worldwide via the App Store (excludes China mainland)
+> **Actively marketed in:** US + GB (English-speaking iOS users)
+> **Localized to:** English (en-US) — non-English users fall back to English at launch
+> **Monetization:** subscription-first ($29.99/yr or $4.99/mo with 7-day free trial); free tier with light family-safe banner ads
 > **Launch channel:** organic TikTok/Instagram (per PixelPot's proven playbook).
 
 ---
@@ -278,8 +281,19 @@ Ordered by evidence strength, then estimated value:
 ## 7. Launch strategy
 
 ### Markets
-- US (primary) + GB (secondary) — both validated for "virtual aquarium" demand
-- English-only UI at launch (matches PixelPot's approach)
+
+| Dimension | Decision |
+|---|---|
+| **App Store availability** | Worldwide — all countries except **China mainland** (deliberately excluded to avoid stricter content review, ICP filing, and PIPL compliance burden) |
+| **Active marketing markets** | US (primary) + GB (secondary) — both validated for "virtual aquarium" demand at popularity ~28 |
+| **UI / content localization** | English (en-US) only at launch. Non-English users fall back to English without a rating penalty (no advertising in their markets) |
+| **App Store metadata language** | English (en-US) only — keyword research is already done for US + GB |
+| **Privacy compliance** | Worldwide-ready via UMP consent (EEA / UK), CCPA (US), and a globally-applicable privacy policy. No additional legal work needed to accept installs from other regions. |
+| **Future localization triggers** | Add Spanish if US Hispanic + LatAm organic installs cross 10% of the base; Portuguese if Brazil >5%; Japanese if Japan >5% (PixelPot's home market — likely strong organic). Decide post-launch with real data. |
+
+US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syria — App Store Connect handles this, no manual config required.
+
+**Why worldwide instead of US/GB-only:** distribution scope is independent of marketing scope. The marginal cost of accepting installs from other regions is zero (CloudKit, HealthKit, AdMob, StoreKit all work globally; UMP + privacy policy already cover the legal surface). PixelPot launched in JP with English-only UI and reached global organic virality — same playbook applies here.
 
 ### Distribution channel
 - **Organic TikTok/Instagram** — PixelPot's proven channel ($0 ad spend → $173k MRR)
