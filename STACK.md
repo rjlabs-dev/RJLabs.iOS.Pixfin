@@ -15,7 +15,7 @@
 | **Swift** | 6+ (strict concurrency on by default) |
 | **Xcode** | 26+ |
 | **Dependency manager** | Swift Package Manager only |
-| **Build config** | `xcconfig` files per environment (Debug, Release, Beta) |
+| **Build config** | Two `xcconfig` files: `Debug` (dev bundle ID, `.dev` App Group, side-by-side installable, StoreKit Sandbox) and `Release` (used unchanged for TestFlight and App Store). No staging config — there is no backend, no CloudKit Public DB, and no sharing/social surface ever planned, so nothing to stage. |
 
 We accept the audience trade-off of an iOS 26 floor in exchange for design fidelity. Liquid Glass is a non-negotiable requirement — the entire UI assumes it. No fallback chrome for older iOS versions, no `if #available` branches around glass surfaces.
 
