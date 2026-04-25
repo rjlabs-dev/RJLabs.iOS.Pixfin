@@ -133,6 +133,22 @@ The SKScene reads the latest TCA state via a `WeakStoreReference` and updates no
 - **Future locale additions** (Spanish / Portuguese / Japanese — triggers in FEATURES.md §7) ship via standard Xcode `.xliff` export → human translator → `.xliff` import. No third-party translation SDK in v1.
 - **Strict rule (enforced from day one):** zero hardcoded user-facing strings in code. Every string runs through the catalog even while only English is supported. SwiftLint custom rule flags any literal `String` passed to `Text(_:)`, `Label(_:)`, alert titles, etc. that's not a `LocalizedStringKey`. Prevents painful retrofitting when locales are added.
 
+### 3.4 Light + dark mode
+
+- Pixfin follows the user's **system Appearance** — no in-app override toggle in v1. Per FEATURES.md §3.18.
+- **Color sourcing rules (enforced in code review):**
+  - SwiftUI semantic colors only: `.primary`, `.secondary`, `.tertiary`, `.accentColor`, `.background`, `Color(.systemBackground)`, etc.
+  - Custom colors live as named entries in `Assets.xcassets/*.colorset` with both *Any Appearance* and *Dark* variants set
+  - **No hex literals in Swift code.** SwiftLint custom rule flags `Color(red:green:blue:)`, `UIColor(red:...)`, and any `init(hex:)` extension call outside the asset-catalog wrapper layer.
+- **Liquid Glass material** adapts automatically — no per-mode tuning needed for the chrome.
+- **SpriteKit tank scene:**
+  - Sprite atlases (fish, plants, decor) are shared across modes — pixel art is mode-invariant.
+  - The scene's **tonal / lighting layer** swaps based on `traitCollection.userInterfaceStyle`: water gradient, light-caustic shader uniforms, and ambient overlay color shift between Light and Dark.
+  - `TankScene.didChangeColorScheme(_:)` is invoked from the SwiftUI wrapper via `onChange(of: colorScheme)` to update uniforms without rebuilding the scene tree.
+- **Widget timeline** invalidates and rebuilds entries when system appearance changes — `WidgetCenter.shared.reloadAllTimelines()` triggered from `traitCollectionDidChange`.
+- **Testing:** `swift-snapshot-testing` captures every reducer's view in both `.light` and `.dark` color schemes. Snapshot diff failures block merge.
+- **Pre-launch asset audit:** every `*.colorset` and `*.imageset` in `Assets.xcassets` validated to have both Light and Dark appearance variants. CI script greps for missing entries.
+
 ---
 
 ## 4. Module structure

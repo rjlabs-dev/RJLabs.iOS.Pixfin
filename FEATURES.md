@@ -263,6 +263,20 @@ DATA  (red text — destructive actions)
 - **Localized via String Catalog** (per STACK.md §3.3) — every section header, row label, and confirmation dialog string lives in `Localizable.xcstrings`.
 - **Liquid Glass treatment** on grouped list backgrounds (per STACK.md §3.0); destructive red follows HIG semantic color tokens, not custom hex values.
 
+### 3.18 — Light + dark mode support
+
+- **Source:** standard iOS HIG expectation; system-wide Appearance preference users expect every well-built app to honor.
+- **Default behavior:** Pixfin follows the user's **system Appearance setting** (Light / Dark / Auto). No in-app override toggle in v1 — respecting the system setting is the HIG-compliant baseline.
+- **Every surface verified in both modes:**
+  - Chrome (tab bar, toolbars, sheets, buttons, lists, alerts) — automatic via SwiftUI semantic colors
+  - Liquid Glass material adapts automatically (Apple system behavior on iOS 26)
+  - The SpriteKit aquarium scene adapts: water tone, light caustics, and ambient color shift to feel right against both backgrounds. Pixel art sprite atlases stay shared (pixel art reads the same in both modes), but the scene's tonal / lighting layer changes.
+  - Widget and watch complications render correctly in both modes
+  - Onboarding, paywall, decor store, encyclopedia, settings — all tested in both modes
+- **No hex literals anywhere in code** (per STACK.md §3.4). All colors come from SwiftUI semantic tokens or named asset-catalog entries with both Light and Dark variants defined.
+- **Snapshot tests capture every screen in both modes** (per STACK.md §10) — regressions caught at PR time, never in TestFlight.
+- **Marketing assets:** App Store screenshots ship in both light and dark variants per locale; TikTok demo recordings cover both modes.
+
 ---
 
 ## 4. Monetization
