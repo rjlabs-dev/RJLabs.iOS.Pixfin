@@ -230,6 +230,55 @@ Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drin
   - Settings → "Pixfin Premium" row
 - **Dismissal:** always a clear ✕ button, top-right corner. Never trap the user. Never gate the core mechanic behind the paywall.
 
+### 3.18 — Settings screen
+
+- **Source:** PixelPot Settings layout (subscription card at top, "How to Add Widget" help modal, HealthKit status row, destructive-action red text) + cross-app patterns (CCPA/GDPR data deletion, ATT/UMP re-show, restore purchases). Adapts to Pixfin's specific permission and monetization surfaces.
+- **Layout (top to bottom, grouped sections with HIG-stock List inset style):**
+
+```
+SUBSCRIPTION
+└── Current Plan card                       → routes to PaywallFeature (§3.17)
+                                              "Free Plan · Get themes, decor, personalities"
+                                              or "Yearly Premium · Renews [date]"
+
+PERMISSIONS & PRIVACY
+├── HealthKit                · Connected    → deep-link to Health app permissions
+├── Notifications            · 4 enabled    → per-category toggles screen
+├── Quiet Hours              · 22:00–07:00  → time-window picker (matches §3.6)
+└── Tracking & Ads                          → ATT + UMP re-prompt, current status visible
+
+APPEARANCE
+└── Theme                                   → routes to ThemeStoreFeature (§3.8)
+
+HELP
+├── How to Add Widget                       → modal with 4-step iOS widget instructions
+├── Replay onboarding tour                  → re-runs §3.11 sequence from screen 1
+└── Restore Purchases                       → triggers StoreKit transaction restore
+
+ABOUT
+├── Version
+├── Contact Support                         → mailto: with diagnostic info
+├── Store Page                              → opens App Store listing
+└── Write a Review                          → SKStoreReviewController.requestReview()
+
+LEGAL
+├── Terms of Service                        → in-app SafariView
+└── Privacy Policy                          → in-app SafariView
+
+DATA  (red text — destructive actions)
+├── Reset current tank                      → confirmation dialog, then resets in-progress tank
+└── Delete all my data                      → CCPA/GDPR compliance, full local + iCloud wipe with confirmation
+```
+
+- **"How to Add Widget" modal** — directly borrowed from PixelPot. Critical because the home-screen widget is the killer feature (§3.1) and most iOS users don't know the long-press → Edit → search → add flow. Four-step instruction list, "Got it" CTA, ✕ to dismiss. Surface in Settings (always accessible) AND show once as a soft prompt after first tank starts (skippable).
+- **HealthKit status row** — green "Connected" when permissions are granted; red "Not Connected" if user revoked. Tap deep-links to Apple Health → Sources → Pixfin so the user can fix it without leaving the app context.
+- **Tracking & Ads row** — single entry that reflects ATT decision ("Allowed" / "Limited") and UMP consent (EEA/UK only). Tapping shows current status + button to re-prompt. Required for users who change their mind about ATT/UMP after onboarding.
+- **Replay onboarding tour** — re-runs the 7-step §3.11 sequence from the start. Useful for users who skipped permissions and want to revisit, OR for users who want to re-see the value-establishing screens.
+- **Restore Purchases** — must be visible here in addition to the paywall (Apple guideline). Triggers `Transaction.currentEntitlements` and updates `iapEntitlements` shared state.
+- **Destructive actions in red** — "Reset current tank" and "Delete all my data" both show confirmation dialogs before executing. "Delete all my data" is the CCPA/GDPR right-to-deletion implementation: wipes local SwiftData, removes CloudKit private DB records, signs out (if applicable), returns to onboarding.
+- **Localized via String Catalog** (per STACK.md §3.3) — every section header, row label, and confirmation dialog string lives in `Localizable.xcstrings`.
+- **Liquid Glass treatment** on grouped list backgrounds (per STACK.md §3.0); destructive red follows HIG semantic color tokens, not custom hex values.
+
 ---
 
 ## 4. Monetization
