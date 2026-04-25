@@ -5,8 +5,7 @@ let package = Package(
     name: "Pixfin",
     defaultLocalization: "en",
     platforms: [
-        .iOS(.v26),
-        .watchOS(.v26),
+        .iOS(.v26)
     ],
     products: [
         .library(name: "Models",       targets: ["Models"]),

@@ -7,22 +7,22 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		D9F6D9932F9D6783004E9E13 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D9F6D9902F9D6783004E9E13 /* Assets.xcassets */; };
-		D9F6D9942F9D6783004E9E13 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6D9912F9D6783004E9E13 /* ContentView.swift */; };
-		D9F6D9952F9D6783004E9E13 /* RJLabs_iOS_PixfinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6D9922F9D6783004E9E13 /* RJLabs_iOS_PixfinApp.swift */; };
-		D9F6DAD82F9D6D56004E9E13 /* ModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DAD12F9D6D56004E9E13 /* ModelsTests.swift */; };
-		D9F6DAD92F9D6D56004E9E13 /* AppDependenciesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DACF2F9D6D56004E9E13 /* AppDependenciesTests.swift */; };
-		D9F6DADA2F9D6D56004E9E13 /* SharedUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DAD52F9D6D56004E9E13 /* SharedUITests.swift */; };
-		D9F6DADB2F9D6D56004E9E13 /* RootFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DAD32F9D6D56004E9E13 /* RootFeatureTests.swift */; };
-		D9F6DADC2F9D6D56004E9E13 /* RootFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DACA2F9D6D56004E9E13 /* RootFeature.swift */; };
-		D9F6DADD2F9D6D56004E9E13 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DAC82F9D6D56004E9E13 /* Models.swift */; };
-		D9F6DADE2F9D6D56004E9E13 /* SharedUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DACC2F9D6D56004E9E13 /* SharedUI.swift */; };
-		D9F6DADF2F9D6D56004E9E13 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DAC62F9D6D56004E9E13 /* AppDependencies.swift */; };
-		D9F6DAE32F9D6EB7004E9E13 /* RootFeature in Frameworks */ = {isa = PBXBuildFile; productRef = D9F6DAE22F9D6EB7004E9E13 /* RootFeature */; };
+		D96FA45C2F9D725900F132C1 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6D9912F9D6783004E9E13 /* ContentView.swift */; };
+		D96FA45D2F9D725900F132C1 /* ModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DAD12F9D6D56004E9E13 /* ModelsTests.swift */; };
+		D96FA45E2F9D725900F132C1 /* AppDependenciesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DACF2F9D6D56004E9E13 /* AppDependenciesTests.swift */; };
+		D96FA45F2F9D725900F132C1 /* SharedUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DAD52F9D6D56004E9E13 /* SharedUITests.swift */; };
+		D96FA4602F9D725900F132C1 /* RootFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DAD32F9D6D56004E9E13 /* RootFeatureTests.swift */; };
+		D96FA4612F9D725900F132C1 /* RootFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DACA2F9D6D56004E9E13 /* RootFeature.swift */; };
+		D96FA4622F9D725900F132C1 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DAC82F9D6D56004E9E13 /* Models.swift */; };
+		D96FA4632F9D725900F132C1 /* SharedUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DACC2F9D6D56004E9E13 /* SharedUI.swift */; };
+		D96FA4642F9D725900F132C1 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DAC62F9D6D56004E9E13 /* AppDependencies.swift */; };
+		D96FA4652F9D725900F132C1 /* RJLabs_iOS_PixfinApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6D9922F9D6783004E9E13 /* RJLabs_iOS_PixfinApp.swift */; };
+		D96FA4672F9D725900F132C1 /* RootFeature in Frameworks */ = {isa = PBXBuildFile; productRef = D96FA45A2F9D725900F132C1 /* RootFeature */; };
+		D96FA4692F9D725900F132C1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D9F6D9902F9D6783004E9E13 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		D96271862F9CFC1A00CD962C /* RJLabs.iOS.Pixfin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RJLabs.iOS.Pixfin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D96FA46D2F9D725900F132C1 /* Pixfin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pixfin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9F6D9902F9D6783004E9E13 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D9F6D9912F9D6783004E9E13 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		D9F6D9922F9D6783004E9E13 /* RJLabs_iOS_PixfinApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RJLabs_iOS_PixfinApp.swift; sourceTree = "<group>"; };
@@ -38,11 +38,11 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		D96271832F9CFC1A00CD962C /* Frameworks */ = {
+		D96FA4662F9D725900F132C1 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D9F6DAE32F9D6EB7004E9E13 /* RootFeature in Frameworks */,
+				D96FA4672F9D725900F132C1 /* RootFeature in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -63,7 +63,7 @@
 		D96271872F9CFC1A00CD962C /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				D96271862F9CFC1A00CD962C /* RJLabs.iOS.Pixfin.app */,
+				D96FA46D2F9D725900F132C1 /* Pixfin.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -167,24 +167,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		D96271852F9CFC1A00CD962C /* RJLabs.iOS.Pixfin */ = {
+		D96FA4592F9D725900F132C1 /* Pixfin */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = D96271912F9CFC1B00CD962C /* Build configuration list for PBXNativeTarget "RJLabs.iOS.Pixfin" */;
+			buildConfigurationList = D96FA46A2F9D725900F132C1 /* Build configuration list for PBXNativeTarget "Pixfin" */;
 			buildPhases = (
-				D96271822F9CFC1A00CD962C /* Sources */,
-				D96271832F9CFC1A00CD962C /* Frameworks */,
-				D96271842F9CFC1A00CD962C /* Resources */,
+				D96FA45B2F9D725900F132C1 /* Sources */,
+				D96FA4662F9D725900F132C1 /* Frameworks */,
+				D96FA4682F9D725900F132C1 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
-			name = RJLabs.iOS.Pixfin;
+			name = Pixfin;
 			packageProductDependencies = (
-				D9F6DAE22F9D6EB7004E9E13 /* RootFeature */,
+				D96FA45A2F9D725900F132C1 /* RootFeature */,
 			);
 			productName = RJLabs.iOS.Pixfin;
-			productReference = D96271862F9CFC1A00CD962C /* RJLabs.iOS.Pixfin.app */;
+			productReference = D96FA46D2F9D725900F132C1 /* Pixfin.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -196,11 +196,6 @@
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2640;
 				LastUpgradeCheck = 2640;
-				TargetAttributes = {
-					D96271852F9CFC1A00CD962C = {
-						CreatedOnToolsVersion = 26.4.1;
-					};
-				};
 			};
 			buildConfigurationList = D96271812F9CFC1A00CD962C /* Build configuration list for PBXProject "RJLabs.iOS.Pixfin" */;
 			developmentRegion = en;
@@ -219,37 +214,37 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				D96271852F9CFC1A00CD962C /* RJLabs.iOS.Pixfin */,
+				D96FA4592F9D725900F132C1 /* Pixfin */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		D96271842F9CFC1A00CD962C /* Resources */ = {
+		D96FA4682F9D725900F132C1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D9F6D9932F9D6783004E9E13 /* Assets.xcassets in Resources */,
+				D96FA4692F9D725900F132C1 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		D96271822F9CFC1A00CD962C /* Sources */ = {
+		D96FA45B2F9D725900F132C1 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D9F6D9942F9D6783004E9E13 /* ContentView.swift in Sources */,
-				D9F6DAD82F9D6D56004E9E13 /* ModelsTests.swift in Sources */,
-				D9F6DAD92F9D6D56004E9E13 /* AppDependenciesTests.swift in Sources */,
-				D9F6DADA2F9D6D56004E9E13 /* SharedUITests.swift in Sources */,
-				D9F6DADB2F9D6D56004E9E13 /* RootFeatureTests.swift in Sources */,
-				D9F6DADC2F9D6D56004E9E13 /* RootFeature.swift in Sources */,
-				D9F6DADD2F9D6D56004E9E13 /* Models.swift in Sources */,
-				D9F6DADE2F9D6D56004E9E13 /* SharedUI.swift in Sources */,
-				D9F6DADF2F9D6D56004E9E13 /* AppDependencies.swift in Sources */,
-				D9F6D9952F9D6783004E9E13 /* RJLabs_iOS_PixfinApp.swift in Sources */,
+				D96FA45C2F9D725900F132C1 /* ContentView.swift in Sources */,
+				D96FA45D2F9D725900F132C1 /* ModelsTests.swift in Sources */,
+				D96FA45E2F9D725900F132C1 /* AppDependenciesTests.swift in Sources */,
+				D96FA45F2F9D725900F132C1 /* SharedUITests.swift in Sources */,
+				D96FA4602F9D725900F132C1 /* RootFeatureTests.swift in Sources */,
+				D96FA4612F9D725900F132C1 /* RootFeature.swift in Sources */,
+				D96FA4622F9D725900F132C1 /* Models.swift in Sources */,
+				D96FA4632F9D725900F132C1 /* SharedUI.swift in Sources */,
+				D96FA4642F9D725900F132C1 /* AppDependencies.swift in Sources */,
+				D96FA4652F9D725900F132C1 /* RJLabs_iOS_PixfinApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -370,7 +365,7 @@
 			};
 			name = Release;
 		};
-		D96271922F9CFC1B00CD962C /* Debug */ = {
+		D96FA46B2F9D725900F132C1 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -400,19 +395,19 @@
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator xros xrsimulator";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TARGETED_DEVICE_FAMILY = "1,2";
 				XROS_DEPLOYMENT_TARGET = 26.0;
 			};
 			name = Debug;
 		};
-		D96271932F9CFC1B00CD962C /* Release */ = {
+		D96FA46C2F9D725900F132C1 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -442,14 +437,14 @@
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator xros xrsimulator";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
+				TARGETED_DEVICE_FAMILY = "1,2";
 				XROS_DEPLOYMENT_TARGET = 26.0;
 			};
 			name = Release;
@@ -466,11 +461,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		D96271912F9CFC1B00CD962C /* Build configuration list for PBXNativeTarget "RJLabs.iOS.Pixfin" */ = {
+		D96FA46A2F9D725900F132C1 /* Build configuration list for PBXNativeTarget "Pixfin" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				D96271922F9CFC1B00CD962C /* Debug */,
-				D96271932F9CFC1B00CD962C /* Release */,
+				D96FA46B2F9D725900F132C1 /* Debug */,
+				D96FA46C2F9D725900F132C1 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -485,7 +480,7 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		D9F6DAE22F9D6EB7004E9E13 /* RootFeature */ = {
+		D96FA45A2F9D725900F132C1 /* RootFeature */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = RootFeature;
 		};
