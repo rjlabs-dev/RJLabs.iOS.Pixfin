@@ -206,6 +206,30 @@ Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drin
 - Each pill is **tappable** to navigate to the corresponding detail surface: Tanks → Gallery, Decor → Decor Store, Days → expanded stats
 - For active subscribers, a fourth pill optionally shows **"Days remaining in this seasonal pack"** while a themed decor drop is in its limited-time window — gentle scarcity nudge, never a countdown nag
 
+### 3.17 — Paywall presentation
+
+- **Source / inspiration:** PixelPot paywall structure (educational explainer, visual gallery, recommended-tier highlighting) — adapted to Pixfin's subscription-only model from §4.
+- **Screen architecture (top to bottom):**
+  1. **Hero** — bold headline + emotional subhead. Starting copy: *"Your aquarium, customized."* / *"Subscribe to unlock premium themes, fish personalities, and exclusive decor."*
+  2. **"What's Included?" comparison** — three side-by-side cards (Free / Monthly / Yearly). Each card lists feature inclusions with check / dash icons. Yearly is visually emphasized (gold accent, "Recommended" badge, "7-day free trial" callout).
+  3. **Visual gallery strip** — horizontally scrollable previews showing: premium theme samples (Tropical Reef, Deep Sea), decor variety (rare items beside common), and fish personality archetype examples. **Strongest selling element** — show, don't tell. Inspired by PixelPot's "Pots You Can Create with Gold" photo strip.
+  4. **Subscription tier cards** (the actual purchase surface):
+     - **Yearly $29.99 / yr** — gold-accented border, "Recommended" badge, 7-day free trial callout, primary CTA
+     - **Monthly $4.99 / mo** — plain card, secondary CTA
+  5. **Restore Purchases** link, prominently visible
+  6. **Apple-required auto-renewal disclaimer** — verbatim Apple boilerplate
+  7. **Terms of Use** | **Privacy Policy** links
+- **Visual treatment:** Liquid Glass material on tier cards (per STACK.md §3.0). Gold accent reserved for the Yearly / "Recommended" tier; Monthly stays neutral.
+- **No "Single Purchase" tier in v1.** PixelPot offers Gold Seed (3,99 €) / Silver Seed (1,99 €) as a try-before-subscribe lever. We rejected separate IAPs in §4 ("avoids the Plant Nanny got greedy trap"). Reconsider only if post-launch churn data shows meaningful demand for a single-tank trial.
+- **Anti-pattern explicitly avoided:** PixelPot's Gold Plan and Silver Plan are both **5,99 €/month** in their screenshots — identical pricing across two tiers is a degenerate choice (no rational user picks Silver). Pixfin's $29.99/yr vs $4.99/mo spread is intentionally differentiated (~50% effective discount on yearly).
+- **Localization:** every string above lives in `Localizable.xcstrings`; the auto-renewal disclaimer lives there too — never hardcoded (per STACK.md §3.3).
+- **Entry points to the paywall** (in v1):
+  - Tapping a subscription-gated theme in `ThemeStoreFeature`
+  - Tapping a subscription-gated decor item in `DecorStoreFeature`
+  - Tapping a "Pro" badge anywhere on a personality / advanced-stats surface
+  - Settings → "Pixfin Premium" row
+- **Dismissal:** always a clear ✕ button, top-right corner. Never trap the user. Never gate the core mechanic behind the paywall.
+
 ---
 
 ## 4. Monetization
