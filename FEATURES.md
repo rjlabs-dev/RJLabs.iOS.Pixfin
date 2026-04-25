@@ -4,7 +4,7 @@
 > **Available in:** worldwide via the App Store (excludes China mainland)
 > **Actively marketed in:** US + GB (English-speaking iOS users)
 > **Localized to:** English (en-US) — non-English users fall back to English at launch
-> **Monetization:** subscription-first ($29.99/yr or $4.99/mo with 7-day free trial); free tier with light family-safe banner ads
+> **Monetization:** subscription-first ($29.99/yr or $4.99/mo with 7-day free trial); **ad-free forever** — no banner ads, no interstitials, no tracking
 > **Launch channel:** organic TikTok/Instagram (per PixelPot's proven playbook).
 
 ---
@@ -125,21 +125,9 @@ Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drin
   - **Composite tank score** — sum of all metrics contributed across every tank ever (single vanity number that grows from Day 1, even before the first tank completes; gives early-stage users a number they can watch climb)
 - **Friendly empty state** when no tanks are complete: *"Your reef awaits"* + clear instruction *"Keep walking, sleeping, and hydrating — your first tank is forming."* Avoid PixelPot's harsh "Plants Grown: 0" framing.
 
-### 3.10 — Family-safe ad provider
-- **Source:** DWA "ads displayed nudity in a kid-friendly app" (1 review, 5★→2★)
-- **Network:** Google AdMob with strict family-safe configuration
-- **Content rating cap:** G (general audiences) — prevents DWA's failure mode
-- **Personalization:** OFF (non-personalized ads only, NPA mode globally)
-- **COPPA flag:** TFCD enabled (Tag for Child-Directed Treatment)
-- **GDPR consent:** Google UMP SDK
-- **Placement:** banner ads only, on secondary screens (Settings, Gallery, Stats) — never on the main Tank screen
-- **Never:** interstitials, autoplay video, ad-gated unlocks (DWA pain point: "no ads available, can't unlock fish")
-- Marketable as "safe for kids" — competitive moat
-- Ads only in free tier; subscription removes them
+### 3.10 — Onboarding (value-first, permissions after)
 
-### 3.11 — Onboarding (value-first, permissions after)
-
-**Source / inspiration:** PixelPot's onboarding — three explainer screens before the HealthKit prompt. By the time the system permission sheet appears, the user has invested attention and mentally committed. Pixfin extends the same pattern but covers more permissions because of the multi-metric scope.
+**Source / inspiration:** PixelPot's onboarding — three explainer screens before the HealthKit prompt. By the time the system permission sheet appears, the user has invested attention and mentally committed.
 
 **Design language (every screen):** centered icon → bold headline → plain-language subhead (≤2 lines) → single primary CTA. Page indicator dots at the bottom show progress. Liquid Glass chrome (STACK.md §3.0 / §3.3). Pixel art stays inside the SpriteKit scene only — onboarding is pure HIG-stock SwiftUI.
 
@@ -152,8 +140,6 @@ Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drin
 | 3 | Depth | **Real species, real stories** | Tap any fish to learn its species and the world it lives in. | Next |
 | 4 | HealthKit | **Connect Health** | We'll read steps, sleep, and mindful minutes from Apple Health. We never share this data. | Connect → opens Apple's system sheet (multi-toggle for Steps + Sleep Analysis + Mindful Sessions + write Water Intake) |
 | 5 | Notifications + quiet hours | **Stay in the loop** | Get a tap when something blooms. Set quiet hours so we never wake you. | Allow → notifications permission + inline quiet-hours time picker on the same screen |
-| 6 | UMP (EEA / UK only) | *(handled by Google UMP consent form)* | *(system-managed)* | *(system-managed)* |
-| 7 | ATT | **A tiny favor** | Pixfin shows light banner ads to support development. Allowing tracking helps fund future updates. | Continue → ATT prompt |
 
 **Rules:**
 
@@ -161,25 +147,24 @@ Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drin
 - **Skip-friendly.** Every permission can be declined and the app remains usable. Declined HealthKit shows a "manual logging only" path in Settings.
 - **Water tracking is manually logged** — no system permission required. Explained briefly on screen 1.
 - **Localized from day one.** Every string above lives in `Localizable.xcstrings`; every `NS*UsageDescription` lives in `InfoPlist.xcstrings`. **Explicit anti-pattern from PixelPot to avoid:** their English UI ships with a Japanese `NSHealthShareUsageDescription`, so the system sheet shows mismatched languages. Pixfin localizes all permission strings via String Catalogs to prevent this exact bug.
-- **AdMob SDK is NOT initialized until both UMP and ATT complete.** The `AdsClient` dependency stays inert until `OnboardingFeature` signals completion. See STACK.md §8.2 for the full consent flow.
-- **Order rule:** UMP → ATT → `GADMobileAds.start(...)`. UMP first because Google requires it; ATT before AdMob initialization because Apple requires it.
-- **Onboarding completion gate:** the user reaches the first-tank-creation flow only after step 7 (or step 6 in non-EEA/UK markets). Re-running onboarding from Settings is allowed for users who skipped permissions and want to revisit.
+- **No ATT, no UMP, no ad-network SDK.** Pixfin is ad-free; there is no IDFA access, no third-party tracking, no AdMob initialization. Privacy nutrition label declares "Data Not Used to Track You." Saves 2 onboarding steps and removes a meaningful App Store review surface.
+- **Onboarding completion gate:** the user reaches the first-tank-creation flow only after step 5. Re-running onboarding from Settings is allowed for users who skipped permissions and want to revisit.
 
-### 3.12 — Accessibility baseline
+### 3.11 — Accessibility baseline
 - **Source:** DWA "with declining eyesight I'd love for the numbers to be darker" (5★ user)
 - Dynamic Type support
 - VoiceOver labels for tank state ("Coral 60% complete, 3 rare fish present")
 - High-contrast mode
 
-### 3.13 — Fish naming + personality
+### 3.12 — Fish naming + personality
 - **Source:** DWA "wish I could name my fish" (star patty + multiple others); PP: 1 reviewer wanted customization. **[Strong]** evidence — promoted from v2 backlog.
 - **Single tap** on a fish → in-place reaction animation (see §3.2) — small delight, no UI takeover
-- **Long-press** on a fish → opens detail sheet with editable name, species, personality traits, and "did you know?" facts (links to §3.15 educational layer)
+- **Long-press** on a fish → opens detail sheet with editable name, species, personality traits, and "did you know?" facts (links to §3.14 educational layer)
 - **Naming is free** — pet-style attachment is a baseline expectation, not a premium gate
 - **Personality system is subscriber-only** — 4-6 personality archetypes per species ("Curious," "Calm," "Bold," "Shy," etc.) with subtle behavioral effects on swim patterns
 - Names + personalities persist across tanks (a fish you named keeps its identity when it joins the gallery)
 
-### 3.14 — Tank decor store
+### 3.13 — Tank decor store
 - **Source:** DWA "wish I could buy decorations" (allthecoolnicknameweretaken172), "little store from points earned" (Redvelvcake), detailed customization request (me-,-). **[Strong]** evidence — promoted from v2 backlog.
 - In-tank cosmetic items: rocks, anchors, treasure chests, ornaments, sand colors, background variants
 - Catalog browsable by category; tap to preview, drag to place inside the tank
@@ -187,7 +172,7 @@ Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drin
 - **Premium decor (~50% of catalog):** subscriber-only, refreshed monthly with seasonal / themed drops (consistent with §4's "early access to themed content drops" promise)
 - Decor placement state persists per tank in the gallery
 
-### 3.15 — Educational layer
+### 3.14 — Educational layer
 - **Source:** PP 3★ critique (2bmm0): "tulips sprout from dicotyledons, 3 tulips bloom from one branch — doesn't match real plants, feels off." **[Strong]** evidence — promoted from v2 backlog.
 - Real, biologically/botanically accurate species — not procedurally generated. Each fish and plant in Pixfin maps to a real-world species.
 - **"Did you know?" facts** surface via long-press on a fish or via the species detail sheet
@@ -196,17 +181,17 @@ Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drin
 - **Free tier — full access to the educational layer.** Doubles as TikTok-shareable marketing content ("did you know clownfish change sex?")
 - Quality leap over PixelPot's procedural-AI plant generation; turns "feels off" into "feels carefully made"
 
-### 3.16 — Top-bar quick-stat pills
+### 3.15 — Top-bar quick-stat pills
 - **Source:** PixelPot home-screen pattern — three small pill-shaped counters in the top-right of the home screen (gallery / plants / premium currency). Quick-glance vanity numbers without taking layout space.
 - Three pills in the top-right of the home screen:
   - **Tanks completed** (lifetime — primary vanity number)
-  - **Decor items unlocked** (encourages catalog completion, ties to §3.14)
+  - **Decor items unlocked** (encourages catalog completion, ties to §3.13)
   - **Days active** (streak-adjacent without the streak-loss punishment that violates §5 principle 1)
 - **Liquid Glass material** for the pill backgrounds (per STACK.md §3.0); concentric corner radii match the surrounding tank card
 - Each pill is **tappable** to navigate to the corresponding detail surface: Tanks → Gallery, Decor → Decor Store, Days → expanded stats
 - For active subscribers, a fourth pill optionally shows **"Days remaining in this seasonal pack"** while a themed decor drop is in its limited-time window — gentle scarcity nudge, never a countdown nag
 
-### 3.17 — Paywall presentation
+### 3.16 — Paywall presentation
 
 - **Source / inspiration:** PixelPot paywall structure (educational explainer, visual gallery, recommended-tier highlighting) — adapted to Pixfin's subscription-only model from §4.
 - **Screen architecture (top to bottom):**
@@ -230,29 +215,28 @@ Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drin
   - Settings → "Pixfin Premium" row
 - **Dismissal:** always a clear ✕ button, top-right corner. Never trap the user. Never gate the core mechanic behind the paywall.
 
-### 3.18 — Settings screen
+### 3.17 — Settings screen
 
-- **Source:** PixelPot Settings layout (subscription card at top, "How to Add Widget" help modal, HealthKit status row, destructive-action red text) + cross-app patterns (CCPA/GDPR data deletion, ATT/UMP re-show, restore purchases). Adapts to Pixfin's specific permission and monetization surfaces.
+- **Source:** PixelPot Settings layout (subscription card at top, "How to Add Widget" help modal, HealthKit status row, destructive-action red text) + cross-app patterns (CCPA/GDPR data deletion, restore purchases). Adapts to Pixfin's specific permission and monetization surfaces.
 - **Layout (top to bottom, grouped sections with HIG-stock List inset style):**
 
 ```
 SUBSCRIPTION
-└── Current Plan card                       → routes to PaywallFeature (§3.17)
+└── Current Plan card                       → routes to PaywallFeature (§3.16)
                                               "Free Plan · Get themes, decor, personalities"
                                               or "Yearly Premium · Renews [date]"
 
 PERMISSIONS & PRIVACY
 ├── HealthKit                · Connected    → deep-link to Health app permissions
 ├── Notifications            · 4 enabled    → per-category toggles screen
-├── Quiet Hours              · 22:00–07:00  → time-window picker (matches §3.6)
-└── Tracking & Ads                          → ATT + UMP re-prompt, current status visible
+└── Quiet Hours              · 22:00–07:00  → time-window picker (matches §3.6)
 
 APPEARANCE
 └── Theme                                   → routes to ThemeStoreFeature (§3.8)
 
 HELP
 ├── How to Add Widget                       → modal with 4-step iOS widget instructions
-├── Replay onboarding tour                  → re-runs §3.11 sequence from screen 1
+├── Replay onboarding tour                  → re-runs §3.10 sequence from screen 1
 └── Restore Purchases                       → triggers StoreKit transaction restore
 
 ABOUT
@@ -272,8 +256,8 @@ DATA  (red text — destructive actions)
 
 - **"How to Add Widget" modal** — directly borrowed from PixelPot. Critical because the home-screen widget is the killer feature (§3.1) and most iOS users don't know the long-press → Edit → search → add flow. Four-step instruction list, "Got it" CTA, ✕ to dismiss. Surface in Settings (always accessible) AND show once as a soft prompt after first tank starts (skippable).
 - **HealthKit status row** — green "Connected" when permissions are granted; red "Not Connected" if user revoked. Tap deep-links to Apple Health → Sources → Pixfin so the user can fix it without leaving the app context.
-- **Tracking & Ads row** — single entry that reflects ATT decision ("Allowed" / "Limited") and UMP consent (EEA/UK only). Tapping shows current status + button to re-prompt. Required for users who change their mind about ATT/UMP after onboarding.
-- **Replay onboarding tour** — re-runs the 7-step §3.11 sequence from the start. Useful for users who skipped permissions and want to revisit, OR for users who want to re-see the value-establishing screens.
+- **No "Tracking & Ads" row** — Pixfin is ad-free with no third-party tracking, so there's nothing for users to re-prompt or reconfigure here. One less Settings entry and one less compliance surface.
+- **Replay onboarding tour** — re-runs the 5-step §3.10 sequence from the start. Useful for users who skipped permissions and want to revisit, OR for users who want to re-see the value-establishing screens.
 - **Restore Purchases** — must be visible here in addition to the paywall (Apple guideline). Triggers `Transaction.currentEntitlements` and updates `iapEntitlements` shared state.
 - **Destructive actions in red** — "Reset current tank" and "Delete all my data" both show confirmation dialogs before executing. "Delete all my data" is the CCPA/GDPR right-to-deletion implementation: wipes local SwiftData, removes CloudKit private DB records, signs out (if applicable), returns to onboarding.
 - **Localized via String Catalog** (per STACK.md §3.3) — every section header, row label, and confirmation dialog string lives in `Localizable.xcstrings`.
@@ -301,7 +285,6 @@ DATA  (red text — destructive actions)
 
 ### What subscription unlocks (v1)
 
-- No ads
 - Premium themes: Tropical Reef + Deep Sea (free has Freshwater)
 - Unlimited gallery (free capped at 5 completed tanks)
 - Advanced stats: weekly habit pattern + tank growth correlations
@@ -320,7 +303,7 @@ DATA  (red text — destructive actions)
 - Fish naming (full naming UI — only personality archetypes are paywalled)
 - Basic decor catalog (~50% of decor items, unlocked via gameplay progression milestones)
 - Full educational layer (encyclopedia + "did you know" facts for every species)
-- Family-safe banner ads (see §3.10)
+- **No ads** — ever (the app is ad-free for free and paid users alike)
 
 ### Why subscription over lifetime
 
@@ -336,8 +319,8 @@ The single DWA review advocating for lifetime ("strictlyninja") was one data poi
 
 ### What we DON'T do
 - ❌ Paywall the core mechanic — free tier must be genuinely usable
-- ❌ Ad-gated progression unlocks (DWA review: "most of the time no ads available, can't unlock fish")
-- ❌ Pop-up interstitials — kills the calm aesthetic
+- ❌ Show ads of any kind, ever — no banners, no interstitials, no rewarded video, no "watch ad to unlock" mechanics. Pixfin is permanently ad-free for free and paid users.
+- ❌ Embed third-party tracking SDKs (no AdMob, no IDFA access, no UMP, no ATT prompt)
 - ❌ Auto-renewing without a one-tap cancellation path in Settings
 - ❌ Themed tank packs as separate IAPs — themes are included in the subscription, simpler messaging, avoids the "Plant Nanny got greedy" trap
 
@@ -356,7 +339,7 @@ These are the **non-negotiable** principles distilled from 80 reviews across Pix
 3. **Widget is the product.** Most engagement happens passively. Optimize for "glanceable joy."
 4. **Animation quality is differentiation.** PixelPot and DWA both fail here — modern animation easily beats them.
 5. **Notifications must earn attention.** Bloom events only. No streak nags, no shame messaging.
-6. **Family-safe by default.** Ad filtering, content rating 4+, no dark patterns.
+6. **Family-safe by default.** No ads ever, no third-party tracking, content rating 4+, no dark patterns.
 7. **Multi-device is table stakes.** iCloud sync free tier.
 8. **TikTok-shareability is a design constraint.** Every milestone moment must look good in a 5-second screen recording.
 
@@ -408,7 +391,7 @@ Ordered by evidence strength, then estimated value:
 
 US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syria — App Store Connect handles this, no manual config required.
 
-**Why worldwide instead of US/GB-only:** distribution scope is independent of marketing scope. The marginal cost of accepting installs from other regions is zero (CloudKit, HealthKit, AdMob, StoreKit all work globally; UMP + privacy policy already cover the legal surface). PixelPot launched in JP with English-only UI and reached global organic virality — same playbook applies here.
+**Why worldwide instead of US/GB-only:** distribution scope is independent of marketing scope. The marginal cost of accepting installs from other regions is zero (CloudKit, HealthKit, StoreKit all work globally; the privacy policy covers the legal surface; with no ad-network SDKs in the stack there is no UMP / GDPR consent flow to maintain). PixelPot launched in JP with English-only UI and reached global organic virality — same playbook applies here.
 
 ### Distribution channel
 - **Organic TikTok/Instagram** — PixelPot's proven channel ($0 ad spend → $173k MRR)

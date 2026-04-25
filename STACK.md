@@ -75,7 +75,6 @@ StoreKitClient         // subscription transactions, entitlement checks
 CloudSyncClient        // CloudKit sync coordinator
 HapticsClient          // milestone celebrations
 AnalyticsClient        // privacy-respecting events
-AdsClient              // AdMob banner serving (free tier only)
 ```
 
 All live under `Dependencies/` with `Live`, `Preview`, and `Test` implementations colocated per file.
@@ -126,7 +125,7 @@ The SKScene reads the latest TCA state via a `WeakStoreReference` and updates no
 - **Format:** String Catalog files (`.xcstrings`) — Xcode 15+ format. iOS 26 minimum means no legacy `.strings` / `.stringsdict` fallback is needed; we use String Catalogs exclusively.
 - **Files at app target root** (under `Localization/`):
   - `Localizable.xcstrings` — all general user-facing strings (UI labels, button titles, accessibility labels, error messages)
-  - `InfoPlist.xcstrings` — Info.plist permission descriptions, app display name, the ATT prompt copy, all `NS*UsageDescription` strings
+  - `InfoPlist.xcstrings` — Info.plist permission descriptions, app display name, all `NS*UsageDescription` strings (HealthKit + Notifications)
 - Per-feature catalogs added **only** if a feature has a large dedicated string surface. Likely candidates: `Encyclopedia.xcstrings` (hundreds of "did you know?" facts), `Decor.xcstrings` (catalog item names + descriptions). Default to a single `Localizable.xcstrings` until size justifies splitting.
 - All user-facing strings flow through `String(localized:)` (Swift) or `LocalizedStringKey` (SwiftUI) — Xcode auto-extracts keys into the catalog on each build
 - **Pluralization handled natively** by String Catalog plural variations (e.g., "1 fish" vs "2 fish"). No `.stringsdict` files.
@@ -182,7 +181,7 @@ Pixfin/                              // iOS app target source
 │   └── Assets.xcassets
 └── Localization/
     ├── Localizable.xcstrings        // user-facing UI strings
-    └── InfoPlist.xcstrings          // permission prompts, app name, ATT copy
+    └── InfoPlist.xcstrings          // permission prompts, app name
 
 PixfinTests/                         // unit + snapshot tests
 ├── Features/
@@ -299,9 +298,7 @@ Returns Timeline of TankEntry snapshots (every 15min for next hour)
 
 ---
 
-## 8. Monetization
-
-### 8.1 In-app purchases (subscriptions)
+## 8. Monetization (subscriptions only)
 
 | | |
 |---|---|
@@ -310,64 +307,20 @@ Returns Timeline of TankEntry snapshots (every 15min for next hour)
 | Products | `pixfin.subscription.yearly` (auto-renewing), `pixfin.subscription.monthly` (auto-renewing) |
 | Free trial | 7-day intro offer on the yearly subscription |
 | Receipt validation | On-device (StoreKit 2) — no server |
-| Restore purchases | Always-visible button in Settings |
+| Restore purchases | Always-visible button in Settings + on the paywall |
 
 **Subscriptions only in v1** (per FEATURES.md §4). If a Lifetime escape-hatch is added post-launch based on churn data, register `pixfin.lifetime` as a non-consumable.
 
-### 8.2 Advertising
+**No advertising.** Pixfin is permanently ad-free for free and paid users alike (per FEATURES.md §4 and §5 principle 6). This means:
 
-Free-tier banner ads; subscription removes them. Per FEATURES.md §3.10 / §4.
+- **No AdMob, no ad-network SDK, no IDFA access.** Removes the entire `ASIdentifierManager` surface.
+- **No ATT prompt.** Apple requires ATT only when an app accesses IDFA or shares user/device data with third parties for advertising — Pixfin does neither.
+- **No UMP / Google consent SDK.** UMP exists to serve ad-network consent flows; without ads we don't need it.
+- **No `AdsClient` dependency.** Removed from §2.4.
+- **App Store Privacy Nutrition Label declares "Data Not Used to Track You"** — strongest possible privacy posture.
+- **One less Settings entry.** No "Tracking & Ads" row needed (per FEATURES.md §3.17).
 
-| | |
-|---|---|
-| Network | Google Mobile Ads SDK (AdMob) |
-| Consent | Google User Messaging Platform (UMP) SDK + Apple ATT |
-| Distribution | SPM (`googleads/swift-package-manager-google-mobile-ads`) |
-| Wrapper | `AdsClient` TCA dependency |
-
-**Configuration (enforced in code, not just the AdMob console):**
-
-```swift
-// At app launch, before any ad loads:
-GADMobileAds.sharedInstance().requestConfiguration.maxAdContentRating = .general
-GADMobileAds.sharedInstance().requestConfiguration.tagForChildDirectedTreatment(true)
-
-// Per-request: non-personalized ads only
-let request = GADRequest()
-let extras = GADExtras()
-extras.additionalParameters = ["npa": "1"]
-request.register(extras)
-```
-
-**Consent flow sequence (strict order — do NOT initialize the Google Mobile Ads SDK until both prompts complete):**
-
-1. `UMPConsentInformation.sharedInstance.requestConsentInfoUpdate(...)` on app launch
-2. If a UMP form is required (EEA / UK / regulated regions), present `UMPConsentForm`
-3. After UMP completes: call `ATTrackingManager.requestTrackingAuthorization(...)` — this fires Apple's ATT prompt
-4. After ATT completes (granted OR denied): `GADMobileAds.sharedInstance().start(...)`
-5. `AdsClient` becomes available to feature reducers
-
-ATT prompt copy is defined in FEATURES.md §3.11. Both prompts are surfaced via `OnboardingFeature` reducer, sequenced after value-establishing HealthKit screens.
-
-**Why ATT is required even with NPA + TFCD:**
-
-Apple's rule triggers on **IDFA access**, not on personalization use. The Google Mobile Ads SDK queries `ASIdentifierManager` regardless of `npa: "1"` configuration — that access alone obligates the ATT prompt. With our NPA + TFCD setup, declining ATT doesn't measurably reduce ad revenue (we never use IDFA for targeting), so the prompt is mostly procedural cover for App Review and future flexibility.
-
-**Placement (UI-side discipline):**
-- `AdsClient.bannerView()` only called in `SettingsView`, `GalleryView`, `StatsView`
-- Tank screen and onboarding never call `AdsClient`
-- No interstitials, no rewarded video, no ad-gated unlocks (DWA pain point)
-
-**Subscription gating:**
-- `AdsClient` reads `iapEntitlements` from `@Shared` state on each request
-- If subscription is active: returns `EmptyView()`, no network call fires
-- UI removes the banner container entirely (no awkward empty gap)
-
-**Privacy:**
-- App Store Privacy Nutrition Label declares "Identifiers" (advertising ID, **Not Linked**, Tracking flag toggles based on ATT response) and "Usage Data" (**Not Linked**, no tracking)
-- Privacy Policy includes explicit AdMob disclosure
-- `NSUserTrackingUsageDescription` string in Info.plist matches the ATT prompt copy from FEATURES.md §3.11
-- HealthKit data is never passed to AdMob — no shared parameters, no custom audience signals
+**Consequences for the IAP funnel:** the "remove ads" lever doesn't exist, so subscription pitches lean on premium themes, fish personalities, decor catalog, and advanced stats (per FEATURES.md §4 "What subscription unlocks").
 
 ---
 
@@ -461,9 +414,8 @@ Pinned via SPM in `Package.swift`:
 | [pointfreeco/swift-dependencies](https://github.com/pointfreeco/swift-dependencies) | Dependency injection (TCA dep) |
 | [TelemetryDeck/SwiftSDK](https://github.com/TelemetryDeck/SwiftSDK) | Analytics |
 | [getsentry/sentry-cocoa](https://github.com/getsentry/sentry-cocoa) | Crash reporting |
-| [googleads/swift-package-manager-google-mobile-ads](https://github.com/googleads/swift-package-manager-google-mobile-ads) | AdMob banner ads (free tier only) + UMP consent SDK |
 
-**No Firebase.** AdMob ships independently — Firebase is a separate, much heavier SDK we don't need.
+**No Firebase. No AdMob. No ad-network SDK of any kind.** Pixfin is permanently ad-free (per FEATURES.md §4 and §5 principle 6), so the entire Google Mobile Ads + UMP + ATT surface is omitted from the dependency graph.
 
 ---
 
@@ -471,10 +423,10 @@ Pinned via SPM in `Package.swift`:
 
 - **Keychain** for any sensitive data (none expected in v1; placeholder for future auth).
 - **App Transport Security**: enforced default (HTTPS only).
-- **Third-party SDKs are minimized:** TelemetryDeck (analytics), Sentry (crash), Google Mobile Ads (free tier only). No social SDKs, no Firebase, no third-party authentication.
+- **Third-party SDKs are minimized:** TelemetryDeck (anonymous analytics) and Sentry (crash reporting). No advertising SDKs, no social SDKs, no Firebase, no third-party authentication.
+- **No advertising, no tracking, no IDFA access.** Pixfin is permanently ad-free (per FEATURES.md §4). No AdMob, no UMP, no ATT prompt. App Store Privacy Nutrition Label declares "Data Not Used to Track You."
 - **No remote configuration.** All app behavior is hardcoded in the binary. No remote feature flags, no remote A/B tests, no remote kill switches. Eliminates network-dependent config-failure modes, reduces attack surface, and keeps the app fully functional offline. Behavior changes ship via App Store updates only.
-- **AdMob privacy controls:** non-personalized ads (NPA mode), G-rated content cap, COPPA `tagForChildDirectedTreatment` flag, Google UMP for EEA/UK consent. Subscribers fire zero ad requests.
-- **HealthKit data is never sent to AdMob, analytics, or any other third party.** Stays on-device or in the user's own iCloud (CloudKit private database).
+- **HealthKit data is never sent to analytics, crash reporting, or any other third party.** Stays on-device or in the user's own iCloud (CloudKit private database).
 - **IAP receipts**: validated on-device via StoreKit 2 — no receipt-validation server.
 
 ---
