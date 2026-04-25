@@ -86,6 +86,15 @@
 		D9D4249E2F9D775A00AA6E97 /* PixfinWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixfinWatchApp.swift; sourceTree = "<group>"; };
 		D9D424A02F9D775A00AA6E97 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		D9D424A22F9D775B00AA6E97 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D9D424AD2F9D7B8A00AA6E97 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
+		D9D424AF2F9D7BB800AA6E97 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		D9D424B02F9D7BC400AA6E97 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		D9D424B12F9D7D7600AA6E97 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		D9D424B22F9D7D7600AA6E97 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		D9D424B32F9D7D7600AA6E97 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
+		D9D424B82F9D7D7F00AA6E97 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		D9D424B92F9D7D7F00AA6E97 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		D9D424BA2F9D7D7F00AA6E97 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
 		D9F6D9902F9D6783004E9E13 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D9F6D9912F9D6783004E9E13 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		D9F6D9922F9D6783004E9E13 /* RJLabs_iOS_PixfinApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RJLabs_iOS_PixfinApp.swift; sourceTree = "<group>"; };
@@ -168,6 +177,7 @@
 				D9D4248A2F9D753F00AA6E97 /* PixfinWidget.swift */,
 				D9D424882F9D753F00AA6E97 /* PixfinWidgetBundle.swift */,
 				D9D4248E2F9D754000AA6E97 /* Info.plist */,
+				D9D424B42F9D7D7600AA6E97 /* Configs */,
 			);
 			path = Widget;
 			sourceTree = "<group>";
@@ -175,11 +185,42 @@
 		D9D424AB2F9D791100AA6E97 /* Watch */ = {
 			isa = PBXGroup;
 			children = (
+				D9D424BB2F9D7D7F00AA6E97 /* Configs */,
 				D9D4249E2F9D775A00AA6E97 /* PixfinWatchApp.swift */,
 				D9D424A02F9D775A00AA6E97 /* ContentView.swift */,
 				D9D424A22F9D775B00AA6E97 /* Assets.xcassets */,
 			);
 			path = Watch;
+			sourceTree = "<group>";
+		};
+		D9D424AC2F9D7B7300AA6E97 /* Configs */ = {
+			isa = PBXGroup;
+			children = (
+				D9D424B02F9D7BC400AA6E97 /* Release.xcconfig */,
+				D9D424AF2F9D7BB800AA6E97 /* Debug.xcconfig */,
+				D9D424AD2F9D7B8A00AA6E97 /* Shared.xcconfig */,
+			);
+			path = Configs;
+			sourceTree = "<group>";
+		};
+		D9D424B42F9D7D7600AA6E97 /* Configs */ = {
+			isa = PBXGroup;
+			children = (
+				D9D424B12F9D7D7600AA6E97 /* Debug.xcconfig */,
+				D9D424B22F9D7D7600AA6E97 /* Release.xcconfig */,
+				D9D424B32F9D7D7600AA6E97 /* Shared.xcconfig */,
+			);
+			path = Configs;
+			sourceTree = "<group>";
+		};
+		D9D424BB2F9D7D7F00AA6E97 /* Configs */ = {
+			isa = PBXGroup;
+			children = (
+				D9D424B82F9D7D7F00AA6E97 /* Debug.xcconfig */,
+				D9D424B92F9D7D7F00AA6E97 /* Release.xcconfig */,
+				D9D424BA2F9D7D7F00AA6E97 /* Shared.xcconfig */,
+			);
+			path = Configs;
 			sourceTree = "<group>";
 		};
 		D9F6DAC72F9D6D56004E9E13 /* AppDependencies */ = {
@@ -271,6 +312,7 @@
 		D9F6DAE02F9D6DB6004E9E13 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				D9D424AC2F9D7B7300AA6E97 /* Configs */,
 				D9F6D9912F9D6783004E9E13 /* ContentView.swift */,
 				D9F6D9922F9D6783004E9E13 /* RJLabs_iOS_PixfinApp.swift */,
 				D9F6D9902F9D6783004E9E13 /* Assets.xcassets */,
@@ -580,11 +622,13 @@
 		};
 		D96FA46B2F9D725900F132C1 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D9D424AF2F9D7BB800AA6E97 /* Debug.xcconfig */;
 			buildSettings = {
+				APP_DISPLAY_NAME = "$(APP_DISPLAY_NAME)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
@@ -602,8 +646,8 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "-com.rjlabs.pixfin.RJLabs-iOS-Pixfin";
+				MARKETING_VERSION = "$(MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
@@ -622,11 +666,13 @@
 		};
 		D96FA46C2F9D725900F132C1 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D9D424B02F9D7BC400AA6E97 /* Release.xcconfig */;
 			buildSettings = {
+				APP_DISPLAY_NAME = "$(APP_DISPLAY_NAME)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
@@ -644,8 +690,8 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "-com.rjlabs.pixfin.RJLabs-iOS-Pixfin";
+				MARKETING_VERSION = "$(MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
@@ -664,11 +710,12 @@
 		};
 		D9D424942F9D754000AA6E97 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D9D424B12F9D7D7600AA6E97 /* Debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Widget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = PixfinWidget;
@@ -679,8 +726,8 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "-com.rjlabs.pixfin.RJLabs-iOS-Pixfin.PixfinWidget";
+				MARKETING_VERSION = "$(MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -699,11 +746,12 @@
 		};
 		D9D424952F9D754000AA6E97 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D9D424B22F9D7D7600AA6E97 /* Release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Widget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = PixfinWidget;
@@ -714,8 +762,8 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "-com.rjlabs.pixfin.RJLabs-iOS-Pixfin.PixfinWidget";
+				MARKETING_VERSION = "$(MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -735,11 +783,13 @@
 		};
 		D9D424A82F9D775B00AA6E97 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D9D424B82F9D7D7F00AA6E97 /* Debug.xcconfig */;
 			buildSettings = {
+				APP_DISPLAY_NAME = "$(APP_DISPLAY_NAME)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = PixfinWatch;
@@ -749,8 +799,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "-com.rjlabs.pixfin.RJLabs-iOS-Pixfin.watchkitapp";
+				MARKETING_VERSION = "$(MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
@@ -767,11 +817,13 @@
 		};
 		D9D424A92F9D775B00AA6E97 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D9D424B92F9D7D7F00AA6E97 /* Release.xcconfig */;
 			buildSettings = {
+				APP_DISPLAY_NAME = "$(APP_DISPLAY_NAME)";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(CURRENT_PROJECT_VERSION)";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = PixfinWatch;
@@ -781,8 +833,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "-com.rjlabs.pixfin.RJLabs-iOS-Pixfin.watchkitapp";
+				MARKETING_VERSION = "$(MARKETING_VERSION)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;

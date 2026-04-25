@@ -1,0 +1,33 @@
+#include "Shared.xcconfig"
+
+// Pixfin (iOS app) — Debug build settings.
+// Side-by-side installable with Release; StoreKit Sandbox.
+
+// MARK: Identity
+
+PRODUCT_BUNDLE_IDENTIFIER = $(BASE_BUNDLE_ID).dev
+APP_GROUP_IDENTIFIER = $(BASE_GROUP).dev
+
+// Suffix the dev build's home-screen label so it's visually distinct
+// from the production install when both live on the device.
+APP_DISPLAY_NAME = Pixfin Dev
+
+// MARK: Platform
+
+IPHONEOS_DEPLOYMENT_TARGET = 26.0
+TARGETED_DEVICE_FAMILY = 1,2
+
+// MARK: Compiler
+
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG
+GCC_PREPROCESSOR_DEFINITIONS = DEBUG=1 $(inherited)
+SWIFT_OPTIMIZATION_LEVEL = -Onone
+SWIFT_COMPILATION_MODE = singlefile
+ENABLE_TESTABILITY = YES
+ONLY_ACTIVE_ARCH = YES
+
+// MARK: Diagnostics
+
+DEBUG_INFORMATION_FORMAT = dwarf
+COPY_PHASE_STRIP = NO
+GCC_DYNAMIC_NO_PIC = NO

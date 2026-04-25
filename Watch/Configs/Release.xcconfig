@@ -1,0 +1,21 @@
+#include "Shared.xcconfig"
+
+// PixfinWatch — Release build settings.
+
+// MARK: Identity
+
+PRODUCT_BUNDLE_IDENTIFIER = $(BASE_BUNDLE_ID).watchkitapp
+APP_GROUP_IDENTIFIER = $(BASE_GROUP)
+
+// MARK: Compiler
+
+SWIFT_OPTIMIZATION_LEVEL = -O
+SWIFT_COMPILATION_MODE = wholemodule
+ENABLE_TESTABILITY = NO
+ONLY_ACTIVE_ARCH = NO
+
+// MARK: Diagnostics
+
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+COPY_PHASE_STRIP = NO
+VALIDATE_PRODUCT = YES
