@@ -1,0 +1,67 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.DocumentRevisions-V100
+.fseventsd
+.TemporaryItems
+
+# Xcode user data (per-user state, breakpoints, schemes)
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# Build output
+build/
+DerivedData/
+*.hmap
+*.ipa
+*.app
+*.dSYM
+*.dSYM.zip
+*.xcarchive
+*.moved-aside
+
+# Swift Package Manager
+.build/
+.swiftpm/
+# Package.resolved is intentionally tracked — pins dependency versions for reproducible builds
+
+# Sensitive / local config (xcconfig overrides for secrets like AdMob app ID, Sentry DSN, TelemetryDeck app ID)
+*.local.xcconfig
+secrets.plist
+secrets.json
+.env
+.env.*
+
+# Code signing (never commit — these belong in the Xcode keychain or App Store Connect)
+*.p12
+*.cer
+*.mobileprovision
+
+# Tooling output
+*.log
+.sentry-cli.log
+
+# Editor leftovers
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# fastlane (when adopted)
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots
+fastlane/test_output
+
+# CocoaPods / Carthage (not used in Pixfin — kept here as awareness reminders)
+# Pods/
+# Carthage/Build/
