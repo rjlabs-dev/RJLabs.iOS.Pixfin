@@ -124,14 +124,33 @@ Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drin
 - Marketable as "safe for kids" — competitive moat
 - Ads only in free tier; subscription removes them
 
-### 3.11 — Onboarding for permissions
-- Clear value framing for each permission (don't dump them all at once)
-- **Sequence:** HealthKit steps → HealthKit sleep → HealthKit mindful → notifications (with quiet hours setup) → UMP consent (EEA/UK only) → ATT
-- Water tracking is manually logged — no system permission needed (explained on welcome screen)
-- **ATT prompt copy:** *"Pixfin shows light banner ads to support development. Allowing tracking helps fund future updates."* Shown AFTER value-establishing screens, never on first launch
-- For UK / EEA users: Google UMP (Universal Messaging Platform) consent form runs BEFORE ATT (Google's required sequence)
-- Skip-friendly — declining ATT just means non-personalized ads, which is our default anyway (NPA mode globally — see §3.10)
-- AdMob SDK is NOT initialized until both UMP and ATT prompts complete
+### 3.11 — Onboarding (value-first, permissions after)
+
+**Source / inspiration:** PixelPot's onboarding — three explainer screens before the HealthKit prompt. By the time the system permission sheet appears, the user has invested attention and mentally committed. Pixfin extends the same pattern but covers more permissions because of the multi-metric scope.
+
+**Design language (every screen):** centered icon → bold headline → plain-language subhead (≤2 lines) → single primary CTA. Page indicator dots at the bottom show progress. Liquid Glass chrome (STACK.md §3.0 / §3.3). Pixel art stays inside the SpriteKit scene only — onboarding is pure HIG-stock SwiftUI.
+
+**Sequence (v1 starting copy — refine during TestFlight):**
+
+| # | Screen | Headline | Subhead | CTA |
+|---|---|---|---|---|
+| 1 | Concept | **Your habits, your aquarium** | Steps, water, sleep, mindful minutes — each one grows part of your tank. | Next |
+| 2 | Surface | **Right on your home screen** | Watch your aquarium come to life on your home screen widget. | Next |
+| 3 | Depth | **Real species, real stories** | Tap any fish to learn its species and the world it lives in. | Next |
+| 4 | HealthKit | **Connect Health** | We'll read steps, sleep, and mindful minutes from Apple Health. We never share this data. | Connect → opens Apple's system sheet (multi-toggle for Steps + Sleep Analysis + Mindful Sessions + write Water Intake) |
+| 5 | Notifications + quiet hours | **Stay in the loop** | Get a tap when something blooms. Set quiet hours so we never wake you. | Allow → notifications permission + inline quiet-hours time picker on the same screen |
+| 6 | UMP (EEA / UK only) | *(handled by Google UMP consent form)* | *(system-managed)* | *(system-managed)* |
+| 7 | ATT | **A tiny favor** | Pixfin shows light banner ads to support development. Allowing tracking helps fund future updates. | Continue → ATT prompt |
+
+**Rules:**
+
+- **Value-first, permissions after.** Screens 1–3 are pure pitch — no permission asks, no commitments. The first system prompt happens on screen 4.
+- **Skip-friendly.** Every permission can be declined and the app remains usable. Declined HealthKit shows a "manual logging only" path in Settings.
+- **Water tracking is manually logged** — no system permission required. Explained briefly on screen 1.
+- **Localized from day one.** Every string above lives in `Localizable.xcstrings`; every `NS*UsageDescription` lives in `InfoPlist.xcstrings`. **Explicit anti-pattern from PixelPot to avoid:** their English UI ships with a Japanese `NSHealthShareUsageDescription`, so the system sheet shows mismatched languages. Pixfin localizes all permission strings via String Catalogs to prevent this exact bug.
+- **AdMob SDK is NOT initialized until both UMP and ATT complete.** The `AdsClient` dependency stays inert until `OnboardingFeature` signals completion. See STACK.md §8.2 for the full consent flow.
+- **Order rule:** UMP → ATT → `GADMobileAds.start(...)`. UMP first because Google requires it; ATT before AdMob initialization because Apple requires it.
+- **Onboarding completion gate:** the user reaches the first-tank-creation flow only after step 7 (or step 6 in non-EEA/UK markets). Re-running onboarding from Settings is allowed for users who skipped permissions and want to revisit.
 
 ### 3.12 — Accessibility baseline
 - **Source:** DWA "with declining eyesight I'd love for the numbers to be darker" (5★ user)
