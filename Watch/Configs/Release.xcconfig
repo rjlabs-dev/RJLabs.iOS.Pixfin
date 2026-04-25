@@ -7,6 +7,12 @@
 PRODUCT_BUNDLE_IDENTIFIER = $(BASE_BUNDLE_ID).watchkitapp
 APP_GROUP_IDENTIFIER = $(BASE_GROUP)
 
+// Companion bundle ID — must equal the iOS host's PRODUCT_BUNDLE_IDENTIFIER
+// in the same configuration so iOS can pair watch ⇄ phone install.
+// Xcode 26 generates the Info.plist from build settings (no Info.plist file);
+// this overrides the placeholder still living in project.pbxproj.
+INFOPLIST_KEY_WKCompanionAppBundleIdentifier = $(BASE_BUNDLE_ID)
+
 // MARK: Compiler
 
 SWIFT_OPTIMIZATION_LEVEL = -O
