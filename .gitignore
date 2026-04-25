@@ -65,3 +65,6 @@ fastlane/test_output
 # CocoaPods / Carthage (not used in Pixfin — kept here as awareness reminders)
 # Pods/
 # Carthage/Build/
+
+# Claude Code local settings
+.claude/settings.local.json
