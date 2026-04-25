@@ -58,6 +58,41 @@ This is the **killer differentiator vs every reference app** — they're all sin
 
 Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drink Water Aquarium review, X = cross-app pattern).
 
+### 3.0 — Navigation structure
+
+Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sidebar on iPad** (both shipping in v1) — the iOS HIG canonical pattern, kept deliberately minimal.
+
+| Tab | Icon | Backing feature | What it shows |
+|---|---|---|---|
+| **Home** | custom leaf / sprout | `TankFeature` | Active in-progress tank (tank scene + day counter + segmented progress + share) |
+| **Gallery** | `square.grid.2x2` | `GalleryFeature` | Completed tanks archive + lifetime stats header + Encyclopedia entry |
+| **Settings** | `gearshape` | `SettingsFeature` | Subscription, permissions, help, about, legal, data |
+
+**Tab bar styling:** Liquid Glass material (per STACK.md §3.0); SF Symbol icons; HIG-stock layout. No custom rendering, no per-tab badges, no animated icons in v1.
+
+**Non-tab features surface contextually:**
+
+| Feature | How it appears |
+|---|---|
+| `WaterLogFeature` | Quick-add affordance + modal sheet on the Home tab |
+| `HealthSyncFeature` | Invisible — background coordinator, no UI surface |
+| `ThemePickerFeature` | Modal sheet from Home (when starting a new tank) and from Settings → Appearance |
+| `DecorStoreFeature` | Modal sheet from in-tank drag-to-place mode |
+| `EncyclopediaFeature` | Long-press on a fish opens species detail (per §3.12); a **"Browse all species"** entry on the Gallery tab opens the full encyclopedia |
+| `OnboardingFeature` | Full-screen takeover before the tab bar exists; rerunnable from Settings → Help → Replay onboarding tour |
+| `PaywallFeature` | Modal sheet from multiple entry points (per §3.16) |
+
+**Why 3 tabs and not 4 (Encyclopedia as its own tab):** the educational layer (§3.14) is high-value content but a 4th tab would dilute the calm 3-tab feel. Discoverability is preserved via two entry paths (long-press on fish + the explicit Gallery → Browse all species entry). Revisit if post-launch analytics show low encyclopedia engagement.
+
+**iPad behavior (v1, first-class):**
+
+- SwiftUI's `TabView` adapts automatically to `NavigationSplitView` on iPad in iOS 26 — same destinations, sidebar layout, no separate code path.
+- The SpriteKit aquarium scene scales to use the available canvas (larger tank, more visible at once).
+- Gallery uses a multi-column grid on iPad (more completed tanks per row).
+- Settings uses the standard iPad two-column master-detail layout (sidebar list + detail pane).
+- Widgets use larger families where appropriate (lock-screen + iPad home-screen variants).
+- All snapshot tests run in both iPhone and iPad size classes (per STACK.md §10).
+
 ### 3.1 — Real-time home-screen widget
 - **Source:** PP "I just glance at home screen and feel motivated" (most-cited 5★ theme)
 - Shows current tank state, animated where iOS allows (timeline reloads)
@@ -112,14 +147,14 @@ Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drin
 - Each theme has unique fish species, plants, lighting palette
 - More themes added post-launch as a subscriber benefit
 
-### 3.9 — Tank gallery / collection archive
+### 3.9 — Tank gallery
 - **Source:** PP "collect fully bloomed plants in your digital gallery" (proven engagement loop)
 - Completed tanks save to a gallery
 - Stats per tank: days to complete, total steps/water/sleep contributed
 - **Shareable as image (TikTok funnel)** — the share affordance lives in **two places**:
   - **Home screen** for the current in-progress tank (borrowed from PixelPot's home-screen Share button placement; share at the moment of pride, not after navigating away)
   - **Per-completed-tank** in the gallery for retrospective sharing
-- **Lifetime stats header** at the top of the Collection tab — three quick numbers:
+- **Lifetime stats header** at the top of the Gallery tab — three quick numbers:
   - **Days active** (lead metric — softer than starting with "Tanks completed: 0" on Day 1)
   - **Tanks completed**
   - **Composite tank score** — sum of all metrics contributed across every tank ever (single vanity number that grows from Day 1, even before the first tank completes; gives early-stage users a number they can watch climb)
@@ -382,9 +417,7 @@ Ordered by evidence strength, then estimated value:
 
 6. **[Inference] Streak insurance** (no shame, freeze streaks during sick days) — no reviewer requested this directly. Inferred from DWA "no punishment when you miss a day" being a recurring 5★ positive theme; extends the principle to streaks.
 
-7. **[Inference] iPad-optimized layouts** — no review evidence. iOS best practice for any consumer health app.
-
-8. **[Inference] Apple Health "trends" widget** (weekly habit pattern overlaid on tank growth) — no review evidence. My synthesis; could be a strong engagement loop, but unvalidated.
+7. **[Inference] Apple Health "trends" widget** (weekly habit pattern overlaid on tank growth) — no review evidence. My synthesis; could be a strong engagement loop, but unvalidated.
 
 **Stewardship rule:** before promoting any [Weak] or [Inference] item to an actual sprint, validate with TestFlight beta users or run fresh review mining (`mcp__appkittie__get_app_reviews` on Pixfin's own reviews once launched). Don't build features on assumed demand.
 

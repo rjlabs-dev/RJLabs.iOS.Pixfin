@@ -11,6 +11,7 @@
 |---|---|
 | **Minimum iOS** | 26.0 (strictly enforced — required for Liquid Glass) |
 | **Minimum watchOS** | 26.0 (aligned with iOS) |
+| **Devices** | Universal — iPhone + iPad both shipping in v1 |
 | **Swift** | 6+ (strict concurrency on by default) |
 | **Xcode** | 26+ |
 | **Dependency manager** | Swift Package Manager only |
@@ -363,6 +364,7 @@ Returns Timeline of TankEntry snapshots (every 15min for next hour)
 - Every reducer has 80%+ branch coverage
 - Every dependency has a `Test` implementation that's deterministic
 - Critical user flows (onboarding, first tank, first IAP) get snapshot tests at every breakpoint
+- Snapshot tests run across **iPhone + iPad size classes** AND **light + dark color schemes** (per FEATURES.md §3.18 and STACK.md §3.4) — full device-mode matrix per view
 
 **No real network in tests.** Everything is local + mocked.
 
