@@ -21,6 +21,9 @@
 		D96FA4692F9D725900F132C1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D9F6D9902F9D6783004E9E13 /* Assets.xcassets */; };
 		D9D424842F9D753F00AA6E97 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D9D424832F9D753F00AA6E97 /* WidgetKit.framework */; };
 		D9D424862F9D753F00AA6E97 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D9D424852F9D753F00AA6E97 /* SwiftUI.framework */; };
+		D9D424892F9D753F00AA6E97 /* PixfinWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D424882F9D753F00AA6E97 /* PixfinWidgetBundle.swift */; };
+		D9D4248B2F9D753F00AA6E97 /* PixfinWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D4248A2F9D753F00AA6E97 /* PixfinWidget.swift */; };
+		D9D4248D2F9D754000AA6E97 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D9D4248C2F9D754000AA6E97 /* Assets.xcassets */; };
 		D9D424912F9D754000AA6E97 /* PixfinWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D9D424812F9D753F00AA6E97 /* PixfinWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -53,6 +56,10 @@
 		D9D424812F9D753F00AA6E97 /* PixfinWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PixfinWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9D424832F9D753F00AA6E97 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		D9D424852F9D753F00AA6E97 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		D9D424882F9D753F00AA6E97 /* PixfinWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixfinWidgetBundle.swift; sourceTree = "<group>"; };
+		D9D4248A2F9D753F00AA6E97 /* PixfinWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixfinWidget.swift; sourceTree = "<group>"; };
+		D9D4248C2F9D754000AA6E97 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D9D4248E2F9D754000AA6E97 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D9F6D9902F9D6783004E9E13 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D9F6D9912F9D6783004E9E13 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		D9F6D9922F9D6783004E9E13 /* RJLabs_iOS_PixfinApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RJLabs_iOS_PixfinApp.swift; sourceTree = "<group>"; };
@@ -66,27 +73,6 @@
 		D9F6DAD32F9D6D56004E9E13 /* RootFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootFeatureTests.swift; sourceTree = "<group>"; };
 		D9F6DAD52F9D6D56004E9E13 /* SharedUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
-
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		D9D424922F9D754000AA6E97 /* Exceptions for "PixfinWidget" folder in "PixfinWidget" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = D9D424802F9D753F00AA6E97 /* PixfinWidget */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
-/* Begin PBXFileSystemSynchronizedRootGroup section */
-		D9D424872F9D753F00AA6E97 /* PixfinWidget */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				D9D424922F9D754000AA6E97 /* Exceptions for "PixfinWidget" folder in "PixfinWidget" target */,
-			);
-			path = PixfinWidget;
-			sourceTree = "<group>";
-		};
-/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		D96FA4662F9D725900F132C1 /* Frameworks */ = {
@@ -112,11 +98,11 @@
 		D962717D2F9CFC1A00CD962C = {
 			isa = PBXGroup;
 			children = (
+				D9D424972F9D764600AA6E97 /* Widget */,
 				D9F6DAE02F9D6DB6004E9E13 /* App */,
 				D9F6DACE2F9D6D56004E9E13 /* Sources */,
 				D9F6DAD72F9D6D56004E9E13 /* Tests */,
 				D9F6DAC42F9D6A87004E9E13 /* Package.swift */,
-				D9D424872F9D753F00AA6E97 /* PixfinWidget */,
 				D9D424822F9D753F00AA6E97 /* Frameworks */,
 				D96271872F9CFC1A00CD962C /* Products */,
 			);
@@ -138,6 +124,17 @@
 				D9D424852F9D753F00AA6E97 /* SwiftUI.framework */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		D9D424972F9D764600AA6E97 /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				D9D4248C2F9D754000AA6E97 /* Assets.xcassets */,
+				D9D4248A2F9D753F00AA6E97 /* PixfinWidget.swift */,
+				D9D424882F9D753F00AA6E97 /* PixfinWidgetBundle.swift */,
+				D9D4248E2F9D754000AA6E97 /* Info.plist */,
+			);
+			path = Widget;
 			sourceTree = "<group>";
 		};
 		D9F6DAC72F9D6D56004E9E13 /* AppDependencies */ = {
@@ -273,9 +270,6 @@
 			);
 			dependencies = (
 			);
-			fileSystemSynchronizedGroups = (
-				D9D424872F9D753F00AA6E97 /* PixfinWidget */,
-			);
 			name = PixfinWidget;
 			packageProductDependencies = (
 			);
@@ -334,6 +328,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D9D4248D2F9D754000AA6E97 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -361,6 +356,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D9D424892F9D753F00AA6E97 /* PixfinWidgetBundle.swift in Sources */,
+				D9D4248B2F9D753F00AA6E97 /* PixfinWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -581,7 +578,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = PixfinWidget/Info.plist;
+				INFOPLIST_FILE = Widget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = PixfinWidget;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
@@ -616,7 +613,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = PixfinWidget/Info.plist;
+				INFOPLIST_FILE = Widget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = PixfinWidget;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
