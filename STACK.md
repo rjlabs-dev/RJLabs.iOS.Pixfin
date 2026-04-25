@@ -195,7 +195,7 @@ Pixfin/
 │   └── ... (one test target per Sources/ target that has logic worth testing)
 │
 ├── App/                             // iOS app Xcode target
-│   ├── PixfinApp.swift              // @main entry — instantiates RootFeature store
+│   ├── EntryPoint.swift             // @main App + UIApplicationDelegateAdaptor — mounts RootView
 │   ├── Resources/
 │   │   └── Assets.xcassets          // app icon, launch screen, global tokens
 │   ├── Localization/
@@ -206,13 +206,15 @@ Pixfin/
 │   └── Info.plist / xcconfig
 │
 ├── Widget/                          // widget extension Xcode target
-│   ├── PixfinWidget.swift
+│   ├── EntryPoint.swift             // @main WidgetBundle — mounts widget views from TankFeature
 │   └── Info.plist
 │
 └── Watch/                           // watchOS Xcode target
-    ├── PixfinWatchApp.swift
+    ├── EntryPoint.swift             // @main App for watchOS — mounts watch RootView
     └── Info.plist
 ```
+
+**`EntryPoint.swift` is the only file in each Apple-target folder that owns the `@main` attribute.** It is intentionally thin: declare the SwiftUI `App` (or `WidgetBundle`), wire any `UIApplicationDelegateAdaptor` (e.g., Sentry / TelemetryDeck init), and instantiate the root store from the package. All app logic lives behind that boundary in package targets — `RootFeature` for iOS app, `TankFeature` for the widget, etc. This matches the PhotoCRM pattern: `EntryPoint.swift` holds the `@main`, `RootFeature.swift` (in a package target) holds the actual reducer + view.
 
 **Per-feature String Catalogs** live next to their feature target (`Sources/EncyclopediaFeature/Resources/Encyclopedia.xcstrings`, `Sources/DecorStoreFeature/Resources/Decor.xcstrings` — per §3.3). Global strings (chrome, nav, errors) stay in `App/Localization/Localizable.xcstrings`.
 
