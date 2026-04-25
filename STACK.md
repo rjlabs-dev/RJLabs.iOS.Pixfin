@@ -41,7 +41,7 @@ AppFeature (root)
 ├── WaterLogFeature              // manual water entry + reminders
 ├── HealthSyncFeature            // HealthKit read/write coordinator
 ├── GalleryFeature               // completed tank archive
-├── ThemeStoreFeature            // tank theme picker (subscriber-gated for premium themes)
+├── ThemePickerFeature           // tank theme picker (subscriber-gated for premium themes)
 ├── DecorStoreFeature            // decor catalog + drag-to-place inside tank
 ├── EncyclopediaFeature          // browsable species reference (educational layer)
 ├── SettingsFeature              // permissions, units, notifications
@@ -155,7 +155,7 @@ Pixfin/                              // iOS app target source
 │   ├── WaterLog/
 │   ├── HealthSync/
 │   ├── Gallery/
-│   ├── ThemeStore/
+│   ├── ThemePicker/
 │   ├── DecorStore/
 │   ├── Encyclopedia/
 │   ├── Settings/

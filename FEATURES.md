@@ -209,7 +209,7 @@ Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drin
 - **Anti-pattern explicitly avoided:** PixelPot's Gold Plan and Silver Plan are both **5,99 €/month** in their screenshots — identical pricing across two tiers is a degenerate choice (no rational user picks Silver). Pixfin's $29.99/yr vs $4.99/mo spread is intentionally differentiated (~50% effective discount on yearly).
 - **Localization:** every string above lives in `Localizable.xcstrings`; the auto-renewal disclaimer lives there too — never hardcoded (per STACK.md §3.3).
 - **Entry points to the paywall** (in v1):
-  - Tapping a subscription-gated theme in `ThemeStoreFeature`
+  - Tapping a subscription-gated theme in `ThemePickerFeature`
   - Tapping a subscription-gated decor item in `DecorStoreFeature`
   - Tapping a "Pro" badge anywhere on a personality / advanced-stats surface
   - Settings → "Pixfin Premium" row
@@ -232,7 +232,7 @@ PERMISSIONS & PRIVACY
 └── Quiet Hours              · 22:00–07:00  → time-window picker (matches §3.6)
 
 APPEARANCE
-└── Theme                                   → routes to ThemeStoreFeature (§3.8)
+└── Theme                                   → routes to ThemePickerFeature (§3.8)
 
 HELP
 ├── How to Add Widget                       → modal with 4-step iOS widget instructions
