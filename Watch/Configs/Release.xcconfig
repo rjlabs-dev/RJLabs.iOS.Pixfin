@@ -1,4 +1,4 @@
-#include "Shared.xcconfig"
+#include "../../App/Configs/Shared.xcconfig"
 
 // PixfinWatch — Release build settings.
 
@@ -12,16 +12,3 @@ APP_GROUP_IDENTIFIER = $(BASE_GROUP)
 // Xcode 26 generates the Info.plist from build settings (no Info.plist file);
 // this overrides the placeholder still living in project.pbxproj.
 INFOPLIST_KEY_WKCompanionAppBundleIdentifier = $(BASE_BUNDLE_ID)
-
-// MARK: Compiler
-
-SWIFT_OPTIMIZATION_LEVEL = -O
-SWIFT_COMPILATION_MODE = wholemodule
-ENABLE_TESTABILITY = NO
-ONLY_ACTIVE_ARCH = NO
-
-// MARK: Diagnostics
-
-DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
-COPY_PHASE_STRIP = NO
-VALIDATE_PRODUCT = YES

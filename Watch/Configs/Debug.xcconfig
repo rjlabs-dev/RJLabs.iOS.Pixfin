@@ -1,4 +1,4 @@
-#include "Shared.xcconfig"
+#include "../../App/Configs/Shared.xcconfig"
 
 // PixfinWatch — Debug build settings.
 
@@ -13,18 +13,3 @@ APP_DISPLAY_NAME = Pixfin Dev
 // Xcode 26 generates the Info.plist from build settings (no Info.plist file);
 // this overrides the placeholder still living in project.pbxproj.
 INFOPLIST_KEY_WKCompanionAppBundleIdentifier = $(BASE_BUNDLE_ID).dev
-
-// MARK: Compiler
-
-SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG
-GCC_PREPROCESSOR_DEFINITIONS = DEBUG=1 $(inherited)
-SWIFT_OPTIMIZATION_LEVEL = -Onone
-SWIFT_COMPILATION_MODE = singlefile
-ENABLE_TESTABILITY = YES
-ONLY_ACTIVE_ARCH = YES
-
-// MARK: Diagnostics
-
-DEBUG_INFORMATION_FORMAT = dwarf
-COPY_PHASE_STRIP = NO
-GCC_DYNAMIC_NO_PIC = NO
