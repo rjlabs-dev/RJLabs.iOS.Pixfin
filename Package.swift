@@ -11,7 +11,8 @@ let package = Package(
         .library(name: "Models",       targets: ["Models"]),
         .library(name: "SharedUI",     targets: ["SharedUI"]),
         .library(name: "AppDependencies", targets: ["AppDependencies"]),
-        .library(name: "RootFeature",  targets: ["RootFeature"]),
+        .library(name: "Onboarding",   targets: ["Onboarding"]),
+        .library(name: "Root",         targets: ["Root"]),
     ],
     dependencies: [
         .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.25.5"),
@@ -49,7 +50,17 @@ let package = Package(
         // MARK: Features
 
         .target(
-            name: "RootFeature",
+            name: "Onboarding",
+            dependencies: [
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Dependencies",           package: "swift-dependencies"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        .target(
+            name: "Root",
             dependencies: [
                 "Models",
                 "SharedUI",
@@ -65,9 +76,16 @@ let package = Package(
         .testTarget(name: "SharedUITests",     dependencies: ["SharedUI"]),
         .testTarget(name: "AppDependenciesTests", dependencies: ["AppDependencies"]),
         .testTarget(
-            name: "RootFeatureTests",
+            name: "OnboardingTests",
             dependencies: [
-                "RootFeature",
+                "Onboarding",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
+            name: "RootTests",
+            dependencies: [
+                "Root",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),

@@ -1,0 +1,460 @@
+import ComposableArchitecture
+import Foundation
+import SwiftUI
+
+@Reducer
+public struct OnboardingFeature {
+
+    public init() {}
+
+    public enum Step: Int, Hashable, CaseIterable, Sendable {
+        case concept, surface, depth, healthKit, notifications
+    }
+
+    public struct OnboardingResult: Hashable, Sendable {
+        public let healthKitGranted: Bool
+        public let notificationsGranted: Bool
+        public let quietHours: QuietHoursWindow
+
+        public init(healthKitGranted: Bool, notificationsGranted: Bool, quietHours: QuietHoursWindow) {
+            self.healthKitGranted = healthKitGranted
+            self.notificationsGranted = notificationsGranted
+            self.quietHours = quietHours
+        }
+    }
+
+    @ObservableState
+    public struct State: Hashable {
+        fileprivate var step: Step
+        fileprivate var healthKitConnected: Bool
+        fileprivate var notificationsAllowed: Bool
+        fileprivate var quietHoursStart: Date
+        fileprivate var quietHoursEnd: Date
+        fileprivate var isRequestingPermission: Bool
+        fileprivate var errorMessage: String?
+
+        public init() {
+            self.step = .concept
+            self.healthKitConnected = false
+            self.notificationsAllowed = false
+            self.quietHoursStart = Self.referenceDate(hour: 22, minute: 0)
+            self.quietHoursEnd   = Self.referenceDate(hour: 7,  minute: 0)
+            self.isRequestingPermission = false
+            self.errorMessage = nil
+        }
+
+        fileprivate static func referenceDate(hour: Int, minute: Int) -> Date {
+            var components = DateComponents()
+            components.year = 2000
+            components.month = 1
+            components.day = 1
+            components.hour = hour
+            components.minute = minute
+            components.second = 0
+            return Calendar(identifier: .gregorian).date(from: components) ?? Date(timeIntervalSinceReferenceDate: 0)
+        }
+    }
+
+    public enum Action: BindableAction, Sendable {
+        case binding(BindingAction<State>)
+        case nextTapped
+        case skipTapped
+        case connectHealthTapped
+        case healthAuthResponse(Result<Bool, any Error>)
+        case allowNotificationsTapped
+        case notificationsAuthResponse(Result<Bool, any Error>)
+        case errorDismissed
+        case delegate(Delegate)
+    }
+
+    public enum Delegate: Equatable, Sendable {
+        case completed(OnboardingResult)
+    }
+
+    @Dependency(\.healthKitService)     var healthKitService
+    @Dependency(\.notificationsService) var notificationsService
+
+    public var body: some ReducerOf<Self> {
+        BindingReducer()
+
+        Reduce { state, action in
+            switch action {
+
+            case .binding:
+                return .none
+
+            case .nextTapped:
+                state.advanceStep()
+                return .none
+
+            case .skipTapped:
+                switch state.step {
+                case .healthKit:
+                    state.step = .notifications
+                    return .none
+                case .notifications:
+                    return .send(.delegate(.completed(state.makeResult())))
+                default:
+                    return .none
+                }
+
+            case .connectHealthTapped:
+                guard !state.isRequestingPermission else { return .none }
+                state.isRequestingPermission = true
+                state.errorMessage = nil
+                return .run { send in
+                    await send(.healthAuthResponse(Result {
+                        try await healthKitService.requestAuthorization()
+                    }))
+                }
+
+            case .healthAuthResponse(.success(let granted)):
+                state.isRequestingPermission = false
+                state.healthKitConnected = granted
+                state.step = .notifications
+                return .none
+
+            case .healthAuthResponse(.failure):
+                state.isRequestingPermission = false
+                state.errorMessage = String(
+                    localized: "Onboarding.Error.HealthKit",
+                    bundle: .module
+                )
+                return .none
+
+            case .allowNotificationsTapped:
+                guard !state.isRequestingPermission else { return .none }
+                state.isRequestingPermission = true
+                state.errorMessage = nil
+                return .run { send in
+                    await send(.notificationsAuthResponse(Result {
+                        try await notificationsService.requestAuthorization()
+                    }))
+                }
+
+            case .notificationsAuthResponse(.success(let granted)):
+                state.isRequestingPermission = false
+                state.notificationsAllowed = granted
+                return .send(.delegate(.completed(state.makeResult())))
+
+            case .notificationsAuthResponse(.failure):
+                state.isRequestingPermission = false
+                state.errorMessage = String(
+                    localized: "Onboarding.Error.Notifications",
+                    bundle: .module
+                )
+                return .none
+
+            case .errorDismissed:
+                state.errorMessage = nil
+                return .none
+
+            case .delegate:
+                return .none
+            }
+        }
+    }
+}
+
+// MARK: - Test-only API (TCA.md §3)
+// Marked `internal` so OnboardingFeatureTests can use these via @testable import.
+// Not part of the public API surface.
+
+extension OnboardingFeature.State {
+    var currentStep: OnboardingFeature.Step { step }
+    var isHealthKitConnected: Bool { healthKitConnected }
+    var areNotificationsAllowed: Bool { notificationsAllowed }
+    var isPermissionRequestInFlight: Bool { isRequestingPermission }
+    var presentedErrorMessage: String? { errorMessage }
+    var quietHoursStartDate: Date { quietHoursStart }
+    var quietHoursEndDate: Date { quietHoursEnd }
+
+    init(startingOn step: OnboardingFeature.Step) {
+        self.init()
+        self.step = step
+    }
+}
+
+extension OnboardingFeature.State {
+
+    fileprivate mutating func advanceStep() {
+        let allCases = OnboardingFeature.Step.allCases
+        guard let currentIndex = allCases.firstIndex(of: step) else { return }
+        let nextIndex = allCases.index(after: currentIndex)
+        if nextIndex < allCases.endIndex {
+            step = allCases[nextIndex]
+        }
+    }
+
+    fileprivate func makeResult() -> OnboardingFeature.OnboardingResult {
+        OnboardingFeature.OnboardingResult(
+            healthKitGranted: healthKitConnected,
+            notificationsGranted: notificationsAllowed,
+            quietHours: QuietHoursWindow(start: quietHoursStart, end: quietHoursEnd)
+        )
+    }
+}
+
+// MARK: - View
+
+public struct OnboardingView: View {
+
+    @Bindable var store: StoreOf<OnboardingFeature>
+
+    public init(store: StoreOf<OnboardingFeature>) {
+        self.store = store
+    }
+
+    public var body: some View {
+        TabView(selection: $store.step) {
+            OnboardingPitchScreen(
+                symbol: "drop.halffull",
+                titleKey: "Onboarding.Concept.Title",
+                subtitleKey: "Onboarding.Concept.Subtitle",
+                primaryKey: "Onboarding.Common.Next",
+                primaryAction: { store.send(.nextTapped) }
+            )
+            .tag(OnboardingFeature.Step.concept)
+
+            OnboardingPitchScreen(
+                symbol: "iphone.gen3",
+                titleKey: "Onboarding.Surface.Title",
+                subtitleKey: "Onboarding.Surface.Subtitle",
+                primaryKey: "Onboarding.Common.Next",
+                primaryAction: { store.send(.nextTapped) }
+            )
+            .tag(OnboardingFeature.Step.surface)
+
+            OnboardingPitchScreen(
+                symbol: "books.vertical.fill",
+                titleKey: "Onboarding.Depth.Title",
+                subtitleKey: "Onboarding.Depth.Subtitle",
+                primaryKey: "Onboarding.Common.Next",
+                primaryAction: { store.send(.nextTapped) }
+            )
+            .tag(OnboardingFeature.Step.depth)
+
+            OnboardingHealthKitScreen(store: store)
+                .tag(OnboardingFeature.Step.healthKit)
+
+            OnboardingNotificationsScreen(store: store)
+                .tag(OnboardingFeature.Step.notifications)
+        }
+        .tabViewStyle(.page(indexDisplayMode: .always))
+        .indexViewStyle(.page(backgroundDisplayMode: .always))
+        .background(.background)
+        .alert(
+            Text("Onboarding.Error.Title", bundle: .module),
+            isPresented: Binding(
+                get: { store.errorMessage != nil },
+                set: { newValue in if !newValue { store.send(.errorDismissed) } }
+            ),
+            actions: {
+                Button {
+                    store.send(.errorDismissed)
+                } label: {
+                    Text("Onboarding.Error.OK", bundle: .module)
+                }
+            },
+            message: {
+                if let message = store.errorMessage {
+                    Text(message)
+                }
+            }
+        )
+    }
+}
+
+// MARK: - Step subviews
+
+private struct OnboardingPitchScreen: View {
+
+    let symbol: String
+    let titleKey: LocalizedStringKey
+    let subtitleKey: LocalizedStringKey
+    let primaryKey: LocalizedStringKey
+    let primaryAction: () -> Void
+
+    var body: some View {
+        VStack(spacing: 24) {
+            Spacer()
+
+            Image(systemName: symbol)
+                .font(.system(size: 96, weight: .regular))
+                .foregroundStyle(.tint)
+                .symbolRenderingMode(.hierarchical)
+                .accessibilityHidden(true)
+
+            VStack(spacing: 12) {
+                Text(titleKey, bundle: .module)
+                    .font(.largeTitle.bold())
+                    .multilineTextAlignment(.center)
+
+                Text(subtitleKey, bundle: .module)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+            }
+
+            Spacer()
+
+            Button(action: primaryAction) {
+                Text(primaryKey, bundle: .module)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 56)
+        }
+    }
+}
+
+private struct OnboardingHealthKitScreen: View {
+
+    @Bindable var store: StoreOf<OnboardingFeature>
+
+    var body: some View {
+        VStack(spacing: 24) {
+            Spacer()
+
+            Image(systemName: "heart.fill")
+                .font(.system(size: 96, weight: .regular))
+                .foregroundStyle(.pink)
+                .symbolRenderingMode(.hierarchical)
+                .accessibilityHidden(true)
+
+            VStack(spacing: 12) {
+                Text("Onboarding.HealthKit.Title", bundle: .module)
+                    .font(.largeTitle.bold())
+                    .multilineTextAlignment(.center)
+
+                Text("Onboarding.HealthKit.Subtitle", bundle: .module)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+            }
+
+            Spacer()
+
+            VStack(spacing: 12) {
+                Button {
+                    store.send(.connectHealthTapped)
+                } label: {
+                    if store.isRequestingPermission {
+                        ProgressView().frame(maxWidth: .infinity)
+                    } else {
+                        Text("Onboarding.HealthKit.Connect", bundle: .module)
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(store.isRequestingPermission)
+
+                Button {
+                    store.send(.skipTapped)
+                } label: {
+                    Text("Onboarding.Common.NotNow", bundle: .module)
+                        .font(.subheadline)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 56)
+        }
+    }
+}
+
+private struct OnboardingNotificationsScreen: View {
+
+    @Bindable var store: StoreOf<OnboardingFeature>
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Spacer(minLength: 12)
+
+            Image(systemName: "bell.badge.fill")
+                .font(.system(size: 80, weight: .regular))
+                .foregroundStyle(.orange)
+                .symbolRenderingMode(.hierarchical)
+                .accessibilityHidden(true)
+
+            VStack(spacing: 10) {
+                Text("Onboarding.Notifications.Title", bundle: .module)
+                    .font(.title.bold())
+                    .multilineTextAlignment(.center)
+
+                Text("Onboarding.Notifications.Subtitle", bundle: .module)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+            }
+
+            quietHoursCard
+                .padding(.horizontal, 24)
+
+            Spacer(minLength: 12)
+
+            VStack(spacing: 12) {
+                Button {
+                    store.send(.allowNotificationsTapped)
+                } label: {
+                    if store.isRequestingPermission {
+                        ProgressView().frame(maxWidth: .infinity)
+                    } else {
+                        Text("Onboarding.Notifications.Allow", bundle: .module)
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(store.isRequestingPermission)
+
+                Button {
+                    store.send(.skipTapped)
+                } label: {
+                    Text("Onboarding.Common.NotNow", bundle: .module)
+                        .font(.subheadline)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 56)
+        }
+    }
+
+    private var quietHoursCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Onboarding.Notifications.QuietHours", bundle: .module)
+                .font(.headline)
+
+            DatePicker(
+                selection: $store.quietHoursStart,
+                displayedComponents: .hourAndMinute
+            ) {
+                Text("Onboarding.Notifications.Start", bundle: .module)
+            }
+
+            DatePicker(
+                selection: $store.quietHoursEnd,
+                displayedComponents: .hourAndMinute
+            ) {
+                Text("Onboarding.Notifications.End", bundle: .module)
+            }
+        }
+        .padding(16)
+        .background {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(.regularMaterial)
+        }
+    }
+}

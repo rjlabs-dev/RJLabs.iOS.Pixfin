@@ -50,7 +50,7 @@ AppFeature (root)
 └── PaywallFeature               // subscription purchase + restore
 ```
 
-Each top-level `*Feature` is its own folder under `Features/` in the app target (see §4). Sub-features (`FishSimulationFeature`, `ProgressionFeature`, `FishDetailFeature`) live inside their parent feature's folder.
+Each top-level reducer is its own SPM target under `Sources/` (see §4). The reducer type keeps the `*Feature` suffix (e.g. `TankFeature`); the folder and SPM target it lives in drop the suffix (e.g. `Sources/Tank/`, target name `Tank`). Sub-features (`FishSimulationFeature`, `ProgressionFeature`, `FishDetailFeature`) live inside their parent feature's folder.
 
 ### 2.3 Shared state (`@Shared`)
 
@@ -78,7 +78,7 @@ HapticsClient          // milestone celebrations
 AnalyticsClient        // privacy-respecting events
 ```
 
-All live under `Dependencies/` with `Live`, `Preview`, and `Test` implementations colocated per file.
+All live under `AppDependencies/` with `Live`, `Preview`, and `Test` implementations colocated per file.
 
 ---
 
@@ -127,7 +127,7 @@ The SKScene reads the latest TCA state via a `WeakStoreReference` and updates no
 - **Global catalogs at the iOS app target** (under `App/Localization/`):
   - `Localizable.xcstrings` — chrome, navigation, error messages, and any string used by more than one feature
   - `InfoPlist.xcstrings` — Info.plist permission descriptions, app display name, all `NS*UsageDescription` strings (HealthKit + Notifications)
-- **Per-feature catalogs live inside their feature target** (`Sources/<FeatureName>/Resources/<FeatureName>.xcstrings`) when a feature owns a large dedicated string surface — e.g., `Encyclopedia.xcstrings` (hundreds of "did you know?" facts), `Decor.xcstrings` (catalog item names + descriptions). Each feature target declares its catalog as a `.process` resource in `Package.swift`. Default to the global catalog until a feature's strings clearly belong to it alone.
+- **Per-feature catalogs live inside their feature target** (`Sources/<Feature>/Resources/<Feature>.xcstrings`, where `<Feature>` is the unsuffixed folder/target name — e.g. `Sources/Encyclopedia/Resources/Encyclopedia.xcstrings`) when a feature owns a large dedicated string surface — e.g., `Encyclopedia.xcstrings` (hundreds of "did you know?" facts), `Decor.xcstrings` (catalog item names + descriptions). Each feature target declares its catalog as a `.process` resource in `Package.swift`. Default to the global catalog until a feature's strings clearly belong to it alone.
 - All user-facing strings flow through `String(localized:)` (Swift) or `LocalizedStringKey` (SwiftUI) — Xcode auto-extracts keys into the catalog on each build
 - **Pluralization handled natively** by String Catalog plural variations (e.g., "1 fish" vs "2 fish"). No `.stringsdict` files.
 - **Default + only language at launch:** English (en-US). Other languages fall back automatically with no rating penalty (per FEATURES.md §7).
@@ -154,7 +154,7 @@ The SKScene reads the latest TCA state via a `WeakStoreReference` and updates no
 
 ## 4. Module structure
 
-**Per-feature SPM targets, one `Package.swift` at repo root.** The Pixfin codebase is a single Swift package with many internal targets — one per feature, plus shared `Models`, `SharedUI`, and `Dependencies` targets. The iOS app, widget extension, and watch app are thin Xcode targets that depend on the package products they actually need.
+**Per-feature SPM targets, one `Package.swift` at repo root.** The Pixfin codebase is a single Swift package with many internal targets — one per feature, plus shared `Models`, `SharedUI`, and `AppDependencies` targets. The iOS app, widget extension, and watch app are thin Xcode targets that depend on the package products they actually need.
 
 This shape is chosen specifically because Pixfin ships **three Apple targets in v1** (iOS app, Widget, Watch — per FEATURES.md §3.1, §3.4). With three targets, the per-file Target Membership matrix becomes a maintenance burden almost immediately. SPM products replace that matrix with a declared dependency graph the compiler enforces.
 
@@ -166,31 +166,33 @@ Pixfin/
 ├── Sources/
 │   ├── Models/                      // Tank, Fish, Entitlements, @Shared keys — zero internal deps
 │   ├── SharedUI/                    // DesignTokens, reusable components — depends on Models
-│   ├── Dependencies/                // HealthKitClient, StoreKitClient, etc. — depends on Models
+│   ├── AppDependencies/             // HealthKitClient, StoreKitClient, etc. — depends on Models
 │   │
-│   ├── PaywallFeature/              // leaf — depends on Models, SharedUI, Dependencies
-│   ├── EncyclopediaFeature/         // leaf
-│   ├── FishSimulationFeature/       // leaf (SpriteKit bridge state)
-│   ├── ProgressionFeature/          // leaf (metric → growth rules)
-│   ├── WaterLogFeature/             // leaf
-│   ├── HealthSyncFeature/           // leaf (background coordinator, no UI surface)
-│   ├── OnboardingFeature/           // leaf
+│   ├── Paywall/                     // leaf — depends on Models, SharedUI, AppDependencies
+│   ├── Encyclopedia/                // leaf
+│   ├── FishSimulation/              // leaf (SpriteKit bridge state)
+│   ├── Progression/                 // leaf (metric → growth rules)
+│   ├── WaterLog/                    // leaf
+│   ├── HealthSync/                  // leaf (background coordinator, no UI surface)
+│   ├── Onboarding/                  // leaf — built
 │   │
-│   ├── ThemePickerFeature/          // → PaywallFeature
-│   ├── DecorStoreFeature/           // → PaywallFeature
-│   ├── FishDetailFeature/           // → EncyclopediaFeature
+│   ├── ThemePicker/                 // → Paywall
+│   ├── DecorStore/                  // → Paywall
+│   ├── FishDetail/                  // → Encyclopedia
 │   │
-│   ├── TankFeature/                 // → FishSimulation, Progression, FishDetail, WaterLog, ThemePicker, DecorStore
-│   ├── GalleryFeature/              // → EncyclopediaFeature
-│   ├── SettingsFeature/             // → PaywallFeature, ThemePickerFeature
+│   ├── Tank/                        // → FishSimulation, Progression, FishDetail, WaterLog, ThemePicker, DecorStore
+│   ├── Gallery/                     // → Encyclopedia
+│   ├── Settings/                    // → Paywall, ThemePicker
 │   │
-│   ├── AppFeature/                  // → TankFeature, GalleryFeature, SettingsFeature, HealthSyncFeature
-│   └── RootFeature/                 // → AppFeature, OnboardingFeature
+│   ├── AppRoot/                     // → Tank, Gallery, Settings, HealthSync   (planned name; avoids clash with the App/ Xcode target folder)
+│   └── Root/                        // → AppRoot, Onboarding
 │
 ├── Tests/
 │   ├── ModelsTests/
-│   ├── PaywallFeatureTests/
-│   ├── TankFeatureTests/
+│   ├── SharedUITests/
+│   ├── AppDependenciesTests/
+│   ├── OnboardingTests/
+│   ├── RootTests/
 │   │   └── __Snapshots__/
 │   └── ... (one test target per Sources/ target that has logic worth testing)
 │
@@ -214,9 +216,9 @@ Pixfin/
     └── Info.plist
 ```
 
-**`EntryPoint.swift` is the only file in each Apple-target folder that owns the `@main` attribute.** It is intentionally thin: declare the SwiftUI `App` (or `WidgetBundle`), wire any `UIApplicationDelegateAdaptor` (e.g., Sentry / TelemetryDeck init), and instantiate the root store from the package. All app logic lives behind that boundary in package targets — `RootFeature` for iOS app, `TankFeature` for the widget, etc. This matches the PhotoCRM pattern: `EntryPoint.swift` holds the `@main`, `RootFeature.swift` (in a package target) holds the actual reducer + view.
+**`EntryPoint.swift` is the only file in each Apple-target folder that owns the `@main` attribute.** It is intentionally thin: declare the SwiftUI `App` (or `WidgetBundle`), wire any `UIApplicationDelegateAdaptor` (e.g., Sentry / TelemetryDeck init), and instantiate the root store from the package. All app logic lives behind that boundary in package targets — the `Root` package product for the iOS app, `Tank` for the widget, etc. (Reducer types inside those packages keep the `*Feature` suffix — `RootFeature`, `TankFeature` — but the package targets / folders that contain them drop the suffix.) This matches the PhotoCRM pattern: `EntryPoint.swift` holds the `@main`, `RootFeature.swift` (inside the `Root` package target) holds the actual reducer + view.
 
-**Per-feature String Catalogs** live next to their feature target (`Sources/EncyclopediaFeature/Resources/Encyclopedia.xcstrings`, `Sources/DecorStoreFeature/Resources/Decor.xcstrings` — per §3.3). Global strings (chrome, nav, errors) stay in `App/Localization/Localizable.xcstrings`.
+**Per-feature String Catalogs** live next to their feature target (`Sources/Encyclopedia/Resources/Encyclopedia.xcstrings`, `Sources/DecorStore/Resources/Decor.xcstrings` — per §3.3). Global strings (chrome, nav, errors) stay in `App/Localization/Localizable.xcstrings` (under the iOS Xcode target folder, not the `App` package target).
 
 ### 4.2 Xcode target → package product wiring
 
@@ -224,9 +226,9 @@ Each Apple-required target depends only on the package products it actually uses
 
 | Target | Package products it depends on |
 |---|---|
-| iOS app (`App/`) | `RootFeature` (transitively pulls everything) |
-| Widget extension (`Widget/`) | `Models`, `SharedUI`, `TankFeature` (read-only — uses pre-baked sprite atlases, not the live SpriteKit scene) |
-| Watch app (`Watch/`) | `Models`, `SharedUI`, `WaterLogFeature`, `HealthSyncFeature`, `TankFeature` (state read for complications) |
+| iOS app (`App/`) | `Root` (transitively pulls everything) |
+| Widget extension (`Widget/`) | `Models`, `SharedUI`, `Tank` (read-only — uses pre-baked sprite atlases, not the live SpriteKit scene) |
+| Watch app (`Watch/`) | `Models`, `SharedUI`, `WaterLog`, `HealthSync`, `Tank` (state read for complications) |
 
 Per-file Target Membership reduces to **zero**. If a file needs to be in a target, it lives in a package product that target imports.
 
@@ -235,7 +237,7 @@ Per-file Target Membership reduces to **zero**. If a file needs to be in a targe
 - **Cross-target sharing without the matrix.** Widget + Watch each declare their package-product dependencies once. No per-file Target Membership checkboxes.
 - **Compile-time layering enforcement.** A feature target *cannot* import a sibling that isn't in its `dependencies:` list — the compiler blocks it. The "no cross-feature imports" rule from §4.4 stops being convention and becomes a build error.
 - **Testable in isolation.** Each feature target gets its own test target — no test-helper bleed between unrelated features.
-- **Better incremental builds at scale.** Touching `EncyclopediaFeature` recompiles `EncyclopediaFeature` + `FishDetailFeature` + `GalleryFeature` + `RootFeature`, not the whole app.
+- **Better incremental builds at scale.** Touching `Encyclopedia` recompiles `Encyclopedia` + `FishDetail` + `Gallery` + `Root`, not the whole app.
 - **Forces clean delegation.** TCA's `delegate(.X)` actions become the contract between targets; child features stay leaves and never import parents.
 
 The trade is up-front Package.swift plumbing and a small Xcode/SPM overhead at ~15 targets. Acceptable price for solving the three-target sharing problem at v1.
@@ -245,18 +247,20 @@ The trade is up-front Package.swift plumbing and a small Xcode/SPM overhead at ~
 The dependency graph is a strict DAG. Direction rules:
 
 - **Models** has zero internal deps — it is the bottom of the graph.
-- **SharedUI** and **Dependencies** depend only on `Models`.
-- **Leaf features** (Paywall, Encyclopedia, FishSimulation, Progression, WaterLog, HealthSync, Onboarding) depend on `Models`, `SharedUI`, `Dependencies` — and nothing else feature-shaped.
+- **SharedUI** and **AppDependencies** depend only on `Models`.
+- **Leaf features** (Paywall, Encyclopedia, FishSimulation, Progression, WaterLog, HealthSync, Onboarding) depend on `Models`, `SharedUI`, `AppDependencies` — and nothing else feature-shaped.
 - **Mid-tier features** (ThemePicker, DecorStore, FishDetail, Gallery, Settings) may depend on leaf features they present. They never depend on each other.
-- **TankFeature** is the thick aggregator — depends on every sub-feature it composes (FishSimulation, Progression, FishDetail, WaterLog, ThemePicker, DecorStore).
-- **AppFeature** depends on the three tab features + HealthSync.
-- **RootFeature** depends on `AppFeature` + `OnboardingFeature`.
+- **Tank** is the thick aggregator — depends on every sub-feature it composes (FishSimulation, Progression, FishDetail, WaterLog, ThemePicker, DecorStore).
+- **AppRoot** depends on the three tab features + HealthSync.
+- **Root** depends on `AppRoot` + `Onboarding`.
+
+(Bare names above refer to package targets / folders; the reducer types inside them keep the `*Feature` suffix per §12.1 — e.g. `Sources/Tank/` contains `TankFeature.swift`.)
 
 Convention layered on top of the compiler:
 
-- **Children expose `delegate` actions only; parents react.** The leaf rule `PaywallFeature` → presentable from any feature only works because `PaywallFeature` imports zero feature targets. Same for `EncyclopediaFeature`.
+- **Children expose `delegate` actions only; parents react.** The leaf rule `Paywall` → presentable from any feature only works because `Paywall` imports zero feature targets. Same for `Encyclopedia`.
 - **Entry-point context flows down via `State.init(entryPoint:)`; results flow up via `delegate(...)`.** The paywall doesn't need to know who triggered it — just that an enum case identifies the trigger for analytics and post-purchase routing the parent owns.
-- **`Dependencies/` clients never import a feature.** Stateless leaves.
+- **`AppDependencies/` clients never import a feature.** Stateless leaves.
 
 If a planned dependency would create a cycle, lift the shared concern into `Models/` (via `@Shared` state) or into a new leaf feature. This rule is what prevents the navigation graph from collapsing back into a tangle.
 
@@ -413,15 +417,15 @@ Returns Timeline of TankEntry snapshots (every 15min for next hour)
 
 ### 12.2 File layout per feature
 
-Each feature is its own SPM target under `Sources/`:
+Each feature is its own SPM target under `Sources/`. The folder and SPM target name drop the `Feature` suffix; the reducer type and Swift file names keep it (per §12.1):
 
 ```
-Sources/TankFeature/
+Sources/Tank/
 ├── TankFeature.swift          // reducer (State, Action, Reducer body) — internal types stay `internal`
 ├── TankFeature+State.swift    // state extension if it gets large
 ├── TankFeature+Action.swift   // action extension if it gets large
 ├── TankFeature+Effects.swift  // effect helpers
-├── TankView.swift             // SwiftUI entry — `public` so AppFeature can mount it
+├── TankView.swift             // SwiftUI entry — `public` so the parent target can mount it
 ├── Views/
 │   └── ...subviews
 └── Resources/                 // optional — only if the feature owns a String Catalog or asset
@@ -430,10 +434,10 @@ Sources/TankFeature/
 
 Public API surface is intentionally narrow: only the `Reducer` type and its top-level `View` are `public`. State / Action are `public` because parents need to compose them, but their stored properties stay `internal` (or `package` once that becomes ergonomic).
 
-Tests live in a sibling test target:
+Tests live in a sibling test target whose folder name also drops the suffix:
 
 ```
-Tests/TankFeatureTests/
+Tests/TankTests/
 ├── TankFeatureTests.swift
 └── __Snapshots__/
 ```
@@ -442,7 +446,7 @@ Tests/TankFeatureTests/
 
 ## 13. External Swift Packages
 
-Pinned in the root `Package.swift` and made available to internal targets that declare them as dependencies (e.g., every `*Feature` target depends on `ComposableArchitecture`; only `Dependencies` depends on Sentry / TelemetryDeck):
+Pinned in the root `Package.swift` and made available to internal targets that declare them as dependencies (e.g., every feature target depends on `ComposableArchitecture`; only `AppDependencies` depends on Sentry / TelemetryDeck):
 
 | Package | Purpose |
 |---|---|

@@ -11,13 +11,20 @@
 		D96FA45D2F9D725900F132C1 /* ModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DAD12F9D6D56004E9E13 /* ModelsTests.swift */; };
 		D96FA45E2F9D725900F132C1 /* AppDependenciesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DACF2F9D6D56004E9E13 /* AppDependenciesTests.swift */; };
 		D96FA45F2F9D725900F132C1 /* SharedUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DAD52F9D6D56004E9E13 /* SharedUITests.swift */; };
-		D96FA4602F9D725900F132C1 /* RootFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DAD32F9D6D56004E9E13 /* RootFeatureTests.swift */; };
-		D96FA4612F9D725900F132C1 /* RootFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DACA2F9D6D56004E9E13 /* RootFeature.swift */; };
 		D96FA4622F9D725900F132C1 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DAC82F9D6D56004E9E13 /* Models.swift */; };
 		D96FA4632F9D725900F132C1 /* SharedUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DACC2F9D6D56004E9E13 /* SharedUI.swift */; };
 		D96FA4642F9D725900F132C1 /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9F6DAC62F9D6D56004E9E13 /* AppDependencies.swift */; };
-		D96FA4672F9D725900F132C1 /* RootFeature in Frameworks */ = {isa = PBXBuildFile; productRef = D96FA45A2F9D725900F132C1 /* RootFeature */; };
 		D96FA4692F9D725900F132C1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D9F6D9902F9D6783004E9E13 /* Assets.xcassets */; };
+		D9B2448A2F9EC67C00EF0B3F /* RootFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9B244882F9EC67C00EF0B3F /* RootFeature.swift */; };
+		D9B2448D2F9EC68D00EF0B3F /* RootFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9B2448B2F9EC68D00EF0B3F /* RootFeatureTests.swift */; };
+		D9B2448F2F9EC6FC00EF0B3F /* Root in Frameworks */ = {isa = PBXBuildFile; productRef = D9B2448E2F9EC6FC00EF0B3F /* Root */; };
+		D9D044822F9EC4140070D6EB /* HealthKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D0447D2F9EC4140070D6EB /* HealthKitService.swift */; };
+		D9D044832F9EC4140070D6EB /* QuietHoursWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D044802F9EC4140070D6EB /* QuietHoursWindow.swift */; };
+		D9D044842F9EC4140070D6EB /* NotificationsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D0447E2F9EC4140070D6EB /* NotificationsService.swift */; };
+		D9D044852F9EC4140070D6EB /* OnboardingFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D0447F2F9EC4140070D6EB /* OnboardingFeature.swift */; };
+		D9D044862F9EC4140070D6EB /* Onboarding.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D9D0447B2F9EC4140070D6EB /* Onboarding.xcstrings */; };
+		D9D0448A2F9EC4220070D6EB /* OnboardingFeatureSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D044872F9EC4220070D6EB /* OnboardingFeatureSnapshotTests.swift */; };
+		D9D0448B2F9EC4220070D6EB /* OnboardingFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D044882F9EC4220070D6EB /* OnboardingFeatureTests.swift */; };
 		D9D424842F9D753F00AA6E97 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D9D424832F9D753F00AA6E97 /* WidgetKit.framework */; };
 		D9D424862F9D753F00AA6E97 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D9D424852F9D753F00AA6E97 /* SwiftUI.framework */; };
 		D9D424892F9D753F00AA6E97 /* PixfinWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D424882F9D753F00AA6E97 /* PixfinWidgetBundle.swift */; };
@@ -78,6 +85,15 @@
 		D9436DF92F9D87A70089792A /* PixfinWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWidget.entitlements; sourceTree = "<group>"; };
 		D9436DFA2F9D87C50089792A /* PixfinWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWatch.entitlements; sourceTree = "<group>"; };
 		D96FA46D2F9D725900F132C1 /* Pixfin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pixfin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D9B244882F9EC67C00EF0B3F /* RootFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootFeature.swift; sourceTree = "<group>"; };
+		D9B2448B2F9EC68D00EF0B3F /* RootFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootFeatureTests.swift; sourceTree = "<group>"; };
+		D9D0447B2F9EC4140070D6EB /* Onboarding.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Onboarding.xcstrings; sourceTree = "<group>"; };
+		D9D0447D2F9EC4140070D6EB /* HealthKitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitService.swift; sourceTree = "<group>"; };
+		D9D0447E2F9EC4140070D6EB /* NotificationsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsService.swift; sourceTree = "<group>"; };
+		D9D0447F2F9EC4140070D6EB /* OnboardingFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFeature.swift; sourceTree = "<group>"; };
+		D9D044802F9EC4140070D6EB /* QuietHoursWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuietHoursWindow.swift; sourceTree = "<group>"; };
+		D9D044872F9EC4220070D6EB /* OnboardingFeatureSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFeatureSnapshotTests.swift; sourceTree = "<group>"; };
+		D9D044882F9EC4220070D6EB /* OnboardingFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFeatureTests.swift; sourceTree = "<group>"; };
 		D9D424812F9D753F00AA6E97 /* PixfinWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PixfinWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9D424832F9D753F00AA6E97 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		D9D424852F9D753F00AA6E97 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
@@ -100,11 +116,9 @@
 		D9F6DAC42F9D6A87004E9E13 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
 		D9F6DAC62F9D6D56004E9E13 /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependencies.swift; sourceTree = "<group>"; };
 		D9F6DAC82F9D6D56004E9E13 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
-		D9F6DACA2F9D6D56004E9E13 /* RootFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootFeature.swift; sourceTree = "<group>"; };
 		D9F6DACC2F9D6D56004E9E13 /* SharedUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedUI.swift; sourceTree = "<group>"; };
 		D9F6DACF2F9D6D56004E9E13 /* AppDependenciesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependenciesTests.swift; sourceTree = "<group>"; };
 		D9F6DAD12F9D6D56004E9E13 /* ModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsTests.swift; sourceTree = "<group>"; };
-		D9F6DAD32F9D6D56004E9E13 /* RootFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootFeatureTests.swift; sourceTree = "<group>"; };
 		D9F6DAD52F9D6D56004E9E13 /* SharedUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -113,7 +127,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D96FA4672F9D725900F132C1 /* RootFeature in Frameworks */,
+				D9B2448F2F9EC6FC00EF0B3F /* Root in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -158,6 +172,51 @@
 				D9D4249C2F9D775A00AA6E97 /* PixfinWatch.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		D9B244892F9EC67C00EF0B3F /* Root */ = {
+			isa = PBXGroup;
+			children = (
+				D9B244882F9EC67C00EF0B3F /* RootFeature.swift */,
+			);
+			path = Root;
+			sourceTree = "<group>";
+		};
+		D9B2448C2F9EC68D00EF0B3F /* RootTests */ = {
+			isa = PBXGroup;
+			children = (
+				D9B2448B2F9EC68D00EF0B3F /* RootFeatureTests.swift */,
+			);
+			path = RootTests;
+			sourceTree = "<group>";
+		};
+		D9D0447C2F9EC4140070D6EB /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				D9D0447B2F9EC4140070D6EB /* Onboarding.xcstrings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		D9D044812F9EC4140070D6EB /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				D9D0447C2F9EC4140070D6EB /* Resources */,
+				D9D0447D2F9EC4140070D6EB /* HealthKitService.swift */,
+				D9D0447E2F9EC4140070D6EB /* NotificationsService.swift */,
+				D9D0447F2F9EC4140070D6EB /* OnboardingFeature.swift */,
+				D9D044802F9EC4140070D6EB /* QuietHoursWindow.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		D9D044892F9EC4220070D6EB /* OnboardingTests */ = {
+			isa = PBXGroup;
+			children = (
+				D9D044872F9EC4220070D6EB /* OnboardingFeatureSnapshotTests.swift */,
+				D9D044882F9EC4220070D6EB /* OnboardingFeatureTests.swift */,
+			);
+			path = OnboardingTests;
 			sourceTree = "<group>";
 		};
 		D9D424822F9D753F00AA6E97 /* Frameworks */ = {
@@ -239,14 +298,6 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
-		D9F6DACB2F9D6D56004E9E13 /* RootFeature */ = {
-			isa = PBXGroup;
-			children = (
-				D9F6DACA2F9D6D56004E9E13 /* RootFeature.swift */,
-			);
-			path = RootFeature;
-			sourceTree = "<group>";
-		};
 		D9F6DACD2F9D6D56004E9E13 /* SharedUI */ = {
 			isa = PBXGroup;
 			children = (
@@ -258,9 +309,10 @@
 		D9F6DACE2F9D6D56004E9E13 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				D9B244892F9EC67C00EF0B3F /* Root */,
+				D9D044812F9EC4140070D6EB /* Onboarding */,
 				D9F6DAC72F9D6D56004E9E13 /* AppDependencies */,
 				D9F6DAC92F9D6D56004E9E13 /* Models */,
-				D9F6DACB2F9D6D56004E9E13 /* RootFeature */,
 				D9F6DACD2F9D6D56004E9E13 /* SharedUI */,
 			);
 			path = Sources;
@@ -282,14 +334,6 @@
 			path = ModelsTests;
 			sourceTree = "<group>";
 		};
-		D9F6DAD42F9D6D56004E9E13 /* RootFeatureTests */ = {
-			isa = PBXGroup;
-			children = (
-				D9F6DAD32F9D6D56004E9E13 /* RootFeatureTests.swift */,
-			);
-			path = RootFeatureTests;
-			sourceTree = "<group>";
-		};
 		D9F6DAD62F9D6D56004E9E13 /* SharedUITests */ = {
 			isa = PBXGroup;
 			children = (
@@ -301,9 +345,10 @@
 		D9F6DAD72F9D6D56004E9E13 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				D9B2448C2F9EC68D00EF0B3F /* RootTests */,
+				D9D044892F9EC4220070D6EB /* OnboardingTests */,
 				D9F6DAD02F9D6D56004E9E13 /* AppDependenciesTests */,
 				D9F6DAD22F9D6D56004E9E13 /* ModelsTests */,
-				D9F6DAD42F9D6D56004E9E13 /* RootFeatureTests */,
 				D9F6DAD62F9D6D56004E9E13 /* SharedUITests */,
 			);
 			path = Tests;
@@ -340,7 +385,7 @@
 			);
 			name = Pixfin;
 			packageProductDependencies = (
-				D96FA45A2F9D725900F132C1 /* RootFeature */,
+				D9B2448E2F9EC6FC00EF0B3F /* Root */,
 			);
 			productName = RJLabs.iOS.Pixfin;
 			productReference = D96FA46D2F9D725900F132C1 /* Pixfin.app */;
@@ -431,6 +476,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D9D044862F9EC4140070D6EB /* Onboarding.xcstrings in Resources */,
 				D96FA4692F9D725900F132C1 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -461,11 +507,17 @@
 				D96FA45D2F9D725900F132C1 /* ModelsTests.swift in Sources */,
 				D96FA45E2F9D725900F132C1 /* AppDependenciesTests.swift in Sources */,
 				D96FA45F2F9D725900F132C1 /* SharedUITests.swift in Sources */,
-				D96FA4602F9D725900F132C1 /* RootFeatureTests.swift in Sources */,
+				D9D0448A2F9EC4220070D6EB /* OnboardingFeatureSnapshotTests.swift in Sources */,
+				D9D0448B2F9EC4220070D6EB /* OnboardingFeatureTests.swift in Sources */,
 				D9052D572F9EBADB00772B1C /* EntryPoint.swift in Sources */,
-				D96FA4612F9D725900F132C1 /* RootFeature.swift in Sources */,
+				D9B2448D2F9EC68D00EF0B3F /* RootFeatureTests.swift in Sources */,
+				D9D044822F9EC4140070D6EB /* HealthKitService.swift in Sources */,
+				D9D044832F9EC4140070D6EB /* QuietHoursWindow.swift in Sources */,
+				D9D044842F9EC4140070D6EB /* NotificationsService.swift in Sources */,
+				D9D044852F9EC4140070D6EB /* OnboardingFeature.swift in Sources */,
 				D96FA4622F9D725900F132C1 /* Models.swift in Sources */,
 				D96FA4632F9D725900F132C1 /* SharedUI.swift in Sources */,
+				D9B2448A2F9EC67C00EF0B3F /* RootFeature.swift in Sources */,
 				D96FA4642F9D725900F132C1 /* AppDependencies.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -901,9 +953,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		D96FA45A2F9D725900F132C1 /* RootFeature */ = {
+		D9B2448E2F9EC6FC00EF0B3F /* Root */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = RootFeature;
+			package = D9F6DAE12F9D6EB7004E9E13 /* XCLocalSwiftPackageReference "../RJLabs.iOS.Pixfin" */;
+			productName = Root;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

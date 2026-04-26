@@ -1,3 +1,3 @@
-@testable import RootFeature
+@testable import Root
 
 final class RootFeatureTests {}

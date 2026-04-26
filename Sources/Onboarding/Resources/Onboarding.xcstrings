@@ -1,0 +1,258 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Onboarding.Common.Next" : {
+      "comment" : "Primary CTA on onboarding pitch screens",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
+    "Onboarding.Common.NotNow" : {
+      "comment" : "Secondary CTA on permission screens — advances without invoking the system sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Subtitle" : {
+      "comment" : "Onboarding screen 1 — subhead",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps, water, sleep, mindful minutes — each one grows part of your tank."
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Title" : {
+      "comment" : "Onboarding screen 1 — headline",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your habits, your aquarium"
+          }
+        }
+      }
+    },
+    "Onboarding.Depth.Subtitle" : {
+      "comment" : "Onboarding screen 3 — subhead",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap any fish to learn its species and the world it lives in."
+          }
+        }
+      }
+    },
+    "Onboarding.Depth.Title" : {
+      "comment" : "Onboarding screen 3 — headline",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Real species, real stories"
+          }
+        }
+      }
+    },
+    "Onboarding.Error.HealthKit" : {
+      "comment" : "Error message when HealthKit authorization request fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't connect to Apple Health. You can grant access later in Settings."
+          }
+        }
+      }
+    },
+    "Onboarding.Error.Notifications" : {
+      "comment" : "Error message when notification authorization request fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't enable notifications. You can turn them on later in Settings."
+          }
+        }
+      }
+    },
+    "Onboarding.Error.OK" : {
+      "comment" : "Dismiss button on the error alert",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Onboarding.Error.Title" : {
+      "comment" : "Title for the error alert",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong"
+          }
+        }
+      }
+    },
+    "Onboarding.HealthKit.Connect" : {
+      "comment" : "Primary CTA on the HealthKit screen — opens the system permission sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect"
+          }
+        }
+      }
+    },
+    "Onboarding.HealthKit.Subtitle" : {
+      "comment" : "Onboarding screen 4 — subhead",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We'll read steps, sleep, and mindful minutes from Apple Health. We never share this data."
+          }
+        }
+      }
+    },
+    "Onboarding.HealthKit.Title" : {
+      "comment" : "Onboarding screen 4 — headline",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect Health"
+          }
+        }
+      }
+    },
+    "Onboarding.Notifications.Allow" : {
+      "comment" : "Primary CTA on the notifications screen — requests notification permission",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        }
+      }
+    },
+    "Onboarding.Notifications.End" : {
+      "comment" : "Quiet hours end-time picker label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
+          }
+        }
+      }
+    },
+    "Onboarding.Notifications.QuietHours" : {
+      "comment" : "Heading above the quiet hours time pickers",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quiet hours"
+          }
+        }
+      }
+    },
+    "Onboarding.Notifications.Start" : {
+      "comment" : "Quiet hours start-time picker label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
+    "Onboarding.Notifications.Subtitle" : {
+      "comment" : "Onboarding screen 5 — subhead",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get a tap when something blooms. Set quiet hours so we never wake you."
+          }
+        }
+      }
+    },
+    "Onboarding.Notifications.Title" : {
+      "comment" : "Onboarding screen 5 — headline",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stay in the loop"
+          }
+        }
+      }
+    },
+    "Onboarding.Surface.Subtitle" : {
+      "comment" : "Onboarding screen 2 — subhead",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch your aquarium come to life on your home screen widget."
+          }
+        }
+      }
+    },
+    "Onboarding.Surface.Title" : {
+      "comment" : "Onboarding screen 2 — headline",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right on your home screen"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
