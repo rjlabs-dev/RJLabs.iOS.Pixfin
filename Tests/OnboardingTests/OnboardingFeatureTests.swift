@@ -1,7 +1,9 @@
 #if canImport(Testing)
+import AppDependencies
 import ComposableArchitecture
 import Dependencies
 import Foundation
+import Models
 import Testing
 
 @testable import Onboarding

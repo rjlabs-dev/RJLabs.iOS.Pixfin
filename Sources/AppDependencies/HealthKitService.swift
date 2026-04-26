@@ -1,5 +1,3 @@
-// TODO: move to AppDependencies target once it is fleshed out (TCA.md §9 / STACK.md §2.4).
-
 import Dependencies
 import Foundation
 
@@ -21,12 +19,12 @@ public struct MockHealthKitService: HealthKitService {
 
 extension DependencyValues {
 
-    public var healthKitService: any HealthKitService {
+    public var healthKitService: any HealthKitService & Sendable {
         get { self[HealthKitServiceKey.self] }
         set { self[HealthKitServiceKey.self] = newValue }
     }
 
     public enum HealthKitServiceKey: DependencyKey {
-        public static let liveValue: any HealthKitService = MockHealthKitService.shared
+        public static let liveValue: any HealthKitService & Sendable = MockHealthKitService.shared
     }
 }

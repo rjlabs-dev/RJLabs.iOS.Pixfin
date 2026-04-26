@@ -1,5 +1,3 @@
-// TODO: move to AppDependencies target once it is fleshed out (TCA.md §9 / STACK.md §2.4).
-
 import Dependencies
 import Foundation
 
@@ -21,12 +19,12 @@ public struct MockNotificationsService: NotificationsService {
 
 extension DependencyValues {
 
-    public var notificationsService: any NotificationsService {
+    public var notificationsService: any NotificationsService & Sendable {
         get { self[NotificationsServiceKey.self] }
         set { self[NotificationsServiceKey.self] = newValue }
     }
 
     public enum NotificationsServiceKey: DependencyKey {
-        public static let liveValue: any NotificationsService = MockNotificationsService.shared
+        public static let liveValue: any NotificationsService & Sendable = MockNotificationsService.shared
     }
 }

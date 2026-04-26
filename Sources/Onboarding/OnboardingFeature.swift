@@ -1,5 +1,7 @@
+import AppDependencies
 import ComposableArchitecture
 import Foundation
+import Models
 import SwiftUI
 
 @Reducer
@@ -102,7 +104,7 @@ public struct OnboardingFeature {
                 guard !state.isRequestingPermission else { return .none }
                 state.isRequestingPermission = true
                 state.errorMessage = nil
-                return .run { send in
+                return .run { [healthKitService] send in
                     await send(.healthAuthResponse(Result {
                         try await healthKitService.requestAuthorization()
                     }))
@@ -126,7 +128,7 @@ public struct OnboardingFeature {
                 guard !state.isRequestingPermission else { return .none }
                 state.isRequestingPermission = true
                 state.errorMessage = nil
-                return .run { send in
+                return .run { [notificationsService] send in
                     await send(.notificationsAuthResponse(Result {
                         try await notificationsService.requestAuthorization()
                     }))

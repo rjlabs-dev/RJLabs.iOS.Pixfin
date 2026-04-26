@@ -1,5 +1,3 @@
-// TODO: move to Models target once it is fleshed out (STACK.md §4.1).
-
 import Foundation
 
 public struct QuietHoursWindow: Hashable, Codable, Sendable {
