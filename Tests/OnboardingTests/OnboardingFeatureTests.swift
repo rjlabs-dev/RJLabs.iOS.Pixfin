@@ -1,4 +1,3 @@
-#if canImport(Testing)
 import AppDependencies
 import ComposableArchitecture
 import Dependencies
@@ -257,4 +256,3 @@ private struct UnimplementedNotificationsService: NotificationsService {
     }
     func isAuthorized() async -> Bool { false }
 }
-#endif

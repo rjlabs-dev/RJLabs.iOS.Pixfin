@@ -1,0 +1,18 @@
+{
+  "configurations" : [
+    {
+      "id" : "5F3A87F0-48A0-4967-AF2C-9FEA9892423F",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+
+  },
+  "testTargets" : [
+
+  ],
+  "version" : 1
+}

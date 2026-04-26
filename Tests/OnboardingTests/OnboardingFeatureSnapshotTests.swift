@@ -1,4 +1,4 @@
-#if os(iOS) && canImport(SnapshotTesting)
+#if os(iOS)
 import ComposableArchitecture
 import SnapshotTesting
 import SwiftUI
