@@ -162,18 +162,12 @@ extension OnboardingFeature {
 
     static let healthKitErrorMessage = String(
         localized: "Onboarding.Error.HealthKit",
-        table: "Onboarding",
         bundle: .module
     )
     static let notificationsErrorMessage = String(
         localized: "Onboarding.Error.Notifications",
-        table: "Onboarding",
         bundle: .module
     )
-}
-
-private func onboardingText(_ key: LocalizedStringKey) -> Text {
-    Text(key, tableName: "Onboarding", bundle: .module)
 }
 
 extension OnboardingFeature.State {
@@ -250,7 +244,7 @@ public struct OnboardingView: View {
         .indexViewStyle(.page(backgroundDisplayMode: .always))
         .background(.background)
         .alert(
-            onboardingText("Onboarding.Error.Title"),
+            Text("Onboarding.Error.Title", bundle: .module),
             isPresented: Binding(
                 get: { store.errorMessage != nil },
                 set: { newValue in if !newValue { store.send(.errorDismissed) } }
@@ -259,7 +253,7 @@ public struct OnboardingView: View {
                 Button {
                     store.send(.errorDismissed)
                 } label: {
-                    onboardingText("Onboarding.Error.OK")
+                    Text("Onboarding.Error.OK", bundle: .module)
                 }
             },
             message: {
@@ -292,11 +286,11 @@ private struct OnboardingPitchScreen: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: 12) {
-                onboardingText(titleKey)
+                Text(titleKey, bundle: .module)
                     .font(.largeTitle.bold())
                     .multilineTextAlignment(.center)
 
-                onboardingText(subtitleKey)
+                Text(subtitleKey, bundle: .module)
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -306,7 +300,7 @@ private struct OnboardingPitchScreen: View {
             Spacer()
 
             Button(action: primaryAction) {
-                onboardingText(primaryKey)
+                Text(primaryKey, bundle: .module)
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
@@ -333,11 +327,11 @@ private struct OnboardingHealthKitScreen: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: 12) {
-                onboardingText("Onboarding.HealthKit.Title")
+                Text("Onboarding.HealthKit.Title", bundle: .module)
                     .font(.largeTitle.bold())
                     .multilineTextAlignment(.center)
 
-                onboardingText("Onboarding.HealthKit.Subtitle")
+                Text("Onboarding.HealthKit.Subtitle", bundle: .module)
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -353,7 +347,7 @@ private struct OnboardingHealthKitScreen: View {
                     if store.isRequestingPermission {
                         ProgressView().frame(maxWidth: .infinity)
                     } else {
-                        onboardingText("Onboarding.HealthKit.Connect")
+                        Text("Onboarding.HealthKit.Connect", bundle: .module)
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                     }
@@ -365,7 +359,7 @@ private struct OnboardingHealthKitScreen: View {
                 Button {
                     store.send(.skipTapped)
                 } label: {
-                    onboardingText("Onboarding.Common.NotNow")
+                    Text("Onboarding.Common.NotNow", bundle: .module)
                         .font(.subheadline)
                 }
                 .buttonStyle(.plain)
@@ -392,11 +386,11 @@ private struct OnboardingNotificationsScreen: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: 10) {
-                onboardingText("Onboarding.Notifications.Title")
+                Text("Onboarding.Notifications.Title", bundle: .module)
                     .font(.title.bold())
                     .multilineTextAlignment(.center)
 
-                onboardingText("Onboarding.Notifications.Subtitle")
+                Text("Onboarding.Notifications.Subtitle", bundle: .module)
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -415,7 +409,7 @@ private struct OnboardingNotificationsScreen: View {
                     if store.isRequestingPermission {
                         ProgressView().frame(maxWidth: .infinity)
                     } else {
-                        onboardingText("Onboarding.Notifications.Allow")
+                        Text("Onboarding.Notifications.Allow", bundle: .module)
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                     }
@@ -427,7 +421,7 @@ private struct OnboardingNotificationsScreen: View {
                 Button {
                     store.send(.skipTapped)
                 } label: {
-                    onboardingText("Onboarding.Common.NotNow")
+                    Text("Onboarding.Common.NotNow", bundle: .module)
                         .font(.subheadline)
                 }
                 .buttonStyle(.plain)
@@ -440,21 +434,21 @@ private struct OnboardingNotificationsScreen: View {
 
     private var quietHoursCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            onboardingText("Onboarding.Notifications.QuietHours")
+            Text("Onboarding.Notifications.QuietHours", bundle: .module)
                 .font(.headline)
 
             DatePicker(
                 selection: $store.quietHoursStart,
                 displayedComponents: .hourAndMinute
             ) {
-                onboardingText("Onboarding.Notifications.Start")
+                Text("Onboarding.Notifications.Start", bundle: .module)
             }
 
             DatePicker(
                 selection: $store.quietHoursEnd,
                 displayedComponents: .hourAndMinute
             ) {
-                onboardingText("Onboarding.Notifications.End")
+                Text("Onboarding.Notifications.End", bundle: .module)
             }
         }
         .padding(16)

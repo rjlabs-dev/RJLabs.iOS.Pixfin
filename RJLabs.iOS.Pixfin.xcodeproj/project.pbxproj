@@ -96,7 +96,6 @@
 		D96FA46D2F9D725900F132C1 /* Pixfin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pixfin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9B244882F9EC67C00EF0B3F /* RootFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootFeature.swift; sourceTree = "<group>"; };
 		D9B2448B2F9EC68D00EF0B3F /* RootFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootFeatureTests.swift; sourceTree = "<group>"; };
-		D9D0447B2F9EC4140070D6EB /* Onboarding.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Onboarding.xcstrings; sourceTree = "<group>"; };
 		D9D0447F2F9EC4140070D6EB /* OnboardingFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFeature.swift; sourceTree = "<group>"; };
 		D9D044872F9EC4220070D6EB /* OnboardingFeatureSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFeatureSnapshotTests.swift; sourceTree = "<group>"; };
 		D9D044882F9EC4220070D6EB /* OnboardingFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFeatureTests.swift; sourceTree = "<group>"; };
@@ -118,6 +117,7 @@
 		D9D424B22F9D7D7600AA6E97 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
 		D9D424B82F9D7D7F00AA6E97 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		D9D424B92F9D7D7F00AA6E97 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		D9D88F902FA0052A008F5879 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		D9F6D9902F9D6783004E9E13 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D9F6DAC42F9D6A87004E9E13 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
 		D9F6DACC2F9D6D56004E9E13 /* SharedUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedUI.swift; sourceTree = "<group>"; };
@@ -232,7 +232,7 @@
 		D9D0447C2F9EC4140070D6EB /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				D9D0447B2F9EC4140070D6EB /* Onboarding.xcstrings */,
+				D9D88F902FA0052A008F5879 /* Localizable.xcstrings */,
 			);
 			path = Resources;
 			sourceTree = "<group>";

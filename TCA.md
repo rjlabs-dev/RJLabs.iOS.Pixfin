@@ -852,51 +852,26 @@ Test files use `@testable import <Feature>` to reach `internal` symbols. State s
 
 ## 13. Localization
 
-Pixfin uses **per-feature String Catalogs** ([STACK.md](STACK.md) §3.3): each feature target owns `Sources/<Feature>/Resources/<Feature>.xcstrings`. The catalog filename **is the table name** SwiftUI uses for lookup. This trips up every new feature — get it wrong and the UI silently renders raw localization keys instead of translations.
+Pixfin uses **per-feature String Catalogs** ([STACK.md](STACK.md) §3.3): each feature target owns `Sources/<Feature>/Resources/Localizable.xcstrings`. Every feature's catalog uses the same filename (`Localizable.xcstrings`) — there is no collision because each catalog is isolated inside its own target's `Bundle.module`. Naming the file `Localizable` matches SwiftUI's default `tableName: nil` lookup, so view code stays terse.
 
-### 13.1 The table-name trap
+### 13.1 The default-table convention
 
-`Text(_ key:)`, `Text(_ key:bundle:)`, and `String(localized:bundle:)` all default to **`tableName: nil`** which means the `Localizable` table. Our catalog isn't named `Localizable.xcstrings` — it's `<Feature>.xcstrings` — so every default-table lookup misses and SwiftUI renders the literal key.
+SwiftUI's `Text(_ key:bundle:)` and Swift's `String(localized:bundle:)` both default to **`tableName: nil`** → the `Localizable` table. Because our per-feature file *is* `Localizable.xcstrings`, the defaults work. Call sites just pass `bundle: .module`:
 
-**Wrong** (silently renders "Onboarding.Concept.Title" in the UI):
 ```swift
 Text("Onboarding.Concept.Title", bundle: .module)
 ```
 
-**Right** (specifies the table that matches the catalog filename):
-```swift
-Text("Onboarding.Concept.Title", tableName: "Onboarding", bundle: .module)
-```
-
-Same for `String(localized:)`:
 ```swift
 String(
     localized: "Onboarding.Error.HealthKit",
-    table: "Onboarding",     // ← required when the catalog isn't Localizable.xcstrings
     bundle: .module
 )
 ```
 
-### 13.2 The per-feature `Text` helper
+No `tableName:` argument, no helper wrapper, no boilerplate.
 
-Centralize the table name in one private function so call sites can't get it wrong individually. Pattern from `OnboardingFeature.swift`:
-
-```swift
-private func onboardingText(_ key: LocalizedStringKey) -> Text {
-    Text(key, tableName: "Onboarding", bundle: .module)
-}
-```
-
-Every view-side call site uses the helper:
-
-```swift
-onboardingText("Onboarding.Common.Next")
-onboardingText("Onboarding.HealthKit.Title")
-```
-
-A typo in `tableName:` fails at the helper definition (one place) instead of silently 14 places. Renaming the catalog later only changes the helper.
-
-### 13.3 Exposing localized strings to tests
+### 13.2 Exposing localized strings to tests
 
 Localized strings used in `state.errorMessage` (or any `String?` field tests need to assert on) must be exposed as static constants on the feature so tests can reference the same value the reducer set:
 
@@ -904,12 +879,10 @@ Localized strings used in `state.errorMessage` (or any `String?` field tests nee
 extension OnboardingFeature {
     static let healthKitErrorMessage = String(
         localized: "Onboarding.Error.HealthKit",
-        table: "Onboarding",
         bundle: .module
     )
     static let notificationsErrorMessage = String(
         localized: "Onboarding.Error.Notifications",
-        table: "Onboarding",
         bundle: .module
     )
 }
@@ -934,21 +907,19 @@ await store.receive(\.healthAuthResponse.failure) {
 }
 ```
 
-### 13.4 Localization checklist
+### 13.3 Localization checklist
 
-- [ ] Per-feature catalog file named `Sources/<Feature>/Resources/<Feature>.xcstrings`.
+- [ ] Per-feature catalog file named `Sources/<Feature>/Resources/Localizable.xcstrings` (literally `Localizable`, regardless of feature name — each target has its own bundle so files don't collide).
 - [ ] Declared as `.process("Resources")` resource in `Package.swift`.
-- [ ] Private `<feature>Text(_:)` helper at file scope hardcoding the table name.
-- [ ] Every view-side `Text` / `Label` / alert title goes through the helper. Zero raw `Text("Some.Key", bundle: .module)` call sites.
-- [ ] Localized strings assigned to State fields are exposed as `static let` constants on the feature for test reference.
-- [ ] Snapshot tests render translated strings, not keys (visual confirmation that table-name plumbing works).
+- [ ] Every user-facing `Text` / `Label` / alert title uses `bundle: .module`, no hardcoded literals.
+- [ ] Localized strings assigned to State fields are exposed as `static let` constants on the feature for test reference (per §13.2).
+- [ ] Snapshot tests render translated strings, not keys.
 
-### 13.5 Anti-patterns
+### 13.4 Anti-patterns
 
-- ❌ **`Text("key")` with no bundle.** Without `bundle: .module`, SwiftUI looks at the main app bundle, which doesn't have the feature's catalog at all.
-- ❌ **Renaming the catalog to `Localizable.xcstrings` to skip the table-name plumbing.** Multiple feature targets each having their own `Localizable.xcstrings` works mechanically, but it loses the cross-target string namespacing benefit and contradicts STACK.md §3.3's per-feature naming convention.
+- ❌ **`Text("key")` with no bundle.** Without `bundle: .module`, SwiftUI looks at the main app bundle, which doesn't have the feature's catalog. Always pass `bundle: .module`.
+- ❌ **Renaming the file to `<Feature>.xcstrings`.** Looks more "namespaced" but creates a custom table name (`<Feature>`) that every call site must thread through `tableName:`. Pure boilerplate cost; the per-target `Bundle.module` already namespaces strings cross-target. STACK.md §3.3 mandates `Localizable.xcstrings` per feature.
 - ❌ **Hardcoding English strings in tests.** `$0.errorMessage = "Couldn't connect to Apple Health…"` looks fine until you add Spanish — now the test fails on locale change, not on a real bug. Always reference the constant.
-- ❌ **Skipping the helper "for one quick `Text`".** That's how the next 14 call sites end up wrong.
 
 ---
 
@@ -964,7 +935,7 @@ await store.receive(\.healthAuthResponse.failure) {
 - [ ] If the feature is presentable from anywhere (paywall, encyclopedia), it depends on **zero other feature targets**.
 - [ ] Unit tests are **exhaustive** (no `exhaustivity = .off`): every `Action` case that mutates state has a `TestStore.send { $0.foo = ... }` covering it; every effect has `TestStore.receive` for both success and failure paths (per §12.1).
 - [ ] Snapshot tests in both light and dark, both iPhone and iPad size classes (per STACK.md §10 and §12.2).
-- [ ] If the feature has user-facing strings, an `<feature>Text(_:)` helper hardcodes the catalog table name and every `Text` / `Label` call goes through it (per §13.2).
+- [ ] If the feature has user-facing strings, the catalog is at `Sources/<Feature>/Resources/Localizable.xcstrings` and every `Text` / `Label` call passes `bundle: .module` (per §13.1). Strings used by the reducer (e.g. `state.errorMessage`) are exposed as `static let` constants on the feature for tests to reference (per §13.2).
 
 ---
 
