@@ -8,44 +8,41 @@ import UIKit
 @testable import Onboarding
 
 @MainActor
-@Suite("OnboardingFeature snapshots")
+@Suite(.serialized, .snapshots(record: .missing))
 struct OnboardingFeatureSnapshotTests {
 
-    @Test("Snapshot every step in light + dark on iPhone and iPad")
-    func everyStepInEveryConfiguration() {
-        for step in OnboardingFeature.Step.allCases {
-            for theme in Theme.allCases {
-                for device in DeviceConfig.allCases {
-                    let store = Store(
-                        initialState: OnboardingFeature.State(startingOn: step),
-                        reducer: { OnboardingFeature() }
-                    )
-                    let view = OnboardingView(store: store)
-                        .preferredColorScheme(theme.colorScheme)
-                    let host = UIHostingController(rootView: view)
-                    host.overrideUserInterfaceStyle = theme.uiStyle
+    @Test(arguments: OnboardingFeature.Step.allCases, Theme.allCases)
+    func snapshot(step: OnboardingFeature.Step, theme: Theme) {
+        for device in DeviceConfig.allCases {
+            let store = Store(
+                initialState: OnboardingFeature.State(startingOn: step),
+                reducer: { OnboardingFeature() }
+            )
+            let host = UIHostingController(
+                rootView: OnboardingView(store: store)
+                    .preferredColorScheme(theme.colorScheme)
+            )
+            host.overrideUserInterfaceStyle = theme.uiStyle
 
-                    assertSnapshot(
-                        of: host,
-                        as: .image(
-                            on: device.config,
-                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                        ),
-                        named: "\(step.label)-\(theme.label)-\(device.label)"
-                    )
-                }
-            }
+            assertSnapshot(
+                of: host,
+                as: .image(
+                    on: device.config,
+                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                ),
+                named: "\(step.label)-\(theme.label)-\(device.label)"
+            )
         }
     }
 
-    private enum Theme: CaseIterable {
+    enum Theme: String, CaseIterable, Sendable {
         case light, dark
         var colorScheme: ColorScheme { self == .light ? .light : .dark }
         var uiStyle: UIUserInterfaceStyle { self == .light ? .light : .dark }
-        var label: String { self == .light ? "light" : "dark" }
+        var label: String { rawValue }
     }
 
-    private enum DeviceConfig: CaseIterable {
+    enum DeviceConfig: String, CaseIterable, Sendable {
         case iPhone, iPad
         var config: ViewImageConfig {
             switch self {
@@ -53,12 +50,7 @@ struct OnboardingFeatureSnapshotTests {
             case .iPad:   return .iPadPro12_9
             }
         }
-        var label: String {
-            switch self {
-            case .iPhone: return "iPhone"
-            case .iPad:   return "iPad"
-            }
-        }
+        var label: String { rawValue }
     }
 }
 

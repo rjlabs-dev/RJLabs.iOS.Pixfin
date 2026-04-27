@@ -8,8 +8,8 @@
 
 Every feature in Pixfin must obey these. The rest of the document explains how.
 
-1. **Every stored property in `State` is `fileprivate`.** No exceptions for "convenience." The view reads the store; siblings don't reach into your state.
-2. **A parent never writes to child state directly.** It calls a `mutating` reduce method the child exposes, or it presents/dismisses the child via `@Presents`.
+1. **Stored properties in `State` are `internal` (default access).** Sibling features in the same package can read but only the reducer body inside the feature mutates them. Tests reach state directly via `@testable import`. No `fileprivate` wall — it broke `TestStore`'s exhaustive `send/receive { $0.foo = ... }` style without buying real encapsulation, since cross-feature isolation already comes from per-feature SPM targets (STACK.md §4).
+2. **A parent never writes to child state directly.** It calls a `mutating` reduce method the child exposes, or it presents/dismisses the child via `@Presents`. Convention, enforced in code review — the access modifier alone doesn't stop it.
 3. **A child talks to its parent only through `case delegate(Delegate)`.** Children never import or read parent state. Delegate cases name *what happened* in the child's vocabulary, not what the parent should do.
 4. **Navigation stacks are their own feature.** A `*NavigationStackFeature` owns a `Path` enum + the root feature's state, and is the only place that intercepts cross-screen delegate actions.
 5. **Side effects live in `@Dependency` clients** — `*Repository` for data, `*Mapper` for translation, `*Service` for orchestration of platform APIs. Reducers never call them inline; they always go through `.run`.
@@ -30,26 +30,26 @@ struct WaterLogFeature {
     @ObservableState
     struct State: Hashable {
         // 1. Identity / configuration — let
-        fileprivate let entryDate: Date
+        let entryDate: Date
 
         // 2. Loaded data — var
-        fileprivate var todaysEntries: [HydrationEntry]
-        fileprivate var isLoading: Bool
+        var todaysEntries: [HydrationEntry]
+        var isLoading: Bool
 
         // 3. Editable form fields — var
-        fileprivate var draftAmountML: Int
-        fileprivate var isAmountValid: Bool
+        var draftAmountML: Int
+        var isAmountValid: Bool
 
         // 4. Presented children — @Presents var
-        @Presents fileprivate var paywall: PaywallFeature.State?
+        @Presents var paywall: PaywallFeature.State?
 
         // 5. Inline alerts — embedded reducers
-        fileprivate var errorAlert = ErrorAlert.State()
+        var errorAlert = ErrorAlert.State()
 
         // 6. Derived/computed
-        fileprivate var canSave: Bool { isAmountValid && draftAmountML > 0 }
+        var canSave: Bool { isAmountValid && draftAmountML > 0 }
 
-        // 7. The init is the public surface
+        // 7. The init is the public surface for parent construction
         init(entryDate: Date = Date()) {
             self.entryDate = entryDate
             self.todaysEntries = []
@@ -59,7 +59,7 @@ struct WaterLogFeature {
         }
 
         // 8. Validation lives on State, called from the reducer
-        fileprivate mutating func validate() {
+        mutating func validate() {
             isAmountValid = draftAmountML > 0 && draftAmountML <= 5_000
         }
     }
@@ -145,54 +145,58 @@ The view goes immediately below the reducer in the same file. Keep it `internal`
 
 ---
 
-## 3. State: `fileprivate` is the rule
+## 3. State: `internal` (default), with conventions instead of access walls
 
-> **Every stored property in `State` is `fileprivate`.** This is the single most-violated TCA convention in the wild, and it is the most important to keep.
+> **Stored properties in `State` are unmarked (default `internal`).** Cross-feature isolation comes from per-feature SPM targets (STACK.md §4) — sibling features can't `import OnboardingFeature` unless it's in their `dependencies:` list. We rely on the package boundary, not on `fileprivate`, for isolation.
 
-Why:
-- Sibling features cannot reach into your state — the compiler stops them.
-- The view reads via the store (which has access because it is in the same file).
-- Refactoring property names doesn't ripple across the package.
-- All mutation goes through `Action` cases or through explicit `mutating` methods on `State` that you publish on purpose.
+Why default access (and not `fileprivate`):
+- **`TestStore` exhaustive testing works.** Closures like `await store.send(.foo) { $0.bar = 1 }` need write access to State stored properties. `fileprivate` silently breaks this; tests have to fall back to `exhaustivity = .off` + `#expect(store.state.x == ...)` spot-checks, which is strictly weaker.
+- **`@testable import` reaches state directly.** No need for a parallel layer of "test-only read accessors" duplicating every property under a different name.
+- **The package boundary is the real wall.** A feature target only exports `public` symbols, so anything `internal` (the State stored properties) is invisible to other targets regardless. Adding `fileprivate` on top is a second wall *inside* the same module, which only blocks the reducer's own tests and view layer — exactly the consumers that *should* see the state.
+- **Refactor safety still holds.** Renaming an `internal` property only ripples within the same target; cross-target uses are blocked by the target boundary.
 
-Example — a detail feature loads its model, exposes form fields, and presents a child sheet. Every property is `fileprivate`:
+Example — a detail feature loads its model, exposes form fields, and presents a child sheet:
 
 ```swift
 @ObservableState
 struct State: Hashable {
-    fileprivate let tankId: UUID
-    fileprivate var tank: Tank?
-    fileprivate var mode: ScreenMode
-    fileprivate var isCompleted: Bool
+    let tankId: UUID
+    var tank: Tank?
+    var mode: ScreenMode
+    var isCompleted: Bool
     // ...
-    fileprivate var name: String
-    fileprivate var startedAt: Date
-    @Presents fileprivate var decorStore: DecorStoreFeature.State?
+    var name: String
+    var startedAt: Date
+    @Presents var decorStore: DecorStoreFeature.State?
 }
 ```
 
-**The only public surface on `State` is:**
-- `init(...)` — used by the parent to construct child state
-- Hand-picked `mutating` methods (see §4) — used by the parent to apply small edits to the child without going through an action round-trip
-- Hand-picked `func` methods that return `Effect<Action>` (see §4) — used by the parent to ask the child to do work
+**The conventional surface on `State`:**
+- `public init(...)` — used by the parent to construct child state from another target
+- `public mutating` methods (see §4) — used by the parent to apply small edits to the child without going through an action round-trip
+- `public func` methods that return `Effect<Action>` (see §4) — used by the parent to ask the child to do work
+- Stored properties stay `internal` (unmarked). They're reachable inside the feature target (reducer body, view, tests) but invisible from sibling features.
 
-If a property *must* be readable from outside the file (e.g. for a snapshot test assertion), expose it as a computed `var` in an explicit extension and document that it is read-only API.
+**Convention layered on top of the compiler:**
+- The reducer body is the only place that mutates state. Don't write a `mutating` helper on `State` just because you can — actions are the contract.
+- Parents that need to push values into child state go through hand-picked `mutating reduce(...)` methods (§4), never raw property writes.
+- These are code-review rules, not compiler rules. The fileprivate wall used to enforce convention #1 mechanically, but it broke testing in exchange — net negative.
 
 ---
 
 ## 4. Parent → child mutation: `mutating` reduce methods, not direct writes
 
-When a parent needs to push a value into already-presented child state — for example, a navigation pop returning a `Theme` selection to a `TankFeature` form — the parent **does not** write to `state.path[id:].tankDetails.theme = theme`. That field is `fileprivate`; the compiler blocks you, and that is correct.
+When a parent needs to push a value into already-presented child state — for example, a navigation pop returning a `Theme` selection to a `TankFeature` form — the parent **does not** write to `state.path[id:].tankDetails.theme = theme` directly. The child's stored properties live in a different SPM target; cross-target writes aren't part of the public API surface. Even within a single target, raw property pokes from the navigation feature into a presented child's state are forbidden by convention.
 
 Instead, the child publishes a small `mutating func reduce(...)` on `State` for the specific edit the parent is allowed to make:
 
 ```swift
 @ObservableState
 struct State: Hashable {
-    fileprivate var theme: Theme?
+    var theme: Theme?
     // ...
 
-    mutating func reduce(theme: Theme?) {
+    public mutating func reduce(theme: Theme?) {
         self.theme = theme
     }
 }
@@ -374,7 +378,7 @@ extension GalleryListNavigationStackFeature.Path.State: Hashable {}
 **Five rules for navigation-stack features:**
 
 1. **`Path` is a `@Reducer enum`.** Each case is `case <name>(<Feature>)`. The compiler synthesises `Path.State` and `Path.Action`.
-2. **State holds `var path = StackState<Path.State>()` plus the root feature's state.** Both are non-`fileprivate` because the SwiftUI `NavigationStack(path:)` binding needs them. The root feature's State is still `fileprivate` *inside its own file* — what's `var` here is the wrapper at the navigation level.
+2. **State holds `var path = StackState<Path.State>()` plus the root feature's state.** Both are unmarked (`internal`) — the SwiftUI `NavigationStack(path:)` binding needs them, as does the navigation reducer that intercepts delegate edges.
 3. **Three kinds of delegate handlers, in order:**
    - **Pop + apply value:** child saved/deleted, parent pops it and pushes the value into the previous screen via that screen's `mutating reduce(...)`.
    - **Pop + refresh root:** terminal action (e.g. `deleted`) that invalidates the list — pop and call `state.sessions.fetch()`.
@@ -682,7 +686,7 @@ Per STACK.md §4.1, every feature is its own SPM target. That makes Swift `inter
 | The `@Reducer` struct (`WaterLogFeature`) | `public` |
 | `State` and `Action` types | `public` |
 | `Delegate` enum | `public` |
-| **Stored properties of `State`** | **`fileprivate`** (always) |
+| **Stored properties of `State`** | **unmarked (`internal`)** — reachable inside the feature target (reducer body, view, tests via `@testable import`); invisible to sibling targets |
 | `init(...)` on `State` | `public` |
 | Hand-picked `mutating reduce(...)` methods | `public` |
 | Hand-picked `func ... -> Effect<Action>` helpers | `public` |
@@ -709,25 +713,261 @@ Tests/WaterLogFeatureTests/
 └── __Snapshots__/                  // swift-snapshot-testing
 ```
 
-A repository / mapper / service that this feature owns goes in the same target if no other feature uses it; otherwise it lives in `Sources/Dependencies/`.
+A repository / mapper / service that this feature owns goes in the same target if no other feature uses it; otherwise it lives in `Sources/AppDependencies/`.
 
 ---
 
-## 12. Checklist for a new feature
+## 12. Testing
+
+Two test layers per feature: **reducer logic** via TCA's `TestStore`, and **rendered UI** via `swift-snapshot-testing`. Both use Swift Testing (`@Test`, no `@Suite` label needed — the struct name groups the suite).
+
+### 12.1 Reducer tests with `TestStore` (exhaustive)
+
+> **Default to exhaustive testing.** `store.exhaustivity = .off` is an escape hatch, not a starting point.
+
+The exhaustive pattern asserts state mutations inline in the trailing closure of every `send`/`receive`. The `TestStore` diffs the closure's resulting state against the actual reducer output — drift in either direction fails the test.
+
+```swift
+import AppDependencies
+import ComposableArchitecture
+import Foundation
+import Models
+import Testing
+
+@testable import Onboarding
+
+@MainActor
+struct OnboardingFeatureTests {
+
+    init() { uncheckedUseMainSerialExecutor = true }
+
+    @Test("connectHealthTapped → granted: marks connected, advances to notifications")
+    func connectHealthGrantedAdvances() async {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(result: .success(true))
+        }
+
+        await store.send(.connectHealthTapped) {
+            $0.isRequestingPermission = true
+        }
+        await store.receive(\.healthAuthResponse.success) {
+            $0.isRequestingPermission = false
+            $0.healthKitConnected = true
+            $0.step = .notifications
+        }
+    }
+}
+```
+
+**Required setup:**
+
+- **`@MainActor` on the struct** — `TestStore` is main-actor-bound when the reducer touches main-actor state (most reducers do, transitively via `@ObservableState`).
+- **`init() { uncheckedUseMainSerialExecutor = true }`** — forces all async work onto the main serial executor for the duration of the test. Eliminates non-deterministic action ordering when an effect dispatches multiple actions. Provided by `swift-concurrency-extras` via `ComposableArchitecture`'s re-export — no extra import.
+- **Hand-rolled stub services** for `withDependencies:` overrides. Define `private struct StubHealthKitService: HealthKitService { ... }` at the bottom of the test file. Keep them simple — one `Result<Bool, StubError>` field is enough for happy/sad path coverage. Use `Issue.record(...)` in an `Unimplemented*` stub to fail the test if a code path that shouldn't call the dependency does so.
+- **Same-file `@testable import <Feature>`** — exposes `internal` State stored properties so the trailing closure can write `$0.foo = bar` directly.
+
+**Action-case keypath chains:**
+
+- `await store.receive(\.delegate.completed)` requires `Delegate` to be `@CasePathable` (the `@Reducer` macro covers `Action`, but nested enums like `Delegate` need it explicitly).
+- For `Result<Bool, Error>` action payloads, write `Result<Bool, Error>` — **not `Result<Bool, any Error>`**. The `any` form prevents CasePaths from inferring `\.healthAuthResponse.success` and produces a "Generic parameter 'Value' could not be inferred" error.
+- To assert payload equality on a delegate action: `await store.receive(\.delegate.completed, expectedPayload)`. The two-argument form takes the expected value (must be `Equatable`) — note that this form does *not* take a state-mutation closure. The closure form (`receive(\.foo) { state in ... }`) is for state mutations only; the second-arg form is for payload equality.
+
+**When to drop exhaustivity:**
+
+Setting `store.exhaustivity = .off` is acceptable only when:
+- The reducer fans out to many small state changes you genuinely don't care about (rare).
+- Cross-feature integration tests where the parent doesn't own all the children's state.
+
+In every other case, exhaustive is the contract — the test is a complete spec of "what this action does to state, plus what effects fire."
+
+### 12.2 Snapshot tests
+
+Suite-level traits and parameterized tests (per `swift-snapshot-testing`'s own Swift Testing examples):
+
+```swift
+#if os(iOS)
+import ComposableArchitecture
+import SnapshotTesting
+import SwiftUI
+import Testing
+import UIKit
+
+@testable import Onboarding
+
+@MainActor
+@Suite(.serialized, .snapshots(record: .missing))
+struct OnboardingFeatureSnapshotTests {
+
+    @Test(arguments: OnboardingFeature.Step.allCases, Theme.allCases)
+    func snapshot(step: OnboardingFeature.Step, theme: Theme) {
+        for device in DeviceConfig.allCases {
+            let store = Store(
+                initialState: OnboardingFeature.State(startingOn: step),
+                reducer: { OnboardingFeature() }
+            )
+            let host = UIHostingController(
+                rootView: OnboardingView(store: store)
+                    .preferredColorScheme(theme.colorScheme)
+            )
+            host.overrideUserInterfaceStyle = theme.uiStyle
+
+            assertSnapshot(
+                of: host,
+                as: .image(
+                    on: device.config,
+                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                ),
+                named: "\(step.label)-\(theme.label)-\(device.label)"
+            )
+        }
+    }
+}
+#endif
+```
+
+**Required setup:**
+
+- **`#if os(iOS)`** — snapshot tests use `UIHostingController` and `UIKit`, both iOS-only. The guard lets the file compile in any cross-platform toolchain run while skipping at runtime where UIKit isn't available.
+- **`@Suite(.serialized, .snapshots(record: .missing))`**:
+  - `.serialized` — runs tests in declaration order, one at a time. `UIHostingController`-driven rendering touches main actor + offscreen window state in ways that don't parallelize cleanly.
+  - `.snapshots(record: .missing)` — sets recording strategy at suite level: record any snapshot that's missing on disk; diff existing references. This is the modern API; replaces per-call `record:` flags. To re-record after intentional UI changes, switch one run to `.snapshots(record: .all)`, regenerate, then revert.
+- **Parameterized `@Test(arguments:)`** — Cartesian product produces one test case per `(step, theme)` combination. Each appears separately in the test report and can be re-run individually. Swift Testing's `arguments:` overload tops out at 2 collections; for a 3rd dimension (device), use an inner `for` loop with distinct `named:` parameters so each combination still gets its own reference image.
+- **`Sendable` conformance** on parameterized argument types — Swift Testing requires it. Simple enums with no associated values get this for free if you mark them `: Sendable` (or use raw-value enums which inherit it).
+
+**Coverage matrix (per [STACK.md](STACK.md) §3.4 / §10):**
+
+Every feature view × every meaningful state × {light, dark} × {iPhone, iPad}. The Onboarding suite produces 5 steps × 2 themes × 2 devices = 20 reference images.
+
+**Reference images** live in `Tests/<Feature>Tests/__Snapshots__/`. Commit them so CI diffs against the baseline. Inspect on first generation — the helper `.snapshots(record: .missing)` will silently capture whatever the first run produces, including unintentional layout bugs.
+
+### 12.3 Test-only access on `State`
+
+Test files use `@testable import <Feature>` to reach `internal` symbols. State stored properties are `internal` (per §3) so the trailing-closure form `{ $0.foo = ... }` works directly. Convenience inits like `init(startingOn step: Step)` are also `internal` — fine for tests, hidden from sibling features.
+
+**Don't expose stored properties as `public`** just to make tests easier. The package boundary is the encapsulation; `internal` + `@testable` is the canonical pairing.
+
+---
+
+## 13. Localization
+
+Pixfin uses **per-feature String Catalogs** ([STACK.md](STACK.md) §3.3): each feature target owns `Sources/<Feature>/Resources/<Feature>.xcstrings`. The catalog filename **is the table name** SwiftUI uses for lookup. This trips up every new feature — get it wrong and the UI silently renders raw localization keys instead of translations.
+
+### 13.1 The table-name trap
+
+`Text(_ key:)`, `Text(_ key:bundle:)`, and `String(localized:bundle:)` all default to **`tableName: nil`** which means the `Localizable` table. Our catalog isn't named `Localizable.xcstrings` — it's `<Feature>.xcstrings` — so every default-table lookup misses and SwiftUI renders the literal key.
+
+**Wrong** (silently renders "Onboarding.Concept.Title" in the UI):
+```swift
+Text("Onboarding.Concept.Title", bundle: .module)
+```
+
+**Right** (specifies the table that matches the catalog filename):
+```swift
+Text("Onboarding.Concept.Title", tableName: "Onboarding", bundle: .module)
+```
+
+Same for `String(localized:)`:
+```swift
+String(
+    localized: "Onboarding.Error.HealthKit",
+    table: "Onboarding",     // ← required when the catalog isn't Localizable.xcstrings
+    bundle: .module
+)
+```
+
+### 13.2 The per-feature `Text` helper
+
+Centralize the table name in one private function so call sites can't get it wrong individually. Pattern from `OnboardingFeature.swift`:
+
+```swift
+private func onboardingText(_ key: LocalizedStringKey) -> Text {
+    Text(key, tableName: "Onboarding", bundle: .module)
+}
+```
+
+Every view-side call site uses the helper:
+
+```swift
+onboardingText("Onboarding.Common.Next")
+onboardingText("Onboarding.HealthKit.Title")
+```
+
+A typo in `tableName:` fails at the helper definition (one place) instead of silently 14 places. Renaming the catalog later only changes the helper.
+
+### 13.3 Exposing localized strings to tests
+
+Localized strings used in `state.errorMessage` (or any `String?` field tests need to assert on) must be exposed as static constants on the feature so tests can reference the same value the reducer set:
+
+```swift
+extension OnboardingFeature {
+    static let healthKitErrorMessage = String(
+        localized: "Onboarding.Error.HealthKit",
+        table: "Onboarding",
+        bundle: .module
+    )
+    static let notificationsErrorMessage = String(
+        localized: "Onboarding.Error.Notifications",
+        table: "Onboarding",
+        bundle: .module
+    )
+}
+```
+
+**Why this is mandatory for tests:** `Bundle.module` is resolved per-module by SPM. Inside `Onboarding`, `Bundle.module` points at Onboarding's resources bundle; inside `OnboardingTests`, `Bundle.module` points at the tests' own (empty) bundle. A test that tries to recreate the localized string with `String(localized: ..., bundle: .module)` will look up against the wrong bundle and get the raw key. Routing through the static constant inherits the correct bundle resolution from the feature target's compilation context.
+
+The reducer assigns from the constant:
+
+```swift
+case .healthAuthResponse(.failure):
+    state.errorMessage = OnboardingFeature.healthKitErrorMessage
+    return .none
+```
+
+The test asserts against the constant:
+
+```swift
+await store.receive(\.healthAuthResponse.failure) {
+    $0.isRequestingPermission = false
+    $0.errorMessage = OnboardingFeature.healthKitErrorMessage
+}
+```
+
+### 13.4 Localization checklist
+
+- [ ] Per-feature catalog file named `Sources/<Feature>/Resources/<Feature>.xcstrings`.
+- [ ] Declared as `.process("Resources")` resource in `Package.swift`.
+- [ ] Private `<feature>Text(_:)` helper at file scope hardcoding the table name.
+- [ ] Every view-side `Text` / `Label` / alert title goes through the helper. Zero raw `Text("Some.Key", bundle: .module)` call sites.
+- [ ] Localized strings assigned to State fields are exposed as `static let` constants on the feature for test reference.
+- [ ] Snapshot tests render translated strings, not keys (visual confirmation that table-name plumbing works).
+
+### 13.5 Anti-patterns
+
+- ❌ **`Text("key")` with no bundle.** Without `bundle: .module`, SwiftUI looks at the main app bundle, which doesn't have the feature's catalog at all.
+- ❌ **Renaming the catalog to `Localizable.xcstrings` to skip the table-name plumbing.** Multiple feature targets each having their own `Localizable.xcstrings` works mechanically, but it loses the cross-target string namespacing benefit and contradicts STACK.md §3.3's per-feature naming convention.
+- ❌ **Hardcoding English strings in tests.** `$0.errorMessage = "Couldn't connect to Apple Health…"` looks fine until you add Spanish — now the test fails on locale change, not on a real bug. Always reference the constant.
+- ❌ **Skipping the helper "for one quick `Text`".** That's how the next 14 call sites end up wrong.
+
+---
+
+## 14. Checklist for a new feature
 
 - [ ] One `*Feature.swift` file with `@Reducer struct`, `@ObservableState struct State`, `enum Action: BindableAction, Sendable`, and `enum Delegate: Equatable` (if it has any cross-feature events).
-- [ ] **Every stored property in `State` is `fileprivate`.**
+- [ ] **Stored properties in `State` are unmarked (`internal`)** — never `public` (don't leak across targets), never `fileprivate` (don't break `TestStore` exhaustive testing or in-target consumption from views/tests).
 - [ ] All side effects go through `@Dependency` — no inline `URLSession`, `HKHealthStore`, `Transaction.currentEntitlements`.
 - [ ] The reducer never handles its own `delegate(...)` cases; only the parent does.
-- [ ] If a parent needs to push a value into this feature's already-mounted state, you exposed a `mutating func reduce(...)` for it — not a public stored property.
+- [ ] If a parent needs to push a value into this feature's already-mounted state, you exposed a `public mutating func reduce(...)` for it — not raw cross-target property writes.
 - [ ] Errors flow through a `Result.failure → ErrorAlert` path; no silent failures.
 - [ ] If the feature is a list-detail flow, you authored a `*NavigationStackFeature` to own the path and intercept child delegates.
 - [ ] If the feature is presentable from anywhere (paywall, encyclopedia), it depends on **zero other feature targets**.
-- [ ] Unit tests: every `Action` case that mutates state has a `TestStore.send` covering it; every effect has `TestStore.receive` for both success and failure.
-- [ ] Snapshot tests in both light and dark, both iPhone and iPad size classes (per STACK.md §10).
+- [ ] Unit tests are **exhaustive** (no `exhaustivity = .off`): every `Action` case that mutates state has a `TestStore.send { $0.foo = ... }` covering it; every effect has `TestStore.receive` for both success and failure paths (per §12.1).
+- [ ] Snapshot tests in both light and dark, both iPhone and iPad size classes (per STACK.md §10 and §12.2).
+- [ ] If the feature has user-facing strings, an `<feature>Text(_:)` helper hardcodes the catalog table name and every `Text` / `Label` call goes through it (per §13.2).
 
 ---
 
-## 13. Maintenance
+## 15. Maintenance
 
 This guide is the source of truth for TCA conventions in Pixfin. Update it whenever a convention changes — don't let the codebase drift from this document, or vice versa.

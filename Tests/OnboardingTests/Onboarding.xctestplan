@@ -1,18 +1,24 @@
 {
   "configurations" : [
     {
-      "id" : "5F3A87F0-48A0-4967-AF2C-9FEA9892423F",
-      "name" : "Configuration 1",
+      "id" : "9F55D57E-5BAE-4672-B18F-DB9BAE3ED48B",
+      "name" : "Test Scheme Action",
       "options" : {
 
       }
     }
   ],
   "defaultOptions" : {
-
+    "performanceAntipatternCheckerEnabled" : true
   },
   "testTargets" : [
-
+    {
+      "target" : {
+        "containerPath" : "container:",
+        "identifier" : "OnboardingTests",
+        "name" : "OnboardingTests"
+      }
+    }
   ],
   "version" : 1
 }

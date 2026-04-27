@@ -1,6 +1,5 @@
 import AppDependencies
 import ComposableArchitecture
-import Dependencies
 import Foundation
 import Models
 import Testing
@@ -8,8 +7,9 @@ import Testing
 @testable import Onboarding
 
 @MainActor
-@Suite("OnboardingFeature")
 struct OnboardingFeatureTests {
+
+    init() { uncheckedUseMainSerialExecutor = true }
 
     // MARK: - Linear advancement (screens 1-4)
 
@@ -18,200 +18,211 @@ struct OnboardingFeatureTests {
         let store = TestStore(initialState: OnboardingFeature.State()) {
             OnboardingFeature()
         }
-        store.exhaustivity = .off
 
-        #expect(store.state.currentStep == .concept)
-
-        await store.send(.nextTapped)
-        #expect(store.state.currentStep == .surface)
-
-        await store.send(.nextTapped)
-        #expect(store.state.currentStep == .depth)
-
-        await store.send(.nextTapped)
-        #expect(store.state.currentStep == .healthKit)
+        await store.send(.nextTapped) { $0.step = .surface }
+        await store.send(.nextTapped) { $0.step = .depth }
+        await store.send(.nextTapped) { $0.step = .healthKit }
 
         // nextTapped on healthKit is a no-op — that screen uses Connect/Skip, not Next.
         await store.send(.nextTapped)
-        #expect(store.state.currentStep == .healthKit)
     }
 
     // MARK: - HealthKit screen
 
     @Test("connectHealthTapped → granted: marks connected, advances to notifications")
     func connectHealthGrantedAdvances() async {
-        let store = TestStore(initialState: stateOn(.healthKit)) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(result: .success(true))
         }
-        store.exhaustivity = .off
 
-        await store.send(.connectHealthTapped)
-        #expect(store.state.isPermissionRequestInFlight == true)
-
-        await store.receive(\.healthAuthResponse.success)
-        #expect(store.state.isPermissionRequestInFlight == false)
-        #expect(store.state.isHealthKitConnected == true)
-        #expect(store.state.currentStep == .notifications)
+        await store.send(.connectHealthTapped) {
+            $0.isRequestingPermission = true
+        }
+        await store.receive(\.healthAuthResponse.success) {
+            $0.isRequestingPermission = false
+            $0.healthKitConnected = true
+            $0.step = .notifications
+        }
     }
 
     @Test("connectHealthTapped → declined (granted=false): still advances, connected stays false")
     func connectHealthDeclinedStillAdvances() async {
-        let store = TestStore(initialState: stateOn(.healthKit)) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(result: .success(false))
         }
-        store.exhaustivity = .off
 
-        await store.send(.connectHealthTapped)
-        await store.receive(\.healthAuthResponse.success)
-
-        #expect(store.state.isHealthKitConnected == false)
-        #expect(store.state.currentStep == .notifications)
+        await store.send(.connectHealthTapped) {
+            $0.isRequestingPermission = true
+        }
+        await store.receive(\.healthAuthResponse.success) {
+            $0.isRequestingPermission = false
+            $0.step = .notifications
+        }
     }
 
     @Test("connectHealthTapped → failure: surfaces error, does NOT advance")
     func connectHealthFailureSurfacesError() async {
-        let store = TestStore(initialState: stateOn(.healthKit)) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(result: .failure(StubError.boom))
         }
-        store.exhaustivity = .off
 
-        await store.send(.connectHealthTapped)
-        await store.receive(\.healthAuthResponse.failure)
-
-        #expect(store.state.isPermissionRequestInFlight == false)
-        #expect(store.state.presentedErrorMessage != nil)
-        #expect(store.state.currentStep == .healthKit)
+        await store.send(.connectHealthTapped) {
+            $0.isRequestingPermission = true
+        }
+        await store.receive(\.healthAuthResponse.failure) {
+            $0.isRequestingPermission = false
+            $0.errorMessage = OnboardingFeature.healthKitErrorMessage
+        }
     }
 
     @Test("skipTapped on healthKit: advances without calling the service")
     func skipFromHealthKitDoesNotCallService() async {
-        let store = TestStore(initialState: stateOn(.healthKit)) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
         }
-        store.exhaustivity = .off
 
-        await store.send(.skipTapped)
-        #expect(store.state.currentStep == .notifications)
-        #expect(store.state.isHealthKitConnected == false)
+        await store.send(.skipTapped) {
+            $0.step = .notifications
+        }
     }
 
     @Test("errorDismissed clears the error message")
     func errorDismissedClearsMessage() async {
-        var initial = stateOn(.healthKit)
-        let store = TestStore(initialState: initial) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(result: .failure(StubError.boom))
         }
-        store.exhaustivity = .off
 
-        await store.send(.connectHealthTapped)
-        await store.receive(\.healthAuthResponse.failure)
-        #expect(store.state.presentedErrorMessage != nil)
-
-        await store.send(.errorDismissed)
-        #expect(store.state.presentedErrorMessage == nil)
-        _ = initial
+        await store.send(.connectHealthTapped) {
+            $0.isRequestingPermission = true
+        }
+        await store.receive(\.healthAuthResponse.failure) {
+            $0.isRequestingPermission = false
+            $0.errorMessage = OnboardingFeature.healthKitErrorMessage
+        }
+        await store.send(.errorDismissed) {
+            $0.errorMessage = nil
+        }
     }
 
     // MARK: - Notifications screen → completion delegate
 
     @Test("allowNotificationsTapped → granted: emits delegate(.completed) carrying quiet hours")
     func allowNotificationsGrantedCompletesWithQuietHours() async {
-        let initial = stateOn(.notifications)
+        let initial = OnboardingFeature.State(startingOn: .notifications)
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(result: .success(true))
         }
-        store.exhaustivity = .off
 
-        let expectedWindow = QuietHoursWindow(
-            start: initial.quietHoursStartDate,
-            end: initial.quietHoursEndDate
+        let expectedResult = OnboardingFeature.OnboardingResult(
+            healthKitGranted: false,
+            notificationsGranted: true,
+            quietHours: QuietHoursWindow(
+                start: initial.quietHoursStart,
+                end: initial.quietHoursEnd
+            )
         )
 
-        await store.send(.allowNotificationsTapped)
-        await store.receive(\.notificationsAuthResponse.success)
-        await store.receive(\.delegate.completed) { result in
-            #expect(result.healthKitGranted == false)
-            #expect(result.notificationsGranted == true)
-            #expect(result.quietHours == expectedWindow)
+        await store.send(.allowNotificationsTapped) {
+            $0.isRequestingPermission = true
         }
-
-        #expect(store.state.areNotificationsAllowed == true)
+        await store.receive(\.notificationsAuthResponse.success) {
+            $0.isRequestingPermission = false
+            $0.notificationsAllowed = true
+        }
+        await store.receive(\.delegate.completed, expectedResult)
     }
 
     @Test("skipTapped on notifications: emits delegate(.completed) with both grants false")
     func skipFromNotificationsCompletesWithoutPermissions() async {
-        let initial = stateOn(.notifications)
+        let initial = OnboardingFeature.State(startingOn: .notifications)
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
         } withDependencies: {
             $0.notificationsService = UnimplementedNotificationsService()
         }
-        store.exhaustivity = .off
+
+        let expectedResult = OnboardingFeature.OnboardingResult(
+            healthKitGranted: false,
+            notificationsGranted: false,
+            quietHours: QuietHoursWindow(
+                start: initial.quietHoursStart,
+                end: initial.quietHoursEnd
+            )
+        )
 
         await store.send(.skipTapped)
-        await store.receive(\.delegate.completed) { result in
-            #expect(result.healthKitGranted == false)
-            #expect(result.notificationsGranted == false)
-        }
+        await store.receive(\.delegate.completed, expectedResult)
     }
 
     @Test("allowNotificationsTapped → failure: surfaces error, no completion fires")
     func allowNotificationsFailureSurfacesError() async {
-        let store = TestStore(initialState: stateOn(.notifications)) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .notifications)) {
             OnboardingFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(result: .failure(StubError.boom))
         }
-        store.exhaustivity = .off
 
-        await store.send(.allowNotificationsTapped)
-        await store.receive(\.notificationsAuthResponse.failure)
-
-        #expect(store.state.presentedErrorMessage != nil)
-        #expect(store.state.currentStep == .notifications)
+        await store.send(.allowNotificationsTapped) {
+            $0.isRequestingPermission = true
+        }
+        await store.receive(\.notificationsAuthResponse.failure) {
+            $0.isRequestingPermission = false
+            $0.errorMessage = OnboardingFeature.notificationsErrorMessage
+        }
     }
 
     // MARK: - End-to-end happy path
 
     @Test("full happy-path: 5 screens with permissions granted ends in delegate(.completed) with both flags true")
     func fullHappyPathCompletes() async {
-        let store = TestStore(initialState: OnboardingFeature.State()) {
+        let initial = OnboardingFeature.State()
+        let store = TestStore(initialState: initial) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(result: .success(true))
             $0.notificationsService = StubNotificationsService(result: .success(true))
         }
-        store.exhaustivity = .off
 
-        await store.send(.nextTapped)            // concept → surface
-        await store.send(.nextTapped)            // surface → depth
-        await store.send(.nextTapped)            // depth → healthKit
-        await store.send(.connectHealthTapped)
-        await store.receive(\.healthAuthResponse.success)
-        await store.send(.allowNotificationsTapped)
-        await store.receive(\.notificationsAuthResponse.success)
-        await store.receive(\.delegate.completed) { result in
-            #expect(result.healthKitGranted == true)
-            #expect(result.notificationsGranted == true)
+        let expectedResult = OnboardingFeature.OnboardingResult(
+            healthKitGranted: true,
+            notificationsGranted: true,
+            quietHours: QuietHoursWindow(
+                start: initial.quietHoursStart,
+                end: initial.quietHoursEnd
+            )
+        )
+
+        await store.send(.nextTapped) { $0.step = .surface }
+        await store.send(.nextTapped) { $0.step = .depth }
+        await store.send(.nextTapped) { $0.step = .healthKit }
+        await store.send(.connectHealthTapped) {
+            $0.isRequestingPermission = true
         }
-    }
-
-    // MARK: - Helpers
-
-    private func stateOn(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
-        OnboardingFeature.State(startingOn: step)
+        await store.receive(\.healthAuthResponse.success) {
+            $0.isRequestingPermission = false
+            $0.healthKitConnected = true
+            $0.step = .notifications
+        }
+        await store.send(.allowNotificationsTapped) {
+            $0.isRequestingPermission = true
+        }
+        await store.receive(\.notificationsAuthResponse.success) {
+            $0.isRequestingPermission = false
+            $0.notificationsAllowed = true
+        }
+        await store.receive(\.delegate.completed, expectedResult)
     }
 }
 
