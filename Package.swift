@@ -64,6 +64,7 @@ let package = Package(
         .target(
             name: "Root",
             dependencies: [
+                "Onboarding",
                 "Models",
                 "SharedUI",
                 "AppDependencies",

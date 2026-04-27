@@ -6,6 +6,7 @@
 //
 
 import ComposableArchitecture
+import Root
 import SwiftUI
 
 class AppDelegate: NSObject, UIApplicationDelegate {
@@ -22,8 +23,8 @@ struct EntryPoint: App {
     
     var body: some Scene {
         WindowGroup {
-//            RootView(store: .init(initialState: .init(), reducer: { RootFeature() }))
-//                .preferredColorScheme(.light)
+            RootView(store: .init(initialState: .init(), reducer: { RootFeature() }))
+                .preferredColorScheme(.light) // TODO: Remove it before launch.
         }
     }
 }
