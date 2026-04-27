@@ -12,6 +12,7 @@ let package = Package(
         .library(name: "SharedUI",     targets: ["SharedUI"]),
         .library(name: "AppDependencies", targets: ["AppDependencies"]),
         .library(name: "Onboarding",   targets: ["Onboarding"]),
+        .library(name: "AppRoot",      targets: ["AppRoot"]),
         .library(name: "Root",         targets: ["Root"]),
     ],
     dependencies: [
@@ -62,9 +63,22 @@ let package = Package(
         ),
 
         .target(
+            name: "AppRoot",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        .target(
             name: "Root",
             dependencies: [
                 "Onboarding",
+                "AppRoot",
                 "Models",
                 "SharedUI",
                 "AppDependencies",
@@ -78,6 +92,7 @@ let package = Package(
         .testTarget(name: "ModelsTests",       dependencies: ["Models"]),
         .testTarget(name: "SharedUITests",     dependencies: ["SharedUI"]),
         .testTarget(name: "AppDependenciesTests", dependencies: ["AppDependencies"]),
+        .testTarget(name: "AppRootTests",      dependencies: ["AppRoot"]),
         .testTarget(
             name: "OnboardingTests",
             dependencies: [

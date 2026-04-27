@@ -1,0 +1,54 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "AppRoot.Home.Placeholder.Subtitle" : {
+      "comment" : "Home tab placeholder — subtitle while the tank scene is not yet built",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your aquarium will appear here once the tank scene is wired up."
+          }
+        }
+      }
+    },
+    "AppRoot.Home.Placeholder.Title" : {
+      "comment" : "Home tab placeholder — title shown while the tank scene is not yet built",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tank coming soon"
+          }
+        }
+      }
+    },
+    "AppRoot.Home.Title" : {
+      "comment" : "Navigation bar title for the Home tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        }
+      }
+    },
+    "AppRoot.Tab.Home" : {
+      "comment" : "Tab bar label for the Home tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -94,6 +94,10 @@
 		D956C6522F9EE11300606DB2 /* snapshot-step-theme.surface-light-iPad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "snapshot-step-theme.surface-light-iPad.png"; sourceTree = "<group>"; };
 		D956C6532F9EE11300606DB2 /* snapshot-step-theme.surface-light-iPhone.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "snapshot-step-theme.surface-light-iPhone.png"; sourceTree = "<group>"; };
 		D96FA46D2F9D725900F132C1 /* Pixfin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pixfin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D9A492112FA027F30087F300 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		D9A492132FA027F30087F300 /* AppFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFeature.swift; sourceTree = "<group>"; };
+		D9A492142FA027F30087F300 /* HomeNavigationStackFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeNavigationStackFeature.swift; sourceTree = "<group>"; };
+		D9A492162FA0280D0087F300 /* AppFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFeatureTests.swift; sourceTree = "<group>"; };
 		D9B244882F9EC67C00EF0B3F /* RootFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootFeature.swift; sourceTree = "<group>"; };
 		D9B2448B2F9EC68D00EF0B3F /* RootFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootFeatureTests.swift; sourceTree = "<group>"; };
 		D9D0447F2F9EC4140070D6EB /* OnboardingFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFeature.swift; sourceTree = "<group>"; };
@@ -211,6 +215,32 @@
 				D9D4249C2F9D775A00AA6E97 /* PixfinWatch.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		D9A492122FA027F30087F300 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				D9A492112FA027F30087F300 /* Localizable.xcstrings */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		D9A492152FA027F30087F300 /* AppRoot */ = {
+			isa = PBXGroup;
+			children = (
+				D9A492122FA027F30087F300 /* Resources */,
+				D9A492132FA027F30087F300 /* AppFeature.swift */,
+				D9A492142FA027F30087F300 /* HomeNavigationStackFeature.swift */,
+			);
+			path = AppRoot;
+			sourceTree = "<group>";
+		};
+		D9A492172FA0280D0087F300 /* AppRootTests */ = {
+			isa = PBXGroup;
+			children = (
+				D9A492162FA0280D0087F300 /* AppFeatureTests.swift */,
+			);
+			path = AppRootTests;
 			sourceTree = "<group>";
 		};
 		D9B244892F9EC67C00EF0B3F /* Root */ = {
@@ -348,6 +378,7 @@
 		D9F6DACE2F9D6D56004E9E13 /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				D9A492152FA027F30087F300 /* AppRoot */,
 				D9B244892F9EC67C00EF0B3F /* Root */,
 				D9D044812F9EC4140070D6EB /* Onboarding */,
 				D9F6DAC72F9D6D56004E9E13 /* AppDependencies */,
@@ -384,6 +415,7 @@
 		D9F6DAD72F9D6D56004E9E13 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				D9A492172FA0280D0087F300 /* AppRootTests */,
 				D9B2448C2F9EC68D00EF0B3F /* RootTests */,
 				D9D044892F9EC4220070D6EB /* OnboardingTests */,
 				D9F6DAD02F9D6D56004E9E13 /* AppDependenciesTests */,
