@@ -291,9 +291,27 @@ CloudKit sync runs through a custom `SharedKey` strategy that mirrors file-backe
 
 For v1, CloudKit sync may be deferred to v1.0.1 — local file storage works immediately, multi-device sync is polish. Decide during prototyping.
 
-### 5.3 If we outgrow file-based storage
+### 5.3 Tank gallery rule: metadata only, never cache thumbnails
 
-For collections that get genuinely large (multi-year hydration history, hundreds of completed tanks), the upgrade path is [`sharing-grdb`](https://github.com/pointfreeco/sharing-grdb) — Point-Free's SQLite-backed integration with `swift-sharing`. Same `@Shared` API, SQLite under the hood. **Not in v1.** Pixfin's data volumes don't justify it yet.
+**Each archived tank is a ~1 KB JSON record** (theme ID, fish name + species + personality, decor item IDs + positions, completion stats, plant growth state, randomization seed). **The gallery row's visual preview is rendered at display time from bundled sprite atlases — never persisted as an image asset.**
+
+This is the architectural rule that keeps a paid user's lifetime gallery storage trivial:
+
+| Pace | 1 year | 10 years | 30 years |
+|---|---|---|---|
+| Standard pace (10-day tank, ~36/year) | 36 KB | 360 KB | 1.1 MB |
+| Power user (5-day tank, ~73/year) | 73 KB | 730 KB | 2.2 MB |
+| Extreme outlier (3-day tank, ~120/year) | 120 KB | 1.2 MB | 3.6 MB |
+
+A 30-year extreme power user fits in ~4 MB — smaller than a single phone photo, well within CloudKit private-DB and fileStorage limits.
+
+**The rule is non-negotiable.** Caching thumbnails (say 100 KB × 365 tanks/year) would put a 10-year paid user at ~360 MB — uncomfortable in the CloudKit free tier (1 GB shared with all of the user's apps + photos). When someone later asks "can we cache the gallery thumbnails to make the list scroll faster?" — the answer is **no**: re-render via SwiftUI Canvas + `Image(decorative:)` lookups against the bundled sprite atlas. Sprite atlases live in the app bundle (download size, not user storage), so per-user storage stays at the metadata-only floor. Use `.task(id:)` + an in-memory `LRUCache` if scroll performance becomes an issue — *in-memory*, never on-disk.
+
+Apply the same rule to the `currentTank` snapshot used by widget + watch — the widget reads the metadata record from the App Group container and renders its preview via SwiftUI Canvas, not via a cached PNG.
+
+### 5.4 If we outgrow file-based storage
+
+For collections that get genuinely large (multi-year hydration history, hundreds of completed tanks), the upgrade path is [`sharing-grdb`](https://github.com/pointfreeco/sharing-grdb) — Point-Free's SQLite-backed integration with `swift-sharing`. Same `@Shared` API, SQLite under the hood. **Not in v1.** Pixfin's data volumes don't justify it yet — per §5.3's metadata-only rule, even 30 years of paid-user tanks is < 5 MB, deep inside file-storage's comfort zone.
 
 ---
 
