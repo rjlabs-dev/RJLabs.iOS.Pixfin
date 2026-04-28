@@ -79,11 +79,15 @@ struct HomeView: View {
     let store: StoreOf<HomeFeature>
 
     var body: some View {
-        ContentUnavailableView(
-            "AppRoot.Home.Placeholder.Title",
-            systemImage: "fish",
-            description: Text("AppRoot.Home.Placeholder.Subtitle", bundle: .module)
-        )
+        ContentUnavailableView {
+            Label {
+                Text("AppRoot.Home.Placeholder.Title", bundle: .module)
+            } icon: {
+                Image(systemName: "fish")
+            }
+        } description: {
+            Text("AppRoot.Home.Placeholder.Subtitle", bundle: .module)
+        }
         .navigationTitle(Text("AppRoot.Home.Title", bundle: .module))
     }
 }
