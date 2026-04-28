@@ -1,6 +1,7 @@
 # Pixfin — Feature Specification
 
 > Multi-metric pixel-aquarium iOS app. Daily habits grow the tank.
+> **v1 launch metrics:** steps + water (the two strongest aquarium-native inputs). Sleep ships in v1.1, mindful minutes in v1.2 — see §1 *Metric phasing* and §6 *Planned releases*.
 > **Available in:** worldwide via the App Store (excludes China mainland)
 > **Actively marketed in:** US + GB (English-speaking iOS users)
 > **Localized to:** English (en-US) — non-English users fall back to English at launch
@@ -22,6 +23,26 @@ This product is a **copy-with-twist** synthesis of two independently-validated a
 
 **The expansion:** Pixfin goes further than either reference by being **multi-metric** — steps, water intake, sleep, and mindful minutes all feed different parts of the tank ecosystem.
 
+### Metric phasing (the v1 cut)
+
+Multi-metric is the long-term vision but it's **unproven in this product category** — both reference apps succeeded with a single metric. To de-risk launch and preserve "Pixfin learned a new trick" re-engagement pushes for post-launch updates, the metric set ships in three phases:
+
+| Version | Metrics live | Marketing hook |
+|---|---|---|
+| **v1.0** (launch) | **Steps + Water** | *"Walk + drink water → grow your pixel aquarium."* The two metrics with the strongest aquarium-native semantics: steps grow coral/plants; water adds new fish. Independent loops, no metric-combination algorithm to calibrate. |
+| **v1.1** (~2 months post-launch) | + Sleep | *"Pixfin just learned to dream — your sleep now lights the tank."* Sleep duration drives day/night lighting cycles + nocturnal creatures. Re-engagement push for v1 cohort. |
+| **v1.2** (~4 months post-launch) | + Mindful | *"Calm minutes hatch rare jellyfish in your reef."* Mindful minutes spawn rare jellyfish + slow-bloom anemones. Second re-engagement push. |
+
+**Why this phasing instead of all-four-at-launch:**
+
+- **Reference-app proof points are single-metric.** PixelPot ($173k MRR) and DWA ($16.9k MRR) both ship single-metric. Multi-metric tank gamification has zero validated proof points in the wellness-app space.
+- **Marketing pitch stays tight.** Two metrics still fit in a 5-second TikTok demo (*"Walk + drink water → grow aquarium"*). Four metrics requires explanation, weakening organic-virality math.
+- **Engineering effort drops ~30%.** Two independent metric → element loops, no weighted-combination algorithm, no tail-behavior policy ("what if user does 200k steps but zero water?"), no 6-stage stage-name decision blocking `TankFeature`.
+- **Each new metric becomes a re-engagement event.** Adding sleep at v1.1 is a push notification + App Store update screenshot — better marketing than launching with everything at once and never having "what's new" copy.
+- **Onboarding shrinks.** v1 HealthKit screen requests 2 permissions (steps read + water write) instead of 4. Notifications screen unchanged. Sleep + mindful permissions deferred to in-app prompts when those features ship.
+
+**The differentiation argument still holds.** "Multi-metric vs single-metric" is the v1.2 framing. v1.0 differentiation lives in the rest of the stack — aquarium vs garden, fluid fish animation, real-species educational layer, decor catalog with progression unlocks, fish naming + personality system, Liquid Glass + light/dark + iPad-first chrome, ad-free + privacy-strong stance. That stack alone is substantially differentiated from PixelPot. Multi-metric is the icing, not the cake.
+
 **Validated demand (App Store keyword research, AppKittie):**
 - "virtual aquarium" — popularity 28 in both US + GB (cross-market signal)
 - "pixel aquarium" — popularity 17 GB / 18 US, low difficulty (~9)
@@ -32,25 +53,24 @@ This product is a **copy-with-twist** synthesis of two independently-validated a
 ## 2. Core mechanic
 
 ### The loop
-1. User connects HealthKit on first launch
-2. Pixfin reads daily metrics passively (no manual logging required for steps/sleep)
-3. User can manually log water intake and mindfulness sessions
-4. Each metric grows a different element of the aquarium
-5. Home-screen widget shows the live tank state — updates throughout the day
-6. Milestones (full coral, rare fish appearing, plant blooming) trigger push notifications
-7. Completed tank states get archived in a "tank gallery"
-8. User starts a new tank with a different theme/seed
+1. User connects HealthKit on first launch (v1: steps read + water write)
+2. Pixfin reads steps passively from HealthKit; water intake is logged manually with reminders
+3. Each metric grows a different element of the aquarium
+4. Home-screen widget shows the live tank state — updates throughout the day
+5. Milestones (full coral, rare fish appearing, plant blooming) trigger push notifications
+6. Completed tank states get archived in a "tank gallery"
+7. User starts a new tank with a different theme/seed
 
 ### Multi-metric input mapping
 
-| Metric | What it grows | Source |
-|---|---|---|
-| **Steps** | Coral colonies, plant growth, fish movement speed | HealthKit auto |
-| **Water intake** | New fish appearing, water clarity restoration | Manual log (with reminders) |
-| **Sleep duration** | Tank lighting cycles (day/night), rare nocturnal creatures | HealthKit auto |
-| **Mindful minutes** | Rare jellyfish, slow-bloom anemones | HealthKit auto (or manual) |
+| Metric | What it grows | Source | Ships in |
+|---|---|---|---|
+| **Steps** | Coral colonies, plant growth, fish movement speed | HealthKit auto | **v1.0** |
+| **Water intake** | New fish appearing, water clarity restoration | Manual log (with reminders) | **v1.0** |
+| **Sleep duration** | Tank lighting cycles (day/night), rare nocturnal creatures | HealthKit auto | v1.1 (~2 months post-launch) |
+| **Mindful minutes** | Rare jellyfish, slow-bloom anemones | HealthKit auto (or manual) | v1.2 (~4 months post-launch) |
 
-This is the **killer differentiator vs every reference app** — they're all single-metric. Pixfin is a unified habit dashboard disguised as a charming pixel aquarium.
+The full multi-metric pitch — "unified habit dashboard disguised as a charming pixel aquarium" — is the v1.2 reality. v1.0 ships the **steps + water dual-metric** version: the aquarium responds to walking AND drinking water (the two most semantically-native inputs for an aquarium app), and sleep + mindful arrive as marketed re-engagement pushes per §1's phasing rationale.
 
 ---
 
@@ -135,10 +155,10 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
 - Always-visible progress indicator (subtle bar or shimmer)
 - No "stuck plateaus" — every metric tick produces some visible response
 - **Day counter + mood descriptor** at the top of the home screen — e.g., "Day 1 · Sprouting nicely," "Day 3 · Reef forming," "Day 7 · Coral thriving," "Day 12 · Tank near completion." Mood text updates with each stage transition; gives a temporal anchor + emotional read in one glance. Pattern borrowed from PixelPot's "Day 1 · Sprouting nicely."
-- **Segmented progress bar** with discrete chunks per growth stage (e.g., 6 segments for the 6 micro-stages). Visualizes both how far you are AND how many stages remain. Reinforces the "no plateaus" promise — every metric tick visibly fills the active segment.
+- **Two parallel progress bars** in v1.0 — one for steps (filling the coral/plant ecosystem) and one for water (filling the fish population). Each bar has its own 6 segments per the "no plateaus" promise. Independent loops — completing one bar doesn't require the other. Tank "completion" = both bars fully filled. v1.1 adds a third bar (sleep → lighting), v1.2 a fourth (mindful → rare creatures).
 - **Two-level metric display** on the home screen tank card:
-  - **Today's contribution** — today's steps, water logs, sleep hours, mindful minutes (the last 24h of inputs)
-  - **Tank-cumulative** — total contribution from this tank's lifetime (e.g., "16,052 / 50,000 steps for this plant")
+  - **Today's contribution** — today's steps + water logs (v1.0). v1.1 adds sleep hours, v1.2 adds mindful minutes.
+  - **Tank-cumulative** — total contribution from this tank's lifetime (e.g., "16,052 / 50,000 steps for this plant," "32 / 80 water logs for this school of fish")
   - Both shown simultaneously; user sees daily effort AND long-term tank progress without one hiding the other
 
 ### 3.8 — Tank themes
@@ -159,6 +179,7 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
   - **Tanks completed**
   - **Composite tank score** — sum of all metrics contributed across every tank ever (single vanity number that grows from Day 1, even before the first tank completes; gives early-stage users a number they can watch climb)
 - **Friendly empty state** when no tanks are complete: *"Your reef awaits"* + clear instruction *"Keep walking, sleeping, and hydrating — your first tank is forming."* Avoid PixelPot's harsh "Plants Grown: 0" framing.
+- **Free tier cap: 3 completed tanks.** When a free user completes their 4th tank, the gallery shows the new tank but reveals a "Subscribe to keep your full history" affordance over the oldest one — the older tanks remain readable but can't be added to without subscribing or replacing one in-place. The cap bites in months 2–3, when named fish have emotional attachment and the user wants to keep their history (per §4 conversion-lever rationale). Subscribers (any tier — Yearly, Monthly, or Lifetime) see unlimited gallery.
 
 ### 3.10 — Onboarding (value-first, permissions after)
 
@@ -166,15 +187,17 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
 
 **Design language (every screen):** centered icon → bold headline → plain-language subhead (≤2 lines) → single primary CTA. Page indicator dots at the bottom show progress. Liquid Glass chrome (STACK.md §3.0 / §3.3). Pixel art stays inside the SpriteKit scene only — onboarding is pure HIG-stock SwiftUI.
 
-**Sequence (v1 starting copy — refine during TestFlight):**
+**Sequence (v1.0 starting copy — refine during TestFlight):**
 
 | # | Screen | Headline | Subhead | CTA |
 |---|---|---|---|---|
-| 1 | Concept | **Your habits, your aquarium** | Steps, water, sleep, mindful minutes — each one grows part of your tank. | Next |
+| 1 | Concept | **Your habits, your aquarium** | Walking grows your coral and plants. Drinking water adds new fish. | Next |
 | 2 | Surface | **Right on your home screen** | Watch your aquarium come to life on your home screen widget. | Next |
 | 3 | Depth | **Real species, real stories** | Tap any fish to learn its species and the world it lives in. | Next |
-| 4 | HealthKit | **Connect Health** | We'll read steps, sleep, and mindful minutes from Apple Health. We never share this data. | Connect → opens Apple's system sheet (multi-toggle for Steps + Sleep Analysis + Mindful Sessions + write Water Intake) |
+| 4 | HealthKit | **Connect Health** | We'll read your steps from Apple Health and write your water intake back. We never share this data. | Connect → opens Apple's system sheet (toggles: Steps read + Water Intake write) |
 | 5 | Notifications + quiet hours | **Stay in the loop** | Get a tap when something blooms. Set quiet hours so we never wake you. | Allow → notifications permission + inline quiet-hours time picker on the same screen |
+
+**Sleep and mindful permission asks ship with their respective releases** — v1.1 prompts in-app for sleep read access when the sleep-driven lighting feature first surfaces; v1.2 does the same for mindful minutes. Onboarding stays at five screens through the whole phasing roadmap (no "stuff a permission into onboarding when it ships" pattern — see §5 principle 1, *never punish the user*; we don't want to retrain users to expect new permission prompts on app updates).
 
 **Rules:**
 
@@ -212,8 +235,9 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
 - Real, biologically/botanically accurate species — not procedurally generated. Each fish and plant in Pixfin maps to a real-world species.
 - **"Did you know?" facts** surface via long-press on a fish or via the species detail sheet
 - Content covers: fish behavior, habitat, feeding, conservation status; plants cover native habitat, growth pattern, real-world ecology
-- **Encyclopedia view** groups species by theme (Freshwater encyclopedia, Tropical Reef, Deep Sea) for browsable learning
-- **Free tier — full access to the educational layer.** Doubles as TikTok-shareable marketing content ("did you know clownfish change sex?")
+- **Encyclopedia view** groups species by theme — three sections: Freshwater, Tropical Reef, Deep Sea
+- **Encyclopedia coverage tracks theme entitlement.** Free users see the **Freshwater encyclopedia** in full (every species in their accessible tank, complete "did you know" facts — a real, complete educational experience for the free tier's species). Subscribers see all three encyclopedias (Freshwater + Tropical Reef + Deep Sea). Locked sections show a "Subscribe to explore Tropical Reef" / "…Deep Sea" empty-state cell that opens `PaywallFeature` on tap. This pairs the encyclopedia and theme upsells naturally — a free user can't browse fish they'll never see in their tank.
+- **Marketing content stays sharable on free tier.** "Did you know clownfish change sex?" is a Tropical Reef fact, but a free user encountering that fact via a TikTok still gets the species detail sheet from the link — the gating only applies to *browsing* the full premium-tier encyclopedia, not to inbound deep links from marketing.
 - Quality leap over PixelPot's procedural-AI plant generation; turns "feels off" into "feels carefully made"
 
 ### 3.15 — Top-bar quick-stat pills
@@ -343,7 +367,8 @@ Switches to standard 30% only if/when annual revenue exceeds $1M.
 ### What premium unlocks (v1) — same set across Yearly / Monthly / Lifetime
 
 - Premium themes: Tropical Reef + Deep Sea (free has Freshwater)
-- Unlimited gallery (free capped at 5 completed tanks)
+- Unlimited gallery (free capped at 3 completed tanks)
+- All three encyclopedias (Freshwater + Tropical Reef + Deep Sea)
 - Advanced stats: weekly habit pattern + tank growth correlations
 - Fish personality system (free users can name fish; sub unlocks 4-6 personality archetypes per species + subtle behavioral effects)
 - Premium decor catalog (~50% of decor items, refreshed monthly with seasonal/themed drops; the other ~50% unlocks via gameplay progression for free users)
@@ -356,10 +381,10 @@ Switches to standard 30% only if/when annual revenue exceeds $1M.
 - Real-time home-screen widget
 - HealthKit + Apple Watch integration
 - iCloud sync — **never paywalled** (universal principle from §5)
-- Up to 5 completed tanks in gallery
+- Up to 3 completed tanks in gallery — the cap bites in months 2–3, when emotional attachment to named fish has built and the user wants to keep their history. Conversion lever, not a punishment.
 - Fish naming (full naming UI — only personality archetypes are paywalled)
 - Basic decor catalog (~50% of decor items, unlocked via gameplay progression milestones)
-- Full educational layer (encyclopedia + "did you know" facts for every species)
+- **Freshwater encyclopedia** — full "did you know" facts for every species accessible to the free tier. Tropical Reef and Deep Sea encyclopedia sections are subscriber-only (paired with the themes that contain those species; per §3.14)
 - **No ads** — ever (the app is ad-free for free and paid users alike)
 
 ### Why subscription-first AND a Lifetime tier
@@ -408,9 +433,27 @@ These are the **non-negotiable** principles distilled from 80 reviews across Pix
 
 ---
 
-## 6. v2 backlog (post-launch)
+## 6. Roadmap (v1.0 → v1.1 → v1.2 → v2 backlog)
 
-Features deferred from v1, labeled by **evidence strength** from the research:
+### Planned releases (already specced — phased per §1)
+
+| Release | Headline feature | Marketing hook |
+|---|---|---|
+| **v1.0** (launch) | Steps + water dual-metric tank | *"Walk + drink water → grow your pixel aquarium"* |
+| **v1.1** (~2 months post-launch) | Sleep duration → tank lighting cycles + nocturnal creatures | *"Pixfin just learned to dream — your sleep now lights the tank"* |
+| **v1.2** (~4 months post-launch) | Mindful minutes → rare jellyfish + slow-bloom anemones | *"Calm minutes hatch rare jellyfish in your reef"* |
+
+Each post-launch release pairs the new metric with:
+- An in-app permission prompt for the new HealthKit data type (sleep / mindful) on the first launch after update.
+- A push notification to existing users announcing the new metric ("Pixfin learned a new trick").
+- An App Store update screenshot + version notes showing the new growth element.
+- A TikTok/Instagram demo clip showing the new mechanic in action.
+
+**Why the phasing is the marketing plan**, not just the engineering plan: each metric ship becomes a re-engagement event for the v1.0 cohort and a fresh App Store discovery moment. Launching with all four at once burns the "what's new" lever in a single shot. See §1 *Metric phasing* for the full rationale.
+
+### v2 backlog (unplanned, evidence-tagged)
+
+Features deferred from v1.x, labeled by **evidence strength** from the research:
 
 - **[Strong]** — multiple direct review requests, or one explicit detailed request
 - **[Medium]** — single explicit review request

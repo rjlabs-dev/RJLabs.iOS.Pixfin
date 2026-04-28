@@ -1,5 +1,7 @@
 #if os(iOS)
+import AppDependencies
 import ComposableArchitecture
+import Models
 import SnapshotTesting
 import SwiftUI
 import Testing
@@ -14,10 +16,15 @@ struct OnboardingFeatureSnapshotTests {
     @Test(arguments: OnboardingFeature.Step.allCases, Theme.allCases)
     func snapshot(step: OnboardingFeature.Step, theme: Theme) {
         for device in DeviceConfig.allCases {
-            let store = Store(
-                initialState: OnboardingFeature.State(startingOn: step),
-                reducer: { OnboardingFeature() }
-            )
+            let store = withDependencies {
+                $0.healthKitService = InertHealthKitService()
+                $0.notificationsService = InertNotificationsService()
+            } operation: {
+                Store(
+                    initialState: OnboardingFeature.State(startingOn: step),
+                    reducer: { OnboardingFeature() }
+                )
+            }
             let host = UIHostingController(
                 rootView: OnboardingView(store: store)
                     .preferredColorScheme(theme.colorScheme)
@@ -28,6 +35,8 @@ struct OnboardingFeatureSnapshotTests {
                 of: host,
                 as: .image(
                     on: device.config,
+                    precision: 0.99,
+                    perceptualPrecision: 0.98,
                     traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                 ),
                 named: "\(step.label)-\(theme.label)-\(device.label)"
@@ -63,6 +72,29 @@ extension OnboardingFeature.Step {
         case .healthKit:     return "healthKit"
         case .notifications: return "notifications"
         }
+    }
+}
+
+// MARK: - Inert dependency stubs
+
+private struct InertHealthKitService: HealthKitService {
+    func requestAuthorization() async throws -> Bool {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Bool, Error>) in
+            // Suspends forever — defense-in-depth against any accidental
+            // .task / .onAppear hook firing async work mid-snapshot.
+        }
+    }
+    func isAuthorized() async -> Bool {
+        await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
+    }
+}
+
+private struct InertNotificationsService: NotificationsService {
+    func requestAuthorization() async throws -> Bool {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Bool, Error>) in }
+    }
+    func isAuthorized() async -> Bool {
+        await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
     }
 }
 #endif

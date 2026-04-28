@@ -32,7 +32,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Steps, water, sleep, mindful minutes — each one grows part of your tank."
+            "value" : "Walking grows your coral and plants. Drinking water adds new fish."
           }
         }
       }
@@ -140,7 +140,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We'll read steps, sleep, and mindful minutes from Apple Health. We never share this data."
+            "value" : "We'll read your steps from Apple Health and write your water intake back. We never share this data."
           }
         }
       }

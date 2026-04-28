@@ -276,23 +276,21 @@ struct PaywallScreenContent: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
-                    ForEach(Array(galleryPlaceholders.enumerated()), id: \.offset) { _, symbol in
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(.tertiary)
-                            .frame(width: 140, height: 180)
-                            .overlay {
-                                Image(systemName: symbol)
-                                    .font(.system(size: 48, weight: .light))
-                                    .foregroundStyle(.secondary)
-                            }
+                    ForEach(galleryTiles, id: \.icon) { tile in
+                        PaywallGalleryTile(icon: tile.icon, titleKey: tile.titleKey)
                     }
                 }
             }
         }
     }
 
-    private var galleryPlaceholders: [String] {
-        ["fish.fill", "leaf.fill", "drop.fill", "sparkles", "moon.stars.fill"]
+    private var galleryTiles: [PaywallGalleryTileSpec] {
+        [
+            .init(icon: "paintpalette",            titleKey: "Paywall.Gallery.Themes"),
+            .init(icon: "theatermasks",            titleKey: "Paywall.Gallery.Personalities"),
+            .init(icon: "archivebox",              titleKey: "Paywall.Gallery.Decor"),
+            .init(icon: "chart.line.uptrend.xyaxis", titleKey: "Paywall.Gallery.Stats"),
+        ]
     }
 
     private var subscriptionPlanCards: some View {
@@ -403,6 +401,39 @@ struct PaywallScreenContent: View {
 }
 
 // MARK: - Subviews
+
+private struct PaywallGalleryTileSpec {
+    let icon: String
+    let titleKey: LocalizedStringKey
+}
+
+private struct PaywallGalleryTile: View {
+
+    let icon: String
+    let titleKey: LocalizedStringKey
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Spacer()
+            Image(systemName: icon)
+                .font(.system(size: 48, weight: .light))
+                .foregroundStyle(.secondary)
+                .symbolRenderingMode(.hierarchical)
+            Spacer()
+            Text(titleKey, bundle: .module)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 14)
+        }
+        .frame(width: 140, height: 180)
+        .background {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(.tertiary)
+        }
+    }
+}
 
 private struct ComparisonCard: View {
 

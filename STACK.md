@@ -37,7 +37,7 @@ The entire app is organized as a tree of TCA reducers. No MVVM, no controllers �
 AppFeature (root)
 ├── TankFeature                  // main aquarium scene
 │   ├── FishSimulationFeature    // SpriteKit bridge state
-│   ├── ProgressionFeature       // metric → growth rules
+│   ├── ProgressionFeature       // metric → growth rules (v1.0: steps + water; v1.1: + sleep; v1.2: + mindful)
 │   └── FishDetailFeature        // tap-a-fish sheet: name, personality, "did you know?"
 ├── WaterLogFeature              // manual water entry + reminders
 ├── HealthSyncFeature            // HealthKit read/write coordinator
@@ -70,13 +70,15 @@ App Group identifier: `group.app.rjlabs.pixfin` (so widget + watch can read).
 Every side effect is a `@DependencyClient` so it can be swapped in tests.
 
 ```
-HealthKitClient        // reads steps, sleep, mindful minutes; writes water
+HealthKitClient        // v1.0: reads steps; writes water. v1.1: + reads sleep. v1.2: + reads mindful minutes.
 NotificationsClient    // schedules milestone alerts
 StoreKitClient         // subscription transactions, entitlement checks
 CloudSyncClient        // CloudKit sync coordinator
 HapticsClient          // milestone celebrations
 AnalyticsClient        // privacy-respecting events
 ```
+
+The `HealthKitClient` protocol surface stays stable across the phasing — v1.0 ships it with `requestAuthorization(for: [Steps, WaterIntake])`, and v1.1 / v1.2 extend the requested types in-place. Sleep + mindful permission requests fire from `HealthSyncFeature` on first launch after the relevant update lands, not from onboarding (which stays at the v1.0 two-permission shape per FEATURES.md §3.10).
 
 All live under `AppDependencies/` with `Live`, `Preview`, and `Test` implementations colocated per file.
 
