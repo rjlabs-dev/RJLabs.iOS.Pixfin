@@ -4,7 +4,7 @@
 > **Available in:** worldwide via the App Store (excludes China mainland)
 > **Actively marketed in:** US + GB (English-speaking iOS users)
 > **Localized to:** English (en-US) — non-English users fall back to English at launch
-> **Monetization:** subscription-first ($29.99/yr or $4.99/mo with 7-day free trial); **ad-free forever** — no banner ads, no interstitials, no tracking
+> **Monetization:** subscription-first ($29.99/yr or $4.99/mo with 7-day free trial) plus a one-time Lifetime tier ($79.99); **ad-free forever** — no banner ads, no interstitials, no tracking
 > **Launch channel:** organic TikTok/Instagram (per PixelPot's proven playbook).
 
 ---
@@ -236,11 +236,12 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
   4. **Subscription tier cards** (the actual purchase surface):
      - **Yearly $29.99 / yr** — gold-accented border, "Recommended" badge, 7-day free trial callout, primary CTA
      - **Monthly $4.99 / mo** — plain card, secondary CTA
-  5. **Restore Purchases** link, prominently visible
-  6. **Apple-required auto-renewal disclaimer** — verbatim Apple boilerplate
-  7. **Terms of Use** | **Privacy Policy** links
+  5. **"Prefer to pay once?" section** with the **Lifetime $79.99** card beneath the subscription tiers — visually separated from the recurring options so Yearly stays the default visual choice. Selecting Lifetime swaps the primary CTA label to "Buy Lifetime" and hides the auto-renewal disclaimer (replaced by a one-time-purchase disclosure).
+  6. **Restore Purchases** link, prominently visible
+  7. **Apple-required auto-renewal disclaimer** — verbatim Apple boilerplate; shown only when a recurring tier is selected. A separate one-time-purchase disclosure shows when Lifetime is selected.
+  8. **Terms of Use** | **Privacy Policy** links
 - **Visual treatment:** Liquid Glass material on tier cards (per STACK.md §3.0). Gold accent reserved for the Yearly / "Recommended" tier; Monthly stays neutral.
-- **No "Single Purchase" tier in v1.** PixelPot offers Gold Seed (3,99 €) / Silver Seed (1,99 €) as a try-before-subscribe lever. We rejected separate IAPs in §4 ("avoids the Plant Nanny got greedy trap"). Reconsider only if post-launch churn data shows meaningful demand for a single-tank trial.
+- **No tank-pack IAPs in v1.** PixelPot offers Gold Seed (3,99 €) / Silver Seed (1,99 €) as a try-before-subscribe lever. We rejected separate themed-pack IAPs in §4 ("avoids the Plant Nanny got greedy trap"). The Lifetime tier ($79.99) is the only one-time purchase — it unlocks the full premium feature set, not a single tank or pack.
 - **Anti-pattern explicitly avoided:** PixelPot's Gold Plan and Silver Plan are both **5,99 €/month** in their screenshots — identical pricing across two tiers is a degenerate choice (no rational user picks Silver). Pixfin's $29.99/yr vs $4.99/mo spread is intentionally differentiated (~50% effective discount on yearly).
 - **Localization:** every string above lives in `Localizable.xcstrings`; the auto-renewal disclaimer lives there too — never hardcoded (per STACK.md §3.3).
 - **Entry points to the paywall** (in v1):
@@ -316,12 +317,13 @@ DATA  (red text — destructive actions)
 
 ## 4. Monetization
 
-### Subscription-first hybrid model
+### Subscription-first hybrid model with Lifetime escape hatch
 
-| Tier | Price | Trial |
-|---|---|---|
-| **Yearly** (default offer) | $29.99 / yr | 7-day free trial |
-| **Monthly** | $4.99 / mo | None |
+| Tier | Price | Trial | Type |
+|---|---|---|---|
+| **Yearly** (default offer) | $29.99 / yr | 7-day free trial | Auto-renewing subscription |
+| **Monthly** | $4.99 / mo | None | Auto-renewing subscription |
+| **Lifetime** | $79.99 | None | Non-consumable one-time purchase |
 
 **Pricing rationale:**
 - **Yearly $29.99** undercuts DWA's $35/yr while staying competitive (positions Pixfin as premium-but-fair)
@@ -329,10 +331,16 @@ DATA  (red text — destructive actions)
 - ~50% effective discount on yearly vs 12 monthly = standard anchor
 - 7-day free trial on yearly reduces commitment friction
 - Below Calm / Headspace ($69.99/yr) — Pixfin is a habit tracker, not therapeutic
+- **Lifetime $79.99** ≈ 2.67× yearly — cheap enough that anti-subscription users still convert, expensive enough that committed users still find yearly the better short-term offer. Sub-$80 stays inside impulse-purchase territory for a habit app.
 
-**Apple fee math:** with the Small Business Program (under $1M/yr revenue → 15% fee), yearly subscribers net **~$25.49** per year. Monthly subscribers net **~$4.24**/month. Switches to standard 30% only if/when annual revenue exceeds $1M.
+**Apple fee math:** with the Small Business Program (under $1M/yr revenue → 15% fee):
+- Yearly subscribers net **~$25.49** per year
+- Monthly subscribers net **~$4.24**/month
+- Lifetime buyers net **~$67.99** as a one-time payment
 
-### What subscription unlocks (v1)
+Switches to standard 30% only if/when annual revenue exceeds $1M.
+
+### What premium unlocks (v1) — same set across Yearly / Monthly / Lifetime
 
 - Premium themes: Tropical Reef + Deep Sea (free has Freshwater)
 - Unlimited gallery (free capped at 5 completed tanks)
@@ -354,28 +362,34 @@ DATA  (red text — destructive actions)
 - Full educational layer (encyclopedia + "did you know" facts for every species)
 - **No ads** — ever (the app is ad-free for free and paid users alike)
 
-### Why subscription over lifetime
+### Why subscription-first AND a Lifetime tier
 
-| Factor | Subscription (chosen) | Lifetime (rejected) |
-|---|---|---|
-| Cash flow | Predictable MRR | One-time spike then nothing |
-| LTV per user | Compounds with retention | Capped at one-time price |
-| Apple fee | 15% (Small Business Program) | 15% but only one transaction |
-| Funds ongoing maintenance | Yes — users keep paying for updates | No — lifetime users expect free updates forever |
-| Industry norm | Calm, Headspace, Strava, MyFitnessPal, DWA all use it | Mostly utility apps, not wellness |
+The two recurring tiers (Yearly + Monthly) carry the bulk of monetization — that's the canon for wellness apps and the model with the best LTV per user. The Lifetime tier exists alongside them as an explicit escape hatch for the meaningful slice of users who reflexively reject subscriptions. Including it in v1 (rather than waiting for post-launch churn data, as we originally planned) trades a bit of MRR purity for a wider conversion funnel: anti-subscription users would otherwise simply not pay at all, so Lifetime captures revenue that the recurring tiers don't reach.
 
-The single DWA review advocating for lifetime ("strictlyninja") was one data point, not a pattern. Most paying wellness-app users accept subscription as table stakes.
+**Risks accepted by adding Lifetime in v1:**
+
+- **Some yearly cannibalization.** Users who would have picked Yearly may instead pick Lifetime. Mitigated by pricing Lifetime at ~2.67× yearly so the short-term math still favors yearly.
+- **Lifetime users expect free updates forever.** Mitigated by Pixfin shipping a finite, well-scoped feature set in v1; major v2 expansions (multiplayer, AR, etc. — see §8) can carry their own purchase if needed.
+- **Smaller compounding LTV.** Mitigated by routing the Lifetime card to a separate "Prefer to pay once?" section beneath the recurring tiers, so the default visual hierarchy still leads with Yearly.
+
+The single DWA review advocating for lifetime ("strictlyninja") was one data point but echoes a pattern visible across App Store reviews of subscription-only wellness apps: a non-trivial cohort who explicitly say they'd buy once but won't subscribe. Lifetime in v1 lets us earn from that cohort instead of losing them.
 
 ### What we DON'T do
 - ❌ Paywall the core mechanic — free tier must be genuinely usable
 - ❌ Show ads of any kind, ever — no banners, no interstitials, no rewarded video, no "watch ad to unlock" mechanics. Pixfin is permanently ad-free for free and paid users.
 - ❌ Embed third-party tracking SDKs (no AdMob, no IDFA access, no UMP, no ATT prompt)
 - ❌ Auto-renewing without a one-tap cancellation path in Settings
-- ❌ Themed tank packs as separate IAPs — themes are included in the subscription, simpler messaging, avoids the "Plant Nanny got greedy" trap
+- ❌ Themed tank packs as separate IAPs — themes are included in every paid tier (Yearly, Monthly, or Lifetime), simpler messaging, avoids the "Plant Nanny got greedy" trap
 
-### Optional later: Lifetime escape hatch
+### Lifetime tier — included in v1
 
-If post-launch churn data shows meaningful lost demand from anti-subscription users, add a **Lifetime tier at $79.99** (priced high enough that yearly stays the better deal for committed users). Hide it on a secondary screen, don't promote it. **Not in v1.** Ship subscription only, evaluate after 90 days of real data.
+The Lifetime tier ships in v1 (decision overrides the original "post-launch only" plan). Implementation notes:
+
+- **Visible on the paywall**, but in a separate "Prefer to pay once?" section below the Yearly + Monthly cards — keeps Yearly as the default visual choice.
+- **Same premium feature set** as the subscription tiers; no Lifetime-only perks.
+- **Non-consumable App Store product** (`pixfin.lifetime`). Restored automatically via Restore Purchases on a new device.
+- **Disclosure** when the Lifetime card is selected explains it is a one-time purchase; the Apple auto-renewal disclosure is hidden for that selection.
+- **Re-evaluate** after 90 days of post-launch data: if Lifetime cannibalizes Yearly more than it captures new conversions, consider hiding it behind a secondary entry point. Tracked via the analytics events listed in §6 of STACK.md.
 
 ---
 

@@ -12,6 +12,7 @@ let package = Package(
         .library(name: "SharedUI",     targets: ["SharedUI"]),
         .library(name: "AppDependencies", targets: ["AppDependencies"]),
         .library(name: "Onboarding",   targets: ["Onboarding"]),
+        .library(name: "Paywall",      targets: ["Paywall"]),
         .library(name: "AppRoot",      targets: ["AppRoot"]),
         .library(name: "Root",         targets: ["Root"]),
     ],
@@ -63,6 +64,18 @@ let package = Package(
         ),
 
         .target(
+            name: "Paywall",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        .target(
             name: "AppRoot",
             dependencies: [
                 "Models",
@@ -97,6 +110,15 @@ let package = Package(
             name: "OnboardingTests",
             dependencies: [
                 "Onboarding",
+                "Models",
+                "AppDependencies",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
+            name: "PaywallTests",
+            dependencies: [
+                "Paywall",
                 "Models",
                 "AppDependencies",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),

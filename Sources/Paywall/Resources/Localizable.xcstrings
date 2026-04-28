@@ -1,0 +1,402 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Paywall.Comparison.Free.Features" : {
+      "comment" : "Bullet list of features included in the Free tier",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full multi-metric tank · Freshwater theme · Home-screen widget · iCloud sync · Up to 5 saved tanks · Encyclopedia"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Free.Title" : {
+      "comment" : "Free tier card title in the comparison section",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Header" : {
+      "comment" : "Section header above the three comparison cards",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's Included?"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Monthly.Features" : {
+      "comment" : "Bullet list of features included in the Monthly tier",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything in Free · Tropical Reef + Deep Sea themes · Fish personalities · Premium decor · Advanced stats · Unlimited gallery"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Monthly.Title" : {
+      "comment" : "Monthly tier card title in the comparison section",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Yearly.Badge" : {
+      "comment" : "Recommended badge on the yearly comparison card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommended"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Yearly.Features" : {
+      "comment" : "Bullet list of features included in the Yearly tier",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything in Monthly · Best value · Early access to seasonal content drops"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Yearly.Title" : {
+      "comment" : "Yearly tier card title in the comparison section",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yearly"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Yearly.TrialCallout" : {
+      "comment" : "Trial offer callout on the yearly comparison card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7-day free trial"
+          }
+        }
+      }
+    },
+    "Paywall.CTA.Close" : {
+      "comment" : "Accessibility label for the close button in the toolbar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "Paywall.CTA.Privacy" : {
+      "comment" : "Footer link to the privacy policy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        }
+      }
+    },
+    "Paywall.CTA.Restore" : {
+      "comment" : "Restore purchases button label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore Purchases"
+          }
+        }
+      }
+    },
+    "Paywall.CTA.Subscribe.Lifetime" : {
+      "comment" : "Primary CTA when the lifetime one-time plan is selected",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy Lifetime"
+          }
+        }
+      }
+    },
+    "Paywall.CTA.Subscribe.Monthly" : {
+      "comment" : "Primary CTA when the monthly plan is selected",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribe monthly"
+          }
+        }
+      }
+    },
+    "Paywall.CTA.Subscribe.Yearly" : {
+      "comment" : "Primary CTA when the yearly plan is selected",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start free trial"
+          }
+        }
+      }
+    },
+    "Paywall.CTA.Terms" : {
+      "comment" : "Footer link to the terms of use",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms of Use"
+          }
+        }
+      }
+    },
+    "Paywall.Disclosure.AutoRenewal" : {
+      "comment" : "Apple-required auto-renewal disclosure boilerplate",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscriptions automatically renew unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store account settings. Payment will be charged to your Apple ID account at confirmation of purchase."
+          }
+        }
+      }
+    },
+    "Paywall.Disclosure.OneTime" : {
+      "comment" : "Disclosure shown when the one-time lifetime plan is selected",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One-time purchase. Unlocks all premium features forever on this Apple ID. Restore on a new device using Restore Purchases."
+          }
+        }
+      }
+    },
+    "Paywall.Error.Cancelled" : {
+      "comment" : "Shown when the user cancels the system purchase sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase cancelled."
+          }
+        }
+      }
+    },
+    "Paywall.Error.PurchaseFailed" : {
+      "comment" : "Shown when the purchase flow fails for any reason other than cancellation",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchase couldn't be completed. Please try again."
+          }
+        }
+      }
+    },
+    "Paywall.Error.RestoreFailed" : {
+      "comment" : "Shown when the restore-purchases flow fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't restore purchases. Please try again."
+          }
+        }
+      }
+    },
+    "Paywall.Gallery.Header" : {
+      "comment" : "Section header above the horizontal preview gallery",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A peek at what's inside"
+          }
+        }
+      }
+    },
+    "Paywall.OneTime.Header" : {
+      "comment" : "Section header above the lifetime / one-time purchase card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prefer to pay once?"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Lifetime.Subtitle" : {
+      "comment" : "Price line for the lifetime one-time purchase",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$79.99 · One-time payment, yours forever"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Lifetime.Title" : {
+      "comment" : "Lifetime plan card title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lifetime"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Monthly.Subtitle" : {
+      "comment" : "Price line for the monthly plan",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$4.99 / month"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Monthly.Title" : {
+      "comment" : "Monthly plan card title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Yearly.Badge" : {
+      "comment" : "Savings badge on the yearly plan card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save ~50%"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Yearly.Subtitle" : {
+      "comment" : "Price line for the yearly plan",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "$29.99 / year · 7-day free trial"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Yearly.Title" : {
+      "comment" : "Yearly plan card title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yearly"
+          }
+        }
+      }
+    },
+    "Paywall.Restore.NothingToRestore" : {
+      "comment" : "Shown when restore completes but no active subscription was found",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No active subscription found on this Apple ID."
+          }
+        }
+      }
+    },
+    "Paywall.Subtitle" : {
+      "comment" : "Paywall hero subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock premium themes, fish personalities, and exclusive decor."
+          }
+        }
+      }
+    },
+    "Paywall.Title" : {
+      "comment" : "Paywall hero title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your aquarium, customized."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

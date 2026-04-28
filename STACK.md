@@ -341,12 +341,12 @@ Returns Timeline of TankEntry snapshots (every 15min for next hour)
 |---|---|
 | Framework | StoreKit 2 |
 | Wrapper | `StoreKitClient` TCA dependency |
-| Products | `pixfin.subscription.yearly` (auto-renewing), `pixfin.subscription.monthly` (auto-renewing) |
+| Products | `pixfin.subscription.yearly` (auto-renewing), `pixfin.subscription.monthly` (auto-renewing), `pixfin.lifetime` (non-consumable) |
 | Free trial | 7-day intro offer on the yearly subscription |
 | Receipt validation | On-device (StoreKit 2) — no server |
 | Restore purchases | Always-visible button in Settings + on the paywall |
 
-**Subscriptions only in v1** (per FEATURES.md §4). If a Lifetime escape-hatch is added post-launch based on churn data, register `pixfin.lifetime` as a non-consumable.
+**Three products in v1** (per FEATURES.md §4): two auto-renewing subscriptions and one non-consumable Lifetime tier ($79.99). Lifetime is registered as a non-consumable and never expires; entitlement state for lifetime buyers is `.lifetime` (no `renewsOn` date).
 
 **No advertising.** Pixfin is permanently ad-free for free and paid users alike (per FEATURES.md §4 and §5 principle 6). This means:
 
