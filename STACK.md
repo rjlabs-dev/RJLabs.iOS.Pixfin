@@ -309,6 +309,27 @@ A 30-year extreme power user fits in ~4 MB — smaller than a single phone photo
 
 Apply the same rule to the `currentTank` snapshot used by widget + watch — the widget reads the metadata record from the App Group container and renders its preview via SwiftUI Canvas, not via a cached PNG.
 
+**Runtime memory rules (RAM-side companion to the storage rule):**
+
+The fish gallery is unbounded for paid users — no cap on how many fish they can accumulate over years. Without discipline a 10,000-record gallery could blow past device RAM through any of the anti-patterns below. The rules:
+
+1. **Use `LazyVGrid` / `List` for the gallery grid.** SwiftUI only instantiates cells currently scrolled into view; off-screen cells deallocate. A 10,000-fish gallery has the same cells-in-memory cost as a 12-fish gallery (~12–20 visible at once). **Never** use `ScrollView { VStack { ForEach … } }` for the gallery — that's eager instantiation and would balloon RAM linearly with fish count.
+2. **Reference the bundled sprite atlas; don't copy.** Every cell does `Image(decorative: atlas.fishSprite(.betta))` — a reference to the once-loaded atlas asset, not a per-cell `UIImage` allocation. The atlas is shared across the active tank scene + gallery + widget + watch. 10,000 visible fish would still be one atlas in memory.
+3. **Don't cache rendered cells.** The gallery cell renders one sprite + a gradient backdrop + text — there's nothing complex enough to cache. If profiling later shows a real scroll-FPS issue, the answer is an in-memory `LRUCache` bounded to ~50 entries — *never* on-disk, and never per-record.
+4. **Lazy-load records from `@Shared(.fileStorage)`.** The gallery reads from disk only when the Gallery tab is opened, not eagerly at app launch. `swift-sharing` defers reads until the `@Shared` property is accessed; honor that by gating the gallery view behind tab activation.
+5. **Don't decode every record into `UIImage` upfront.** Records are ~1 KB JSON each; keep them as decoded `Codable` structs in memory (cheap), and let `Image(decorative:)` resolve sprites on demand at render time.
+
+Together with the storage rule, these keep a 30-year power user's gallery under **~12 MB total runtime RAM footprint** regardless of fish count: ~1 MB metadata + ~5–10 MB shared sprite atlas + ~1 MB visible cells.
+
+Anti-patterns to recognize and reject in code review:
+
+| Anti-pattern | RAM at 10k records | Why it's wrong |
+|---|---|---|
+| Cache rendered `UIImage` per fish thumbnail (80×80 @3x = 240×240 × 4 bytes ≈ 230 KB) | **~2.3 GB** | Cell render is trivial; atlas reference is enough |
+| Eager grid (`ScrollView { VStack { ForEach } }`) | ~50–500 MB depending on cell complexity | `LazyVGrid` is the only correct API here |
+| Composite full tank scenes per cell | Unbounded | Already rejected in the gallery reframe; fish-only cells avoid this |
+| `@State` holding all decoded records as `UIImage` | ~2.3 GB | Decode on demand via atlas, not at load time |
+
 ### 5.4 If we outgrow file-based storage
 
 For collections that get genuinely large (multi-year hydration history, hundreds of completed tanks), the upgrade path is [`sharing-grdb`](https://github.com/pointfreeco/sharing-grdb) — Point-Free's SQLite-backed integration with `swift-sharing`. Same `@Shared` API, SQLite under the hood. **Not in v1.** Pixfin's data volumes don't justify it yet — per §5.3's metadata-only rule, even 30 years of paid-user tanks is < 5 MB, deep inside file-storage's comfort zone.
