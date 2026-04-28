@@ -229,11 +229,13 @@ struct PaywallScreenContent: View {
             Text("Paywall.Title", bundle: .module)
                 .font(.largeTitle.bold())
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
 
             Text("Paywall.Subtitle", bundle: .module)
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -374,6 +376,7 @@ struct PaywallScreenContent: View {
             .font(.caption2)
             .foregroundStyle(.tertiary)
             .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 8)
     }
 
@@ -478,6 +481,7 @@ private struct PlanCard: View {
                     Text(subtitleKey, bundle: .module)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(16)
