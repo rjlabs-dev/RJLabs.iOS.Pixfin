@@ -41,7 +41,7 @@ AppFeature (root)
 │   └── FishDetailFeature        // tap-a-fish sheet: name, personality, "did you know?"
 ├── WaterLogFeature              // manual water entry + reminders
 ├── HealthSyncFeature            // HealthKit read/write coordinator
-├── GalleryFeature               // completed tank archive
+├── GalleryFeature               // fish-roster collection (one matured fish per archived tank)
 ├── ThemePickerFeature           // tank theme picker (subscriber-gated for premium themes)
 ├── DecorStoreFeature            // decor catalog + drag-to-place inside tank
 ├── EncyclopediaFeature          // browsable species reference (educational layer)
@@ -291,9 +291,9 @@ CloudKit sync runs through a custom `SharedKey` strategy that mirrors file-backe
 
 For v1, CloudKit sync may be deferred to v1.0.1 — local file storage works immediately, multi-device sync is polish. Decide during prototyping.
 
-### 5.3 Tank gallery rule: metadata only, never cache thumbnails
+### 5.3 Fish gallery rule: metadata only, sprite-atlas re-render, no thumbnail cache
 
-**Each archived tank is a ~1 KB JSON record** (theme ID, fish name + species + personality, decor item IDs + positions, completion stats, plant growth state, randomization seed). **The gallery row's visual preview is rendered at display time from bundled sprite atlases — never persisted as an image asset.**
+**Each archived tank is a ~1 KB JSON record** (theme ID, fish name + species + personality, decor item IDs + positions, completion stats, plant growth state, randomization seed). **The gallery cell renders only the matured fish sprite at ~80×80 px against a theme-tinted backdrop, drawn from the bundled sprite atlas — never persisted as an image asset.** Decor / plants / full tank scene composition happen only on demand inside `FishDetailView` (per FEATURES.md §3.9), gated behind a tap.
 
 This is the architectural rule that keeps a paid user's lifetime gallery storage trivial:
 

@@ -58,7 +58,7 @@ Multi-metric is the long-term vision but it's **unproven in this product categor
 3. Each metric grows a different element of the aquarium
 4. Home-screen widget shows the live tank state — updates throughout the day
 5. Milestones (full coral, rare fish appearing, plant blooming) trigger push notifications
-6. Completed tank states get archived in a "tank gallery"
+6. The mature fish gets archived to the **fish gallery** as a named character (per §3.9); the tank itself is replaced when the user starts a new one
 7. User starts a new tank with a different theme/seed
 
 ### Multi-metric input mapping
@@ -87,7 +87,7 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
 | Tab | Icon | Backing feature | What it shows |
 |---|---|---|---|
 | **Home** | custom leaf / sprout | `TankFeature` | Active in-progress tank (tank scene + day counter + segmented progress + share) |
-| **Gallery** | `square.grid.2x2` | `GalleryFeature` | Completed tanks archive + lifetime stats header + Encyclopedia entry |
+| **Gallery** | `square.grid.2x2` | `GalleryFeature` | Fish-roster grid (each cell = one matured fish) + lifetime stats header + Encyclopedia entry |
 | **Settings** | `gearshape` | `SettingsFeature` | Subscription, permissions, help, about, legal, data |
 
 **Tab bar styling:** Liquid Glass material (per STACK.md §3.0); SF Symbol icons; HIG-stock layout. No custom rendering, no per-tab badges, no animated icons in v1.
@@ -180,7 +180,7 @@ A tank is **completed** when *every* progress bar reaches its 6th segment (`comp
 1. The active progress bar's last segment finishes filling, triggering a **bloom celebration animation** (haptic + visual flourish).
 2. **Push notification** fires: *"Tank complete!"* — per §3.6 milestone notifications. Suppressed if the user is in their quiet-hours window per §3.6.
 3. The completed tank state is **archived to the gallery** with the per-tank stats (days to complete, cumulative metrics) per §3.9.
-4. The Home tab's **lifetime "Tanks completed" pill** (§3.15) increments by 1.
+4. The Home tab's **lifetime "Fish raised" pill** (§3.15) increments by 1.
 5. After the celebration animation finishes, the share affordance from §3.9 surfaces above the now-completed tank scene — share at the moment of pride. The mature fish stays visible swimming around the now-thriving tank for as long as the user wants to dwell here. **No auto-advance.**
 6. **First-tank-completion review prompt:** if this is the user's first completed tank AND ≥3 active days have passed since install, fire `SKStoreReviewController.requestReview()` *after* the gallery save animation completes — don't interrupt the celebration moment. Per STACK.md §15.
 7. The user **explicitly taps a "Start a new tank" CTA** to begin the next-tank flow. Tapping presents `ThemePickerFeature` as a Liquid Glass sheet (full-screen on iPhone, modal on iPad). Until the user taps, they remain on the completed-tank scene — they can re-share, browse the gallery, or close the app and resume later. The `currentTank` state stays in its completed form until the user advances; on app relaunch they land back on the celebration view.
@@ -198,7 +198,7 @@ A tank is **completed** when *every* progress bar reaches its 6th segment (`comp
 
 - **Per-tank steps bar resets to 0 on each new tank.** Implemented by snapshotting the lifetime HealthKit steps counter into `Tank.tankStartStepsSnapshot` at tank-creation time; the visible bar shows `(currentLifetimeSteps − tankStartStepsSnapshot) / stepsBudget(forTankOrdinal:)`. The denominator comes from the §3.7.1 ramp (50,000 for tank #1, 75,000 for #2, 100,000 for #3+). The user sees the bar at 0 / *<their tank's budget>* on day 1 of every tank, regardless of how many lifetime steps they've taken. (We can't "reset" HealthKit — it owns the lifetime counter — but we can subtract the snapshot to render the per-tank delta. From the user's perspective the bar is just plainly 0 on tank start.)
 - **Per-tank water bar resets to 0 on each new tank.** Manual water logs against this tank are stored in `Tank.waterLogs: [HydrationEntry]`; the bar shows `Tank.waterLogs.count / 30`. The lifetime hydration log (`@Shared(.fileStorage) hydrationLog`) is the union of all per-tank water logs across all tanks — it accumulates forever and feeds into HealthKit (write back) + advanced-stats correlations.
-- **Lifetime counters never reset:** lifetime steps (HealthKit-owned), lifetime hydration log (forever-accumulating union), "Days active" + "Tanks completed" + "Composite tank score" pills per §3.15. Those drive long-tail stats; the per-tank bars drive the current-tank's completion mechanic.
+- **Lifetime counters never reset:** lifetime steps (HealthKit-owned), lifetime hydration log (forever-accumulating union), "Days active" + "Fish raised" + "Composite score" pills per §3.15. Those drive long-tail stats; the per-tank bars drive the current-tank's completion mechanic.
 
 **Numerical tuning:**
 
@@ -267,20 +267,25 @@ The "tank ordinal" is the user's lifetime tank number (their 1st-ever / 2nd-ever
 - **Same-theme repetition is allowed** — paid users can pick Tropical Reef twice in a row, no enforced rotation. The species-picker reroll is the within-theme variety mechanism (paid user can also pick the same species twice in a row if they want).
 - More themes added post-launch as a subscriber benefit.
 
-### 3.9 — Tank gallery
-- **Source:** PP "collect fully bloomed plants in your digital gallery" (proven engagement loop)
-- Completed tanks save to a gallery — **each entry headlined by its named fish**, like PixelPot's gallery of completed flowers but with one named fish character per tank
-- Per-tank stats: fish name, species, days to complete, total steps + water logs contributed
-- Gallery row layout: hero is the mature fish sprite + name in larger type; supporting line is *"[Species] · [Theme] · [N] days"*; secondary line is the cumulative metric totals
-- **Shareable as image (TikTok funnel)** — the share affordance lives in **two places**:
-  - **Home screen** for the current in-progress tank (borrowed from PixelPot's home-screen Share button placement; share at the moment of pride, not after navigating away)
-  - **Per-completed-tank** in the gallery for retrospective sharing
+### 3.9 — Fish gallery
+- **Source:** PP "collect fully bloomed plants in your digital gallery" (proven engagement loop), reframed for Pixfin as a **fish-roster collection** (each completed tank produces exactly one named fish; the gallery is the lifetime collection of those fish, not a thumbnails-of-tanks archive).
+- **Why fish-only and not tank-scene thumbnails:** the named fish is the unique, recognizable artifact of each tank. Tank scenes vary in visual density (sparse early tanks vs decor-heavy later ones) and are expensive to compose into a row; fish portraits are uniform, compact, and pack cleanly into a Pokedex-style grid that reinforces the "collect them all" loop. The decor a user placed in a given tank is a tool they used during that tank's life, not a memory artifact preserved for browsing — decor unlocks are persistent (per §3.13), so users carry their whole catalog into the next tank.
+- **Gallery cell layout (compact, uniform):**
+  - **Hero:** mature-stage fish sprite at ~80×80 px, rendered against a subtle theme-tinted backdrop (a 4-color gradient cued to the tank's theme: Freshwater = soft green/blue, Tropical Reef = coral/teal, Deep Sea = indigo/black). The backdrop hint communicates theme without rendering the full scene.
+  - **Caption (below the sprite):** fish name in semibold, secondary line is *"[Species] · [N] days"*.
+  - **Optional badge** (subscriber tier only): personality archetype glyph (e.g. *Curious / Calm / Bold / Shy*) overlaid in a corner of the sprite tile.
+- **Layout density:** iPhone shows a 2-column grid (2 fish per row); iPad shows a 4-column grid per §3.0. Fish are uniformly sized — tap any cell to open the full detail view.
+- **Tap → FishDetailView** — opens a full-screen detail view with the species's "did you know?" facts (§3.14), full per-tank stats (days, total steps, total water logs, completion date), the user-editable name, the personality archetype (subscriber-only), and the share affordance below. **Optionally**: a "Re-render this tank" toggle that re-composes the full tank scene (theme backdrop + plants at completion stage + decor placements + the fish) using bundled sprite atlases per STACK.md §5.3 — for users who want to see the full aquarium they once built. Defaulted off in v1.0 (saves render cycles); revisit in v1.1+ if user feedback wants it.
+- **Shareable as image (TikTok funnel)** — the share affordance lives in **three places**, each rendering at share-time (never persisted):
+  - **Home screen** for the current in-progress tank (borrowed from PixelPot's home-screen Share button placement; share at the moment of pride). Renders the **full live tank scene** since the user is looking at it.
+  - **Per-fish in the gallery cell** (long-press → context menu → Share). Renders a polished **fish portrait card** (large fish sprite + name + species + stats — TikTok-friendly aspect ratio).
+  - **Inside FishDetailView** — same fish portrait card render, plus an option (subscribers? everyone?) to render the full tank scene composite for users who want the whole-aquarium share.
 - **Lifetime stats header** at the top of the Gallery tab — three quick numbers:
-  - **Days active** (lead metric — softer than starting with "Tanks completed: 0" on Day 1)
-  - **Tanks completed**
-  - **Composite tank score** — sum of all metrics contributed across every tank ever (single vanity number that grows from Day 1, even before the first tank completes; gives early-stage users a number they can watch climb)
-- **Friendly empty state** when no tanks are complete: *"Your reef awaits"* + clear instruction *"Keep walking and hydrating — your first tank is forming."* (v1.1 widens the copy to *"…walking, sleeping, and hydrating…"*; v1.2 to *"…walking, sleeping, hydrating, and breathing…"* — phrasing tracks the active metric set per §1's phasing.) Avoid PixelPot's harsh "Plants Grown: 0" framing.
-- **Free tier cap: 3 completed tanks.** When a free user completes their 4th tank, the gallery shows the new tank but reveals a "Subscribe to keep your full history" affordance over the oldest one — the older tanks remain readable but can't be added to without subscribing or replacing one in-place. The cap bites in **weeks 3–6** depending on the user's step pace, due to the §3.7.1 ramp:
+  - **Days active** (lead metric — softer than starting with "Fish raised: 0" on Day 1)
+  - **Fish raised** (== number of completed tanks; named "Fish raised" rather than "Tanks completed" to match the fish-roster framing)
+  - **Composite score** — sum of all metrics contributed across every tank ever (single vanity number that grows from Day 1, even before the first fish matures; gives early-stage users a number they can watch climb)
+- **Friendly empty state** when no fish have been raised: *"Your reef awaits"* + clear instruction *"Keep walking and hydrating — your first fish is hatching."* (v1.1 widens the copy to *"…walking, sleeping, and hydrating…"*; v1.2 to *"…walking, sleeping, hydrating, and breathing…"* — phrasing tracks the active metric set per §1's phasing.) Avoid PixelPot's harsh "Plants Grown: 0" framing.
+- **Free tier cap: 3 raised fish.** When a free user matures their 4th fish, the gallery shows the new fish but reveals a "Subscribe to keep your full roster" affordance over the oldest one — the older fish remain visible but can't be added to without subscribing or replacing one in-place. The cap bites in **weeks 3–6** depending on the user's step pace, due to the §3.7.1 ramp:
   - Daily-target hitter (10k steps/day + 3 logs/day): tank #4 starts at day ~22 (5 + 7.5 + 10) → cap pressure first appears around week 3
   - Average user (~5k steps/day + 2 logs/day): tank #4 starts around day ~45 (10 + 15 + 20) → cap pressure around week 6–7
   By the time the cap bites, the user has named 3 distinct fish across 3 (theme-locked) Freshwater tanks and developed real emotional attachment — the conversion lever lands at the right moment without feeling rushed. Subscribers (any tier — Yearly, Monthly, or Lifetime) see unlimited gallery.
@@ -367,7 +372,7 @@ This preserves §5 principle 1 (*never punish the user* — no rug-pull on compl
 - Tank creation uses the next-tank flow per §3.7.1 — no decor picker step, just theme + species + name.
 - New tank starts with **2–3 default decor items** appropriate to the theme so the tank doesn't look empty on day 1 (Freshwater default: light gravel + 1 generic plant + 1 small rock; Tropical Reef default: white sand + 1 small coral + 1 anemone; Deep Sea default: black sand + 1 deep-sea rock + 1 bioluminescent algae).
 - The user can open the decor drawer (a tab on the Home tank card) at any time mid-tank → drag-to-place items from their catalog into the live tank scene; drag-to-remove returns items to the drawer; **mid-tank rearrangement is allowed** (decor is a creative outlet, not a progress mechanic — letting users tinker is pro-engagement).
-- Placement state is per-tank: decor on the currently-active tank persists in `currentTank.decorPlacements`; on tank archive, the placement set archives with the gallery record so the gallery view shows the tank as the user finished it.
+- Placement state is per-tank: decor on the currently-active tank persists in `currentTank.decorPlacements`; the placement set is archived with the tank's gallery record (so the optional "re-render this tank" detail-view feature in §3.9 can recompose the full scene later), but it is **not displayed in the gallery cell** — gallery cells show the matured fish portrait only.
 
 ### 3.14 — Educational layer
 - **Source:** PP 3★ critique (2bmm0): "tulips sprout from dicotyledons, 3 tulips bloom from one branch — doesn't match real plants, feels off." **[Strong]** evidence — promoted from v2 backlog.
@@ -382,7 +387,7 @@ This preserves §5 principle 1 (*never punish the user* — no rug-pull on compl
 ### 3.15 — Top-bar quick-stat pills
 - **Source:** PixelPot home-screen pattern — three small pill-shaped counters in the top-right of the home screen (gallery / plants / premium currency). Quick-glance vanity numbers without taking layout space.
 - Three pills in the top-right of the home screen:
-  - **Tanks completed** (lifetime — primary vanity number)
+  - **Fish raised** (lifetime — primary vanity number; equals the number of completed tanks since each tank produces exactly one matured fish per §3.7.1)
   - **Decor items unlocked** (encourages catalog completion, ties to §3.13)
   - **Days active** (streak-adjacent without the streak-loss punishment that violates §5 principle 1)
 - **Liquid Glass material** for the pill backgrounds (per STACK.md §3.0); concentric corner radii match the surrounding tank card
