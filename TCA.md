@@ -842,6 +842,133 @@ Every feature view × every meaningful state × {light, dark} × {iPhone, iPad}.
 
 **Reference images** live in `Tests/<Feature>Tests/__Snapshots__/`. Commit them so CI diffs against the baseline. Inspect on first generation — the helper `.snapshots(record: .missing)` will silently capture whatever the first run produces, including unintentional layout bugs.
 
+#### 12.2.1 Full-height snapshots for scrollable screens
+
+Onboarding screens fit in a single device viewport, so `assertSnapshot(of: host, as: .image(on: device.config, ...))` works — the captured image equals the device's screen size and shows everything.
+
+**Scrollable screens (paywall, settings, encyclopedia, anywhere a `ScrollView` wraps the content) require a different shape.** `swift-snapshot-testing`'s three layout strategies all break against `ScrollView`:
+
+- `.image(on: device.config, ...)` clips to the device viewport — content below the fold is missing.
+- `.image(layout: .sizeThatFits, ...)` (SwiftUI overload) calls `host.sizeThatFits(in: CGSize.zero)` internally; `ScrollView` returns zero because it declines to declare an intrinsic size, and the test fails with *"No image could be generated for this view as its size was zero."*
+- `.image(layout: .fixed(width:height:), ...)` clips at the height you guess — and you don't know the right height.
+
+**Heuristics that don't work** (and we tried, so don't waste time on these):
+- Walking the view hierarchy to find the inner `UIScrollView` and reading `contentSize.height` — `NavigationStack` inserts its own scroll container with a `contentSize` that matches its bounds, so "largest contentSize" picks the wrong one and "deepest vertical" varies between iOS releases. SwiftUI's lazy rendering can also under-report `contentSize` when the host frame is clamped to the simulator screen.
+- Pre-measuring with `host.view.systemLayoutSizeFitting(.compressedSize, .required, .fittingSizeLevel)` — `ScrollView` accepts any vertical proposal, so the measurement is unstable.
+- `host.sizingOptions = [.intrinsicContentSize]` — propagates SwiftUI's intrinsic size, which `ScrollView` declines to define. Doesn't fix the root issue.
+
+**The reliable shape: extract the content into its own `View`, then snapshot that directly.**
+
+The runtime view wraps content in `NavigationStack { ScrollView { ... } }` for scrolling and toolbar chrome. The test target wants the inner `VStack` of sections, which has a definite intrinsic content size and snapshots cleanly via `.sizeThatFits`. Refactor the feature so that inner content lives in a separate `internal` view:
+
+```swift
+public struct PaywallView: View {
+
+    @Bindable var store: StoreOf<PaywallFeature>
+
+    public init(store: StoreOf<PaywallFeature>) { self.store = store }
+
+    public var body: some View {
+        NavigationStack {
+            ScrollView {
+                PaywallScreenContent(store: store)
+            }
+            .background(.background)
+            .toolbar { ... ✕ button ... }
+            .overlay { ... loading spinner ... }
+        }
+        .task { store.send(.onLoad) }
+    }
+}
+
+/// The full vertical stack of sections — extracted from `PaywallView` so snapshot
+/// tests can render it via `.image(layout: .sizeThatFits)` without fighting
+/// `ScrollView`'s lack of intrinsic content size. `internal` so `@testable import`
+/// exposes it to the test target.
+struct PaywallScreenContent: View {
+
+    @Bindable var store: StoreOf<PaywallFeature>
+
+    var body: some View {
+        VStack(spacing: 28) {
+            hero
+            comparisonCards
+            galleryStrip
+            // ... every section ...
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 24)
+    }
+    // ... section helpers as private vars ...
+}
+```
+
+Then the snapshot test renders the SwiftUI `View` directly — not a `UIHostingController` — using the `.sizeThatFits` SwiftUI strategy with a width-pinning `.frame`:
+
+```swift
+@MainActor
+@Suite(.serialized, .snapshots(record: .missing))
+struct PaywallFeatureSnapshotTests {
+
+    @Test(arguments: Variant.allCases, Theme.allCases)
+    func snapshot(variant: Variant, theme: Theme) {
+        for device in DeviceConfig.allCases {
+            let store = withDependencies {
+                $0.subscriptionService = InertSubscriptionService()
+            } operation: {
+                Store(
+                    initialState: variant.state,
+                    reducer: { PaywallFeature() }
+                )
+            }
+            let view = PaywallScreenContent(store: store)
+                .frame(width: device.width)
+                .background(.background)
+                .preferredColorScheme(theme.colorScheme)
+                .environment(\.colorScheme, theme.colorScheme)
+
+            assertSnapshot(
+                of: view,
+                as: .image(
+                    precision: 0.99,
+                    perceptualPrecision: 0.98,
+                    layout: .sizeThatFits,
+                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                ),
+                named: "\(variant.label)-\(theme.label)-\(device.label)"
+            )
+        }
+    }
+
+    enum DeviceConfig: String, CaseIterable, Sendable {
+        case iPhone, iPad
+        var width: CGFloat {
+            switch self {
+            case .iPhone: return 390   // iPhone 13 Pro
+            case .iPad:   return 1024  // iPad Pro 12.9 portrait
+            }
+        }
+        var label: String { rawValue }
+    }
+    // ... Variant + Theme enums ...
+}
+```
+
+**Why each piece matters:**
+
+- **`PaywallScreenContent` (or `<Feature>ScreenContent`) is the snapshot unit.** A `VStack` of sections has a real intrinsic vertical size; `ScrollView` does not. Move scroll/toolbar/`.task` chrome to the outer wrapper view.
+- **`.frame(width: device.width)`** pins the width so layout reflects the form factor; height is unconstrained so `.sizeThatFits` returns the natural content height for that width.
+- **`.background(.background)`** ensures the snapshot has a solid backdrop. Without it, `.sizeThatFits` may render a transparent canvas and the diff against the reference becomes flaky.
+- **`.environment(\.colorScheme, theme.colorScheme)` AND `.preferredColorScheme(theme.colorScheme)`** — both are needed. `.preferredColorScheme` only takes effect inside a `WindowGroup` chain; the `environment` override directly sets the color scheme for views rendered through `ImageRenderer` / `.sizeThatFits` paths.
+- **`traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)`** propagates the trait through to UIKit-bridged views (`Material`, asset-catalog colors) so they render the right variant.
+- **No `UIHostingController`, no `UIWindow`, no scroll-view hierarchy walking.** All three are sources of fragility — drop them.
+
+**Trade-off accepted:** the snapshot does not include the `NavigationStack` toolbar (the ✕ button, navigation title). That chrome is part of the outer `PaywallView` wrapper which is no longer in the snapshot. Visual regressions on toolbar items aren't caught by these tests — assert their presence in reducer tests via the action they emit (`closeTapped → delegate(.dismissed)`), not visually. For features where the toolbar contents *are* the regression surface (e.g., a navigation bar with custom title artwork), add a separate `<Feature>ToolbarSnapshotTests` suite that hosts just the toolbar in a fixed-size `.frame`.
+
+**Defensive dependency override.** When the wrapper's `.task { store.send(.onLoad) }` is gone, the inner `PaywallScreenContent` doesn't trigger any async work — but if you ever add a `.task` or `.onAppear` to the inner content, async state mutation can flake the snapshot. Override the relevant `@Dependency` clients with stubs whose async methods suspend forever via `await withCheckedContinuation { (_: CheckedContinuation<Entitlement, Never>) in }`. That guarantees no state mutation between the first frame and snapshot capture.
+
+**When the runtime view has no `ScrollView` or `NavigationStack`** (e.g., Onboarding's full-screen `TabView`), the original `UIHostingController` + `.image(on: device.config, ...)` shape from §12.2 is fine. The extraction-and-`.sizeThatFits` shape only applies when the content is taller than the viewport.
+
 ### 12.3 Test-only access on `State`
 
 Test files use `@testable import <Feature>` to reach `internal` symbols. State stored properties are `internal` (per §3) so the trailing-closure form `{ $0.foo = ... }` works directly. Convenience inits like `init(startingOn step: Step)` are also `internal` — fine for tests, hidden from sibling features.
