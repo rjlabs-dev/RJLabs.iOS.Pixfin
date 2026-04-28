@@ -172,20 +172,7 @@ public struct PaywallView: View {
     public var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 28) {
-                    hero
-                    comparisonCards
-                    galleryStrip
-                    subscriptionPlanCards
-                    oneTimePurchaseSection
-                    feedbackArea
-                    primaryAction
-                    restoreButton
-                    disclosure
-                    legalLinks
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 24)
+                PaywallScreenContent(store: store)
             }
             .background(.background)
             .toolbar {
@@ -209,6 +196,32 @@ public struct PaywallView: View {
             }
         }
         .task { store.send(.onLoad) }
+    }
+}
+
+/// The full vertical stack of paywall sections — extracted from `PaywallView` so
+/// snapshot tests can render it via `.image(layout: .sizeThatFits)` without fighting
+/// `ScrollView`'s lack of intrinsic content size. Marked `internal` so `@testable
+/// import Paywall` exposes it to tests.
+struct PaywallScreenContent: View {
+
+    @Bindable var store: StoreOf<PaywallFeature>
+
+    var body: some View {
+        VStack(spacing: 28) {
+            hero
+            comparisonCards
+            galleryStrip
+            subscriptionPlanCards
+            oneTimePurchaseSection
+            feedbackArea
+            primaryAction
+            restoreButton
+            disclosure
+            legalLinks
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 24)
     }
 
     private var hero: some View {
