@@ -372,11 +372,9 @@ struct WaterLogView: View {
 
 Setting `$store.notes = "x"` from SwiftUI fires `.binding(.set(\.notes, "x"))`. `BindingReducer()` applies it to `state.notes`. No round-trip `case notesChanged(String)` action needed.
 
-### 6.2 Optional state for sheets and alerts
+### 6.2 Optional state for sheets — pass `$store.<optional>` to `.sheet(item:)`
 
 `@ObservableState var item: T?` plus `@Bindable var store` makes the optional binding presentation-ready. **Do not** wrap it in a manual `Binding(get:set:)` to convert to a Bool.
-
-**Sheet from optional state** — pass the binding directly to `.sheet(item:)`:
 
 ```swift
 .sheet(item: $store.selectedSpecies) { species in
@@ -386,43 +384,68 @@ Setting `$store.notes = "x"` from SwiftUI fires `.binding(.set(\.notes, "x"))`. 
 
 When the user dismisses the sheet, SwiftUI sets the binding to `nil` → fires `.binding(.set(\.selectedSpecies, nil))` → `BindingReducer()` applies → `state.selectedSpecies = nil`. No `.dismissed` action, no manual closure plumbing.
 
-**Alert driven by `var errorMessage: String?`** — bridge to `Binding<Bool>` via `.isPresent()`:
+### 6.3 Alerts — embed the `ErrorAlert` reducer from `SharedUI`
+
+For modal alerts (anything driven by a failure path), do **not** model the error as `var errorMessage: String?` and bridge it to `Binding<Bool>` via a hand-rolled `isPresent()` extension. That pattern relocates the manual `Binding(get:set:)` instead of removing it, and it doesn't compose.
+
+Instead, embed the reusable [`ErrorAlert`](../Sources/SharedUI/ErrorAlert.swift) reducer from `SharedUI`. It owns its own `@Presents var alert: AlertState<...>?` and exposes a single `.show(title:message:)` action — failure paths just send to it.
+
+**State + Action wiring:**
 
 ```swift
-.alert(
-    Text("Error.Title", bundle: .module),
-    isPresented: $store.errorMessage.isPresent(),
-    actions: {
-        Button {
-            // No-op — alert dismissal sets errorMessage to nil via the binding pipeline.
-        } label: {
-            Text("Common.OK", bundle: .module)
-        }
-    },
-    message: {
-        if let message = store.errorMessage { Text(message) }
+import SharedUI
+
+@Reducer
+struct WaterLogFeature {
+
+    @ObservableState
+    struct State: Hashable {
+        // ... feature fields ...
+        var errorAlert = ErrorAlert.State()
     }
-)
-```
 
-`Binding<Wrapped?>.isPresent()` is **not** built into SwiftUI or SwiftUINavigation — add it as a fileprivate extension once per feature file that needs it:
+    enum Action: BindableAction, Sendable {
+        case binding(BindingAction<State>)
+        case save
+        case saveComplete(Result<HydrationEntry, Error>)
+        case errorAlert(ErrorAlert.Action)
+        case delegate(Delegate)
+    }
 
-```swift
-private extension Binding {
-    func isPresent<Wrapped>() -> Binding<Bool> where Value == Wrapped? {
-        Binding<Bool>(
-            get: { wrappedValue != nil },
-            set: { isPresented in
-                if !isPresented { wrappedValue = nil }
+    var body: some ReducerOf<Self> {
+        BindingReducer()
+        Scope(state: \.errorAlert, action: \.errorAlert) { ErrorAlert() }
+
+        Reduce { state, action in
+            switch action {
+            case .saveComplete(.failure(let error)):
+                state.isLoading = false
+                return .send(.errorAlert(.show(
+                    title: String(localized: "WaterLog.Error.Title", bundle: .module),
+                    message: error.localizedDescription
+                )))
+
+            case .errorAlert:
+                return .none
+
+            // ...
             }
-        )
+        }
     }
 }
 ```
 
-The set side still routes through `BindingReducer()` because the underlying `$store.errorMessage` binding fires `.binding(.set(\.errorMessage, nil))`. The conversion logic (Bool → nil) lives in one helper instead of repeating at every alert site.
+**View wiring** — single line, no manual binding:
 
-### 6.3 Observing specific bindings in the reducer
+```swift
+.alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
+```
+
+`ErrorAlert` itself owns the OK button copy (localized in `SharedUI`'s `Localizable.xcstrings` as `Common.Alert.OK`), the `@Presents` plumbing, and the `.alert(.dismiss)` / `.alert(.presented(.ok))` paths that nil-out the alert state. Features just send `.errorAlert(.show(...))` and forget.
+
+**Confirmation- and delete-style alerts** follow the same pattern — when those primitives ship in `SharedUI` (mirroring [PhotoCRM's `ConfirmationAlert` / `DeleteAlert`](../../RJTech.iOS.PhotoCRM/App/Sources/Common/Alert/)), embed them the same way. Don't roll one-off `Binding(get:set:)` per feature.
+
+### 6.4 Observing specific bindings in the reducer
 
 When the reducer needs to react to a specific binding write — for example, validating a text field as the user types — pattern-match the keypath:
 
@@ -447,14 +470,15 @@ Reduce { state, action in
 
 `case .binding(\.title)` matches only when the binding action targets the `title` keypath. Other binding writes fall through to the catch-all `case .binding`. This keeps validation logic in the reducer rather than scattered across the view.
 
-### 6.4 Anti-patterns
+### 6.5 Anti-patterns
 
 - ❌ **Manual `Binding(get: { store.foo }, set: { ... store.send(.fooChanged($0)) })`.** Use `$store.foo` plus `BindingReducer()`. The manual form bypasses the binding pipeline, makes tests asymmetric, and breaks under `@ObservableState`.
 - ❌ **Custom `case fooDismissed` action whose only job is `state.foo = nil`.** Drop the action; `BindingReducer()` already handles nil-out via `.binding(.set(\.foo, nil))`. The custom action is redundant noise.
+- ❌ **Hand-rolled `Binding<Wrapped?>.isPresent()` extension** to bridge optional state to a Bool binding for `.alert(isPresented:)`. Use the [`ErrorAlert`](../Sources/SharedUI/ErrorAlert.swift) reducer from `SharedUI` (§6.3) — it owns the binding plumbing once, in one place, and composes via `Scope` + `.alert($store.scope(...))`. The extension just relocates the manual `Binding(get:set:)` rather than removing it.
 - ❌ **Forgetting `BindingReducer()` in `body`.** Without it, binding writes never reach state — bindings appear "frozen" at runtime. `BindingReducer()` must be the first reducer in the body composition so binding mutations apply before custom logic runs.
 - ❌ **Using `@Bindable` without `BindableAction` on the action enum.** The `$store.foo` projection is unavailable; the compiler will error. Conform `Action` to `BindableAction` and add `case binding(BindingAction<State>)`.
 
-### 6.5 Testing bindings
+### 6.6 Testing bindings and embedded alerts
 
 Test binding mutations exhaustively, same as any other action — using `.binding(.set(\.<keypath>, value))`:
 
@@ -464,13 +488,39 @@ await store.send(.binding(.set(\.title, "Hello"))) {
     $0.isTitleValid = true        // include any side effects of `.binding(\.title)` keypath observers
 }
 
-// Optional-state dismissal (alert / sheet close):
-await store.send(.binding(.set(\.errorMessage, nil))) {
-    $0.errorMessage = nil
+// Sheet dismissal driven by setting `selectedSpecies` to nil:
+await store.send(.binding(.set(\.selectedSpecies, nil))) {
+    $0.selectedSpecies = nil
 }
 ```
 
 Don't introduce a `.dismissed` action just to make the test "look clean." The binding-set form is the canonical assertion and matches what SwiftUI actually fires at runtime.
+
+**For embedded `ErrorAlert`**, assert both the `.show` action and the resulting `AlertState`:
+
+```swift
+await store.receive(\.saveComplete.failure) {
+    $0.isLoading = false
+}
+await store.receive(\.errorAlert.show) {
+    $0.errorAlert.alert = AlertState {
+        TextState(WaterLogFeature.errorTitle)
+    } actions: {
+        ButtonState(role: .cancel, action: .ok) {
+            TextState(ErrorAlert.okTitle)
+        }
+    } message: {
+        TextState(error.localizedDescription)
+    }
+}
+
+// OK on the alert dismisses it:
+await store.send(.errorAlert(.alert(.presented(.ok)))) {
+    $0.errorAlert.alert = nil
+}
+```
+
+`ErrorAlert.okTitle` is `public` on the reducer — tests reach it without `@testable import`. Factor a small `expectedAlert(message:)` helper at the top of the test file when multiple tests construct the same alert state.
 
 ---
 

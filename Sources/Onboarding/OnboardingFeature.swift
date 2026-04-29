@@ -2,6 +2,7 @@ import AppDependencies
 import ComposableArchitecture
 import Foundation
 import Models
+import SharedUI
 import SwiftUI
 
 @Reducer
@@ -33,7 +34,7 @@ public struct OnboardingFeature {
         var quietHoursStart: Date
         var quietHoursEnd: Date
         var isRequestingPermission: Bool
-        var errorMessage: String?
+        var errorAlert: ErrorAlert.State
 
         public init() {
             self.step = .concept
@@ -42,7 +43,7 @@ public struct OnboardingFeature {
             self.quietHoursStart = Self.referenceDate(hour: 22, minute: 0)
             self.quietHoursEnd   = Self.referenceDate(hour: 7,  minute: 0)
             self.isRequestingPermission = false
-            self.errorMessage = nil
+            self.errorAlert = ErrorAlert.State()
         }
 
         static func referenceDate(hour: Int, minute: Int) -> Date {
@@ -65,6 +66,7 @@ public struct OnboardingFeature {
         case healthAuthResponse(Result<Bool, Error>)
         case allowNotificationsTapped
         case notificationsAuthResponse(Result<Bool, Error>)
+        case errorAlert(ErrorAlert.Action)
         case delegate(Delegate)
     }
 
@@ -78,6 +80,7 @@ public struct OnboardingFeature {
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
+        Scope(state: \.errorAlert, action: \.errorAlert) { ErrorAlert() }
 
         Reduce { state, action in
             switch action {
@@ -108,7 +111,6 @@ public struct OnboardingFeature {
             case .connectHealthTapped:
                 guard !state.isRequestingPermission else { return .none }
                 state.isRequestingPermission = true
-                state.errorMessage = nil
                 return .run { [healthKitService] send in
                     await send(.healthAuthResponse(Result {
                         try await healthKitService.requestAuthorization()
@@ -123,13 +125,14 @@ public struct OnboardingFeature {
 
             case .healthAuthResponse(.failure):
                 state.isRequestingPermission = false
-                state.errorMessage = OnboardingFeature.healthKitErrorMessage
-                return .none
+                return .send(.errorAlert(.show(
+                    title: OnboardingFeature.errorTitle,
+                    message: OnboardingFeature.healthKitErrorMessage
+                )))
 
             case .allowNotificationsTapped:
                 guard !state.isRequestingPermission else { return .none }
                 state.isRequestingPermission = true
-                state.errorMessage = nil
                 return .run { [notificationsService] send in
                     await send(.notificationsAuthResponse(Result {
                         try await notificationsService.requestAuthorization()
@@ -143,7 +146,12 @@ public struct OnboardingFeature {
 
             case .notificationsAuthResponse(.failure):
                 state.isRequestingPermission = false
-                state.errorMessage = OnboardingFeature.notificationsErrorMessage
+                return .send(.errorAlert(.show(
+                    title: OnboardingFeature.errorTitle,
+                    message: OnboardingFeature.notificationsErrorMessage
+                )))
+
+            case .errorAlert:
                 return .none
 
             case .delegate:
@@ -155,6 +163,10 @@ public struct OnboardingFeature {
 
 extension OnboardingFeature {
 
+    static let errorTitle = String(
+        localized: "Onboarding.Error.Title",
+        bundle: .module
+    )
     static let healthKitErrorMessage = String(
         localized: "Onboarding.Error.HealthKit",
         bundle: .module
@@ -238,22 +250,7 @@ public struct OnboardingView: View {
         .tabViewStyle(.page(indexDisplayMode: .always))
         .indexViewStyle(.page(backgroundDisplayMode: .always))
         .background(.background)
-        .alert(
-            Text("Onboarding.Error.Title", bundle: .module),
-            isPresented: $store.errorMessage.isPresent(),
-            actions: {
-                Button {
-                    // Dismissal flows through the binding → BindingReducer clears errorMessage.
-                } label: {
-                    Text("Onboarding.Error.OK", bundle: .module)
-                }
-            },
-            message: {
-                if let message = store.errorMessage {
-                    Text(message)
-                }
-            }
-        )
+        .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
     }
 }
 
@@ -448,23 +445,5 @@ private struct OnboardingNotificationsScreen: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(.regularMaterial)
         }
-    }
-}
-
-// MARK: - Binding helper
-
-private extension Binding {
-
-    /// Bridges an optional binding to a `Binding<Bool>` driven by `wrappedValue != nil`.
-    /// Setting the bool back to `false` clears the underlying optional — which, when the
-    /// underlying binding is sourced from `@Bindable var store` on a `BindableAction`
-    /// reducer, routes through `BindingReducer()` to mutate state.
-    func isPresent<Wrapped>() -> Binding<Bool> where Value == Wrapped? {
-        Binding<Bool>(
-            get: { wrappedValue != nil },
-            set: { isPresented in
-                if !isPresented { wrappedValue = nil }
-            }
-        )
     }
 }

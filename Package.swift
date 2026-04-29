@@ -37,7 +37,11 @@ let package = Package(
 
         .target(
             name: "SharedUI",
-            dependencies: ["Models"]
+            dependencies: [
+                "Models",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ],
+            resources: [.process("Resources")]
         ),
 
         .target(
@@ -124,6 +128,7 @@ let package = Package(
             dependencies: [
                 "Onboarding",
                 "Models",
+                "SharedUI",
                 "AppDependencies",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]

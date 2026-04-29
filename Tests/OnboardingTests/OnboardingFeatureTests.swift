@@ -2,6 +2,7 @@ import AppDependencies
 import ComposableArchitecture
 import Foundation
 import Models
+import SharedUI
 import Testing
 
 @testable import Onboarding
@@ -64,7 +65,7 @@ struct OnboardingFeatureTests {
         }
     }
 
-    @Test("connectHealthTapped → failure: surfaces error, does NOT advance")
+    @Test("connectHealthTapped → failure: surfaces error alert, does NOT advance")
     func connectHealthFailureSurfacesError() async {
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
@@ -77,7 +78,9 @@ struct OnboardingFeatureTests {
         }
         await store.receive(\.healthAuthResponse.failure) {
             $0.isRequestingPermission = false
-            $0.errorMessage = OnboardingFeature.healthKitErrorMessage
+        }
+        await store.receive(\.errorAlert.show) {
+            $0.errorAlert.alert = expectedAlert(message: OnboardingFeature.healthKitErrorMessage)
         }
     }
 
@@ -94,8 +97,8 @@ struct OnboardingFeatureTests {
         }
     }
 
-    @Test("setting errorMessage binding to nil clears it (alert dismissal)")
-    func errorBindingClearsMessage() async {
+    @Test("OK on the error alert dismisses it")
+    func errorAlertOKDismisses() async {
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
@@ -107,10 +110,12 @@ struct OnboardingFeatureTests {
         }
         await store.receive(\.healthAuthResponse.failure) {
             $0.isRequestingPermission = false
-            $0.errorMessage = OnboardingFeature.healthKitErrorMessage
         }
-        await store.send(.binding(.set(\.errorMessage, nil))) {
-            $0.errorMessage = nil
+        await store.receive(\.errorAlert.show) {
+            $0.errorAlert.alert = expectedAlert(message: OnboardingFeature.healthKitErrorMessage)
+        }
+        await store.send(.errorAlert(.alert(.presented(.ok)))) {
+            $0.errorAlert.alert = nil
         }
     }
 
@@ -166,7 +171,7 @@ struct OnboardingFeatureTests {
         await store.receive(\.delegate.completed, expectedResult)
     }
 
-    @Test("allowNotificationsTapped → failure: surfaces error, no completion fires")
+    @Test("allowNotificationsTapped → failure: surfaces error alert, no completion fires")
     func allowNotificationsFailureSurfacesError() async {
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .notifications)) {
             OnboardingFeature()
@@ -179,7 +184,9 @@ struct OnboardingFeatureTests {
         }
         await store.receive(\.notificationsAuthResponse.failure) {
             $0.isRequestingPermission = false
-            $0.errorMessage = OnboardingFeature.notificationsErrorMessage
+        }
+        await store.receive(\.errorAlert.show) {
+            $0.errorAlert.alert = expectedAlert(message: OnboardingFeature.notificationsErrorMessage)
         }
     }
 
@@ -223,6 +230,21 @@ struct OnboardingFeatureTests {
             $0.notificationsAllowed = true
         }
         await store.receive(\.delegate.completed, expectedResult)
+    }
+}
+
+// MARK: - Helpers
+
+@MainActor
+private func expectedAlert(message: String) -> AlertState<ErrorAlert.Action.Alert> {
+    AlertState {
+        TextState(OnboardingFeature.errorTitle)
+    } actions: {
+        ButtonState(role: .cancel, action: .ok) {
+            TextState(ErrorAlert.okTitle)
+        }
+    } message: {
+        TextState(message)
     }
 }
 
