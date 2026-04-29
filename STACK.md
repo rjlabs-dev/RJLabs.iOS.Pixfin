@@ -36,12 +36,12 @@ The entire app is organized as a tree of TCA reducers. No MVVM, no controllers �
 ```
 AppFeature (root)
 ├── TankFeature                  // main aquarium scene
-│   ├── FishSimulationFeature    // SpriteKit bridge state
-│   ├── ProgressionFeature       // metric → growth rules (v1.0: steps + water; v1.1: + sleep; v1.2: + mindful)
-│   └── FishDetailFeature        // tap-a-fish sheet: name, personality, "did you know?"
+│   ├── CreatureSimulationFeature  // SpriteKit bridge state for the central creature (fish, octopus, jellyfish, sea star, etc.)
+│   ├── ProgressionFeature         // metric → growth rules (v1.0: steps + water; v1.1: + sleep; v1.2: + mindful)
+│   └── CreatureDetailFeature      // tap-the-creature sheet: name, personality, "did you know?"
 ├── WaterLogFeature              // manual water entry + reminders
 ├── HealthSyncFeature            // HealthKit read/write coordinator
-├── GalleryFeature               // fish-roster collection (one matured fish per archived tank)
+├── GalleryFeature               // creature-roster collection (one matured creature — fish or non-fish — per archived tank)
 ├── ThemePickerFeature           // tank theme picker (subscriber-gated for premium themes)
 ├── DecorStoreFeature            // decor catalog + drag-to-place inside tank
 ├── EncyclopediaFeature          // browsable species reference (educational layer)
@@ -50,7 +50,7 @@ AppFeature (root)
 └── PaywallFeature               // subscription purchase + restore
 ```
 
-Each top-level reducer is its own SPM target under `Sources/` (see §4). The reducer type keeps the `*Feature` suffix (e.g. `TankFeature`); the folder and SPM target it lives in drop the suffix (e.g. `Sources/Tank/`, target name `Tank`). Sub-features (`FishSimulationFeature`, `ProgressionFeature`, `FishDetailFeature`) live inside their parent feature's folder.
+Each top-level reducer is its own SPM target under `Sources/` (see §4). The reducer type keeps the `*Feature` suffix (e.g. `TankFeature`); the folder and SPM target it lives in drop the suffix (e.g. `Sources/Tank/`, target name `Tank`). Sub-features (`CreatureSimulationFeature`, `ProgressionFeature`, `CreatureDetailFeature`) live inside their parent feature's folder.
 
 ### 2.3 Shared state (`@Shared`)
 
@@ -89,7 +89,7 @@ All live under `AppDependencies/` with `Live`, `Preview`, and `Test` implementat
 | Use case | Framework |
 |---|---|
 | App chrome (lists, settings, forms) | SwiftUI with Liquid Glass materials |
-| Tank scene (animated fish, water, plants) | SpriteKit, embedded via `SpriteView` under Liquid Glass chrome |
+| Tank scene (animated marine creature, water, decor) | SpriteKit, embedded via `SpriteView` under Liquid Glass chrome |
 | Widget | SwiftUI + WidgetKit (iOS 26) |
 | Lock screen widget | SwiftUI accessory family |
 | Watch app | SwiftUI on watchOS 26 |
@@ -111,14 +111,14 @@ TankFeature.State
 TankSceneView (SwiftUI wrapper)
     ↓ (SKScene update at 60fps tick)
 TankScene (SpriteKit)
-    ↓ (renders fish nodes, plant sprites, water shader)
+    ↓ (renders the central creature node, decor sprites, water shader)
 GPU
 ```
 
 The SKScene reads the latest TCA state via a `WeakStoreReference` and updates node positions/animations on each `update(_:)` tick. State changes flow one-way: TCA → SpriteKit. Touch events flow up: SpriteKit → store action.
 
 ### 3.2 Animation discipline
-- Fish: sine-wave body curvature, ~10-12fps simulation tick (lower than render rate, smoother visually)
+- Marine creatures: sine-wave body curvature for fish; tentacle-undulation for octopus/squid; bell-pulse for jellyfish; minimal radial pivot for sea star. ~10-12fps simulation tick (lower than render rate, smoother visually)
 - Plants/coral: keyframe stages with interpolated transitions
 - Water: shader-based ripple via `SKShader`
 - Avoid `CADisplayLink` — let SpriteKit own the render loop
@@ -131,7 +131,7 @@ The SKScene reads the latest TCA state via a `WeakStoreReference` and updates no
   - `InfoPlist.xcstrings` — Info.plist permission descriptions, app display name, all `NS*UsageDescription` strings (HealthKit + Notifications)
 - **Per-feature catalogs live inside their feature target as `Sources/<Feature>/Resources/Localizable.xcstrings`** (every feature target owns a file with the same name — they don't conflict because each is namespaced by its target's `Bundle.module`). Each feature target declares its catalog as a `.process` resource in `Package.swift`. Default to the global catalog at the app target level until a feature's strings clearly belong to it alone. Naming the file `Localizable.xcstrings` matches SwiftUI's default `tableName: nil` lookup, so call sites can stay terse: `Text("Some.Key", bundle: .module)` works without a `tableName:` argument.
 - All user-facing strings flow through `String(localized:)` (Swift) or `LocalizedStringKey` (SwiftUI) — Xcode auto-extracts keys into the catalog on each build
-- **Pluralization handled natively** by String Catalog plural variations (e.g., "1 fish" vs "2 fish"). No `.stringsdict` files.
+- **Pluralization handled natively** by String Catalog plural variations (e.g., "1 creature" vs "2 creatures"). No `.stringsdict` files.
 - **Default + only language at launch:** English (en-US). Other languages fall back automatically with no rating penalty (per FEATURES.md §7).
 - **Future locale additions** (Spanish / Portuguese / Japanese — triggers in FEATURES.md §7) ship via standard Xcode `.xliff` export → human translator → `.xliff` import. No third-party translation SDK in v1.
 - **Strict rule (enforced from day one):** zero hardcoded user-facing strings in code. Every string runs through the catalog even while only English is supported. SwiftLint custom rule flags any literal `String` passed to `Text(_:)`, `Label(_:)`, alert titles, etc. that's not a `LocalizedStringKey`. Prevents painful retrofitting when locales are added.
@@ -145,7 +145,7 @@ The SKScene reads the latest TCA state via a `WeakStoreReference` and updates no
   - **No hex literals in Swift code.** SwiftLint custom rule flags `Color(red:green:blue:)`, `UIColor(red:...)`, and any `init(hex:)` extension call outside the asset-catalog wrapper layer.
 - **Liquid Glass material** adapts automatically — no per-mode tuning needed for the chrome.
 - **SpriteKit tank scene:**
-  - Sprite atlases (fish, plants, decor) are shared across modes — pixel art is mode-invariant.
+  - Sprite atlases (creatures, decor) are shared across modes — pixel art is mode-invariant.
   - The scene's **tonal / lighting layer** swaps based on `traitCollection.userInterfaceStyle`: water gradient, light-caustic shader uniforms, and ambient overlay color shift between Light and Dark.
   - `TankScene.didChangeColorScheme(_:)` is invoked from the SwiftUI wrapper via `onChange(of: colorScheme)` to update uniforms without rebuilding the scene tree.
 - **Widget timeline** invalidates and rebuilds entries when system appearance changes — `WidgetCenter.shared.reloadAllTimelines()` triggered from `traitCollectionDidChange`.
@@ -166,13 +166,13 @@ This shape is chosen specifically because Pixfin ships **three Apple targets in 
 Pixfin/
 ├── Package.swift                    // single package, ~15 internal targets
 ├── Sources/
-│   ├── Models/                      // Tank, Fish, Entitlements, @Shared keys — zero internal deps
+│   ├── Models/                      // Tank, Companion (marine creature), Entitlements, @Shared keys — zero internal deps
 │   ├── SharedUI/                    // DesignTokens, reusable components — depends on Models
 │   ├── AppDependencies/             // HealthKitClient, StoreKitClient, etc. — depends on Models
 │   │
 │   ├── Paywall/                     // leaf — depends on Models, SharedUI, AppDependencies
 │   ├── Encyclopedia/                // leaf
-│   ├── FishSimulation/              // leaf (SpriteKit bridge state)
+│   ├── CreatureSimulation/          // leaf (SpriteKit bridge state)
 │   ├── Progression/                 // leaf (metric → growth rules)
 │   ├── WaterLog/                    // leaf
 │   ├── HealthSync/                  // leaf (background coordinator, no UI surface)
@@ -180,9 +180,9 @@ Pixfin/
 │   │
 │   ├── ThemePicker/                 // → Paywall
 │   ├── DecorStore/                  // → Paywall
-│   ├── FishDetail/                  // → Encyclopedia
+│   ├── CreatureDetail/              // → Encyclopedia
 │   │
-│   ├── Tank/                        // → FishSimulation, Progression, FishDetail, WaterLog, ThemePicker, DecorStore
+│   ├── Tank/                        // → CreatureSimulation, Progression, CreatureDetail, WaterLog, ThemePicker, DecorStore
 │   ├── Gallery/                     // → Encyclopedia
 │   ├── Settings/                    // → Paywall, ThemePicker
 │   │
@@ -239,7 +239,7 @@ Per-file Target Membership reduces to **zero**. If a file needs to be in a targe
 - **Cross-target sharing without the matrix.** Widget + Watch each declare their package-product dependencies once. No per-file Target Membership checkboxes.
 - **Compile-time layering enforcement.** A feature target *cannot* import a sibling that isn't in its `dependencies:` list — the compiler blocks it. The "no cross-feature imports" rule from §4.4 stops being convention and becomes a build error.
 - **Testable in isolation.** Each feature target gets its own test target — no test-helper bleed between unrelated features.
-- **Better incremental builds at scale.** Touching `Encyclopedia` recompiles `Encyclopedia` + `FishDetail` + `Gallery` + `Root`, not the whole app.
+- **Better incremental builds at scale.** Touching `Encyclopedia` recompiles `Encyclopedia` + `CreatureDetail` + `Gallery` + `Root`, not the whole app.
 - **Forces clean delegation.** TCA's `delegate(.X)` actions become the contract between targets; child features stay leaves and never import parents.
 
 The trade is up-front Package.swift plumbing and a small Xcode/SPM overhead at ~15 targets. Acceptable price for solving the three-target sharing problem at v1.
@@ -250,9 +250,9 @@ The dependency graph is a strict DAG. Direction rules:
 
 - **Models** has zero internal deps — it is the bottom of the graph.
 - **SharedUI** and **AppDependencies** depend only on `Models`.
-- **Leaf features** (Paywall, Encyclopedia, FishSimulation, Progression, WaterLog, HealthSync, Onboarding) depend on `Models`, `SharedUI`, `AppDependencies` — and nothing else feature-shaped.
-- **Mid-tier features** (ThemePicker, DecorStore, FishDetail, Gallery, Settings) may depend on leaf features they present. They never depend on each other.
-- **Tank** is the thick aggregator — depends on every sub-feature it composes (FishSimulation, Progression, FishDetail, WaterLog, ThemePicker, DecorStore).
+- **Leaf features** (Paywall, Encyclopedia, CreatureSimulation, Progression, WaterLog, HealthSync, Onboarding) depend on `Models`, `SharedUI`, `AppDependencies` — and nothing else feature-shaped.
+- **Mid-tier features** (ThemePicker, DecorStore, CreatureDetail, Gallery, Settings) may depend on leaf features they present. They never depend on each other.
+- **Tank** is the thick aggregator — depends on every sub-feature it composes (CreatureSimulation, Progression, CreatureDetail, WaterLog, ThemePicker, DecorStore).
 - **AppRoot** depends on the three tab features + HealthSync.
 - **Root** depends on `AppRoot` + `Onboarding`.
 
@@ -291,9 +291,9 @@ CloudKit sync runs through a custom `SharedKey` strategy that mirrors file-backe
 
 For v1, CloudKit sync may be deferred to v1.0.1 — local file storage works immediately, multi-device sync is polish. Decide during prototyping.
 
-### 5.3 Fish gallery rule: metadata only, sprite-atlas re-render, no thumbnail cache
+### 5.3 Creature gallery rule: metadata only, sprite-atlas re-render, no thumbnail cache
 
-**Each archived tank is a ~1 KB JSON record** (theme ID, fish name + species + personality, decor item IDs + positions, completion stats, plant growth state, randomization seed). **The gallery cell renders only the matured fish sprite at ~80×80 px against a theme-tinted backdrop, drawn from the bundled sprite atlas — never persisted as an image asset.** Decor / plants / full tank scene composition happen only on demand inside `FishDetailView` (per FEATURES.md §3.9), gated behind a tap.
+**Each archived tank is a ~1 KB JSON record** (theme ID, creature name + species + personality, decor item IDs + positions, completion stats, randomization seed). **The gallery cell renders only the matured creature sprite at ~80×80 px against a theme-tinted backdrop, drawn from the bundled sprite atlas — never persisted as an image asset.** Decor / full tank scene composition happens only on demand inside `CreatureDetailView` (per FEATURES.md §3.9), gated behind a tap.
 
 This is the architectural rule that keeps a paid user's lifetime gallery storage trivial:
 
@@ -311,23 +311,23 @@ Apply the same rule to the `currentTank` snapshot used by widget + watch — the
 
 **Runtime memory rules (RAM-side companion to the storage rule):**
 
-The fish gallery is unbounded for paid users — no cap on how many fish they can accumulate over years. Without discipline a 10,000-record gallery could blow past device RAM through any of the anti-patterns below. The rules:
+The creature gallery is unbounded for paid users — no cap on how many creatures they can accumulate over years. Without discipline a 10,000-record gallery could blow past device RAM through any of the anti-patterns below. The rules:
 
-1. **Use `LazyVGrid` / `List` for the gallery grid.** SwiftUI only instantiates cells currently scrolled into view; off-screen cells deallocate. A 10,000-fish gallery has the same cells-in-memory cost as a 12-fish gallery (~12–20 visible at once). **Never** use `ScrollView { VStack { ForEach … } }` for the gallery — that's eager instantiation and would balloon RAM linearly with fish count.
-2. **Reference the bundled sprite atlas; don't copy.** Every cell does `Image(decorative: atlas.fishSprite(.betta))` — a reference to the once-loaded atlas asset, not a per-cell `UIImage` allocation. The atlas is shared across the active tank scene + gallery + widget + watch. 10,000 visible fish would still be one atlas in memory.
+1. **Use `LazyVGrid` / `List` for the gallery grid.** SwiftUI only instantiates cells currently scrolled into view; off-screen cells deallocate. A 10,000-creature gallery has the same cells-in-memory cost as a 12-creature gallery (~12–20 visible at once). **Never** use `ScrollView { VStack { ForEach … } }` for the gallery — that's eager instantiation and would balloon RAM linearly with creature count.
+2. **Reference the bundled sprite atlas; don't copy.** Every cell does `Image(decorative: atlas.creatureSprite(.betta))` — a reference to the once-loaded atlas asset, not a per-cell `UIImage` allocation. The atlas is shared across the active tank scene + gallery + widget + watch. 10,000 visible creatures would still be one atlas in memory.
 3. **Don't cache rendered cells.** The gallery cell renders one sprite + a gradient backdrop + text — there's nothing complex enough to cache. If profiling later shows a real scroll-FPS issue, the answer is an in-memory `LRUCache` bounded to ~50 entries — *never* on-disk, and never per-record.
 4. **Lazy-load records from `@Shared(.fileStorage)`.** The gallery reads from disk only when the Gallery tab is opened, not eagerly at app launch. `swift-sharing` defers reads until the `@Shared` property is accessed; honor that by gating the gallery view behind tab activation.
 5. **Don't decode every record into `UIImage` upfront.** Records are ~1 KB JSON each; keep them as decoded `Codable` structs in memory (cheap), and let `Image(decorative:)` resolve sprites on demand at render time.
 
-Together with the storage rule, these keep a 30-year power user's gallery under **~12 MB total runtime RAM footprint** regardless of fish count: ~1 MB metadata + ~5–10 MB shared sprite atlas + ~1 MB visible cells.
+Together with the storage rule, these keep a 30-year power user's gallery under **~12 MB total runtime RAM footprint** regardless of creature count: ~1 MB metadata + ~5–10 MB shared sprite atlas + ~1 MB visible cells.
 
 Anti-patterns to recognize and reject in code review:
 
 | Anti-pattern | RAM at 10k records | Why it's wrong |
 |---|---|---|
-| Cache rendered `UIImage` per fish thumbnail (80×80 @3x = 240×240 × 4 bytes ≈ 230 KB) | **~2.3 GB** | Cell render is trivial; atlas reference is enough |
+| Cache rendered `UIImage` per creature thumbnail (80×80 @3x = 240×240 × 4 bytes ≈ 230 KB) | **~2.3 GB** | Cell render is trivial; atlas reference is enough |
 | Eager grid (`ScrollView { VStack { ForEach } }`) | ~50–500 MB depending on cell complexity | `LazyVGrid` is the only correct API here |
-| Composite full tank scenes per cell | Unbounded | Already rejected in the gallery reframe; fish-only cells avoid this |
+| Composite full tank scenes per cell | Unbounded | Already rejected in the gallery reframe; creature-only cells avoid this |
 | `@State` holding all decoded records as `UIImage` | ~2.3 GB | Decode on demand via atlas, not at load time |
 
 ### 5.4 If we outgrow file-based storage
@@ -398,7 +398,7 @@ Returns Timeline of TankEntry snapshots (every 15min for next hour)
 - **App Store Privacy Nutrition Label declares "Data Not Used to Track You"** — strongest possible privacy posture.
 - **One less Settings entry.** No "Tracking & Ads" row needed (per FEATURES.md §3.17).
 
-**Consequences for the IAP funnel:** the "remove ads" lever doesn't exist, so subscription pitches lean on premium themes, fish personalities, decor catalog, and advanced stats (per FEATURES.md §4 "What subscription unlocks").
+**Consequences for the IAP funnel:** the "remove ads" lever doesn't exist, so subscription pitches lean on premium themes, creature personalities, decor catalog, all-encyclopedias access, expanded paid-tier species roster (10 marine creatures vs free's 3 fish), and unlimited creature roster (per FEATURES.md §4 "What subscription unlocks"). Advanced stats was considered for v1.0 but deferred to v2 backlog (§6.8) — the existing paid levers carry the value proposition.
 
 ---
 
@@ -454,7 +454,7 @@ Returns Timeline of TankEntry snapshots (every 15min for next hour)
 - Reducers: `*Feature` (e.g. `TankFeature`)
 - Views: `*View` for SwiftUI, `*Scene` for SpriteKit
 - Dependencies: `*Client` (e.g. `HealthKitClient`)
-- TCA actions: nested enum, namespaced (`.tank(.fishTapped(id))`, `.alert(.dismissed)`)
+- TCA actions: nested enum, namespaced (`.tank(.creatureTapped(id))`, `.alert(.dismissed)`)
 
 ### 12.2 File layout per feature
 

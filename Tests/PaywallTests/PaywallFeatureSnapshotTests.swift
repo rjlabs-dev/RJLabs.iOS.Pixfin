@@ -45,6 +45,7 @@ struct PaywallFeatureSnapshotTests {
 
     enum Variant: String, CaseIterable, Sendable {
         case `default`
+        case monthlySelected
         case lifetimeSelected
         case withError
         case withRestoreMessage
@@ -53,7 +54,11 @@ struct PaywallFeatureSnapshotTests {
             var state = PaywallFeature.State()
             switch self {
             case .default:
+                // Yearly is the default selectedPlan per PaywallFeature.State.init,
+                // so this variant covers the most common entry-state.
                 break
+            case .monthlySelected:
+                state.selectedPlan = .monthly
             case .lifetimeSelected:
                 state.selectedPlan = .lifetime
             case .withError:

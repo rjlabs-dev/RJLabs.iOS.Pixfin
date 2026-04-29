@@ -41,7 +41,7 @@ Multi-metric is the long-term vision but it's **unproven in this product categor
 - **Each new metric becomes a re-engagement event.** Adding sleep at v1.1 is a push notification + App Store update screenshot — better marketing than launching with everything at once and never having "what's new" copy.
 - **Onboarding shrinks.** v1 HealthKit screen requests 2 permissions (steps read + water write) instead of 4. Notifications screen unchanged. Sleep + mindful permissions deferred to in-app prompts when those features ship.
 
-**The differentiation argument still holds.** "Multi-metric vs single-metric" is the v1.2 framing. v1.0 differentiation lives in the rest of the stack — aquarium vs garden, fluid fish animation, real-species educational layer, decor catalog with progression unlocks, fish naming + personality system, Liquid Glass + light/dark + iPad-first chrome, ad-free + privacy-strong stance. That stack alone is substantially differentiated from PixelPot. Multi-metric is the icing, not the cake.
+**The differentiation argument still holds.** "Multi-metric vs single-metric" is the v1.2 framing. v1.0 differentiation lives in the rest of the stack — aquarium vs garden, fluid creature animation (fish + octopus + jellyfish + sea star + giant squid), real-species educational layer, decor catalog with progression unlocks, creature naming + personality system, Liquid Glass + light/dark + iPad-first chrome, ad-free + privacy-strong stance. That stack alone is substantially differentiated from PixelPot. Multi-metric is the icing, not the cake.
 
 **Validated demand (App Store keyword research, AppKittie):**
 - "virtual aquarium" — popularity 28 in both US + GB (cross-market signal)
@@ -58,21 +58,21 @@ Multi-metric is the long-term vision but it's **unproven in this product categor
 3. Each metric grows a different element of the aquarium
 4. Home-screen widget shows the live tank state — updates throughout the day
 5. Milestones (full coral, rare fish appearing, plant blooming) trigger push notifications
-6. The mature fish gets archived to the **fish gallery** as a named character (per §3.9); the tank itself is replaced when the user starts a new one
+6. The mature creature gets archived to the **creature gallery** as a named character (per §3.9); the tank itself is replaced when the user starts a new one
 7. User starts a new tank with a different theme/seed
 
 ### Multi-metric input mapping
 
 | Metric | What it grows | Source | Ships in |
 |---|---|---|---|
-| **Steps** | The tank environment — plants, coral, sea grass — grows through 6 stages | HealthKit auto | **v1.0** |
-| **Water intake** | The tank's one fish grows from juvenile to mature adult through 6 stages; water clarity restoration runs in parallel | Manual log (with reminders) | **v1.0** |
+| **Steps** | Fills a per-tank steps bar (motivational progress only — no in-tank visual growth, no gating of tank completion). Lifetime steps feed the §3.15 quick-stat pills + §3.9 lifetime stats header | HealthKit auto | **v1.0** |
+| **Water intake** | The tank's one fish grows from hatchling to mature adult through 6 stages; water clarity restoration runs in parallel; **tank completion is gated solely on the water bar reaching 6/6** | Manual log (with reminders) | **v1.0** |
 | **Sleep duration** | Tank lighting cycles (day/night), rare nocturnal creatures | HealthKit auto | v1.1 (~2 months post-launch) |
 | **Mindful minutes** | Rare jellyfish, slow-bloom anemones | HealthKit auto (or manual) | v1.2 (~4 months post-launch) |
 
 The full multi-metric pitch — "unified habit dashboard disguised as a charming pixel aquarium" — is the v1.2 reality. v1.0 ships the **steps + water dual-metric** version: the aquarium responds to walking AND drinking water (the two most semantically-native inputs for an aquarium app), and sleep + mindful arrive as marketed re-engagement pushes per §1's phasing rationale.
 
-**One-fish-per-tank mechanic** — directly modeled on PixelPot's "one plant per pot" pattern: each tank stars exactly one fish, which begins as a juvenile and grows through the 6 progress stages until it reaches mature adulthood at tank completion. Steps drive the surrounding environment (plants, coral, sea grass) through the same 6 stages; water drives the fish itself. This mirrors PixelPot's proven viral mechanic with maximum fidelity (single focal entity per "pot/tank") while owning the aquarium category. The fish is nameable, gets a species roster from the tank's theme, and ultimately archives to the gallery as a distinct character — a roster of named fish accumulates across tanks like PixelPot's flower collection.
+**One-creature-per-tank mechanic** — directly modeled on PixelPot's "one plant per pot" pattern: each tank stars exactly one marine creature (a fish OR a non-fish species — see §3.7.1's species roster), which begins at stage 1 and grows through 5 stages until reaching `mature` at tank completion. **Water drives the creature's growth and gates tank completion.** Steps fill a parallel motivational bar but don't drive any in-tank visual growth — plants, coral, sea grass, anemones, and every other tank element are user-placed static decor items (per §3.13). This mirrors PixelPot's proven viral mechanic with maximum fidelity (single focal entity per "pot/tank") while owning the aquarium category. The creature is nameable, gets a species roster from the tank's theme, and ultimately archives to the gallery as a distinct character — a roster of named creatures accumulates across tanks like PixelPot's flower collection.
 
 ---
 
@@ -87,7 +87,7 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
 | Tab | Icon | Backing feature | What it shows |
 |---|---|---|---|
 | **Home** | custom leaf / sprout | `TankFeature` | Active in-progress tank (tank scene + day counter + segmented progress + share) |
-| **Gallery** | `square.grid.2x2` | `GalleryFeature` | Fish-roster grid (each cell = one matured fish) + lifetime stats header + Encyclopedia entry |
+| **Gallery** | `square.grid.2x2` | `GalleryFeature` | Creature-roster grid (each cell = one matured creature — fish or non-fish) + lifetime stats header + Encyclopedia entry |
 | **Settings** | `gearshape` | `SettingsFeature` | Subscription, permissions, help, about, legal, data |
 
 **Tab bar styling:** Liquid Glass material (per STACK.md §3.0); SF Symbol icons; HIG-stock layout. No custom rendering, no per-tab badges, no animated icons in v1.
@@ -153,34 +153,41 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
 
 ### 3.7 — Smooth visible progression
 - **Source:** PP "stages 3-6 look identical," "10k steps and plant barely changes" (most-cited PP pain)
-- **Six micro-stages per progress bar:** *bud → opening → half-bloom → full-bloom → flourishing → complete.* The 6th stage (`complete`) is the terminal state that triggers tank completion semantics in §3.7.1. The fish has its own parallel 6-stage growth ladder driven by the water bar — *hatchling → fry → juvenile → adolescent → young adult → mature*; each segment milestone advances both the surrounding-environment stage (steps-driven) and the fish-growth stage (water-driven). Naming convention differs (plant vs. fish biology) but the abstraction is the same: 6 stages, segment-aligned, with `complete` / `mature` as terminal.
+- **Five micro-stages — central creature only (water-driven):** the `Tank.companion` (which can be a fish OR a non-fish marine creature — see §3.7.1's species roster) progresses through 5 stages. Generic ladder: `stage1 → stage2 → stage3 → stage4 → stage5`. Each water-bar segment milestone advances the creature to the next stage. The steps bar fills as the user walks but **does not drive any in-tank growth** — plants, coral, sea grass, anemones, and all other tank elements are static decor items (per §3.13), placed by the user from the decor catalog. Tank progression is creature-only.
+- **Stage 5 is `mature` and triggers tank completion.** Per-species display names lookup-tabled in §3.7.1 (a fish goes *hatchling → fry → juvenile → sub-adult → mature*; a jellyfish goes *polyp → ephyra → young medusa → sub-adult → medusa*; an octopus goes *paralarva → juvenile → sub-adult → adult → mature*; etc.). The code stores generic stage indices; the UI looks up biology-correct names for the species detail sheet (§3.14).
+- **Why 5 stages and not 6:** the steps ramp (50 / 75 / 100 k) divides cleanly by 5 (10 / 15 / 20 k per segment); the water tank-#1 budget (15 logs) divides cleanly by 5 (3 logs per segment); and 5 stages over a 5-day first tank lands at exactly **one stage per day at target pace** — the cleanest possible rhythm.
 - Always-visible progress indicator (subtle bar or shimmer)
 - No "stuck plateaus" — every metric tick produces some visible response
 - **Day counter + mood descriptor** at the top of the home screen — e.g., "Day 1 · Sprouting nicely," "Day 3 · Reef forming," "Day 5 · Coral thriving," "Day 10 · Tank near completion." Mood text updates with each stage transition; gives a temporal anchor + emotional read in one glance. Pattern borrowed from PixelPot's "Day 1 · Sprouting nicely." The mood ladder copy stays universal but the *expected* day-to-completion is per-tank (5 days for tank #1, ~7.5 for #2, 10 for #3+ at target pace per §3.7.1's ramp table) — so the mood progression actually compresses for the first two tanks. Specific copy variants per ordinal are an optional polish in v1.1+; v1.0 ships one set of mood lines that read sensibly across all three pacings.
-- **Two parallel progress bars** in v1.0 — one for **steps** (growing the surrounding environment: plants, coral, sea grass through 6 stages) and one for **water** (growing the tank's one fish from hatchling to mature adult through 6 stages). Each bar has its own 6 segments per the "no plateaus" promise. Independent loops — completing one bar doesn't require the other. Tank "completion" = both bars fully filled (see §3.7.1). v1.1 adds a third bar (sleep → lighting), v1.2 a fourth (mindful → rare creature visits).
+- **Two progress bars in v1.0, but only one gates tank completion:**
+  - **Water bar** — grows the central creature through 5 stages and *gates tank completion*. When water reaches 5/5 the creature is mature and the tank archives.
+  - **Steps bar** — fills as the user walks during this tank (per the §3.7.1 ramp). Filling it triggers a small celebration animation but **has no other effect** — it doesn't grow anything in the tank, doesn't gate completion, doesn't unlock decor. It's motivational visual feedback for the walking habit, nothing more. Active walkers and inactive walkers complete tanks at the same pace (~10 days at 3 logs/day for tank #3+).
+  - v1.1 + v1.2 (sleep + mindful) follow the same pattern: bars for visual progress, but the *gating* progression stays creature-only (water-driven). New metrics may add lighting / rare creature visits as ambient effects in v1.1+, but plants/coral/decor stay static.
 - **Two-level metric display** on the home screen tank card:
   - **Today's contribution** — today's steps + water logs (v1.0). v1.1 adds sleep hours, v1.2 adds mindful minutes.
-  - **Tank-cumulative** — total contribution from this tank's lifetime, with the denominator coming from the ordinal-based ramp in §3.7.1 (e.g. for a user's 1st-ever tank: *"16,052 / 50,000 steps · 7 / 15 water logs · juvenile → adolescent"*; for 3rd+ tank: *"24,800 / 100,000 steps · 12 / 30 water logs · juvenile → adolescent"*).
+  - **Tank-cumulative** — total contribution from this tank's lifetime, with the denominator coming from the ordinal-based ramp in §3.7.1 (e.g. for a user's 1st-ever tank with a betta: *"16,052 / 50,000 steps · 7 / 15 water logs · juvenile betta"*; for a 3rd+ tank with an octopus: *"24,800 / 100,000 steps · 12 / 30 water logs · sub-adult octopus"*). The stage label adapts to the species' biology per the §3.7.1 stage-name table.
   - Both shown simultaneously; user sees daily effort AND long-term tank progress without one hiding the other
 
 ### 3.7.1 — Tank completion semantics
 
-A tank is **completed** when *every* progress bar reaches its 6th segment (`complete` stage) simultaneously. Completion is **terminal and one-shot per tank** — the user can't push past 6/6 on any bar, and surplus contributions to a completed tank are discarded (carryover-to-next-tank is a [Weak]-evidence v2 backlog item per §6).
+A tank is **completed** when **the water bar reaches 5/5** — the central creature reaches its `mature` stage. Completion is **terminal and one-shot per tank** — the user can't push past 5/5 on the water bar, and surplus water logs to a completed tank are discarded (carryover-to-next-tank is a [Weak]-evidence v2 backlog item per §6). The steps bar can fill independently or stay partially filled — *it doesn't gate completion*.
 
 **Per version:**
 
-| Version | Bars that must hit 6/6 | Total bars |
+| Version | Gating bar | Other visible bars (motivational only) |
 |---|---|---|
-| **v1.0** | Steps + Water | 2 |
-| **v1.1** | + Sleep | 3 |
-| **v1.2** | + Mindful | 4 |
+| **v1.0** | Water | Steps |
+| **v1.1** | Water | Steps + Sleep |
+| **v1.2** | Water | Steps + Sleep + Mindful |
+
+Across all versions, **water is always the only gating bar.** Other metrics are tracked, displayed, and motivationally rewarded (small celebration when each fills) but don't gate the tank-completion event. This keeps the gameplay loop simple and predictable: drink water, fish grows, tank completes when fish matures.
 
 **What happens at the moment of completion** (in this order):
 
-1. The active progress bar's last segment finishes filling, triggering a **bloom celebration animation** (haptic + visual flourish).
+1. The water bar's 5th segment finishes filling — the central creature reaches `mature` stage — triggering a **bloom celebration animation** (haptic + visual flourish). This is the sole tank-completion trigger; the steps bar is irrelevant to this event.
 2. **Push notification** fires: *"Tank complete!"* — per §3.6 milestone notifications. Suppressed if the user is in their quiet-hours window per §3.6.
 3. The completed tank state is **archived to the gallery** with the per-tank stats (days to complete, cumulative metrics) per §3.9.
-4. The Home tab's **lifetime "Fish raised" pill** (§3.15) increments by 1.
+4. The Home tab's **lifetime "Creatures raised" pill** (§3.15) increments by 1.
 5. After the celebration animation finishes, the share affordance from §3.9 surfaces above the now-completed tank scene — share at the moment of pride. The mature fish stays visible swimming around the now-thriving tank for as long as the user wants to dwell here. **No auto-advance.**
 6. **First-tank-completion review prompt:** if this is the user's first completed tank AND ≥3 active days have passed since install, fire `SKStoreReviewController.requestReview()` *after* the gallery save animation completes — don't interrupt the celebration moment. Per STACK.md §15.
 7. The user **explicitly taps a "Start a new tank" CTA** to begin the next-tank flow. Tapping presents `ThemePickerFeature` as a Liquid Glass sheet (full-screen on iPhone, modal on iPad). Until the user taps, they remain on the completed-tank scene — they can re-share, browse the gallery, or close the app and resume later. The `currentTank` state stays in its completed form until the user advances; on app relaunch they land back on the celebration view.
@@ -191,14 +198,14 @@ A tank is **completed** when *every* progress bar reaches its 6th segment (`comp
 |---|---|
 | 1. Theme selection | Three theme cards: Freshwater (free) / Tropical Reef / Deep Sea. Subscriber-locked themes show a "Premium" badge — tapping opens `PaywallFeature` instead of advancing. **Same-theme repetition is allowed** — paid users can pick Tropical Reef twice in a row; no enforced rotation. |
 | 2. Species selection | Once a theme is chosen, the user **picks one species from that theme's 3-fish roster** (not RNG). Each species card shows the sprite + name + a one-line "did you know?" hook from §3.14. **Same-species repetition is allowed.** |
-| 3. Fish naming | Inline rename affordance with the species name (lowercase) as the default, e.g. *"betta"*. The user edits to their chosen name (e.g. *"Squirt"*). The "Start tank" CTA is disabled until the name field is non-empty. |
-| 4. Tank initialization | On confirm: `currentTank` is replaced with a fresh record (theme, species, fishName, hatchling stage, day counter = 1, **both bars reset to 0** for this tank, plant growth stage = 1, `decorPlacements` = the theme's 2–3 default starter items per §3.13). The previous tank's record is appended to the gallery. ThemePicker dismisses; Home tab refreshes to the new tank scene. |
+| 3. Creature naming | Inline rename affordance with the species name (lowercase) as the default, e.g. *"betta"*, *"octopus"*, *"sea star"*. The user edits to their chosen name (e.g. *"Squirt"*, *"Hank"*, *"Patrick"*). The "Start tank" CTA is disabled until the name field is non-empty. |
+| 4. Tank initialization | On confirm: `currentTank` is replaced with a fresh record (theme, species, companionName, creature at stage 1, day counter = 1, **both bars reset to 0** for this tank, `decorPlacements` = the theme's 2–3 default starter decor items per §3.13). The previous tank's record is appended to the gallery. ThemePicker dismisses; Home tab refreshes to the new tank scene. (No plant / coral growth state to initialize — those are static decor items, not progressing entities.) |
 
 **Bar-reset semantics (both bars):**
 
-- **Per-tank steps bar resets to 0 on each new tank.** Implemented by snapshotting the lifetime HealthKit steps counter into `Tank.tankStartStepsSnapshot` at tank-creation time; the visible bar shows `(currentLifetimeSteps − tankStartStepsSnapshot) / stepsBudget(forTankOrdinal:)`. The denominator comes from the §3.7.1 ramp (50,000 for tank #1, 75,000 for #2, 100,000 for #3+). The user sees the bar at 0 / *<their tank's budget>* on day 1 of every tank, regardless of how many lifetime steps they've taken. (We can't "reset" HealthKit — it owns the lifetime counter — but we can subtract the snapshot to render the per-tank delta. From the user's perspective the bar is just plainly 0 on tank start.)
+- **Per-tank steps bar resets to 0 on each new tank.** Implemented by snapshotting the lifetime HealthKit steps counter into `Tank.tankStartStepsSnapshot` at tank-creation time; the visible bar shows `(currentLifetimeSteps − tankStartStepsSnapshot) / stepsBudget(forTankOrdinal:)`. The denominator comes from the §3.7.1 ramp (50,000 for tank #1, 75,000 for #2, 100,000 for #3+). The user sees the bar at 0 / *<their tank's budget>* on day 1 of every tank, regardless of how many lifetime steps they've taken. The bar fills across 5 segments. (We can't "reset" HealthKit — it owns the lifetime counter — but we can subtract the snapshot to render the per-tank delta. From the user's perspective the bar is just plainly 0 on tank start.)
 - **Per-tank water bar resets to 0 on each new tank.** Manual water logs against this tank are stored in `Tank.waterLogs: [HydrationEntry]`; the bar shows `Tank.waterLogs.count / 30`. The lifetime hydration log (`@Shared(.fileStorage) hydrationLog`) is the union of all per-tank water logs across all tanks — it accumulates forever and feeds into HealthKit (write back) + advanced-stats correlations.
-- **Lifetime counters never reset:** lifetime steps (HealthKit-owned), lifetime hydration log (forever-accumulating union), "Days active" + "Fish raised" + "Composite score" pills per §3.15. Those drive long-tail stats; the per-tank bars drive the current-tank's completion mechanic.
+- **Lifetime counters never reset:** lifetime steps (HealthKit-owned), lifetime hydration log (forever-accumulating union), "Days active" + "Creatures raised" + "Composite score" pills per §3.15. Those drive long-tail stats; the per-tank bars drive the current-tank's completion mechanic.
 
 **Numerical tuning:**
 
@@ -207,20 +214,54 @@ A tank is **completed** when *every* progress bar reaches its 6th segment (`comp
 | **Steps + water targets — ramped by tank ordinal** | **see ramp table below** *(locked in — same per ordinal across every theme + species; ordinal-based, not theme-based)* | First tank is intentionally easier so the user reaches their first "tank complete" celebration around day 5 (at target pace) — strong onboarding hook, faster fish-attachment loop, faster validation of the walk-and-log mechanic. Second tank steps up. Third+ settles into the steady-state 10-day pacing. The ramp is **never punitive** — it's pro-onboarding, makes the average-step user (~5k/day, not the 10k/day target hitter) reach their first tank completion in a reasonable timeframe. Themes/species do **not** affect the targets — Tropical Reef isn't harder than Freshwater; Deep Sea isn't easier. Variety is via visuals, species, decor, personalities — never via grind. |
 | **Default volume per water log** | **500 mL** *(locked in)* | One standard reusable water bottle. DWA's most common user-set default per review research. Daily intake at 3 logs × 500 mL = 1.5 L — slightly under the medical 2 L recommendation, accepting that the app tracks *logged* hydration, not total intake (users drink coffee, tea, sips between meals without logging). Cumulative tank volume varies by ordinal (15 L for tank #3+ at 30 logs; 7.5 L for tank #1 at 15 logs; 11.5 L for tank #2 at 23 logs). Custom container sizes are a v1.1+ consideration. |
 
-**Ramp table:**
+**Ramp table (5 segments per bar):**
 
-| Tank ordinal | Steps target | Water-log target | Days at target pace (10k steps/day + 3 logs/day) | Per-segment thresholds (1/6, 2/6, …, 6/6) |
+| Tank ordinal | Steps target | Water-log target | Days at target pace (10k steps/day + 3 logs/day) | Per-segment thresholds (1/5, 2/5, …, 5/5) |
 |---|---|---|---|---|
-| **1st tank** | **50,000** | **15 logs** | **5 days** | Steps: 8.3k / 16.7k / 25k / 33.3k / 41.7k / 50k. Water: 2.5 / 5 / 7.5 / 10 / 12.5 / 15 (visually fills as fractional segments) |
-| **2nd tank** | **75,000** | **23 logs** | **~7.5 days** | Steps: 12.5k / 25k / 37.5k / 50k / 62.5k / 75k (clean halves). Water: ~3.8 / 7.7 / 11.5 / 15.3 / 19.2 / 23 (fractional) |
-| **3rd+ tank** | **100,000** | **30 logs** | **10 days** | Steps: 16.7k / 33.3k / 50k / 66.7k / 83.3k / 100k. Water: 5 / 10 / 15 / 20 / 25 / 30 (clean fives) |
+| **1st tank** | **50,000** | **15 logs** | **5 days** | Steps: 10k / 20k / 30k / 40k / 50k *(clean tens)*. Water: **3 / 6 / 9 / 12 / 15** *(clean threes — exactly 1 log/day at target pace fills 1 segment/day)* |
+| **2nd tank** | **75,000** | **23 logs** | **~7.5 days** | Steps: 15k / 30k / 45k / 60k / 75k *(clean fifteens)*. Water: ~4.6 / 9.2 / 13.8 / 18.4 / 23 *(fractional — bar fills via interpolation)* |
+| **3rd+ tank** | **100,000** | **30 logs** | **10 days** | Steps: 20k / 40k / 60k / 80k / 100k *(clean twenties)*. Water: **6 / 12 / 18 / 24 / 30** *(clean sixes)* |
 
-Segment thresholds are derived as `target × (segment / 6)` — the progress bar fills smoothly as raw values cross those thresholds. Fractional water-log thresholds (e.g. *"segment 1 unlocks at 2.5 logs"*) just mean the bar visually fills to ~17% on log #2 and crosses the segment boundary mid-fill on log #3 — handled by interpolation, no special UI needed.
-| **Fish per tank** | **1 fish** *(locked in)* | Direct transposition of PixelPot's "one plant per pot" mechanic. The fish is the tank's star — large enough to read as pixel art (~64–80px sprite on iPhone), nameable, distinct, becomes a pet-like character over the tank's lifecycle (5 days for tank #1, ~7.5 days for #2, 10 days for #3+ at target pace per the ramp). Surrounding environment (plants, coral, decor) has full breathing room. Each completed tank archives to the gallery as a named, recognizable fish — the gallery becomes a roster of characters across tanks (vs. an anonymous "Tank #4" list). |
-| **Log → fish-stage progression** | **5 logs = 1 fish-growth stage** | 30 logs / 5 = 6 stages × 1 segment milestone each. Fish stages: *hatchling → fry → juvenile → adolescent → young adult → mature*. At each segment milestone the fish visibly grows: size doubles, color saturation increases, fin detail develops. Logs 1–4 within a segment fire ripple + clarity ticks only; the segment-boundary log triggers the visible growth event (a celebratory moment). |
+Segment thresholds are derived as `target × (segment / 5)` — the progress bar fills smoothly as raw values cross those thresholds. The 5-segment cadence on tank #1 lands at **exactly 1 stage advance per day** at target pace (3 logs / day = 1 segment / day; 10k steps / day = 1 segment / day) — perfect rhythm for the onboarding tank. The 2nd-tank fractional water thresholds are handled by interpolation; no special UI needed.
+
+**v1.0 species roster** (the user picks one species per tank per §3.7.1's next-tank flow):
+
+| Theme | Species (count) | Notes |
+|---|---|---|
+| **Freshwater** (free) | goldfish, betta, guppy *(3 species, all fish)* | Classic freshwater aquarium inhabitants. All five-stage progression is *hatchling → fry → juvenile → sub-adult → mature*. |
+| **Tropical Reef** (paid) | clownfish, blue tang, angelfish, sea star, octopus *(5 species — 3 fish + 2 invertebrates)* | The marine roster widens here. Sea star and octopus stages use creature-appropriate biology (see stage-name table below). |
+| **Deep Sea** (paid) | anglerfish, lanternfish, gulper eel, jellyfish, giant squid *(5 species — 3 fish + 2 invertebrates)* | Deep-sea wonder species; jellyfish and giant squid extend beyond fish biology. |
+
+**Total v1.0 species count:** 13 (3 free + 10 paid). Provides strong subscription value — paid users get **3.3× the species variety** of free users, plus access to two non-fish phyla (cnidarians = jellyfish; cephalopods = octopus + giant squid; echinoderms = sea star).
+
+**Per-species stage-name display (5 stages, lookup-tabled per species):**
+
+| Species | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Stage 5 (mature) |
+|---|---|---|---|---|---|
+| **Fish** (goldfish, betta, guppy, clownfish, blue tang, angelfish, anglerfish, lanternfish, gulper eel) | hatchling | fry | juvenile | sub-adult | mature |
+| **Sea star** | bipinnaria | brachiolaria | juvenile | sub-adult | adult |
+| **Octopus** | paralarva | juvenile | sub-adult | adult | mature |
+| **Jellyfish** | polyp | ephyra | young medusa | sub-adult medusa | medusa |
+| **Giant squid** | paralarva | juvenile | sub-adult | adult | mature |
+
+The code stores generic `CreatureStage.stage1...stage5`; the UI looks up the biology-correct display name from a per-species table when rendering the species detail sheet (§3.14) and the tank-cumulative caption.
+
+**Personality archetype availability per species (subscriber feature, §3.12):**
+
+| Species | Available archetypes |
+|---|---|
+| All fish | Curious / Calm / Bold / Shy *(full range)* |
+| Octopus | Curious / Calm / Bold / Shy *(full range — octopuses are famously varied in behavior)* |
+| Jellyfish | Calm / Drifting *(2 archetypes — biology constrains the range; gentle drift is the species' nature)* |
+| Sea star | Calm *(single archetype — sea stars don't have meaningful behavioral variance to animate)* |
+| Giant squid | Bold / Curious / Shy *(3 archetypes — squids are predatory and hide; "Calm" doesn't fit)* |
+
+Subscribers get whatever subset applies to their chosen species. The single-archetype species (sea star) still gets the personality system surface — the UI just doesn't offer a picker.
+| **Companions per tank** | **1 marine creature** *(locked in)* | Direct transposition of PixelPot's "one plant per pot" mechanic — the central creature (fish OR non-fish marine inhabitant per the species roster above) is the tank's star. Large enough to read as pixel art (~64–80px sprite on iPhone), nameable, distinct, becomes a pet-like character over the tank's lifecycle (5 days for tank #1, ~7.5 days for #2, 10 days for #3+ at target pace per the ramp). Decor placements (plants, coral, rocks, etc.) have full breathing room. Each completed tank archives to the gallery as a named, recognizable creature — the gallery becomes a roster of characters across tanks (vs. an anonymous "Tank #4" list). |
+| **Log → creature-stage progression** | **N logs = 1 creature-growth stage** *(N varies by ordinal)* | Tank #1: **3 logs = 1 stage** (15 / 5 = 3). Tank #2: **~4.6 logs = 1 stage** (23 / 5, fractional). Tank #3+: **6 logs = 1 stage** (30 / 5 = 6). At each segment milestone the creature visibly grows: size increases, color saturation deepens, biological detail develops (fin/tentacle/limb development depending on species). Logs *between* segment boundaries fire ripple + clarity ticks only; the segment-boundary log triggers the visible growth event. |
 | **Per-log feedback (every tap)** | **Drop-ripple animation + water-clarity tick** | Every log fires a ripple on the water surface and advances a clarity gradient (murky-tinted at log 0 → crystal-clear at log 30). Per-tap visible reward independent of growth events. |
-| **Fish species selection** | **Theme-driven, user-picks-from-list** *(locked in)* | Each tank theme has a 3-fish roster; the user **explicitly picks one species** at tank creation (not RNG) per the next-tank flow above. Plausible v1.0 freshwater roster: goldfish, betta, guppy. Tropical Reef (paid): clownfish, blue tang, angelfish. Deep Sea (paid): anglerfish, lanternfish, gulper eel. Locked into `Tank.fishSpecies` on tank creation; cannot change mid-tank. Free repetition is allowed — picking the same species twice in a row is fine. |
-| **Surrounding environment growth (steps-driven)** | 6 stages, parallel to fish growth | Plants, coral, and sea grass in the tank fill out as the steps bar progresses. Stage 1: bare substrate + sprouts. Stage 6: fully bloomed environment. Both bars combine to produce the "thriving tank" image at completion. |
+| **Companion species selection** | **Theme-driven, user-picks-from-list** *(locked in)* | Each tank theme has a multi-species roster (3 for Freshwater, 5 each for paid themes — see species-roster table above). The user **explicitly picks one species** at tank creation (not RNG) per the next-tank flow above. Locked into `Tank.companionSpecies` on tank creation; cannot change mid-tank. Free repetition is allowed — picking the same species twice in a row is fine. |
+| **Steps bar role** | Motivational only — no in-tank visual growth | The steps bar fills as the user walks (per the ordinal-based ramp), with a small celebration when it hits 5/5. **It does not drive plant / coral / environment growth, does not unlock decor, and does not gate tank completion.** Plants, coral, sea grass, anemones, and all other tank elements are user-placed decor items (per §3.13) — static, no growth states. The tank visual at any point = theme backdrop + substrate + (user-placed decor) + (creature at its current water-driven stage) + (water clarity tinting based on logs). |
 | **Per-segment thresholds within each bar** | Linear (segment N = N/6 of total budget) (`// TODO: confirm`) | Could shift to ease-in or ease-out if early TestFlight users report a "stuck plateau" feeling around the half-bloom transition. |
 | **Sleep & mindful budgets (v1.1 / v1.2)** | TBD | Defer until those features are spec-frozen. |
 
@@ -229,7 +270,8 @@ Segment thresholds are derived as `target × (segment / 6)` — the progress bar
 ```swift
 enum ProgressionBudgets {
     static let defaultWaterLogVolumeML = 500
-    static let logsPerFishStage = 5      // segment count is steps total / 6, water total / 6
+    static let stagesPerCreature = 5     // 5 micro-stages from stage1 (newborn) to stage5 (mature)
+    static let segmentsPerBar = 5        // both bars use 5 segments aligned with the 5 creature stages
 
     static func stepsBudget(forTankOrdinal n: Int) -> Int {
         switch n {
@@ -253,8 +295,9 @@ The "tank ordinal" is the user's lifetime tank number (their 1st-ever / 2nd-ever
 
 **Edge cases:**
 
-- **One bar completes long before the other** — visible in the Home tank card, but no completion event fires until the slower bar catches up. The faster bar's terminal segment animates with a steady "thriving" loop (no further fill required).
-- **User imports historical HealthKit data** that exceeds the steps budget on Day 1 — the steps bar instantly fills to 6/6 (and the steps bar terminal animation plays), but tank completion still waits for the water bar. This is fine — water is a manual habit, the user has to log it forward from install.
+- **Steps bar completes long before the water bar** — fine. The steps-bar 6/6 celebration plays (small animation, "Steps challenge complete!" subtle banner) but doesn't archive the tank. Tank completion still waits on the water bar. Active walkers get a "bonus" mid-tank celebration.
+- **Steps bar never fills during the tank's lifecycle** — also fine. Tank completes on water alone; an inactive walker still gets to mature their fish on schedule.
+- **User imports historical HealthKit data** that exceeds the steps budget on Day 1 — the steps bar instantly fills to 6/6 (terminal animation plays once), but tank completion still waits for the water bar. This is fine — water is a manual habit, the user has to log it forward from install.
 - **User changes theme mid-tank** — not allowed in v1.0; theme is locked at tank start. Reconsider in v1.1+ if reviews ask for it.
 - **Mid-tank abandonment** — **not allowed.** Once a tank is started, the user must run it to completion. There is no "delete this tank and start over" option in v1.0 — that path would invite users to gaming the species-picker (reroll until they get the species they want) and would conflict with §5 principle 1 (*never punish the user* — abandonment is a self-inflicted progress wipe). If a user genuinely picked a fish they regret, they can rename it any time per §3.12 to reframe the relationship. Reconsider in v1.1+ only if review evidence demands it.
 - **User uninstalls + reinstalls** — `currentTank` lives in `@Shared(.fileStorage)` inside the App Group container per STACK.md §2.3. Reinstall on the same Apple ID + iCloud restores it via CloudKit sync (§3.5). Reinstall on a fresh device with no iCloud restore = a new tank.
@@ -267,28 +310,28 @@ The "tank ordinal" is the user's lifetime tank number (their 1st-ever / 2nd-ever
 - **Same-theme repetition is allowed** — paid users can pick Tropical Reef twice in a row, no enforced rotation. The species-picker reroll is the within-theme variety mechanism (paid user can also pick the same species twice in a row if they want).
 - More themes added post-launch as a subscriber benefit.
 
-### 3.9 — Fish gallery
-- **Source:** PP "collect fully bloomed plants in your digital gallery" (proven engagement loop), reframed for Pixfin as a **fish-roster collection** (each completed tank produces exactly one named fish; the gallery is the lifetime collection of those fish, not a thumbnails-of-tanks archive).
-- **Why fish-only and not tank-scene thumbnails:** the named fish is the unique, recognizable artifact of each tank. Tank scenes vary in visual density (sparse early tanks vs decor-heavy later ones) and are expensive to compose into a row; fish portraits are uniform, compact, and pack cleanly into a Pokedex-style grid that reinforces the "collect them all" loop. The decor a user placed in a given tank is a tool they used during that tank's life, not a memory artifact preserved for browsing — decor unlocks are persistent (per §3.13), so users carry their whole catalog into the next tank.
+### 3.9 — Creature gallery
+- **Source:** PP "collect fully bloomed plants in your digital gallery" (proven engagement loop), reframed for Pixfin as a **creature-roster collection** (each completed tank produces exactly one named creature — fish, octopus, jellyfish, sea star, etc.; the gallery is the lifetime collection of those creatures, not a thumbnails-of-tanks archive).
+- **Why creature-only and not tank-scene thumbnails:** the named creature is the unique, recognizable artifact of each tank. Tank scenes vary in visual density (sparse early tanks vs decor-heavy later ones) and are expensive to compose into a row; creature portraits are uniform, compact, and pack cleanly into a Pokedex-style grid that reinforces the "collect them all" loop. The decor a user placed in a given tank is a tool they used during that tank's life, not a memory artifact preserved for browsing — decor unlocks are persistent (per §3.13), so users carry their whole catalog into the next tank.
 - **Gallery cell layout (compact, uniform):**
-  - **Hero:** mature-stage fish sprite at ~80×80 px, rendered against a subtle theme-tinted backdrop (a 4-color gradient cued to the tank's theme: Freshwater = soft green/blue, Tropical Reef = coral/teal, Deep Sea = indigo/black). The backdrop hint communicates theme without rendering the full scene.
-  - **Caption (below the sprite):** fish name in semibold, secondary line is *"[Species] · [N] days"*.
-  - **Optional badge** (subscriber tier only): personality archetype glyph (e.g. *Curious / Calm / Bold / Shy*) overlaid in a corner of the sprite tile.
-- **Layout density:** iPhone shows a 2-column grid (2 fish per row); iPad shows a 4-column grid per §3.0. Fish are uniformly sized — tap any cell to open the full detail view.
-- **Tap → FishDetailView** — opens a full-screen detail view with the species's "did you know?" facts (§3.14), full per-tank stats (days, total steps, total water logs, completion date), the user-editable name, the personality archetype (subscriber-only), and the share affordance below. **Optionally**: a "Re-render this tank" toggle that re-composes the full tank scene (theme backdrop + plants at completion stage + decor placements + the fish) using bundled sprite atlases per STACK.md §5.3 — for users who want to see the full aquarium they once built. Defaulted off in v1.0 (saves render cycles); revisit in v1.1+ if user feedback wants it.
+  - **Hero:** mature-stage creature sprite at ~80×80 px, rendered against a subtle theme-tinted backdrop (a 4-color gradient cued to the tank's theme: Freshwater = soft green/blue, Tropical Reef = coral/teal, Deep Sea = indigo/black). The backdrop hint communicates theme without rendering the full scene.
+  - **Caption (below the sprite):** creature's chosen name in semibold, secondary line is *"[Species] · [N] days"*.
+  - **Optional badge** (subscriber tier only): personality archetype glyph (e.g. *Curious / Calm / Bold / Shy* — subset varies per species per §3.7.1) overlaid in a corner of the sprite tile.
+- **Layout density:** iPhone shows a 2-column grid (2 creatures per row); iPad shows a 4-column grid per §3.0. Creatures are uniformly sized — tap any cell to open the full detail view.
+- **Tap → CreatureDetailView** — opens a full-screen detail view with the species's "did you know?" facts (§3.14), full per-tank stats (days, total steps, total water logs, completion date), the user-editable name, the personality archetype (subscriber-only), and the share affordance below. **Optionally**: a "Re-render this tank" toggle that re-composes the full tank scene (theme backdrop + decor placements + the creature) using bundled sprite atlases per STACK.md §5.3 — for users who want to see the full aquarium they once built. Defaulted off in v1.0 (saves render cycles); revisit in v1.1+ if user feedback wants it.
 - **Shareable as image (TikTok funnel)** — the share affordance lives in **three places**, each rendering at share-time (never persisted):
   - **Home screen** for the current in-progress tank (borrowed from PixelPot's home-screen Share button placement; share at the moment of pride). Renders the **full live tank scene** since the user is looking at it.
-  - **Per-fish in the gallery cell** (long-press → context menu → Share). Renders a polished **fish portrait card** (large fish sprite + name + species + stats — TikTok-friendly aspect ratio).
-  - **Inside FishDetailView** — same fish portrait card render, plus an option (subscribers? everyone?) to render the full tank scene composite for users who want the whole-aquarium share.
+  - **Per-creature in the gallery cell** (long-press → context menu → Share). Renders a polished **creature portrait card** (large creature sprite + name + species + stats — TikTok-friendly aspect ratio).
+  - **Inside CreatureDetailView** — same creature portrait card render, plus an option to render the full tank scene composite for users who want the whole-aquarium share.
 - **Lifetime stats header** at the top of the Gallery tab — three quick numbers:
-  - **Days active** (lead metric — softer than starting with "Fish raised: 0" on Day 1)
-  - **Fish raised** (== number of completed tanks; named "Fish raised" rather than "Tanks completed" to match the fish-roster framing)
-  - **Composite score** — sum of all metrics contributed across every tank ever (single vanity number that grows from Day 1, even before the first fish matures; gives early-stage users a number they can watch climb)
-- **Friendly empty state** when no fish have been raised: *"Your reef awaits"* + clear instruction *"Keep walking and hydrating — your first fish is hatching."* (v1.1 widens the copy to *"…walking, sleeping, and hydrating…"*; v1.2 to *"…walking, sleeping, hydrating, and breathing…"* — phrasing tracks the active metric set per §1's phasing.) Avoid PixelPot's harsh "Plants Grown: 0" framing.
-- **Free tier cap: 3 raised fish.** When a free user matures their 4th fish, the gallery shows the new fish but reveals a "Subscribe to keep your full roster" affordance over the oldest one — the older fish remain visible but can't be added to without subscribing or replacing one in-place. The cap bites in **weeks 3–6** depending on the user's step pace, due to the §3.7.1 ramp:
+  - **Days active** (lead metric — softer than starting with "Creatures raised: 0" on Day 1)
+  - **Creatures raised** (== number of completed tanks; named "Creatures raised" rather than "Tanks completed" to match the creature-roster framing — works whether the matured creature is a fish, octopus, jellyfish, sea star, etc.)
+  - **Composite score** — sum of all metrics contributed across every tank ever (single vanity number that grows from Day 1, even before the first creature matures; gives early-stage users a number they can watch climb)
+- **Friendly empty state** when no creatures have been raised: *"Your reef awaits"* + clear instruction *"Keep walking and hydrating — your first creature is growing."* (v1.1 widens the copy to *"…walking, sleeping, and hydrating…"*; v1.2 to *"…walking, sleeping, hydrating, and breathing…"* — phrasing tracks the active metric set per §1's phasing.) Avoid PixelPot's harsh "Plants Grown: 0" framing.
+- **Free tier cap: 3 raised creatures.** When a free user matures their 4th creature, the gallery shows the new creature but reveals a "Subscribe to keep your full roster" affordance over the oldest one — the older creatures remain visible but can't be added to without subscribing or replacing one in-place. The cap bites in **weeks 3–6** depending on the user's step pace, due to the §3.7.1 ramp:
   - Daily-target hitter (10k steps/day + 3 logs/day): tank #4 starts at day ~22 (5 + 7.5 + 10) → cap pressure first appears around week 3
   - Average user (~5k steps/day + 2 logs/day): tank #4 starts around day ~45 (10 + 15 + 20) → cap pressure around week 6–7
-  By the time the cap bites, the user has named 3 distinct fish across 3 (theme-locked) Freshwater tanks and developed real emotional attachment — the conversion lever lands at the right moment without feeling rushed. Subscribers (any tier — Yearly, Monthly, or Lifetime) see unlimited gallery.
+  By the time the cap bites, the user has named 3 distinct creatures across 3 (theme-locked) Freshwater tanks and developed real emotional attachment — the conversion lever lands at the right moment without feeling rushed. Subscribers (any tier — Yearly, Monthly, or Lifetime) see unlimited gallery.
 
 ### 3.10 — Onboarding (value-first, permissions after)
 
@@ -300,9 +343,9 @@ The "tank ordinal" is the user's lifetime tank number (their 1st-ever / 2nd-ever
 
 | # | Screen | Headline | Subhead | CTA |
 |---|---|---|---|---|
-| 1 | Concept | **Your habits, your aquarium** | Walking grows your coral and plants. Drinking water grows the fish you'll name and watch mature. | Next |
+| 1 | Concept | **Your habits, your aquarium** | Drink water to grow the fish, octopus, jellyfish, or sea star at the heart of your tank. Walking fills your daily steps progress. | Next |
 | 2 | Surface | **Right on your home screen** | Watch your aquarium come to life on your home screen widget. | Next |
-| 3 | Depth | **Real species, real stories** | Tap any fish to learn its species and the world it lives in. | Next |
+| 3 | Depth | **Real species, real stories** | Tap any marine creature to learn its species and the world it lives in. | Next |
 | 4 | HealthKit | **Connect Health** | We'll read your steps from Apple Health and write your water intake back. We never share this data. | Connect → opens Apple's system sheet (toggles: Steps read + Water Intake write) |
 | 5 | Notifications + quiet hours | **Stay in the loop** | Get a tap when something blooms. Set quiet hours so we never wake you. | Allow → notifications permission + inline quiet-hours time picker on the same screen |
 
@@ -323,32 +366,34 @@ The "tank ordinal" is the user's lifetime tank number (their 1st-ever / 2nd-ever
 - VoiceOver labels for tank state ("Coral 60% complete, 3 rare fish present")
 - High-contrast mode
 
-### 3.12 — Fish naming + personality
+### 3.12 — Creature naming + personality
 - **Source:** DWA "wish I could name my fish" (star patty + multiple others); PP: 1 reviewer wanted customization. **[Strong]** evidence — promoted from v2 backlog.
-- **One fish per tank** (per §3.7.1) means naming is the central, default behavior — every tank prompts the user to name their fish on creation, and the name follows the fish into the gallery on completion. Naming is no longer a discoverable advanced feature; it's a baseline expectation.
-- **Single tap** on the fish → in-place reaction animation (see §3.2) — small delight, no UI takeover
-- **Long-press** on the fish → opens detail sheet with editable name, species, personality traits, and "did you know?" facts (links to §3.14 educational layer). The detail sheet is the principal way users browse encyclopedia content for the species in their current tank.
+- **One creature per tank** (per §3.7.1) means naming is the central, default behavior — every tank prompts the user to name their creature on creation, and the name follows the creature into the gallery on completion. Naming is no longer a discoverable advanced feature; it's a baseline expectation.
+- **Single tap** on the creature → in-place reaction animation (see §3.2) — small delight, no UI takeover
+- **Long-press** on the creature → opens detail sheet with editable name, species, personality traits, and "did you know?" facts (links to §3.14 educational layer). The detail sheet is the principal way users browse encyclopedia content for the species in their current tank.
 - **Naming is free** — pet-style attachment is a baseline expectation, not a premium gate. Default name is the species in lowercase (*"betta," "guppy"*) with an inline rename affordance visible on tank creation.
-- **Personality system is subscriber-only** — 4–6 personality archetypes per species (*"Curious," "Calm," "Bold," "Shy"*) with subtle behavioral effects on swim patterns and reaction animations. With one fish per tank, the personality choice has unmistakable visible impact (vs. being a small one-of-many flavor across 30 fish).
+- **Personality system is subscriber-only** — up to 4 personality archetypes per species (*"Curious," "Calm," "Bold," "Shy"*) with subtle behavioral effects on movement patterns and reaction animations. The available subset varies per species per the §3.7.1 personality availability table (e.g. sea star = Calm only; jellyfish = Calm/Drifting; fish + octopus = full range). With one creature per tank, the personality choice has unmistakable visible impact (vs. being a small one-of-many flavor across many creatures).
 - Names + species + personality persist into the gallery — a completed tank's fish is permanently part of the user's named-fish roster.
 
 ### 3.13 — Tank decor store
 - **Source:** DWA "wish I could buy decorations" (allthecoolnicknameweretaken172), "little store from points earned" (Redvelvcake), detailed customization request (me-,-). **[Strong]** evidence — promoted from v2 backlog.
-- In-tank cosmetic items: rocks, anchors, treasure chests, ornaments, sand colors, plants, background variants.
+- In-tank cosmetic items: **everything visual besides the central creature** — rocks, anchors, treasure chests, ornaments, sand colors, plants, coral, sea grass, anemones, kelp, bioluminescent algae, geodes, shipwrecks, background variants. All decor is **static** (no growth states); items live in the catalog and the user drags them into the tank scene from the decor drawer.
+
+**Decor vs. live-creature disambiguation** — some species (anemones, jellyfish, sea stars) appear in both the decor catalog (as static placements) and the §3.7.1 species roster (as live, named creatures when chosen as a tank's central inhabitant). They are visually distinct: the **decor versions** are smaller, stationary, ambient (multiple can be placed in a tank); the **live versions** are larger, named, and progress through the 5-stage growth ladder when picked as the tank's central creature. A tank can have both — for example, a Tropical Reef tank with a live octopus as its central creature can ALSO have multiple sea anemones placed as decor. The two layers don't conflict.
 
 **Catalog scope (hybrid):**
 
 | Item flavor | Available in |
 |---|---|
-| **Universal** (gravel, basic rocks, generic plants, sand colors) | Any theme — Freshwater + Tropical Reef + Deep Sea |
-| **Themed** (River Stones / Driftwood → Freshwater; Sunken Galleon / Anemone Cluster → Tropical Reef; Bioluminescent Geode / Black Smoker → Deep Sea) | Only that theme's tanks |
+| **Universal** (gravel, basic rocks, generic plants, sand colors, basic sea grass) | Any theme — Freshwater + Tropical Reef + Deep Sea |
+| **Themed** (River Stones / Driftwood → Freshwater; Sunken Galleon / Anemone Cluster / Coral Branch → Tropical Reef; Bioluminescent Geode / Black Smoker / Tubeworm Cluster → Deep Sea) | Only that theme's tanks |
 
 The decor catalog screen has a "Shared" tab + a tab per unlocked theme. Free users see Shared + Freshwater. Subscribers see all four tabs.
 
 **Acquisition (two paths, not separate IAPs):**
 
 - **Free decor (~50% of catalog):** unlocked via gameplay milestones (e.g., 5th tank completion → *"Coral Cluster"*, 30-day streak → *"Driftwood"*). Free users can fully decorate their Freshwater tanks from this earnable catalog.
-- **Premium decor (~50% of catalog):** access requires an active subscription (Yearly / Monthly / Lifetime). Refreshed monthly with seasonal / themed drops per §4's "early access to themed content drops" promise.
+- **Premium decor (~50% of catalog):** access requires an active subscription (Yearly / Monthly / Lifetime). v1.0 ships a fixed premium catalog at launch — no monthly drops, no seasonal packs, no early-access tiering. Monthly seasonal drops were considered as a paid-tier engagement loop but deferred to v2 (per §6) to avoid the implementation complexity (date-gated catalog + ongoing content production cadence) and the "Monthly subscriber feels demoted" risk if Yearly users got new items first.
 
 **Unlock persistence (per-account, forever):**
 
@@ -372,7 +417,7 @@ This preserves §5 principle 1 (*never punish the user* — no rug-pull on compl
 - Tank creation uses the next-tank flow per §3.7.1 — no decor picker step, just theme + species + name.
 - New tank starts with **2–3 default decor items** appropriate to the theme so the tank doesn't look empty on day 1 (Freshwater default: light gravel + 1 generic plant + 1 small rock; Tropical Reef default: white sand + 1 small coral + 1 anemone; Deep Sea default: black sand + 1 deep-sea rock + 1 bioluminescent algae).
 - The user can open the decor drawer (a tab on the Home tank card) at any time mid-tank → drag-to-place items from their catalog into the live tank scene; drag-to-remove returns items to the drawer; **mid-tank rearrangement is allowed** (decor is a creative outlet, not a progress mechanic — letting users tinker is pro-engagement).
-- Placement state is per-tank: decor on the currently-active tank persists in `currentTank.decorPlacements`; the placement set is archived with the tank's gallery record (so the optional "re-render this tank" detail-view feature in §3.9 can recompose the full scene later), but it is **not displayed in the gallery cell** — gallery cells show the matured fish portrait only.
+- Placement state is per-tank: decor on the currently-active tank persists in `currentTank.decorPlacements`; the placement set is archived with the tank's gallery record (so the optional "re-render this tank" detail-view feature in §3.9 can recompose the full scene later), but it is **not displayed in the gallery cell** — gallery cells show the matured creature portrait only.
 
 ### 3.14 — Educational layer
 - **Source:** PP 3★ critique (2bmm0): "tulips sprout from dicotyledons, 3 tulips bloom from one branch — doesn't match real plants, feels off." **[Strong]** evidence — promoted from v2 backlog.
@@ -387,12 +432,12 @@ This preserves §5 principle 1 (*never punish the user* — no rug-pull on compl
 ### 3.15 — Top-bar quick-stat pills
 - **Source:** PixelPot home-screen pattern — three small pill-shaped counters in the top-right of the home screen (gallery / plants / premium currency). Quick-glance vanity numbers without taking layout space.
 - Three pills in the top-right of the home screen:
-  - **Fish raised** (lifetime — primary vanity number; equals the number of completed tanks since each tank produces exactly one matured fish per §3.7.1)
+  - **Creatures raised** (lifetime — primary vanity number; equals the number of completed tanks since each tank produces exactly one matured creature per §3.7.1, whether fish or non-fish)
   - **Decor items unlocked** (encourages catalog completion, ties to §3.13)
   - **Days active** (streak-adjacent without the streak-loss punishment that violates §5 principle 1)
 - **Liquid Glass material** for the pill backgrounds (per STACK.md §3.0); concentric corner radii match the surrounding tank card
 - Each pill is **tappable** to navigate to the corresponding detail surface: Tanks → Gallery, Decor → Decor Store, Days → expanded stats
-- For active subscribers, a fourth pill optionally shows **"Days remaining in this seasonal pack"** while a themed decor drop is in its limited-time window — gentle scarcity nudge, never a countdown nag
+- *(A fourth subscriber-only pill showing "Days remaining in this seasonal pack" was considered alongside seasonal drops — both deferred to v2 backlog per §6.)*
 
 ### 3.16 — Paywall presentation
 
@@ -513,10 +558,10 @@ Switches to standard 30% only if/when annual revenue exceeds $1M.
 - Premium themes: Tropical Reef + Deep Sea (free has Freshwater)
 - Unlimited gallery (free capped at 3 completed tanks)
 - All three encyclopedias (Freshwater + Tropical Reef + Deep Sea)
-- Advanced stats: weekly habit pattern + tank growth correlations
 - Fish personality system (free users can name fish; sub unlocks 4-6 personality archetypes per species + subtle behavioral effects)
-- Premium decor catalog (~50% of decor items, refreshed monthly with seasonal/themed drops; the other ~50% unlocks via gameplay progression for free users)
-- Early access to seasonal / themed content drops
+- Premium decor catalog (~50% of decor items at launch; the other ~50% unlocks via gameplay progression for free users)
+
+*(Advanced stats — weekly habit patterns, day-of-week heatmaps, per-fish tank breakdowns, personal records — was considered for v1.0 but deferred to the §6 v2 backlog. The other paid levers above are strong enough on their own; advanced stats is post-launch polish.)*
 
 ### Free tier (always usable)
 
@@ -526,7 +571,7 @@ Switches to standard 30% only if/when annual revenue exceeds $1M.
 - HealthKit + Apple Watch integration
 - iCloud sync — **never paywalled** (universal principle from §5)
 - Up to 3 completed tanks in gallery — the cap bites in **weeks 3–6** depending on user pace (§3.9 has the ramp-aware breakdown). With the §3.7.1 onboarding ramp (50k / 75k / 100k steps for tanks #1 / #2 / #3+), a daily-target user reaches the cap around week 3, an average user around week 6 — both well within the post-attachment window. Conversion lever, not a punishment.
-- Fish naming (full naming UI — only personality archetypes are paywalled)
+- Creature naming (full naming UI — only personality archetypes are paywalled)
 - Basic decor catalog (~50% of decor items, unlocked via gameplay progression milestones)
 - **Freshwater encyclopedia** — full "did you know" facts for every species accessible to the free tier. Tropical Reef and Deep Sea encyclopedia sections are subscriber-only (paired with the themes that contain those species; per §3.14)
 - **No ads** — ever (the app is ad-free for free and paid users alike)
@@ -619,6 +664,10 @@ Ordered by evidence strength, then estimated value:
 6. **[Inference] Streak insurance** (no shame, freeze streaks during sick days) — no reviewer requested this directly. Inferred from DWA "no punishment when you miss a day" being a recurring 5★ positive theme; extends the principle to streaks.
 
 7. **[Inference] Apple Health "trends" widget** (weekly habit pattern overlaid on tank growth) — no review evidence. My synthesis; could be a strong engagement loop, but unvalidated.
+
+8. **[Inference] Advanced stats screen** (subscriber-only) — `InsightsView` with 30-day step + water bar charts, day-of-week habit heatmap, per-fish tank breakdowns (days to complete, peak day, daily-effort distribution), and personal records (fastest tank, longest active streak, max steps/water in a day). Optional v1.1+ extension: tank-growth correlation chart overlaying fish growth-stage line against step + water bars across the tank's lifecycle. **Deferred from v1.0** — the other paid levers (premium themes, fish personalities, premium decor, all encyclopedias, unlimited fish roster) are strong enough alone for v1.0; advanced stats is post-launch polish. Surface via a 4th subscriber-only "Insights" pill on the Home top-bar (§3.15) + a Settings entry, both opening the same modal sheet. UI surface and data sources are already covered by HealthKit + the per-tank gallery records, so the implementation is mostly chart engineering, not data engineering.
+
+9. **[Inference] Monthly seasonal decor drops + early-access tiering** — premium decor catalog refreshes each month with new themed packs (e.g., October haunted shipwreck, December winter ice geode, summer kelp forest). Yearly subscribers see new drops first (e.g., 14 days before Monthly subscribers); the §3.15 "Days remaining in this seasonal pack" pill becomes a gentle scarcity nudge while a drop is in its limited-time window. **Deferred from v1.0** because (a) it requires either monthly App Store releases or a date-gated bundled catalog (~12 months of art shipped at launch), (b) it requires sustained content production cadence we haven't committed to, and (c) the "Monthly subscriber feels demoted" risk if Yearly users get new content first conflicts with §5 principle 1. Reconsider in v1.1+ once content production cadence is proven and we can decide whether early-access tiering is worth the Monthly-tier UX cost.
 
 **Stewardship rule:** before promoting any [Weak] or [Inference] item to an actual sprint, validate with TestFlight beta users or run fresh review mining (`mcp__appkittie__get_app_reviews` on Pixfin's own reviews once launched). Don't build features on assumed demand.
 

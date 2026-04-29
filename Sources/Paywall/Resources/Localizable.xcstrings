@@ -8,7 +8,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Steps + water grow your tank · Freshwater theme · Home-screen widget · iCloud sync · Up to 3 saved tanks · Freshwater encyclopedia"
+            "value" : "Drink water to grow your fish · Freshwater theme · Home-screen widget · iCloud sync · Up to 3 raised fish · Freshwater encyclopedia"
           }
         }
       }
@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything in Free · Tropical Reef + Deep Sea themes · All 3 encyclopedias · Fish personalities · Premium decor · Advanced stats · Unlimited gallery"
+            "value" : "Everything in Free · Tropical Reef + Deep Sea themes · 10 marine species (vs Free's 3 fish) · All 3 encyclopedias · Creature personalities · Premium decor · Unlimited roster"
           }
         }
       }
@@ -80,7 +80,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything in Monthly · Best value · Early access to seasonal content drops · All 3 encyclopedias included"
+            "value" : "Everything in Monthly · Best value"
           }
         }
       }
@@ -285,18 +285,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Personalities"
-          }
-        }
-      }
-    },
-    "Paywall.Gallery.Stats" : {
-      "comment" : "Gallery tile label — advanced stats category",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stats"
           }
         }
       }
