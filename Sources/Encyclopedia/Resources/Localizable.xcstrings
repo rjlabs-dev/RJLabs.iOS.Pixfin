@@ -1,0 +1,960 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Encyclopedia.Conservation.CriticallyEndangered" : {
+      "comment" : "IUCN Red List label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Critically Endangered"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Conservation.DataDeficient" : {
+      "comment" : "IUCN Red List label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data Deficient"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Conservation.Endangered" : {
+      "comment" : "IUCN Red List label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endangered"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Conservation.LeastConcern" : {
+      "comment" : "IUCN Red List label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Least Concern"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Conservation.NearThreatened" : {
+      "comment" : "IUCN Red List label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Near Threatened"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Conservation.Vulnerable" : {
+      "comment" : "IUCN Red List label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vulnerable"
+          }
+        }
+      }
+    },
+    "Encyclopedia.CTA.Close" : {
+      "comment" : "Accessibility label for the close button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Detail.DidYouKnow" : {
+      "comment" : "Header above the species facts",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Did you know?"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Detail.Stages" : {
+      "comment" : "Header above the life-stage list",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Life stages"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Locked.DeepSea.Subtitle" : {
+      "comment" : "Subtitle on the locked Deep Sea section CTA",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anglerfish, gulper eels, jellyfish, and the legendary giant squid."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Locked.DeepSea.Title" : {
+      "comment" : "Title on the locked Deep Sea section CTA",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribe to explore Deep Sea"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Locked.Freshwater.Subtitle" : {
+
+    },
+    "Encyclopedia.Locked.Freshwater.Title" : {
+
+    },
+    "Encyclopedia.Locked.TropicalReef.Subtitle" : {
+      "comment" : "Subtitle on the locked Tropical Reef section CTA",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clownfish, blue tang, sea stars, octopuses and more."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Locked.TropicalReef.Title" : {
+      "comment" : "Title on the locked Tropical Reef section CTA",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribe to explore Tropical Reef"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Section.DeepSea" : {
+      "comment" : "Theme section header",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Sea"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Section.Freshwater" : {
+      "comment" : "Theme section header",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freshwater"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Section.TropicalReef" : {
+      "comment" : "Theme section header",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tropical Reef"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.%@.Description" : {
+
+    },
+    "Encyclopedia.Species.%@.Fact%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Encyclopedia.Species.%1$@.Fact%2$lld"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.%@.Name" : {
+
+    },
+    "Encyclopedia.Species.angelfish.Description" : {
+      "comment" : "Angelfish — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tall, graceful Amazon basin cichlid with sweeping triangular fins."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.angelfish.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their flattened body shape lets them slip between submerged tree roots in flooded rainforests."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.angelfish.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Native to the slow waters of the Amazon, Orinoco, and Essequibo river basins in South America."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.angelfish.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mated pairs perform elaborate courtship dances and care for their fry as a team."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.angelfish.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angelfish"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.anglerfish.Description" : {
+      "comment" : "Anglerfish — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A deep-sea predator that dangles a glowing lure to attract prey in the lightless midnight zone."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.anglerfish.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their bioluminescent lure is powered by symbiotic bacteria living inside the fleshy bulb."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.anglerfish.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They live thousands of metres below the surface where sunlight never reaches."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.anglerfish.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In some species the tiny male permanently fuses to the female and shares her bloodstream for life."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.anglerfish.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anglerfish"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.betta.Description" : {
+      "comment" : "Betta — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A vivid Southeast Asian labyrinth fish capable of breathing surface air through a specialised organ."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.betta.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bettas can gulp air from above the waterline thanks to their labyrinth organ — handy in low-oxygen rice paddies."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.betta.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the wild they live in shallow streams, ditches, and floodplains across Thailand, Cambodia, and Vietnam."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.betta.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wild bettas are vulnerable due to habitat loss; the bright pet variants you see are selectively bred descendants."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.betta.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siamese Fighting Fish"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blueTang.Description" : {
+      "comment" : "Blue Tang — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A vivid blue-and-yellow surgeonfish from Indo-Pacific reefs, named for the scalpel-like spine on its tail."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blueTang.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A retractable spine near the tail can flick out like a switchblade for defence."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blueTang.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They roam in schools across coral reefs from East Africa to Samoa, grazing on algae."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blueTang.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juveniles are bright yellow with blue accents; the famous all-blue colour appears only in adults."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blueTang.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blue Tang"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.clownfish.Description" : {
+      "comment" : "Clownfish — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reef-dwelling damselfish that lives in symbiosis with stinging sea anemones."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.clownfish.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clownfish are immune to anemone stings thanks to a protective mucus coating on their skin."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.clownfish.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every clownfish is born male; the dominant fish in a group can change sex to female if needed."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.clownfish.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They live in pairs or small groups inside a single anemone, fiercely defending it from intruders."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.clownfish.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clownfish"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.giantSquid.Description" : {
+      "comment" : "Giant Squid — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A legendary deep-sea cephalopod, the inspiration for centuries of kraken stories."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.giantSquid.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their eyes are the largest in the animal kingdom — the size of dinner plates — to spot faint light at depth."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.giantSquid.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They live in the deep ocean across the world, only rarely seen alive by humans."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.giantSquid.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sperm whales hunt them in the deep, and many whales bear ring-shaped scars from squid suckers."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.giantSquid.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giant Squid"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.goldfish.Description" : {
+      "comment" : "Goldfish — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A hardy domesticated freshwater fish, descended from wild Asian carp and bred for colour over a thousand years."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.goldfish.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goldfish recognise their owners by sight and can be trained to swim through hoops."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.goldfish.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Native to slow-moving rivers and ponds across East Asia, they've been kept as pets since the Tang Dynasty."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.goldfish.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A goldfish's memory lasts months, not three seconds — the old myth has been debunked many times."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.goldfish.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goldfish"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.gulperEel.Description" : {
+      "comment" : "Gulper Eel — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bizarre deep-sea eel whose enormous hinged jaw can swallow prey larger than itself."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.gulperEel.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its jaw unhinges like a pelican's bill, letting it engulf much larger prey in one gulp."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.gulperEel.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It glides through the bathyal and abyssal zones of every ocean, far below the reach of sunlight."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.gulperEel.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A long, whip-thin tail tipped with a glowing organ helps lure curious prey into the trap."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.gulperEel.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gulper Eel"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.guppy.Description" : {
+      "comment" : "Guppy — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tiny live-bearing freshwater fish from South America, famous for spectacular tail patterns."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.guppy.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guppies give birth to live young instead of laying eggs — a rarity among small freshwater fish."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.guppy.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originally from the streams of Trinidad and the Guianas, they now live wild on every continent except Antarctica."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.guppy.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Different populations evolve different colours based on local predators — bolder colour where predators are fewer."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.guppy.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guppy"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.jellyfish.Description" : {
+      "comment" : "Jellyfish — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A translucent gelatinous animal that drifts on ocean currents using a slow, rhythmic bell pulse."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.jellyfish.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jellyfish are over 95% water and have no brain, heart, or bones."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.jellyfish.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They drift through coastal seas worldwide, propelled by the slow contraction of their bell."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.jellyfish.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One related species, Turritopsis dohrnii, can rewind its life cycle to a juvenile stage — apparent biological immortality."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.jellyfish.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moon Jellyfish"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.lanternfish.Description" : {
+      "comment" : "Lanternfish — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A small bioluminescent fish that makes up most of the planet's deep-sea biomass."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.lanternfish.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanternfish glow with patterns of photophores that camouflage them against faint downwelling light."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.lanternfish.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every night they migrate hundreds of metres up to feed, then dive back before dawn — Earth's largest animal migration."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.lanternfish.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There may be more lanternfish in the ocean than all other ocean fish combined."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.lanternfish.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanternfish"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.octopus.Description" : {
+      "comment" : "Octopus — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A famously intelligent cephalopod with eight arms, three hearts, and blue copper-based blood."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.octopus.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Octopuses can solve puzzles, open jars, and use tools like coconut shells as portable shelters."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.octopus.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They live in dens across rocky reefs worldwide, hunting crabs and clams at dusk."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.octopus.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two of their three hearts pump blood to the gills; the third stops beating when they swim."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.octopus.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Octopus"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.seaStar.Description" : {
+      "comment" : "Sea Star — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A five-armed echinoderm that crawls across the seabed using thousands of tiny tube feet."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.seaStar.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sea stars can regrow lost arms — and a few species can grow an entire body from a single arm."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.seaStar.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They eat shellfish by everting their stomach outside their body and digesting prey externally."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.seaStar.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found from tide pools to the deep sea, they have no brain — just a decentralised nerve net."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.seaStar.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sea Star"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Title" : {
+      "comment" : "Top-of-screen navigation title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encyclopedia"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

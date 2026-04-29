@@ -41,7 +41,7 @@ Multi-metric is the long-term vision but it's **unproven in this product categor
 - **Each new metric becomes a re-engagement event.** Adding sleep at v1.1 is a push notification + App Store update screenshot — better marketing than launching with everything at once and never having "what's new" copy.
 - **Onboarding shrinks.** v1 HealthKit screen requests 2 permissions (steps read + water write) instead of 4. Notifications screen unchanged. Sleep + mindful permissions deferred to in-app prompts when those features ship.
 
-**The differentiation argument still holds.** "Multi-metric vs single-metric" is the v1.2 framing. v1.0 differentiation lives in the rest of the stack — aquarium vs garden, fluid creature animation (fish + octopus + jellyfish + sea star + giant squid), real-species educational layer, decor catalog with progression unlocks, creature naming + personality system, Liquid Glass + light/dark + iPad-first chrome, ad-free + privacy-strong stance. That stack alone is substantially differentiated from PixelPot. Multi-metric is the icing, not the cake.
+**The differentiation argument still holds.** "Multi-metric vs single-metric" is the v1.2 framing. v1.0 differentiation lives in the rest of the stack — aquarium vs garden, fluid creature animation (fish + octopus + jellyfish + sea star + giant squid), real-species educational layer, decor catalog with progression unlocks, creature naming, Liquid Glass + light/dark + iPad-first chrome, ad-free + privacy-strong stance. That stack alone is substantially differentiated from PixelPot. Multi-metric is the icing, not the cake.
 
 **Validated demand (App Store keyword research, AppKittie):**
 - "virtual aquarium" — popularity 28 in both US + GB (cross-market signal)
@@ -211,7 +211,7 @@ Across all versions, **water is always the only gating bar.** Other metrics are 
 
 | Question | v1.0 value | Notes |
 |---|---|---|
-| **Steps + water targets — ramped by tank ordinal** | **see ramp table below** *(locked in — same per ordinal across every theme + species; ordinal-based, not theme-based)* | First tank is intentionally easier so the user reaches their first "tank complete" celebration around day 5 (at target pace) — strong onboarding hook, faster fish-attachment loop, faster validation of the walk-and-log mechanic. Second tank steps up. Third+ settles into the steady-state 10-day pacing. The ramp is **never punitive** — it's pro-onboarding, makes the average-step user (~5k/day, not the 10k/day target hitter) reach their first tank completion in a reasonable timeframe. Themes/species do **not** affect the targets — Tropical Reef isn't harder than Freshwater; Deep Sea isn't easier. Variety is via visuals, species, decor, personalities — never via grind. |
+| **Steps + water targets — ramped by tank ordinal** | **see ramp table below** *(locked in — same per ordinal across every theme + species; ordinal-based, not theme-based)* | First tank is intentionally easier so the user reaches their first "tank complete" celebration around day 5 (at target pace) — strong onboarding hook, faster fish-attachment loop, faster validation of the walk-and-log mechanic. Second tank steps up. Third+ settles into the steady-state 10-day pacing. The ramp is **never punitive** — it's pro-onboarding, makes the average-step user (~5k/day, not the 10k/day target hitter) reach their first tank completion in a reasonable timeframe. Themes/species do **not** affect the targets — Tropical Reef isn't harder than Freshwater; Deep Sea isn't easier. Variety is via visuals, species, decor — never via grind. |
 | **Default volume per water log** | **500 mL** *(locked in)* | One standard reusable water bottle. DWA's most common user-set default per review research. Daily intake at 3 logs × 500 mL = 1.5 L — slightly under the medical 2 L recommendation, accepting that the app tracks *logged* hydration, not total intake (users drink coffee, tea, sips between meals without logging). Cumulative tank volume varies by ordinal (15 L for tank #3+ at 30 logs; 7.5 L for tank #1 at 15 logs; 11.5 L for tank #2 at 23 logs). Custom container sizes are a v1.1+ consideration. |
 
 **Ramp table (5 segments per bar):**
@@ -246,17 +246,6 @@ Segment thresholds are derived as `target × (segment / 5)` — the progress bar
 
 The code stores generic `CreatureStage.stage1...stage5`; the UI looks up the biology-correct display name from a per-species table when rendering the species detail sheet (§3.14) and the tank-cumulative caption.
 
-**Personality archetype availability per species (subscriber feature, §3.12):**
-
-| Species | Available archetypes |
-|---|---|
-| All fish | Curious / Calm / Bold / Shy *(full range)* |
-| Octopus | Curious / Calm / Bold / Shy *(full range — octopuses are famously varied in behavior)* |
-| Jellyfish | Calm / Drifting *(2 archetypes — biology constrains the range; gentle drift is the species' nature)* |
-| Sea star | Calm *(single archetype — sea stars don't have meaningful behavioral variance to animate)* |
-| Giant squid | Bold / Curious / Shy *(3 archetypes — squids are predatory and hide; "Calm" doesn't fit)* |
-
-Subscribers get whatever subset applies to their chosen species. The single-archetype species (sea star) still gets the personality system surface — the UI just doesn't offer a picker.
 | **Companions per tank** | **1 marine creature** *(locked in)* | Direct transposition of PixelPot's "one plant per pot" mechanic — the central creature (fish OR non-fish marine inhabitant per the species roster above) is the tank's star. Large enough to read as pixel art (~64–80px sprite on iPhone), nameable, distinct, becomes a pet-like character over the tank's lifecycle (5 days for tank #1, ~7.5 days for #2, 10 days for #3+ at target pace per the ramp). Decor placements (plants, coral, rocks, etc.) have full breathing room. Each completed tank archives to the gallery as a named, recognizable creature — the gallery becomes a roster of characters across tanks (vs. an anonymous "Tank #4" list). |
 | **Log → creature-stage progression** | **N logs = 1 creature-growth stage** *(N varies by ordinal)* | Tank #1: **3 logs = 1 stage** (15 / 5 = 3). Tank #2: **~4.6 logs = 1 stage** (23 / 5, fractional). Tank #3+: **6 logs = 1 stage** (30 / 5 = 6). At each segment milestone the creature visibly grows: size increases, color saturation deepens, biological detail develops (fin/tentacle/limb development depending on species). Logs *between* segment boundaries fire ripple + clarity ticks only; the segment-boundary log triggers the visible growth event. |
 | **Per-log feedback (every tap)** | **Drop-ripple animation + water-clarity tick** | Every log fires a ripple on the water surface and advances a clarity gradient (murky-tinted at log 0 → crystal-clear at log 30). Per-tap visible reward independent of growth events. |
@@ -316,9 +305,9 @@ The "tank ordinal" is the user's lifetime tank number (their 1st-ever / 2nd-ever
 - **Gallery cell layout (compact, uniform):**
   - **Hero:** mature-stage creature sprite at ~80×80 px, rendered against a subtle theme-tinted backdrop (a 4-color gradient cued to the tank's theme: Freshwater = soft green/blue, Tropical Reef = coral/teal, Deep Sea = indigo/black). The backdrop hint communicates theme without rendering the full scene.
   - **Caption (below the sprite):** creature's chosen name in semibold, secondary line is *"[Species] · [N] days"*.
-  - **Optional badge** (subscriber tier only): personality archetype glyph (e.g. *Curious / Calm / Bold / Shy* — subset varies per species per §3.7.1) overlaid in a corner of the sprite tile.
+  - *(No personality / archetype badge — personality system is not in v1.)*
 - **Layout density:** iPhone shows a 2-column grid (2 creatures per row); iPad shows a 4-column grid per §3.0. Creatures are uniformly sized — tap any cell to open the full detail view.
-- **Tap → CreatureDetailView** — opens a full-screen detail view with the species's "did you know?" facts (§3.14), full per-tank stats (days, total steps, total water logs, completion date), the user-editable name, the personality archetype (subscriber-only), and the share affordance below. **Optionally**: a "Re-render this tank" toggle that re-composes the full tank scene (theme backdrop + decor placements + the creature) using bundled sprite atlases per STACK.md §5.3 — for users who want to see the full aquarium they once built. Defaulted off in v1.0 (saves render cycles); revisit in v1.1+ if user feedback wants it.
+- **Tap → CreatureDetailView** — opens a full-screen detail view with the species's "did you know?" facts (§3.14), full per-tank stats (days, total steps, total water logs, completion date), the user-editable name, and the share affordance below. **Optionally**: a "Re-render this tank" toggle that re-composes the full tank scene (theme backdrop + decor placements + the creature) using bundled sprite atlases per STACK.md §5.3 — for users who want to see the full aquarium they once built. Defaulted off in v1.0 (saves render cycles); revisit in v1.1+ if user feedback wants it.
 - **Shareable as image (TikTok funnel)** — the share affordance lives in **three places**, each rendering at share-time (never persisted):
   - **Home screen** for the current in-progress tank (borrowed from PixelPot's home-screen Share button placement; share at the moment of pride). Renders the **full live tank scene** since the user is looking at it.
   - **Per-creature in the gallery cell** (long-press → context menu → Share). Renders a polished **creature portrait card** (large creature sprite + name + species + stats — TikTok-friendly aspect ratio).
@@ -366,14 +355,14 @@ The "tank ordinal" is the user's lifetime tank number (their 1st-ever / 2nd-ever
 - VoiceOver labels for tank state ("Coral 60% complete, 3 rare fish present")
 - High-contrast mode
 
-### 3.12 — Creature naming + personality
+### 3.12 — Creature naming
 - **Source:** DWA "wish I could name my fish" (star patty + multiple others); PP: 1 reviewer wanted customization. **[Strong]** evidence — promoted from v2 backlog.
 - **One creature per tank** (per §3.7.1) means naming is the central, default behavior — every tank prompts the user to name their creature on creation, and the name follows the creature into the gallery on completion. Naming is no longer a discoverable advanced feature; it's a baseline expectation.
 - **Single tap** on the creature → in-place reaction animation (see §3.2) — small delight, no UI takeover
-- **Long-press** on the creature → opens detail sheet with editable name, species, personality traits, and "did you know?" facts (links to §3.14 educational layer). The detail sheet is the principal way users browse encyclopedia content for the species in their current tank.
+- **Long-press** on the creature → opens detail sheet with editable name, species, and "did you know?" facts (links to §3.14 educational layer). The detail sheet is the principal way users browse encyclopedia content for the species in their current tank.
 - **Naming is free** — pet-style attachment is a baseline expectation, not a premium gate. Default name is the species in lowercase (*"betta," "guppy"*) with an inline rename affordance visible on tank creation.
-- **Personality system is subscriber-only** — up to 4 personality archetypes per species (*"Curious," "Calm," "Bold," "Shy"*) with subtle behavioral effects on movement patterns and reaction animations. The available subset varies per species per the §3.7.1 personality availability table (e.g. sea star = Calm only; jellyfish = Calm/Drifting; fish + octopus = full range). With one creature per tank, the personality choice has unmistakable visible impact (vs. being a small one-of-many flavor across many creatures).
-- Names + species + personality persist into the gallery — a completed tank's fish is permanently part of the user's named-fish roster.
+- Names + species persist into the gallery — a completed tank's creature is permanently part of the user's named-creature roster.
+- **Personality archetypes are explicitly out of scope for v1.0** — the original spec proposed subscriber-only behavioral flavors (*Curious / Calm / Bold / Shy / Drifting*), but the system is dropped to keep the v1.0 surface tight. Naming alone carries the "pet-like attachment" loop. May return as a v2 backlog item if review evidence demands it.
 
 ### 3.13 — Tank decor store
 - **Source:** DWA "wish I could buy decorations" (allthecoolnicknameweretaken172), "little store from points earned" (Redvelvcake), detailed customization request (me-,-). **[Strong]** evidence — promoted from v2 backlog.
@@ -443,9 +432,9 @@ This preserves §5 principle 1 (*never punish the user* — no rug-pull on compl
 
 - **Source / inspiration:** PixelPot paywall structure (educational explainer, visual gallery, recommended-tier highlighting) — adapted to Pixfin's subscription-only model from §4.
 - **Screen architecture (top to bottom):**
-  1. **Hero** — bold headline + emotional subhead. Starting copy: *"Your aquarium, customized."* / *"Subscribe to unlock premium themes, fish personalities, and exclusive decor."*
+  1. **Hero** — bold headline + emotional subhead. Starting copy: *"Your aquarium, customized."* / *"Subscribe to unlock premium themes, the full marine roster, and exclusive decor."*
   2. **"What's Included?" comparison** — three side-by-side cards (Free / Monthly / Yearly). Each card lists feature inclusions with check / dash icons. Yearly is visually emphasized (gold accent, "Recommended" badge, "7-day free trial" callout).
-  3. **Visual gallery strip** — horizontally scrollable previews showing: premium theme samples (Tropical Reef, Deep Sea), decor variety (rare items beside common), and fish personality archetype examples. **Strongest selling element** — show, don't tell. Inspired by PixelPot's "Pots You Can Create with Gold" photo strip.
+  3. **Visual gallery strip** — horizontally scrollable previews showing: premium theme samples (Tropical Reef, Deep Sea), decor variety (rare items beside common), and the expanded paid-tier species roster (octopus, jellyfish, sea star, giant squid, etc.). **Strongest selling element** — show, don't tell. Inspired by PixelPot's "Pots You Can Create with Gold" photo strip.
   4. **Subscription tier cards** (the actual purchase surface):
      - **Yearly $29.99 / yr** — gold-accented border, "Recommended" badge, 7-day free trial callout, primary CTA
      - **Monthly $4.99 / mo** — plain card, secondary CTA
@@ -460,7 +449,7 @@ This preserves §5 principle 1 (*never punish the user* — no rug-pull on compl
 - **Entry points to the paywall** (in v1):
   - Tapping a subscription-gated theme in `ThemePickerFeature`
   - Tapping a subscription-gated decor item in `DecorStoreFeature`
-  - Tapping a "Pro" badge anywhere on a personality / advanced-stats surface
+  - Tapping a "Pro" badge anywhere on a paid-only surface (premium species roster, decor catalog, advanced stats once it lands)
   - Settings → "Pixfin Premium" row
 - **Dismissal:** always a clear ✕ button, top-right corner. Never trap the user. Never gate the core mechanic behind the paywall.
 
@@ -472,7 +461,7 @@ This preserves §5 principle 1 (*never punish the user* — no rug-pull on compl
 ```
 SUBSCRIPTION
 └── Current Plan card                       → routes to PaywallFeature (§3.16)
-                                              "Free Plan · Get themes, decor, personalities"
+                                              "Free Plan · Get themes, decor, full species roster"
                                               or "Yearly Premium · Renews [date]"
 
 PERMISSIONS & PRIVACY
@@ -558,7 +547,6 @@ Switches to standard 30% only if/when annual revenue exceeds $1M.
 - Premium themes: Tropical Reef + Deep Sea (free has Freshwater)
 - Unlimited gallery (free capped at 3 completed tanks)
 - All three encyclopedias (Freshwater + Tropical Reef + Deep Sea)
-- Fish personality system (free users can name fish; sub unlocks 4-6 personality archetypes per species + subtle behavioral effects)
 - Premium decor catalog (~50% of decor items at launch; the other ~50% unlocks via gameplay progression for free users)
 
 *(Advanced stats — weekly habit patterns, day-of-week heatmaps, per-fish tank breakdowns, personal records — was considered for v1.0 but deferred to the §6 v2 backlog. The other paid levers above are strong enough on their own; advanced stats is post-launch polish.)*
@@ -571,7 +559,7 @@ Switches to standard 30% only if/when annual revenue exceeds $1M.
 - HealthKit + Apple Watch integration
 - iCloud sync — **never paywalled** (universal principle from §5)
 - Up to 3 completed tanks in gallery — the cap bites in **weeks 3–6** depending on user pace (§3.9 has the ramp-aware breakdown). With the §3.7.1 onboarding ramp (50k / 75k / 100k steps for tanks #1 / #2 / #3+), a daily-target user reaches the cap around week 3, an average user around week 6 — both well within the post-attachment window. Conversion lever, not a punishment.
-- Creature naming (full naming UI — only personality archetypes are paywalled)
+- Creature naming (full naming UI — no premium gates on naming)
 - Basic decor catalog (~50% of decor items, unlocked via gameplay progression milestones)
 - **Freshwater encyclopedia** — full "did you know" facts for every species accessible to the free tier. Tropical Reef and Deep Sea encyclopedia sections are subscriber-only (paired with the themes that contain those species; per §3.14)
 - **No ads** — ever (the app is ad-free for free and paid users alike)
@@ -665,9 +653,11 @@ Ordered by evidence strength, then estimated value:
 
 7. **[Inference] Apple Health "trends" widget** (weekly habit pattern overlaid on tank growth) — no review evidence. My synthesis; could be a strong engagement loop, but unvalidated.
 
-8. **[Inference] Advanced stats screen** (subscriber-only) — `InsightsView` with 30-day step + water bar charts, day-of-week habit heatmap, per-fish tank breakdowns (days to complete, peak day, daily-effort distribution), and personal records (fastest tank, longest active streak, max steps/water in a day). Optional v1.1+ extension: tank-growth correlation chart overlaying fish growth-stage line against step + water bars across the tank's lifecycle. **Deferred from v1.0** — the other paid levers (premium themes, fish personalities, premium decor, all encyclopedias, unlimited fish roster) are strong enough alone for v1.0; advanced stats is post-launch polish. Surface via a 4th subscriber-only "Insights" pill on the Home top-bar (§3.15) + a Settings entry, both opening the same modal sheet. UI surface and data sources are already covered by HealthKit + the per-tank gallery records, so the implementation is mostly chart engineering, not data engineering.
+8. **[Inference] Advanced stats screen** (subscriber-only) — `InsightsView` with 30-day step + water bar charts, day-of-week habit heatmap, per-fish tank breakdowns (days to complete, peak day, daily-effort distribution), and personal records (fastest tank, longest active streak, max steps/water in a day). Optional v1.1+ extension: tank-growth correlation chart overlaying fish growth-stage line against step + water bars across the tank's lifecycle. **Deferred from v1.0** — the other paid levers (premium themes, expanded paid-tier species roster, premium decor, all encyclopedias, unlimited gallery) are strong enough alone for v1.0; advanced stats is post-launch polish. Surface via a 4th subscriber-only "Insights" pill on the Home top-bar (§3.15) + a Settings entry, both opening the same modal sheet. UI surface and data sources are already covered by HealthKit + the per-tank gallery records, so the implementation is mostly chart engineering, not data engineering.
 
-9. **[Inference] Monthly seasonal decor drops + early-access tiering** — premium decor catalog refreshes each month with new themed packs (e.g., October haunted shipwreck, December winter ice geode, summer kelp forest). Yearly subscribers see new drops first (e.g., 14 days before Monthly subscribers); the §3.15 "Days remaining in this seasonal pack" pill becomes a gentle scarcity nudge while a drop is in its limited-time window. **Deferred from v1.0** because (a) it requires either monthly App Store releases or a date-gated bundled catalog (~12 months of art shipped at launch), (b) it requires sustained content production cadence we haven't committed to, and (c) the "Monthly subscriber feels demoted" risk if Yearly users get new content first conflicts with §5 principle 1. Reconsider in v1.1+ once content production cadence is proven and we can decide whether early-access tiering is worth the Monthly-tier UX cost.
+9. **[Inference] Personality archetype system** — originally proposed as a subscriber-only behavioral flavor system (Curious / Calm / Bold / Shy / Drifting) with subtle effects on creature movement and reaction animations, plus a personality picker in the next-tank flow and a corner badge in the gallery. **Deferred from v1.0** — adds engineering surface (per-archetype animation tuning, picker UI, gallery badge layout) and content surface (per-species archetype availability table) for marginal value over the naming + species-roster levers already shipping in §3.12 + §3.7.1. Reconsider only if post-launch reviews ask for it. The original §3.7.1 archetype availability table is intentionally not preserved here — should the system return, re-derive availability from biology fresh.
+
+10. **[Inference] Monthly seasonal decor drops + early-access tiering** — premium decor catalog refreshes each month with new themed packs (e.g., October haunted shipwreck, December winter ice geode, summer kelp forest). Yearly subscribers see new drops first (e.g., 14 days before Monthly subscribers); the §3.15 "Days remaining in this seasonal pack" pill becomes a gentle scarcity nudge while a drop is in its limited-time window. **Deferred from v1.0** because (a) it requires either monthly App Store releases or a date-gated bundled catalog (~12 months of art shipped at launch), (b) it requires sustained content production cadence we haven't committed to, and (c) the "Monthly subscriber feels demoted" risk if Yearly users get new content first conflicts with §5 principle 1. Reconsider in v1.1+ once content production cadence is proven and we can decide whether early-access tiering is worth the Monthly-tier UX cost.
 
 **Stewardship rule:** before promoting any [Weak] or [Inference] item to an actual sprint, validate with TestFlight beta users or run fresh review mining (`mcp__appkittie__get_app_reviews` on Pixfin's own reviews once launched). Don't build features on assumed demand.
 

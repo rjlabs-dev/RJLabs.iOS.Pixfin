@@ -38,7 +38,7 @@ AppFeature (root)
 ├── TankFeature                  // main aquarium scene
 │   ├── CreatureSimulationFeature  // SpriteKit bridge state for the central creature (fish, octopus, jellyfish, sea star, etc.)
 │   ├── ProgressionFeature         // metric → growth rules (v1.0: steps + water; v1.1: + sleep; v1.2: + mindful)
-│   └── CreatureDetailFeature      // tap-the-creature sheet: name, personality, "did you know?"
+│   └── CreatureDetailFeature      // tap-the-creature sheet: name, species, "did you know?"
 ├── WaterLogFeature              // manual water entry + reminders
 ├── HealthSyncFeature            // HealthKit read/write coordinator
 ├── GalleryFeature               // creature-roster collection (one matured creature — fish or non-fish — per archived tank)
@@ -293,7 +293,7 @@ For v1, CloudKit sync may be deferred to v1.0.1 — local file storage works imm
 
 ### 5.3 Creature gallery rule: metadata only, sprite-atlas re-render, no thumbnail cache
 
-**Each archived tank is a ~1 KB JSON record** (theme ID, creature name + species + personality, decor item IDs + positions, completion stats, randomization seed). **The gallery cell renders only the matured creature sprite at ~80×80 px against a theme-tinted backdrop, drawn from the bundled sprite atlas — never persisted as an image asset.** Decor / full tank scene composition happens only on demand inside `CreatureDetailView` (per FEATURES.md §3.9), gated behind a tap.
+**Each archived tank is a ~1 KB JSON record** (theme ID, creature name + species, decor item IDs + positions, completion stats, randomization seed). **The gallery cell renders only the matured creature sprite at ~80×80 px against a theme-tinted backdrop, drawn from the bundled sprite atlas — never persisted as an image asset.** Decor / full tank scene composition happens only on demand inside `CreatureDetailView` (per FEATURES.md §3.9), gated behind a tap.
 
 This is the architectural rule that keeps a paid user's lifetime gallery storage trivial:
 
@@ -398,7 +398,7 @@ Returns Timeline of TankEntry snapshots (every 15min for next hour)
 - **App Store Privacy Nutrition Label declares "Data Not Used to Track You"** — strongest possible privacy posture.
 - **One less Settings entry.** No "Tracking & Ads" row needed (per FEATURES.md §3.17).
 
-**Consequences for the IAP funnel:** the "remove ads" lever doesn't exist, so subscription pitches lean on premium themes, creature personalities, decor catalog, all-encyclopedias access, expanded paid-tier species roster (10 marine creatures vs free's 3 fish), and unlimited creature roster (per FEATURES.md §4 "What subscription unlocks"). Advanced stats was considered for v1.0 but deferred to v2 backlog (§6.8) — the existing paid levers carry the value proposition.
+**Consequences for the IAP funnel:** the "remove ads" lever doesn't exist, so subscription pitches lean on premium themes, decor catalog, all-encyclopedias access, expanded paid-tier species roster (10 marine creatures vs free's 3 fish), and unlimited gallery (per FEATURES.md §4 "What subscription unlocks"). Advanced stats and the original personality archetype system were both considered for v1.0 but deferred to v2 backlog (§6.8 / §6.9) — the existing paid levers carry the value proposition.
 
 ---
 

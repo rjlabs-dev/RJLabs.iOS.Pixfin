@@ -94,8 +94,8 @@ struct OnboardingFeatureTests {
         }
     }
 
-    @Test("errorDismissed clears the error message")
-    func errorDismissedClearsMessage() async {
+    @Test("setting errorMessage binding to nil clears it (alert dismissal)")
+    func errorBindingClearsMessage() async {
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
@@ -109,7 +109,7 @@ struct OnboardingFeatureTests {
             $0.isRequestingPermission = false
             $0.errorMessage = OnboardingFeature.healthKitErrorMessage
         }
-        await store.send(.errorDismissed) {
+        await store.send(.binding(.set(\.errorMessage, nil))) {
             $0.errorMessage = nil
         }
     }

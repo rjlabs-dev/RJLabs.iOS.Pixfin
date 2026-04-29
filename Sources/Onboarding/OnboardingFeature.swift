@@ -65,7 +65,6 @@ public struct OnboardingFeature {
         case healthAuthResponse(Result<Bool, Error>)
         case allowNotificationsTapped
         case notificationsAuthResponse(Result<Bool, Error>)
-        case errorDismissed
         case delegate(Delegate)
     }
 
@@ -145,10 +144,6 @@ public struct OnboardingFeature {
             case .notificationsAuthResponse(.failure):
                 state.isRequestingPermission = false
                 state.errorMessage = OnboardingFeature.notificationsErrorMessage
-                return .none
-
-            case .errorDismissed:
-                state.errorMessage = nil
                 return .none
 
             case .delegate:
@@ -245,13 +240,10 @@ public struct OnboardingView: View {
         .background(.background)
         .alert(
             Text("Onboarding.Error.Title", bundle: .module),
-            isPresented: Binding(
-                get: { store.errorMessage != nil },
-                set: { newValue in if !newValue { store.send(.errorDismissed) } }
-            ),
+            isPresented: $store.errorMessage.isPresent(),
             actions: {
                 Button {
-                    store.send(.errorDismissed)
+                    // Dismissal flows through the binding → BindingReducer clears errorMessage.
                 } label: {
                     Text("Onboarding.Error.OK", bundle: .module)
                 }
@@ -456,5 +448,23 @@ private struct OnboardingNotificationsScreen: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(.regularMaterial)
         }
+    }
+}
+
+// MARK: - Binding helper
+
+private extension Binding {
+
+    /// Bridges an optional binding to a `Binding<Bool>` driven by `wrappedValue != nil`.
+    /// Setting the bool back to `false` clears the underlying optional — which, when the
+    /// underlying binding is sourced from `@Bindable var store` on a `BindableAction`
+    /// reducer, routes through `BindingReducer()` to mutate state.
+    func isPresent<Wrapped>() -> Binding<Bool> where Value == Wrapped? {
+        Binding<Bool>(
+            get: { wrappedValue != nil },
+            set: { isPresented in
+                if !isPresented { wrappedValue = nil }
+            }
+        )
     }
 }

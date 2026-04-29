@@ -141,7 +141,7 @@ struct WaterLogFeature {
 }
 ```
 
-The view goes immediately below the reducer in the same file. Keep it `internal` (or `public` for parents to mount it — see §10).
+The view goes immediately below the reducer in the same file. Keep it `internal` (or `public` for parents to mount it — see §11).
 
 ---
 
@@ -304,11 +304,177 @@ case .paywall(.presented(.delegate(.subscribed))):
     return .merge(...)
 ```
 
-Don't rely on the child to dismiss itself by sending `.delegate(.dismissed)` and hoping the parent gets there. For navigation-stack flows (e.g. a pushed sheet emits `.delegate(.deleted)`), the parent both pops and applies the change in one place — see §6.
+Don't rely on the child to dismiss itself by sending `.delegate(.dismissed)` and hoping the parent gets there. For navigation-stack flows (e.g. a pushed sheet emits `.delegate(.deleted)`), the parent both pops and applies the change in one place — see §7.
 
 ---
 
-## 6. The `*NavigationStackFeature` pattern
+## 6. Bindings: `BindableAction` + `BindingReducer`, not manual `Binding(get:set:)`
+
+> When a SwiftUI view drives state — text fields, toggles, date pickers, sheets dismissed by setting an item to `nil`, alerts driven by a `String?` error message — wire it through TCA's binding pipeline. **Never** construct `Binding(get:set:)` by hand inside the view. The manual form bypasses the reducer's binding pipeline, makes tests asymmetric, and silently breaks under `@ObservableState`.
+
+### 6.1 The pattern
+
+Three pieces work together:
+
+1. **`Action: BindableAction`** with `case binding(BindingAction<State>)` at the top of the enum.
+2. **`BindingReducer()` at the start of `body`** — applies all binding writes to state automatically.
+3. **`@Bindable var store` in the view** — projects each `State` property into a `Binding<T>` via `$store.<property>`.
+
+```swift
+@Reducer
+struct WaterLogFeature {
+
+    @ObservableState
+    struct State: Hashable {
+        var draftAmountML: Int
+        var notes: String
+        var isReminderOn: Bool
+        var pickedDate: Date
+        // Optional fields drive sheet/alert presentation:
+        var errorMessage: String?
+        var selectedEntry: HydrationEntry?
+    }
+
+    enum Action: BindableAction, Sendable {
+        case binding(BindingAction<State>)
+        case save
+        // ...
+    }
+
+    var body: some ReducerOf<Self> {
+        BindingReducer()              // ← required for binding writes to mutate state
+
+        Reduce { state, action in
+            switch action {
+            case .binding:
+                return .none           // ← binding mutations already applied; usually no-op
+
+            case .save:
+                // ...
+            }
+        }
+    }
+}
+
+struct WaterLogView: View {
+
+    @Bindable var store: StoreOf<WaterLogFeature>
+
+    var body: some View {
+        Form {
+            TextField("Notes", text: $store.notes)
+            Toggle("Reminder", isOn: $store.isReminderOn)
+            DatePicker("When", selection: $store.pickedDate)
+        }
+    }
+}
+```
+
+Setting `$store.notes = "x"` from SwiftUI fires `.binding(.set(\.notes, "x"))`. `BindingReducer()` applies it to `state.notes`. No round-trip `case notesChanged(String)` action needed.
+
+### 6.2 Optional state for sheets and alerts
+
+`@ObservableState var item: T?` plus `@Bindable var store` makes the optional binding presentation-ready. **Do not** wrap it in a manual `Binding(get:set:)` to convert to a Bool.
+
+**Sheet from optional state** — pass the binding directly to `.sheet(item:)`:
+
+```swift
+.sheet(item: $store.selectedSpecies) { species in
+    SpeciesDetailScreen(species: species)
+}
+```
+
+When the user dismisses the sheet, SwiftUI sets the binding to `nil` → fires `.binding(.set(\.selectedSpecies, nil))` → `BindingReducer()` applies → `state.selectedSpecies = nil`. No `.dismissed` action, no manual closure plumbing.
+
+**Alert driven by `var errorMessage: String?`** — bridge to `Binding<Bool>` via `.isPresent()`:
+
+```swift
+.alert(
+    Text("Error.Title", bundle: .module),
+    isPresented: $store.errorMessage.isPresent(),
+    actions: {
+        Button {
+            // No-op — alert dismissal sets errorMessage to nil via the binding pipeline.
+        } label: {
+            Text("Common.OK", bundle: .module)
+        }
+    },
+    message: {
+        if let message = store.errorMessage { Text(message) }
+    }
+)
+```
+
+`Binding<Wrapped?>.isPresent()` is **not** built into SwiftUI or SwiftUINavigation — add it as a fileprivate extension once per feature file that needs it:
+
+```swift
+private extension Binding {
+    func isPresent<Wrapped>() -> Binding<Bool> where Value == Wrapped? {
+        Binding<Bool>(
+            get: { wrappedValue != nil },
+            set: { isPresented in
+                if !isPresented { wrappedValue = nil }
+            }
+        )
+    }
+}
+```
+
+The set side still routes through `BindingReducer()` because the underlying `$store.errorMessage` binding fires `.binding(.set(\.errorMessage, nil))`. The conversion logic (Bool → nil) lives in one helper instead of repeating at every alert site.
+
+### 6.3 Observing specific bindings in the reducer
+
+When the reducer needs to react to a specific binding write — for example, validating a text field as the user types — pattern-match the keypath:
+
+```swift
+Reduce { state, action in
+    switch action {
+    case .binding(\.title):
+        // user mutated `title` — re-validate
+        if state.title.nonEmptyOrWhitespace != nil {
+            state.isTitleValid = true
+        }
+        return .none
+
+    case .binding:
+        return .none
+
+    case .save:
+        // ...
+    }
+}
+```
+
+`case .binding(\.title)` matches only when the binding action targets the `title` keypath. Other binding writes fall through to the catch-all `case .binding`. This keeps validation logic in the reducer rather than scattered across the view.
+
+### 6.4 Anti-patterns
+
+- ❌ **Manual `Binding(get: { store.foo }, set: { ... store.send(.fooChanged($0)) })`.** Use `$store.foo` plus `BindingReducer()`. The manual form bypasses the binding pipeline, makes tests asymmetric, and breaks under `@ObservableState`.
+- ❌ **Custom `case fooDismissed` action whose only job is `state.foo = nil`.** Drop the action; `BindingReducer()` already handles nil-out via `.binding(.set(\.foo, nil))`. The custom action is redundant noise.
+- ❌ **Forgetting `BindingReducer()` in `body`.** Without it, binding writes never reach state — bindings appear "frozen" at runtime. `BindingReducer()` must be the first reducer in the body composition so binding mutations apply before custom logic runs.
+- ❌ **Using `@Bindable` without `BindableAction` on the action enum.** The `$store.foo` projection is unavailable; the compiler will error. Conform `Action` to `BindableAction` and add `case binding(BindingAction<State>)`.
+
+### 6.5 Testing bindings
+
+Test binding mutations exhaustively, same as any other action — using `.binding(.set(\.<keypath>, value))`:
+
+```swift
+await store.send(.binding(.set(\.title, "Hello"))) {
+    $0.title = "Hello"
+    $0.isTitleValid = true        // include any side effects of `.binding(\.title)` keypath observers
+}
+
+// Optional-state dismissal (alert / sheet close):
+await store.send(.binding(.set(\.errorMessage, nil))) {
+    $0.errorMessage = nil
+}
+```
+
+Don't introduce a `.dismissed` action just to make the test "look clean." The binding-set form is the canonical assertion and matches what SwiftUI actually fires at runtime.
+
+---
+
+## 7. The `*NavigationStackFeature` pattern
 
 A list-detail flow always lives in three features:
 - `<Name>ListFeature` — the root screen of the stack (e.g. `GalleryListFeature`)
@@ -418,7 +584,7 @@ case .tank(.path(.element(_, action: .tankDetails(.delegate(.completed))))):
 
 ---
 
-## 7. The `RootFeature` pattern (gating, not tabs)
+## 8. The `RootFeature` pattern (gating, not tabs)
 
 Above `AppFeature` sits a `RootFeature` whose only job is to decide which screen the app is showing right now: `loading`, `onboarding`, or `main`. State is an enum, not a struct, and there is no login screen because Pixfin has no auth (per FEATURES.md §8):
 
@@ -473,7 +639,7 @@ struct RootFeature {
 
 ---
 
-## 8. The `EntryPoint.swift` boundary
+## 9. The `EntryPoint.swift` boundary
 
 Each Apple-required Xcode target (`App/`, `Widget/`, `Watch/`) holds exactly one `EntryPoint.swift` with the `@main` attribute and nothing else. The iOS app target's looks like:
 
@@ -512,7 +678,7 @@ No `.preferredColorScheme(...)` — Pixfin honors system Appearance per STACK.md
 
 ---
 
-## 9. Dependencies — three layers, three names
+## 10. Dependencies — three layers, three names
 
 Side effects are organised into three role-named layers. Each is a `@Dependency`-registered protocol. **Reducers never call `URLSession`, `HKHealthStore`, `Transaction.currentEntitlements`, etc. directly** — they always go through one of these.
 
@@ -522,7 +688,7 @@ Side effects are organised into three role-named layers. Each is a `@Dependency`
 | **Mapper** | `*Mapper` | Pure translation between layers: `Response → Domain`, `Domain → Request` | `Models` only |
 | **Service** | `*Service` | Cross-cutting orchestration of platform APIs (StoreKit, HealthKit, CloudKit, notifications) | `Models`, plus the relevant Apple framework |
 
-### 9.1 Repository
+### 10.1 Repository
 
 ```swift
 import Dependencies
@@ -558,7 +724,7 @@ extension DependencyValues {
 - The `liveValue` is a singleton `.shared`. Use `final class … @unchecked Sendable` while the backing store is an in-memory mock holding mutable state; flip to a `struct` once it is backed by `@Shared` / file storage / CloudKit.
 - Methods take **plain Swift types** (`Date`, `Int`, `UUID`), never `Response`/`Request` types — those are mapper concerns.
 
-### 9.2 Mapper
+### 10.2 Mapper
 
 Translation between transport types and domain types is its own dependency, so reducers and repositories don't both depend on the shape of the wire format:
 
@@ -588,7 +754,7 @@ extension DependencyValues {
 - Pixel-art atlas metadata where the JSON catalog doesn't match the in-app `DecorItem`
 - Skip it for trivial 1:1 mappings — premature mapping is just boilerplate
 
-### 9.3 Service
+### 10.3 Service
 
 Services wrap platform APIs that don't fit a CRUD shape:
 
@@ -633,7 +799,7 @@ extension DependencyValues {
 
 (STACK.md §2.4 uses `*Client` for platform-API wrappers and this guide follows that — `*Service` and `*Client` are interchangeable in TCA literature, but pick one and apply consistently.)
 
-### 9.4 Calling dependencies from a reducer
+### 10.4 Calling dependencies from a reducer
 
 Inside the reducer, depend on the protocol and call it from `.run`:
 
@@ -655,7 +821,7 @@ case .save:
 - **Wrap the throwing call in `Result { ... }`** and dispatch `.completion(.success/.failure(...))` — never let an effect silently swallow errors.
 - **Live values may default to mocks during development** and switch to real implementations near launch (e.g. `SubscriptionClientKey.liveValue = MockSubscriptionClient.shared` until you're ready to test against StoreKit Sandbox, then flip to `StoreKitSubscriptionClient()`).
 
-### 9.5 Test overrides
+### 10.5 Test overrides
 
 In tests, swap implementations via `withDependencies`:
 
@@ -677,7 +843,7 @@ If you need a fixture-builder mock more sophisticated than `unimplemented`, defi
 
 ---
 
-## 10. SPM target visibility cheat sheet
+## 11. SPM target visibility cheat sheet
 
 Per STACK.md §4.1, every feature is its own SPM target. That makes Swift `internal`-by-default actually do work for you — but you have to mark the small public API surface explicitly:
 
@@ -699,7 +865,7 @@ The `public init() {}` on the reducer struct is required so other targets can in
 
 ---
 
-## 11. File layout per feature target
+## 12. File layout per feature target
 
 ```
 Sources/WaterLogFeature/
@@ -717,11 +883,11 @@ A repository / mapper / service that this feature owns goes in the same target i
 
 ---
 
-## 12. Testing
+## 13. Testing
 
 Two test layers per feature: **reducer logic** via TCA's `TestStore`, and **rendered UI** via `swift-snapshot-testing`. Both use Swift Testing (`@Test`, no `@Suite` label needed — the struct name groups the suite).
 
-### 12.1 Reducer tests with `TestStore` (exhaustive)
+### 13.1 Reducer tests with `TestStore` (exhaustive)
 
 > **Default to exhaustive testing.** `store.exhaustivity = .off` is an escape hatch, not a starting point.
 
@@ -782,7 +948,7 @@ Setting `store.exhaustivity = .off` is acceptable only when:
 
 In every other case, exhaustive is the contract — the test is a complete spec of "what this action does to state, plus what effects fire."
 
-### 12.2 Snapshot tests
+### 13.2 Snapshot tests
 
 Suite-level traits and parameterized tests (per `swift-snapshot-testing`'s own Swift Testing examples):
 
@@ -842,7 +1008,7 @@ Every feature view × every meaningful state × {light, dark} × {iPhone, iPad}.
 
 **Reference images** live in `Tests/<Feature>Tests/__Snapshots__/`. Commit them so CI diffs against the baseline. Inspect on first generation — the helper `.snapshots(record: .missing)` will silently capture whatever the first run produces, including unintentional layout bugs.
 
-#### 12.2.1 Full-height snapshots for scrollable screens
+#### 13.2.1 Full-height snapshots for scrollable screens
 
 Onboarding screens fit in a single device viewport, so `assertSnapshot(of: host, as: .image(on: device.config, ...))` works — the captured image equals the device's screen size and shows everything.
 
@@ -969,9 +1135,9 @@ struct PaywallFeatureSnapshotTests {
 
 **Multi-line `Text` views need `.fixedSize(horizontal: false, vertical: true)`.** Under the `.sizeThatFits` strategy, `Text`'s parent often proposes an ambiguous height (zero or compressed). Without the fixed-size modifier, `Text` collapses to a single line and tail-truncates instead of wrapping — the symptom is *"Your aquarium, cust…"* in the snapshot where the runtime app shows the wrapped two-line title. Apply the modifier to every text that should wrap, including hero titles/subtitles, multi-line button labels, disclosure copy, and any subtitle inside a constrained `HStack` (e.g., a row's text next to an icon). The modifier means "use the natural multi-line height at the proposed width" — it doesn't break runtime layout because the runtime view inside `ScrollView` already gets a definite-width proposal. Card body copy that's already wrapped via `.fixedSize` at runtime (e.g., feature-list strings inside cards) doesn't need to be touched — only the texts that lived in flexible-height containers.
 
-**When the runtime view has no `ScrollView` or `NavigationStack`** (e.g., Onboarding's full-screen `TabView`), the original `UIHostingController` + `.image(on: device.config, ...)` shape from §12.2 is fine. The extraction-and-`.sizeThatFits` shape only applies when the content is taller than the viewport.
+**When the runtime view has no `ScrollView` or `NavigationStack`** (e.g., Onboarding's full-screen `TabView`), the original `UIHostingController` + `.image(on: device.config, ...)` shape from §13.2 is fine. The extraction-and-`.sizeThatFits` shape only applies when the content is taller than the viewport.
 
-### 12.3 Test-only access on `State`
+### 13.3 Test-only access on `State`
 
 Test files use `@testable import <Feature>` to reach `internal` symbols. State stored properties are `internal` (per §3) so the trailing-closure form `{ $0.foo = ... }` works directly. Convenience inits like `init(startingOn step: Step)` are also `internal` — fine for tests, hidden from sibling features.
 
@@ -979,11 +1145,11 @@ Test files use `@testable import <Feature>` to reach `internal` symbols. State s
 
 ---
 
-## 13. Localization
+## 14. Localization
 
 Pixfin uses **per-feature String Catalogs** ([STACK.md](STACK.md) §3.3): each feature target owns `Sources/<Feature>/Resources/Localizable.xcstrings`. Every feature's catalog uses the same filename (`Localizable.xcstrings`) — there is no collision because each catalog is isolated inside its own target's `Bundle.module`. Naming the file `Localizable` matches SwiftUI's default `tableName: nil` lookup, so view code stays terse.
 
-### 13.1 The default-table convention
+### 14.1 The default-table convention
 
 SwiftUI's `Text(_ key:bundle:)` and Swift's `String(localized:bundle:)` both default to **`tableName: nil`** → the `Localizable` table. Because our per-feature file *is* `Localizable.xcstrings`, the defaults work. Call sites just pass `bundle: .module`:
 
@@ -1000,7 +1166,7 @@ String(
 
 No `tableName:` argument, no helper wrapper, no boilerplate.
 
-### 13.2 Exposing localized strings to tests
+### 14.2 Exposing localized strings to tests
 
 Localized strings used in `state.errorMessage` (or any `String?` field tests need to assert on) must be exposed as static constants on the feature so tests can reference the same value the reducer set:
 
@@ -1036,15 +1202,15 @@ await store.receive(\.healthAuthResponse.failure) {
 }
 ```
 
-### 13.3 Localization checklist
+### 14.3 Localization checklist
 
 - [ ] Per-feature catalog file named `Sources/<Feature>/Resources/Localizable.xcstrings` (literally `Localizable`, regardless of feature name — each target has its own bundle so files don't collide).
 - [ ] Declared as `.process("Resources")` resource in `Package.swift`.
 - [ ] Every user-facing `Text` / `Label` / alert title uses `bundle: .module`, no hardcoded literals.
-- [ ] Localized strings assigned to State fields are exposed as `static let` constants on the feature for test reference (per §13.2).
+- [ ] Localized strings assigned to State fields are exposed as `static let` constants on the feature for test reference (per §14.2).
 - [ ] Snapshot tests render translated strings, not keys.
 
-### 13.4 Anti-patterns
+### 14.4 Anti-patterns
 
 - ❌ **`Text("key")` with no bundle.** Without `bundle: .module`, SwiftUI looks at the main app bundle, which doesn't have the feature's catalog. Always pass `bundle: .module`.
 - ❌ **Renaming the file to `<Feature>.xcstrings`.** Looks more "namespaced" but creates a custom table name (`<Feature>`) that every call site must thread through `tableName:`. Pure boilerplate cost; the per-target `Bundle.module` already namespaces strings cross-target. STACK.md §3.3 mandates `Localizable.xcstrings` per feature.
@@ -1052,7 +1218,7 @@ await store.receive(\.healthAuthResponse.failure) {
 
 ---
 
-## 14. Checklist for a new feature
+## 15. Checklist for a new feature
 
 - [ ] One `*Feature.swift` file with `@Reducer struct`, `@ObservableState struct State`, `enum Action: BindableAction, Sendable`, and `enum Delegate: Equatable` (if it has any cross-feature events).
 - [ ] **Stored properties in `State` are unmarked (`internal`)** — never `public` (don't leak across targets), never `fileprivate` (don't break `TestStore` exhaustive testing or in-target consumption from views/tests).
@@ -1062,12 +1228,12 @@ await store.receive(\.healthAuthResponse.failure) {
 - [ ] Errors flow through a `Result.failure → ErrorAlert` path; no silent failures.
 - [ ] If the feature is a list-detail flow, you authored a `*NavigationStackFeature` to own the path and intercept child delegates.
 - [ ] If the feature is presentable from anywhere (paywall, encyclopedia), it depends on **zero other feature targets**.
-- [ ] Unit tests are **exhaustive** (no `exhaustivity = .off`): every `Action` case that mutates state has a `TestStore.send { $0.foo = ... }` covering it; every effect has `TestStore.receive` for both success and failure paths (per §12.1).
-- [ ] Snapshot tests in both light and dark, both iPhone and iPad size classes (per STACK.md §10 and §12.2).
-- [ ] If the feature has user-facing strings, the catalog is at `Sources/<Feature>/Resources/Localizable.xcstrings` and every `Text` / `Label` call passes `bundle: .module` (per §13.1). Strings used by the reducer (e.g. `state.errorMessage`) are exposed as `static let` constants on the feature for tests to reference (per §13.2).
+- [ ] Unit tests are **exhaustive** (no `exhaustivity = .off`): every `Action` case that mutates state has a `TestStore.send { $0.foo = ... }` covering it; every effect has `TestStore.receive` for both success and failure paths (per §13.1).
+- [ ] Snapshot tests in both light and dark, both iPhone and iPad size classes (per STACK.md §10 and §13.2).
+- [ ] If the feature has user-facing strings, the catalog is at `Sources/<Feature>/Resources/Localizable.xcstrings` and every `Text` / `Label` call passes `bundle: .module` (per §14.1). Strings used by the reducer (e.g. `state.errorMessage`) are exposed as `static let` constants on the feature for tests to reference (per §14.2).
 
 ---
 
-## 15. Maintenance
+## 16. Maintenance
 
 This guide is the source of truth for TCA conventions in Pixfin. Update it whenever a convention changes — don't let the codebase drift from this document, or vice versa.

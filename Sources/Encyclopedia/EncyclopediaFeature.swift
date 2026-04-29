@@ -1,0 +1,509 @@
+import AppDependencies
+import ComposableArchitecture
+import Foundation
+import Models
+import SwiftUI
+
+@Reducer
+public struct EncyclopediaFeature {
+
+    public init() {}
+
+    @ObservableState
+    public struct State: Hashable {
+        var sectionsByTheme: [SpeciesTheme: [Species]]
+        var entitlement: Entitlement
+        var selectedSpecies: Species?
+
+        public init() {
+            self.sectionsByTheme = [:]
+            self.entitlement = .notSubscribed
+            self.selectedSpecies = nil
+        }
+    }
+
+    public enum Action: BindableAction, Sendable {
+        case binding(BindingAction<State>)
+        case onLoad
+        case catalogResolved(sections: [SpeciesTheme: [Species]], entitlement: Entitlement)
+        case speciesTapped(Species)
+        case lockedSectionTapped(SpeciesTheme)
+        case closeTapped
+        case delegate(Delegate)
+    }
+
+    @CasePathable
+    public enum Delegate: Equatable, Sendable {
+        case subscribePromptTapped(SpeciesTheme)
+        case dismissed
+    }
+
+    @Dependency(\.speciesRepository) var speciesRepository
+    @Dependency(\.subscriptionService) var subscriptionService
+
+    public var body: some ReducerOf<Self> {
+        BindingReducer()
+
+        Reduce { state, action in
+            switch action {
+
+            case .binding:
+                return .none
+
+            case .onLoad:
+                return .run { [speciesRepository, subscriptionService] send in
+                    let sections = Dictionary(
+                        grouping: speciesRepository.allSpecies(),
+                        by: \.theme
+                    )
+                    let entitlement = await subscriptionService.currentEntitlement()
+                    await send(.catalogResolved(sections: sections, entitlement: entitlement))
+                }
+
+            case let .catalogResolved(sections, entitlement):
+                state.sectionsByTheme = sections
+                state.entitlement = entitlement
+                return .none
+
+            case let .speciesTapped(species):
+                state.selectedSpecies = species
+                return .none
+
+            case let .lockedSectionTapped(theme):
+                guard theme.isPremium else { return .none }
+                return .send(.delegate(.subscribePromptTapped(theme)))
+
+            case .closeTapped:
+                return .send(.delegate(.dismissed))
+
+            case .delegate:
+                return .none
+            }
+        }
+    }
+}
+
+// MARK: - Localized lookup helper
+
+/// Resolves a runtime-built key against the feature's `Localizable.xcstrings`.
+///
+/// `LocalizedStringKey("...\(value)...")` cannot be used for dynamic keys —
+/// SwiftUI converts interpolations into `%@` format substitutions and the
+/// resulting key (e.g. `"Encyclopedia.Species.%@.Name"`) misses the actual
+/// per-species entries. Resolving via `String(localized:bundle:)` and feeding
+/// the resolved string to `Text(verbatim:)` avoids the format-string trap.
+private func encyclopediaLocalized(_ key: String) -> String {
+    String(localized: String.LocalizationValue(key), bundle: .module)
+}
+
+// MARK: - View
+
+public struct EncyclopediaView: View {
+
+    @Bindable var store: StoreOf<EncyclopediaFeature>
+
+    public init(store: StoreOf<EncyclopediaFeature>) {
+        self.store = store
+    }
+
+    public var body: some View {
+        NavigationStack {
+            ScrollView {
+                EncyclopediaScreenContent(store: store)
+            }
+            .background(.background)
+            .navigationTitle(Text("Encyclopedia.Title", bundle: .module))
+            .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        store.send(.closeTapped)
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.body.weight(.semibold))
+                    }
+                    .accessibilityLabel(Text("Encyclopedia.CTA.Close", bundle: .module))
+                }
+            }
+            .sheet(item: $store.selectedSpecies) { species in
+                SpeciesDetailScreen(species: species)
+            }
+        }
+        .task { store.send(.onLoad) }
+    }
+}
+
+struct EncyclopediaScreenContent: View {
+
+    @Bindable var store: StoreOf<EncyclopediaFeature>
+
+    var body: some View {
+        VStack(spacing: 28) {
+            ForEach(SpeciesTheme.allCases, id: \.self) { theme in
+                section(for: theme)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 24)
+    }
+
+    @ViewBuilder
+    private func section(for theme: SpeciesTheme) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(themeHeaderKey(for: theme), bundle: .module)
+                .font(.title3.bold())
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            if isUnlocked(theme) {
+                let species = store.sectionsByTheme[theme] ?? []
+                ForEach(species) { item in
+                    Button {
+                        store.send(.speciesTapped(item))
+                    } label: {
+                        SpeciesCell(species: item)
+                    }
+                    .buttonStyle(.plain)
+                }
+            } else {
+                Button {
+                    store.send(.lockedSectionTapped(theme))
+                } label: {
+                    LockedSectionCell(theme: theme)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func isUnlocked(_ theme: SpeciesTheme) -> Bool {
+        !theme.isPremium || store.entitlement.isPremium
+    }
+
+    private func themeHeaderKey(for theme: SpeciesTheme) -> LocalizedStringKey {
+        switch theme {
+        case .freshwater:   return "Encyclopedia.Section.Freshwater"
+        case .tropicalReef: return "Encyclopedia.Section.TropicalReef"
+        case .deepSea:      return "Encyclopedia.Section.DeepSea"
+        }
+    }
+}
+
+// MARK: - Species cell
+
+private struct SpeciesCell: View {
+
+    let species: Species
+
+    var body: some View {
+        HStack(spacing: 16) {
+            speciesArt
+                .frame(width: 56, height: 56)
+                .background {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(.tertiary)
+                }
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Name"))
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                Text(verbatim: species.scientificName)
+                    .font(.subheadline.italic())
+                    .foregroundStyle(.secondary)
+                ConservationBadge(status: species.conservationStatus)
+                    .padding(.top, 2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(.regularMaterial)
+        }
+    }
+
+    @ViewBuilder
+    private var speciesArt: some View {
+        if let assetName = species.imageAssetName {
+            Image(assetName, bundle: .module)
+                .resizable()
+                .scaledToFit()
+                .padding(6)
+        } else {
+            Image(systemName: species.symbolPlaceholder)
+                .font(.system(size: 36, weight: .light))
+                .foregroundStyle(.secondary)
+                .symbolRenderingMode(.hierarchical)
+        }
+    }
+}
+
+// MARK: - Locked-section cell
+
+private struct LockedSectionCell: View {
+
+    let theme: SpeciesTheme
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: "lock.fill")
+                .font(.system(size: 28, weight: .regular))
+                .foregroundStyle(.tint)
+                .frame(width: 56, height: 56)
+                .background {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(.tertiary)
+                }
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(titleKey, bundle: .module)
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                Text(subtitleKey, bundle: .module)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tint)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(.regularMaterial)
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.accentColor.opacity(0.5), lineWidth: 1)
+        }
+    }
+
+    private var titleKey: LocalizedStringKey {
+        switch theme {
+        case .freshwater:   return "Encyclopedia.Locked.Freshwater.Title"
+        case .tropicalReef: return "Encyclopedia.Locked.TropicalReef.Title"
+        case .deepSea:      return "Encyclopedia.Locked.DeepSea.Title"
+        }
+    }
+
+    private var subtitleKey: LocalizedStringKey {
+        switch theme {
+        case .freshwater:   return "Encyclopedia.Locked.Freshwater.Subtitle"
+        case .tropicalReef: return "Encyclopedia.Locked.TropicalReef.Subtitle"
+        case .deepSea:      return "Encyclopedia.Locked.DeepSea.Subtitle"
+        }
+    }
+}
+
+// MARK: - Conservation badge
+
+struct ConservationBadge: View {
+
+    let status: ConservationStatus
+
+    var body: some View {
+        Text(labelKey, bundle: .module)
+            .font(.caption2.weight(.semibold))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(tint.opacity(0.18), in: Capsule())
+            .foregroundStyle(tint)
+    }
+
+    private var labelKey: LocalizedStringKey {
+        switch status {
+        case .leastConcern:         return "Encyclopedia.Conservation.LeastConcern"
+        case .nearThreatened:       return "Encyclopedia.Conservation.NearThreatened"
+        case .vulnerable:           return "Encyclopedia.Conservation.Vulnerable"
+        case .endangered:           return "Encyclopedia.Conservation.Endangered"
+        case .criticallyEndangered: return "Encyclopedia.Conservation.CriticallyEndangered"
+        case .dataDeficient:        return "Encyclopedia.Conservation.DataDeficient"
+        }
+    }
+
+    private var tint: Color {
+        switch status {
+        case .leastConcern:                            return .green
+        case .nearThreatened:                          return .yellow
+        case .vulnerable:                              return .orange
+        case .endangered, .criticallyEndangered:       return .red
+        case .dataDeficient:                           return .gray
+        }
+    }
+}
+
+// MARK: - Species detail
+
+struct SpeciesDetailScreen: View {
+
+    let species: Species
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                SpeciesDetailContent(species: species)
+            }
+            .background(.background)
+            .navigationTitle(Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Name")))
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
+struct SpeciesDetailContent: View {
+
+    let species: Species
+
+    var body: some View {
+        VStack(spacing: 24) {
+            hero
+            metadata
+            facts
+            stageSection
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 24)
+    }
+
+    @ViewBuilder
+    private var heroArt: some View {
+        if let assetName = species.imageAssetName {
+            Image(assetName, bundle: .module)
+                .resizable()
+                .scaledToFit()
+                .padding(16)
+        } else {
+            Image(systemName: species.symbolPlaceholder)
+                .font(.system(size: 96, weight: .light))
+                .foregroundStyle(.tint)
+                .symbolRenderingMode(.hierarchical)
+        }
+    }
+
+    private var hero: some View {
+        VStack(spacing: 16) {
+            heroArt
+                .frame(width: 160, height: 160)
+                .background {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .fill(.tertiary)
+                }
+
+            VStack(spacing: 4) {
+                Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Name"))
+                    .font(.largeTitle.bold())
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: species.scientificName)
+                    .font(.body.italic())
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var metadata: some View {
+        HStack(spacing: 8) {
+            ConservationBadge(status: species.conservationStatus)
+            Text(themeKey, bundle: .module)
+                .font(.caption2.weight(.semibold))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(.tertiary, in: Capsule())
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var facts: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Encyclopedia.Detail.DidYouKnow", bundle: .module)
+                .font(.title3.bold())
+
+            Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Description"))
+                .font(.body)
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+
+            ForEach(1...3, id: \.self) { index in
+                FactBullet(speciesID: species.id, index: index)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var stageSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Encyclopedia.Detail.Stages", bundle: .module)
+                .font(.title3.bold())
+
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(CreatureStage.allCases, id: \.self) { stage in
+                    HStack(spacing: 12) {
+                        Text(verbatim: "\(stageNumber(stage)).")
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(.tertiary)
+                        Text(verbatim: species.stageNames[stage] ?? stage.rawValue)
+                            .font(.subheadline)
+                            .foregroundStyle(.primary)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func stageNumber(_ stage: CreatureStage) -> Int {
+        switch stage {
+        case .stage1: return 1
+        case .stage2: return 2
+        case .stage3: return 3
+        case .stage4: return 4
+        case .stage5: return 5
+        }
+    }
+
+    private var themeKey: LocalizedStringKey {
+        switch species.theme {
+        case .freshwater:   return "Encyclopedia.Section.Freshwater"
+        case .tropicalReef: return "Encyclopedia.Section.TropicalReef"
+        case .deepSea:      return "Encyclopedia.Section.DeepSea"
+        }
+    }
+}
+
+private struct FactBullet: View {
+
+    let speciesID: String
+    let index: Int
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: "sparkle")
+                .font(.footnote)
+                .foregroundStyle(.tint)
+            Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(speciesID).Fact\(index)"))
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+#Preview("Encyclopedia") {
+    EncyclopediaView(
+        store: Store(initialState: EncyclopediaFeature.State()) {
+            EncyclopediaFeature()
+        }
+    )
+}
