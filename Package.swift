@@ -14,6 +14,7 @@ let package = Package(
         .library(name: "Onboarding",   targets: ["Onboarding"]),
         .library(name: "Paywall",      targets: ["Paywall"]),
         .library(name: "Encyclopedia", targets: ["Encyclopedia"]),
+        .library(name: "WaterLog",     targets: ["WaterLog"]),
         .library(name: "AppRoot",      targets: ["AppRoot"]),
         .library(name: "Root",         targets: ["Root"]),
     ],
@@ -93,6 +94,18 @@ let package = Package(
         ),
 
         .target(
+            name: "WaterLog",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        .target(
             name: "AppRoot",
             dependencies: [
                 "Models",
@@ -147,6 +160,16 @@ let package = Package(
             dependencies: [
                 "Encyclopedia",
                 "Models",
+                "AppDependencies",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
+            name: "WaterLogTests",
+            dependencies: [
+                "WaterLog",
+                "Models",
+                "SharedUI",
                 "AppDependencies",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]

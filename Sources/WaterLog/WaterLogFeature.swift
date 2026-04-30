@@ -1,0 +1,295 @@
+import AppDependencies
+import ComposableArchitecture
+import Foundation
+import Models
+import SharedUI
+import SwiftUI
+
+@Reducer
+public struct WaterLogFeature {
+
+    public init() {}
+
+    @ObservableState
+    public struct State: Hashable {
+        var entryDate: Date
+        var todaysEntries: [HydrationEntry]
+        var isLoading: Bool
+        var errorAlert: ErrorAlert.State
+
+        public init(entryDate: Date = Date()) {
+            self.entryDate = entryDate
+            self.todaysEntries = []
+            self.isLoading = false
+            self.errorAlert = ErrorAlert.State()
+        }
+
+        var todaysCount: Int { todaysEntries.count }
+    }
+
+    public enum Action: BindableAction, Sendable {
+        case binding(BindingAction<State>)
+        case errorAlert(ErrorAlert.Action)
+        case onLoad
+        case loadComplete(Result<[HydrationEntry], Error>)
+        case logTapped
+        case logComplete(Result<HydrationEntry, Error>)
+        case deleteSwiped(UUID)
+        case deleteComplete(Result<UUID, Error>)
+        case closeTapped
+        case delegate(Delegate)
+    }
+
+    @CasePathable
+    public enum Delegate: Equatable, Sendable {
+        case logged(HydrationEntry)
+        case deletedEntry(UUID)
+        case dismissed
+    }
+
+    @Dependency(\.hydrationRepository) var hydrationRepository
+
+    public var body: some ReducerOf<Self> {
+        BindingReducer()
+        Scope(state: \.errorAlert, action: \.errorAlert) { ErrorAlert() }
+
+        Reduce { state, action in
+            switch action {
+
+            case .binding:
+                return .none
+
+            case .onLoad:
+                state.isLoading = true
+                return .run { [hydrationRepository, entryDate = state.entryDate] send in
+                    await send(.loadComplete(Result {
+                        try await hydrationRepository.entries(on: entryDate)
+                    }))
+                }
+
+            case .loadComplete(.success(let entries)):
+                state.isLoading = false
+                state.todaysEntries = entries
+                return .none
+
+            case .loadComplete(.failure):
+                state.isLoading = false
+                return .send(.errorAlert(.show(
+                    title: WaterLogFeature.errorTitle,
+                    message: WaterLogFeature.loadFailedMessage
+                )))
+
+            case .logTapped:
+                guard !state.isLoading else { return .none }
+                state.isLoading = true
+                return .run { [hydrationRepository, entryDate = state.entryDate] send in
+                    await send(.logComplete(Result {
+                        try await hydrationRepository.add(on: entryDate)
+                    }))
+                }
+
+            case .logComplete(.success(let entry)):
+                state.isLoading = false
+                state.todaysEntries.append(entry)
+                return .send(.delegate(.logged(entry)))
+
+            case .logComplete(.failure):
+                state.isLoading = false
+                return .send(.errorAlert(.show(
+                    title: WaterLogFeature.errorTitle,
+                    message: WaterLogFeature.logFailedMessage
+                )))
+
+            case .deleteSwiped(let id):
+                state.todaysEntries.removeAll { $0.id == id }
+                return .run { [hydrationRepository] send in
+                    do {
+                        try await hydrationRepository.delete(id: id)
+                        await send(.deleteComplete(.success(id)))
+                    } catch {
+                        await send(.deleteComplete(.failure(error)))
+                    }
+                }
+
+            case .deleteComplete(.success(let id)):
+                return .send(.delegate(.deletedEntry(id)))
+
+            case .deleteComplete(.failure):
+                return .merge(
+                    .send(.errorAlert(.show(
+                        title: WaterLogFeature.errorTitle,
+                        message: WaterLogFeature.deleteFailedMessage
+                    ))),
+                    .send(.onLoad)
+                )
+
+            case .closeTapped:
+                return .send(.delegate(.dismissed))
+
+            case .errorAlert:
+                return .none
+
+            case .delegate:
+                return .none
+            }
+        }
+    }
+}
+
+extension WaterLogFeature {
+
+    static let errorTitle = String(
+        localized: "WaterLog.Error.Title",
+        bundle: .module
+    )
+    static let loadFailedMessage = String(
+        localized: "WaterLog.Error.LoadFailed",
+        bundle: .module
+    )
+    static let logFailedMessage = String(
+        localized: "WaterLog.Error.LogFailed",
+        bundle: .module
+    )
+    static let deleteFailedMessage = String(
+        localized: "WaterLog.Error.DeleteFailed",
+        bundle: .module
+    )
+}
+
+// MARK: - View
+
+public struct WaterLogView: View {
+
+    @Bindable var store: StoreOf<WaterLogFeature>
+
+    public init(store: StoreOf<WaterLogFeature>) {
+        self.store = store
+    }
+
+    public var body: some View {
+        WaterLogContent(store: store)
+            .task { store.send(.onLoad) }
+    }
+}
+
+/// Inner content view — no `.task { onLoad }`, so snapshot tests can render
+/// it against any pre-set State without the auto-load racing with the Inert
+/// dependency stub. `internal` so `@testable import WaterLog` exposes it.
+struct WaterLogContent: View {
+
+    @Bindable var store: StoreOf<WaterLogFeature>
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                heroSection
+                historyList
+            }
+            .background(.background)
+            .navigationTitle(Text("WaterLog.Title", bundle: .module))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        store.send(.closeTapped)
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .accessibilityLabel(Text("WaterLog.Close", bundle: .module))
+                }
+            }
+            .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
+        }
+    }
+
+    private var heroSection: some View {
+        VStack(spacing: 20) {
+            Image(systemName: "drop.fill")
+                .font(.system(size: 64, weight: .regular))
+                .foregroundStyle(.tint)
+                .symbolRenderingMode(.hierarchical)
+                .accessibilityHidden(true)
+
+            Text("WaterLog.TodayCount \(store.todaysCount)", bundle: .module)
+                .font(.title2.weight(.semibold))
+                .multilineTextAlignment(.center)
+
+            Button {
+                store.send(.logTapped)
+            } label: {
+                if store.isLoading {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                } else {
+                    Text("WaterLog.LogButton", bundle: .module)
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .disabled(store.isLoading)
+            .padding(.horizontal, 24)
+        }
+        .padding(.vertical, 28)
+        .frame(maxWidth: .infinity)
+        .background {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(.regularMaterial)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+    }
+
+    private var historyList: some View {
+        List {
+            Section {
+                if store.todaysEntries.isEmpty {
+                    Text("WaterLog.History.Empty", bundle: .module)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.vertical, 16)
+                        .listRowBackground(Color.clear)
+                } else {
+                    ForEach(store.todaysEntries) { entry in
+                        HydrationEntryRow(entry: entry)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    store.send(.deleteSwiped(entry.id))
+                                } label: {
+                                    Label {
+                                        Text("WaterLog.Delete", bundle: .module)
+                                    } icon: {
+                                        Image(systemName: "trash")
+                                    }
+                                }
+                            }
+                    }
+                }
+            } header: {
+                Text("WaterLog.History.Heading", bundle: .module)
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+    }
+}
+
+private struct HydrationEntryRow: View {
+
+    let entry: HydrationEntry
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "drop")
+                .foregroundStyle(.tint)
+                .symbolRenderingMode(.hierarchical)
+                .accessibilityHidden(true)
+
+            Text(entry.loggedAt, format: .dateTime.hour().minute())
+                .font(.body)
+
+            Spacer()
+        }
+    }
+}

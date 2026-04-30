@@ -1187,6 +1187,96 @@ struct PaywallFeatureSnapshotTests {
 
 **When the runtime view has no `ScrollView` or `NavigationStack`** (e.g., Onboarding's full-screen `TabView`), the original `UIHostingController` + `.image(on: device.config, ...)` shape from §13.2 is fine. The extraction-and-`.sizeThatFits` shape only applies when the content is taller than the viewport.
 
+#### 13.2.2 Snapshotting alert states
+
+`SwiftUI.alert(_:)` and `confirmationDialog(_:)` present via `UIAlertController` / `UIWindow` overlays — a separate window outside the host view's layer tree. `UIHostingController.snapshotView(afterScreenUpdates:)` (which `swift-snapshot-testing`'s `.image(on:)` uses) captures the host view's tree only, so **the system alert is invisible in the resulting image**. The reducer test asserts the right `AlertState` was constructed via `expectedAlert(message:)` (per §13.1), but the visual baseline shows just the dimmed underlying screen with no alert card.
+
+**Heuristics that don't work** (and we tried, so don't waste time on these):
+
+- `.regularMaterial` / `.ultraThinMaterial` for the card background — relies on backdrop blur, which is spotty under `UIHostingController.snapshotView` and often renders as transparent.
+- `content.overlay { ... }` for the dimmer + card — `.overlay` sizes to the content frame, which under a `NavigationStack` competes with safe-area insets and can render at zero or clipped size. The card text shows but the dimmer and card chrome don't.
+
+**The reliable shape: a snapshot-only `ViewModifier` that wraps content in a `ZStack` and draws an opaque alert card.**
+
+The runtime view keeps `.alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))` per §6.3 — that's what users see. The snapshot test wraps the inner content view (e.g. `<Feature>Content` per §13.2.1) in a modifier that draws a synthetic alert card over an opaque dimmer. The modifier is private to the test target and never ships into production code.
+
+```swift
+// In <Feature>FeatureSnapshotTests.swift
+
+let host = UIHostingController(
+    rootView: WaterLogContent(store: store)
+        .modifier(SnapshotAlertOverlay(showing: variant == .errorAlert))
+        .preferredColorScheme(theme.colorScheme)
+)
+```
+
+```swift
+// MARK: - Synthetic alert overlay
+//
+// `.alert(_:)` renders via `UIAlertController` in a separate `UIWindow`,
+// so `UIHostingController.snapshotView` can't capture it. The errorAlert
+// variant draws its own approximation of the system alert card to give
+// the snapshot something visible to baseline against.
+
+private struct SnapshotAlertOverlay: ViewModifier {
+    let showing: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        ZStack {
+            content
+            if showing {
+                Color.black.opacity(0.4)
+                    .ignoresSafeArea()
+                alertCard
+            }
+        }
+    }
+
+    private var alertCard: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 8) {
+                Text(WaterLogFeature.errorTitle)
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                Text(WaterLogFeature.logFailedMessage)
+                    .font(.subheadline)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 20)
+
+            Divider()
+
+            Text(ErrorAlert.okTitle)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.tint)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 11)
+        }
+        .frame(width: 270)
+        .background(
+            Color(uiColor: .secondarySystemBackground),
+            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+        )
+        .shadow(color: .black.opacity(0.25), radius: 16, y: 6)
+    }
+}
+```
+
+**Why each piece matters:**
+
+- **`ZStack { content; dimmer; alertCard }`** — wrapping at the modifier level (rather than `content.overlay { ... }`) gives the dimmer and card a sibling layout context with the content. Safe-area math from any enclosing `NavigationStack` doesn't shrink the dimmer to zero.
+- **`Color.black.opacity(0.4).ignoresSafeArea()`** — opaque enough to read as "modal blocker," ignores safe areas so it covers the entire device viewport including the navigation bar region.
+- **`Color(uiColor: .secondarySystemBackground)` for the card** — solid, light-grey-on-light / dark-grey-on-dark, no material blur dependency. Drops the `.regularMaterial` that doesn't render reliably under `snapshotView`.
+- **Hardcoded 270 pt width** — matches the iOS system alert width on iPhone. Cards stay the same width on iPad (iOS system alerts also stay narrow on iPad), so a single value works across the device matrix.
+- **`.shadow(color: .black.opacity(0.25), radius: 16, y: 6)`** — visual separation from the dimmer; without it, on dark backgrounds the card edge can disappear.
+- **Text strings come from the feature's `static let` localized constants** (`WaterLogFeature.errorTitle`, `WaterLogFeature.logFailedMessage`, `ErrorAlert.okTitle` per §14.2 / §6.3) — not hardcoded English. The snapshot reflects the same localized copy the system alert would show.
+
+**Trade-off accepted:** the snapshot card is an approximation of the iOS system alert chrome, not a pixel-perfect match. Visual regressions on the actual `UIAlertController` rendering (e.g. an iOS 26 redesign) aren't caught by these tests. That's fine — the alert chrome is OS-controlled anyway; what we want to catch is regressions in the *content* (wrong title, wrong message, wrong OK label) and the test does that. For features where the alert content is critical, this is enough; for features where the visual fidelity of the system alert matters, manual TestFlight verification is the canonical check.
+
+**The errorAlert variant's pre-set `state.errorAlert.alert = AlertState { ... }`** stays in place — it ensures the reducer's view layer (which has the real `.alert(...)` modifier) would render at runtime. The system alert tries to present, fails to capture, and the synthetic overlay shows on top of nothing. No interaction; both paths coexist.
+
 ### 13.3 Test-only access on `State`
 
 Test files use `@testable import <Feature>` to reach `internal` symbols. State stored properties are `internal` (per §3) so the trailing-closure form `{ $0.foo = ... }` works directly. Convenience inits like `init(startingOn step: Step)` are also `internal` — fine for tests, hidden from sibling features.
