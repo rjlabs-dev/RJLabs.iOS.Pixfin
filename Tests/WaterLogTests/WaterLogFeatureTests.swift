@@ -1,4 +1,5 @@
 import AppDependencies
+import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
@@ -50,7 +51,7 @@ struct WaterLogFeatureTests {
             $0.isLoading = false
         }
         await store.receive(\.errorAlert.show) {
-            $0.errorAlert.alert = expectedAlert(message: WaterLogFeature.loadFailedMessage)
+            $0.errorAlert.alert = expectedErrorAlert(title: WaterLogFeature.errorTitle, message: WaterLogFeature.loadFailedMessage)
         }
     }
 
@@ -103,7 +104,7 @@ struct WaterLogFeatureTests {
             $0.isLoading = false
         }
         await store.receive(\.errorAlert.show) {
-            $0.errorAlert.alert = expectedAlert(message: WaterLogFeature.logFailedMessage)
+            $0.errorAlert.alert = expectedErrorAlert(title: WaterLogFeature.errorTitle, message: WaterLogFeature.logFailedMessage)
         }
     }
 
@@ -148,7 +149,7 @@ struct WaterLogFeatureTests {
         }
         await store.receive(\.deleteComplete.failure)
         await store.receive(\.errorAlert.show) {
-            $0.errorAlert.alert = expectedAlert(message: WaterLogFeature.deleteFailedMessage)
+            $0.errorAlert.alert = expectedErrorAlert(title: WaterLogFeature.errorTitle, message: WaterLogFeature.deleteFailedMessage)
         }
         await store.receive(\.onLoad) {
             $0.isLoading = true
@@ -190,7 +191,7 @@ struct WaterLogFeatureTests {
             $0.isLoading = false
         }
         await store.receive(\.errorAlert.show) {
-            $0.errorAlert.alert = expectedAlert(message: WaterLogFeature.logFailedMessage)
+            $0.errorAlert.alert = expectedErrorAlert(title: WaterLogFeature.errorTitle, message: WaterLogFeature.logFailedMessage)
         }
         await store.send(.errorAlert(.alert(.presented(.ok)))) {
             $0.errorAlert.alert = nil
@@ -220,24 +221,7 @@ extension WaterLogFeatureTests {
     }()
 }
 
-// MARK: - Helpers
-
-@MainActor
-private func expectedAlert(message: String) -> AlertState<ErrorAlert.Action.Alert> {
-    AlertState {
-        TextState(WaterLogFeature.errorTitle)
-    } actions: {
-        ButtonState(role: .cancel, action: .ok) {
-            TextState(ErrorAlert.okTitle)
-        }
-    } message: {
-        TextState(message)
-    }
-}
-
 // MARK: - Stub repositories
-
-private enum StubError: Error { case boom }
 
 private struct StubHydrationRepository: HydrationRepository {
     enum DeleteOutcome: Sendable {
@@ -278,19 +262,5 @@ private struct StubHydrationRepository: HydrationRepository {
         case .success: return
         case .failure(let error): throw error
         }
-    }
-}
-
-private struct UnimplementedHydrationRepository: HydrationRepository {
-    func entries(on date: Date) async throws -> [HydrationEntry] {
-        Issue.record("HydrationRepository.entries should not be called in this test")
-        return []
-    }
-    func add(on date: Date) async throws -> HydrationEntry {
-        Issue.record("HydrationRepository.add should not be called in this test")
-        return HydrationEntry(loggedAt: Date())
-    }
-    func delete(id: UUID) async throws {
-        Issue.record("HydrationRepository.delete should not be called in this test")
     }
 }

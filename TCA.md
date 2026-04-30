@@ -520,7 +520,7 @@ await store.send(.errorAlert(.alert(.presented(.ok)))) {
 }
 ```
 
-`ErrorAlert.okTitle` is `public` on the reducer — tests reach it without `@testable import`. Factor a small `expectedAlert(message:)` helper at the top of the test file when multiple tests construct the same alert state.
+`ErrorAlert.okTitle` is `public` on the reducer — tests reach it without `@testable import`. Use `expectedErrorAlert(title:message:)` from the **`AppTesting`** package target (see §16) to construct the matching `AlertState` — don't redefine it per-feature.
 
 ---
 
@@ -981,7 +981,7 @@ struct OnboardingFeatureTests {
 
 - **`@MainActor` on the struct** — `TestStore` is main-actor-bound when the reducer touches main-actor state (most reducers do, transitively via `@ObservableState`).
 - **`init() { uncheckedUseMainSerialExecutor = true }`** — forces all async work onto the main serial executor for the duration of the test. Eliminates non-deterministic action ordering when an effect dispatches multiple actions. Provided by `swift-concurrency-extras` via `ComposableArchitecture`'s re-export — no extra import.
-- **Hand-rolled stub services** for `withDependencies:` overrides. Define `private struct StubHealthKitService: HealthKitService { ... }` at the bottom of the test file. Keep them simple — one `Result<Bool, StubError>` field is enough for happy/sad path coverage. Use `Issue.record(...)` in an `Unimplemented*` stub to fail the test if a code path that shouldn't call the dependency does so.
+- **Hand-rolled stub services** for `withDependencies:` overrides. Define `private struct StubHealthKitService: HealthKitService { ... }` at the bottom of the test file. Keep them simple — one `Result<Bool, StubError>` field is enough for happy/sad path coverage. `StubError` and the canonical `Unimplemented<Service>`/`Inert<Service>` stubs for every `AppDependencies` protocol live in the **`AppTesting`** package target (see §16) — don't redeclare them inline.
 - **Same-file `@testable import <Feature>`** — exposes `internal` State stored properties so the trailing closure can write `$0.foo = bar` directly.
 
 **Action-case keypath chains:**
@@ -1189,89 +1189,42 @@ struct PaywallFeatureSnapshotTests {
 
 #### 13.2.2 Snapshotting alert states
 
-`SwiftUI.alert(_:)` and `confirmationDialog(_:)` present via `UIAlertController` / `UIWindow` overlays — a separate window outside the host view's layer tree. `UIHostingController.snapshotView(afterScreenUpdates:)` (which `swift-snapshot-testing`'s `.image(on:)` uses) captures the host view's tree only, so **the system alert is invisible in the resulting image**. The reducer test asserts the right `AlertState` was constructed via `expectedAlert(message:)` (per §13.1), but the visual baseline shows just the dimmed underlying screen with no alert card.
+`SwiftUI.alert(_:)` and `confirmationDialog(_:)` present via `UIAlertController` / `UIWindow` overlays — a separate window outside the host view's layer tree. `UIHostingController.snapshotView(afterScreenUpdates:)` (which `swift-snapshot-testing`'s `.image(on:)` uses) captures the host view's tree only, so **the system alert is invisible in the resulting image**. The reducer test asserts the right `AlertState` was constructed via `expectedErrorAlert(title:message:)` from `AppTesting` (per §13.1), but the visual baseline shows just the dimmed underlying screen with no alert card.
 
 **Heuristics that don't work** (and we tried, so don't waste time on these):
 
 - `.regularMaterial` / `.ultraThinMaterial` for the card background — relies on backdrop blur, which is spotty under `UIHostingController.snapshotView` and often renders as transparent.
 - `content.overlay { ... }` for the dimmer + card — `.overlay` sizes to the content frame, which under a `NavigationStack` competes with safe-area insets and can render at zero or clipped size. The card text shows but the dimmer and card chrome don't.
 
-**The reliable shape: a snapshot-only `ViewModifier` that wraps content in a `ZStack` and draws an opaque alert card.**
+**The reliable shape: the `SnapshotAlertOverlay` `ViewModifier` from `AppTesting`** — wraps content in a `ZStack` and draws an opaque alert card. See §16.
 
-The runtime view keeps `.alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))` per §6.3 — that's what users see. The snapshot test wraps the inner content view (e.g. `<Feature>Content` per §13.2.1) in a modifier that draws a synthetic alert card over an opaque dimmer. The modifier is private to the test target and never ships into production code.
+The runtime view keeps `.alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))` per §6.3 — that's what users see. The snapshot test wraps the inner content view (e.g. `<Feature>Content` per §13.2.1) with `SnapshotAlertOverlay` parameterized for the feature's title / message:
 
 ```swift
 // In <Feature>FeatureSnapshotTests.swift
+import AppTesting
 
 let host = UIHostingController(
     rootView: WaterLogContent(store: store)
-        .modifier(SnapshotAlertOverlay(showing: variant == .errorAlert))
+        .modifier(SnapshotAlertOverlay(
+            showing: variant == .errorAlert,
+            title: WaterLogFeature.errorTitle,
+            message: WaterLogFeature.logFailedMessage
+        ))
         .preferredColorScheme(theme.colorScheme)
 )
 ```
 
-```swift
-// MARK: - Synthetic alert overlay
-//
-// `.alert(_:)` renders via `UIAlertController` in a separate `UIWindow`,
-// so `UIHostingController.snapshotView` can't capture it. The errorAlert
-// variant draws its own approximation of the system alert card to give
-// the snapshot something visible to baseline against.
+`okTitle` defaults to `ErrorAlert.okTitle` from `SharedUI`, so callers usually don't pass it.
 
-private struct SnapshotAlertOverlay: ViewModifier {
-    let showing: Bool
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        ZStack {
-            content
-            if showing {
-                Color.black.opacity(0.4)
-                    .ignoresSafeArea()
-                alertCard
-            }
-        }
-    }
-
-    private var alertCard: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 8) {
-                Text(WaterLogFeature.errorTitle)
-                    .font(.headline)
-                    .multilineTextAlignment(.center)
-                Text(WaterLogFeature.logFailedMessage)
-                    .font(.subheadline)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 20)
-
-            Divider()
-
-            Text(ErrorAlert.okTitle)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.tint)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 11)
-        }
-        .frame(width: 270)
-        .background(
-            Color(uiColor: .secondarySystemBackground),
-            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-        )
-        .shadow(color: .black.opacity(0.25), radius: 16, y: 6)
-    }
-}
-```
-
-**Why each piece matters:**
+**Why each piece of the modifier matters** (lifted from [`Sources/AppTesting/SnapshotAlertOverlay.swift`](../Sources/AppTesting/SnapshotAlertOverlay.swift)):
 
 - **`ZStack { content; dimmer; alertCard }`** — wrapping at the modifier level (rather than `content.overlay { ... }`) gives the dimmer and card a sibling layout context with the content. Safe-area math from any enclosing `NavigationStack` doesn't shrink the dimmer to zero.
 - **`Color.black.opacity(0.4).ignoresSafeArea()`** — opaque enough to read as "modal blocker," ignores safe areas so it covers the entire device viewport including the navigation bar region.
 - **`Color(uiColor: .secondarySystemBackground)` for the card** — solid, light-grey-on-light / dark-grey-on-dark, no material blur dependency. Drops the `.regularMaterial` that doesn't render reliably under `snapshotView`.
 - **Hardcoded 270 pt width** — matches the iOS system alert width on iPhone. Cards stay the same width on iPad (iOS system alerts also stay narrow on iPad), so a single value works across the device matrix.
 - **`.shadow(color: .black.opacity(0.25), radius: 16, y: 6)`** — visual separation from the dimmer; without it, on dark backgrounds the card edge can disappear.
-- **Text strings come from the feature's `static let` localized constants** (`WaterLogFeature.errorTitle`, `WaterLogFeature.logFailedMessage`, `ErrorAlert.okTitle` per §14.2 / §6.3) — not hardcoded English. The snapshot reflects the same localized copy the system alert would show.
+- **Title / message come from the feature's `static let` localized constants** (`WaterLogFeature.errorTitle`, `WaterLogFeature.logFailedMessage` per §14.2) — not hardcoded English. The snapshot reflects the same localized copy the system alert would show.
 
 **Trade-off accepted:** the snapshot card is an approximation of the iOS system alert chrome, not a pixel-perfect match. Visual regressions on the actual `UIAlertController` rendering (e.g. an iOS 26 redesign) aren't caught by these tests. That's fine — the alert chrome is OS-controlled anyway; what we want to catch is regressions in the *content* (wrong title, wrong message, wrong OK label) and the test does that. For features where the alert content is critical, this is enough; for features where the visual fidelity of the system alert matters, manual TestFlight verification is the canonical check.
 
@@ -1374,6 +1327,29 @@ await store.receive(\.healthAuthResponse.failure) {
 
 ---
 
-## 16. Maintenance
+## 16. The `AppTesting` package target
+
+Shared testing helpers live in [`Sources/AppTesting/`](../Sources/AppTesting/) — its own SPM target, declared in `Package.swift` as a regular `.target` (not a `.testTarget`) so any test target can declare it as a dependency. Only test targets list it in their `dependencies:` array; production code never depends on it.
+
+What it provides:
+
+| Helper | Purpose |
+|---|---|
+| `Theme` (light/dark) | Snapshot test parameter axis — `colorScheme`, `uiStyle`, `label`. iOS-only. |
+| `DeviceConfig` (iPhone/iPad) | Snapshot test parameter axis — exposes both `config: ViewImageConfig` (for `.image(on:)` per §13.2) and `width: CGFloat` (for `.image(layout: .sizeThatFits)` per §13.2.1). iOS-only. |
+| `StubError` | A trivial `Error, Equatable, Sendable` enum (`case boom`) for failure-path stubs. |
+| `expectedErrorAlert(title:message:)` | Builds the `AlertState<ErrorAlert.Action.Alert>` that `ErrorAlert.show(title:message:)` produces. Use in reducer tests asserting on `state.errorAlert.alert` (§13.1). |
+| `SnapshotAlertOverlay` | The `ViewModifier` that draws a synthetic alert card for snapshot tests of `.alert(_:)` states (§13.2.2). |
+| `Inert<Service>` for every `AppDependencies` protocol | Async methods suspend forever — defense-in-depth for snapshot tests so accidental `.task` / `.onAppear` work can't mutate state mid-render (§13.2.1). One per protocol: `InertHealthKitService`, `InertNotificationsService`, `InertSubscriptionService`, `InertHydrationRepository`. |
+| `Unimplemented<Service>` for every `AppDependencies` protocol | Every method calls `Issue.record(_:)` to fail the active test. Use as a `withDependencies:` override when a code path should NOT touch a particular dependency (§10.5). One per protocol: `UnimplementedHealthKitService`, `UnimplementedNotificationsService`, `UnimplementedSubscriptionService`, `UnimplementedSpeciesRepository`, `UnimplementedHydrationRepository`. |
+
+**Rules:**
+
+- **Test targets `import AppTesting`** alongside their `@testable import <Feature>`. The shared types resolve at the module level — no per-test redeclaration.
+- **Feature-specific stubs stay in their feature's test file.** `StubHealthKitService` (a scripted `Result<Bool, StubError>`) and `StubHydrationRepository` (with load/add/delete outcomes) are tied to a specific test's scenario and shouldn't be hoisted. `AppTesting` covers only the patterns that are duplicated verbatim across multiple targets.
+- **When you add a new `*Service` or `*Repository` protocol to `AppDependencies`,** add an `Inert<Name>` and an `Unimplemented<Name>` to `AppTesting` in the same PR. Keeps the test boilerplate consistent and prevents the "everyone re-rolls their own" problem from re-appearing.
+- **Don't add `.testValue` defaults to the dependency's `DependencyKey`** when a hand-rolled `AppTesting` stub already covers the use case — pick one source of truth.
+
+## 17. Maintenance
 
 This guide is the source of truth for TCA conventions in Pixfin. Update it whenever a convention changes — don't let the codebase drift from this document, or vice versa.

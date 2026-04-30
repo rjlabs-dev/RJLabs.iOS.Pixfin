@@ -1,0 +1,86 @@
+import AppDependencies
+import Foundation
+import Models
+import Testing
+
+// MARK: - Unimplemented dependency stubs
+//
+// Every method calls `Issue.record(_:)` to fail the active test if invoked.
+// Use as a `withDependencies:` override when a code path should NOT touch
+// a particular dependency — gives a clear diagnostic instead of silently
+// passing through. See TCA.md §10.5.
+
+public struct UnimplementedHealthKitService: HealthKitService {
+    public init() {}
+    public func requestAuthorization() async throws -> Bool {
+        Issue.record("HealthKitService.requestAuthorization should not be called in this test")
+        return false
+    }
+    public func isAuthorized() async -> Bool {
+        Issue.record("HealthKitService.isAuthorized should not be called in this test")
+        return false
+    }
+}
+
+public struct UnimplementedNotificationsService: NotificationsService {
+    public init() {}
+    public func requestAuthorization() async throws -> Bool {
+        Issue.record("NotificationsService.requestAuthorization should not be called in this test")
+        return false
+    }
+    public func isAuthorized() async -> Bool {
+        Issue.record("NotificationsService.isAuthorized should not be called in this test")
+        return false
+    }
+}
+
+public struct UnimplementedSubscriptionService: SubscriptionService {
+    public init() {}
+    public func currentEntitlement() async -> Entitlement {
+        Issue.record("SubscriptionService.currentEntitlement should not be called in this test")
+        return .notSubscribed
+    }
+    public func refreshEntitlements() async throws -> Entitlement {
+        Issue.record("SubscriptionService.refreshEntitlements should not be called in this test")
+        return .notSubscribed
+    }
+    public func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
+        Issue.record("SubscriptionService.purchase should not be called in this test")
+        return .notSubscribed
+    }
+    public func restorePurchases() async throws -> Entitlement {
+        Issue.record("SubscriptionService.restorePurchases should not be called in this test")
+        return .notSubscribed
+    }
+}
+
+public struct UnimplementedSpeciesRepository: SpeciesRepository {
+    public init() {}
+    public func allSpecies() -> [Species] {
+        Issue.record("SpeciesRepository.allSpecies should not be called in this test")
+        return []
+    }
+    public func species(in theme: SpeciesTheme) -> [Species] {
+        Issue.record("SpeciesRepository.species(in:) should not be called in this test")
+        return []
+    }
+    public func species(id: Species.ID) -> Species? {
+        Issue.record("SpeciesRepository.species(id:) should not be called in this test")
+        return nil
+    }
+}
+
+public struct UnimplementedHydrationRepository: HydrationRepository {
+    public init() {}
+    public func entries(on date: Date) async throws -> [HydrationEntry] {
+        Issue.record("HydrationRepository.entries should not be called in this test")
+        return []
+    }
+    public func add(on date: Date) async throws -> HydrationEntry {
+        Issue.record("HydrationRepository.add should not be called in this test")
+        return HydrationEntry(loggedAt: Date())
+    }
+    public func delete(id: UUID) async throws {
+        Issue.record("HydrationRepository.delete should not be called in this test")
+    }
+}

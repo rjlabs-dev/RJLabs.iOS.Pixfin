@@ -1,5 +1,6 @@
 #if os(iOS)
 import AppDependencies
+import AppTesting
 import ComposableArchitecture
 import Models
 import SnapshotTesting
@@ -44,23 +45,6 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
-    enum Theme: String, CaseIterable, Sendable {
-        case light, dark
-        var colorScheme: ColorScheme { self == .light ? .light : .dark }
-        var uiStyle: UIUserInterfaceStyle { self == .light ? .light : .dark }
-        var label: String { rawValue }
-    }
-
-    enum DeviceConfig: String, CaseIterable, Sendable {
-        case iPhone, iPad
-        var config: ViewImageConfig {
-            switch self {
-            case .iPhone: return .iPhone13Pro
-            case .iPad:   return .iPadPro12_9
-            }
-        }
-        var label: String { rawValue }
-    }
 }
 
 extension OnboardingFeature.Step {
@@ -75,26 +59,4 @@ extension OnboardingFeature.Step {
     }
 }
 
-// MARK: - Inert dependency stubs
-
-private struct InertHealthKitService: HealthKitService {
-    func requestAuthorization() async throws -> Bool {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Bool, Error>) in
-            // Suspends forever — defense-in-depth against any accidental
-            // .task / .onAppear hook firing async work mid-snapshot.
-        }
-    }
-    func isAuthorized() async -> Bool {
-        await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
-    }
-}
-
-private struct InertNotificationsService: NotificationsService {
-    func requestAuthorization() async throws -> Bool {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Bool, Error>) in }
-    }
-    func isAuthorized() async -> Bool {
-        await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
-    }
-}
 #endif

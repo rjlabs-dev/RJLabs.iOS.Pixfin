@@ -1,0 +1,59 @@
+import AppDependencies
+import Foundation
+import Models
+
+// MARK: - Inert dependency stubs
+//
+// All async methods suspend forever. Used as defense-in-depth in snapshot
+// tests so that an accidental `.task` / `.onAppear` hook can't dispatch
+// async work that mutates state mid-render. See TCA.md §13.2.1's
+// "Defensive dependency override" note.
+
+public struct InertHealthKitService: HealthKitService {
+    public init() {}
+    public func requestAuthorization() async throws -> Bool {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Bool, Error>) in }
+    }
+    public func isAuthorized() async -> Bool {
+        await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
+    }
+}
+
+public struct InertNotificationsService: NotificationsService {
+    public init() {}
+    public func requestAuthorization() async throws -> Bool {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Bool, Error>) in }
+    }
+    public func isAuthorized() async -> Bool {
+        await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
+    }
+}
+
+public struct InertSubscriptionService: SubscriptionService {
+    public init() {}
+    public func currentEntitlement() async -> Entitlement {
+        await withCheckedContinuation { (_: CheckedContinuation<Entitlement, Never>) in }
+    }
+    public func refreshEntitlements() async throws -> Entitlement {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Entitlement, Error>) in }
+    }
+    public func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Entitlement, Error>) in }
+    }
+    public func restorePurchases() async throws -> Entitlement {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Entitlement, Error>) in }
+    }
+}
+
+public struct InertHydrationRepository: HydrationRepository {
+    public init() {}
+    public func entries(on date: Date) async throws -> [HydrationEntry] {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<[HydrationEntry], Error>) in }
+    }
+    public func add(on date: Date) async throws -> HydrationEntry {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<HydrationEntry, Error>) in }
+    }
+    public func delete(id: UUID) async throws {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Void, Error>) in }
+    }
+}

@@ -1,4 +1,5 @@
 import AppDependencies
+import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
@@ -199,24 +200,6 @@ private struct StubSpeciesRepository: SpeciesRepository {
     }
 }
 
-private struct UnimplementedSpeciesRepository: SpeciesRepository {
-
-    func allSpecies() -> [Species] {
-        Issue.record("SpeciesRepository.allSpecies should not be called in this test")
-        return []
-    }
-
-    func species(in theme: SpeciesTheme) -> [Species] {
-        Issue.record("SpeciesRepository.species(in:) should not be called in this test")
-        return []
-    }
-
-    func species(id: Species.ID) -> Species? {
-        Issue.record("SpeciesRepository.species(id:) should not be called in this test")
-        return nil
-    }
-}
-
 private struct StubSubscriptionService: SubscriptionService {
 
     var current: Entitlement = .notSubscribed
@@ -228,27 +211,4 @@ private struct StubSubscriptionService: SubscriptionService {
     func purchase(plan: SubscriptionPlan) async throws -> Entitlement { current }
 
     func restorePurchases() async throws -> Entitlement { current }
-}
-
-private struct UnimplementedSubscriptionService: SubscriptionService {
-
-    func currentEntitlement() async -> Entitlement {
-        Issue.record("SubscriptionService.currentEntitlement should not be called in this test")
-        return .notSubscribed
-    }
-
-    func refreshEntitlements() async throws -> Entitlement {
-        Issue.record("SubscriptionService.refreshEntitlements should not be called in this test")
-        return .notSubscribed
-    }
-
-    func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
-        Issue.record("SubscriptionService.purchase should not be called in this test")
-        return .notSubscribed
-    }
-
-    func restorePurchases() async throws -> Entitlement {
-        Issue.record("SubscriptionService.restorePurchases should not be called in this test")
-        return .notSubscribed
-    }
 }

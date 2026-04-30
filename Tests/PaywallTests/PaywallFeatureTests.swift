@@ -1,4 +1,5 @@
 import AppDependencies
+import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
@@ -261,8 +262,6 @@ struct PaywallFeatureTests {
 
 // MARK: - Stub services
 
-private enum StubError: Error { case boom }
-
 private struct StubSubscriptionService: SubscriptionService {
 
     var current: Entitlement = .notSubscribed
@@ -285,25 +284,3 @@ private struct StubSubscriptionService: SubscriptionService {
     }
 }
 
-private struct UnimplementedSubscriptionService: SubscriptionService {
-
-    func currentEntitlement() async -> Entitlement {
-        Issue.record("SubscriptionService.currentEntitlement should not be called in this test")
-        return .notSubscribed
-    }
-
-    func refreshEntitlements() async throws -> Entitlement {
-        Issue.record("SubscriptionService.refreshEntitlements should not be called in this test")
-        return .notSubscribed
-    }
-
-    func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
-        Issue.record("SubscriptionService.purchase should not be called in this test")
-        return .notSubscribed
-    }
-
-    func restorePurchases() async throws -> Entitlement {
-        Issue.record("SubscriptionService.restorePurchases should not be called in this test")
-        return .notSubscribed
-    }
-}

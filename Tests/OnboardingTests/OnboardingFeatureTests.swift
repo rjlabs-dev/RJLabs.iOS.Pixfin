@@ -1,4 +1,5 @@
 import AppDependencies
+import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
@@ -80,7 +81,7 @@ struct OnboardingFeatureTests {
             $0.isRequestingPermission = false
         }
         await store.receive(\.errorAlert.show) {
-            $0.errorAlert.alert = expectedAlert(message: OnboardingFeature.healthKitErrorMessage)
+            $0.errorAlert.alert = expectedErrorAlert(title: OnboardingFeature.errorTitle, message: OnboardingFeature.healthKitErrorMessage)
         }
     }
 
@@ -112,7 +113,7 @@ struct OnboardingFeatureTests {
             $0.isRequestingPermission = false
         }
         await store.receive(\.errorAlert.show) {
-            $0.errorAlert.alert = expectedAlert(message: OnboardingFeature.healthKitErrorMessage)
+            $0.errorAlert.alert = expectedErrorAlert(title: OnboardingFeature.errorTitle, message: OnboardingFeature.healthKitErrorMessage)
         }
         await store.send(.errorAlert(.alert(.presented(.ok)))) {
             $0.errorAlert.alert = nil
@@ -186,7 +187,7 @@ struct OnboardingFeatureTests {
             $0.isRequestingPermission = false
         }
         await store.receive(\.errorAlert.show) {
-            $0.errorAlert.alert = expectedAlert(message: OnboardingFeature.notificationsErrorMessage)
+            $0.errorAlert.alert = expectedErrorAlert(title: OnboardingFeature.errorTitle, message: OnboardingFeature.notificationsErrorMessage)
         }
     }
 
@@ -233,24 +234,7 @@ struct OnboardingFeatureTests {
     }
 }
 
-// MARK: - Helpers
-
-@MainActor
-private func expectedAlert(message: String) -> AlertState<ErrorAlert.Action.Alert> {
-    AlertState {
-        TextState(OnboardingFeature.errorTitle)
-    } actions: {
-        ButtonState(role: .cancel, action: .ok) {
-            TextState(ErrorAlert.okTitle)
-        }
-    } message: {
-        TextState(message)
-    }
-}
-
 // MARK: - Stub services
-
-private enum StubError: Error { case boom }
 
 private struct StubHealthKitService: HealthKitService {
     let result: Result<Bool, StubError>
@@ -274,18 +258,3 @@ private struct StubNotificationsService: NotificationsService {
     func isAuthorized() async -> Bool { false }
 }
 
-private struct UnimplementedHealthKitService: HealthKitService {
-    func requestAuthorization() async throws -> Bool {
-        Issue.record("HealthKitService.requestAuthorization should not be called in this test")
-        return false
-    }
-    func isAuthorized() async -> Bool { false }
-}
-
-private struct UnimplementedNotificationsService: NotificationsService {
-    func requestAuthorization() async throws -> Bool {
-        Issue.record("NotificationsService.requestAuthorization should not be called in this test")
-        return false
-    }
-    func isAuthorized() async -> Bool { false }
-}

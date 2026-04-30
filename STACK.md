@@ -169,6 +169,7 @@ Pixfin/
 │   ├── Models/                      // Tank, Companion (marine creature), Entitlements, @Shared keys — zero internal deps
 │   ├── SharedUI/                    // DesignTokens, reusable components — depends on Models
 │   ├── AppDependencies/             // HealthKitClient, StoreKitClient, etc. — depends on Models
+│   ├── AppTesting/                  // shared test helpers (Theme, DeviceConfig, Inert*/Unimplemented* stubs, SnapshotAlertOverlay) — only test targets depend on it
 │   │
 │   ├── Paywall/                     // leaf — depends on Models, SharedUI, AppDependencies
 │   ├── Encyclopedia/                // leaf

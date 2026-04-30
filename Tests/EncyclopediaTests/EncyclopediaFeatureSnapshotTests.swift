@@ -1,5 +1,6 @@
 #if os(iOS)
 import AppDependencies
+import AppTesting
 import ComposableArchitecture
 import Models
 import SnapshotTesting
@@ -65,24 +66,6 @@ struct EncyclopediaFeatureSnapshotTests {
 
         var label: String { rawValue }
     }
-
-    enum Theme: String, CaseIterable, Sendable {
-        case light, dark
-        var colorScheme: ColorScheme { self == .light ? .light : .dark }
-        var uiStyle: UIUserInterfaceStyle { self == .light ? .light : .dark }
-        var label: String { rawValue }
-    }
-
-    enum DeviceConfig: String, CaseIterable, Sendable {
-        case iPhone, iPad
-        var width: CGFloat {
-            switch self {
-            case .iPhone: return 390
-            case .iPad:   return 1024
-            }
-        }
-        var label: String { rawValue }
-    }
 }
 
 @MainActor
@@ -128,43 +111,6 @@ struct EncyclopediaSpeciesDetailSnapshotTests {
         }
 
         var label: String { rawValue }
-    }
-
-    enum Theme: String, CaseIterable, Sendable {
-        case light, dark
-        var colorScheme: ColorScheme { self == .light ? .light : .dark }
-        var uiStyle: UIUserInterfaceStyle { self == .light ? .light : .dark }
-        var label: String { rawValue }
-    }
-
-    enum DeviceConfig: String, CaseIterable, Sendable {
-        case iPhone, iPad
-        var width: CGFloat {
-            switch self {
-            case .iPhone: return 390
-            case .iPad:   return 1024
-            }
-        }
-        var label: String { rawValue }
-    }
-}
-
-private struct InertSubscriptionService: SubscriptionService {
-
-    func currentEntitlement() async -> Entitlement {
-        await withCheckedContinuation { (_: CheckedContinuation<Entitlement, Never>) in }
-    }
-
-    func refreshEntitlements() async throws -> Entitlement {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Entitlement, Error>) in }
-    }
-
-    func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Entitlement, Error>) in }
-    }
-
-    func restorePurchases() async throws -> Entitlement {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Entitlement, Error>) in }
     }
 }
 #endif

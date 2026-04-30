@@ -11,6 +11,7 @@ let package = Package(
         .library(name: "Models",       targets: ["Models"]),
         .library(name: "SharedUI",     targets: ["SharedUI"]),
         .library(name: "AppDependencies", targets: ["AppDependencies"]),
+        .library(name: "AppTesting",   targets: ["AppTesting"]),
         .library(name: "Onboarding",   targets: ["Onboarding"]),
         .library(name: "Paywall",      targets: ["Paywall"]),
         .library(name: "Encyclopedia", targets: ["Encyclopedia"]),
@@ -52,6 +53,17 @@ let package = Package(
                 .product(name: "Dependencies",  package: "swift-dependencies"),
                 .product(name: "TelemetryDeck", package: "SwiftSDK"),
                 .product(name: "Sentry",        package: "sentry-cocoa"),
+            ]
+        ),
+
+        .target(
+            name: "AppTesting",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),
             ]
         ),
 
@@ -143,6 +155,7 @@ let package = Package(
                 "Models",
                 "SharedUI",
                 "AppDependencies",
+                "AppTesting",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),
@@ -152,6 +165,7 @@ let package = Package(
                 "Paywall",
                 "Models",
                 "AppDependencies",
+                "AppTesting",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),
@@ -161,6 +175,7 @@ let package = Package(
                 "Encyclopedia",
                 "Models",
                 "AppDependencies",
+                "AppTesting",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),
@@ -171,6 +186,7 @@ let package = Package(
                 "Models",
                 "SharedUI",
                 "AppDependencies",
+                "AppTesting",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),

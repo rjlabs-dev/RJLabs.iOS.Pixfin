@@ -1,5 +1,6 @@
 #if os(iOS)
 import AppDependencies
+import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
@@ -28,7 +29,11 @@ struct WaterLogFeatureSnapshotTests {
             }
             let host = UIHostingController(
                 rootView: WaterLogContent(store: store)
-                    .modifier(SnapshotAlertOverlay(showing: variant == .errorAlert))
+                    .modifier(SnapshotAlertOverlay(
+                        showing: variant == .errorAlert,
+                        title: WaterLogFeature.errorTitle,
+                        message: WaterLogFeature.logFailedMessage
+                    ))
                     .preferredColorScheme(theme.colorScheme)
             )
             host.overrideUserInterfaceStyle = theme.uiStyle
@@ -98,91 +103,5 @@ struct WaterLogFeatureSnapshotTests {
         }()
     }
 
-    enum Theme: String, CaseIterable, Sendable {
-        case light, dark
-        var colorScheme: ColorScheme { self == .light ? .light : .dark }
-        var uiStyle: UIUserInterfaceStyle { self == .light ? .light : .dark }
-        var label: String { rawValue }
-    }
-
-    enum DeviceConfig: String, CaseIterable, Sendable {
-        case iPhone, iPad
-        var config: ViewImageConfig {
-            switch self {
-            case .iPhone: return .iPhone13Pro
-            case .iPad:   return .iPadPro12_9
-            }
-        }
-        var label: String { rawValue }
-    }
-}
-
-// MARK: - Synthetic alert overlay
-//
-// `.alert(_:)` renders via `UIAlertController` in a separate `UIWindow`,
-// so `UIHostingController.snapshotView` can't capture it. The errorAlert
-// variant draws its own approximation of the system alert card to give
-// the snapshot something visible to baseline against.
-
-private struct SnapshotAlertOverlay: ViewModifier {
-    let showing: Bool
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        ZStack {
-            content
-            if showing {
-                Color.black.opacity(0.4)
-                    .ignoresSafeArea()
-                alertCard
-            }
-        }
-    }
-
-    private var alertCard: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 8) {
-                Text(WaterLogFeature.errorTitle)
-                    .font(.headline)
-                    .multilineTextAlignment(.center)
-                Text(WaterLogFeature.logFailedMessage)
-                    .font(.subheadline)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 20)
-
-            Divider()
-
-            Text(ErrorAlert.okTitle)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(.tint)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 11)
-        }
-        .frame(width: 270)
-        .background(
-            Color(uiColor: .secondarySystemBackground),
-            in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-        )
-        .shadow(color: .black.opacity(0.25), radius: 16, y: 6)
-    }
-}
-
-// MARK: - Inert dependency stub
-
-private struct InertHydrationRepository: HydrationRepository {
-    func entries(on date: Date) async throws -> [HydrationEntry] {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<[HydrationEntry], Error>) in
-            // Suspends forever — defense-in-depth against any accidental
-            // .task / .onAppear hook firing async work mid-snapshot.
-        }
-    }
-    func add(on date: Date) async throws -> HydrationEntry {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<HydrationEntry, Error>) in }
-    }
-    func delete(id: UUID) async throws {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Void, Error>) in }
-    }
 }
 #endif

@@ -1,5 +1,6 @@
 #if os(iOS)
 import AppDependencies
+import AppTesting
 import ComposableArchitecture
 import Models
 import SnapshotTesting
@@ -72,44 +73,5 @@ struct PaywallFeatureSnapshotTests {
         var label: String { rawValue }
     }
 
-    enum Theme: String, CaseIterable, Sendable {
-        case light, dark
-        var colorScheme: ColorScheme { self == .light ? .light : .dark }
-        var uiStyle: UIUserInterfaceStyle { self == .light ? .light : .dark }
-        var label: String { rawValue }
-    }
-
-    enum DeviceConfig: String, CaseIterable, Sendable {
-        case iPhone, iPad
-        var width: CGFloat {
-            switch self {
-            case .iPhone: return 390   // iPhone 13 Pro
-            case .iPad:   return 1024  // iPad Pro 12.9 portrait
-            }
-        }
-        var label: String { rawValue }
-    }
-}
-
-private struct InertSubscriptionService: SubscriptionService {
-
-    func currentEntitlement() async -> Entitlement {
-        await withCheckedContinuation { (_: CheckedContinuation<Entitlement, Never>) in
-            // Suspends forever — the snapshot view (PaywallScreenContent) doesn't
-            // trigger the .task hook anyway, but keep the override defensive.
-        }
-    }
-
-    func refreshEntitlements() async throws -> Entitlement {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Entitlement, Error>) in }
-    }
-
-    func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Entitlement, Error>) in }
-    }
-
-    func restorePurchases() async throws -> Entitlement {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Entitlement, Error>) in }
-    }
 }
 #endif
