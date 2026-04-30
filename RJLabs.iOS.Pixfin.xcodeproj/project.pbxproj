@@ -69,7 +69,6 @@
 		D9436DF82F9D86FF0089792A /* Pixfin.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pixfin.entitlements; sourceTree = "<group>"; };
 		D9436DF92F9D87A70089792A /* PixfinWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWidget.entitlements; sourceTree = "<group>"; };
 		D9436DFA2F9D87C50089792A /* PixfinWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWatch.entitlements; sourceTree = "<group>"; };
-		D956C6292F9ED94F00606DB2 /* Onboarding.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = Onboarding.xctestplan; sourceTree = "<group>"; };
 		D956C6402F9EE11300606DB2 /* snapshot-step-theme.concept-dark-iPad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "snapshot-step-theme.concept-dark-iPad.png"; sourceTree = "<group>"; };
 		D956C6412F9EE11300606DB2 /* snapshot-step-theme.concept-dark-iPhone.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "snapshot-step-theme.concept-dark-iPhone.png"; sourceTree = "<group>"; };
 		D956C6422F9EE11300606DB2 /* snapshot-step-theme.concept-light-iPad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "snapshot-step-theme.concept-light-iPad.png"; sourceTree = "<group>"; };
@@ -118,7 +117,6 @@
 		D9F6DACF2F9D6D56004E9E13 /* AppDependenciesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependenciesTests.swift; sourceTree = "<group>"; };
 		D9F6DAD12F9D6D56004E9E13 /* ModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsTests.swift; sourceTree = "<group>"; };
 		D9F6DAD52F9D6D56004E9E13 /* SharedUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedUITests.swift; sourceTree = "<group>"; };
-		D9FF12102FA40BA200C80F1F /* Pixfin.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = Pixfin.xctestplan; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -228,7 +226,6 @@
 			children = (
 				D956C6552F9EE11300606DB2 /* __Snapshots__ */,
 				D9D044872F9EC4220070D6EB /* OnboardingFeatureSnapshotTests.swift */,
-				D956C6292F9ED94F00606DB2 /* Onboarding.xctestplan */,
 				D9D044882F9EC4220070D6EB /* OnboardingFeatureTests.swift */,
 			);
 			path = OnboardingTests;
@@ -324,7 +321,6 @@
 		D9F6DAD72F9D6D56004E9E13 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
-				D9FF12102FA40BA200C80F1F /* Pixfin.xctestplan */,
 				D9A492172FA0280D0087F300 /* AppRootTests */,
 				D9B2448C2F9EC68D00EF0B3F /* RootTests */,
 				D9D044892F9EC4220070D6EB /* OnboardingTests */,

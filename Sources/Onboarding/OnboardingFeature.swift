@@ -1,7 +1,6 @@
 import AppDependencies
 import ComposableArchitecture
 import Foundation
-import Models
 import SharedUI
 import SwiftUI
 
@@ -17,12 +16,10 @@ public struct OnboardingFeature {
     public struct OnboardingResult: Hashable, Sendable {
         public let healthKitGranted: Bool
         public let notificationsGranted: Bool
-        public let quietHours: QuietHoursWindow
 
-        public init(healthKitGranted: Bool, notificationsGranted: Bool, quietHours: QuietHoursWindow) {
+        public init(healthKitGranted: Bool, notificationsGranted: Bool) {
             self.healthKitGranted = healthKitGranted
             self.notificationsGranted = notificationsGranted
-            self.quietHours = quietHours
         }
     }
 
@@ -31,8 +28,6 @@ public struct OnboardingFeature {
         var step: Step
         var healthKitConnected: Bool
         var notificationsAllowed: Bool
-        var quietHoursStart: Date
-        var quietHoursEnd: Date
         var isRequestingPermission: Bool
         var errorAlert: ErrorAlert.State
 
@@ -40,21 +35,8 @@ public struct OnboardingFeature {
             self.step = .concept
             self.healthKitConnected = false
             self.notificationsAllowed = false
-            self.quietHoursStart = Self.referenceDate(hour: 22, minute: 0)
-            self.quietHoursEnd   = Self.referenceDate(hour: 7,  minute: 0)
             self.isRequestingPermission = false
             self.errorAlert = ErrorAlert.State()
-        }
-
-        static func referenceDate(hour: Int, minute: Int) -> Date {
-            var components = DateComponents()
-            components.year = 2000
-            components.month = 1
-            components.day = 1
-            components.hour = hour
-            components.minute = minute
-            components.second = 0
-            return Calendar(identifier: .gregorian).date(from: components) ?? Date(timeIntervalSinceReferenceDate: 0)
         }
     }
 
@@ -196,8 +178,7 @@ extension OnboardingFeature.State {
     func makeResult() -> OnboardingFeature.OnboardingResult {
         OnboardingFeature.OnboardingResult(
             healthKitGranted: healthKitConnected,
-            notificationsGranted: notificationsAllowed,
-            quietHours: QuietHoursWindow(start: quietHoursStart, end: quietHoursEnd)
+            notificationsGranted: notificationsAllowed
         )
     }
 }
@@ -365,31 +346,28 @@ private struct OnboardingNotificationsScreen: View {
     @Bindable var store: StoreOf<OnboardingFeature>
 
     var body: some View {
-        VStack(spacing: 20) {
-            Spacer(minLength: 12)
+        VStack(spacing: 24) {
+            Spacer()
 
             Image(systemName: "bell.badge.fill")
-                .font(.system(size: 80, weight: .regular))
+                .font(.system(size: 96, weight: .regular))
                 .foregroundStyle(.orange)
                 .symbolRenderingMode(.hierarchical)
                 .accessibilityHidden(true)
 
-            VStack(spacing: 10) {
+            VStack(spacing: 12) {
                 Text("Onboarding.Notifications.Title", bundle: .module)
-                    .font(.title.bold())
+                    .font(.largeTitle.bold())
                     .multilineTextAlignment(.center)
 
                 Text("Onboarding.Notifications.Subtitle", bundle: .module)
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
+                    .padding(.horizontal, 32)
             }
 
-            quietHoursCard
-                .padding(.horizontal, 24)
-
-            Spacer(minLength: 12)
+            Spacer()
 
             VStack(spacing: 12) {
                 Button {
@@ -418,32 +396,6 @@ private struct OnboardingNotificationsScreen: View {
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 56)
-        }
-    }
-
-    private var quietHoursCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Onboarding.Notifications.QuietHours", bundle: .module)
-                .font(.headline)
-
-            DatePicker(
-                selection: $store.quietHoursStart,
-                displayedComponents: .hourAndMinute
-            ) {
-                Text("Onboarding.Notifications.Start", bundle: .module)
-            }
-
-            DatePicker(
-                selection: $store.quietHoursEnd,
-                displayedComponents: .hourAndMinute
-            ) {
-                Text("Onboarding.Notifications.End", bundle: .module)
-            }
-        }
-        .padding(16)
-        .background {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(.regularMaterial)
         }
     }
 }

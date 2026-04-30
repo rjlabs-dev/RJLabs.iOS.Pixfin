@@ -169,42 +169,6 @@
         }
       }
     },
-    "Onboarding.Notifications.End" : {
-      "comment" : "Quiet hours end-time picker label",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "End"
-          }
-        }
-      }
-    },
-    "Onboarding.Notifications.QuietHours" : {
-      "comment" : "Heading above the quiet hours time pickers",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quiet hours"
-          }
-        }
-      }
-    },
-    "Onboarding.Notifications.Start" : {
-      "comment" : "Quiet hours start-time picker label",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start"
-          }
-        }
-      }
-    },
     "Onboarding.Notifications.Subtitle" : {
       "comment" : "Onboarding screen 5 — subhead",
       "extractionState" : "manual",
@@ -212,7 +176,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Get a tap when something blooms. Set quiet hours so we never wake you."
+            "value" : "Get a tap when something blooms in your aquarium."
           }
         }
       }

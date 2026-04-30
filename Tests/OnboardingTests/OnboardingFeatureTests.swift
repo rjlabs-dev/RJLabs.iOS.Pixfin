@@ -2,7 +2,6 @@ import AppDependencies
 import AppTesting
 import ComposableArchitecture
 import Foundation
-import Models
 import SharedUI
 import Testing
 
@@ -122,10 +121,9 @@ struct OnboardingFeatureTests {
 
     // MARK: - Notifications screen → completion delegate
 
-    @Test("allowNotificationsTapped → granted: emits delegate(.completed) carrying quiet hours")
-    func allowNotificationsGrantedCompletesWithQuietHours() async {
-        let initial = OnboardingFeature.State(startingOn: .notifications)
-        let store = TestStore(initialState: initial) {
+    @Test("allowNotificationsTapped → granted: emits delegate(.completed) with notificationsGranted true")
+    func allowNotificationsGrantedCompletes() async {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .notifications)) {
             OnboardingFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(result: .success(true))
@@ -133,11 +131,7 @@ struct OnboardingFeatureTests {
 
         let expectedResult = OnboardingFeature.OnboardingResult(
             healthKitGranted: false,
-            notificationsGranted: true,
-            quietHours: QuietHoursWindow(
-                start: initial.quietHoursStart,
-                end: initial.quietHoursEnd
-            )
+            notificationsGranted: true
         )
 
         await store.send(.allowNotificationsTapped) {
@@ -152,8 +146,7 @@ struct OnboardingFeatureTests {
 
     @Test("skipTapped on notifications: emits delegate(.completed) with both grants false")
     func skipFromNotificationsCompletesWithoutPermissions() async {
-        let initial = OnboardingFeature.State(startingOn: .notifications)
-        let store = TestStore(initialState: initial) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .notifications)) {
             OnboardingFeature()
         } withDependencies: {
             $0.notificationsService = UnimplementedNotificationsService()
@@ -161,11 +154,7 @@ struct OnboardingFeatureTests {
 
         let expectedResult = OnboardingFeature.OnboardingResult(
             healthKitGranted: false,
-            notificationsGranted: false,
-            quietHours: QuietHoursWindow(
-                start: initial.quietHoursStart,
-                end: initial.quietHoursEnd
-            )
+            notificationsGranted: false
         )
 
         await store.send(.skipTapped)
@@ -195,8 +184,7 @@ struct OnboardingFeatureTests {
 
     @Test("full happy-path: 5 screens with permissions granted ends in delegate(.completed) with both flags true")
     func fullHappyPathCompletes() async {
-        let initial = OnboardingFeature.State()
-        let store = TestStore(initialState: initial) {
+        let store = TestStore(initialState: OnboardingFeature.State()) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(result: .success(true))
@@ -205,11 +193,7 @@ struct OnboardingFeatureTests {
 
         let expectedResult = OnboardingFeature.OnboardingResult(
             healthKitGranted: true,
-            notificationsGranted: true,
-            quietHours: QuietHoursWindow(
-                start: initial.quietHoursStart,
-                end: initial.quietHoursEnd
-            )
+            notificationsGranted: true
         )
 
         await store.send(.nextTapped) { $0.step = .surface }
