@@ -32,6 +32,16 @@ public struct UnimplementedNotificationsService: NotificationsService {
         Issue.record("NotificationsService.isAuthorized should not be called in this test")
         return false
     }
+    public func scheduleReminders(
+        _ reminders: [HydrationReminder],
+        title: String,
+        body: String
+    ) async throws {
+        Issue.record("NotificationsService.scheduleReminders should not be called in this test")
+    }
+    public func cancelAllReminders() async {
+        Issue.record("NotificationsService.cancelAllReminders should not be called in this test")
+    }
 }
 
 public struct UnimplementedSubscriptionService: SubscriptionService {

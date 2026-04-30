@@ -187,6 +187,7 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "AppTesting",
+                .product(name: "Sharing",         package: "swift-sharing"),
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),

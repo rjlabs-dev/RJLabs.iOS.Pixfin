@@ -11,11 +11,12 @@ public struct WaterLogFeature {
     public init() {}
 
     @ObservableState
-    public struct State: Hashable {
+    public struct State: Equatable {
         var entryDate: Date
         var todaysEntries: [HydrationEntry]
         var isLoading: Bool
         var errorAlert: ErrorAlert.State
+        @Presents var reminders: WaterRemindersFeature.State?
 
         public init(entryDate: Date = Date()) {
             self.entryDate = entryDate
@@ -30,12 +31,14 @@ public struct WaterLogFeature {
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case errorAlert(ErrorAlert.Action)
+        case reminders(PresentationAction<WaterRemindersFeature.Action>)
         case onLoad
         case loadComplete(Result<[HydrationEntry], Error>)
         case logTapped
         case logComplete(Result<HydrationEntry, Error>)
         case deleteSwiped(UUID)
         case deleteComplete(Result<UUID, Error>)
+        case remindersTapped
         case closeTapped
         case delegate(Delegate)
     }
@@ -123,6 +126,17 @@ public struct WaterLogFeature {
                     .send(.onLoad)
                 )
 
+            case .remindersTapped:
+                state.reminders = WaterRemindersFeature.State()
+                return .none
+
+            case .reminders(.presented(.delegate(.dismissed))):
+                state.reminders = nil
+                return .none
+
+            case .reminders:
+                return .none
+
             case .closeTapped:
                 return .send(.delegate(.dismissed))
 
@@ -133,6 +147,7 @@ public struct WaterLogFeature {
                 return .none
             }
         }
+        .ifLet(\.$reminders, action: \.reminders) { WaterRemindersFeature() }
     }
 }
 
@@ -189,6 +204,14 @@ struct WaterLogContent: View {
             .navigationTitle(Text("WaterLog.Title", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        store.send(.remindersTapped)
+                    } label: {
+                        Image(systemName: "bell")
+                    }
+                    .accessibilityLabel(Text("WaterLog.Reminders", bundle: .module))
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         store.send(.closeTapped)
@@ -199,6 +222,9 @@ struct WaterLogContent: View {
                 }
             }
             .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
+            .sheet(item: $store.scope(state: \.reminders, action: \.reminders)) { remindersStore in
+                WaterRemindersView(store: remindersStore)
+            }
         }
     }
 

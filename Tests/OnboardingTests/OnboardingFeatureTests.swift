@@ -2,6 +2,7 @@ import AppDependencies
 import AppTesting
 import ComposableArchitecture
 import Foundation
+import Models
 import SharedUI
 import Testing
 
@@ -240,5 +241,11 @@ private struct StubNotificationsService: NotificationsService {
         }
     }
     func isAuthorized() async -> Bool { false }
+    func scheduleReminders(
+        _ reminders: [HydrationReminder],
+        title: String,
+        body: String
+    ) async throws {}
+    func cancelAllReminders() async {}
 }
 

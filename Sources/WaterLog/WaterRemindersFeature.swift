@@ -1,0 +1,462 @@
+import AppDependencies
+import ComposableArchitecture
+import Foundation
+import Models
+import SharedUI
+import Sharing
+import SwiftUI
+
+@Reducer
+public struct WaterRemindersFeature {
+
+    public init() {}
+
+    @ObservableState
+    public struct State: Equatable {
+        @Shared public var reminders: [HydrationReminder]
+        var isAuthorized: Bool
+        var isCheckingAuth: Bool
+        var isRequestingAuth: Bool
+        var errorAlert: ErrorAlert.State
+
+        /// Production callers omit `reminders` and get the App Group fileStorage
+        /// backing automatically. Tests inject an in-memory `Shared(value:)` so
+        /// each `TestStore` gets isolated state and TCA's expected-state diff
+        /// captures the initial value correctly.
+        public init(
+            reminders: Shared<[HydrationReminder]> = Shared(
+                wrappedValue: [],
+                .fileStorage(URL.waterReminders)
+            ),
+            isAuthorized: Bool = false,
+            isCheckingAuth: Bool = false,
+            isRequestingAuth: Bool = false
+        ) {
+            self._reminders = reminders
+            self.isAuthorized = isAuthorized
+            self.isCheckingAuth = isCheckingAuth
+            self.isRequestingAuth = isRequestingAuth
+            self.errorAlert = ErrorAlert.State()
+        }
+
+        var enabledCount: Int { reminders.lazy.filter(\.isEnabled).count }
+        var hasReminders: Bool { !reminders.isEmpty }
+        var showsSoftCapWarning: Bool { reminders.count >= 30 }
+    }
+
+    public enum Action: BindableAction, Sendable {
+        case binding(BindingAction<State>)
+        case errorAlert(ErrorAlert.Action)
+        case onLoad
+        case authStatusLoaded(Bool)
+        case requestAuthTapped
+        case authResponse(Result<Bool, Error>)
+        case addReminderTapped
+        case timeChanged(id: UUID, hour: Int, minute: Int)
+        case toggleTapped(id: UUID)
+        case deleteSwiped(id: UUID)
+        case scheduleSucceeded
+        case scheduleFailed
+        case closeTapped
+        case delegate(Delegate)
+    }
+
+    @CasePathable
+    public enum Delegate: Equatable, Sendable {
+        case dismissed
+    }
+
+    @Dependency(\.notificationsService) var notificationsService
+    @Dependency(\.uuid) var uuid
+
+    public var body: some ReducerOf<Self> {
+        BindingReducer()
+        Scope(state: \.errorAlert, action: \.errorAlert) { ErrorAlert() }
+
+        Reduce { state, action in
+            switch action {
+
+            case .binding:
+                return .none
+
+            case .onLoad:
+                state.isCheckingAuth = true
+                return .run { [notificationsService] send in
+                    let granted = await notificationsService.isAuthorized()
+                    await send(.authStatusLoaded(granted))
+                }
+
+            case .authStatusLoaded(let granted):
+                state.isCheckingAuth = false
+                state.isAuthorized = granted
+                return .none
+
+            case .requestAuthTapped:
+                guard !state.isRequestingAuth else { return .none }
+                state.isRequestingAuth = true
+                return .run { [notificationsService] send in
+                    await send(.authResponse(Result {
+                        try await notificationsService.requestAuthorization()
+                    }))
+                }
+
+            case .authResponse(.success(let granted)):
+                state.isRequestingAuth = false
+                state.isAuthorized = granted
+                if granted {
+                    return scheduleEffect(reminders: state.reminders)
+                }
+                return .none
+
+            case .authResponse(.failure):
+                state.isRequestingAuth = false
+                return .send(.errorAlert(.show(
+                    title: WaterRemindersFeature.errorTitle,
+                    message: WaterRemindersFeature.authFailedMessage
+                )))
+
+            case .addReminderTapped:
+                guard state.isAuthorized else { return .none }
+                let next = HydrationReminder(
+                    id: uuid(),
+                    hour: 9,
+                    minute: 0,
+                    isEnabled: true
+                )
+                state.$reminders.withLock { $0.append(next) }
+                return scheduleEffect(reminders: state.reminders)
+
+            case .timeChanged(let id, let hour, let minute):
+                state.$reminders.withLock { reminders in
+                    guard let index = reminders.firstIndex(where: { $0.id == id }) else { return }
+                    reminders[index].hour = hour
+                    reminders[index].minute = minute
+                }
+                return scheduleEffect(reminders: state.reminders)
+
+            case .toggleTapped(let id):
+                state.$reminders.withLock { reminders in
+                    guard let index = reminders.firstIndex(where: { $0.id == id }) else { return }
+                    reminders[index].isEnabled.toggle()
+                }
+                return scheduleEffect(reminders: state.reminders)
+
+            case .deleteSwiped(let id):
+                state.$reminders.withLock { reminders in
+                    reminders.removeAll { $0.id == id }
+                }
+                return scheduleEffect(reminders: state.reminders)
+
+            case .scheduleSucceeded:
+                return .none
+
+            case .scheduleFailed:
+                return .send(.errorAlert(.show(
+                    title: WaterRemindersFeature.errorTitle,
+                    message: WaterRemindersFeature.scheduleFailedMessage
+                )))
+
+            case .closeTapped:
+                return .send(.delegate(.dismissed))
+
+            case .errorAlert:
+                return .none
+
+            case .delegate:
+                return .none
+            }
+        }
+    }
+
+    private func scheduleEffect(reminders: [HydrationReminder]) -> Effect<Action> {
+        .run { [notificationsService] send in
+            do {
+                try await notificationsService.scheduleReminders(
+                    reminders,
+                    title: WaterRemindersFeature.notificationTitle,
+                    body: WaterRemindersFeature.notificationBody
+                )
+                await send(.scheduleSucceeded)
+            } catch {
+                await send(.scheduleFailed)
+            }
+        }
+    }
+}
+
+// MARK: - Localized strings
+
+extension WaterRemindersFeature {
+
+    static let title = String(
+        localized: "WaterReminders.Title",
+        bundle: .module
+    )
+    static let close = String(
+        localized: "WaterReminders.Close",
+        bundle: .module
+    )
+    static let addButton = String(
+        localized: "WaterReminders.Add",
+        bundle: .module
+    )
+    static let emptyMessage = String(
+        localized: "WaterReminders.Empty",
+        bundle: .module
+    )
+    static let authRequiredTitle = String(
+        localized: "WaterReminders.AuthRequired.Title",
+        bundle: .module
+    )
+    static let authRequiredSubtitle = String(
+        localized: "WaterReminders.AuthRequired.Subtitle",
+        bundle: .module
+    )
+    static let authRequiredCTA = String(
+        localized: "WaterReminders.AuthRequired.CTA",
+        bundle: .module
+    )
+    static let listHeading = String(
+        localized: "WaterReminders.List.Heading",
+        bundle: .module
+    )
+    static let softCapFooter = String(
+        localized: "WaterReminders.SoftCap.Footer",
+        bundle: .module
+    )
+    static let deleteLabel = String(
+        localized: "WaterReminders.Delete",
+        bundle: .module
+    )
+    static let errorTitle = String(
+        localized: "WaterReminders.Error.Title",
+        bundle: .module
+    )
+    static let authFailedMessage = String(
+        localized: "WaterReminders.Error.AuthFailed",
+        bundle: .module
+    )
+    static let scheduleFailedMessage = String(
+        localized: "WaterReminders.Error.ScheduleFailed",
+        bundle: .module
+    )
+    static let notificationTitle = String(
+        localized: "WaterReminders.Notification.Title",
+        bundle: .module
+    )
+    static let notificationBody = String(
+        localized: "WaterReminders.Notification.Body",
+        bundle: .module
+    )
+}
+
+// MARK: - Storage
+
+extension URL {
+
+    /// Shared App Group file backing the user's water-reminder schedule. Living
+    /// in the App Group container lets the watch app (per STACK.md §4) read the
+    /// same list without a migration step when it ships.
+    public static let waterReminders: URL = AppGroup.containerURL
+        .appending(component: "water-reminders.json")
+}
+
+// MARK: - View
+
+public struct WaterRemindersView: View {
+
+    @Bindable var store: StoreOf<WaterRemindersFeature>
+
+    public init(store: StoreOf<WaterRemindersFeature>) {
+        self.store = store
+    }
+
+    public var body: some View {
+        WaterRemindersContent(store: store)
+            .task { store.send(.onLoad) }
+    }
+}
+
+/// Inner content view — separated so snapshot tests can render it against any
+/// pre-set State without `.task { onLoad }` racing with the inert dependency
+/// stub. `internal` so `@testable import WaterLog` exposes it.
+struct WaterRemindersContent: View {
+
+    @Bindable var store: StoreOf<WaterRemindersFeature>
+
+    var body: some View {
+        NavigationStack {
+            list
+                .background(.background)
+                .navigationTitle(Text("WaterReminders.Title", bundle: .module))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            store.send(.closeTapped)
+                        } label: {
+                            Image(systemName: "xmark")
+                        }
+                        .accessibilityLabel(Text("WaterReminders.Close", bundle: .module))
+                    }
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            store.send(.addReminderTapped)
+                        } label: {
+                            Image(systemName: "plus")
+                        }
+                        .accessibilityLabel(Text("WaterReminders.Add", bundle: .module))
+                        .disabled(!store.isAuthorized)
+                    }
+                }
+                .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
+        }
+    }
+
+    @ViewBuilder
+    private var list: some View {
+        List {
+            if !store.isAuthorized {
+                Section {
+                    authPrompt
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
+            }
+
+            Section {
+                if store.reminders.isEmpty {
+                    Text("WaterReminders.Empty", bundle: .module)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.vertical, 16)
+                        .listRowBackground(Color.clear)
+                } else {
+                    ForEach(store.reminders) { reminder in
+                        ReminderRow(
+                            reminder: reminder,
+                            isEnabled: store.isAuthorized
+                        ) { hour, minute in
+                            store.send(.timeChanged(id: reminder.id, hour: hour, minute: minute))
+                        } onToggle: {
+                            store.send(.toggleTapped(id: reminder.id))
+                        }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                store.send(.deleteSwiped(id: reminder.id))
+                            } label: {
+                                Label {
+                                    Text("WaterReminders.Delete", bundle: .module)
+                                } icon: {
+                                    Image(systemName: "trash")
+                                }
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text("WaterReminders.List.Heading", bundle: .module)
+            } footer: {
+                if store.showsSoftCapWarning {
+                    Text("WaterReminders.SoftCap.Footer", bundle: .module)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+    }
+
+    private var authPrompt: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "bell.badge.fill")
+                .font(.system(size: 48, weight: .regular))
+                .foregroundStyle(.orange)
+                .symbolRenderingMode(.hierarchical)
+                .accessibilityHidden(true)
+
+            VStack(spacing: 8) {
+                Text("WaterReminders.AuthRequired.Title", bundle: .module)
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+
+                Text("WaterReminders.AuthRequired.Subtitle", bundle: .module)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            Button {
+                store.send(.requestAuthTapped)
+            } label: {
+                if store.isRequestingAuth {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                } else {
+                    Text("WaterReminders.AuthRequired.CTA", bundle: .module)
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .disabled(store.isRequestingAuth)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity)
+        .background {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(.regularMaterial)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+    }
+}
+
+private struct ReminderRow: View {
+
+    let reminder: HydrationReminder
+    let isEnabled: Bool
+    let onTimeChange: (Int, Int) -> Void
+    let onToggle: () -> Void
+
+    private var date: Date {
+        var components = DateComponents()
+        components.hour = reminder.hour
+        components.minute = reminder.minute
+        return Calendar.current.date(from: components) ?? Date()
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            DatePicker(
+                "",
+                selection: Binding(
+                    get: { date },
+                    set: { newValue in
+                        let comps = Calendar.current.dateComponents([.hour, .minute], from: newValue)
+                        if let h = comps.hour, let m = comps.minute {
+                            onTimeChange(h, m)
+                        }
+                    }
+                ),
+                displayedComponents: .hourAndMinute
+            )
+            .labelsHidden()
+            .disabled(!isEnabled || !reminder.isEnabled)
+
+            Spacer()
+
+            Toggle(
+                "",
+                isOn: Binding(
+                    get: { reminder.isEnabled },
+                    set: { _ in onToggle() }
+                )
+            )
+            .labelsHidden()
+            .disabled(!isEnabled)
+        }
+    }
+}

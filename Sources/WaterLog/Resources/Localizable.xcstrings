@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {
+
+    },
     "WaterLog.Close" : {
       "comment" : "Accessibility label for the close button in the toolbar",
       "extractionState" : "manual",
@@ -109,6 +112,18 @@
         }
       }
     },
+    "WaterLog.Reminders" : {
+      "comment" : "Accessibility label for the toolbar bell button that opens the reminder schedule",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders"
+          }
+        }
+      }
+    },
     "WaterLog.Title" : {
       "comment" : "Navigation bar title on the water log screen",
       "extractionState" : "manual",
@@ -141,6 +156,186 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "WaterReminders.Add" : {
+      "comment" : "Accessibility label and button title for adding a new water reminder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add reminder"
+          }
+        }
+      }
+    },
+    "WaterReminders.AuthRequired.CTA" : {
+      "comment" : "Button on the auth-required card to trigger the system notification permission prompt",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow notifications"
+          }
+        }
+      }
+    },
+    "WaterReminders.AuthRequired.Subtitle" : {
+      "comment" : "Subtitle copy on the auth-required card explaining why notifications are needed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin needs permission to send reminders so you stay hydrated through the day."
+          }
+        }
+      }
+    },
+    "WaterReminders.AuthRequired.Title" : {
+      "comment" : "Title on the card shown when the user has not granted notification permission yet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on reminders"
+          }
+        }
+      }
+    },
+    "WaterReminders.Close" : {
+      "comment" : "Accessibility label for the close button in the reminders toolbar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "WaterReminders.Delete" : {
+      "comment" : "Swipe action label to delete a single reminder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "WaterReminders.Empty" : {
+      "comment" : "Placeholder row shown when the user has not added any reminders yet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No reminders scheduled"
+          }
+        }
+      }
+    },
+    "WaterReminders.Error.AuthFailed" : {
+      "comment" : "Error message when the system notification permission request fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't request notification permission. Please try again."
+          }
+        }
+      }
+    },
+    "WaterReminders.Error.ScheduleFailed" : {
+      "comment" : "Error message when scheduling reminders with the system fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't update your reminders. Please try again."
+          }
+        }
+      }
+    },
+    "WaterReminders.Error.Title" : {
+      "comment" : "Title shown on water reminder error alerts",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong"
+          }
+        }
+      }
+    },
+    "WaterReminders.List.Heading" : {
+      "comment" : "Section heading for the user's scheduled reminders list",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheduled"
+          }
+        }
+      }
+    },
+    "WaterReminders.Notification.Body" : {
+      "comment" : "Body text of the notification fired by a scheduled water reminder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a moment for a glass of water."
+          }
+        }
+      }
+    },
+    "WaterReminders.Notification.Title" : {
+      "comment" : "Title of the notification fired by a scheduled water reminder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time to hydrate"
+          }
+        }
+      }
+    },
+    "WaterReminders.SoftCap.Footer" : {
+      "comment" : "Footer text shown when the user is approaching the iOS 64-pending-notifications limit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS limits each app to 64 pending notifications. Consider trimming your schedule before reaching the limit."
+          }
+        }
+      }
+    },
+    "WaterReminders.Title" : {
+      "comment" : "Navigation bar title on the water reminders sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders"
           }
         }
       }

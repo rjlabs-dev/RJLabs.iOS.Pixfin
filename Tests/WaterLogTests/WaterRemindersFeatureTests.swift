@@ -1,0 +1,355 @@
+import AppDependencies
+import AppTesting
+import ComposableArchitecture
+import Foundation
+import Models
+import SharedUI
+import Sharing
+import Testing
+
+@testable import WaterLog
+
+@MainActor
+struct WaterRemindersFeatureTests {
+
+    init() { uncheckedUseMainSerialExecutor = true }
+
+    // MARK: - Auth status load
+
+    @Test("onLoad reads auth status: authorized → state reflects granted")
+    func onLoadAuthorized() async {
+        let store = TestStore(initialState: makeState()) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+        }
+
+        await store.send(.onLoad) {
+            $0.isCheckingAuth = true
+        }
+        await store.receive(\.authStatusLoaded, true) {
+            $0.isCheckingAuth = false
+            $0.isAuthorized = true
+        }
+    }
+
+    @Test("onLoad reads auth status: not authorized → state reflects denied")
+    func onLoadNotAuthorized() async {
+        let store = TestStore(initialState: makeState()) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(isAuthorized: false)
+        }
+
+        await store.send(.onLoad) {
+            $0.isCheckingAuth = true
+        }
+        await store.receive(\.authStatusLoaded, false) {
+            $0.isCheckingAuth = false
+        }
+    }
+
+    // MARK: - Request authorization
+
+    @Test("requestAuthTapped → granted: state authorized + schedules current list")
+    func requestAuthGrantedSchedules() async {
+        let store = TestStore(initialState: makeState(reminders: [Fixtures.reminder1])) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(
+                isAuthorized: false,
+                authResult: .success(true)
+            )
+        }
+
+        await store.send(.requestAuthTapped) {
+            $0.isRequestingAuth = true
+        }
+        await store.receive(\.authResponse.success) {
+            $0.isRequestingAuth = false
+            $0.isAuthorized = true
+        }
+        await store.receive(\.scheduleSucceeded)
+    }
+
+    @Test("requestAuthTapped → denied: not authorized, no schedule")
+    func requestAuthDeniedDoesNotSchedule() async {
+        let store = TestStore(initialState: makeState()) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(
+                isAuthorized: false,
+                authResult: .success(false)
+            )
+        }
+
+        await store.send(.requestAuthTapped) {
+            $0.isRequestingAuth = true
+        }
+        await store.receive(\.authResponse.success) {
+            $0.isRequestingAuth = false
+        }
+    }
+
+    @Test("requestAuthTapped → failure: surfaces error alert")
+    func requestAuthFailureSurfacesError() async {
+        let store = TestStore(initialState: makeState()) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(
+                isAuthorized: false,
+                authResult: .failure(.boom)
+            )
+        }
+
+        await store.send(.requestAuthTapped) {
+            $0.isRequestingAuth = true
+        }
+        await store.receive(\.authResponse.failure) {
+            $0.isRequestingAuth = false
+        }
+        await store.receive(\.errorAlert.show) {
+            $0.errorAlert.alert = expectedErrorAlert(
+                title: WaterRemindersFeature.errorTitle,
+                message: WaterRemindersFeature.authFailedMessage
+            )
+        }
+    }
+
+    @Test("requestAuthTapped while in flight: no-op")
+    func requestAuthInFlightNoOp() async {
+        let store = TestStore(initialState: makeState(isRequestingAuth: true)) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = UnimplementedNotificationsService()
+        }
+
+        await store.send(.requestAuthTapped)
+    }
+
+    // MARK: - Add / change / toggle / delete
+
+    @Test("addReminderTapped (authorized): appends and schedules")
+    func addReminderAppendsAndSchedules() async {
+        let service = CapturingNotificationsService()
+        let store = TestStore(initialState: makeState(isAuthorized: true)) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = service
+            $0.uuid = UUIDGenerator { Fixtures.id1 }
+        }
+
+        await store.send(.addReminderTapped) {
+            $0.$reminders.withLock {
+                $0 = [HydrationReminder(id: Fixtures.id1, hour: 9, minute: 0, isEnabled: true)]
+            }
+        }
+        await store.receive(\.scheduleSucceeded)
+        #expect(await service.lastScheduledIDs.first == Fixtures.id1)
+    }
+
+    @Test("addReminderTapped (not authorized): no-op")
+    func addReminderUnauthorizedNoOp() async {
+        let store = TestStore(initialState: makeState()) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = UnimplementedNotificationsService()
+        }
+
+        await store.send(.addReminderTapped)
+    }
+
+    @Test("timeChanged: edits the matching reminder and reschedules")
+    func timeChangedEditsAndReschedules() async {
+        let store = TestStore(
+            initialState: makeState(reminders: [Fixtures.reminder1], isAuthorized: true)
+        ) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+        }
+
+        await store.send(.timeChanged(id: Fixtures.id1, hour: 14, minute: 30)) {
+            $0.$reminders.withLock {
+                $0 = [HydrationReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
+            }
+        }
+        await store.receive(\.scheduleSucceeded)
+    }
+
+    @Test("toggleTapped: flips isEnabled and reschedules")
+    func toggleFlipsAndReschedules() async {
+        let store = TestStore(
+            initialState: makeState(reminders: [Fixtures.reminder1], isAuthorized: true)
+        ) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+        }
+
+        await store.send(.toggleTapped(id: Fixtures.id1)) {
+            $0.$reminders.withLock {
+                $0 = [HydrationReminder(id: Fixtures.id1, hour: 9, minute: 0, isEnabled: false)]
+            }
+        }
+        await store.receive(\.scheduleSucceeded)
+    }
+
+    @Test("deleteSwiped: removes reminder and reschedules")
+    func deleteRemovesAndReschedules() async {
+        let store = TestStore(
+            initialState: makeState(
+                reminders: [Fixtures.reminder1, Fixtures.reminder2],
+                isAuthorized: true
+            )
+        ) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+        }
+
+        await store.send(.deleteSwiped(id: Fixtures.id1)) {
+            $0.$reminders.withLock {
+                $0 = [Fixtures.reminder2]
+            }
+        }
+        await store.receive(\.scheduleSucceeded)
+    }
+
+    // MARK: - Schedule failure
+
+    @Test("scheduleFailed: surfaces error alert")
+    func scheduleFailureSurfacesError() async {
+        let store = TestStore(initialState: makeState(isAuthorized: true)) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(
+                isAuthorized: true,
+                scheduleResult: .failure(.boom)
+            )
+            $0.uuid = UUIDGenerator { Fixtures.id1 }
+        }
+
+        await store.send(.addReminderTapped) {
+            $0.$reminders.withLock {
+                $0 = [HydrationReminder(id: Fixtures.id1, hour: 9, minute: 0, isEnabled: true)]
+            }
+        }
+        await store.receive(\.scheduleFailed)
+        await store.receive(\.errorAlert.show) {
+            $0.errorAlert.alert = expectedErrorAlert(
+                title: WaterRemindersFeature.errorTitle,
+                message: WaterRemindersFeature.scheduleFailedMessage
+            )
+        }
+    }
+
+    // MARK: - Close
+
+    @Test("closeTapped emits delegate.dismissed")
+    func closeEmitsDismissed() async {
+        let store = TestStore(initialState: makeState()) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = UnimplementedNotificationsService()
+        }
+
+        await store.send(.closeTapped)
+        await store.receive(\.delegate.dismissed)
+    }
+}
+
+// MARK: - Fixtures (file-scope so @Sendable closures can capture them)
+
+private enum Fixtures {
+
+    static let id1 = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+    static let id2 = UUID(uuidString: "00000000-0000-0000-0000-000000000002")!
+
+    static let reminder1 = HydrationReminder(
+        id: id1, hour: 9, minute: 0, isEnabled: true
+    )
+    static let reminder2 = HydrationReminder(
+        id: id2, hour: 18, minute: 0, isEnabled: true
+    )
+}
+
+extension WaterRemindersFeatureTests {
+
+    /// Builds a fresh State with an in-memory `Shared` so each test sees an
+    /// isolated reminders list and TCA's expected-state diff matches the
+    /// `reminders:` argument.
+    fileprivate func makeState(
+        reminders: [HydrationReminder] = [],
+        isAuthorized: Bool = false,
+        isRequestingAuth: Bool = false
+    ) -> WaterRemindersFeature.State {
+        WaterRemindersFeature.State(
+            reminders: Shared(value: reminders),
+            isAuthorized: isAuthorized,
+            isRequestingAuth: isRequestingAuth
+        )
+    }
+}
+
+// MARK: - Stubs
+
+private struct StubNotificationsService: NotificationsService {
+
+    let isAuthorized_: Bool
+    let authResult: Result<Bool, StubError>
+    let scheduleResult: Result<Void, StubError>
+
+    init(
+        isAuthorized: Bool = false,
+        authResult: Result<Bool, StubError> = .success(true),
+        scheduleResult: Result<Void, StubError> = .success(())
+    ) {
+        self.isAuthorized_ = isAuthorized
+        self.authResult = authResult
+        self.scheduleResult = scheduleResult
+    }
+
+    func requestAuthorization() async throws -> Bool {
+        switch authResult {
+        case .success(let granted): return granted
+        case .failure(let error):   throw error
+        }
+    }
+
+    func isAuthorized() async -> Bool { isAuthorized_ }
+
+    func scheduleReminders(
+        _ reminders: [HydrationReminder],
+        title: String,
+        body: String
+    ) async throws {
+        switch scheduleResult {
+        case .success: return
+        case .failure(let error): throw error
+        }
+    }
+
+    func cancelAllReminders() async {}
+}
+
+private actor CapturingNotificationsService: NotificationsService {
+
+    private(set) var lastScheduledIDs: [UUID] = []
+
+    func requestAuthorization() async throws -> Bool { true }
+
+    func isAuthorized() async -> Bool { true }
+
+    func scheduleReminders(
+        _ reminders: [HydrationReminder],
+        title: String,
+        body: String
+    ) async throws {
+        lastScheduledIDs = reminders.map(\.id)
+    }
+
+    func cancelAllReminders() async {
+        lastScheduledIDs = []
+    }
+}
