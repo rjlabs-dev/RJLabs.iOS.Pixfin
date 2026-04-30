@@ -118,6 +118,7 @@
 		D9F6DACF2F9D6D56004E9E13 /* AppDependenciesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependenciesTests.swift; sourceTree = "<group>"; };
 		D9F6DAD12F9D6D56004E9E13 /* ModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsTests.swift; sourceTree = "<group>"; };
 		D9F6DAD52F9D6D56004E9E13 /* SharedUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedUITests.swift; sourceTree = "<group>"; };
+		D9FF12102FA40BA200C80F1F /* Pixfin.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = Pixfin.xctestplan; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -323,6 +324,7 @@
 		D9F6DAD72F9D6D56004E9E13 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				D9FF12102FA40BA200C80F1F /* Pixfin.xctestplan */,
 				D9A492172FA0280D0087F300 /* AppRootTests */,
 				D9B2448C2F9EC68D00EF0B3F /* RootTests */,
 				D9D044892F9EC4220070D6EB /* OnboardingTests */,
