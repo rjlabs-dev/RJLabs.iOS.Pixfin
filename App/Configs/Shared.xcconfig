@@ -31,3 +31,19 @@ DEVELOPMENT_TEAM =
 
 INFOPLIST_KEY_NSHealthShareUsageDescription = Pixfin reads your daily step count to grow your aquarium.
 INFOPLIST_KEY_NSHealthUpdateUsageDescription = Pixfin saves your water intake to Apple Health.
+
+// MARK: App display name
+//
+// Bridges the per-config APP_DISPLAY_NAME (Pixfin / Pixfin Dev) into the
+// synthesized Info.plist as CFBundleDisplayName so Debug and Release
+// installs show distinct labels on the home screen when both are
+// installed side-by-side. CFBundleDisplayName is intentionally NOT in
+// the iOS InfoPlist.xcstrings catalog — putting it there would let the
+// catalog's locale-resolved value override the build-config-driven one
+// at runtime, collapsing "Pixfin Dev" back to "Pixfin" in Debug builds.
+// Brand names don't translate, so xcconfig wins both axes here.
+//
+// Widget + Watch targets override this in their pbxproj entries
+// (PixfinWidget / PixfinWatch) — pbxproj build settings beat xcconfig.
+
+INFOPLIST_KEY_CFBundleDisplayName = $(APP_DISPLAY_NAME)

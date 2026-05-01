@@ -1309,6 +1309,42 @@ await store.receive(\.healthAuthResponse.failure) {
 - ❌ **Renaming the file to `<Feature>.xcstrings`.** Looks more "namespaced" but creates a custom table name (`<Feature>`) that every call site must thread through `tableName:`. Pure boilerplate cost; the per-target `Bundle.module` already namespaces strings cross-target. STACK.md §3.3 mandates `Localizable.xcstrings` per feature.
 - ❌ **Hardcoding English strings in tests.** `$0.errorMessage = "Couldn't connect to Apple Health…"` looks fine until you add Spanish — now the test fails on locale change, not on a real bug. Always reference the constant.
 
+### 14.5 Info.plist strings — `InfoPlist.xcstrings`, not bare xcconfig values
+
+User-facing values that surface through Info.plist (permission prompts, app display name, copyright, etc.) live in **`<Target>/Localization/InfoPlist.xcstrings`**, never as bare `INFOPLIST_KEY_*` values in xcconfig files or pbxproj build settings.
+
+**Per Apple target, one catalog at the target's source root:**
+
+```
+App/Localization/InfoPlist.xcstrings        // iOS app target
+Widget/Localization/InfoPlist.xcstrings     // widget extension target (when needed)
+Watch/Localization/InfoPlist.xcstrings      // watchOS target (when needed)
+```
+
+Each catalog is added to *its own target's* resources — they don't collide because the iOS app, widget, and watch each ship their own Info.plist.
+
+**Keys that belong in the catalog (any user-facing Info.plist value):**
+
+- All `NS*UsageDescription` strings — `NSHealthShareUsageDescription`, `NSHealthUpdateUsageDescription`, etc. These appear inside iOS system permission sheets and must localize per-locale.
+- `CFBundleDisplayName` — the home-screen / widget-picker / watch-app-list label. The value the user reads when they look for the app. Keep `CFBundleName` here too as a fallback (iOS reads `CFBundleDisplayName` first, then falls back to `CFBundleName`).
+- `NSHumanReadableCopyright` — if non-empty.
+
+**Keys that stay in xcconfig (non-localizable, structural):**
+
+- `UIApplicationSceneManifest_Generation`, `UIStatusBarStyle`, `UISupportedInterfaceOrientations`, `UILaunchScreen_Generation` — booleans / enums, not user-visible text.
+- `WKCompanionAppBundleIdentifier` — internal identifier wiring on the watch target.
+- `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` — derived build metadata.
+
+**Why xcconfig values can't be localized:** an `INFOPLIST_KEY_NSHealthShareUsageDescription = …` line in an xcconfig is the *literal* string baked into Info.plist at build time. iOS has no way to swap it per locale. The xcstrings catalog provides the per-locale lookup; iOS resolves the catalog entry first and only falls back to the xcconfig value if no catalog match exists.
+
+**Mixing both is fine.** A common safe pattern: keep an English fallback in xcconfig (so the build succeeds even before the catalog is wired into the target's resources) and put the canonical localized values in the catalog (which override at runtime when present). The xcconfig comment must say so explicitly so future contributors know the catalog is the source of truth.
+
+**Anti-patterns:**
+
+- ❌ **Bare `INFOPLIST_KEY_NSHealthShareUsageDescription` in xcconfig with no catalog entry.** Ships only English. Fails App Store review for localized markets the moment Pixfin adds a non-English locale.
+- ❌ **`CFBundleDisplayName = "PixfinWidget"` hardcoded in pbxproj.** The widget-picker label is user-facing, so it must localize. Move the value into a `Widget/Localization/InfoPlist.xcstrings` and let `INFOPLIST_KEY_CFBundleDisplayName` either reference it via the catalog or stay only as an English fallback.
+- ❌ **One shared catalog across all targets.** Each target has its own Info.plist, so each needs its own InfoPlist.xcstrings. Don't symlink, don't `#include`, don't try to share. Duplicate the small set of keys that genuinely repeat across targets.
+
 ---
 
 ## 15. Checklist for a new feature

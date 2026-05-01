@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		D9052D572F9EBADB00772B1C /* EntryPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9052D562F9EBAD900772B1C /* EntryPoint.swift */; };
+		D9510BDB2FA4324F00A84B5E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D9510BD92FA4324F00A84B5E /* InfoPlist.xcstrings */; };
+		D9510BDE2FA4325900A84B5E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D9510BDC2FA4325900A84B5E /* InfoPlist.xcstrings */; };
 		D95EDF392FA4293C00F3B2D8 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D95EDF372FA4293C00F3B2D8 /* InfoPlist.xcstrings */; };
 		D96FA4692F9D725900F132C1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D9F6D9902F9D6783004E9E13 /* Assets.xcassets */; };
 		D9B2448F2F9EC6FC00EF0B3F /* Root in Frameworks */ = {isa = PBXBuildFile; productRef = D9B2448E2F9EC6FC00EF0B3F /* Root */; };
@@ -70,6 +72,8 @@
 		D9436DF82F9D86FF0089792A /* Pixfin.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pixfin.entitlements; sourceTree = "<group>"; };
 		D9436DF92F9D87A70089792A /* PixfinWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWidget.entitlements; sourceTree = "<group>"; };
 		D9436DFA2F9D87C50089792A /* PixfinWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWatch.entitlements; sourceTree = "<group>"; };
+		D9510BD92FA4324F00A84B5E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		D9510BDC2FA4325900A84B5E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		D956C6402F9EE11300606DB2 /* snapshot-step-theme.concept-dark-iPad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "snapshot-step-theme.concept-dark-iPad.png"; sourceTree = "<group>"; };
 		D956C6412F9EE11300606DB2 /* snapshot-step-theme.concept-dark-iPhone.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "snapshot-step-theme.concept-dark-iPhone.png"; sourceTree = "<group>"; };
 		D956C6422F9EE11300606DB2 /* snapshot-step-theme.concept-light-iPad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "snapshot-step-theme.concept-light-iPad.png"; sourceTree = "<group>"; };
@@ -149,6 +153,22 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		D9510BDA2FA4324F00A84B5E /* Localization */ = {
+			isa = PBXGroup;
+			children = (
+				D9510BD92FA4324F00A84B5E /* InfoPlist.xcstrings */,
+			);
+			path = Localization;
+			sourceTree = "<group>";
+		};
+		D9510BDD2FA4325900A84B5E /* Localization */ = {
+			isa = PBXGroup;
+			children = (
+				D9510BDC2FA4325900A84B5E /* InfoPlist.xcstrings */,
+			);
+			path = Localization;
+			sourceTree = "<group>";
+		};
 		D956C6542F9EE11300606DB2 /* OnboardingFeatureSnapshotTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -253,6 +273,7 @@
 		D9D424972F9D764600AA6E97 /* Widget */ = {
 			isa = PBXGroup;
 			children = (
+				D9510BDD2FA4325900A84B5E /* Localization */,
 				D9D4248C2F9D754000AA6E97 /* Assets.xcassets */,
 				D9D4248A2F9D753F00AA6E97 /* PixfinWidget.swift */,
 				D9D424882F9D753F00AA6E97 /* PixfinWidgetBundle.swift */,
@@ -265,6 +286,7 @@
 		D9D424AB2F9D791100AA6E97 /* Watch */ = {
 			isa = PBXGroup;
 			children = (
+				D9510BDA2FA4324F00A84B5E /* Localization */,
 				D9D424BB2F9D7D7F00AA6E97 /* Configs */,
 				D9D4249E2F9D775A00AA6E97 /* PixfinWatchApp.swift */,
 				D9D424A02F9D775A00AA6E97 /* ContentView.swift */,
@@ -473,6 +495,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D9510BDE2FA4325900A84B5E /* InfoPlist.xcstrings in Resources */,
 				D9D4248D2F9D754000AA6E97 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -481,6 +504,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D9510BDB2FA4324F00A84B5E /* InfoPlist.xcstrings in Resources */,
 				D9D424A32F9D775B00AA6E97 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
