@@ -9,9 +9,8 @@ import SwiftUI
 /// Why this exists: `.alert(_:)` renders via UIKit's `UIAlertController` in
 /// a separate `UIWindow`, so `UIHostingController.snapshotView` can't
 /// capture it — the system alert is invisible in the resulting image. This
-/// modifier draws a synthetic stand-in inside the host view's render tree.
-///
-/// See TCA.md §13.2.2 for the full rationale.
+/// modifier draws a synthetic stand-in inside the host view's render tree
+/// so error-state snapshots actually show the alert that the user would see.
 ///
 /// Example:
 /// ```swift

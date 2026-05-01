@@ -15,8 +15,8 @@ public enum Theme: String, CaseIterable, Sendable {
 ///
 /// Exposes both `config: ViewImageConfig` (for `.image(on: device.config, ...)`)
 /// and `width: CGFloat` (for `.frame(width: device.width).image(layout: .sizeThatFits, ...)`).
-/// Pick whichever the snapshot strategy needs — TCA.md §13.2 covers viewport snapshots,
-/// §13.2.1 covers `.sizeThatFits` snapshots for scrollable content.
+/// Pick whichever the snapshot strategy needs — `config` for viewport-bounded
+/// snapshots, `width` for `.sizeThatFits` snapshots of scrollable content.
 public enum DeviceConfig: String, CaseIterable, Sendable {
     case iPhone, iPad
 

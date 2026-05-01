@@ -1,1 +1,1 @@
-// SharedUI target — design tokens and reusable components (STACK.md §4.1).
+// SharedUI target — design tokens and reusable components shared across feature targets.

@@ -255,8 +255,8 @@ extension WaterRemindersFeature {
 extension URL {
 
     /// Shared App Group file backing the user's water-reminder schedule. Living
-    /// in the App Group container lets the watch app (per STACK.md §4) read the
-    /// same list without a migration step when it ships.
+    /// in the App Group container lets the watch app read the same list without
+    /// a migration step when it ships.
     public static let waterReminders: URL = AppGroup.containerURL
         .appending(component: "water-reminders.json")
 }

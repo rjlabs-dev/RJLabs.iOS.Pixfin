@@ -7,8 +7,8 @@ import Testing
 //
 // Every method calls `Issue.record(_:)` to fail the active test if invoked.
 // Use as a `withDependencies:` override when a code path should NOT touch
-// a particular dependency — gives a clear diagnostic instead of silently
-// passing through. See TCA.md §10.5.
+// a particular dependency — gives a clear diagnostic naming the offending
+// method instead of silently passing through.
 
 public struct UnimplementedHealthKitService: HealthKitService {
     public init() {}

@@ -6,8 +6,8 @@ import Models
 //
 // All async methods suspend forever. Used as defense-in-depth in snapshot
 // tests so that an accidental `.task` / `.onAppear` hook can't dispatch
-// async work that mutates state mid-render. See TCA.md §13.2.1's
-// "Defensive dependency override" note.
+// async work that mutates state mid-render — the suspended call never
+// completes, so the rendered view stays exactly as the test set it up.
 
 public struct InertHealthKitService: HealthKitService {
     public init() {}
