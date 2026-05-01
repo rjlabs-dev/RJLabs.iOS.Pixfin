@@ -17,6 +17,15 @@ public struct InertHealthKitService: HealthKitService {
     public func isAuthorized() async -> Bool {
         await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
     }
+    public func cumulativeSteps(since startDate: Date) async throws -> Int {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Int, Error>) in }
+    }
+    public func writeWater(amountML: Int, on date: Date) async throws {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Void, Error>) in }
+    }
+    public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
+        AsyncStream { _ in }
+    }
 }
 
 public struct InertNotificationsService: NotificationsService {

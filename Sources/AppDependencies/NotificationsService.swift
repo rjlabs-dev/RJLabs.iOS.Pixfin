@@ -14,7 +14,7 @@ public protocol NotificationsService: Sendable {
     func cancelAllReminders() async
 }
 
-public struct NotificationsServiceIml: NotificationsService {
+public struct NotificationsServiceImpl: NotificationsService {
 
     /// Prefix used on every water-reminder request identifier so we only clear
     /// our own pending requests on re-schedule, never anything else the app
@@ -82,25 +82,6 @@ public struct NotificationsServiceIml: NotificationsService {
     }
 }
 
-public struct MockNotificationsService: NotificationsService {
-
-    public static let shared = MockNotificationsService()
-
-    public init() {}
-
-    public func requestAuthorization() async throws -> Bool { true }
-
-    public func isAuthorized() async -> Bool { false }
-
-    public func scheduleReminders(
-        _ reminders: [HydrationReminder],
-        title: String,
-        body: String
-    ) async throws {}
-
-    public func cancelAllReminders() async {}
-}
-
 extension DependencyValues {
 
     public var notificationsService: any NotificationsService & Sendable {
@@ -109,6 +90,6 @@ extension DependencyValues {
     }
 
     public enum NotificationsServiceKey: DependencyKey {
-        public static let liveValue: any NotificationsService & Sendable = NotificationsServiceIml()
+        public static let liveValue: any NotificationsService & Sendable = NotificationsServiceImpl()
     }
 }

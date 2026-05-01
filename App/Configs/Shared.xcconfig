@@ -21,3 +21,13 @@ BASE_GROUP = group.app.rjlabs.pixfin
 // MARK: Code signing — set via Signing & Capabilities UI per machine.
 
 DEVELOPMENT_TEAM =
+
+// MARK: HealthKit usage strings
+//
+// Surfaced in the iOS HealthKit permission sheet. The canonical localized
+// home is App/Localization/InfoPlist.xcstrings; the English values below
+// act as a fallback when the catalog isn't yet wired into the target's
+// resources.
+
+INFOPLIST_KEY_NSHealthShareUsageDescription = Pixfin reads your daily step count to grow your aquarium.
+INFOPLIST_KEY_NSHealthUpdateUsageDescription = Pixfin saves your water intake to Apple Health.

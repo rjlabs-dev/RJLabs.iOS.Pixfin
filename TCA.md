@@ -1350,6 +1350,28 @@ What it provides:
 - **When you add a new `*Service` or `*Repository` protocol to `AppDependencies`,** add an `Inert<Name>` and an `Unimplemented<Name>` to `AppTesting` in the same PR. Keeps the test boilerplate consistent and prevents the "everyone re-rolls their own" problem from re-appearing.
 - **Don't add `.testValue` defaults to the dependency's `DependencyKey`** when a hand-rolled `AppTesting` stub already covers the use case — pick one source of truth.
 
-## 17. Maintenance
+## 17. Code comments and doc strings
+
+**Don't reference Markdown files from inside Swift code, comments, or doc strings.** No `// per FEATURES.md §3.7.1`, no `/// (see STACK.md §4)`, no `// TCA.md §10.5`.
+
+The Markdown files (FEATURES.md, STACK.md, this file) are living planning documents — sections are renumbered as the spec evolves, files are renamed, and entire docs may eventually be deleted or merged. A code comment that points at `STACK.md §3.4` becomes a lie the moment that section moves to §3.5, and silently rots from there. The reader follows the citation, finds something unrelated or nothing at all, and trusts the code less.
+
+**Apply this rule to:**
+- Source files in `Sources/**/*.swift`
+- Test files in `Tests/**/*.swift`
+- `xcconfig`, `entitlements`, JSON catalogs, and any other repo-checked-in artifact a future contributor might read
+
+**What to do instead:**
+- **Inline the *why* in plain prose.** If a comment needs to say *why* a line exists, write the reason directly. `// 500 mL — one standard reusable water bottle, the most common user-set default in DWA reviews` beats `// per FEATURES.md §3.7.1`.
+- **Cite the code, not the doc.** `// matches HealthKitServiceImpl.requestAuthorization` is durable; a section number is not.
+- **For long-form rationale, link a commit or PR.** Git history doesn't get renumbered. A comment can reference a specific commit hash or PR URL when the full story matters and inlining would bloat the file.
+
+**Where Markdown citations *are* fine:** other Markdown files. STACK.md can cross-reference FEATURES.md; this file can reference both. Markdown is the planning layer — internal links between planning docs are expected. The rule is about *Swift* and *config* artifacts treating Markdown as load-bearing.
+
+If you find an existing Markdown citation in code, delete it or replace it with the actual rationale on your next pass through that file. Don't add new ones.
+
+---
+
+## 18. Maintenance
 
 This guide is the source of truth for TCA conventions in Pixfin. Update it whenever a convention changes — don't let the codebase drift from this document, or vice versa.

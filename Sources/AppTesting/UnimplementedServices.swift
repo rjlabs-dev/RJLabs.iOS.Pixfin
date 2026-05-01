@@ -20,6 +20,17 @@ public struct UnimplementedHealthKitService: HealthKitService {
         Issue.record("HealthKitService.isAuthorized should not be called in this test")
         return false
     }
+    public func cumulativeSteps(since startDate: Date) async throws -> Int {
+        Issue.record("HealthKitService.cumulativeSteps should not be called in this test")
+        return 0
+    }
+    public func writeWater(amountML: Int, on date: Date) async throws {
+        Issue.record("HealthKitService.writeWater should not be called in this test")
+    }
+    public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
+        Issue.record("HealthKitService.stepUpdates should not be called in this test")
+        return AsyncStream { _ in }
+    }
 }
 
 public struct UnimplementedNotificationsService: NotificationsService {

@@ -16,6 +16,7 @@ let package = Package(
         .library(name: "Paywall",      targets: ["Paywall"]),
         .library(name: "Encyclopedia", targets: ["Encyclopedia"]),
         .library(name: "WaterLog",     targets: ["WaterLog"]),
+        .library(name: "HealthSync",   targets: ["HealthSync"]),
         .library(name: "AppRoot",      targets: ["AppRoot"]),
         .library(name: "Root",         targets: ["Root"]),
     ],
@@ -51,6 +52,7 @@ let package = Package(
             dependencies: [
                 "Models",
                 .product(name: "Dependencies",  package: "swift-dependencies"),
+                .product(name: "Sharing",       package: "swift-sharing"),
                 .product(name: "TelemetryDeck", package: "SwiftSDK"),
                 .product(name: "Sentry",        package: "sentry-cocoa"),
             ]
@@ -115,6 +117,16 @@ let package = Package(
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
             resources: [.process("Resources")]
+        ),
+
+        .target(
+            name: "HealthSync",
+            dependencies: [
+                "Models",
+                "AppDependencies",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ]
         ),
 
         .target(
@@ -196,6 +208,17 @@ let package = Package(
             dependencies: [
                 "Root",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
+            name: "HealthSyncTests",
+            dependencies: [
+                "HealthSync",
+                "Models",
+                "AppDependencies",
+                "AppTesting",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
             ]
         ),
     ],

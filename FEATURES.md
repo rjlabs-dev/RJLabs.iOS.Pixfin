@@ -130,9 +130,15 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
 
 ### 3.3 — Apple HealthKit integration
 - **Source:** DWA "subtracted a star because no Apple Health integration" (most-cited DWA pain)
-- Read step count, sleep analysis, mindful minutes, water intake (if user logs there)
-- Write water intake when logged in Pixfin
-- Background delivery for live widget updates
+- **v1.0 surface:** read step count, write water intake. Sleep (v1.1) and mindful minutes (v1.2) extend the same `HealthKitService` protocol in-place per §1's metric phasing.
+- **Implemented as `HealthSyncFeature`** — a TCA reducer with no UI surface (per §3.0's non-tab table), mounted by the eventual `AppRoot` parent. Its three jobs:
+  1. **Silent-retry authorization on every launch.** `requestAuthorization` is idempotent — iOS won't re-show the system sheet for already-decided types — so the feature dispatches `.start` on each app launch. If the user previously declined, this is a no-op; if iOS has fresh state to hand back (e.g. user toggled the permission in Settings), the feature picks it up without a new prompt.
+  2. **Subscribe to `HKObserverQuery` step updates.** A long-running effect consumes `healthKitService.stepUpdates(since:)` and writes the latest cumulative count into `@Shared(.appStorage) currentLifetimeSteps`. After every write the feature calls `WidgetCenter.shared.reloadAllTimelines()` so the home-screen widget reflects the walk on its next render. Background delivery is enabled at hourly frequency — high enough for "live-feeling" widget updates without burning battery.
+  3. **Mirror water logs to HealthKit.** The parent forwards `WaterLogFeature.delegate(.logged(entry))` into HealthSync's public `.waterLogged(entry)` action; HealthSync calls `healthKitService.writeWater(amountML:on:)` with the §3.7.1 default volume (500 mL). Failures are swallowed silently — the user's hydration log lives in `HydrationRepository`, so a failed Apple Health write is a soft mirror miss, not data loss. HealthSync never imports `WaterLog`; the parent owns the wiring.
+- **Per-tank delta:** `Tank.tankStartStepsSnapshot` is captured at tank-creation; the steps bar renders `currentLifetimeSteps - tankStartStepsSnapshot` (per §3.7.1 ramp). HealthSync only owns the lifetime counter; the subtraction lives in `TankFeature`.
+- **Authorization signal:** Apple doesn't expose readable auth status for read-only types (privacy). HealthSync uses `authorizationStatus(for: dietaryWater)` (the *write* type) as a proxy — if the user granted water write access via the system sheet, they also decided steps read in the same prompt. Reads from a denied source return 0 silently.
+- **Delegate surface:** `Delegate.stepsUpdated(Int)` and `Delegate.healthAccessChanged(Bool)` — the parent reacts (e.g., schedule milestone notifications, surface a "reconnect Health" banner in Settings).
+- **Required Info.plist + entitlements:** `NSHealthShareUsageDescription` + `NSHealthUpdateUsageDescription` (localized in `App/Localization/InfoPlist.xcstrings` per STACK.md §3.3) and the `com.apple.developer.healthkit` entitlement on the iOS app target.
 
 ### 3.4 — Apple Watch companion
 - **Source:** DWA "wonderful additions would be Apple Watch support" (multiple requests)

@@ -74,6 +74,13 @@
         "identifier" : "EncyclopediaTests",
         "name" : "EncyclopediaTests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
+        "identifier" : "HealthSyncTests",
+        "name" : "HealthSyncTests"
+      }
     }
   ],
   "version" : 1

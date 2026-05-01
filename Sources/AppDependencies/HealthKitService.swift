@@ -1,20 +1,128 @@
 import Dependencies
 import Foundation
+import HealthKit
 
 public protocol HealthKitService: Sendable {
+
+    /// Requests authorization for the v1.0 read/write set (steps read, water
+    /// write). Idempotent — iOS won't re-show the system sheet for already-
+    /// decided types, so HealthSync calls this on every app launch (silent
+    /// retry, per the v1.0 plan: tanks can't complete without steps).
     func requestAuthorization() async throws -> Bool
+
+    /// Whether the user has granted *write* access to dietaryWater. Read
+    /// authorization for steps is intentionally not surfaced here — Apple
+    /// doesn't expose readable status for read-only types (privacy), so we
+    /// treat "first successful sample fetch" as the functional read signal.
     func isAuthorized() async -> Bool
+
+    /// Cumulative step count from `startDate` to now. Returns 0 if HealthKit
+    /// is unavailable on this device (iPad without paired iPhone) or if the
+    /// user has not granted read access.
+    func cumulativeSteps(since startDate: Date) async throws -> Int
+
+    /// Writes a water sample to HealthKit. WaterLog calls this via HealthSync
+    /// on every `delegate(.logged(...))` so the user's hydration also lives
+    /// in Apple Health — the onboarding screen tells the user we'll do this,
+    /// so the write must actually happen.
+    func writeWater(amountML: Int, on date: Date) async throws
+
+    /// Streams cumulative-step updates whenever HealthKit notifies of new step
+    /// data. Each yielded Int is the latest cumulative count since `startDate`.
+    /// Termination of the stream stops the underlying `HKObserverQuery`.
+    func stepUpdates(since startDate: Date) -> AsyncStream<Int>
 }
 
-public struct MockHealthKitService: HealthKitService {
+// MARK: - Live implementation
 
-    public static let shared = MockHealthKitService()
+public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
+
+    private let store = HKHealthStore()
 
     public init() {}
 
-    public func requestAuthorization() async throws -> Bool { true }
+    private var stepsType: HKQuantityType { HKQuantityType(.stepCount) }
+    private var waterType: HKQuantityType { HKQuantityType(.dietaryWater) }
 
-    public func isAuthorized() async -> Bool { false }
+    public func requestAuthorization() async throws -> Bool {
+        guard HKHealthStore.isHealthDataAvailable() else { return false }
+        try await store.requestAuthorization(
+            toShare: [waterType],
+            read: [stepsType, waterType]
+        )
+        // Read perms aren't readable (Apple privacy); trust the write perm
+        // as the functional-access signal — if water write is authorized,
+        // the user went through the sheet, so steps read is also decided.
+        return store.authorizationStatus(for: waterType) == .sharingAuthorized
+    }
+
+    public func isAuthorized() async -> Bool {
+        guard HKHealthStore.isHealthDataAvailable() else { return false }
+        return store.authorizationStatus(for: waterType) == .sharingAuthorized
+    }
+
+    public func cumulativeSteps(since startDate: Date) async throws -> Int {
+        guard HKHealthStore.isHealthDataAvailable() else { return 0 }
+        let predicate = HKQuery.predicateForSamples(withStart: startDate, end: nil)
+        let store = self.store
+        let stepsType = self.stepsType
+        return try await withCheckedThrowingContinuation { continuation in
+            let query = HKStatisticsQuery(
+                quantityType: stepsType,
+                quantitySamplePredicate: predicate,
+                options: .cumulativeSum
+            ) { _, statistics, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                    return
+                }
+                let sum = statistics?.sumQuantity()?.doubleValue(for: .count()) ?? 0
+                continuation.resume(returning: Int(sum))
+            }
+            store.execute(query)
+        }
+    }
+
+    public func writeWater(amountML: Int, on date: Date) async throws {
+        guard HKHealthStore.isHealthDataAvailable() else { return }
+        let quantity = HKQuantity(
+            unit: .literUnit(with: .milli),
+            doubleValue: Double(amountML)
+        )
+        let sample = HKQuantitySample(
+            type: waterType,
+            quantity: quantity,
+            start: date,
+            end: date
+        )
+        try await store.save(sample)
+    }
+
+    public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
+        let store = self.store
+        let stepsType = self.stepsType
+        return AsyncStream { continuation in
+            let observer = HKObserverQuery(
+                sampleType: stepsType,
+                predicate: nil
+            ) { [weak self] _, completionHandler, error in
+                defer { completionHandler() }
+                guard let self, error == nil else { return }
+                Task { [weak self] in
+                    guard let self else { return }
+                    if let count = try? await self.cumulativeSteps(since: startDate) {
+                        continuation.yield(count)
+                    }
+                }
+            }
+            store.execute(observer)
+            store.enableBackgroundDelivery(for: stepsType, frequency: .hourly) { _, _ in }
+
+            continuation.onTermination = { @Sendable _ in
+                store.stop(observer)
+            }
+        }
+    }
 }
 
 extension DependencyValues {
@@ -25,6 +133,6 @@ extension DependencyValues {
     }
 
     public enum HealthKitServiceKey: DependencyKey {
-        public static let liveValue: any HealthKitService & Sendable = MockHealthKitService.shared
+        public static let liveValue: any HealthKitService & Sendable = HealthKitServiceImpl()
     }
 }
