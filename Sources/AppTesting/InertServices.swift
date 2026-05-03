@@ -1,3 +1,4 @@
+import Analytics
 import AppDependencies
 import Foundation
 import Models
@@ -74,5 +75,21 @@ public struct InertHydrationRepository: HydrationRepository {
     }
     public func delete(id: UUID) async throws {
         try await withCheckedThrowingContinuation { (_: CheckedContinuation<Void, Error>) in }
+    }
+}
+
+public struct InertAnalyticsService: AnalyticsService {
+    public init() {}
+    public func track(_ event: AnalyticsEvent) async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+    public func screen(_ screen: AnalyticsScreen) async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+    public func identify(userId: String, traits: [String: AnalyticsValue]) async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+    public func reset() async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
 }

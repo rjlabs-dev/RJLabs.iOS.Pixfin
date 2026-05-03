@@ -1,3 +1,4 @@
+import Analytics
 import AppDependencies
 import Foundation
 import Models
@@ -103,5 +104,21 @@ public struct UnimplementedHydrationRepository: HydrationRepository {
     }
     public func delete(id: UUID) async throws {
         Issue.record("HydrationRepository.delete should not be called in this test")
+    }
+}
+
+public struct UnimplementedAnalyticsService: AnalyticsService {
+    public init() {}
+    public func track(_ event: AnalyticsEvent) async {
+        Issue.record("AnalyticsService.track should not be called in this test")
+    }
+    public func screen(_ screen: AnalyticsScreen) async {
+        Issue.record("AnalyticsService.screen should not be called in this test")
+    }
+    public func identify(userId: String, traits: [String: AnalyticsValue]) async {
+        Issue.record("AnalyticsService.identify should not be called in this test")
+    }
+    public func reset() async {
+        Issue.record("AnalyticsService.reset should not be called in this test")
     }
 }

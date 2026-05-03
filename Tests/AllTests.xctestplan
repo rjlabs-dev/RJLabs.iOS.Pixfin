@@ -81,6 +81,13 @@
         "identifier" : "HealthSyncTests",
         "name" : "HealthSyncTests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
+        "identifier" : "AnalyticsTests",
+        "name" : "AnalyticsTests"
+      }
     }
   ],
   "version" : 1
