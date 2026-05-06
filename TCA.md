@@ -845,9 +845,10 @@ extension DependencyValues {
 | `StoreKitClient` / `SubscriptionService` | StoreKit 2 |
 | `CloudSyncClient` | CloudKit private DB |
 | `HapticsClient` | `UINotificationFeedbackGenerator` |
-| `AnalyticsClient` | TelemetryDeck SDK |
 
 (STACK.md §2.4 uses `*Client` for platform-API wrappers and this guide follows that — `*Service` and `*Client` are interchangeable in TCA literature, but pick one and apply consistently.)
+
+**Analytics is a peer dependency in its own SPM target (`Sources/Analytics/`), not part of `AppDependencies`** — see §10.6 for wiring conventions and the `.analytics` reducer modifier.
 
 ### 10.4 Calling dependencies from a reducer
 
@@ -890,6 +891,119 @@ func saveSuccess() async {
 ```
 
 If you need a fixture-builder mock more sophisticated than `unimplemented`, define a `.testValue` static on the protocol's `DependencyKey` next to `.liveValue`.
+
+### 10.6 Analytics — the `.analytics` reducer modifier
+
+Analytics lives in its own SPM target (`Sources/Analytics/`), separate from `AppDependencies`. It needs `ComposableArchitecture` for the reducer modifier, and keeping it standalone keeps `AppDependencies` free of the TCA dependency.
+
+Three pieces:
+
+| Type | Role |
+|---|---|
+| `AnalyticsService` | `@Dependency`-registered protocol with `track(_:)`, `screen(_:)`, `identify(userId:traits:)`, `reset()`. |
+| `AnalyticsServiceImpl(providers: [...])` | Multiplexer — fans every command out to each registered `AnalyticsProvider` in order. The live value registers `[ConsoleAnalyticsProvider()]`. Real providers (TelemetryDeck, Sentry, etc.) plug in by conforming to `AnalyticsProvider` and being added to the providers array. |
+| `.analytics { state, action in ... }` | Reducer modifier that maps actions to `[AnalyticsCommand]` (`.track`, `.screen`, `.identify`, `.reset`). |
+
+**Wiring a feature for tracking — three steps:**
+
+1. Add `"Analytics"` to the feature target's dependencies in `Package.swift`.
+2. `import Analytics` in the feature file.
+3. Append `.analytics { state, action in ... }` to the reducer body, switching on the actions you want to track:
+
+```swift
+public var body: some ReducerOf<Self> {
+    BindingReducer()
+    Reduce { state, action in
+        // ... feature logic ...
+    }
+    .analytics { state, action in
+        switch action {
+        case .onLoad:
+            return [.screen(.onboarding)]
+
+        case .nextTapped:
+            return [.track(.init(
+                id: .onboardingNextTapped,
+                properties: [.step: .string(state.step.analyticsName)]
+            ))]
+
+        case let .delegate(.completed(result)):
+            return [.track(.init(
+                id: .onboardingCompleted,
+                properties: [
+                    .healthKitGranted:     .bool(result.healthKitGranted),
+                    .notificationsGranted: .bool(result.notificationsGranted),
+                ]
+            ))]
+
+        default:
+            return []
+        }
+    }
+}
+```
+
+**Two non-obvious mechanics:**
+
+- **State in the closure is pre-base.** When the inner `Reduce` advances `state.step`, the analytics closure has already run with the *prior* step. That's the right value to record for "user tapped Skip *on* the HealthKit screen" — `state.step == .healthKit` at the moment of the tap.
+- **`.delegate(...)` actions re-enter the reducer chain.** When a `.run` effect dispatches `.send(.delegate(.completed(...)))`, the new action runs through the chain again — so the `.analytics` modifier observes it on the second pass. Track completion from `.delegate(.completed(let result))` directly: both grant-flow and skip-flow paths funnel through the same delegate, so the event fires exactly once per completion regardless of how the user got there.
+
+**Central event registry.** Add new cases to `Sources/Analytics/AnalyticsModels.swift` — never declare per-feature extensions on `AnalyticsEventId` / `AnalyticsParameterId` / `AnalyticsScreen`. The first two are `: String, Sendable` raw-value enums; give every case an explicit `snake_case` raw value so providers get stable identifiers across releases:
+
+```swift
+public enum AnalyticsEventId: String, Sendable {
+    case onboardingNextTapped         = "onboarding_next_tapped"
+    case onboardingHealthKitPrompted  = "onboarding_health_kit_prompted"
+    case onboardingCompleted          = "onboarding_completed"
+    // ...
+}
+
+public enum AnalyticsParameterId: String, Sendable {
+    case step                  = "step"
+    case granted               = "granted"
+    case healthKitGranted      = "health_kit_granted"
+    case notificationsGranted  = "notifications_granted"
+}
+
+public enum AnalyticsScreen: String, Sendable {
+    case onboarding
+}
+```
+
+`AnalyticsScreen` stays empty until a feature fires its first `.screen(...)`. When that happens, give it `: String, Sendable` and add the case alongside the event/parameter ids.
+
+**View hook: `.onLoad`, not raw `.task`.** Features that fire `.screen(...)` (or any one-shot "load on appear" action) add `case onLoad` to their `Action`, dispatch it from the view with the `.onLoad { store.send(.onLoad) }` modifier, and map it to `[.screen(...)]` (or whatever) in the analytics closure. `.onLoad` is the convenience modifier from `SharedUI/View+Convenience.swift` — backed by an `@State` flag so the action fires exactly once per view identity, even if SwiftUI's underlying `.task` re-fires after backgrounding or a navigation pop+push. Use `.onLoad`, not raw `.task` or `.onAppear`, for any "load on appear" pattern (analytics or otherwise).
+
+**Testing tracked events.** Wire a `RecordingAnalyticsProvider` (from `AppTesting`, §16) into a real `AnalyticsServiceImpl` and assert recorded commands inline with state, in the same test that exercises the action:
+
+```swift
+let recorder = RecordingAnalyticsProvider()
+let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
+    OnboardingFeature()
+} withDependencies: {
+    $0.healthKitService = StubHealthKitService(result: .success(true))
+    $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+}
+
+await store.send(.connectHealthTapped) { $0.isRequestingPermission = true }
+await store.receive(\.healthAuthResponse.success) {
+    $0.isRequestingPermission = false
+    $0.healthKitConnected = true
+    $0.step = .notifications
+}
+
+await store.finish()                                  // flush the analytics .run effect
+let recorded = await recorder.commands
+#expect(recorded == [
+    .track(.init(id: .onboardingHealthKitPrompted)),
+    .track(.init(
+        id: .onboardingHealthKitResolved,
+        properties: [.granted: .bool(true)]
+    )),
+])
+```
+
+`await store.finish()` matters: the `.analytics` modifier dispatches a fire-and-forget `.run { await analyticsService.send(...) }` effect; `finish()` is what waits for it before the assertion reads `commands`. Don't introduce a separate analytics-only test suite — piggyback on the per-action tests so a renamed or dropped event surfaces in the test that should catch it.
 
 ---
 
@@ -1093,7 +1207,7 @@ public struct PaywallView: View {
             .toolbar { ... ✕ button ... }
             .overlay { ... loading spinner ... }
         }
-        .task { store.send(.onLoad) }
+        .onLoad { store.send(.onLoad) }
     }
 }
 
@@ -1172,7 +1286,7 @@ struct PaywallFeatureSnapshotTests {
 
 **Why each piece matters:**
 
-- **`PaywallScreenContent` (or `<Feature>ScreenContent`) is the snapshot unit.** A `VStack` of sections has a real intrinsic vertical size; `ScrollView` does not. Move scroll/toolbar/`.task` chrome to the outer wrapper view.
+- **`PaywallScreenContent` (or `<Feature>ScreenContent`) is the snapshot unit.** A `VStack` of sections has a real intrinsic vertical size; `ScrollView` does not. Move scroll/toolbar/`.onLoad` chrome to the outer wrapper view.
 - **`.frame(width: device.width)`** pins the width so layout reflects the form factor; height is unconstrained so `.sizeThatFits` returns the natural content height for that width.
 - **`.background(.background)`** ensures the snapshot has a solid backdrop. Without it, `.sizeThatFits` may render a transparent canvas and the diff against the reference becomes flaky.
 - **`.environment(\.colorScheme, theme.colorScheme)` AND `.preferredColorScheme(theme.colorScheme)`** — both are needed. `.preferredColorScheme` only takes effect inside a `WindowGroup` chain; the `environment` override directly sets the color scheme for views rendered through `ImageRenderer` / `.sizeThatFits` paths.
@@ -1181,7 +1295,7 @@ struct PaywallFeatureSnapshotTests {
 
 **Trade-off accepted:** the snapshot does not include the `NavigationStack` toolbar (the ✕ button, navigation title). That chrome is part of the outer `PaywallView` wrapper which is no longer in the snapshot. Visual regressions on toolbar items aren't caught by these tests — assert their presence in reducer tests via the action they emit (`closeTapped → delegate(.dismissed)`), not visually. For features where the toolbar contents *are* the regression surface (e.g., a navigation bar with custom title artwork), add a separate `<Feature>ToolbarSnapshotTests` suite that hosts just the toolbar in a fixed-size `.frame`.
 
-**Defensive dependency override.** When the wrapper's `.task { store.send(.onLoad) }` is gone, the inner `PaywallScreenContent` doesn't trigger any async work — but if you ever add a `.task` or `.onAppear` to the inner content, async state mutation can flake the snapshot. Override the relevant `@Dependency` clients with stubs whose async methods suspend forever via `await withCheckedContinuation { (_: CheckedContinuation<Entitlement, Never>) in }`. That guarantees no state mutation between the first frame and snapshot capture.
+**Defensive dependency override.** When the wrapper's `.onLoad { store.send(.onLoad) }` is gone, the inner `PaywallScreenContent` doesn't trigger any async work — but if you ever add a `.task`, `.onAppear`, or `.onLoad` to the inner content, async state mutation can flake the snapshot. Override the relevant `@Dependency` clients with stubs whose async methods suspend forever via `await withCheckedContinuation { (_: CheckedContinuation<Entitlement, Never>) in }`. That guarantees no state mutation between the first frame and snapshot capture.
 
 **Multi-line `Text` views need `.fixedSize(horizontal: false, vertical: true)`.** Under the `.sizeThatFits` strategy, `Text`'s parent often proposes an ambiguous height (zero or compressed). Without the fixed-size modifier, `Text` collapses to a single line and tail-truncates instead of wrapping — the symptom is *"Your aquarium, cust…"* in the snapshot where the runtime app shows the wrapped two-line title. Apply the modifier to every text that should wrap, including hero titles/subtitles, multi-line button labels, disclosure copy, and any subtitle inside a constrained `HStack` (e.g., a row's text next to an icon). The modifier means "use the natural multi-line height at the proposed width" — it doesn't break runtime layout because the runtime view inside `ScrollView` already gets a definite-width proposal. Card body copy that's already wrapped via `.fixedSize` at runtime (e.g., feature-list strings inside cards) doesn't need to be touched — only the texts that lived in flexible-height containers.
 
@@ -1360,6 +1474,9 @@ Each catalog is added to *its own target's* resources — they don't collide bec
 - [ ] Unit tests are **exhaustive** (no `exhaustivity = .off`): every `Action` case that mutates state has a `TestStore.send { $0.foo = ... }` covering it; every effect has `TestStore.receive` for both success and failure paths (per §13.1).
 - [ ] Snapshot tests in both light and dark, both iPhone and iPad size classes (per STACK.md §10 and §13.2).
 - [ ] If the feature has user-facing strings, the catalog is at `Sources/<Feature>/Resources/Localizable.xcstrings` and every `Text` / `Label` call passes `bundle: .module` (per §14.1). Strings used by the reducer (e.g. `state.errorMessage`) are exposed as `static let` constants on the feature for tests to reference (per §14.2).
+- [ ] If the feature emits analytics events, you appended `.analytics { state, action in ... }` to the reducer body, added new cases (with explicit `snake_case` raw values) to `Sources/Analytics/AnalyticsModels.swift`, and added `"Analytics"` to the feature target's dependencies in `Package.swift` (per §10.6).
+- [ ] One-shot startup actions (analytics screen events, initial loads, etc.) are dispatched from the view via `.onLoad { store.send(.onLoad) }` from `SharedUI/View+Convenience.swift` — never raw `.task` or `.onAppear` (per §10.6).
+- [ ] Tracked analytics events are asserted alongside state in the per-action test using a `RecordingAnalyticsProvider` from `AppTesting` (per §10.6 / §16). No analytics-only test suite.
 
 ---
 
@@ -1376,14 +1493,15 @@ What it provides:
 | `StubError` | A trivial `Error, Equatable, Sendable` enum (`case boom`) for failure-path stubs. |
 | `expectedErrorAlert(title:message:)` | Builds the `AlertState<ErrorAlert.Action.Alert>` that `ErrorAlert.show(title:message:)` produces. Use in reducer tests asserting on `state.errorAlert.alert` (§13.1). |
 | `SnapshotAlertOverlay` | The `ViewModifier` that draws a synthetic alert card for snapshot tests of `.alert(_:)` states (§13.2.2). |
-| `Inert<Service>` for every `AppDependencies` protocol | Async methods suspend forever — defense-in-depth for snapshot tests so accidental `.task` / `.onAppear` work can't mutate state mid-render (§13.2.1). One per protocol: `InertHealthKitService`, `InertNotificationsService`, `InertSubscriptionService`, `InertHydrationRepository`. |
-| `Unimplemented<Service>` for every `AppDependencies` protocol | Every method calls `Issue.record(_:)` to fail the active test. Use as a `withDependencies:` override when a code path should NOT touch a particular dependency (§10.5). One per protocol: `UnimplementedHealthKitService`, `UnimplementedNotificationsService`, `UnimplementedSubscriptionService`, `UnimplementedSpeciesRepository`, `UnimplementedHydrationRepository`. |
+| `Inert<Service>` for every `AppDependencies` protocol and `Analytics.AnalyticsService` | Async methods suspend forever — defense-in-depth for snapshot tests so accidental `.task` / `.onAppear` / `.onLoad` work can't mutate state mid-render (§13.2.1). One per protocol: `InertHealthKitService`, `InertNotificationsService`, `InertSubscriptionService`, `InertHydrationRepository`, `InertAnalyticsService`. |
+| `Unimplemented<Service>` for every `AppDependencies` protocol and `Analytics.AnalyticsService` | Every method calls `Issue.record(_:)` to fail the active test. Use as a `withDependencies:` override when a code path should NOT touch a particular dependency (§10.5). One per protocol: `UnimplementedHealthKitService`, `UnimplementedNotificationsService`, `UnimplementedSubscriptionService`, `UnimplementedSpeciesRepository`, `UnimplementedHydrationRepository`, `UnimplementedAnalyticsService`. |
+| `RecordingAnalyticsProvider` | An `actor` that captures every `AnalyticsCommand` it handles, in arrival order. Wrap in a real `AnalyticsServiceImpl(providers: [recorder])` to assert exactly which events a feature emits — see §10.6 for the test pattern. |
 
 **Rules:**
 
 - **Test targets `import AppTesting`** alongside their `@testable import <Feature>`. The shared types resolve at the module level — no per-test redeclaration.
 - **Feature-specific stubs stay in their feature's test file.** `StubHealthKitService` (a scripted `Result<Bool, StubError>`) and `StubHydrationRepository` (with load/add/delete outcomes) are tied to a specific test's scenario and shouldn't be hoisted. `AppTesting` covers only the patterns that are duplicated verbatim across multiple targets.
-- **When you add a new `*Service` or `*Repository` protocol to `AppDependencies`,** add an `Inert<Name>` and an `Unimplemented<Name>` to `AppTesting` in the same PR. Keeps the test boilerplate consistent and prevents the "everyone re-rolls their own" problem from re-appearing.
+- **When you add a new `*Service` or `*Repository` protocol to `AppDependencies` (or any new dependency in `Analytics`),** add an `Inert<Name>` and an `Unimplemented<Name>` to `AppTesting` in the same PR. Keeps the test boilerplate consistent and prevents the "everyone re-rolls their own" problem from re-appearing.
 - **Don't add `.testValue` defaults to the dependency's `DependencyKey`** when a hand-rolled `AppTesting` stub already covers the use case — pick one source of truth.
 
 ## 17. Code comments and doc strings

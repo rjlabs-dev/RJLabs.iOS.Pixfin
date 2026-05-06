@@ -113,7 +113,7 @@ public struct UnimplementedAnalyticsService: AnalyticsService {
         Issue.record("AnalyticsService.track should not be called in this test")
     }
     public func screen(_ screen: AnalyticsScreen) async {
-        Issue.record("AnalyticsService.screen should not be called in this test")
+        Issue.record("AnalyticsService.screen should not be called in this test (screen: \(screen.rawValue))")
     }
     public func identify(userId: String, traits: [String: AnalyticsValue]) async {
         Issue.record("AnalyticsService.identify should not be called in this test")

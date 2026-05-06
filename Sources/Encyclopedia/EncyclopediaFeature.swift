@@ -2,6 +2,7 @@ import AppDependencies
 import ComposableArchitecture
 import Foundation
 import Models
+import SharedUI
 import SwiftUI
 
 @Reducer
@@ -129,7 +130,7 @@ public struct EncyclopediaView: View {
                 SpeciesDetailScreen(species: species)
             }
         }
-        .task { store.send(.onLoad) }
+        .onLoad { store.send(.onLoad) }
     }
 }
 

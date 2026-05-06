@@ -1,3 +1,4 @@
+import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Foundation
@@ -42,6 +43,7 @@ public struct OnboardingFeature {
 
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
+        case onLoad
         case nextTapped
         case skipTapped
         case connectHealthTapped
@@ -68,6 +70,9 @@ public struct OnboardingFeature {
             switch action {
 
             case .binding:
+                return .none
+
+            case .onLoad:
                 return .none
 
             case .nextTapped:
@@ -139,6 +144,77 @@ public struct OnboardingFeature {
             case .delegate:
                 return .none
             }
+        }
+        .analytics { state, action in
+            switch action {
+            case .onLoad:
+                return [.screen(.onboarding)]
+
+            case .nextTapped:
+                return [.track(.init(
+                    id: .onboardingNextTapped,
+                    properties: [.step: .string(state.step.analyticsName)]
+                ))]
+
+            case .connectHealthTapped:
+                return [.track(.init(id: .onboardingHealthKitPrompted))]
+
+            case let .healthAuthResponse(.success(granted)):
+                return [.track(.init(
+                    id: .onboardingHealthKitResolved,
+                    properties: [.granted: .bool(granted)]
+                ))]
+
+            case .healthAuthResponse(.failure):
+                return [.track(.init(id: .onboardingHealthKitFailed))]
+
+            case .allowNotificationsTapped:
+                return [.track(.init(id: .onboardingNotificationsPrompted))]
+
+            case let .notificationsAuthResponse(.success(granted)):
+                return [.track(.init(
+                    id: .onboardingNotificationsResolved,
+                    properties: [.granted: .bool(granted)]
+                ))]
+
+            case .notificationsAuthResponse(.failure):
+                return [.track(.init(id: .onboardingNotificationsFailed))]
+
+            case .skipTapped:
+                switch state.step {
+                case .healthKit:     return [.track(.init(id: .onboardingHealthKitSkipped))]
+                case .notifications: return [.track(.init(id: .onboardingNotificationsSkipped))]
+                default:             return []
+                }
+
+            case let .delegate(.completed(result)):
+                return [.track(.init(
+                    id: .onboardingCompleted,
+                    properties: [
+                        .healthKitGranted:     .bool(result.healthKitGranted),
+                        .notificationsGranted: .bool(result.notificationsGranted),
+                    ]
+                ))]
+
+            default:
+                return []
+            }
+        }
+    }
+}
+
+extension OnboardingFeature.Step {
+
+    /// Stable, snake_case identifier used as the `step` parameter on
+    /// `onboarding_*` analytics events. Keep these strings stable across
+    /// releases so funnel queries remain comparable over time.
+    var analyticsName: String {
+        switch self {
+        case .concept:       "concept"
+        case .surface:       "surface"
+        case .depth:         "depth"
+        case .healthKit:     "health_kit"
+        case .notifications: "notifications"
         }
     }
 }
@@ -232,6 +308,7 @@ public struct OnboardingView: View {
         .indexViewStyle(.page(backgroundDisplayMode: .always))
         .background(.background)
         .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
+        .onLoad { store.send(.onLoad) }
     }
 }
 

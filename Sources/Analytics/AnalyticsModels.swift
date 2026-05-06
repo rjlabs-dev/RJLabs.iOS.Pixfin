@@ -7,15 +7,29 @@ public enum AnalyticsValue: Hashable, Sendable {
     case bool(Bool)
 }
 
-// Empty until features add cases. Once cases are added, restore the
-// `: String` raw type to keep stable, snake_case identifiers for providers.
-public enum AnalyticsEventId: Hashable, Sendable {
+public enum AnalyticsEventId: String, Sendable {
+    // MARK: Onboarding
+    case onboardingNextTapped              = "onboarding_next_tapped"
+    case onboardingHealthKitPrompted       = "onboarding_health_kit_prompted"
+    case onboardingHealthKitResolved       = "onboarding_health_kit_resolved"
+    case onboardingHealthKitFailed         = "onboarding_health_kit_failed"
+    case onboardingHealthKitSkipped        = "onboarding_health_kit_skipped"
+    case onboardingNotificationsPrompted   = "onboarding_notifications_prompted"
+    case onboardingNotificationsResolved   = "onboarding_notifications_resolved"
+    case onboardingNotificationsFailed     = "onboarding_notifications_failed"
+    case onboardingNotificationsSkipped    = "onboarding_notifications_skipped"
+    case onboardingCompleted               = "onboarding_completed"
 }
 
-public enum AnalyticsParameterId: Hashable, Sendable {
+public enum AnalyticsParameterId: String, Sendable {
+    case step                  = "step"
+    case granted               = "granted"
+    case healthKitGranted      = "health_kit_granted"
+    case notificationsGranted  = "notifications_granted"
 }
 
-public enum AnalyticsScreen: Hashable, Sendable {
+public enum AnalyticsScreen: String, Sendable {
+    case onboarding
 }
 
 public struct AnalyticsEvent: Identifiable, Hashable, Sendable {

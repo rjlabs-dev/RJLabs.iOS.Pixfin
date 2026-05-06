@@ -1,13 +1,6 @@
 import Analytics
+import AppTesting
 import Testing
-
-actor RecordingAnalyticsProvider: AnalyticsProvider {
-    private(set) var commands: [AnalyticsCommand] = []
-
-    func handle(_ command: AnalyticsCommand) async {
-        commands.append(command)
-    }
-}
 
 struct AnalyticsServiceTests {
 

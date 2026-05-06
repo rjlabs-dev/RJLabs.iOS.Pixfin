@@ -28,7 +28,7 @@ public struct RootFeature {
     }
 
     public enum Action {
-        case load
+        case onLoad
         case onboarding(OnboardingFeature.Action)
         case app(AppFeature.Action)
     }
@@ -36,7 +36,7 @@ public struct RootFeature {
     public var body: some Reducer<State, Action> {
         Reduce { state, action in
             switch action {
-            case .load:
+            case .onLoad:
                 if hasSeenOnboarding {
                     state = .app(.init())
                 }
@@ -80,8 +80,7 @@ public struct RootView: View {
                     AppView(store: store)
                 }
             }
-        }.task {
-            store.send(.load)
         }
+        .onLoad { store.send(.onLoad) }
     }
 }

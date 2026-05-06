@@ -273,12 +273,12 @@ public struct WaterRemindersView: View {
 
     public var body: some View {
         WaterRemindersContent(store: store)
-            .task { store.send(.onLoad) }
+            .onLoad { store.send(.onLoad) }
     }
 }
 
 /// Inner content view — separated so snapshot tests can render it against any
-/// pre-set State without `.task { onLoad }` racing with the inert dependency
+/// pre-set State without `.onLoad` racing with the inert dependency
 /// stub. `internal` so `@testable import WaterLog` exposes it.
 struct WaterRemindersContent: View {
 

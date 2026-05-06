@@ -2,6 +2,7 @@ import AppDependencies
 import ComposableArchitecture
 import Foundation
 import Models
+import SharedUI
 import SwiftUI
 
 @Reducer
@@ -195,7 +196,7 @@ public struct PaywallView: View {
                 }
             }
         }
-        .task { store.send(.onLoad) }
+        .onLoad { store.send(.onLoad) }
     }
 }
 

@@ -1,3 +1,4 @@
+import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
@@ -8,6 +9,16 @@ import Testing
 
 @testable import Onboarding
 
+// Each test wires a `RecordingAnalyticsProvider` into a real
+// `AnalyticsServiceImpl` so the `.analytics { ... }` modifier on
+// `OnboardingFeature` actually drives the recorder. `await store.finish()`
+// before reading `recorder.commands` ensures the modifier's fire-and-forget
+// `.run { await analyticsService.send(...) }` effect has completed.
+//
+// Asserting analytics inline with state means a feature change that drops or
+// renames a tracking event surfaces in the test that exercises the action,
+// not in a separate analytics-only suite.
+
 @MainActor
 struct OnboardingFeatureTests {
 
@@ -15,10 +26,13 @@ struct OnboardingFeatureTests {
 
     // MARK: - Linear advancement (screens 1-4)
 
-    @Test("nextTapped advances concept → surface → depth → healthKit, then stops if invoked further on healthKit")
+    @Test("nextTapped advances concept → surface → depth → healthKit, then stops if invoked further on healthKit; tracks one event per tap with the originating step")
     func nextTappedAdvancesPitchScreens() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
             OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.nextTapped) { $0.step = .surface }
@@ -26,17 +40,29 @@ struct OnboardingFeatureTests {
         await store.send(.nextTapped) { $0.step = .healthKit }
 
         // nextTapped on healthKit is a no-op — that screen uses Connect/Skip, not Next.
+        // The analytics event still fires (mapping is unconditional on .nextTapped).
         await store.send(.nextTapped)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept")])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface")])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("depth")])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("health_kit")])),
+        ])
     }
 
     // MARK: - HealthKit screen
 
-    @Test("connectHealthTapped → granted: marks connected, advances to notifications")
+    @Test("connectHealthTapped → granted: marks connected, advances to notifications; tracks prompted then resolved(true)")
     func connectHealthGrantedAdvances() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(result: .success(true))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.connectHealthTapped) {
@@ -47,14 +73,23 @@ struct OnboardingFeatureTests {
             $0.healthKitConnected = true
             $0.step = .notifications
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingHealthKitPrompted)),
+            .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true)])),
+        ])
     }
 
-    @Test("connectHealthTapped → declined (granted=false): still advances, connected stays false")
+    @Test("connectHealthTapped → declined (granted=false): still advances, connected stays false; tracks prompted then resolved(false)")
     func connectHealthDeclinedStillAdvances() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(result: .success(false))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.connectHealthTapped) {
@@ -64,14 +99,23 @@ struct OnboardingFeatureTests {
             $0.isRequestingPermission = false
             $0.step = .notifications
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingHealthKitPrompted)),
+            .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(false)])),
+        ])
     }
 
-    @Test("connectHealthTapped → failure: surfaces error alert, does NOT advance")
+    @Test("connectHealthTapped → failure: surfaces error alert, does NOT advance; tracks prompted then failed (no resolved)")
     func connectHealthFailureSurfacesError() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(result: .failure(StubError.boom))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.connectHealthTapped) {
@@ -83,27 +127,42 @@ struct OnboardingFeatureTests {
         await store.receive(\.errorAlert.show) {
             $0.errorAlert.alert = expectedErrorAlert(title: OnboardingFeature.errorTitle, message: OnboardingFeature.healthKitErrorMessage)
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingHealthKitPrompted)),
+            .track(.init(id: .onboardingHealthKitFailed)),
+        ])
     }
 
-    @Test("skipTapped on healthKit: advances without calling the service")
+    @Test("skipTapped on healthKit: advances without calling the service; tracks onboarding_health_kit_skipped")
     func skipFromHealthKitDoesNotCallService() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.skipTapped) {
             $0.step = .notifications
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .onboardingHealthKitSkipped))])
     }
 
-    @Test("OK on the error alert dismisses it")
+    @Test("OK on the error alert dismisses it; alert dismissal itself emits no extra analytics")
     func errorAlertOKDismisses() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(result: .failure(StubError.boom))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.connectHealthTapped) {
@@ -118,16 +177,25 @@ struct OnboardingFeatureTests {
         await store.send(.errorAlert(.alert(.presented(.ok)))) {
             $0.errorAlert.alert = nil
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingHealthKitPrompted)),
+            .track(.init(id: .onboardingHealthKitFailed)),
+        ])
     }
 
     // MARK: - Notifications screen → completion delegate
 
-    @Test("allowNotificationsTapped → granted: emits delegate(.completed) with notificationsGranted true")
+    @Test("allowNotificationsTapped → granted: emits delegate(.completed) with notificationsGranted true; tracks prompted, resolved(true), completed")
     func allowNotificationsGrantedCompletes() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .notifications)) {
             OnboardingFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(result: .success(true))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         let expectedResult = OnboardingFeature.OnboardingResult(
@@ -143,14 +211,30 @@ struct OnboardingFeatureTests {
             $0.notificationsAllowed = true
         }
         await store.receive(\.delegate.completed, expectedResult)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingNotificationsPrompted)),
+            .track(.init(id: .onboardingNotificationsResolved, properties: [.granted: .bool(true)])),
+            .track(.init(
+                id: .onboardingCompleted,
+                properties: [
+                    .healthKitGranted:     .bool(false),
+                    .notificationsGranted: .bool(true),
+                ]
+            )),
+        ])
     }
 
-    @Test("skipTapped on notifications: emits delegate(.completed) with both grants false")
+    @Test("skipTapped on notifications: emits delegate(.completed) with both grants false; tracks notifications_skipped then completed")
     func skipFromNotificationsCompletesWithoutPermissions() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .notifications)) {
             OnboardingFeature()
         } withDependencies: {
             $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         let expectedResult = OnboardingFeature.OnboardingResult(
@@ -160,14 +244,29 @@ struct OnboardingFeatureTests {
 
         await store.send(.skipTapped)
         await store.receive(\.delegate.completed, expectedResult)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingNotificationsSkipped)),
+            .track(.init(
+                id: .onboardingCompleted,
+                properties: [
+                    .healthKitGranted:     .bool(false),
+                    .notificationsGranted: .bool(false),
+                ]
+            )),
+        ])
     }
 
-    @Test("allowNotificationsTapped → failure: surfaces error alert, no completion fires")
+    @Test("allowNotificationsTapped → failure: surfaces error alert, no completion fires; tracks prompted then failed")
     func allowNotificationsFailureSurfacesError() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .notifications)) {
             OnboardingFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(result: .failure(StubError.boom))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.allowNotificationsTapped) {
@@ -179,17 +278,44 @@ struct OnboardingFeatureTests {
         await store.receive(\.errorAlert.show) {
             $0.errorAlert.alert = expectedErrorAlert(title: OnboardingFeature.errorTitle, message: OnboardingFeature.notificationsErrorMessage)
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingNotificationsPrompted)),
+            .track(.init(id: .onboardingNotificationsFailed)),
+        ])
+    }
+
+    // MARK: - View lifecycle
+
+    @Test("onLoad emits screen(.onboarding) and nothing else")
+    func onLoadTracksScreen() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.screen(.onboarding)])
     }
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 5 screens with permissions granted ends in delegate(.completed) with both flags true")
+    @Test("full happy-path: 5 screens with permissions granted ends in delegate(.completed) with both flags true; tracks the full event sequence")
     func fullHappyPathCompletes() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(result: .success(true))
             $0.notificationsService = StubNotificationsService(result: .success(true))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         let expectedResult = OnboardingFeature.OnboardingResult(
@@ -216,6 +342,25 @@ struct OnboardingFeatureTests {
             $0.notificationsAllowed = true
         }
         await store.receive(\.delegate.completed, expectedResult)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept")])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface")])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("depth")])),
+            .track(.init(id: .onboardingHealthKitPrompted)),
+            .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true)])),
+            .track(.init(id: .onboardingNotificationsPrompted)),
+            .track(.init(id: .onboardingNotificationsResolved, properties: [.granted: .bool(true)])),
+            .track(.init(
+                id: .onboardingCompleted,
+                properties: [
+                    .healthKitGranted:     .bool(true),
+                    .notificationsGranted: .bool(true),
+                ]
+            )),
+        ])
     }
 }
 

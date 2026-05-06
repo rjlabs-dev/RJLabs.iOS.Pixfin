@@ -1,4 +1,5 @@
 #if os(iOS)
+import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
@@ -19,6 +20,7 @@ struct OnboardingFeatureSnapshotTests {
             let store = withDependencies {
                 $0.healthKitService = InertHealthKitService()
                 $0.notificationsService = InertNotificationsService()
+                $0.analyticsService = InertAnalyticsService()
             } operation: {
                 Store(
                     initialState: OnboardingFeature.State(startingOn: step),

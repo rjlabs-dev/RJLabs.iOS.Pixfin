@@ -87,6 +87,7 @@ let package = Package(
                 "Models",
                 "SharedUI",
                 "AppDependencies",
+                "Analytics",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -169,7 +170,7 @@ let package = Package(
         .testTarget(name: "ModelsTests",       dependencies: ["Models"]),
         .testTarget(name: "SharedUITests",     dependencies: ["SharedUI"]),
         .testTarget(name: "AppDependenciesTests", dependencies: ["AppDependencies"]),
-        .testTarget(name: "AnalyticsTests",    dependencies: ["Analytics"]),
+        .testTarget(name: "AnalyticsTests",    dependencies: ["Analytics", "AppTesting"]),
         .testTarget(name: "AppRootTests",      dependencies: ["AppRoot"]),
         .testTarget(
             name: "OnboardingTests",
@@ -179,6 +180,7 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "AppTesting",
+                "Analytics",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),
