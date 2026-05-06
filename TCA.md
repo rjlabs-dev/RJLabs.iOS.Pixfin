@@ -636,56 +636,73 @@ case .tank(.path(.element(_, action: .tankDetails(.delegate(.completed))))):
 
 ## 8. The `RootFeature` pattern (gating, not tabs)
 
-Above `AppFeature` sits a `RootFeature` whose only job is to decide which screen the app is showing right now: `loading`, `onboarding`, or `main`. State is an enum, not a struct, and there is no login screen because Pixfin has no auth (per FEATURES.md §8):
+Above `AppFeature` sits a `RootFeature` whose only job is to decide which screen the app is showing right now — `onboarding` or `app`. There is no login screen because Pixfin has no auth (per FEATURES.md §8).
+
+State is a **struct holding a `@Shared` gate flag plus a `screen: Screen` case-pathable enum**. The flag (`hasSeenOnboarding`) lives in `State` rather than at the reducer level so the persistence-derived value stays in the place TCA's tools (`TestStore`, observation, snapshots) already track. The screen enum holds the live child state for whichever flow is mounted.
 
 ```swift
 @Reducer
-struct RootFeature {
+public struct RootFeature {
 
-    @Shared(.appStorage("hasSeenOnboarding")) var hasSeenOnboarding: Bool = false
+    public init() {}
 
     @ObservableState
-    enum State: Hashable {
-        case loading
-        case onboarding(OnboardingFeature.State)
-        case main(AppFeature.State)
+    public struct State: Hashable {
 
-        init() { self = .loading }
+        @Shared(.appStorage("hasSeenOnboarding")) public var hasSeenOnboarding: Bool = false
+        public var screen: Screen
+
+        @CasePathable
+        public enum Screen: Hashable {
+            case onboarding(OnboardingFeature.State)
+            case app(AppFeature.State)
+        }
+
+        public init() {
+            self.screen = hasSeenOnboarding ? .app(.init()) : .onboarding(.init())
+        }
     }
 
-    enum Action: Sendable {
+    public enum Action {
         case onboarding(OnboardingFeature.Action)
-        case main(AppFeature.Action)
-        case checkOnboarding
+        case app(AppFeature.Action)
     }
 
-    var body: some Reducer<State, Action> {
+    public var body: some Reducer<State, Action> {
         Reduce { state, action in
             switch action {
-            case .checkOnboarding:
-                if hasSeenOnboarding {
-                    state = .main(.init())
-                } else {
-                    state = .onboarding(.init())
-                }
-                return .none
-
             case .onboarding(.delegate(.completed)):
-                $hasSeenOnboarding.withLock { $0 = true }
-                state = .main(.init())
+                state.$hasSeenOnboarding.withLock { $0 = true }
+                state.screen = .app(.init())
                 return .none
 
             default:
                 return .none
             }
         }
-        .ifCaseLet(\.onboarding, action: \.onboarding) { OnboardingFeature() }
-        .ifCaseLet(\.main,       action: \.main)       { AppFeature() }
+        .ifCaseLet(\.screen.onboarding, action: \.onboarding) {
+            OnboardingFeature()
+        }
+        .ifCaseLet(\.screen.app, action: \.app) {
+            AppFeature()
+        }
     }
 }
 ```
 
-`RootFeature` decides `loading → onboarding (if !hasSeenOnboarding) → main`. `AppFeature` owns the 3-tab `TabView` (or `NavigationSplitView` on iPad) per FEATURES.md §3.0.
+**Why struct-with-screen-enum, not state-as-enum directly:**
+
+- **`@Shared` slices live in state.** The persistence flag belongs in `State` alongside any other persisted-yet-observed value (per STACK.md §2.3). A state-as-enum can't carry a `@Shared` property without per-case duplication; struct-with-screen-enum carries the flag once.
+- **No `loading` case needed.** `@Shared(.appStorage(...))` reads synchronously from `UserDefaults`, so `State.init()` can compute the initial screen on the spot. No `.checkOnboarding` bootstrap action, no flicker, no first-frame loading view.
+- **Restoration is deterministic.** The flag's value at `State.init()` time picks the screen. A `TestStore` constructed from `State()` gets the same routing the live app would for that flag value.
+
+**Mechanics worth pinning:**
+
+- **`Screen` is `@CasePathable`** — gives `.ifCaseLet(\.screen.<case>, ...)` and `store.scope(state: \.screen.<case>, ...)` chained through the struct's `screen` property.
+- **`@Shared` mutation goes through `state.$flag.withLock { ... }`** — same `withLock` discipline as a reducer-level `@Shared`, just prefixed with `state.` because the projected value is on `State`, not the reducer.
+- **`State.init()` reads `hasSeenOnboarding` directly** — Swift initializes the property wrapper from the declaration's default (`= false`) before `init()` runs, so the wrapped value is readable. No need for an explicit `_hasSeenOnboarding = Shared(...)` unless a parent needs to inject the `Shared` (not needed for this app).
+
+`RootFeature` decides `onboarding (if !hasSeenOnboarding) → app`. Onboarding completion flips the flag and swaps the screen in one reducer step. `AppFeature` owns the 3-tab `TabView` (or `NavigationSplitView` on iPad) per FEATURES.md §3.0.
 
 ---
 

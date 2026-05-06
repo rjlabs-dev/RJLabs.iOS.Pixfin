@@ -13,46 +13,56 @@ import SwiftUI
 @Reducer
 public struct RootFeature {
 
-    @Shared(.appStorage("hasSeenOnboarding")) var hasSeenOnboarding: Bool = false
+    @Reducer
+    public enum Screen {
+        case onboarding(OnboardingFeature)
+        case app(AppFeature)
+    }
 
     public init() {}
 
     @ObservableState
-    public enum State: Hashable {
-        case onboarding(OnboardingFeature.State)
-        case app(AppFeature.State)
+    public struct State: Equatable {
+
+        @Shared(.appStorage("hasSeenOnboarding")) public var hasSeenOnboarding: Bool = false
+        public var screen: Screen.State
 
         public init() {
-            @Shared(.appStorage("hasSeenOnboarding")) var hasSeenOnboarding: Bool = false
-            self = hasSeenOnboarding ? .app(.init()) : .onboarding(.init())
+            // Read the wrapper's backing storage directly — `self.hasSeenOnboarding`
+            // would route through `@ObservableState`'s observation access, which
+            // requires `self` to be fully initialized (and `_screen` isn't yet).
+            // `_hasSeenOnboarding` is the `Shared<Bool>` already initialized from
+            // the declaration default; `.wrappedValue` reads the `Bool` without
+            // touching `self`.
+            self.screen = _hasSeenOnboarding.wrappedValue
+                ? .app(.init())
+                : .onboarding(.init())
         }
     }
 
     public enum Action {
-        case onboarding(OnboardingFeature.Action)
-        case app(AppFeature.Action)
+        case screen(Screen.Action)
     }
 
-    public var body: some Reducer<State, Action> {
+    public var body: some ReducerOf<Self> {
+        Scope(state: \.screen, action: \.screen) {
+            Screen.body
+        }
         Reduce { state, action in
             switch action {
-            case .onboarding(.delegate(.completed)):
-                $hasSeenOnboarding.withLock { $0 = true }
-                state = .app(.init())
+            case .screen(.onboarding(.delegate(.completed))):
+                state.$hasSeenOnboarding.withLock { $0 = true }
+                state.screen = .app(.init())
                 return .none
 
             default:
                 return .none
             }
         }
-        .ifCaseLet(\.onboarding, action: \.onboarding) {
-            OnboardingFeature()
-        }
-        .ifCaseLet(\.app, action: \.app) {
-            AppFeature()
-        }
     }
 }
+
+extension RootFeature.Screen.State: Equatable {}
 
 public struct RootView: View {
 
@@ -64,13 +74,13 @@ public struct RootView: View {
 
     public var body: some View {
         Group {
-            switch store.state {
+            switch store.screen {
             case .onboarding:
-                if let store = store.scope(state: \.onboarding, action: \.onboarding) {
+                if let store = store.scope(state: \.screen.onboarding, action: \.screen.onboarding) {
                     OnboardingView(store: store)
                 }
             case .app:
-                if let store = store.scope(state: \.app, action: \.app) {
+                if let store = store.scope(state: \.screen.app, action: \.screen.app) {
                     AppView(store: store)
                 }
             }

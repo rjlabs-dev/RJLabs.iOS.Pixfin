@@ -222,7 +222,12 @@ let package = Package(
             name: "RootTests",
             dependencies: [
                 "Root",
-                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+                "Onboarding",
+                "AppRoot",
+                "Analytics",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+                .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),
             ]
         ),
         .testTarget(
