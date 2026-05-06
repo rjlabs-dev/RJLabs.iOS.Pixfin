@@ -19,6 +19,11 @@ public enum AnalyticsEventId: String, Sendable {
     case onboardingNotificationsFailed     = "onboarding_notifications_failed"
     case onboardingNotificationsSkipped    = "onboarding_notifications_skipped"
     case onboardingCompleted               = "onboarding_completed"
+
+    // MARK: Encyclopedia
+    case encyclopediaCatalogViewed         = "encyclopedia_catalog_viewed"
+    case encyclopediaSpeciesTapped         = "encyclopedia_species_tapped"
+    case encyclopediaLockedSectionTapped   = "encyclopedia_locked_section_tapped"
 }
 
 public enum AnalyticsParameterId: String, Sendable {
@@ -26,10 +31,14 @@ public enum AnalyticsParameterId: String, Sendable {
     case granted               = "granted"
     case healthKitGranted      = "health_kit_granted"
     case notificationsGranted  = "notifications_granted"
+    case theme                 = "theme"
+    case speciesId             = "species_id"
+    case isPremium             = "is_premium"
 }
 
 public enum AnalyticsScreen: String, Sendable {
     case onboarding
+    case encyclopedia
 }
 
 public struct AnalyticsEvent: Identifiable, Hashable, Sendable {

@@ -974,36 +974,69 @@ public enum AnalyticsScreen: String, Sendable {
 
 **View hook: `.onLoad`, not raw `.task`.** Features that fire `.screen(...)` (or any one-shot "load on appear" action) add `case onLoad` to their `Action`, dispatch it from the view with the `.onLoad { store.send(.onLoad) }` modifier, and map it to `[.screen(...)]` (or whatever) in the analytics closure. `.onLoad` is the convenience modifier from `SharedUI/View+Convenience.swift` — backed by an `@State` flag so the action fires exactly once per view identity, even if SwiftUI's underlying `.task` re-fires after backgrounding or a navigation pop+push. Use `.onLoad`, not raw `.task` or `.onAppear`, for any "load on appear" pattern (analytics or otherwise).
 
-**Testing tracked events.** Wire a `RecordingAnalyticsProvider` (from `AppTesting`, §16) into a real `AnalyticsServiceImpl` and assert recorded commands inline with state, in the same test that exercises the action:
+**Testing tracked events — fold them into the per-action tests, not a separate suite.** Wire `RecordingAnalyticsProvider` (from `AppTesting`, §16) through a real `AnalyticsServiceImpl` in *every* reducer test, including tests for actions you don't track. Recorded commands are part of an action's contract; asserting them inline with state mutations means a renamed, dropped, or accidentally-added event surfaces in the test that already exercises that action.
+
+**For an action that emits events**, list the expected commands:
 
 ```swift
-let recorder = RecordingAnalyticsProvider()
-let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
-    OnboardingFeature()
-} withDependencies: {
-    $0.healthKitService = StubHealthKitService(result: .success(true))
-    $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-}
+@Test("connectHealthTapped → granted: marks connected, advances to notifications, tracks prompted + resolved")
+func connectHealthGrantedAdvancesAndTracks() async {
+    let recorder = RecordingAnalyticsProvider()
+    let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
+        OnboardingFeature()
+    } withDependencies: {
+        $0.healthKitService = StubHealthKitService(result: .success(true))
+        $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+    }
 
-await store.send(.connectHealthTapped) { $0.isRequestingPermission = true }
-await store.receive(\.healthAuthResponse.success) {
-    $0.isRequestingPermission = false
-    $0.healthKitConnected = true
-    $0.step = .notifications
-}
+    await store.send(.connectHealthTapped) { $0.isRequestingPermission = true }
+    await store.receive(\.healthAuthResponse.success) {
+        $0.isRequestingPermission = false
+        $0.healthKitConnected = true
+        $0.step = .notifications
+    }
 
-await store.finish()                                  // flush the analytics .run effect
-let recorded = await recorder.commands
-#expect(recorded == [
-    .track(.init(id: .onboardingHealthKitPrompted)),
-    .track(.init(
-        id: .onboardingHealthKitResolved,
-        properties: [.granted: .bool(true)]
-    )),
-])
+    await store.finish()                                  // flush the analytics .run effect
+    let recorded = await recorder.commands
+    #expect(recorded == [
+        .track(.init(id: .onboardingHealthKitPrompted)),
+        .track(.init(
+            id: .onboardingHealthKitResolved,
+            properties: [.granted: .bool(true)]
+        )),
+    ])
+}
 ```
 
-`await store.finish()` matters: the `.analytics` modifier dispatches a fire-and-forget `.run { await analyticsService.send(...) }` effect; `finish()` is what waits for it before the assertion reads `commands`. Don't introduce a separate analytics-only test suite — piggyback on the per-action tests so a renamed or dropped event surfaces in the test that should catch it.
+**For an action that's intentionally not tracked**, still wire the recorder and assert `recorded == []`. The empty list locks in the "not tracked" decision so a future contributor adding a stray event fails the test that should catch it:
+
+```swift
+@Test("setting selectedSpecies binding to nil clears it (sheet dismissal); does not track")
+func bindingClearsSelected() async {
+    let recorder = RecordingAnalyticsProvider()
+    var initial = EncyclopediaFeature.State()
+    initial.selectedSpecies = goldfish
+    let store = TestStore(initialState: initial) {
+        EncyclopediaFeature()
+    } withDependencies: {
+        $0.speciesRepository = UnimplementedSpeciesRepository()
+        $0.subscriptionService = UnimplementedSubscriptionService()
+        $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+    }
+
+    await store.send(.binding(.set(\.selectedSpecies, nil))) {
+        $0.selectedSpecies = nil
+    }
+
+    await store.finish()
+    let recorded = await recorder.commands
+    #expect(recorded == [])
+}
+```
+
+`await store.finish()` is mandatory before reading `recorder.commands` — the `.analytics` modifier dispatches a fire-and-forget `.run { await analyticsService.send(...) }` for non-empty command lists, and `finish()` is what waits for it. It is a no-op when no analytics effect was dispatched, so call it in untracked-action tests too for symmetry.
+
+**Pre-base state and assertions.** The `.analytics { state, action in ... }` closure observes state *before* the inner `Reduce` mutates it. A test asserting on a state-derived analytics property records the pre-base value — for example, `.onLoad` running with an initial entitlement of `.notSubscribed` records `is_premium=false` even when the stubbed subscription service will resolve to `.lifetime` on the next reducer pass. Pin this in the test; don't expect post-fetch values.
 
 ---
 
@@ -1476,7 +1509,7 @@ Each catalog is added to *its own target's* resources — they don't collide bec
 - [ ] If the feature has user-facing strings, the catalog is at `Sources/<Feature>/Resources/Localizable.xcstrings` and every `Text` / `Label` call passes `bundle: .module` (per §14.1). Strings used by the reducer (e.g. `state.errorMessage`) are exposed as `static let` constants on the feature for tests to reference (per §14.2).
 - [ ] If the feature emits analytics events, you appended `.analytics { state, action in ... }` to the reducer body, added new cases (with explicit `snake_case` raw values) to `Sources/Analytics/AnalyticsModels.swift`, and added `"Analytics"` to the feature target's dependencies in `Package.swift` (per §10.6).
 - [ ] One-shot startup actions (analytics screen events, initial loads, etc.) are dispatched from the view via `.onLoad { store.send(.onLoad) }` from `SharedUI/View+Convenience.swift` — never raw `.task` or `.onAppear` (per §10.6).
-- [ ] Tracked analytics events are asserted alongside state in the per-action test using a `RecordingAnalyticsProvider` from `AppTesting` (per §10.6 / §16). No analytics-only test suite.
+- [ ] Every reducer test wires `RecordingAnalyticsProvider` through a real `AnalyticsServiceImpl`. Tracked actions assert the expected `[AnalyticsCommand]`; untracked actions assert `recorded == []` to lock in the "not tracked" decision. No analytics-only test suite (per §10.6 / §16).
 
 ---
 

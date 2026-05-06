@@ -1,3 +1,4 @@
+import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Foundation
@@ -80,6 +81,51 @@ public struct EncyclopediaFeature {
             case .delegate:
                 return .none
             }
+        }
+        .analytics { state, action in
+            switch action {
+            case .onLoad:
+                return [
+                    .screen(.encyclopedia),
+                    .track(.init(
+                        id: .encyclopediaCatalogViewed,
+                        properties: [.isPremium: .bool(state.entitlement.isPremium)]
+                    )),
+                ]
+
+            case let .speciesTapped(species):
+                return [.track(.init(
+                    id: .encyclopediaSpeciesTapped,
+                    properties: [
+                        .speciesId: .string(species.id),
+                        .theme:     .string(species.theme.analyticsName),
+                    ]
+                ))]
+
+            case let .lockedSectionTapped(theme):
+                guard theme.isPremium else { return [] }
+                return [.track(.init(
+                    id: .encyclopediaLockedSectionTapped,
+                    properties: [.theme: .string(theme.analyticsName)]
+                ))]
+
+            default:
+                return []
+            }
+        }
+    }
+}
+
+extension SpeciesTheme {
+
+    /// Stable, snake_case identifier used as the `theme` parameter on
+    /// `encyclopedia_*` analytics events. Keep stable across releases so
+    /// funnel queries remain comparable over time.
+    var analyticsName: String {
+        switch self {
+        case .freshwater:   "freshwater"
+        case .tropicalReef: "tropical_reef"
+        case .deepSea:      "deep_sea"
         }
     }
 }

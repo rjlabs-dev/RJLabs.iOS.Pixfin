@@ -112,6 +112,7 @@ let package = Package(
                 "Models",
                 "SharedUI",
                 "AppDependencies",
+                "Analytics",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -201,6 +202,7 @@ let package = Package(
                 "Models",
                 "AppDependencies",
                 "AppTesting",
+                "Analytics",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),
