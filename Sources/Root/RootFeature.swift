@@ -23,12 +23,12 @@ public struct RootFeature {
         case app(AppFeature.State)
 
         public init() {
-            self = .onboarding(.init())
+            @Shared(.appStorage("hasSeenOnboarding")) var hasSeenOnboarding: Bool = false
+            self = hasSeenOnboarding ? .app(.init()) : .onboarding(.init())
         }
     }
 
     public enum Action {
-        case onLoad
         case onboarding(OnboardingFeature.Action)
         case app(AppFeature.Action)
     }
@@ -36,12 +36,6 @@ public struct RootFeature {
     public var body: some Reducer<State, Action> {
         Reduce { state, action in
             switch action {
-            case .onLoad:
-                if hasSeenOnboarding {
-                    state = .app(.init())
-                }
-                return .none
-
             case .onboarding(.delegate(.completed)):
                 $hasSeenOnboarding.withLock { $0 = true }
                 state = .app(.init())
@@ -81,6 +75,5 @@ public struct RootView: View {
                 }
             }
         }
-        .onLoad { store.send(.onLoad) }
     }
 }
