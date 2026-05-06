@@ -1,3 +1,4 @@
+import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Foundation
@@ -128,6 +129,59 @@ public struct PaywallFeature {
 
             case .delegate:
                 return .none
+            }
+        }
+        .analytics { state, action in
+            switch action {
+            case .onLoad:
+                return [.screen(.paywall)]
+
+            case let .planSelected(plan):
+                return [.track(.init(
+                    id: .paywallPlanSelected,
+                    properties: [.plan: .string(plan.rawValue)]
+                ))]
+
+            case .subscribeTapped:
+                guard !state.isLoading, !state.isRestoring else { return [] }
+                return [.track(.init(
+                    id: .paywallSubscribeTapped,
+                    properties: [.plan: .string(state.selectedPlan.rawValue)]
+                ))]
+
+            case let .purchaseComplete(.success(entitlement)):
+                return [.track(.init(
+                    id: .paywallPurchaseSucceeded,
+                    properties: [
+                        .plan:      .string(state.selectedPlan.rawValue),
+                        .isPremium: .bool(entitlement.isPremium),
+                    ]
+                ))]
+
+            case let .purchaseComplete(.failure(error)):
+                let isCancellation = (error as? SubscriptionError) == .cancelled
+                return [.track(.init(
+                    id: isCancellation ? .paywallPurchaseCancelled : .paywallPurchaseFailed,
+                    properties: [.plan: .string(state.selectedPlan.rawValue)]
+                ))]
+
+            case .restoreTapped:
+                guard !state.isLoading, !state.isRestoring else { return [] }
+                return [.track(.init(id: .paywallRestoreTapped))]
+
+            case let .restoreComplete(.success(entitlement)):
+                return [.track(.init(
+                    id: entitlement.isPremium ? .paywallRestoreSucceeded : .paywallRestoreEmpty
+                ))]
+
+            case .restoreComplete(.failure):
+                return [.track(.init(id: .paywallRestoreFailed))]
+
+            case .closeTapped:
+                return [.track(.init(id: .paywallDismissed))]
+
+            default:
+                return []
             }
         }
     }

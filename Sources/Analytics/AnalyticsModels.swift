@@ -29,6 +29,18 @@ public enum AnalyticsEventId: String, Sendable {
     case healthSyncAuthorizationChanged    = "health_sync_authorization_changed"
     case healthSyncObservationStarted      = "health_sync_observation_started"
     case healthSyncWaterWriteFailed        = "health_sync_water_write_failed"
+
+    // MARK: Paywall
+    case paywallPlanSelected               = "paywall_plan_selected"
+    case paywallSubscribeTapped            = "paywall_subscribe_tapped"
+    case paywallPurchaseSucceeded          = "paywall_purchase_succeeded"
+    case paywallPurchaseCancelled          = "paywall_purchase_cancelled"
+    case paywallPurchaseFailed             = "paywall_purchase_failed"
+    case paywallRestoreTapped              = "paywall_restore_tapped"
+    case paywallRestoreSucceeded           = "paywall_restore_succeeded"
+    case paywallRestoreEmpty               = "paywall_restore_empty"
+    case paywallRestoreFailed              = "paywall_restore_failed"
+    case paywallDismissed                  = "paywall_dismissed"
 }
 
 public enum AnalyticsParameterId: String, Sendable {
@@ -39,11 +51,13 @@ public enum AnalyticsParameterId: String, Sendable {
     case theme                 = "theme"
     case speciesId             = "species_id"
     case isPremium             = "is_premium"
+    case plan                  = "plan"
 }
 
 public enum AnalyticsScreen: String, Sendable {
     case onboarding
     case encyclopedia
+    case paywall
 }
 
 public struct AnalyticsEvent: Identifiable, Hashable, Sendable {

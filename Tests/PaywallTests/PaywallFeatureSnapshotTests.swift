@@ -19,6 +19,7 @@ struct PaywallFeatureSnapshotTests {
         for device in DeviceConfig.allCases {
             let store = withDependencies {
                 $0.subscriptionService = InertSubscriptionService()
+                $0.analyticsService = InertAnalyticsService()
             } operation: {
                 Store(
                     initialState: variant.state,
