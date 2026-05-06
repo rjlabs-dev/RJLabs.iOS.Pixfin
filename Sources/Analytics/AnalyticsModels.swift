@@ -24,6 +24,11 @@ public enum AnalyticsEventId: String, Sendable {
     case encyclopediaCatalogViewed         = "encyclopedia_catalog_viewed"
     case encyclopediaSpeciesTapped         = "encyclopedia_species_tapped"
     case encyclopediaLockedSectionTapped   = "encyclopedia_locked_section_tapped"
+
+    // MARK: HealthSync
+    case healthSyncAuthorizationChanged    = "health_sync_authorization_changed"
+    case healthSyncObservationStarted      = "health_sync_observation_started"
+    case healthSyncWaterWriteFailed        = "health_sync_water_write_failed"
 }
 
 public enum AnalyticsParameterId: String, Sendable {

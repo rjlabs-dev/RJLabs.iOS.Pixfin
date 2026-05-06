@@ -1,3 +1,4 @@
+import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Foundation
@@ -144,6 +145,24 @@ public struct HealthSyncFeature {
 
             case .delegate:
                 return .none
+            }
+        }
+        .analytics { _, action in
+            switch action {
+            case let .delegate(.healthAccessChanged(granted)):
+                return [.track(.init(
+                    id: .healthSyncAuthorizationChanged,
+                    properties: [.granted: .bool(granted)]
+                ))]
+
+            case .stepObservationStarted:
+                return [.track(.init(id: .healthSyncObservationStarted))]
+
+            case .waterWriteFailed:
+                return [.track(.init(id: .healthSyncWaterWriteFailed))]
+
+            default:
+                return []
             }
         }
     }

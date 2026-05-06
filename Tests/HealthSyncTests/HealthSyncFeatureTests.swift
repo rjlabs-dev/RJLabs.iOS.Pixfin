@@ -1,3 +1,4 @@
+import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
@@ -17,6 +18,7 @@ struct HealthSyncFeatureTests {
 
     @Test("start: granted -> hasFunctionalAccess true, observation begins, delegate fires")
     func startGrantedBeginsObservation() async {
+        let recorder = RecordingAnalyticsProvider()
         let stream = AsyncStream<Int>.makeStream()
         let store = TestStore(initialState: HealthSyncFeature.State()) {
             HealthSyncFeature()
@@ -26,6 +28,7 @@ struct HealthSyncFeatureTests {
                 stepUpdates: stream.stream
             )
             $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.start)
@@ -40,37 +43,60 @@ struct HealthSyncFeatureTests {
         await store.receive(\.observationFinished) {
             $0.isObserving = false
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .healthSyncAuthorizationChanged,
+                properties: [.granted: .bool(true)]
+            )),
+            .track(.init(id: .healthSyncObservationStarted)),
+        ])
     }
 
     @Test("start: denied -> hasFunctionalAccess stays false, no observation")
     func startDeniedNoObservation() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: HealthSyncFeature.State()) {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(authorize: .success(false))
             $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.start)
         await store.receive(\.authorizationResult, false)
         // No delegate emit because state didn't change (default is false)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
     }
 
     @Test("start: thrown error -> treated as denied, no crash")
     func startThrowingTreatedAsDenied() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: HealthSyncFeature.State()) {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(authorize: .failure(.boom))
             $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.start)
         await store.receive(\.authorizationResult, false)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
     }
 
     @Test("start when already authorized: only emits delegate if access changed")
     func startWhenAlreadyAuthorizedNoDuplicateDelegate() async {
+        let recorder = RecordingAnalyticsProvider()
         let stream = AsyncStream<Int>.makeStream()
         var initialState = HealthSyncFeature.State()
         initialState.hasFunctionalAccess = true
@@ -82,6 +108,7 @@ struct HealthSyncFeatureTests {
                 stepUpdates: stream.stream
             )
             $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.start)
@@ -95,44 +122,63 @@ struct HealthSyncFeatureTests {
         await store.receive(\.observationFinished) {
             $0.isObserving = false
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .healthSyncObservationStarted)),
+        ])
     }
 
     // MARK: - Step updates
 
     @Test("stepCountReceived: writes to shared lifetimeSteps, emits delegate")
     func stepCountReceivedUpdatesShared() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: HealthSyncFeature.State()) {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
             $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.stepCountReceived(1234)) {
             $0.$lifetimeSteps.withLock { $0 = 1234 }
         }
         await store.receive(\.delegate.stepsUpdated, 1234)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
     }
 
     @Test("stepCountReceived with same value: state writes but no duplicate delegate")
     func stepCountReceivedDeduplicatesDelegate() async {
-        var initialState = HealthSyncFeature.State()
+        let recorder = RecordingAnalyticsProvider()
+        let initialState = HealthSyncFeature.State()
         initialState.$lifetimeSteps.withLock { $0 = 500 }
         let store = TestStore(initialState: initialState) {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
             $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.stepCountReceived(500))
         // No delegate — value unchanged.
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
     }
 
     // MARK: - Water mirroring
 
     @Test("waterLogged when access granted: writes to HealthKit, no failure delegate")
     func waterLoggedWritesToHealthKit() async {
+        let recorder = RecordingAnalyticsProvider()
         let entry = HydrationEntry(id: Self.id1, loggedAt: Self.morning)
         var initialState = HealthSyncFeature.State()
         initialState.hasFunctionalAccess = true
@@ -141,28 +187,40 @@ struct HealthSyncFeatureTests {
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(writeWater: .success)
             $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.waterLogged(entry))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
     }
 
     @Test("waterLogged when access denied: no-op, no HealthKit call")
     func waterLoggedWithoutAccessNoOp() async {
+        let recorder = RecordingAnalyticsProvider()
         let entry = HydrationEntry(id: Self.id1, loggedAt: Self.morning)
         let store = TestStore(initialState: HealthSyncFeature.State()) {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
             $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.waterLogged(entry))
         // No effect emitted; UnimplementedHealthKitService would have failed
         // the test if `writeWater` had been called.
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
     }
 
     @Test("waterLogged failure: emits waterWriteFailed, swallowed silently")
     func waterLoggedFailureSwallowed() async {
+        let recorder = RecordingAnalyticsProvider()
         let entry = HydrationEntry(id: Self.id1, loggedAt: Self.morning)
         var initialState = HealthSyncFeature.State()
         initialState.hasFunctionalAccess = true
@@ -171,10 +229,17 @@ struct HealthSyncFeatureTests {
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(writeWater: .failure(.boom))
             $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.waterLogged(entry))
         await store.receive(\.waterWriteFailed)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .healthSyncWaterWriteFailed)),
+        ])
     }
 }
 
