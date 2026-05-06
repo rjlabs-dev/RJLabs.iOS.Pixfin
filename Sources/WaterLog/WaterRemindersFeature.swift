@@ -1,3 +1,4 @@
+import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Foundation
@@ -164,6 +165,47 @@ public struct WaterRemindersFeature {
 
             case .delegate:
                 return .none
+            }
+        }
+        .analytics { state, action in
+            switch action {
+            case .onLoad:
+                return [.screen(.waterReminders)]
+
+            case .requestAuthTapped:
+                guard !state.isRequestingAuth else { return [] }
+                return [.track(.init(id: .waterRemindersAuthRequested))]
+
+            case let .authResponse(.success(granted)):
+                return [.track(.init(
+                    id: .waterRemindersAuthResolved,
+                    properties: [.granted: .bool(granted)]
+                ))]
+
+            case .authResponse(.failure):
+                return [.track(.init(id: .waterRemindersAuthFailed))]
+
+            case .addReminderTapped:
+                guard state.isAuthorized else { return [] }
+                return [.track(.init(id: .waterRemindersAdded))]
+
+            case .timeChanged:
+                return [.track(.init(id: .waterRemindersTimeChanged))]
+
+            case .toggleTapped:
+                return [.track(.init(id: .waterRemindersToggled))]
+
+            case .deleteSwiped:
+                return [.track(.init(id: .waterRemindersDeleted))]
+
+            case .scheduleFailed:
+                return [.track(.init(id: .waterRemindersScheduleFailed))]
+
+            case .closeTapped:
+                return [.track(.init(id: .waterRemindersDismissed))]
+
+            default:
+                return []
             }
         }
     }

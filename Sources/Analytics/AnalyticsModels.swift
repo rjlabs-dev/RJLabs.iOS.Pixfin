@@ -41,6 +41,27 @@ public enum AnalyticsEventId: String, Sendable {
     case paywallRestoreEmpty               = "paywall_restore_empty"
     case paywallRestoreFailed              = "paywall_restore_failed"
     case paywallDismissed                  = "paywall_dismissed"
+
+    // MARK: WaterLog
+    case waterLogLogTapped                 = "water_log_log_tapped"
+    case waterLogLogSucceeded              = "water_log_log_succeeded"
+    case waterLogLogFailed                 = "water_log_log_failed"
+    case waterLogDeleteSwiped              = "water_log_delete_swiped"
+    case waterLogDeleteSucceeded           = "water_log_delete_succeeded"
+    case waterLogDeleteFailed              = "water_log_delete_failed"
+    case waterLogRemindersOpened           = "water_log_reminders_opened"
+    case waterLogDismissed                 = "water_log_dismissed"
+
+    // MARK: WaterReminders
+    case waterRemindersAuthRequested       = "water_reminders_auth_requested"
+    case waterRemindersAuthResolved        = "water_reminders_auth_resolved"
+    case waterRemindersAuthFailed          = "water_reminders_auth_failed"
+    case waterRemindersAdded               = "water_reminders_added"
+    case waterRemindersTimeChanged         = "water_reminders_time_changed"
+    case waterRemindersToggled             = "water_reminders_toggled"
+    case waterRemindersDeleted             = "water_reminders_deleted"
+    case waterRemindersScheduleFailed      = "water_reminders_schedule_failed"
+    case waterRemindersDismissed           = "water_reminders_dismissed"
 }
 
 public enum AnalyticsParameterId: String, Sendable {
@@ -52,12 +73,15 @@ public enum AnalyticsParameterId: String, Sendable {
     case speciesId             = "species_id"
     case isPremium             = "is_premium"
     case plan                  = "plan"
+    case todayCount            = "today_count"
 }
 
 public enum AnalyticsScreen: String, Sendable {
     case onboarding
     case encyclopedia
     case paywall
+    case waterLog       = "water_log"
+    case waterReminders = "water_reminders"
 }
 
 public struct AnalyticsEvent: Identifiable, Hashable, Sendable {

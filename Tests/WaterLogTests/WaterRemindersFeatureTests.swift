@@ -1,3 +1,4 @@
+import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
@@ -18,10 +19,12 @@ struct WaterRemindersFeatureTests {
 
     @Test("onLoad reads auth status: authorized → state reflects granted")
     func onLoadAuthorized() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState()) {
             WaterRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.onLoad) {
@@ -31,14 +34,20 @@ struct WaterRemindersFeatureTests {
             $0.isCheckingAuth = false
             $0.isAuthorized = true
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.screen(.waterReminders)])
     }
 
     @Test("onLoad reads auth status: not authorized → state reflects denied")
     func onLoadNotAuthorized() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState()) {
             WaterRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(isAuthorized: false)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.onLoad) {
@@ -47,12 +56,17 @@ struct WaterRemindersFeatureTests {
         await store.receive(\.authStatusLoaded, false) {
             $0.isCheckingAuth = false
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.screen(.waterReminders)])
     }
 
     // MARK: - Request authorization
 
     @Test("requestAuthTapped → granted: state authorized + schedules current list")
     func requestAuthGrantedSchedules() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState(reminders: [Fixtures.reminder1])) {
             WaterRemindersFeature()
         } withDependencies: {
@@ -60,6 +74,7 @@ struct WaterRemindersFeatureTests {
                 isAuthorized: false,
                 authResult: .success(true)
             )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.requestAuthTapped) {
@@ -70,10 +85,21 @@ struct WaterRemindersFeatureTests {
             $0.isAuthorized = true
         }
         await store.receive(\.scheduleSucceeded)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .waterRemindersAuthRequested)),
+            .track(.init(
+                id: .waterRemindersAuthResolved,
+                properties: [.granted: .bool(true)]
+            )),
+        ])
     }
 
     @Test("requestAuthTapped → denied: not authorized, no schedule")
     func requestAuthDeniedDoesNotSchedule() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState()) {
             WaterRemindersFeature()
         } withDependencies: {
@@ -81,6 +107,7 @@ struct WaterRemindersFeatureTests {
                 isAuthorized: false,
                 authResult: .success(false)
             )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.requestAuthTapped) {
@@ -89,10 +116,21 @@ struct WaterRemindersFeatureTests {
         await store.receive(\.authResponse.success) {
             $0.isRequestingAuth = false
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .waterRemindersAuthRequested)),
+            .track(.init(
+                id: .waterRemindersAuthResolved,
+                properties: [.granted: .bool(false)]
+            )),
+        ])
     }
 
     @Test("requestAuthTapped → failure: surfaces error alert")
     func requestAuthFailureSurfacesError() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState()) {
             WaterRemindersFeature()
         } withDependencies: {
@@ -100,6 +138,7 @@ struct WaterRemindersFeatureTests {
                 isAuthorized: false,
                 authResult: .failure(.boom)
             )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.requestAuthTapped) {
@@ -114,29 +153,44 @@ struct WaterRemindersFeatureTests {
                 message: WaterRemindersFeature.authFailedMessage
             )
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .waterRemindersAuthRequested)),
+            .track(.init(id: .waterRemindersAuthFailed)),
+        ])
     }
 
     @Test("requestAuthTapped while in flight: no-op")
     func requestAuthInFlightNoOp() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState(isRequestingAuth: true)) {
             WaterRemindersFeature()
         } withDependencies: {
             $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.requestAuthTapped)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
     }
 
     // MARK: - Add / change / toggle / delete
 
     @Test("addReminderTapped (authorized): appends and schedules")
     func addReminderAppendsAndSchedules() async {
+        let recorder = RecordingAnalyticsProvider()
         let service = CapturingNotificationsService()
         let store = TestStore(initialState: makeState(isAuthorized: true)) {
             WaterRemindersFeature()
         } withDependencies: {
             $0.notificationsService = service
             $0.uuid = UUIDGenerator { Fixtures.id1 }
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.addReminderTapped) {
@@ -146,27 +200,39 @@ struct WaterRemindersFeatureTests {
         }
         await store.receive(\.scheduleSucceeded)
         #expect(await service.lastScheduledIDs.first == Fixtures.id1)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .waterRemindersAdded))])
     }
 
     @Test("addReminderTapped (not authorized): no-op")
     func addReminderUnauthorizedNoOp() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState()) {
             WaterRemindersFeature()
         } withDependencies: {
             $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.addReminderTapped)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
     }
 
     @Test("timeChanged: edits the matching reminder and reschedules")
     func timeChangedEditsAndReschedules() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(
             initialState: makeState(reminders: [Fixtures.reminder1], isAuthorized: true)
         ) {
             WaterRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.timeChanged(id: Fixtures.id1, hour: 14, minute: 30)) {
@@ -175,16 +241,22 @@ struct WaterRemindersFeatureTests {
             }
         }
         await store.receive(\.scheduleSucceeded)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .waterRemindersTimeChanged))])
     }
 
     @Test("toggleTapped: flips isEnabled and reschedules")
     func toggleFlipsAndReschedules() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(
             initialState: makeState(reminders: [Fixtures.reminder1], isAuthorized: true)
         ) {
             WaterRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.toggleTapped(id: Fixtures.id1)) {
@@ -193,10 +265,15 @@ struct WaterRemindersFeatureTests {
             }
         }
         await store.receive(\.scheduleSucceeded)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .waterRemindersToggled))])
     }
 
     @Test("deleteSwiped: removes reminder and reschedules")
     func deleteRemovesAndReschedules() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(
             initialState: makeState(
                 reminders: [Fixtures.reminder1, Fixtures.reminder2],
@@ -206,6 +283,7 @@ struct WaterRemindersFeatureTests {
             WaterRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.deleteSwiped(id: Fixtures.id1)) {
@@ -214,12 +292,17 @@ struct WaterRemindersFeatureTests {
             }
         }
         await store.receive(\.scheduleSucceeded)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .waterRemindersDeleted))])
     }
 
     // MARK: - Schedule failure
 
     @Test("scheduleFailed: surfaces error alert")
     func scheduleFailureSurfacesError() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState(isAuthorized: true)) {
             WaterRemindersFeature()
         } withDependencies: {
@@ -228,6 +311,7 @@ struct WaterRemindersFeatureTests {
                 scheduleResult: .failure(.boom)
             )
             $0.uuid = UUIDGenerator { Fixtures.id1 }
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.addReminderTapped) {
@@ -242,20 +326,33 @@ struct WaterRemindersFeatureTests {
                 message: WaterRemindersFeature.scheduleFailedMessage
             )
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .waterRemindersAdded)),
+            .track(.init(id: .waterRemindersScheduleFailed)),
+        ])
     }
 
     // MARK: - Close
 
     @Test("closeTapped emits delegate.dismissed")
     func closeEmitsDismissed() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState()) {
             WaterRemindersFeature()
         } withDependencies: {
             $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.closeTapped)
         await store.receive(\.delegate.dismissed)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .waterRemindersDismissed))])
     }
 }
 

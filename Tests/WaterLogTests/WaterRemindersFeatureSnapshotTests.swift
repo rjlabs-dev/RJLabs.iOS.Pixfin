@@ -22,6 +22,7 @@ struct WaterRemindersFeatureSnapshotTests {
         for device in DeviceConfig.allCases {
             let store = withDependencies {
                 $0.notificationsService = InertNotificationsService()
+                $0.analyticsService = InertAnalyticsService()
             } operation: {
                 Store(
                     initialState: variant.state,

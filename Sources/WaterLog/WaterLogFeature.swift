@@ -1,3 +1,4 @@
+import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Foundation
@@ -148,6 +149,43 @@ public struct WaterLogFeature {
             }
         }
         .ifLet(\.$reminders, action: \.reminders) { WaterRemindersFeature() }
+        .analytics { state, action in
+            switch action {
+            case .onLoad:
+                return [.screen(.waterLog)]
+
+            case .logTapped:
+                guard !state.isLoading else { return [] }
+                return [.track(.init(id: .waterLogLogTapped))]
+
+            case .logComplete(.success):
+                return [.track(.init(
+                    id: .waterLogLogSucceeded,
+                    properties: [.todayCount: .int(state.todaysCount + 1)]
+                ))]
+
+            case .logComplete(.failure):
+                return [.track(.init(id: .waterLogLogFailed))]
+
+            case .deleteSwiped:
+                return [.track(.init(id: .waterLogDeleteSwiped))]
+
+            case .deleteComplete(.success):
+                return [.track(.init(id: .waterLogDeleteSucceeded))]
+
+            case .deleteComplete(.failure):
+                return [.track(.init(id: .waterLogDeleteFailed))]
+
+            case .remindersTapped:
+                return [.track(.init(id: .waterLogRemindersOpened))]
+
+            case .closeTapped:
+                return [.track(.init(id: .waterLogDismissed))]
+
+            default:
+                return []
+            }
+        }
     }
 }
 

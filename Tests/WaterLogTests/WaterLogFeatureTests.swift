@@ -1,3 +1,4 @@
+import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
@@ -17,6 +18,7 @@ struct WaterLogFeatureTests {
 
     @Test("onLoad success populates entries and clears isLoading")
     func onLoadSuccessPopulatesEntries() async {
+        let recorder = RecordingAnalyticsProvider()
         let entries = [
             HydrationEntry(id: Self.id1, loggedAt: Self.morning),
             HydrationEntry(id: Self.id2, loggedAt: Self.noon),
@@ -25,6 +27,7 @@ struct WaterLogFeatureTests {
             WaterLogFeature()
         } withDependencies: {
             $0.hydrationRepository = StubHydrationRepository(loadResult: .success(entries))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.onLoad) {
@@ -34,14 +37,20 @@ struct WaterLogFeatureTests {
             $0.isLoading = false
             $0.todaysEntries = entries
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.screen(.waterLog)])
     }
 
     @Test("onLoad failure surfaces error alert")
     func onLoadFailureSurfacesError() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: WaterLogFeature.State()) {
             WaterLogFeature()
         } withDependencies: {
             $0.hydrationRepository = StubHydrationRepository(loadResult: .failure(.boom))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.onLoad) {
@@ -53,17 +62,23 @@ struct WaterLogFeatureTests {
         await store.receive(\.errorAlert.show) {
             $0.errorAlert.alert = expectedErrorAlert(title: WaterLogFeature.errorTitle, message: WaterLogFeature.loadFailedMessage)
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.screen(.waterLog)])
     }
 
     // MARK: - Log
 
     @Test("logTapped success appends entry, clears isLoading, emits delegate.logged")
     func logTappedSuccessAppendsAndDelegates() async {
+        let recorder = RecordingAnalyticsProvider()
         let entry = HydrationEntry(id: Self.id1, loggedAt: Self.morning)
         let store = TestStore(initialState: WaterLogFeature.State()) {
             WaterLogFeature()
         } withDependencies: {
             $0.hydrationRepository = StubHydrationRepository(addResult: .success(entry))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.logTapped) {
@@ -74,27 +89,45 @@ struct WaterLogFeatureTests {
             $0.todaysEntries = [entry]
         }
         await store.receive(\.delegate.logged, entry)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .waterLogLogTapped)),
+            .track(.init(
+                id: .waterLogLogSucceeded,
+                properties: [.todayCount: .int(1)]
+            )),
+        ])
     }
 
     @Test("logTapped while isLoading: no-op, repository not called")
     func logTappedDuringLoadingNoOp() async {
+        let recorder = RecordingAnalyticsProvider()
         var initialState = WaterLogFeature.State()
         initialState.isLoading = true
         let store = TestStore(initialState: initialState) {
             WaterLogFeature()
         } withDependencies: {
             $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.logTapped)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
     }
 
     @Test("logTapped failure surfaces error alert with logFailedMessage")
     func logTappedFailureSurfacesError() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: WaterLogFeature.State()) {
             WaterLogFeature()
         } withDependencies: {
             $0.hydrationRepository = StubHydrationRepository(addResult: .failure(.boom))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.logTapped) {
@@ -106,12 +139,20 @@ struct WaterLogFeatureTests {
         await store.receive(\.errorAlert.show) {
             $0.errorAlert.alert = expectedErrorAlert(title: WaterLogFeature.errorTitle, message: WaterLogFeature.logFailedMessage)
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .waterLogLogTapped)),
+            .track(.init(id: .waterLogLogFailed)),
+        ])
     }
 
     // MARK: - Delete
 
     @Test("deleteSwiped success: optimistic remove, completion, delegate.deletedEntry")
     func deleteSwipedSuccessRemovesAndDelegates() async {
+        let recorder = RecordingAnalyticsProvider()
         let entry1 = HydrationEntry(id: Self.id1, loggedAt: Self.morning)
         let entry2 = HydrationEntry(id: Self.id2, loggedAt: Self.noon)
         var initialState = WaterLogFeature.State()
@@ -120,6 +161,7 @@ struct WaterLogFeatureTests {
             WaterLogFeature()
         } withDependencies: {
             $0.hydrationRepository = StubHydrationRepository(deleteResult: .success)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.deleteSwiped(Self.id1)) {
@@ -127,10 +169,18 @@ struct WaterLogFeatureTests {
         }
         await store.receive(\.deleteComplete.success, Self.id1)
         await store.receive(\.delegate.deletedEntry, Self.id1)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .waterLogDeleteSwiped)),
+            .track(.init(id: .waterLogDeleteSucceeded)),
+        ])
     }
 
     @Test("deleteSwiped failure: error alert + reload to revert optimistic remove")
     func deleteSwipedFailureRevertsViaReload() async {
+        let recorder = RecordingAnalyticsProvider()
         let entry1 = HydrationEntry(id: Self.id1, loggedAt: Self.morning)
         let entry2 = HydrationEntry(id: Self.id2, loggedAt: Self.noon)
         var initialState = WaterLogFeature.State()
@@ -142,6 +192,7 @@ struct WaterLogFeatureTests {
                 loadResult: .success([entry1, entry2]),
                 deleteResult: .failure(.boom)
             )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.deleteSwiped(Self.id1)) {
@@ -158,30 +209,48 @@ struct WaterLogFeatureTests {
             $0.isLoading = false
             $0.todaysEntries = [entry1, entry2]
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        // The failure path re-dispatches `.onLoad` to revert the optimistic remove,
+        // which re-fires `.screen(.waterLog)` through the analytics modifier.
+        #expect(recorded == [
+            .track(.init(id: .waterLogDeleteSwiped)),
+            .track(.init(id: .waterLogDeleteFailed)),
+            .screen(.waterLog),
+        ])
     }
 
     // MARK: - Close
 
     @Test("closeTapped emits delegate.dismissed")
     func closeTappedDismisses() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: WaterLogFeature.State()) {
             WaterLogFeature()
         } withDependencies: {
             $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.closeTapped)
         await store.receive(\.delegate.dismissed)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .waterLogDismissed))])
     }
 
     // MARK: - Error alert OK
 
     @Test("OK on the error alert dismisses it")
     func errorAlertOKDismisses() async {
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: WaterLogFeature.State()) {
             WaterLogFeature()
         } withDependencies: {
             $0.hydrationRepository = StubHydrationRepository(addResult: .failure(.boom))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.logTapped) {
@@ -196,6 +265,13 @@ struct WaterLogFeatureTests {
         await store.send(.errorAlert(.alert(.presented(.ok)))) {
             $0.errorAlert.alert = nil
         }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .waterLogLogTapped)),
+            .track(.init(id: .waterLogLogFailed)),
+        ])
     }
 }
 
