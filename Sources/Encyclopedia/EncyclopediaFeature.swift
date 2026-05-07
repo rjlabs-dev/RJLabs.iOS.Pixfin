@@ -116,20 +116,6 @@ public struct EncyclopediaFeature {
     }
 }
 
-extension SpeciesTheme {
-
-    /// Stable, snake_case identifier used as the `theme` parameter on
-    /// `encyclopedia_*` analytics events. Keep stable across releases so
-    /// funnel queries remain comparable over time.
-    var analyticsName: String {
-        switch self {
-        case .freshwater:   "freshwater"
-        case .tropicalReef: "tropical_reef"
-        case .deepSea:      "deep_sea"
-        }
-    }
-}
-
 // MARK: - Localized lookup helper
 
 /// Resolves a runtime-built key against the feature's `Localizable.xcstrings`.

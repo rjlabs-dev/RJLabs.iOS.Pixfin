@@ -1,0 +1,138 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "ThemePicker.CTA.Close" : {
+      "comment" : "Accessibility label for the close (×) toolbar button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "ThemePicker.CTA.Continue" : {
+      "comment" : "Primary CTA — commits the selected theme and exits the picker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
+    },
+    "ThemePicker.Locked.Subtitle" : {
+      "comment" : "Inline label shown on locked premium theme cells, prompting the user to subscribe",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribe to unlock"
+          }
+        }
+      }
+    },
+    "ThemePicker.Subtitle" : {
+      "comment" : "Subtitle below the screen title, framing the picker action",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a theme for your next tank. You can change it whenever you start a new one."
+          }
+        }
+      }
+    },
+    "ThemePicker.Theme.DeepSea.Name" : {
+      "comment" : "Display name of the Deep Sea theme",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Sea"
+          }
+        }
+      }
+    },
+    "ThemePicker.Theme.DeepSea.Subtitle" : {
+      "comment" : "Short pitch under the Deep Sea theme name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bioluminescent oddities — anglerfish, jellyfish, giant squid"
+          }
+        }
+      }
+    },
+    "ThemePicker.Theme.Freshwater.Name" : {
+      "comment" : "Display name of the Freshwater theme",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freshwater"
+          }
+        }
+      }
+    },
+    "ThemePicker.Theme.Freshwater.Subtitle" : {
+      "comment" : "Short pitch under the Freshwater theme name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calm river fish — goldfish, betta, guppy"
+          }
+        }
+      }
+    },
+    "ThemePicker.Theme.TropicalReef.Name" : {
+      "comment" : "Display name of the Tropical Reef theme",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tropical Reef"
+          }
+        }
+      }
+    },
+    "ThemePicker.Theme.TropicalReef.Subtitle" : {
+      "comment" : "Short pitch under the Tropical Reef theme name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coral, clownfish, octopus, sea star"
+          }
+        }
+      }
+    },
+    "ThemePicker.Title" : {
+      "comment" : "Navigation title at the top of the theme picker screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a theme"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

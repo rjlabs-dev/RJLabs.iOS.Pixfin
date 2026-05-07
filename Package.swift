@@ -16,6 +16,7 @@ let package = Package(
         .library(name: "Onboarding",   targets: ["Onboarding"]),
         .library(name: "Paywall",      targets: ["Paywall"]),
         .library(name: "Encyclopedia", targets: ["Encyclopedia"]),
+        .library(name: "ThemePicker",  targets: ["ThemePicker"]),
         .library(name: "WaterLog",     targets: ["WaterLog"]),
         .library(name: "HealthSync",   targets: ["HealthSync"]),
         .library(name: "Progression",  targets: ["Progression"]),
@@ -122,6 +123,19 @@ let package = Package(
         ),
 
         .target(
+            name: "ThemePicker",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "Analytics",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        .target(
             name: "WaterLog",
             dependencies: [
                 "Models",
@@ -214,6 +228,17 @@ let package = Package(
             name: "EncyclopediaTests",
             dependencies: [
                 "Encyclopedia",
+                "Models",
+                "AppDependencies",
+                "AppTesting",
+                "Analytics",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
+            name: "ThemePickerTests",
+            dependencies: [
+                "ThemePicker",
                 "Models",
                 "AppDependencies",
                 "AppTesting",

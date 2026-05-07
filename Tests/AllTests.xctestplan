@@ -78,6 +78,13 @@
     {
       "target" : {
         "containerPath" : "container:",
+        "identifier" : "ThemePickerTests",
+        "name" : "ThemePickerTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
         "identifier" : "HealthSyncTests",
         "name" : "HealthSyncTests"
       }
