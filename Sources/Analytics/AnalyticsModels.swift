@@ -30,6 +30,11 @@ public enum AnalyticsEventId: String, Sendable {
     case healthSyncObservationStarted      = "health_sync_observation_started"
     case healthSyncWaterWriteFailed        = "health_sync_water_write_failed"
 
+    // MARK: Progression
+    case progressionCreatureAdvanced       = "progression_creature_advanced"
+    case progressionTankCompleted          = "progression_tank_completed"
+    case progressionStepsBarFilled         = "progression_steps_bar_filled"
+
     // MARK: Paywall
     case paywallPlanSelected               = "paywall_plan_selected"
     case paywallSubscribeTapped            = "paywall_subscribe_tapped"
@@ -74,6 +79,12 @@ public enum AnalyticsParameterId: String, Sendable {
     case isPremium             = "is_premium"
     case plan                  = "plan"
     case todayCount            = "today_count"
+    case tankOrdinal           = "tank_ordinal"
+    case creatureStage         = "creature_stage"
+    case waterSegment          = "water_segment"
+    case stepsSegment          = "steps_segment"
+    case waterLogCount         = "water_log_count"
+    case stepDelta             = "step_delta"
 }
 
 public enum AnalyticsScreen: String, Sendable {

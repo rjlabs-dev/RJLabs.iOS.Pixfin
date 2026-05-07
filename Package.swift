@@ -18,6 +18,7 @@ let package = Package(
         .library(name: "Encyclopedia", targets: ["Encyclopedia"]),
         .library(name: "WaterLog",     targets: ["WaterLog"]),
         .library(name: "HealthSync",   targets: ["HealthSync"]),
+        .library(name: "Progression",  targets: ["Progression"]),
         .library(name: "AppRoot",      targets: ["AppRoot"]),
         .library(name: "Root",         targets: ["Root"]),
     ],
@@ -145,6 +146,17 @@ let package = Package(
         ),
 
         .target(
+            name: "Progression",
+            dependencies: [
+                "Models",
+                "AppDependencies",
+                "Analytics",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ]
+        ),
+
+        .target(
             name: "AppRoot",
             dependencies: [
                 "Models",
@@ -237,6 +249,17 @@ let package = Package(
             name: "HealthSyncTests",
             dependencies: [
                 "HealthSync",
+                "Models",
+                "AppDependencies",
+                "AppTesting",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ]
+        ),
+        .testTarget(
+            name: "ProgressionTests",
+            dependencies: [
+                "Progression",
                 "Models",
                 "AppDependencies",
                 "AppTesting",

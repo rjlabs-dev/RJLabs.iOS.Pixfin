@@ -30,4 +30,15 @@ extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
     public static var currentLifetimeSteps: Self {
         Self[.appStorage("currentLifetimeSteps"), default: 0]
     }
+
+    /// Lifetime count of tanks the user has started. Incremented at
+    /// tank-creation time (not tank-completion) so abandoning the app
+    /// mid-tank-1 doesn't reset the ramp. Drives the ordinal-based budgets:
+    /// 1st tank = 50k steps / 15 water logs, 2nd = 75k / 23, 3rd-and-onward =
+    /// 100k / 30. ProgressionFeature does NOT read this directly — it reads
+    /// `tank.tankOrdinal` (snapshot copy on the active Tank). Only the
+    /// tank-creation flow writes this counter.
+    public static var lifetimeTanksStarted: Self {
+        Self[.appStorage("lifetimeTanksStarted"), default: 0]
+    }
 }

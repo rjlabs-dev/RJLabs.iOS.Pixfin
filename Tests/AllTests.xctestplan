@@ -85,6 +85,13 @@
     {
       "target" : {
         "containerPath" : "container:",
+        "identifier" : "ProgressionTests",
+        "name" : "ProgressionTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
         "identifier" : "AnalyticsTests",
         "name" : "AnalyticsTests"
       }
