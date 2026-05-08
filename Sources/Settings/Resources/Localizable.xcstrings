@@ -361,18 +361,6 @@
         }
       }
     },
-    "Settings.WidgetGuide.Close" : {
-      "comment" : "Accessibility label for the close (×) button on the widget guide sheet",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close"
-          }
-        }
-      }
-    },
     "Settings.WidgetGuide.Step1" : {
       "comment" : "First instructional step on the widget guide sheet",
       "extractionState" : "manual",

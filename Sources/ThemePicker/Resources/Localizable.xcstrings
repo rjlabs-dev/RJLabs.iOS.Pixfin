@@ -1,18 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "ThemePicker.CTA.Close" : {
-      "comment" : "Accessibility label for the close (×) toolbar button",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close"
-          }
-        }
-      }
-    },
     "ThemePicker.CTA.Continue" : {
       "comment" : "Primary CTA — commits the selected theme and exits the picker",
       "extractionState" : "manual",

@@ -1,0 +1,106 @@
+import Models
+import SharedUI
+import SwiftUI
+
+/// One archived-creature cell in the gallery grid.
+///
+/// Renders the species sprite (~80pt) over a theme-tinted gradient backdrop,
+/// with a name + species/days caption underneath. When `isLocked` is true
+/// (free user, position past the 3-creature cap), a translucent
+/// `GalleryFreeCapOverlay` covers the whole cell and routes any tap to
+/// `onCapOverlayTap` — the underlying tap gesture is preempted.
+///
+/// The long-press context menu Share button is wired to `onShare` but the
+/// share-image rendering is a follow-up (`SharingService` ships later).
+struct GalleryCell: View {
+
+    let record: GalleryRecord
+    let isLocked: Bool
+    let onTap: () -> Void
+    let onCapOverlayTap: () -> Void
+    let onShare: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            cellArtwork
+                .aspectRatio(1, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(alignment: .center) {
+                    if isLocked {
+                        GalleryFreeCapOverlay()
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .onTapGesture { onCapOverlayTap() }
+                    }
+                }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: record.creatureName)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                speciesAndDaysCaption
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            // The locked-cell tap is consumed by the overlay before reaching
+            // here; this branch only fires for unlocked cells.
+            if !isLocked {
+                onTap()
+            }
+        }
+        .contextMenu {
+            Button {
+                onShare()
+            } label: {
+                Label {
+                    Text("Gallery.Cell.ContextMenu.Share", bundle: .module)
+                } icon: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(accessibilityLabelText)
+    }
+
+    private var cellArtwork: some View {
+        ZStack {
+            LinearGradient(
+                colors: record.theme.galleryGradientColors,
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            if !isLocked {
+                // Hide the creature sprite when the locked overlay is on top
+                // — the lock + "Subscribe to keep" CTA reads cleanly against
+                // the gradient alone, without the fish silhouette poking
+                // through the translucent material.
+                CreatureSpriteAtlas.image(for: record.species)
+                    .font(.system(size: 56, weight: .light))
+                    .foregroundStyle(.white)
+                    .symbolRenderingMode(.hierarchical)
+            }
+        }
+    }
+
+    private var speciesAndDaysCaption: Text {
+        // SwiftUI extracts the format key as `"Gallery.Cell.SpeciesAndDays
+        // %@ %lld"`; the catalog supplies the localized layout (e.g. "%1$@
+        // · %2$lld days" with String Catalog plural variations).
+        Text(
+            "Gallery.Cell.SpeciesAndDays \(record.species.id) \(record.daysToComplete)",
+            bundle: .module
+        )
+    }
+
+    private var accessibilityLabelText: Text {
+        if isLocked {
+            return Text("Gallery.FreeCap.Subscribe.Title", bundle: .module)
+        }
+        return Text(verbatim: "\(record.creatureName), \(record.species.scientificName), \(record.daysToComplete) days")
+    }
+}

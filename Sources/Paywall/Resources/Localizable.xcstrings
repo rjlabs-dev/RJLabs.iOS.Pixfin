@@ -109,18 +109,6 @@
         }
       }
     },
-    "Paywall.CTA.Close" : {
-      "comment" : "Accessibility label for the close button in the toolbar",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close"
-          }
-        }
-      }
-    },
     "Paywall.CTA.Privacy" : {
       "comment" : "Footer link to the privacy policy",
       "extractionState" : "manual",

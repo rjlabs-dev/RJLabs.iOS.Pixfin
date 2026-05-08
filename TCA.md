@@ -522,6 +522,56 @@ await store.send(.errorAlert(.alert(.presented(.ok)))) {
 
 `ErrorAlert.okTitle` is `public` on the reducer — tests reach it without `@testable import`. Use `expectedErrorAlert(title:message:)` from the **`AppTesting`** package target (see §16) to construct the matching `AlertState` — don't redefine it per-feature.
 
+### 6.7 Buttons: use `Button(role:)` for system-semantic actions
+
+> When a button has a system-recognized role (close, cancel, destructive), use the role-based `Button` initializer. The system supplies the glyph, the styling, and a localized accessibility label automatically. **Never** hand-roll an `Image(systemName: "xmark")` button + `.accessibilityLabel(...)` for a close action that SwiftUI already knows how to render.
+
+The pattern:
+
+```swift
+.toolbar {
+    ToolbarItem(placement: .cancellationAction) {
+        Button(role: .close) {
+            store.send(.closeTapped)
+        }
+    }
+}
+```
+
+That's the entire close-button. SwiftUI renders the X glyph at the platform-correct size (subtly different on iPhone vs iPad), supplies the localized "Close" accessibility label across every system locale, and applies the cancel-style toolbar treatment.
+
+**The roles to know:**
+
+| Role | When to use | What SwiftUI renders |
+|---|---|---|
+| `.close` | Sheet / push X-button. Fires `closeTapped → delegate(.dismissed)` in the reducer. | X glyph + system "Close" accessibility label |
+| `.cancel` | Explicit "Cancel" button in a confirmation dialog or alert. | "Cancel" text label, secondary styling |
+| `.destructive` | Buttons whose action removes data. Pixfin has none in v1 (see [feedback_no_destructive_actions](feedback_no_destructive_actions.md)) — listed for completeness. | Red text, destructive prominence |
+
+**Drop the manual `.accessibilityLabel(...)` override and its xcstrings key.** The role's system label is already localized; piling a custom `<Feature>.CTA.Close` key on top is redundant work and an extra string to maintain. Use a custom label only when the button's role differs from its visible meaning (rare).
+
+**When NOT to use `Button(role:)`:**
+
+- Primary CTAs (e.g., "Subscribe", "Continue", "Start tank") — these are app-specific, not system-semantic. Use the standard `Button { ... } label: { Text("Feature.CTA.Continue", bundle: .module) }` form.
+- Buttons with custom artwork (sprites, gradient backgrounds) — `Button { ... } label: { ... }` so you control the label.
+- Toolbar items that hand-pick a system symbol (e.g. `share`, `info.circle`) — those don't have a `ButtonRole`, so use the standard form.
+
+**Testing.** Role-based buttons fire the same action as any other button — there's nothing role-specific to assert in `TestStore` tests. Reducer tests assert `closeTapped → delegate(.dismissed)` exactly as before. Snapshot tests pick up the new glyph automatically; refresh reference images on first run after switching to `Button(role:)`.
+
+**Migration heuristic.** Anywhere code reads:
+
+```swift
+Button {
+    store.send(.closeTapped)
+} label: {
+    Image(systemName: "xmark")
+        .font(.body.weight(.semibold))
+}
+.accessibilityLabel(Text("<Feature>.CTA.Close", bundle: .module))
+```
+
+…replace with `Button(role: .close) { store.send(.closeTapped) }` and delete the `<Feature>.CTA.Close` xcstrings entry.
+
 ---
 
 ## 7. The `*NavigationStackFeature` pattern

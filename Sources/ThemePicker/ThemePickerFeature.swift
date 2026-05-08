@@ -141,13 +141,9 @@ public struct ThemePickerView: View {
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button {
+                    Button(role: .close) {
                         store.send(.closeTapped)
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.body.weight(.semibold))
                     }
-                    .accessibilityLabel(Text("ThemePicker.CTA.Close", bundle: .module))
                 }
             }
         }

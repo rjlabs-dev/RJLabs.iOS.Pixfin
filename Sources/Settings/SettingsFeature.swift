@@ -607,13 +607,9 @@ struct WidgetGuideSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button {
+                    Button(role: .close) {
                         dismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.body.weight(.semibold))
                     }
-                    .accessibilityLabel(Text("Settings.WidgetGuide.Close", bundle: .module))
                 }
             }
         }

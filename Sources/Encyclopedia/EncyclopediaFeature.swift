@@ -140,27 +140,22 @@ public struct EncyclopediaView: View {
     }
 
     public var body: some View {
-        NavigationStack {
-            ScrollView {
-                EncyclopediaScreenContent(store: store)
-            }
-            .background(.background)
-            .navigationTitle(Text("Encyclopedia.Title", bundle: .module))
-            .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button {
-                        store.send(.closeTapped)
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.body.weight(.semibold))
-                    }
-                    .accessibilityLabel(Text("Encyclopedia.CTA.Close", bundle: .module))
-                }
-            }
-            .sheet(item: $store.selectedSpecies) { species in
-                SpeciesDetailScreen(species: species)
-            }
+        // No self-wrapping `NavigationStack` here — `EncyclopediaView` is
+        // designed to be pushed onto a parent stack (Gallery's stack today).
+        // Nesting NavigationStacks crashes SwiftUI's path comparison
+        // (`AnyNavigationPath.Error.comparisonTypeMismatch`). Consumers
+        // that present Encyclopedia as a sheet from a non-stack context
+        // should wrap it in their own `NavigationStack` and provide their
+        // own dismiss control bound to `store.send(.closeTapped)` — the
+        // reducer still emits `.delegate(.dismissed)` for that flow.
+        ScrollView {
+            EncyclopediaScreenContent(store: store)
+        }
+        .background(.background)
+        .navigationTitle(Text("Encyclopedia.Title", bundle: .module))
+        .navigationBarTitleDisplayMode(.large)
+        .sheet(item: $store.selectedSpecies) { species in
+            SpeciesDetailScreen(species: species)
         }
         .onLoad { store.send(.onLoad) }
     }

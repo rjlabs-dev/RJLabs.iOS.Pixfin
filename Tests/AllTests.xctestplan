@@ -109,6 +109,13 @@
         "identifier" : "AnalyticsTests",
         "name" : "AnalyticsTests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
+        "identifier" : "GalleryTests",
+        "name" : "GalleryTests"
+      }
     }
   ],
   "version" : 1

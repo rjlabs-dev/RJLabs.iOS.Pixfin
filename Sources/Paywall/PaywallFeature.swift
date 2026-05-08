@@ -232,13 +232,9 @@ public struct PaywallView: View {
             .background(.background)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button {
+                    Button(role: .close) {
                         store.send(.closeTapped)
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.body.weight(.semibold))
                     }
-                    .accessibilityLabel(Text("Paywall.CTA.Close", bundle: .module))
                 }
             }
             .overlay {

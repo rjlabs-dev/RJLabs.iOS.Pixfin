@@ -334,12 +334,9 @@ struct WaterRemindersContent: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button {
+                        Button(role: .close) {
                             store.send(.closeTapped)
-                        } label: {
-                            Image(systemName: "xmark")
                         }
-                        .accessibilityLabel(Text("WaterReminders.Close", bundle: .module))
                     }
                     ToolbarItem(placement: .topBarLeading) {
                         Button {

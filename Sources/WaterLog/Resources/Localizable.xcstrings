@@ -4,18 +4,6 @@
     "" : {
 
     },
-    "WaterLog.Close" : {
-      "comment" : "Accessibility label for the close button in the toolbar",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close"
-          }
-        }
-      }
-    },
     "WaterLog.Delete" : {
       "comment" : "Swipe action label to delete a water log entry",
       "extractionState" : "manual",
@@ -204,18 +192,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn on reminders"
-          }
-        }
-      }
-    },
-    "WaterReminders.Close" : {
-      "comment" : "Accessibility label for the close button in the reminders toolbar",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close"
           }
         }
       }

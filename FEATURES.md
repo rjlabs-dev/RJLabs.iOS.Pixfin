@@ -461,7 +461,7 @@ This preserves §5 principle 1 (*never punish the user* — no rug-pull on compl
 
 ### 3.17 — Settings screen
 
-- **Source:** PixelPot Settings layout (subscription card at top, "How to Add Widget" help modal, HealthKit status row, destructive-action red text) + cross-app patterns (CCPA/GDPR data deletion, restore purchases). Adapts to Pixfin's specific permission and monetization surfaces.
+- **Source:** PixelPot Settings layout (subscription card at top, "How to Add Widget" help modal, HealthKit status row) + cross-app patterns (restore purchases). Adapts to Pixfin's specific permission and monetization surfaces.
 - **Layout (top to bottom, grouped sections with HIG-stock List inset style):**
 
 ```
@@ -492,10 +492,6 @@ ABOUT
 LEGAL
 ├── Terms of Service                        → in-app SafariView
 └── Privacy Policy                          → in-app SafariView
-
-DATA  (red text — destructive actions)
-├── Reset current tank                      → confirmation dialog, then resets in-progress tank
-└── Delete all my data                      → CCPA/GDPR compliance, full local + iCloud wipe with confirmation
 ```
 
 - **"How to Add Widget" modal** — directly borrowed from PixelPot. Critical because the home-screen widget is the killer feature (§3.1) and most iOS users don't know the long-press → Edit → search → add flow. Four-step instruction list, "Got it" CTA, ✕ to dismiss. Surface in Settings (always accessible) AND show once as a soft prompt after first tank starts (skippable).
@@ -503,9 +499,9 @@ DATA  (red text — destructive actions)
 - **No "Tracking & Ads" row** — Pixfin is ad-free with no third-party tracking, so there's nothing for users to re-prompt or reconfigure here. One less Settings entry and one less compliance surface.
 - **Replay onboarding tour** — re-runs the 5-step §3.10 sequence from the start. Useful for users who skipped permissions and want to revisit, OR for users who want to re-see the value-establishing screens.
 - **Restore Purchases** — must be visible here in addition to the paywall (Apple guideline). Triggers `Transaction.currentEntitlements` and updates `iapEntitlements` shared state.
-- **Destructive actions in red** — "Reset current tank" and "Delete all my data" both show confirmation dialogs before executing. "Delete all my data" is the CCPA/GDPR right-to-deletion implementation: wipes local SwiftData, removes CloudKit private DB records, signs out (if applicable), returns to onboarding.
-- **Localized via String Catalog** (per STACK.md §3.3) — every section header, row label, and confirmation dialog string lives in `Localizable.xcstrings`.
-- **Liquid Glass treatment** on grouped list backgrounds (per STACK.md §3.0); destructive red follows HIG semantic color tokens, not custom hex values.
+- **No destructive data actions** — Pixfin does not expose Reset / Delete / Clear-progress controls. Progress is permanent: completed creatures stay in the gallery forever, and in-progress tanks must run to completion (per §3.7.1's "mid-tank abandonment — not allowed" rule). This aligns with §5 principle 1 (*never punish the user* — a self-inflicted progress wipe is still a progress wipe). Right-to-deletion requests are handled out-of-band via Contact Support.
+- **Localized via String Catalog** (per STACK.md §3.3) — every section header and row label lives in `Localizable.xcstrings`.
+- **Liquid Glass treatment** on grouped list backgrounds (per STACK.md §3.0).
 
 ### 3.18 — Light + dark mode support
 

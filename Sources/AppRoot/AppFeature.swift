@@ -6,6 +6,7 @@
 //
 
 import ComposableArchitecture
+import Gallery
 import Settings
 import SwiftUI
 
@@ -15,12 +16,14 @@ public struct AppFeature {
     @CasePathable
     public enum Tab: Hashable, Sendable {
         case home
+        case gallery
         case settings
     }
 
     @ObservableState
     public struct State: Equatable {
         var home: HomeNavigationStackFeature.State = .init()
+        var gallery: GalleryListNavigationStackFeature.State = .init()
         var settings: SettingsFeature.State = .init()
         var selectedTab: Tab = .home
 
@@ -30,6 +33,7 @@ public struct AppFeature {
     public enum Action: BindableAction {
         case binding(BindingAction<State>)
         case home(HomeNavigationStackFeature.Action)
+        case gallery(GalleryListNavigationStackFeature.Action)
         case settings(SettingsFeature.Action)
     }
 
@@ -38,6 +42,7 @@ public struct AppFeature {
     public var body: some ReducerOf<Self> {
         BindingReducer()
         Scope(state: \.home, action: \.home, child: HomeNavigationStackFeature.init)
+        Scope(state: \.gallery, action: \.gallery, child: GalleryListNavigationStackFeature.init)
         Scope(state: \.settings, action: \.settings, child: SettingsFeature.init)
         Reduce { _, _ in
             .none
@@ -66,6 +71,18 @@ public struct AppView: View {
                 }
             }
             .tag(AppFeature.Tab.home)
+
+            GalleryListNavigationStack(
+                store: store.scope(state: \.gallery, action: \.gallery)
+            )
+            .tabItem {
+                Label {
+                    Text("AppRoot.Tab.Gallery", bundle: .module)
+                } icon: {
+                    Image(systemName: "square.grid.2x2")
+                }
+            }
+            .tag(AppFeature.Tab.gallery)
 
             SettingsView(
                 store: store.scope(state: \.settings, action: \.settings)

@@ -251,12 +251,9 @@ struct WaterLogContent: View {
                     .accessibilityLabel(Text("WaterLog.Reminders", bundle: .module))
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
+                    Button(role: .close) {
                         store.send(.closeTapped)
-                    } label: {
-                        Image(systemName: "xmark")
                     }
-                    .accessibilityLabel(Text("WaterLog.Close", bundle: .module))
                 }
             }
             .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))

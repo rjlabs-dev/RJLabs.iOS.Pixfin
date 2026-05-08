@@ -52,3 +52,32 @@ extension SharedReaderKey where Self == AppStorageKey<SpeciesTheme?>.Default {
         Self[.appStorage("preferredTheme"), default: nil]
     }
 }
+
+extension SharedReaderKey where Self == FileStorageKey<[GalleryRecord]>.Default {
+
+    /// Lifetime gallery — every matured creature the user has raised, in
+    /// archive order. Appended to when the active tank's water bar reaches
+    /// 5/5 (Tank's archive flow ships separately). File-backed in the App
+    /// Group container so widget + watch can mirror the roster.
+    public static var galleryRecords: Self {
+        Self[
+            .fileStorage(AppGroup.containerURL.appending(path: "galleryRecords.json")),
+            default: []
+        ]
+    }
+}
+
+extension SharedReaderKey where Self == FileStorageKey<Set<DayKey>>.Default {
+
+    /// Set of calendar days on which the user produced any tracked activity
+    /// (a water log, or a HealthKit step delta). Drives the "Days active"
+    /// pill in the Gallery lifetime-stats header. Writers (HealthSync +
+    /// WaterLog) extend later — until then this stays empty in the live
+    /// path, and the gallery shows `0` for the days-active count.
+    public static var daysActive: Self {
+        Self[
+            .fileStorage(AppGroup.containerURL.appending(path: "daysActive.json")),
+            default: []
+        ]
+    }
+}

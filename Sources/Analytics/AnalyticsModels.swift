@@ -89,6 +89,15 @@ public enum AnalyticsEventId: String, Sendable {
     case waterRemindersDeleted             = "water_reminders_deleted"
     case waterRemindersScheduleFailed      = "water_reminders_schedule_failed"
     case waterRemindersDismissed           = "water_reminders_dismissed"
+
+    // MARK: Gallery
+    case galleryViewed                     = "gallery_viewed"
+    case galleryRecordTapped               = "gallery_record_tapped"
+    case galleryShareTapped                = "gallery_share_tapped"
+    case galleryFreeCapOverlayTapped       = "gallery_free_cap_overlay_tapped"
+    case galleryBrowseSpeciesTapped        = "gallery_browse_species_tapped"
+    case galleryEntryViewed                = "gallery_entry_viewed"
+    case galleryEntryDismissed             = "gallery_entry_dismissed"
 }
 
 public enum AnalyticsParameterId: String, Sendable {
@@ -107,6 +116,9 @@ public enum AnalyticsParameterId: String, Sendable {
     case stepsSegment          = "steps_segment"
     case waterLogCount         = "water_log_count"
     case stepDelta             = "step_delta"
+    case recordsCount          = "records_count"
+    case freeCapApplies        = "free_cap_applies"
+    case daysToComplete        = "days_to_complete"
 }
 
 public enum AnalyticsScreen: String, Sendable {
@@ -117,6 +129,8 @@ public enum AnalyticsScreen: String, Sendable {
     case settings
     case waterLog       = "water_log"
     case waterReminders = "water_reminders"
+    case gallery        = "gallery"
+    case galleryEntry   = "gallery_entry"
 }
 
 public struct AnalyticsEvent: Identifiable, Hashable, Sendable {

@@ -1,0 +1,37 @@
+import Models
+import SwiftUI
+
+/// Per-theme gradient palette for the gallery cell backdrop.
+///
+/// Four stops per theme, sourced from named asset-catalog entries (so each
+/// stop carries its own Light + Dark variant — gradients adapt to system
+/// Appearance automatically). No hex literals in code; all color values
+/// live in `SharedUI/Resources/Assets.xcassets`.
+extension SpeciesTheme {
+
+    public var galleryGradientColors: [Color] {
+        switch self {
+        case .freshwater:
+            return [
+                Color("Theme.Freshwater.Stop1", bundle: .module),
+                Color("Theme.Freshwater.Stop2", bundle: .module),
+                Color("Theme.Freshwater.Stop3", bundle: .module),
+                Color("Theme.Freshwater.Stop4", bundle: .module),
+            ]
+        case .tropicalReef:
+            return [
+                Color("Theme.TropicalReef.Stop1", bundle: .module),
+                Color("Theme.TropicalReef.Stop2", bundle: .module),
+                Color("Theme.TropicalReef.Stop3", bundle: .module),
+                Color("Theme.TropicalReef.Stop4", bundle: .module),
+            ]
+        case .deepSea:
+            return [
+                Color("Theme.DeepSea.Stop1", bundle: .module),
+                Color("Theme.DeepSea.Stop2", bundle: .module),
+                Color("Theme.DeepSea.Stop3", bundle: .module),
+                Color("Theme.DeepSea.Stop4", bundle: .module),
+            ]
+        }
+    }
+}

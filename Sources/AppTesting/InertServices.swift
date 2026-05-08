@@ -93,3 +93,17 @@ public struct InertAnalyticsService: AnalyticsService {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
 }
+
+public struct InertGalleryRepository: GalleryRepository {
+    public init() {}
+    public func records() async -> [GalleryRecord] {
+        await withCheckedContinuation { (_: CheckedContinuation<[GalleryRecord], Never>) in }
+    }
+}
+
+public struct InertGalleryStatsRepository: GalleryStatsRepository {
+    public init() {}
+    public func loadStats() async -> GalleryStats {
+        await withCheckedContinuation { (_: CheckedContinuation<GalleryStats, Never>) in }
+    }
+}

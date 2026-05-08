@@ -37,6 +37,18 @@
         }
       }
     },
+    "AppRoot.Tab.Gallery" : {
+      "comment" : "Tab bar label for the Gallery tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gallery"
+          }
+        }
+      }
+    },
     "AppRoot.Tab.Home" : {
       "comment" : "Tab bar label for the Home tab",
       "extractionState" : "manual",

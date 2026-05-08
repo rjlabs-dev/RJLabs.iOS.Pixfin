@@ -73,18 +73,6 @@
         }
       }
     },
-    "Encyclopedia.CTA.Close" : {
-      "comment" : "Accessibility label for the close button",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close"
-          }
-        }
-      }
-    },
     "Encyclopedia.Detail.DidYouKnow" : {
       "comment" : "Header above the species facts",
       "extractionState" : "manual",

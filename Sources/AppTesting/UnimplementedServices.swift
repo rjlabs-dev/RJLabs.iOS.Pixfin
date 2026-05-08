@@ -122,3 +122,19 @@ public struct UnimplementedAnalyticsService: AnalyticsService {
         Issue.record("AnalyticsService.reset should not be called in this test")
     }
 }
+
+public struct UnimplementedGalleryRepository: GalleryRepository {
+    public init() {}
+    public func records() async -> [GalleryRecord] {
+        Issue.record("GalleryRepository.records should not be called in this test")
+        return []
+    }
+}
+
+public struct UnimplementedGalleryStatsRepository: GalleryStatsRepository {
+    public init() {}
+    public func loadStats() async -> GalleryStats {
+        Issue.record("GalleryStatsRepository.loadStats should not be called in this test")
+        return .zero
+    }
+}
