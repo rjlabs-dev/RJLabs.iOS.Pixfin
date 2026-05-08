@@ -22,6 +22,7 @@ struct GalleryListNavigationStackFeatureTests {
         let store = TestStore(initialState: GalleryListNavigationStackFeature.State()) {
             GalleryListNavigationStackFeature()
         } withDependencies: {
+            $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.speciesRepository = UnimplementedSpeciesRepository()
@@ -39,6 +40,7 @@ struct GalleryListNavigationStackFeatureTests {
         let store = TestStore(initialState: GalleryListNavigationStackFeature.State()) {
             GalleryListNavigationStackFeature()
         } withDependencies: {
+            $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.speciesRepository = UnimplementedSpeciesRepository()
@@ -58,6 +60,7 @@ struct GalleryListNavigationStackFeatureTests {
         let store = TestStore(initialState: initial) {
             GalleryListNavigationStackFeature()
         } withDependencies: {
+            $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.speciesRepository = UnimplementedSpeciesRepository()
@@ -76,6 +79,7 @@ struct GalleryListNavigationStackFeatureTests {
         let store = TestStore(initialState: GalleryListNavigationStackFeature.State()) {
             GalleryListNavigationStackFeature()
         } withDependencies: {
+            $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.speciesRepository = UnimplementedSpeciesRepository()
@@ -95,6 +99,7 @@ struct GalleryListNavigationStackFeatureTests {
         let store = TestStore(initialState: initial) {
             GalleryListNavigationStackFeature()
         } withDependencies: {
+            $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.speciesRepository = UnimplementedSpeciesRepository()
@@ -115,6 +120,7 @@ struct GalleryListNavigationStackFeatureTests {
         let store = TestStore(initialState: initial) {
             GalleryListNavigationStackFeature()
         } withDependencies: {
+            $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.speciesRepository = UnimplementedSpeciesRepository()

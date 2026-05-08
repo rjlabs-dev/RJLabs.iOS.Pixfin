@@ -9,9 +9,46 @@ public protocol SubscriptionService: Sendable {
     func restorePurchases() async throws -> Entitlement
 }
 
-public struct MockSubscriptionService: SubscriptionService {
+// TODO: Finish implementation
+public struct SubscriptionServiceImpl: SubscriptionService {
 
-    public static let shared = MockSubscriptionService()
+    public static let shared = SubscriptionServiceImpl()
+
+    public init() {}
+
+    public func currentEntitlement() async -> Entitlement {
+        fatalError()
+    }
+
+    public func refreshEntitlements() async throws -> Entitlement {
+        fatalError()
+    }
+
+    public func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
+        fatalError()
+    }
+
+    public func restorePurchases() async throws -> Entitlement {
+        fatalError()
+    }
+}
+
+extension DependencyValues {
+
+    public var subscriptionService: any SubscriptionService & Sendable {
+        get { self[SubscriptionServiceKey.self] }
+        set { self[SubscriptionServiceKey.self] = newValue }
+    }
+
+    public enum SubscriptionServiceKey: DependencyKey {
+        public static let liveValue: any SubscriptionService & Sendable = MockSubscriptionServicePaidTier.shared
+    }
+}
+
+
+public struct MockSubscriptionServiceFreeTier: SubscriptionService {
+
+    public static let shared = MockSubscriptionServiceFreeTier()
 
     public init() {}
 
@@ -33,14 +70,23 @@ public struct MockSubscriptionService: SubscriptionService {
     public func restorePurchases() async throws -> Entitlement { .notSubscribed }
 }
 
-extension DependencyValues {
+public struct MockSubscriptionServicePaidTier: SubscriptionService {
 
-    public var subscriptionService: any SubscriptionService & Sendable {
-        get { self[SubscriptionServiceKey.self] }
-        set { self[SubscriptionServiceKey.self] = newValue }
+    public static let shared = MockSubscriptionServicePaidTier()
+
+    public init() {}
+
+    public func currentEntitlement() async -> Entitlement { .lifetime }
+
+    public func refreshEntitlements() async throws -> Entitlement { .lifetime }
+
+    public func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
+        // User is already paid — purchase short-circuits to the existing
+        // entitlement after a brief delay so the paywall flow still
+        // animates plausibly during dev.
+        try await Task.sleep(for: .seconds(1))
+        return .lifetime
     }
 
-    public enum SubscriptionServiceKey: DependencyKey {
-        public static let liveValue: any SubscriptionService & Sendable = MockSubscriptionService.shared
-    }
+    public func restorePurchases() async throws -> Entitlement { .lifetime }
 }

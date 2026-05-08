@@ -4,17 +4,21 @@ import ComposableArchitecture
 import Foundation
 import Models
 import SharedUI
-import Sharing
 import SwiftUI
 
 /// Root of the Gallery tab — the matured-creature roster + lifetime stats
 /// header + "Browse all species" link.
 ///
-/// Read-only against `@Shared(.galleryRecords)` for v1.0: writes happen in
-/// Tank's archive flow when it ships, never here. The free-tier 3-record
-/// cap is enforced visually (cells past the cap get a translucent overlay
-/// that routes to the paywall) but doesn't filter records out — every
-/// matured creature stays in the list, the cap only gates interaction.
+/// Read-only against `galleryRepository` for v1.0: writes happen in Tank's
+/// archive flow (it'll mutate `@Shared(.galleryRecords)` directly), never
+/// here. State holds the snapshot returned by the repo on `.onLoad` rather
+/// than tracking the `@Shared` slice in real time — this lets the dev-time
+/// `MockGalleryRepository` swap in inline data via
+/// `GalleryRepositoryKey.liveValue` without seeding the App Group container
+/// by hand. The free-tier 3-record cap is enforced visually (cells past the
+/// cap get a translucent overlay that routes to the paywall) but doesn't
+/// filter records out — every matured creature stays in the list, the cap
+/// only gates interaction.
 @Reducer
 public struct GalleryListFeature {
 
@@ -22,12 +26,13 @@ public struct GalleryListFeature {
 
     @ObservableState
     public struct State: Equatable {
-        @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
+        var records: [GalleryRecord]
         var stats: GalleryStats
         var entitlement: Entitlement
         var isLoading: Bool
 
         public init() {
+            self.records = []
             self.stats = .zero
             self.entitlement = .notSubscribed
             self.isLoading = false
@@ -37,7 +42,7 @@ public struct GalleryListFeature {
         /// ordering — the *first* three are always interactive; everything
         /// past index 2 gets the lock overlay for non-premium users.
         var sortedRecords: [GalleryRecord] {
-            galleryRecords.sorted { $0.completedAt > $1.completedAt }
+            records.sorted { $0.completedAt > $1.completedAt }
         }
 
         /// Free-tier cap predicate: the user is past 3 archived creatures
@@ -58,7 +63,7 @@ public struct GalleryListFeature {
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
-        case statsResolved(stats: GalleryStats, entitlement: Entitlement)
+        case loadResolved(records: [GalleryRecord], stats: GalleryStats, entitlement: Entitlement)
         case recordTapped(GalleryRecord)
         case capOverlayTapped
         case browseSpeciesTapped
@@ -73,6 +78,7 @@ public struct GalleryListFeature {
         case requestPaywall
     }
 
+    @Dependency(\.galleryRepository)      var galleryRepository
     @Dependency(\.galleryStatsRepository) var galleryStatsRepository
     @Dependency(\.subscriptionService)    var subscriptionService
 
@@ -87,16 +93,19 @@ public struct GalleryListFeature {
 
             case .onLoad:
                 state.isLoading = true
-                return .run { [galleryStatsRepository, subscriptionService] send in
+                return .run { [galleryRepository, galleryStatsRepository, subscriptionService] send in
+                    async let records = galleryRepository.records()
                     async let stats = galleryStatsRepository.loadStats()
                     async let entitlement = subscriptionService.currentEntitlement()
-                    await send(.statsResolved(
+                    await send(.loadResolved(
+                        records: records,
                         stats: stats,
                         entitlement: entitlement
                     ))
                 }
 
-            case let .statsResolved(stats, entitlement):
+            case let .loadResolved(records, stats, entitlement):
+                state.records = records
                 state.stats = stats
                 state.entitlement = entitlement
                 state.isLoading = false

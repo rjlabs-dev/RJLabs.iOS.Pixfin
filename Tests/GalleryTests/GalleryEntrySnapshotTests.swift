@@ -1,4 +1,5 @@
 #if os(iOS)
+import AppDependencies
 import AppTesting
 import ComposableArchitecture
 import Models

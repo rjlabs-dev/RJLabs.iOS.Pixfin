@@ -234,10 +234,7 @@ extension WaterRemindersFeature {
         localized: "WaterReminders.Title",
         bundle: .module
     )
-    static let close = String(
-        localized: "WaterReminders.Close",
-        bundle: .module
-    )
+    
     static let addButton = String(
         localized: "WaterReminders.Add",
         bundle: .module

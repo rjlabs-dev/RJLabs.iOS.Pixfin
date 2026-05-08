@@ -102,13 +102,6 @@ public struct GalleryEntryView: View {
         .background(.background)
         .navigationTitle(Text(verbatim: store.record.creatureName))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(role: .close) {
-                    store.send(.dismissTapped)
-                }
-            }
-        }
         .onLoad { store.send(.onLoad) }
     }
 }

@@ -3,7 +3,6 @@ import AppDependencies
 import AppTesting
 import ComposableArchitecture
 import Models
-import Sharing
 import SnapshotTesting
 import SwiftUI
 import Testing
@@ -19,7 +18,8 @@ struct GalleryListFeatureSnapshotTests {
     func snapshot(variant: Variant, theme: Theme) {
         for device in DeviceConfig.allCases {
             let store = withDependencies {
-                $0.galleryStatsRepository = MockGalleryStatsRepository.shared
+                $0.galleryRepository = InertGalleryRepository()
+                $0.galleryStatsRepository = InertGalleryStatsRepository()
                 $0.subscriptionService = InertSubscriptionService()
             } operation: {
                 Store(
@@ -60,16 +60,16 @@ struct GalleryListFeatureSnapshotTests {
             switch self {
             case .empty:
                 state.entitlement = .notSubscribed
-                state.$galleryRecords.withLock { $0 = [] }
+                state.records = []
             case .threeRecordsFree:
                 state.entitlement = .notSubscribed
-                state.$galleryRecords.withLock { $0 = Array(MockGalleryRepository.seed.prefix(3)) }
+                state.records = Array(MockGalleryRepository.seed.prefix(3))
             case .sixRecordsSubscribed:
                 state.entitlement = .lifetime
-                state.$galleryRecords.withLock { $0 = MockGalleryRepository.seed }
+                state.records = MockGalleryRepository.seed
             case .sixRecordsFree:
                 state.entitlement = .notSubscribed
-                state.$galleryRecords.withLock { $0 = MockGalleryRepository.seed }
+                state.records = MockGalleryRepository.seed
             }
             return state
         }

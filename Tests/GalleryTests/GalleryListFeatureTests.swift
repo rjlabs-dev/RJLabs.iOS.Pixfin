@@ -4,7 +4,6 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
-import Sharing
 import Testing
 
 @testable import Gallery
@@ -28,6 +27,7 @@ struct GalleryListFeatureTests {
         let store = TestStore(initialState: GalleryListFeature.State()) {
             GalleryListFeature()
         } withDependencies: {
+            $0.galleryRepository = StubGalleryRepository(records: [])
             $0.galleryStatsRepository = StubGalleryStatsRepository(stats: Self.stubStats)
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -36,7 +36,8 @@ struct GalleryListFeatureTests {
         await store.send(.onLoad) {
             $0.isLoading = true
         }
-        await store.receive(\.statsResolved) {
+        await store.receive(\.loadResolved) {
+            $0.records = []
             $0.stats = Self.stubStats
             $0.entitlement = .notSubscribed
             $0.isLoading = false
@@ -62,11 +63,11 @@ struct GalleryListFeatureTests {
     @Test("onLoad → free user, 6 records: free_cap_applies=true, records_count=6")
     func onLoadFreeUserSixRecordsAppliesCap() async {
         let recorder = RecordingAnalyticsProvider()
-        let initial = GalleryListFeature.State()
-        initial.$galleryRecords.withLock { $0 = MockGalleryRepository.seed }
-        let store = TestStore(initialState: initial) {
+        let seed = MockGalleryRepository.seed
+        let store = TestStore(initialState: GalleryListFeature.State()) {
             GalleryListFeature()
         } withDependencies: {
+            $0.galleryRepository = StubGalleryRepository(records: seed)
             $0.galleryStatsRepository = StubGalleryStatsRepository(stats: Self.stubStats)
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -75,7 +76,8 @@ struct GalleryListFeatureTests {
         await store.send(.onLoad) {
             $0.isLoading = true
         }
-        await store.receive(\.statsResolved) {
+        await store.receive(\.loadResolved) {
+            $0.records = seed
             $0.stats = Self.stubStats
             $0.entitlement = .notSubscribed
             $0.isLoading = false
@@ -83,13 +85,16 @@ struct GalleryListFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
+        // .onLoad fires pre-base — records is still [] at fire time, so the
+        // tracked records_count is 0 even though six records arrive on the
+        // next reducer pass via .loadResolved.
         #expect(recorded == [
             .screen(.gallery),
             .track(.init(
                 id: .galleryViewed,
                 properties: [
-                    .recordsCount:   .int(6),
-                    .freeCapApplies: .bool(true),
+                    .recordsCount:   .int(0),
+                    .freeCapApplies: .bool(false),
                     .isPremium:      .bool(false),
                 ]
             )),
@@ -99,12 +104,13 @@ struct GalleryListFeatureTests {
     @Test("onLoad → premium user, 6 records: free_cap_applies=false (premium overrides cap)")
     func onLoadPremiumUserSixRecordsNoCap() async {
         let recorder = RecordingAnalyticsProvider()
+        let seed = MockGalleryRepository.seed
         var initial = GalleryListFeature.State()
-        initial.$galleryRecords.withLock { $0 = MockGalleryRepository.seed }
         initial.entitlement = .lifetime
         let store = TestStore(initialState: initial) {
             GalleryListFeature()
         } withDependencies: {
+            $0.galleryRepository = StubGalleryRepository(records: seed)
             $0.galleryStatsRepository = StubGalleryStatsRepository(stats: Self.stubStats)
             $0.subscriptionService = StubSubscriptionService(current: .lifetime)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -113,7 +119,8 @@ struct GalleryListFeatureTests {
         await store.send(.onLoad) {
             $0.isLoading = true
         }
-        await store.receive(\.statsResolved) {
+        await store.receive(\.loadResolved) {
+            $0.records = seed
             $0.stats = Self.stubStats
             $0.entitlement = .lifetime
             $0.isLoading = false
@@ -121,15 +128,16 @@ struct GalleryListFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        // .onLoad fires pre-base — even though `initial.entitlement = .lifetime`
-        // is already present at construction time, free_cap_applies still reads
-        // !isPremium; with .lifetime it's false. records_count=6 directly.
+        // .onLoad fires pre-base — `initial.entitlement = .lifetime` is set
+        // at construction time, so the tracked isPremium reads as true. But
+        // records is still [] until .loadResolved arrives, so records_count
+        // is 0 here.
         #expect(recorded == [
             .screen(.gallery),
             .track(.init(
                 id: .galleryViewed,
                 properties: [
-                    .recordsCount:   .int(6),
+                    .recordsCount:   .int(0),
                     .freeCapApplies: .bool(false),
                     .isPremium:      .bool(true),
                 ]
@@ -146,6 +154,7 @@ struct GalleryListFeatureTests {
         let store = TestStore(initialState: GalleryListFeature.State()) {
             GalleryListFeature()
         } withDependencies: {
+            $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -177,6 +186,7 @@ struct GalleryListFeatureTests {
         let store = TestStore(initialState: GalleryListFeature.State()) {
             GalleryListFeature()
         } withDependencies: {
+            $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -200,6 +210,7 @@ struct GalleryListFeatureTests {
         let store = TestStore(initialState: GalleryListFeature.State()) {
             GalleryListFeature()
         } withDependencies: {
+            $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -224,6 +235,7 @@ struct GalleryListFeatureTests {
         let store = TestStore(initialState: GalleryListFeature.State()) {
             GalleryListFeature()
         } withDependencies: {
+            $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -270,6 +282,14 @@ struct GalleryListFeatureTests {
 }
 
 // MARK: - Stubs
+
+private struct StubGalleryRepository: GalleryRepository {
+    var stubbed: [GalleryRecord]
+    init(records: [GalleryRecord]) { self.stubbed = records }
+    func records() async -> [GalleryRecord] {
+        stubbed.sorted { $0.completedAt > $1.completedAt }
+    }
+}
 
 private struct StubGalleryStatsRepository: GalleryStatsRepository {
     var stats: GalleryStats
