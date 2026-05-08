@@ -42,3 +42,13 @@ extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
         Self[.appStorage("lifetimeTanksStarted"), default: 0]
     }
 }
+
+extension SharedReaderKey where Self == AppStorageKey<SpeciesTheme?>.Default {
+
+    /// User's preferred theme for the next tank they start. `nil` until the
+    /// user picks one in Settings → Default theme. Read by tank-creation when
+    /// it ships; written by SettingsFeature via the embedded ThemePicker.
+    public static var preferredTheme: Self {
+        Self[.appStorage("preferredTheme"), default: nil]
+    }
+}

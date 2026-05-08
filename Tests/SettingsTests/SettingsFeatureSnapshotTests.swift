@@ -1,0 +1,86 @@
+#if os(iOS)
+import AppDependencies
+import AppTesting
+import ComposableArchitecture
+import Foundation
+import Models
+import Sharing
+import SnapshotTesting
+import SwiftUI
+import Testing
+import UIKit
+
+@testable import Settings
+
+@MainActor
+@Suite(.serialized, .snapshots(record: .missing))
+struct SettingsFeatureSnapshotTests {
+
+    @Test(arguments: Variant.allCases, Theme.allCases)
+    func snapshot(variant: Variant, theme: Theme) {
+        for device in DeviceConfig.allCases {
+            let store = withDependencies {
+                $0.defaultAppStorage = Self.snapshotDefaults
+                $0.subscriptionService = InertSubscriptionService()
+                $0.healthKitService = InertHealthKitService()
+                $0.notificationsService = InertNotificationsService()
+            } operation: {
+                Store(
+                    initialState: variant.state,
+                    reducer: { SettingsFeature() }
+                )
+            }
+            let view = SettingsScreenContent(store: store)
+                .frame(width: device.width)
+                .background(.background)
+                .preferredColorScheme(theme.colorScheme)
+                .environment(\.colorScheme, theme.colorScheme)
+
+            assertSnapshot(
+                of: view,
+                as: .image(
+                    precision: 0.99,
+                    perceptualPrecision: 0.98,
+                    layout: .sizeThatFits,
+                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                ),
+                named: "\(variant.label)-\(theme.label)-\(device.label)"
+            )
+        }
+    }
+
+    private static let snapshotDefaults = UserDefaults(suiteName: "SettingsFeatureSnapshotTests.\(UUID().uuidString)")!
+
+    enum Variant: String, CaseIterable, Sendable {
+        case freeNoPermissions
+        case freeAllPermissions
+        case lifetimeAllPermissions
+        case trialActive
+
+        var state: SettingsFeature.State {
+            var state = SettingsFeature.State()
+            switch self {
+            case .freeNoPermissions:
+                state.entitlement = .notSubscribed
+                state.healthKitAuthorized = false
+                state.notificationsAuthorized = false
+            case .freeAllPermissions:
+                state.entitlement = .notSubscribed
+                state.healthKitAuthorized = true
+                state.notificationsAuthorized = true
+            case .lifetimeAllPermissions:
+                state.entitlement = .lifetime
+                state.healthKitAuthorized = true
+                state.notificationsAuthorized = true
+            case .trialActive:
+                state.entitlement = Entitlement(status: .trialActive(until: Date(timeIntervalSince1970: 0)))
+                state.healthKitAuthorized = true
+                state.notificationsAuthorized = true
+            }
+            return state
+        }
+
+        var label: String { rawValue }
+    }
+}
+#endif

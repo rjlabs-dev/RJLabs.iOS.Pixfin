@@ -85,6 +85,13 @@
     {
       "target" : {
         "containerPath" : "container:",
+        "identifier" : "SettingsTests",
+        "name" : "SettingsTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
         "identifier" : "HealthSyncTests",
         "name" : "HealthSyncTests"
       }

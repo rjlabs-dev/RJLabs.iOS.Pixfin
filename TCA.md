@@ -860,7 +860,7 @@ extension DependencyValues {
 | `HealthKitClient` | `HKHealthStore`, observer queries, background delivery |
 | `NotificationsClient` | `UNUserNotificationCenter` |
 | `StoreKitClient` / `SubscriptionService` | StoreKit 2 |
-| `CloudSyncClient` | CloudKit private DB |
+| `CloudSyncService` | CloudKit private DB |
 | `HapticsClient` | `UINotificationFeedbackGenerator` |
 
 (STACK.md §2.4 uses `*Client` for platform-API wrappers and this guide follows that — `*Service` and `*Client` are interchangeable in TCA literature, but pick one and apply consistently.)
@@ -1346,6 +1346,34 @@ struct PaywallFeatureSnapshotTests {
 **Trade-off accepted:** the snapshot does not include the `NavigationStack` toolbar (the ✕ button, navigation title). That chrome is part of the outer `PaywallView` wrapper which is no longer in the snapshot. Visual regressions on toolbar items aren't caught by these tests — assert their presence in reducer tests via the action they emit (`closeTapped → delegate(.dismissed)`), not visually. For features where the toolbar contents *are* the regression surface (e.g., a navigation bar with custom title artwork), add a separate `<Feature>ToolbarSnapshotTests` suite that hosts just the toolbar in a fixed-size `.frame`.
 
 **Defensive dependency override.** When the wrapper's `.onLoad { store.send(.onLoad) }` is gone, the inner `PaywallScreenContent` doesn't trigger any async work — but if you ever add a `.task`, `.onAppear`, or `.onLoad` to the inner content, async state mutation can flake the snapshot. Override the relevant `@Dependency` clients with stubs whose async methods suspend forever via `await withCheckedContinuation { (_: CheckedContinuation<Entitlement, Never>) in }`. That guarantees no state mutation between the first frame and snapshot capture.
+
+**`@Shared(.appStorage(...))` requires a single `UserDefaults` instance per suite.** When a feature's `State` contains a `@Shared(.appStorage(...))` property, the snapshot test must override `$0.defaultAppStorage` inside `withDependencies`. The `UserDefaults` object **must be a `static let`** on the test struct — not a fresh `UserDefaults(suiteName:)` call per test invocation. The `@Shared` framework tracks store objects by suite name; if it sees a new object for an already-registered suite, it records an issue and fails the test. Use a UUID in the suite name to isolate from production state:
+
+```swift
+@MainActor
+@Suite(.serialized, .snapshots(record: .missing))
+struct SettingsFeatureSnapshotTests {
+
+    private static let snapshotDefaults = UserDefaults(
+        suiteName: "SettingsFeatureSnapshotTests.\(UUID().uuidString)"
+    )!
+
+    @Test(arguments: Variant.allCases, Theme.allCases)
+    func snapshot(variant: Variant, theme: Theme) {
+        for device in DeviceConfig.allCases {
+            let store = withDependencies {
+                $0.defaultAppStorage = Self.snapshotDefaults
+                // ...
+            } operation: {
+                Store(initialState: variant.state, reducer: { SettingsFeature() })
+            }
+            // ...
+        }
+    }
+}
+```
+
+Non-parameterized reducer tests (§13.1) that each run in their own `withDependencies` block can safely call `UserDefaults(suiteName: Self.uniqueSuite())!` inline because each test gets a unique suite name — no reuse means no "new store object for an existing suite" conflict.
 
 **Multi-line `Text` views need `.fixedSize(horizontal: false, vertical: true)`.** Under the `.sizeThatFits` strategy, `Text`'s parent often proposes an ambiguous height (zero or compressed). Without the fixed-size modifier, `Text` collapses to a single line and tail-truncates instead of wrapping — the symptom is *"Your aquarium, cust…"* in the snapshot where the runtime app shows the wrapped two-line title. Apply the modifier to every text that should wrap, including hero titles/subtitles, multi-line button labels, disclosure copy, and any subtitle inside a constrained `HStack` (e.g., a row's text next to an icon). The modifier means "use the natural multi-line height at the proposed width" — it doesn't break runtime layout because the runtime view inside `ScrollView` already gets a definite-width proposal. Card body copy that's already wrapped via `.fixedSize` at runtime (e.g., feature-list strings inside cards) doesn't need to be touched — only the texts that lived in flexible-height containers.
 

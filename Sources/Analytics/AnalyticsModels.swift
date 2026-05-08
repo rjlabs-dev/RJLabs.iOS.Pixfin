@@ -57,6 +57,21 @@ public enum AnalyticsEventId: String, Sendable {
     case waterLogRemindersOpened           = "water_log_reminders_opened"
     case waterLogDismissed                 = "water_log_dismissed"
 
+    // MARK: Settings
+    case settingsViewed                    = "settings_viewed"
+    case settingsSubscriptionTapped        = "settings_subscription_tapped"
+    case settingsRestoreTapped             = "settings_restore_tapped"
+    case settingsRestoreSucceeded          = "settings_restore_succeeded"
+    case settingsRestoreEmpty              = "settings_restore_empty"
+    case settingsRestoreFailed             = "settings_restore_failed"
+    case settingsHealthKitTapped           = "settings_health_kit_tapped"
+    case settingsNotificationsTapped       = "settings_notifications_tapped"
+    case settingsThemePickerTapped         = "settings_theme_picker_tapped"
+    case settingsWidgetGuideTapped         = "settings_widget_guide_tapped"
+    case settingsReplayOnboardingTapped    = "settings_replay_onboarding_tapped"
+    case settingsPrivacyTapped             = "settings_privacy_tapped"
+    case settingsTermsTapped               = "settings_terms_tapped"
+
     // MARK: ThemePicker
     case themePickerViewed                 = "theme_picker_viewed"
     case themePickerSelected               = "theme_picker_selected"
@@ -99,6 +114,7 @@ public enum AnalyticsScreen: String, Sendable {
     case encyclopedia
     case paywall
     case themePicker    = "theme_picker"
+    case settings
     case waterLog       = "water_log"
     case waterReminders = "water_reminders"
 }

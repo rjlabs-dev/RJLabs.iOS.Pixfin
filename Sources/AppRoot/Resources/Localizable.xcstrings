@@ -48,6 +48,18 @@
           }
         }
       }
+    },
+    "AppRoot.Tab.Settings" : {
+      "comment" : "Tab bar label for the Settings tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

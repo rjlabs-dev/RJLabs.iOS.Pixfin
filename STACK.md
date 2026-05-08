@@ -73,7 +73,7 @@ Every side effect is a `@DependencyClient` so it can be swapped in tests.
 HealthKitClient        // v1.0: reads steps; writes water. v1.1: + reads sleep. v1.2: + reads mindful minutes.
 NotificationsClient    // schedules milestone alerts
 StoreKitClient         // subscription transactions, entitlement checks
-CloudSyncClient        // CloudKit sync coordinator
+CloudSyncService        // CloudKit sync coordinator
 HapticsClient          // milestone celebrations
 AnalyticsClient        // privacy-respecting events
 ```
@@ -286,11 +286,92 @@ All persistent state goes through Point-Free's [`swift-sharing`](https://github.
 - **No schema migration ceremony** for simple model changes — `Codable` round-trips handle it
 - **Lighter** — no `ModelContainer` lifecycle, no SQLite layer for the data volumes Pixfin needs
 
-### 5.2 Sync strategy
+### 5.2 Sync strategy — required for v1, lands before TestFlight
 
-CloudKit sync runs through a custom `SharedKey` strategy that mirrors file-backed records to the CloudKit private database. `CloudSyncClient` exposes sync status (offline indicator, conflict state) to the UI.
+CloudKit sync ships in v1 — it is **not** deferable polish. The hard requirement: a user who deletes the app and reinstalls on the same Apple ID must recover their tank state, water history, and (once those features ship) gallery roster + decor unlocks. Anything less is a silent data-loss event we cannot ship.
 
-For v1, CloudKit sync may be deferred to v1.0.1 — local file storage works immediately, multi-device sync is polish. Decide during prototyping.
+#### 5.2.1 What needs CloudKit (irreplaceable user data)
+
+These slices live in `@Shared(.fileStorage)` / `@Shared(.appStorage)` and don't re-derive from anywhere — losing them on reinstall is real data loss. Each one needs CloudKit mirroring:
+
+| `@Shared` key | Backing | Why irreplaceable |
+|---|---|---|
+| `currentTank` | App Group fileStorage | In-progress tank state — water logs, decor placements, creature name + species, day counter; cannot be reconstructed |
+| `hydrationLog` (lifetime, when it lands) | App Group fileStorage | Complete hydration history; written at log time, never derived |
+| Gallery records (when `GalleryFeature` lands) | App Group fileStorage | Lifetime creature roster, names, per-tank stats — the user's emotional payload |
+| Decor unlock catalog (when `DecorStoreFeature` lands) | App Group fileStorage | Earned-via-milestone unlocks; cannot be re-earned post-reinstall without replaying the streak |
+| `lifetimeTanksStarted` | App Group AppStorage | Tank-ordinal counter; loss would reset the §3.7.1 difficulty ramp |
+| `userSettings` (quiet hours, units, notification toggles) | App Group AppStorage | User preferences |
+
+#### 5.2.2 What does NOT need CloudKit (Apple-owned sources of truth)
+
+These re-derive automatically from sources Apple already ties to the user's Apple ID — no mirroring needed, redundant work if we did:
+
+| `@Shared` key | Source of truth | Behavior on reinstall |
+|---|---|---|
+| `currentLifetimeSteps` | HealthKit | Reads from HealthKit on first auth-grant after reinstall — cumulative count is accurate |
+| `iapEntitlements` | StoreKit | Restored via `Transaction.currentEntitlements` and the always-visible "Restore Purchases" button (FEATURES.md §3.16, §3.17) |
+
+#### 5.2.3 Mechanism: custom `SharedKey` strategy mirroring fileStorage to private DB
+
+The strategy is a custom `SharedKey` conformance that wraps `.fileStorage(...)` and mirrors writes to a `CKRecord` in the user's CloudKit private database. Every retrofitted key is a one-line swap:
+
+```swift
+// Before:
+public static var currentTank: Self {
+    Self[.fileStorage(...), default: nil]
+}
+
+// After:
+public static var currentTank: Self {
+    Self[.cloudKitMirroredFileStorage(...), default: nil]
+}
+```
+
+The key identifiers and the data shapes do not change; the storage strategy underneath does. Reducers, views, and tests are untouched. The retrofit cost is the reason CloudKit can land third (after `ProgressionFeature` and `GalleryFeature`) without rework — see §5.2.6.
+
+#### 5.2.4 `CloudSyncService` responsibilities
+
+Wraps the CloudKit private DB. Registered as a `@Dependency` per §2.4. Exposes:
+
+- **First-launch restore.** On app launch, check whether local fileStorage is empty AND the cloud has a record — if so, restore the cloud copy locally before any reducer reads.
+- **Mirror writes.** Every fileStorage write triggers a `CKModifyRecordsOperation` against the matching `CKRecord`. Failures retry on a backoff; the UI is never blocked on the network.
+- **Sync status surface.** `idle / syncing / offline / error` published to the UI for an offline indicator (Settings row at minimum; possibly a transient toast on first failed write).
+- **Account-state observation.** Listens for `CKAccountChanged` notifications. iCloud signed-out → graceful degradation (continue working locally, surface a one-line banner explaining sync is paused).
+- **Conflict resolution.** Last-write-wins for v1. The single-user / one-device-active-at-a-time profile makes this safe; revisit only if multi-device concurrent editing emerges as a real pattern.
+
+#### 5.2.5 CloudKit constraints we accept
+
+- **Free tier: 1 GB CloudKit private DB shared across all of the user's apps + photos.** The §5.3 metadata-only rule keeps a 30-year power-user gallery under ~4 MB — comfortably inside the tier even when shared with a heavy photo library.
+- **Per-record size limit: ~1 MB.** Well above our ~1 KB target per gallery record. Pixfin will not approach this limit by design.
+- **No public DB, no shared DB.** Pixfin has no social surface (FEATURES.md §1) — only the user's private DB is touched.
+- **CloudKit is Apple-account-tied.** A user signed out of iCloud loses sync entirely; their local data still works but won't replicate. Surface this state honestly in the UI rather than failing silently.
+- **No CloudKit dashboard schema migrations once shipped.** The schema set in v1 is durable; field additions are safe, removals require a new record type. Plan accordingly when designing the gallery record (~5.2.6).
+
+#### 5.2.6 Apple Developer Program prerequisite
+
+CloudKit capability requires a **paid Apple Developer Program membership** ($99/year) — it is **not** available on Personal Team / free signing. The App Group capability (`group.app.rjlabs.pixfin`, used today by HealthSync's widget-targeted shared storage) already gates on paid membership, so anyone running this codebase past initial compilation is already enrolled.
+
+For CloudKit specifically:
+- The App ID has the iCloud capability enabled in the developer portal.
+- A CloudKit container (e.g. `iCloud.app.rjlabs.pixfin`) is provisioned alongside the App Group.
+- The iOS app, widget extension, and watch app entitlement files all reference the container ID.
+- Test devices and simulators must have an iCloud account signed in for the sync paths to exercise.
+
+Code that imports `CloudKit` and references the schema compiles without enrollment. Signing the build with the entitlement and running it against the live container does not — both simulator and device require the entitlement to be valid.
+
+Either Individual or Organization enrollment unlocks CloudKit. Organization is preferred for the App Store seller line ("RJLabs" rather than a personal name) but takes 2+ weeks (D-U-N-S Number prerequisite). Individual is ~1–2 days; account transfer to an organization later is possible but messy. Either path gates the same capability.
+
+#### 5.2.7 Sequencing — when CloudKit lands relative to other features
+
+CloudKit is a real subproject (entitlement + container setup, custom `SharedKey` strategy, account-state observation, retry/backoff, conflict resolution, sync-status UI, mocked-CK tests) — call it 1–2 focused weeks. The order:
+
+1. **`ProgressionFeature`** (~1 day) — the rules layer for tank progress. Pure logic, no platform deps.
+2. **`GalleryFeature`** — visible UI surface, validates the §5.3 metadata-only storage rule with real records. The gallery record shape is the highest-stakes schema decision; making it second-to-last lets it stay informed by what the rest of the app actually needs.
+3. **`CloudSyncService` + custom `SharedKey` strategy** — schema is now informed by real data shapes; one-line swaps retrofit every existing `@Shared(.fileStorage)` key.
+4. **TestFlight beta** — first time real users produce data. CloudKit is in the binary from day one of TestFlight, so no real-user data is ever at risk.
+
+The retrofit cost of doing CloudKit third rather than first is low: keys are one-line swaps and models are already `Codable`-clean. The benefit is informed schema design — the gallery record schema is the one we most need to get right the first time, since CloudKit doesn't take kindly to record-type removals once shipped.
 
 ### 5.3 Creature gallery rule: metadata only, sprite-atlas re-render, no thumbnail cache
 
@@ -518,6 +599,8 @@ Pinned in the root `Package.swift` and made available to internal targets that d
 ## 15. Open questions / decisions to revisit
 
 - [x] **In-app review prompt timing** (RESOLVED): fire `SKStoreReviewController.requestReview()` after the user's first tank completion AND ≥3 active days since install. Debounce to play after the gallery save animation completes — don't interrupt the celebration moment. Subsequent prompts: at the 5th tank completion (≥30 active days since install), then on the 1-year install anniversary. Apple rate-limits to 3 prompts per 365-day window automatically.
+
+- [x] **CloudKit sync timing** (RESOLVED 2026-05-08): ships in v1 before TestFlight, lands as the third workstream after `ProgressionFeature` and `GalleryFeature`. Hard requirement — a delete + reinstall must recover the user's tank, hydration, gallery, and decor-unlock state. See §5.2 for the strategy, data classification, Apple Developer Program prerequisite, and sequencing rationale. Earlier wording ("may be deferred to v1.0.1") is superseded.
 
 ---
 

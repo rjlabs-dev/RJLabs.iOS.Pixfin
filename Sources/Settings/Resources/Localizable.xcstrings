@@ -1,0 +1,426 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Settings.About.Privacy" : {
+      "comment" : "About-section row that opens the privacy policy",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        }
+      }
+    },
+    "Settings.About.Terms" : {
+      "comment" : "About-section row that opens the terms of service",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms of Service"
+          }
+        }
+      }
+    },
+    "Settings.About.Version" : {
+      "comment" : "Read-only About-section row label preceding the app version number",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        }
+      }
+    },
+    "Settings.Customization.Theme.DeepSea" : {
+      "comment" : "Display name for the Deep Sea theme as shown in Settings (mirrors ThemePicker.Theme.DeepSea.Name)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Sea"
+          }
+        }
+      }
+    },
+    "Settings.Customization.Theme.Freshwater" : {
+      "comment" : "Display name for the Freshwater theme as shown in Settings (mirrors ThemePicker.Theme.Freshwater.Name)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freshwater"
+          }
+        }
+      }
+    },
+    "Settings.Customization.Theme.NotSet" : {
+      "comment" : "Trailing label on the theme row when no preferredTheme is stored yet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not set"
+          }
+        }
+      }
+    },
+    "Settings.Customization.Theme.Title" : {
+      "comment" : "Customization-section row title for the default-theme picker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default theme"
+          }
+        }
+      }
+    },
+    "Settings.Customization.Theme.TropicalReef" : {
+      "comment" : "Display name for the Tropical Reef theme as shown in Settings (mirrors ThemePicker.Theme.TropicalReef.Name)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tropical Reef"
+          }
+        }
+      }
+    },
+    "Settings.Help.Onboarding.Row" : {
+      "comment" : "Help-section row that re-presents the onboarding tour as a sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replay onboarding tour"
+          }
+        }
+      }
+    },
+    "Settings.Help.WidgetGuide.Row" : {
+      "comment" : "Help-section row that opens the 'How to add a widget' instructional sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to add a widget"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.HealthKit.Connected" : {
+      "comment" : "Trailing status label on the HealthKit row when authorization is granted",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.HealthKit.NotConnected" : {
+      "comment" : "Trailing status label on the HealthKit row when authorization is not granted",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not connected"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.HealthKit.Title" : {
+      "comment" : "Permissions-section row title for the HealthKit deep link",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.Notifications.Disabled" : {
+      "comment" : "Trailing status label on the Notifications row when system permission is denied",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disabled"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.Notifications.Enabled" : {
+      "comment" : "Trailing status label on the Notifications row when system permission is granted",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enabled"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.Notifications.Title" : {
+      "comment" : "Permissions-section row title for the system Settings deep link governing notifications",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        }
+      }
+    },
+    "Settings.Section.About" : {
+      "comment" : "Section header above the legal links and version row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        }
+      }
+    },
+    "Settings.Section.Customization" : {
+      "comment" : "Section header above the default-theme row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customization"
+          }
+        }
+      }
+    },
+    "Settings.Section.Help" : {
+      "comment" : "Section header above the widget guide and replay onboarding rows",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help"
+          }
+        }
+      }
+    },
+    "Settings.Section.Permissions" : {
+      "comment" : "Section header above the HealthKit and Notifications rows",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissions"
+          }
+        }
+      }
+    },
+    "Settings.Section.Subscription" : {
+      "comment" : "Section header above the subscription status and restore rows",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscription"
+          }
+        }
+      }
+    },
+    "Settings.Subscription.Restore.Empty" : {
+      "comment" : "Inline message shown when restore-purchases finds no eligible subscription",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No previous purchases found on this Apple ID."
+          }
+        }
+      }
+    },
+    "Settings.Subscription.Restore.Failed" : {
+      "comment" : "Inline message shown when restore-purchases fails for any reason",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't reach the App Store. Please try again."
+          }
+        }
+      }
+    },
+    "Settings.Subscription.Restore.Title" : {
+      "comment" : "Subscription-section row title for the restore-purchases action",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore purchases"
+          }
+        }
+      }
+    },
+    "Settings.Subscription.Row.Title" : {
+      "comment" : "Subscription-section row title for the row that opens the paywall",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin subscription"
+          }
+        }
+      }
+    },
+    "Settings.Subscription.Status.Free" : {
+      "comment" : "Trailing label on the subscription row when the user is on the free tier",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free plan"
+          }
+        }
+      }
+    },
+    "Settings.Subscription.Status.Lifetime" : {
+      "comment" : "Trailing label on the subscription row when the user has purchased the lifetime tier",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lifetime"
+          }
+        }
+      }
+    },
+    "Settings.Subscription.Status.Subscribed" : {
+      "comment" : "Trailing label on the subscription row when an auto-renewing subscription is active",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribed"
+          }
+        }
+      }
+    },
+    "Settings.Subscription.Status.Trial" : {
+      "comment" : "Trailing label on the subscription row when a free-trial period is active",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trial active"
+          }
+        }
+      }
+    },
+    "Settings.Title" : {
+      "comment" : "Navigation title at the top of the Settings tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
+    "Settings.WidgetGuide.Close" : {
+      "comment" : "Accessibility label for the close (×) button on the widget guide sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "Settings.WidgetGuide.Step1" : {
+      "comment" : "First instructional step on the widget guide sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch and hold an empty area on your Home Screen until the apps start to jiggle."
+          }
+        }
+      }
+    },
+    "Settings.WidgetGuide.Step2" : {
+      "comment" : "Second instructional step on the widget guide sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Edit in the top corner, then choose Add Widget."
+          }
+        }
+      }
+    },
+    "Settings.WidgetGuide.Step3" : {
+      "comment" : "Third instructional step on the widget guide sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for Pixfin, pick a widget size, and tap Add Widget."
+          }
+        }
+      }
+    },
+    "Settings.WidgetGuide.Title" : {
+      "comment" : "Navigation title at the top of the widget guide sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a Pixfin widget"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

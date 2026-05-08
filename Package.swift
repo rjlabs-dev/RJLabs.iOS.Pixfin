@@ -17,6 +17,7 @@ let package = Package(
         .library(name: "Paywall",      targets: ["Paywall"]),
         .library(name: "Encyclopedia", targets: ["Encyclopedia"]),
         .library(name: "ThemePicker",  targets: ["ThemePicker"]),
+        .library(name: "Settings",     targets: ["Settings"]),
         .library(name: "WaterLog",     targets: ["WaterLog"]),
         .library(name: "HealthSync",   targets: ["HealthSync"]),
         .library(name: "Progression",  targets: ["Progression"]),
@@ -136,6 +137,22 @@ let package = Package(
         ),
 
         .target(
+            name: "Settings",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "Analytics",
+                "Onboarding",
+                "Paywall",
+                "ThemePicker",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        .target(
             name: "WaterLog",
             dependencies: [
                 "Models",
@@ -176,6 +193,7 @@ let package = Package(
                 "Models",
                 "SharedUI",
                 "AppDependencies",
+                "Settings",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -243,6 +261,18 @@ let package = Package(
                 "AppDependencies",
                 "AppTesting",
                 "Analytics",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
+            name: "SettingsTests",
+            dependencies: [
+                "Settings",
+                "Models",
+                "AppDependencies",
+                "AppTesting",
+                "Analytics",
+                .product(name: "Sharing",         package: "swift-sharing"),
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),
