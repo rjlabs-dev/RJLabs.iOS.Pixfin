@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything in Free · Tropical Reef + Deep Sea themes · 10 marine species (vs Free's 3 fish) · All 3 encyclopedias · Creature personalities · Premium decor · Unlimited roster"
+            "value" : "Everything in Free · Tropical Reef + Deep Sea themes · 10 marine species (vs Free's 3 fish) · All 3 encyclopedias · Premium decor · Unlimited roster"
           }
         }
       }
@@ -265,14 +265,14 @@
         }
       }
     },
-    "Paywall.Gallery.Personalities" : {
-      "comment" : "Gallery tile label — fish personality archetypes category",
+    "Paywall.Gallery.Species" : {
+      "comment" : "Gallery tile label — expanded paid-tier marine species roster (octopus, jellyfish, sea star, etc.)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personalities"
+            "value" : "Species"
           }
         }
       }
@@ -404,7 +404,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unlock premium themes, fish personalities, and exclusive decor."
+            "value" : "Subscribe to unlock premium themes, the full marine roster, and exclusive decor."
           }
         }
       }
