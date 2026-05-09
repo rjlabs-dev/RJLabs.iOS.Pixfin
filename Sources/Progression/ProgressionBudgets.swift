@@ -19,12 +19,6 @@ public enum ProgressionBudgets {
     /// celebration when 5/5, but doesn't gate completion).
     public static let segmentsPerBar = 5
 
-    /// Default volume per water log in millilitres — one standard reusable
-    /// water bottle. Mirrors the constant on `HealthSyncFeature`; the source
-    /// of truth will eventually consolidate here once `HydrationEntry`
-    /// carries a per-log amount.
-    public static let defaultWaterLogVolumeML = 500
-
     // MARK: - Budgets per tank ordinal
 
     /// First tank is intentionally easier so the user reaches their first

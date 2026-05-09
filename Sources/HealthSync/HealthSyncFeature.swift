@@ -18,18 +18,12 @@ import WidgetKit
 ///     cumulative count into `@Shared(.appStorage) currentLifetimeSteps` →
 ///     reload widget timelines so the home-screen widget reflects the walk.
 ///  3. Mirror every `WaterLogFeature.delegate(.logged(entry))` to HealthKit
-///     via `writeWater(amountML:on:)`. The parent forwards the delegate
+///     via `writeWater(on:)`. The parent forwards the delegate
 ///     action; HealthSync never imports WaterLog.
 @Reducer
 public struct HealthSyncFeature {
 
     public init() {}
-
-    /// Default per-water-log volume in millilitres — one standard reusable
-    /// water bottle. Used when mirroring `delegate(.logged)` to HealthKit.
-    /// Once HydrationEntry carries a per-log amount, this becomes the
-    /// fallback for entries logged without an explicit volume.
-    public static let defaultWaterLogVolumeML: Int = 500
 
     @ObservableState
     public struct State: Equatable {
@@ -127,10 +121,7 @@ public struct HealthSyncFeature {
                 guard state.hasFunctionalAccess else { return .none }
                 return .run { [healthKitService] send in
                     do {
-                        try await healthKitService.writeWater(
-                            amountML: HealthSyncFeature.defaultWaterLogVolumeML,
-                            on: entry.loggedAt
-                        )
+                        try await healthKitService.writeWater(on: entry.loggedAt)
                     } catch {
                         await send(.waterWriteFailed)
                     }

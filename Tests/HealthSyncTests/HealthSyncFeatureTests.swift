@@ -300,7 +300,7 @@ private struct StubHealthKitService: HealthKitService {
 
     func cumulativeSteps(since startDate: Date) async throws -> Int { 0 }
 
-    func writeWater(amountML: Int, on date: Date) async throws {
+    func writeWater(on date: Date) async throws {
         switch writeWater {
         case .success: return
         case .failure(let error): throw error

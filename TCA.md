@@ -115,9 +115,9 @@ struct WaterLogFeature {
                 state.validate()
                 guard state.canSave else { return .none }
                 state.isLoading = true
-                return .run { [amount = state.draftAmountML, date = state.entryDate] send in
+                return .run { [date = state.entryDate] send in
                     await send(.saveComplete(
-                        Result { try await hydrationRepository.add(amountML: amount, on: date) }
+                        Result { try await hydrationRepository.add(on: date) }
                     ))
                 }
 
@@ -801,7 +801,7 @@ Side effects are organised into three role-named layers. Each is a `@Dependency`
 
 | Layer | Suffix | Owns | Imports |
 |---|---|---|---|
-| **Repository** | `*Repository` | A single domain entity's CRUD: `entries(on:)`, `add(amountML:)`, `delete(id:)` | `Models` only |
+| **Repository** | `*Repository` | A single domain entity's CRUD: `entries(on:)`, `add(on:)`, `delete(id:)` | `Models` only |
 | **Mapper** | `*Mapper` | Pure translation between layers: `Response → Domain`, `Domain → Request` | `Models` only |
 | **Service** | `*Service` | Cross-cutting orchestration of platform APIs (StoreKit, HealthKit, CloudKit, notifications) | `Models`, plus the relevant Apple framework |
 
@@ -814,7 +814,7 @@ import Foundation
 // MARK: - Interface
 protocol HydrationRepository: Sendable {
     func entries(on date: Date) async throws -> [HydrationEntry]
-    func add(amountML: Int, on date: Date) async throws -> HydrationEntry
+    func add(on date: Date) async throws -> HydrationEntry
     func delete(id: UUID) async throws
 }
 
@@ -927,9 +927,9 @@ Inside the reducer, depend on the protocol and call it from `.run`:
 
 case .save:
     state.isLoading = true
-    return .run { [amount = state.draftAmountML, date = state.entryDate] send in
+    return .run { [date = state.entryDate] send in
         await send(.saveComplete(
-            Result { try await hydrationRepository.add(amountML: amount, on: date) }
+            Result { try await hydrationRepository.add(on: date) }
         ))
     }
 ```
@@ -1644,7 +1644,7 @@ The Markdown files (FEATURES.md, STACK.md, this file) are living planning docume
 - `xcconfig`, `entitlements`, JSON catalogs, and any other repo-checked-in artifact a future contributor might read
 
 **What to do instead:**
-- **Inline the *why* in plain prose.** If a comment needs to say *why* a line exists, write the reason directly. `// 500 mL — one standard reusable water bottle, the most common user-set default in DWA reviews` beats `// per FEATURES.md §3.7.1`.
+- **Inline the *why* in plain prose.** If a comment needs to say *why* a line exists, write the reason directly. `// 250 mL — one cup; canonical sample because HealthKit's dietaryWater requires a quantity (Pixfin's domain is count-based)` beats `// per FEATURES.md §3.7.1`.
 - **Cite the code, not the doc.** `// matches HealthKitServiceImpl.requestAuthorization` is durable; a section number is not.
 - **For long-form rationale, link a commit or PR.** Git history doesn't get renumbered. A comment can reference a specific commit hash or PR URL when the full story matters and inlining would bloat the file.
 

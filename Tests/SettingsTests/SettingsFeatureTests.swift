@@ -573,7 +573,7 @@ private struct StubHealthKitService: HealthKitService {
     func requestAuthorization() async throws -> Bool { authorized }
     func isAuthorized() async -> Bool { authorized }
     func cumulativeSteps(since startDate: Date) async throws -> Int { 0 }
-    func writeWater(amountML: Int, on date: Date) async throws {}
+    func writeWater(on date: Date) async throws {}
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { _ in } }
 }
 

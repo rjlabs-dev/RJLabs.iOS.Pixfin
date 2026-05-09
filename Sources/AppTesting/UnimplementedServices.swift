@@ -25,7 +25,7 @@ public struct UnimplementedHealthKitService: HealthKitService {
         Issue.record("HealthKitService.cumulativeSteps should not be called in this test")
         return 0
     }
-    public func writeWater(amountML: Int, on date: Date) async throws {
+    public func writeWater(on date: Date) async throws {
         Issue.record("HealthKitService.writeWater should not be called in this test")
     }
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {

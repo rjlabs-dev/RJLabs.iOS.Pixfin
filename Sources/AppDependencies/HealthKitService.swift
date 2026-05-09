@@ -21,11 +21,13 @@ public protocol HealthKitService: Sendable {
     /// user has not granted read access.
     func cumulativeSteps(since startDate: Date) async throws -> Int
 
-    /// Writes a water sample to HealthKit. WaterLog calls this via HealthSync
-    /// on every `delegate(.logged(...))` so the user's hydration also lives
-    /// in Apple Health — the onboarding screen tells the user we'll do this,
-    /// so the write must actually happen.
-    func writeWater(amountML: Int, on date: Date) async throws
+    /// Writes a water sample to HealthKit. Pixfin tracks water by count,
+    /// not volume — but Apple's `dietaryWater` API requires an
+    /// `HKQuantitySample` with units, so the live impl writes a fixed
+    /// canonical sample (~1 cup) on every log. The onboarding screen
+    /// tells the user we'll mirror their water intake to Apple Health,
+    /// so this write must actually happen.
+    func writeWater(on date: Date) async throws
 
     /// Streams cumulative-step updates whenever HealthKit notifies of new step
     /// data. Each yielded Int is the latest cumulative count since `startDate`.
@@ -43,6 +45,11 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
 
     private var stepsType: HKQuantityType { HKQuantityType(.stepCount) }
     private var waterType: HKQuantityType { HKQuantityType(.dietaryWater) }
+
+    /// Volume written for every water log sample. Pixfin's domain model is
+    /// count-based; this constant only exists because HealthKit's
+    /// `dietaryWater` requires a quantity. ~250 mL ≈ one cup / standard glass.
+    private static let canonicalWaterSampleML: Double = 250
 
     public func requestAuthorization() async throws -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else { return false }
@@ -83,11 +90,11 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
         }
     }
 
-    public func writeWater(amountML: Int, on date: Date) async throws {
+    public func writeWater(on date: Date) async throws {
         guard HKHealthStore.isHealthDataAvailable() else { return }
         let quantity = HKQuantity(
             unit: .literUnit(with: .milli),
-            doubleValue: Double(amountML)
+            doubleValue: Self.canonicalWaterSampleML
         )
         let sample = HKQuantitySample(
             type: waterType,
