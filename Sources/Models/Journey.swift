@@ -1,0 +1,296 @@
+import Foundation
+
+/// A scripted environmental story the user "swims through" while filling a tank.
+///
+/// `Journey` is the third axis alongside `SpeciesTheme` (which biome family) and
+/// `Species` (which creature). The theme constrains the species roster; the
+/// journey is a separate, swappable visual + narrative track that drives the
+/// per-segment scene shift as the steps bar fills. The same theme can host
+/// many journeys: the bundled `freshwater_drift` is a quiet pond, but a future
+/// `koi_pond` or `reed_marsh` premium journey would also be `.freshwater`.
+///
+/// **Why journey ≠ theme.** The original v1 design pegged each tank's visual
+/// progression to a single property (theme), with hue rotation as the only
+/// per-segment shift. That works for the current default journeys but doesn't
+/// scale to richer ideas like "fish navigates the wreck of the Titanic" where
+/// the user needs to see distinct scenery sweep past at each segment. By
+/// separating journey from theme we can:
+///   1. Keep the existing free freshwater visual exactly (it's just
+///      `freshwater_drift`, the default journey for that theme).
+///   2. Sell additional journeys per theme as premium content (e.g.
+///      `coral_reef_dive` for tropical reef, `titanic_descent` for deep sea).
+///   3. Let a single keyframe carry distinct gradients, scenery, particle
+///      layers, and lighting at each segment — not just a hue shift.
+///
+/// **Permanent registry rule.** Once a journey ships and a tank has been
+/// created with its `id`, that journey's catalog entry must remain in the
+/// bundle forever, even if we discontinue selling it. Existing tanks
+/// (in-progress and archived) reference journeys by id; a missing journey
+/// would break the scene rendering of every tank that referenced it. To
+/// retire a journey without breaking history, flip its `isPremium` to `true`
+/// (or make it un-selectable in the picker) but keep the entry in the bundle.
+///
+/// **Codable schema is additive-only.** All non-essential keyframe fields
+/// are optional or default-empty so that a `Tank` archived in an older app
+/// version can decode into a `Journey` (or `GalleryRecord`'s journey
+/// reference) under a newer app version without migration. Never remove a
+/// `Keyframe` field; only add. If a field becomes obsolete, leave it and
+/// ignore it at render time.
+public struct Journey: Identifiable, Hashable, Codable, Sendable {
+
+    /// Stable snake_case identifier. Captured into `Tank.journeyID` at tank
+    /// creation and into `GalleryRecord.journeyID` at archive time. Never
+    /// change a journey's id after it ships; introduce a new id and a
+    /// migration mapping if visual identity needs to change drastically.
+    public let id: String
+
+    /// The biome family this journey is bound to. The new-tank flow's species
+    /// step shows the species in the same theme; mixing themes inside a single
+    /// journey would break species selection coherence.
+    public let theme: SpeciesTheme
+
+    /// The keyframes (one per steps-bar segment + one for the "complete"
+    /// edge) that drive the per-segment scene. Stored as an array indexed
+    /// by `segment` rather than a dictionary so the bundled catalog is
+    /// easy to author and the JSON shape is compact. Length should be
+    /// `segmentsPerBar + 1` (the final entry is the at-completion scene);
+    /// `keyframe(at:)` clamps gracefully if a malformed bundle ships with
+    /// a different count, so the renderer never crashes on bad data.
+    public let keyframes: [Keyframe]
+
+    /// Number of segments the **steps bar** renders for tanks created on
+    /// this journey. Default `5` matches the original v1 bar density;
+    /// future complex journeys can declare more (a 10-segment "Titanic
+    /// descent" with finer scenery beats) or fewer. Snapshotted into
+    /// `Tank.stepsSegmentsPerBar` at tank creation, immutable for the
+    /// tank's life.
+    ///
+    /// Tank completion fires when `stepsSegment == segmentsPerBar` (and
+    /// the water bar is also at its terminal segment). Total step budget
+    /// for the tank still comes from `tankOrdinal` — this field controls
+    /// the *granularity* of the bar (more segments = more frequent visual
+    /// ticks toward the same total), not the cumulative effort required.
+    public let segmentsPerBar: Int
+
+    /// Premium gating for the journey. Independent of theme premium-ness:
+    /// a free-theme journey can still be premium (e.g. a special-event koi
+    /// pond), and a premium-theme journey can in theory be free (e.g. an
+    /// introductory deep-sea sample). Soft-revoke semantics — flipping this
+    /// to `true` after release does NOT take the journey away from existing
+    /// tanks; it only restricts new tanks from picking it.
+    public let isPremium: Bool
+
+    /// Localization key (resolved against the SharedUI bundle's `Localizable.xcstrings`)
+    /// for the user-visible journey name shown in the picker and on completion
+    /// receipts. Stored as a key (not a literal string) so journey copy stays
+    /// localizable across the app's localizations.
+    public let displayNameKey: String
+
+    /// Localization key for the one-line journey description shown in the
+    /// picker preview. Same lookup rules as `displayNameKey`.
+    public let descriptionKey: String
+
+    public init(
+        id: String,
+        theme: SpeciesTheme,
+        keyframes: [Keyframe],
+        segmentsPerBar: Int = 5,
+        isPremium: Bool,
+        displayNameKey: String,
+        descriptionKey: String
+    ) {
+        self.id = id
+        self.theme = theme
+        self.keyframes = keyframes
+        self.segmentsPerBar = max(1, segmentsPerBar)
+        self.isPremium = isPremium
+        self.displayNameKey = displayNameKey
+        self.descriptionKey = descriptionKey
+    }
+
+    // MARK: Codable
+
+    /// Backwards-compatible decoder so a `Journey` payload from a build
+    /// that pre-dates `segmentsPerBar` decodes (defaults to 5). Same
+    /// rationale as `Tank.init(from:)` — schema must stay additive.
+    private enum CodingKeys: String, CodingKey {
+        case id, theme, keyframes, segmentsPerBar, isPremium, displayNameKey, descriptionKey
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try c.decode(String.self, forKey: .id)
+        self.theme = try c.decode(SpeciesTheme.self, forKey: .theme)
+        self.keyframes = try c.decode([Keyframe].self, forKey: .keyframes)
+        self.segmentsPerBar = try c.decodeIfPresent(Int.self, forKey: .segmentsPerBar) ?? 5
+        self.isPremium = try c.decode(Bool.self, forKey: .isPremium)
+        self.displayNameKey = try c.decode(String.self, forKey: .displayNameKey)
+        self.descriptionKey = try c.decode(String.self, forKey: .descriptionKey)
+    }
+
+    /// Returns the keyframe for the given segment index, clamped to the
+    /// available keyframe range. A malformed catalog with no keyframes
+    /// returns `Keyframe.placeholder` rather than crashing — the
+    /// placeholder scene must keep rendering even if a bundle ships
+    /// with an authoring bug. Use this when callers think in
+    /// segment-indexed units (e.g., the steps-bar has crossed N
+    /// thresholds, render keyframe N).
+    public func keyframe(at segment: Int) -> Keyframe {
+        guard !keyframes.isEmpty else {
+            return .placeholder
+        }
+        let clamped = max(0, min(keyframes.count - 1, segment))
+        return keyframes[clamped]
+    }
+
+    /// Returns the keyframe at a normalized progress fraction (`0` = bar
+    /// empty, `1` = bar full). Independent of the bar's segment count — a
+    /// journey can ship N keyframes (more or fewer than the bar's segment
+    /// count) and this lookup distributes them evenly across the user's
+    /// progress range. Use this when the bar's segment count is per-tank
+    /// (per `Tank.stepsSegmentsPerBar`) and the journey wants its keyframes
+    /// spaced regardless: a 12-keyframe Titanic descent rendered against
+    /// a 5-segment bar shows scenery shifts at every ~10% of progress
+    /// while the user-facing scoreboard still reads "3/5".
+    public func keyframe(atProgress fraction: Double) -> Keyframe {
+        guard !keyframes.isEmpty else {
+            return .placeholder
+        }
+        let clamped = max(0, min(1, fraction))
+        // Multiplying by `keyframes.count - 1` (not `keyframes.count`) so
+        // that fraction 0 lands on keyframes[0] and fraction 1 lands on
+        // keyframes[last]. With `count` we'd overshoot at fraction 1.
+        let lastIndex = keyframes.count - 1
+        let raw = Int((clamped * Double(lastIndex)).rounded())
+        let idx = max(0, min(lastIndex, raw))
+        return keyframes[idx]
+    }
+}
+
+// MARK: - Keyframe
+
+/// A single segment's worth of journey state.
+///
+/// Six keyframes per journey (segments 0…5). Each keyframe carries the
+/// gradient palette, particle layer, scenery hooks, parallax layers, and
+/// lighting hint that the renderer applies when the steps bar reaches that
+/// segment. Future complex journeys (Titanic, kelp forest) can paint vivid
+/// per-segment differences; v1 default journeys reuse a single theme palette
+/// across all 6 keyframes and rely on `hueShiftDegrees` + `particleConfig`
+/// intensity ramps to convey progression.
+///
+/// All non-essential fields default to empty/absent so:
+///  - The v1 placeholder renderer can ignore them entirely (renders only
+///    `gradientColorIDs`, `hueShiftDegrees`, and a `particleConfig.bubbles`
+///    layer).
+///  - Future renderers can opt into scenery/lighting/parallax without a
+///    schema migration — older bundled journeys just have empty arrays.
+public struct Keyframe: Hashable, Codable, Sendable {
+
+    /// Which segment of the steps bar this keyframe belongs to (0…5). Stored
+    /// (rather than implied by array position) so the bundled catalog is
+    /// self-describing and tools that consume it don't need to assume order.
+    public let segment: Int
+
+    /// Asset-catalog names for the gradient stops, top to bottom. Resolved
+    /// against the SharedUI bundle's `Assets.xcassets`. Light + dark mode
+    /// adaptation is handled by the asset catalog (each named entry carries
+    /// both appearances). v1 default journeys reference the existing
+    /// `Theme.<biome>.Stop1…4` entries; future journeys can introduce
+    /// dedicated stops (e.g. `Journey.Titanic.Bow.Stop1`) by adding them
+    /// to the SharedUI catalog.
+    public let gradientColorIDs: [String]
+
+    /// Per-segment hue rotation applied on top of the resolved gradient.
+    /// 0.0 = no shift. v1 default journeys ramp 0/8/16/24/32/40 across
+    /// segments to reproduce the existing "environment shifts as steps
+    /// progress" visual cue without needing 6 distinct asset palettes.
+    /// Future journeys with fully-painted per-segment palettes can leave
+    /// this at 0 and rely on the gradient swap alone.
+    public let hueShiftDegrees: Double
+
+    /// The particle layer rendered behind the creature at this segment.
+    /// `nil` = no particles, which the renderer translates to a fully
+    /// suspended emitter (zero battery cost). v1 default journeys ramp
+    /// bubble intensity from segment 0 (sparse) to segment 5 (dense).
+    public let particleConfig: ParticleConfig?
+
+    /// Asset-catalog names for scenery sprites that should appear at this
+    /// segment (parallax-fixed mid-ground objects: a coral cluster, a
+    /// shipwreck bow, a kelp stalk). Empty in v1; future complex journeys
+    /// (Titanic descent) populate this so the user sees distinct scenery
+    /// sweep past as their steps bar fills.
+    public let sceneryAssetIDs: [String]
+
+    /// Asset-catalog names for parallax background layers (far-distance
+    /// shapes that scroll slowly as the creature swims). Empty in v1;
+    /// future journeys use this for distant cliffs, sea-floor silhouettes,
+    /// surface light shafts.
+    public let parallaxLayerIDs: [String]
+
+    /// Coarse lighting hint for the scene at this segment. `nil` = use the
+    /// renderer default. Future renderers (SpriteKit pipeline) interpret
+    /// this to tint the ambient light. v1 placeholder ignores it.
+    public let lightingHint: LightingHint?
+
+    public init(
+        segment: Int,
+        gradientColorIDs: [String],
+        hueShiftDegrees: Double = 0,
+        particleConfig: ParticleConfig? = nil,
+        sceneryAssetIDs: [String] = [],
+        parallaxLayerIDs: [String] = [],
+        lightingHint: LightingHint? = nil
+    ) {
+        self.segment = segment
+        self.gradientColorIDs = gradientColorIDs
+        self.hueShiftDegrees = hueShiftDegrees
+        self.particleConfig = particleConfig
+        self.sceneryAssetIDs = sceneryAssetIDs
+        self.parallaxLayerIDs = parallaxLayerIDs
+        self.lightingHint = lightingHint
+    }
+
+    /// Last-resort fallback used by `Journey.keyframe(at:)` when a malformed
+    /// bundle ships with zero keyframes. Renders an empty gradient
+    /// (`Color.clear` from the asset catalog by id) and no other content,
+    /// so the rest of the scene (creature, bars, pills) stays readable.
+    public static let placeholder = Keyframe(
+        segment: 0,
+        gradientColorIDs: [],
+        hueShiftDegrees: 0,
+        particleConfig: nil,
+        sceneryAssetIDs: [],
+        parallaxLayerIDs: [],
+        lightingHint: nil
+    )
+}
+
+// MARK: - LightingHint
+
+/// Coarse ambient-light cue used by future renderers. Stored on `Keyframe`
+/// so a journey's scene can shift from bright to dim across the bar (e.g.
+/// "deep_sea_descent" goes from `.dim` at segment 0 to `.abyssal` at
+/// segment 5). v1 placeholder ignores this; declared up front so adding
+/// the SpriteKit renderer doesn't need a `Codable` migration.
+public enum LightingHint: String, Hashable, Codable, Sendable, CaseIterable {
+
+    /// No tint, full ambient. The default for journeys that don't manage
+    /// lighting explicitly.
+    case neutral
+
+    /// Soft / warm shallow-water lighting.
+    case bright
+
+    /// Slightly muted; suggests a meter or two below the surface.
+    case dim
+
+    /// Cold, low-saturation lighting. Twilight zone (~200m).
+    case twilight
+
+    /// Near-black with localized glows. Abyssal zone (>1000m).
+    case abyssal
+
+    /// Glowing, low-key. Bioluminescent organisms light the scene.
+    case bioluminescent
+}

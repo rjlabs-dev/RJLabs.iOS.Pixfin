@@ -1,10 +1,12 @@
 import Models
 import SwiftUI
 
-/// Replaces the active-tank layout once the water bar reaches 5/5. Shows the
-/// matured creature, name, days-to-complete stat, and the CTA to start a new
-/// tank. The Share button is a TODO no-op for v1 — the real `ImageRenderer`
-/// composite ships later.
+/// Replaces the active-tank layout once both bars reach their per-tank
+/// terminal segment (water bar at `tank.waterSegmentsPerBar`, steps bar at
+/// `tank.stepsSegmentsPerBar`). Shows the matured creature, name,
+/// days-to-complete stat, and the CTA to start a new tank. The Share
+/// button is a TODO no-op for v1 — the real `ImageRenderer` composite
+/// ships later.
 struct CompletionCelebrationView: View {
 
     let tank: Tank

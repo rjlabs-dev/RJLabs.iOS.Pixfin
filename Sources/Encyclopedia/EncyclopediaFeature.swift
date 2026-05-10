@@ -474,12 +474,19 @@ struct SpeciesDetailContent: View {
                 .font(.title3.bold())
 
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(CreatureStage.allCases, id: \.self) { stage in
+                // Iterates the species's own stage list (variable per
+                // species — a 5-stage goldfish renders 5 rows, a future
+                // 6-stage jellyfish renders 6) instead of a fixed
+                // CreatureStage enum. Stage names are localization keys
+                // resolved against the SharedUI bundle (not Encyclopedia's),
+                // so a single species's growth-stage strings work across
+                // every feature that lists them.
+                ForEach(Array(species.growthStages.enumerated()), id: \.element.id) { (index, stage) in
                     HStack(spacing: 12) {
-                        Text(verbatim: "\(stageNumber(stage)).")
+                        Text(verbatim: "\(index + 1).")
                             .font(.subheadline.monospacedDigit())
                             .foregroundStyle(.tertiary)
-                        Text(verbatim: species.stageNames[stage] ?? stage.rawValue)
+                        Text(LocalizedStringKey(stage.nameKey), bundle: .sharedUI)
                             .font(.subheadline)
                             .foregroundStyle(.primary)
                     }
@@ -487,16 +494,6 @@ struct SpeciesDetailContent: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func stageNumber(_ stage: CreatureStage) -> Int {
-        switch stage {
-        case .stage1: return 1
-        case .stage2: return 2
-        case .stage3: return 3
-        case .stage4: return 4
-        case .stage5: return 5
-        }
     }
 
     private var themeKey: LocalizedStringKey {

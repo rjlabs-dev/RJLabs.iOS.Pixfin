@@ -53,6 +53,18 @@ struct TankFeatureTests {
                 tankStartStepsSnapshot: 0,
                 tankOrdinal: 1,
                 companionSpecies: Self.goldfish,
+                // The reducer asks `JourneyRepository` for the default journey
+                // for the picked theme. The test wires `BundledJourneyRepository`
+                // (the same impl as live) so the id resolves to the bundled
+                // freshwater default. Asserted explicitly to lock the
+                // tank → journey wiring contract.
+                journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift,
+                // Snapshotted from the species's stage count (5 for goldfish)
+                // and the journey's segment count (5 for the v1 default
+                // freshwater drift). Locks the per-tank bar density even if
+                // the bundled catalog rebalances either count later.
+                waterSegmentsPerBar: 5,
+                stepsSegmentsPerBar: 5,
                 companionName: "Goldie",
                 waterLogs: [],
                 decorPlacements: DecorDefaults.starterPlacements(for: .freshwater),
@@ -177,12 +189,12 @@ extension TankFeatureTests {
         theme: .freshwater,
         scientificName: "Carassius auratus",
         conservationStatus: .leastConcern,
-        stageNames: [
-            .stage1: "hatchling",
-            .stage2: "fry",
-            .stage3: "juvenile",
-            .stage4: "sub-adult",
-            .stage5: "mature",
+        growthStages: [
+            GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
+            GrowthStage(id: "fry",       nameKey: "GrowthStage.Fry"),
+            GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
+            GrowthStage(id: "sub_adult", nameKey: "GrowthStage.SubAdult"),
+            GrowthStage(id: "mature",    nameKey: "GrowthStage.Mature"),
         ],
         symbolPlaceholder: "fish.fill"
     )
@@ -238,6 +250,12 @@ extension TankFeatureTests {
             $0.notificationsService = InertNotificationsService()
             $0.reviewPromptService  = InertReviewPromptService()
             $0.speciesRepository    = UnimplementedSpeciesRepository()
+            // The reducer reads `journeyRepository.defaultJourney(for:)`
+            // during `.newTankConfirmed` to resolve the auto-defaulted
+            // journey id. The bundled live impl is a pure read-only catalog
+            // lookup — safe to use in tests, and matches the contract the
+            // assertions rely on (`freshwater_drift` etc. resolved by id).
+            $0.journeyRepository    = BundledJourneyRepository.shared
             // Empty-provider impl so the `.analytics` modifier's `.run`
             // completes immediately. `InertAnalyticsService` suspends
             // forever, which leaves every tracked action in-flight and

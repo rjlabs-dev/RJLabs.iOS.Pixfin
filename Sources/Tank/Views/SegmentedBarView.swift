@@ -1,21 +1,39 @@
 import SwiftUI
 
-/// Five-segment progress bar shared by both the water and steps bars.
+/// Variable-width segmented progress bar shared by both the water and steps
+/// bars.
 ///
-/// Segments are independent rounded rectangles; filled segments use the
-/// caller's `tint`. Empty segments use a subtle background so the user can
-/// always see the total budget. No animation — segment fills update with the
-/// underlying state, snap-style.
+/// Renders `totalSegments` rounded-rectangle segments side-by-side, each
+/// filling proportionally so a 5-segment bar and a 10-segment bar both
+/// span the same horizontal width — the user-facing visual is "more
+/// segments = denser bar," not "more segments = wider bar." `totalSegments`
+/// is per-tank now (water = species's growth-stage count, steps = journey's
+/// segment count), no longer a global constant.
+///
+/// No animation — segment fills update with the underlying state, snap-style.
 struct SegmentedBarView: View {
 
-    let filledSegments: Int   // 0...5
-    let totalSegments: Int    // 5
+    /// Number of fully-filled segments. Renderer clamps in `[0, totalSegments]`.
+    let filledSegments: Int
+
+    /// Total segments to render. Per-tank value: a 5-stage species → 5
+    /// water-bar segments; a 10-segment Titanic descent journey → 10
+    /// steps-bar segments.
+    let totalSegments: Int
+
     let tint: Color
 
+    private var clampedTotal: Int { max(1, totalSegments) }
+    private var clampedFilled: Int { max(0, min(clampedTotal, filledSegments)) }
+
     var body: some View {
-        HStack(spacing: 4) {
-            ForEach(0..<totalSegments, id: \.self) { index in
-                segment(filled: index < filledSegments)
+        // Spacing scales down at higher segment counts so a 10-segment bar
+        // doesn't overflow horizontal space on iPhone narrow widths. 4pt at
+        // 5 segments, ~2pt at 10+ segments.
+        let spacing: CGFloat = max(2, 4 - CGFloat(clampedTotal - 5) * 0.4)
+        HStack(spacing: spacing) {
+            ForEach(0..<clampedTotal, id: \.self) { index in
+                segment(filled: index < clampedFilled)
             }
         }
         .frame(height: 14)
@@ -29,11 +47,16 @@ struct SegmentedBarView: View {
 }
 
 /// Labelled water bar — icon, count, segmented bar.
+///
+/// `segmentsPerBar` comes from the active tank's `waterSegmentsPerBar`
+/// (= species's growth-stage count). The user always sees N evenly-sized
+/// segments; the species's biology dictates how many.
 struct WaterBarView: View {
 
     let segment: Int
     let logCount: Int
     let logBudget: Int
+    let segmentsPerBar: Int
 
     var body: some View {
         HStack(spacing: 12) {
@@ -52,7 +75,7 @@ struct WaterBarView: View {
                 }
                 SegmentedBarView(
                     filledSegments: segment,
-                    totalSegments: 5,
+                    totalSegments: segmentsPerBar,
                     tint: .blue
                 )
             }
@@ -61,11 +84,16 @@ struct WaterBarView: View {
 }
 
 /// Labelled steps bar — icon, delta, segmented bar.
+///
+/// `segmentsPerBar` comes from the active tank's `stepsSegmentsPerBar`
+/// (= journey's segment count). A 5-segment "Quiet Pond" journey reads
+/// "3/5"; a 10-segment "Titanic Descent" reads "3/10".
 struct StepsBarView: View {
 
     let segment: Int
     let stepDelta: Int
     let stepBudget: Int
+    let segmentsPerBar: Int
 
     var body: some View {
         HStack(spacing: 12) {
@@ -84,7 +112,7 @@ struct StepsBarView: View {
                 }
                 SegmentedBarView(
                     filledSegments: segment,
-                    totalSegments: 5,
+                    totalSegments: segmentsPerBar,
                     tint: .green
                 )
             }

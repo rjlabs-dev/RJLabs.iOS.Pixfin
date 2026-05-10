@@ -17,7 +17,7 @@ struct CreatureDetailFeatureTests {
             theme: .freshwater,
             scientificName: "Carassius auratus",
             conservationStatus: .leastConcern,
-            stageNames: [.stage1: "hatchling"],
+            growthStages: [GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling")],
             symbolPlaceholder: "fish.fill"
         )
         let tank = Tank(

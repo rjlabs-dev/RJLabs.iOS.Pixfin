@@ -12,6 +12,414 @@
           }
         }
       }
+    },
+    "GrowthStage.Adult" : {
+      "comment" : "Terminal life stage of species that don't have a 'mature' phase distinct from adulthood (sea star, octopus, gulper eel, giant squid)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adult"
+          }
+        }
+      }
+    },
+    "GrowthStage.Bipinnaria" : {
+      "comment" : "Sea star early planktonic larval stage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bipinnaria"
+          }
+        }
+      }
+    },
+    "GrowthStage.Brachiolaria" : {
+      "comment" : "Sea star late larval (settling) stage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brachiolaria"
+          }
+        }
+      }
+    },
+    "GrowthStage.BreedingColony" : {
+      "comment" : "Coral terminal stage — spawning-ready full-structure colony, releases gametes during the annual coral-spawning event",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breeding colony"
+          }
+        }
+      }
+    },
+    "GrowthStage.Elver" : {
+      "comment" : "Eel small just-pigmented juvenile stage between glass eel and full juvenile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elver"
+          }
+        }
+      }
+    },
+    "GrowthStage.Ephyra" : {
+      "comment" : "Cnidarian (jellyfish) free-swimming juvenile stage budded from the strobila",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ephyra"
+          }
+        }
+      }
+    },
+    "GrowthStage.Fry" : {
+      "comment" : "Egg-laying fish early free-swimming juvenile (post-hatchling)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fry"
+          }
+        }
+      }
+    },
+    "GrowthStage.GlassEel" : {
+      "comment" : "Eel transparent post-metamorphosis stage between leptocephalus and elver",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass eel"
+          }
+        }
+      }
+    },
+    "GrowthStage.Hatchling" : {
+      "comment" : "Egg-laying fish stage immediately after hatching",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatchling"
+          }
+        }
+      }
+    },
+    "GrowthStage.Juvenile" : {
+      "comment" : "Mid-life immature stage shared across most species",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juvenile"
+          }
+        }
+      }
+    },
+    "GrowthStage.JuvenileColony" : {
+      "comment" : "Coral mid-life colony stage — small visible colony with distinct branching, before mature structural form",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juvenile colony"
+          }
+        }
+      }
+    },
+    "GrowthStage.Larva" : {
+      "comment" : "Distinct planktonic larval stage of species that have one (blue tang, anglerfish, lanternfish)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larva"
+          }
+        }
+      }
+    },
+    "GrowthStage.Leptocephalus" : {
+      "comment" : "Eel-specific transparent ribbon-like or leaf-shaped larva (gulper eel, moray eel)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leptocephalus"
+          }
+        }
+      }
+    },
+    "GrowthStage.Mature" : {
+      "comment" : "Terminal stage of species with a sustained reproductive adulthood (most fish)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mature"
+          }
+        }
+      }
+    },
+    "GrowthStage.MatureColony" : {
+      "comment" : "Coral late-life colony stage — full structural form, before breeding stage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mature colony"
+          }
+        }
+      }
+    },
+    "GrowthStage.Medusa" : {
+      "comment" : "Jellyfish terminal stage — the free-swimming bell-shaped adult",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medusa"
+          }
+        }
+      }
+    },
+    "GrowthStage.Newborn" : {
+      "comment" : "Livebearer fish stage — born live, fully formed (guppy)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newborn"
+          }
+        }
+      }
+    },
+    "GrowthStage.Paralarva" : {
+      "comment" : "Cephalopod (octopus, squid) post-hatch larval stage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paralarva"
+          }
+        }
+      }
+    },
+    "GrowthStage.Planula" : {
+      "comment" : "Coral planktonic larva drifting in the current before settlement",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planula"
+          }
+        }
+      }
+    },
+    "GrowthStage.Polyp" : {
+      "comment" : "Cnidarian sessile early stage (jellyfish lifecycle)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polyp"
+          }
+        }
+      }
+    },
+    "GrowthStage.PrimaryPolyp" : {
+      "comment" : "Coral first individual polyp after substrate settlement, the seed of the colony",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primary polyp"
+          }
+        }
+      }
+    },
+    "GrowthStage.Settler" : {
+      "comment" : "Coral just-attached larva beginning metamorphosis on the substrate",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settler"
+          }
+        }
+      }
+    },
+    "GrowthStage.Strobila" : {
+      "comment" : "Jellyfish segmenting stage that buds off ephyrae",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strobila"
+          }
+        }
+      }
+    },
+    "GrowthStage.SubAdult" : {
+      "comment" : "Pre-mature stage shared across fish, sea star, octopus, squid",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sub-adult"
+          }
+        }
+      }
+    },
+    "GrowthStage.SubAdultMedusa" : {
+      "comment" : "Jellyfish near-mature medusa stage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sub-adult medusa"
+          }
+        }
+      }
+    },
+    "GrowthStage.YolkSacLarva" : {
+      "comment" : "Eel earliest post-hatch larval stage with attached yolk sac, barely mobile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolk-sac larva"
+          }
+        }
+      }
+    },
+    "GrowthStage.YoungColony" : {
+      "comment" : "Coral early-colony stage — a few polyps budded off the primary polyp",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Young colony"
+          }
+        }
+      }
+    },
+    "GrowthStage.YoungMedusa" : {
+      "comment" : "Jellyfish early free-swimming medusa stage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Young medusa"
+          }
+        }
+      }
+    },
+    "Journey.DeepSeaDescent.Description" : {
+      "comment" : "One-line description of the deep_sea_descent journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sink toward the abyss as your tank matures."
+          }
+        }
+      }
+    },
+    "Journey.DeepSeaDescent.Name" : {
+      "comment" : "Display name for the deep_sea_descent journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Sea Descent"
+          }
+        }
+      }
+    },
+    "Journey.FreshwaterDrift.Description" : {
+      "comment" : "One-line description of the freshwater_drift journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A calm pond, drifting alongside your day."
+          }
+        }
+      }
+    },
+    "Journey.FreshwaterDrift.Name" : {
+      "comment" : "Display name for the freshwater_drift journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freshwater Drift"
+          }
+        }
+      }
+    },
+    "Journey.TropicalReefSwim.Description" : {
+      "comment" : "One-line description of the tropical_reef_swim journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glide through coral on a sun-warmed reef."
+          }
+        }
+      }
+    },
+    "Journey.TropicalReefSwim.Name" : {
+      "comment" : "Display name for the tropical_reef_swim journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tropical Reef Swim"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

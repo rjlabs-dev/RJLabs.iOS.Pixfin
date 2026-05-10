@@ -56,9 +56,10 @@ extension SharedReaderKey where Self == AppStorageKey<SpeciesTheme?>.Default {
 extension SharedReaderKey where Self == FileStorageKey<[GalleryRecord]>.Default {
 
     /// Lifetime gallery — every matured creature the user has raised, in
-    /// archive order. Appended to when the active tank's water bar reaches
-    /// 5/5 (Tank's archive flow ships separately). File-backed in the App
-    /// Group container so widget + watch can mirror the roster.
+    /// archive order. Appended to when the active tank reaches its terminal
+    /// segments on both bars (AND-gated; Tank's archive flow ships
+    /// separately). File-backed in the App Group container so widget +
+    /// watch can mirror the roster.
     public static var galleryRecords: Self {
         Self[
             .fileStorage(AppGroup.containerURL.appending(path: "galleryRecords.json")),

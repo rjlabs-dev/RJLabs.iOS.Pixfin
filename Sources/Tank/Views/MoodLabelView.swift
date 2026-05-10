@@ -11,7 +11,8 @@ import SwiftUI
 struct MoodLabelView: View {
 
     let dayNumber: Int       // 1-based — the tank's first day reads "Day 1"
-    let waterSegment: Int    // 0...5
+    let waterSegment: Int    // 0...waterSegmentsPerBar
+    let waterSegmentsPerBar: Int
 
     var body: some View {
         HStack(spacing: 6) {
@@ -28,7 +29,7 @@ struct MoodLabelView: View {
     }
 
     private var moodKey: LocalizedStringKey {
-        switch ProgressionBudgets.mood(forWaterSegment: waterSegment) {
+        switch ProgressionBudgets.mood(forWaterSegment: waterSegment, segmentsPerBar: waterSegmentsPerBar) {
         case .sprouting:      return "Tank.Mood.Sprouting"
         case .settling:       return "Tank.Mood.Settling"
         case .reefForming:    return "Tank.Mood.ReefForming"

@@ -338,6 +338,7 @@ struct PaywallScreenContent: View {
     private var galleryTiles: [PaywallGalleryTileSpec] {
         [
             .init(icon: "paintpalette", titleKey: "Paywall.Gallery.Themes"),
+            .init(icon: "map.fill",     titleKey: "Paywall.Gallery.Journeys"),
             .init(icon: "fish.fill",    titleKey: "Paywall.Gallery.Species"),
             .init(icon: "archivebox",   titleKey: "Paywall.Gallery.Decor"),
         ]

@@ -49,7 +49,7 @@ struct ProgressionFeatureTests {
 
         await store.send(.start) {
             $0.lastWaterSegment = 1
-            $0.lastCreatureStage = .stage2
+            $0.lastStageIndex = 1
         }
 
         await store.finish()
@@ -57,10 +57,35 @@ struct ProgressionFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("start when water bar already at 5/5: marks tankCompleted as fired, no delegate")
-    func startCompletedTankNoDelegate() async {
+    @Test("start when both bars already at terminal segment: marks tankCompleted + stepsBarFilled as fired, no delegate")
+    func startBothBarsCompletedNoDelegate() async {
         let recorder = RecordingAnalyticsProvider()
         let tank = Self.tank1(waterLogCount: 15)
+        let store = TestStore(
+            initialState: Self.makeState(tank: tank, lifetimeSteps: 50_000)
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.start) {
+            $0.lastWaterSegment = 5
+            $0.lastStageIndex = 4
+            $0.hasFiredTankCompleted = true
+            $0.hasFiredStepsBarFilled = true
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("start when only water bar at terminal segment: tankCompleted NOT marked as fired (waiting on steps)")
+    func startWaterOnlyAtFullDoesNotMarkTankCompleted() async {
+        let recorder = RecordingAnalyticsProvider()
+        let tank = Self.tank1(waterLogCount: 15)
+        // Steps default to 0 — only water bar is full.
         let store = TestStore(
             initialState: Self.makeState(tank: tank)
         ) {
@@ -71,8 +96,10 @@ struct ProgressionFeatureTests {
 
         await store.send(.start) {
             $0.lastWaterSegment = 5
-            $0.lastCreatureStage = .stage5
-            $0.hasFiredTankCompleted = true
+            $0.lastStageIndex = 4
+            // Crucially: hasFiredTankCompleted stays false. The AND gate
+            // hasn't completed; when steps eventually hit their terminal
+            // segment, the `.stepsChanged` handler will fire the delegate.
         }
 
         await store.finish()
@@ -106,7 +133,7 @@ struct ProgressionFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("waterLogged crosses first segment: fires creatureAdvanced(.stage2)")
+    @Test("waterLogged crosses first segment: fires creatureAdvanced(fry, index: 1)")
     func waterLoggedCrossesFirstSegment() async {
         let recorder = RecordingAnalyticsProvider()
         let tank = Self.tank1(waterLogCount: 2)
@@ -120,10 +147,13 @@ struct ProgressionFeatureTests {
 
         await store.send(.waterLogged(Self.entry3)) {
             $0.$tank.withLock { $0?.waterLogs.append(Self.entry3) }
-            $0.lastCreatureStage = .stage2
+            $0.lastStageIndex = 1
             $0.lastWaterSegment = 1
         }
-        await store.receive(\.delegate.creatureAdvanced, .stage2)
+        await store.receive(
+            \.delegate.creatureAdvanced,
+            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[1], index: 1)
+        )
 
         await store.finish()
         let recorded = await recorder.commands
@@ -131,21 +161,26 @@ struct ProgressionFeatureTests {
             .track(.init(
                 id: .progressionCreatureAdvanced,
                 properties: [
-                    .creatureStage: .string("stage2"),
-                    .tankOrdinal:   .int(1),
+                    .creatureStage:      .string("fry"),
+                    .creatureStageIndex: .int(1),
+                    .tankOrdinal:        .int(1),
                 ]
             )),
         ])
     }
 
-    @Test("waterLogged 15th log: tank already at stage5, only tankCompleted fires")
-    func waterLoggedCompletesTank() async {
+    @Test("waterLogged 15th log when steps already at terminal segment: water lands as the second bar, fires tankCompleted")
+    func waterLoggedCompletesTankWhenStepsAlreadyFull() async {
         let recorder = RecordingAnalyticsProvider()
-        // Pre-populate state to mid-completion: 14 logs, segment 4, stage5
+        // Pre-populate state to mid-completion: 14 logs (segment 4 of the
+        // goldfish's 5-stage water bar), creature at the final stage index,
+        // and steps already at their terminal segment so the 15th log is
+        // the second-bar trigger.
         let tank = Self.tank1(waterLogCount: 14)
-        var state = Self.makeState(tank: tank)
+        var state = Self.makeState(tank: tank, lifetimeSteps: 50_000)
         state.lastWaterSegment = 4
-        state.lastCreatureStage = .stage5
+        state.lastStageIndex = 4
+        state.hasFiredStepsBarFilled = true
 
         let store = TestStore(initialState: state) {
             ProgressionFeature()
@@ -173,13 +208,42 @@ struct ProgressionFeatureTests {
         ])
     }
 
+    @Test("waterLogged 15th log when steps NOT yet at terminal segment: creature mature, tank waits on walking")
+    func waterLoggedAtMaturityWaitsOnSteps() async {
+        let recorder = RecordingAnalyticsProvider()
+        // 14 logs + 0 steps → mature stage reached via water alone, but the
+        // tank shouldn't archive yet because the steps bar is still empty.
+        let tank = Self.tank1(waterLogCount: 14)
+        var state = Self.makeState(tank: tank, lifetimeSteps: 0)
+        state.lastWaterSegment = 4
+        state.lastStageIndex = 4
+
+        let store = TestStore(initialState: state) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.waterLogged(Self.entry15)) {
+            $0.$tank.withLock { $0?.waterLogs.append(Self.entry15) }
+            $0.lastWaterSegment = 5
+            // hasFiredTankCompleted stays false — steps aren't at their
+            // terminal segment yet.
+        }
+        // No `.tankCompleted` delegate.
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
     @Test("waterLogged 12th log: stage4 → stage5, tank not yet complete")
     func waterLoggedReachesStage5BeforeCompletion() async {
         let recorder = RecordingAnalyticsProvider()
         let tank = Self.tank1(waterLogCount: 11)
         var state = Self.makeState(tank: tank)
         state.lastWaterSegment = 3
-        state.lastCreatureStage = .stage4
+        state.lastStageIndex = 3
 
         let store = TestStore(initialState: state) {
             ProgressionFeature()
@@ -189,10 +253,13 @@ struct ProgressionFeatureTests {
 
         await store.send(.waterLogged(Self.entry12)) {
             $0.$tank.withLock { $0?.waterLogs.append(Self.entry12) }
-            $0.lastCreatureStage = .stage5
+            $0.lastStageIndex = 4
             $0.lastWaterSegment = 4
         }
-        await store.receive(\.delegate.creatureAdvanced, .stage5)
+        await store.receive(
+            \.delegate.creatureAdvanced,
+            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[4], index: 4)
+        )
 
         await store.finish()
         let recorded = await recorder.commands
@@ -200,21 +267,24 @@ struct ProgressionFeatureTests {
             .track(.init(
                 id: .progressionCreatureAdvanced,
                 properties: [
-                    .creatureStage: .string("stage5"),
-                    .tankOrdinal:   .int(1),
+                    .creatureStage:      .string("mature"),
+                    .creatureStageIndex: .int(4),
+                    .tankOrdinal:        .int(1),
                 ]
             )),
         ])
     }
 
-    @Test("waterLogged past 5/5: state unchanged, surplus discarded")
+    @Test("waterLogged past terminal segment: state unchanged, surplus discarded")
     func waterLoggedSurplusDiscarded() async {
         let recorder = RecordingAnalyticsProvider()
         let tank = Self.tank1(waterLogCount: 15)
-        var state = Self.makeState(tank: tank)
+        // Both bars at their terminal segment — tank already AND-gate-completed.
+        var state = Self.makeState(tank: tank, lifetimeSteps: 50_000)
         state.lastWaterSegment = 5
-        state.lastCreatureStage = .stage5
+        state.lastStageIndex = 4
         state.hasFiredTankCompleted = true
+        state.hasFiredStepsBarFilled = true
 
         let store = TestStore(initialState: state) {
             ProgressionFeature()
@@ -249,7 +319,7 @@ struct ProgressionFeatureTests {
 
     // MARK: - .stepsChanged
 
-    @Test("stepsChanged below 5/5: no delegate")
+    @Test("stepsChanged below terminal segment: no delegate")
     func stepsChangedBelowFive() async {
         let recorder = RecordingAnalyticsProvider()
         let tank = Self.tank1(waterLogCount: 0)
@@ -268,8 +338,8 @@ struct ProgressionFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("stepsChanged crosses 5/5: fires stepsBarFilled")
-    func stepsChangedCrossesFive() async {
+    @Test("stepsChanged crosses terminal segment with water not yet full: only stepsBarFilled (tank waits on water)")
+    func stepsChangedCrossesFiveWaterIncomplete() async {
         let recorder = RecordingAnalyticsProvider()
         let tank = Self.tank1(waterLogCount: 0)
         let store = TestStore(
@@ -284,6 +354,7 @@ struct ProgressionFeatureTests {
             $0.hasFiredStepsBarFilled = true
         }
         await store.receive(\.delegate.stepsBarFilled)
+        // No `.tankCompleted` — water is at 0, AND gate not satisfied.
 
         await store.finish()
         let recorded = await recorder.commands
@@ -293,6 +364,49 @@ struct ProgressionFeatureTests {
                 properties: [
                     .tankOrdinal: .int(1),
                     .stepDelta:   .int(50_000),
+                ]
+            )),
+        ])
+    }
+
+    @Test("stepsChanged crosses terminal segment when water already at terminal: fires stepsBarFilled AND tankCompleted")
+    func stepsChangedCompletesTankWhenWaterAlreadyFull() async {
+        let recorder = RecordingAnalyticsProvider()
+        // Tank with water already at its terminal segment, creature already
+        // mature, steps now landing.
+        let tank = Self.tank1(waterLogCount: 15)
+        var state = Self.makeState(tank: tank, lifetimeSteps: 50_000)
+        state.lastWaterSegment = 5
+        state.lastStageIndex = 4
+
+        let store = TestStore(initialState: state) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsChanged) {
+            $0.hasFiredStepsBarFilled = true
+            $0.hasFiredTankCompleted = true
+        }
+        await store.receive(\.delegate.stepsBarFilled)
+        await store.receive(\.delegate.tankCompleted)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .progressionStepsBarFilled,
+                properties: [
+                    .tankOrdinal: .int(1),
+                    .stepDelta:   .int(50_000),
+                ]
+            )),
+            .track(.init(
+                id: .progressionTankCompleted,
+                properties: [
+                    .tankOrdinal:   .int(1),
+                    .waterLogCount: .int(15),
                 ]
             )),
         ])
@@ -344,7 +458,7 @@ struct ProgressionFeatureTests {
         let oldTank = Self.tank1(waterLogCount: 15)
         var state = Self.makeState(tank: oldTank)
         state.lastWaterSegment = 5
-        state.lastCreatureStage = .stage5
+        state.lastStageIndex = 4
         state.hasFiredTankCompleted = true
         state.hasFiredStepsBarFilled = true
 
@@ -358,7 +472,7 @@ struct ProgressionFeatureTests {
         await store.send(.tankStarted(newTank)) {
             $0.$tank.withLock { $0 = newTank }
             $0.lastWaterSegment = 0
-            $0.lastCreatureStage = .stage1
+            $0.lastStageIndex = 0
             $0.hasFiredTankCompleted = false
             $0.hasFiredStepsBarFilled = false
         }
@@ -383,18 +497,20 @@ extension ProgressionFeatureTests {
         return Calendar(identifier: .gregorian).date(from: c) ?? Date(timeIntervalSinceReferenceDate: 0)
     }()
 
+    fileprivate static let goldfishStages: [GrowthStage] = [
+        GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
+        GrowthStage(id: "fry",       nameKey: "GrowthStage.Fry"),
+        GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "sub_adult", nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "mature",    nameKey: "GrowthStage.Mature"),
+    ]
+
     fileprivate static let goldfish = Species(
         id: "goldfish",
         theme: .freshwater,
         scientificName: "Carassius auratus",
         conservationStatus: .leastConcern,
-        stageNames: [
-            .stage1: "hatchling",
-            .stage2: "fry",
-            .stage3: "juvenile",
-            .stage4: "sub-adult",
-            .stage5: "mature",
-        ],
+        growthStages: goldfishStages,
         symbolPlaceholder: "fish"
     )
 
@@ -462,7 +578,7 @@ extension ProgressionFeatureTests {
         tank: Tank? = nil,
         lifetimeSteps: Int = 0,
         lastWaterSegment: Int = 0,
-        lastCreatureStage: CreatureStage = .stage1,
+        lastStageIndex: Int = 0,
         hasFiredTankCompleted: Bool = false,
         hasFiredStepsBarFilled: Bool = false
     ) -> ProgressionFeature.State {
@@ -470,7 +586,7 @@ extension ProgressionFeatureTests {
             tank: Shared(value: tank),
             lifetimeSteps: Shared(value: lifetimeSteps),
             lastWaterSegment: lastWaterSegment,
-            lastCreatureStage: lastCreatureStage,
+            lastStageIndex: lastStageIndex,
             hasFiredTankCompleted: hasFiredTankCompleted,
             hasFiredStepsBarFilled: hasFiredStepsBarFilled
         )

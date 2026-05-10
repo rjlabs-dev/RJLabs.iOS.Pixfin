@@ -15,15 +15,40 @@ import Foundation
 ///    15/23/30 water logs).
 ///  - `companionSpecies` is the species the user picked at tank creation;
 ///    locked for the tank's lifetime.
+///  - `journeyID` is the id of the `Journey` the user is "swimming through"
+///    on this tank. Captured at creation (default per theme today; a
+///    "Pick a scene" picker step lands later) and immutable for the tank's
+///    life — switching journeys mid-tank would break the segment-by-segment
+///    keyframe progression. The id is a string (rather than an embedded
+///    `Journey` value) so the bundled catalog can stay the source of truth
+///    and a journey's visual data can ship richer in later releases without
+///    a Tank migration. Renderers fall back to
+///    `JourneyRepository.defaultJourney(for: theme)` if the id is unknown.
+///  - `waterSegmentsPerBar` is the species's growth-stage count, snapshotted
+///    at tank creation. Drives the **water bar's** segment count: a 5-stage
+///    goldfish renders 5 segments, a 6-stage future jellyfish renders 6.
+///    Segment N of the water bar corresponds 1:1 to growth stage N — the
+///    bar IS the creature's growth bar. Snapshotted (rather than re-read
+///    from `companionSpecies.stageCount` at render time) so a future
+///    species-catalog update that rebalances stage counts doesn't change
+///    the visual contract of an in-flight tank or an archived gallery
+///    record.
+///  - `stepsSegmentsPerBar` is the journey's segment count, snapshotted at
+///    tank creation. Drives the **steps bar's** segment count: a default
+///    5-segment journey renders 5 segments, a future complex 10-segment
+///    Titanic descent renders 10. Snapshotted (rather than re-read from
+///    the bundled journey catalog) so an in-flight tank's bar density is
+///    locked even if the catalog ships a v1.x revision changing the count.
 ///
 /// Mutable fields:
 ///  - `waterLogs` — appended by ProgressionFeature as the user logs water.
 ///    The lifetime hydration log lives separately in `HydrationRepository`;
 ///    this list is the per-tank slice that drives the water bar and
 ///    tank-completion gate.
-///  - `completedAt` — set when the water bar reaches 5/5 and the creature
-///    matures. Stays `nil` for the tank's active life. Once non-nil the tank
-///    is archived to the gallery and surplus water logs are dropped.
+///  - `completedAt` — set when both bars reach their terminal segment and
+///    the creature matures. Stays `nil` for the tank's active life. Once
+///    non-nil the tank is archived to the gallery and surplus water logs
+///    are dropped.
 ///  - `companionName` — the user's chosen name for the central creature.
 ///    Set at tank creation, editable via the active-tank rename window
 ///    (long-press creature → name edit) but frozen at archive time.
@@ -37,6 +62,9 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
     public let tankStartStepsSnapshot: Int
     public let tankOrdinal: Int
     public let companionSpecies: Species
+    public let journeyID: String
+    public let waterSegmentsPerBar: Int
+    public let stepsSegmentsPerBar: Int
     public var companionName: String
     public var waterLogs: [HydrationEntry]
     public var decorPlacements: [DecorPlacement]
@@ -48,6 +76,9 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         tankStartStepsSnapshot: Int,
         tankOrdinal: Int,
         companionSpecies: Species,
+        journeyID: String = "",
+        waterSegmentsPerBar: Int = 5,
+        stepsSegmentsPerBar: Int = 5,
         companionName: String = "",
         waterLogs: [HydrationEntry] = [],
         decorPlacements: [DecorPlacement] = [],
@@ -58,15 +89,60 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.tankStartStepsSnapshot = tankStartStepsSnapshot
         self.tankOrdinal = tankOrdinal
         self.companionSpecies = companionSpecies
+        self.journeyID = journeyID
+        self.waterSegmentsPerBar = max(1, waterSegmentsPerBar)
+        self.stepsSegmentsPerBar = max(1, stepsSegmentsPerBar)
         self.companionName = companionName
         self.waterLogs = waterLogs
         self.decorPlacements = decorPlacements
         self.completedAt = completedAt
     }
 
-    /// Whether the tank has reached `mature` and been archived. Derived from
-    /// `completedAt` — call sites read this instead of tracking a separate
-    /// phase enum, so persistence (`@Shared(.fileStorage) Tank?`) stays
-    /// single-blob without a parallel state field.
+    /// Whether the tank has reached its terminal segment on both bars and
+    /// been archived. Derived from `completedAt` — call sites read this
+    /// instead of tracking a separate phase enum, so persistence
+    /// (`@Shared(.fileStorage) Tank?`) stays single-blob without a parallel
+    /// state field.
     public var isCompleted: Bool { completedAt != nil }
+
+    // MARK: Codable
+
+    /// Custom decoder so a persisted tank from a build that pre-dates any
+    /// of the additive fields (`journeyID`, `waterSegmentsPerBar`,
+    /// `stepsSegmentsPerBar`) still decodes — each defaults sensibly. Keep
+    /// this decoder additive — any future field added below should use
+    /// `decodeIfPresent` with a sensible default for the same reason.
+    /// Pre-`journeyID` tanks fall back to the theme's default journey at
+    /// render time; pre-segments tanks fall back to the v1 default count
+    /// of 5, matching the global constant they were created under.
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case startedAt
+        case tankStartStepsSnapshot
+        case tankOrdinal
+        case companionSpecies
+        case journeyID
+        case waterSegmentsPerBar
+        case stepsSegmentsPerBar
+        case companionName
+        case waterLogs
+        case decorPlacements
+        case completedAt
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try c.decode(UUID.self, forKey: .id)
+        self.startedAt = try c.decode(Date.self, forKey: .startedAt)
+        self.tankStartStepsSnapshot = try c.decode(Int.self, forKey: .tankStartStepsSnapshot)
+        self.tankOrdinal = try c.decode(Int.self, forKey: .tankOrdinal)
+        self.companionSpecies = try c.decode(Species.self, forKey: .companionSpecies)
+        self.journeyID = try c.decodeIfPresent(String.self, forKey: .journeyID) ?? ""
+        self.waterSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .waterSegmentsPerBar) ?? 5)
+        self.stepsSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .stepsSegmentsPerBar) ?? 5)
+        self.companionName = try c.decode(String.self, forKey: .companionName)
+        self.waterLogs = try c.decode([HydrationEntry].self, forKey: .waterLogs)
+        self.decorPlacements = try c.decode([DecorPlacement].self, forKey: .decorPlacements)
+        self.completedAt = try c.decodeIfPresent(Date.self, forKey: .completedAt)
+    }
 }

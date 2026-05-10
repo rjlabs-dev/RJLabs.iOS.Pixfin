@@ -1,12 +1,38 @@
 import Foundation
 
+/// A bundled marine species — fish, octopus, jellyfish, squid, sea star, etc.
+///
+/// **Growth stages are species-defined.** Real marine biology has different
+/// numbers of recognizable life stages per taxon: a goldfish has the
+/// hatchling → fry → juvenile → sub-adult → mature progression (5), an
+/// octopus has paralarva → juvenile → sub-adult → adult → mature (5), a
+/// jellyfish realistically has many more (planula → polyp → ephyra →
+/// medusa, with sub-stages along the way). Pegging every species to a
+/// fixed 5-stage enum loses that biological texture and forces a future
+/// "real" jellyfish (6 stages) to either fake it or break a global enum.
+///
+/// Each `Species` ships its own ordered list of `GrowthStage`s, ordered
+/// from newborn to mature. The water bar's segment count for a tank
+/// snapshots `growthStages.count` at tank creation — so a 7-stage species
+/// renders a 7-segment water bar, with each segment crossing matching one
+/// growth-stage advance. Different species → different bar density. The
+/// total tank effort (water-log budget) is set by `tankOrdinal` and
+/// remains the same regardless of species; only the *granularity* of
+/// feedback varies. A more-staged species gives the user more frequent
+/// stage-advance celebrations along the way to the same completion.
 public struct Species: Hashable, Codable, Sendable, Identifiable {
 
     public let id: String
     public let theme: SpeciesTheme
     public let scientificName: String
     public let conservationStatus: ConservationStatus
-    public let stageNames: [CreatureStage: String]
+
+    /// Ordered list of growth stages from newborn to mature, **at least
+    /// one entry**. The last entry is the visible-mature state at tank
+    /// completion. Length is the species's contribution to the water bar's
+    /// segment count.
+    public let growthStages: [GrowthStage]
+
     public let symbolPlaceholder: String
     public let imageAssetName: String?
 
@@ -15,7 +41,7 @@ public struct Species: Hashable, Codable, Sendable, Identifiable {
         theme: SpeciesTheme,
         scientificName: String,
         conservationStatus: ConservationStatus,
-        stageNames: [CreatureStage: String],
+        growthStages: [GrowthStage],
         symbolPlaceholder: String,
         imageAssetName: String? = nil
     ) {
@@ -23,10 +49,65 @@ public struct Species: Hashable, Codable, Sendable, Identifiable {
         self.theme = theme
         self.scientificName = scientificName
         self.conservationStatus = conservationStatus
-        self.stageNames = stageNames
+        self.growthStages = growthStages
         self.symbolPlaceholder = symbolPlaceholder
         self.imageAssetName = imageAssetName
     }
+
+    /// The number of growth stages this species defines. Used as the
+    /// water bar's segment count when a tank is created with this species
+    /// (snapshotted into `Tank.waterSegmentsPerBar`). At least 1; bundled
+    /// catalog guarantees ≥ 4 for v1.
+    public var stageCount: Int { growthStages.count }
+
+    /// Returns the growth stage at a given segment index, clamped to the
+    /// species's stage range. Segment 0 → newborn, segment N (= stageCount)
+    /// → mature (the terminal stage; tank completion fires there). Out-of-
+    /// range indices clamp rather than crash so a snapshot-stored segment
+    /// from a future build that briefly went beyond the range still renders.
+    public func growthStage(forWaterSegment segment: Int) -> GrowthStage {
+        // Empty `growthStages` is a build-time bug, but the placeholder
+        // keeps the renderer alive instead of crashing the home tab.
+        guard !growthStages.isEmpty else { return .placeholder }
+        let clamped = max(0, min(growthStages.count - 1, segment))
+        return growthStages[clamped]
+    }
+}
+
+/// A single growth phase of a marine species.
+///
+/// Identified by a stable id (used in analytics, persisted in
+/// `Tank` / `GalleryRecord` references when needed) plus a localization
+/// key the renderer resolves to a user-visible name. Per-species, ordered.
+///
+/// Replaces the previous fixed `CreatureStage` enum (stage1…stage5). The
+/// design rule is: the species owns its growth-stage vocabulary; the
+/// progression layer just counts and advances through whatever the species
+/// declares. A jellyfish with 6 stages and a goldfish with 5 stages render
+/// through the exact same renderer; the only difference is `growthStages.count`.
+public struct GrowthStage: Hashable, Codable, Sendable, Identifiable {
+
+    /// Stable snake_case id, e.g. `"hatchling"`, `"polyp"`, `"medusa"`.
+    /// Used in analytics events and as the key for any future per-stage
+    /// lookups (e.g. localized stage names, stage-specific decor unlocks).
+    /// Never change an id after a species ships — see `Journey`'s permanent
+    /// registry rule for the same reasoning.
+    public let id: String
+
+    /// Localization key resolved against the SharedUI bundle's
+    /// `Localizable.xcstrings`. Convention: `"GrowthStage.<id>.Name"`.
+    /// Stored as a key (not a literal) so stage names stay localizable.
+    public let nameKey: String
+
+    public init(id: String, nameKey: String) {
+        self.id = id
+        self.nameKey = nameKey
+    }
+
+    /// Last-resort fallback used by `Species.growthStage(forWaterSegment:)`
+    /// when a malformed bundle ships a species with zero growth stages.
+    /// Renders an empty stage so the rest of the tank scene stays readable.
+    public static let placeholder = GrowthStage(id: "", nameKey: "")
 }
 
 public enum ConservationStatus: String, Hashable, Codable, Sendable, CaseIterable {
@@ -36,12 +117,4 @@ public enum ConservationStatus: String, Hashable, Codable, Sendable, CaseIterabl
     case endangered
     case criticallyEndangered
     case dataDeficient
-}
-
-public enum CreatureStage: String, Hashable, Codable, Sendable, CaseIterable {
-    case stage1
-    case stage2
-    case stage3
-    case stage4
-    case stage5
 }

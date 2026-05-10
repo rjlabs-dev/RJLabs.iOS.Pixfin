@@ -18,7 +18,7 @@ struct EncyclopediaFeatureTests {
         theme: .freshwater,
         scientificName: "Carassius auratus",
         conservationStatus: .leastConcern,
-        stageNames: [:],
+        growthStages: [],
         symbolPlaceholder: "fish.fill"
     )
 
@@ -27,7 +27,7 @@ struct EncyclopediaFeatureTests {
         theme: .tropicalReef,
         scientificName: "Amphiprion ocellaris",
         conservationStatus: .leastConcern,
-        stageNames: [:],
+        growthStages: [],
         symbolPlaceholder: "fish.fill"
     )
 
@@ -36,7 +36,7 @@ struct EncyclopediaFeatureTests {
         theme: .deepSea,
         scientificName: "Melanocetus johnsonii",
         conservationStatus: .dataDeficient,
-        stageNames: [:],
+        growthStages: [],
         symbolPlaceholder: "fish.fill"
     )
 

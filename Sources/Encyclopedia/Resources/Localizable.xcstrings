@@ -483,6 +483,62 @@
         }
       }
     },
+    "Encyclopedia.Species.coral.Description" : {
+      "comment" : "Coral — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A colonial cnidarian that builds vast reef structures from limestone secreted by thousands of cooperating polyps."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.coral.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each coral colony starts as a single polyp that buds copies of itself, eventually forming branched structures meters across."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.coral.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most reef-building corals host photosynthetic algae inside their tissues — a partnership that gives them their colours and most of their energy."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.coral.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Many species spawn once a year, all on the same night, releasing eggs and sperm in a synchronized cloud across whole reefs."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.coral.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coral"
+          }
+        }
+      }
+    },
     "Encyclopedia.Species.giantSquid.Description" : {
       "comment" : "Giant Squid — short intro paragraph",
       "extractionState" : "manual",
@@ -927,6 +983,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sea Star"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.snowflakeMoray.Description" : {
+      "comment" : "Snowflake Moray Eel — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A peaceful reef-dwelling moray patterned in cream and black, named for the snowflake-like markings along its body."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.snowflakeMoray.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their leaf-shaped leptocephalus larvae can drift in open ocean currents for months before settling onto a reef."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.snowflakeMoray.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlike many morays, snowflakes specialize in crushing shells — their blunt teeth let them hunt crabs, shrimp, and small molluscs."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.snowflakeMoray.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morays have a second set of jaws inside their throat that lurch forward to pull prey down — one of the most unusual feeding mechanisms among fish."
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.snowflakeMoray.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snowflake Moray"
           }
         }
       }

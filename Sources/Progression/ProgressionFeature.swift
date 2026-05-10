@@ -8,16 +8,21 @@ import Sharing
 /// The metric → growth rules layer.
 ///
 /// Non-UI leaf reducer. Reads the active `Tank` and the user's lifetime step
-/// count from `@Shared`, derives per-bar segments and the creature's stage,
-/// and emits delegate actions on threshold crossings:
+/// count from `@Shared`, derives per-bar segments and the creature's growth
+/// stage, and emits delegate actions on threshold crossings:
 ///
-///  - `creatureAdvanced(.stageN)` — fires once per stage transition. Multiple
-///     delegates may fire from a single water log if the log crosses more
-///     than one segment (rare; possible on tank #2 fractional thresholds).
-///  - `tankCompleted` — fires when the water bar reaches 5/5. One-shot per
-///     tank. After firing, surplus water logs are dropped.
-///  - `stepsBarFilled` — fires when the steps bar reaches 5/5. One-shot per
-///     tank; motivational only, doesn't gate completion.
+///  - `creatureAdvanced(stage, index:)` — fires once per stage transition.
+///     Multiple delegates may fire from a single water log if the log
+///     crosses more than one segment (rare; possible on tank #2 fractional
+///     thresholds, more likely on a high-stage-count species like
+///     jellyfish).
+///  - `tankCompleted` — fires when both bars reach their tank-specific
+///     terminal segment (`tank.waterSegmentsPerBar` and
+///     `tank.stepsSegmentsPerBar`). One-shot per tank. After firing,
+///     surplus water logs are dropped.
+///  - `stepsBarFilled` — fires when the steps bar reaches its terminal
+///     segment. One-shot per tank; motivational only, doesn't gate
+///     completion on its own.
 ///
 /// `TankFeature` will compose this reducer via `Scope` and forward
 /// `WaterLogFeature.delegate(.logged(entry))` and
@@ -35,7 +40,13 @@ public struct ProgressionFeature {
         @Shared public var lifetimeSteps: Int
 
         public var lastWaterSegment: Int
-        public var lastCreatureStage: CreatureStage
+        /// Index into the active tank's species's growth-stage array. Used
+        /// to detect cross-stage transitions across reducer cycles. Reset
+        /// to 0 on `.tankStarted`. Always read with `species.growthStages`
+        /// in mind — a stale index from a previous tank would point into
+        /// the wrong species's stage list, which is why `.tankStarted`
+        /// zeros it.
+        public var lastStageIndex: Int
         public var hasFiredTankCompleted: Bool
         public var hasFiredStepsBarFilled: Bool
 
@@ -48,14 +59,14 @@ public struct ProgressionFeature {
             tank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
             lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
             lastWaterSegment: Int = 0,
-            lastCreatureStage: CreatureStage = .stage1,
+            lastStageIndex: Int = 0,
             hasFiredTankCompleted: Bool = false,
             hasFiredStepsBarFilled: Bool = false
         ) {
             self._tank = tank
             self._lifetimeSteps = lifetimeSteps
             self.lastWaterSegment = lastWaterSegment
-            self.lastCreatureStage = lastCreatureStage
+            self.lastStageIndex = lastStageIndex
             self.hasFiredTankCompleted = hasFiredTankCompleted
             self.hasFiredStepsBarFilled = hasFiredStepsBarFilled
         }
@@ -71,9 +82,37 @@ public struct ProgressionFeature {
 
     @CasePathable
     public enum Delegate: Equatable, Sendable {
-        case creatureAdvanced(CreatureStage)
+        /// Stage advance event. Carries the species-defined `GrowthStage`
+        /// the creature just reached plus its index in
+        /// `species.growthStages`. The index is what tests assert against
+        /// for stable diffs; the `GrowthStage` value is what UI / analytics
+        /// surfaces consume.
+        ///
+        /// Wrapped in a struct (rather than a `(GrowthStage, Int)` tuple)
+        /// so the associated value is `Equatable` / `Hashable` —
+        /// `TestStore.receive(_:_:)` requires that for value-match overloads,
+        /// and Swift tuples never conform to those protocols even when their
+        /// component types do.
+        case creatureAdvanced(CreatureStageAdvance)
         case tankCompleted
         case stepsBarFilled
+    }
+
+    /// Payload for `.creatureAdvanced` delegates. Public so callers (Tank
+    /// reducer's progression handler, snapshot/reducer tests) can construct
+    /// it explicitly when asserting expected delegates.
+    public struct CreatureStageAdvance: Hashable, Sendable {
+        /// The growth stage the creature just reached. Indexed via
+        /// `species.growthStages[index]` at emit time.
+        public let stage: GrowthStage
+        /// Position of `stage` within the species's `growthStages` array.
+        /// 0 = newborn-equivalent, `species.stageCount - 1` = mature/terminal.
+        public let index: Int
+
+        public init(stage: GrowthStage, index: Int) {
+            self.stage = stage
+            self.index = index
+        }
     }
 
     public var body: some ReducerOf<Self> {
@@ -85,33 +124,43 @@ public struct ProgressionFeature {
                 return .none
 
             case .waterLogged(let entry):
-                guard state.tank != nil else { return .none }
+                guard let tank = state.tank else { return .none }
                 guard !state.hasFiredTankCompleted else { return .none }
 
                 state.$tank.withLock { $0?.waterLogs.append(entry) }
 
+                let waterSegments = tank.waterSegmentsPerBar
+                let stepsSegments = tank.stepsSegmentsPerBar
+                let species = tank.companionSpecies
+
                 let newSegment = state.computedWaterSegment
-                let newStage = ProgressionBudgets.creatureStage(forWaterSegment: newSegment)
+                let newStageIdx = ProgressionBudgets.growthStageIndex(
+                    forWaterSegment: newSegment,
+                    species: species
+                )
 
                 var effects: [Effect<Action>] = []
 
                 // Stage advance(s) first. Multi-stage crossing emits one
                 // delegate per intermediate stage so analytics counts every
                 // stage the user actually reached.
-                let oldStage = state.lastCreatureStage
-                let allStages = CreatureStage.allCases
-                if let oldIdx = allStages.firstIndex(of: oldStage),
-                   let newIdx = allStages.firstIndex(of: newStage),
-                   newIdx > oldIdx {
-                    for stage in allStages[(oldIdx + 1)...newIdx] {
-                        effects.append(.send(.delegate(.creatureAdvanced(stage))))
+                let oldStageIdx = state.lastStageIndex
+                if newStageIdx > oldStageIdx {
+                    for idx in (oldStageIdx + 1)...newStageIdx {
+                        let stage = species.growthStage(forWaterSegment: idx)
+                        let advance = CreatureStageAdvance(stage: stage, index: idx)
+                        effects.append(.send(.delegate(.creatureAdvanced(advance))))
                     }
-                    state.lastCreatureStage = newStage
+                    state.lastStageIndex = newStageIdx
                 }
 
-                // Tank completion fires after stage advances so analytics
-                // sees maturation before lock when the 15th log lands.
-                if newSegment == ProgressionBudgets.segmentsPerBar
+                // Tank completion is AND-gated: both water and steps must
+                // be at their respective terminal segments. Whichever bar
+                // lands second triggers the delegate. Here we check after
+                // a water log; the steps side checks symmetrically in
+                // `.stepsChanged`.
+                if newSegment == waterSegments
+                    && state.computedStepsSegment == stepsSegments
                     && !state.hasFiredTankCompleted {
                     state.hasFiredTankCompleted = true
                     effects.append(.send(.delegate(.tankCompleted)))
@@ -122,16 +171,37 @@ public struct ProgressionFeature {
                 return effects.isEmpty ? .none : .concatenate(effects)
 
             case .stepsChanged:
-                guard state.tank != nil else { return .none }
-                guard !state.hasFiredStepsBarFilled else { return .none }
+                guard let tank = state.tank else { return .none }
+
+                let waterSegments = tank.waterSegmentsPerBar
+                let stepsSegments = tank.stepsSegmentsPerBar
 
                 let newStepsSegment = state.computedStepsSegment
-                guard newStepsSegment == ProgressionBudgets.segmentsPerBar else {
-                    return .none
+
+                var effects: [Effect<Action>] = []
+
+                // First-time-fill of the steps bar fires the motivational
+                // milestone delegate. Independent of completion gating —
+                // the user can hit terminal steps before water and still see
+                // the celebration even though the tank waits on water.
+                if newStepsSegment == stepsSegments
+                    && !state.hasFiredStepsBarFilled {
+                    state.hasFiredStepsBarFilled = true
+                    effects.append(.send(.delegate(.stepsBarFilled)))
                 }
 
-                state.hasFiredStepsBarFilled = true
-                return .send(.delegate(.stepsBarFilled))
+                // Tank completion symmetric check: if steps just landed at
+                // their terminal segment and water is already at its
+                // terminal segment, this is the second-bar completion that
+                // triggers archival.
+                if newStepsSegment == stepsSegments
+                    && state.computedWaterSegment == waterSegments
+                    && !state.hasFiredTankCompleted {
+                    state.hasFiredTankCompleted = true
+                    effects.append(.send(.delegate(.tankCompleted)))
+                }
+
+                return effects.isEmpty ? .none : .concatenate(effects)
 
             case .tankStarted(let newTank):
                 state.$tank.withLock { $0 = newTank }
@@ -144,12 +214,13 @@ public struct ProgressionFeature {
         }
         .analytics { state, action in
             switch action {
-            case let .delegate(.creatureAdvanced(stage)):
+            case let .delegate(.creatureAdvanced(advance)):
                 return [.track(.init(
                     id: .progressionCreatureAdvanced,
                     properties: [
-                        .creatureStage: .string(stage.rawValue),
-                        .tankOrdinal:   .int(state.tank?.tankOrdinal ?? 0),
+                        .creatureStage:      .string(advance.stage.id),
+                        .creatureStageIndex: .int(advance.index),
+                        .tankOrdinal:        .int(state.tank?.tankOrdinal ?? 0),
                     ]
                 ))]
 
@@ -191,23 +262,25 @@ extension ProgressionFeature.State {
         return max(0, lifetimeSteps - tank.tankStartStepsSnapshot)
     }
 
-    /// Number of water-bar 1/5 thresholds crossed for the active tank.
-    /// Returns 0 when there's no active tank.
+    /// Number of water-bar thresholds crossed for the active tank,
+    /// `0…tank.waterSegmentsPerBar`. Returns 0 when there's no active tank.
     public var computedWaterSegment: Int {
         guard let tank else { return 0 }
         return ProgressionBudgets.waterSegment(
             logCount: tank.waterLogs.count,
-            tankOrdinal: tank.tankOrdinal
+            tankOrdinal: tank.tankOrdinal,
+            segmentsPerBar: tank.waterSegmentsPerBar
         )
     }
 
-    /// Number of steps-bar 1/5 thresholds crossed for the active tank.
-    /// Returns 0 when there's no active tank.
+    /// Number of steps-bar thresholds crossed for the active tank,
+    /// `0…tank.stepsSegmentsPerBar`. Returns 0 when there's no active tank.
     public var computedStepsSegment: Int {
         guard let tank else { return 0 }
         return ProgressionBudgets.stepsSegment(
             stepDelta: stepDelta,
-            tankOrdinal: tank.tankOrdinal
+            tankOrdinal: tank.tankOrdinal,
+            segmentsPerBar: tank.stepsSegmentsPerBar
         )
     }
 
@@ -216,10 +289,29 @@ extension ProgressionFeature.State {
     /// for crossings that already happened while the app was closed.
     fileprivate mutating func syncFromCurrent() {
         let waterSeg = computedWaterSegment
+        let stepsSeg = computedStepsSegment
         self.lastWaterSegment = waterSeg
-        self.lastCreatureStage = ProgressionBudgets.creatureStage(forWaterSegment: waterSeg)
-        self.hasFiredTankCompleted = (waterSeg == ProgressionBudgets.segmentsPerBar)
-        self.hasFiredStepsBarFilled = (computedStepsSegment == ProgressionBudgets.segmentsPerBar)
+        if let tank {
+            self.lastStageIndex = ProgressionBudgets.growthStageIndex(
+                forWaterSegment: waterSeg,
+                species: tank.companionSpecies
+            )
+        } else {
+            self.lastStageIndex = 0
+        }
+        // Tank completion is AND-gated on both bars, so the "already fired"
+        // flag is only true when both bars are at their tank-specific
+        // terminal segment. A water-only-full tank at app launch still has
+        // `tankCompleted` ready to fire when steps eventually catch up;
+        // mirror for steps-only-full.
+        if let tank {
+            self.hasFiredTankCompleted = (waterSeg == tank.waterSegmentsPerBar
+                && stepsSeg == tank.stepsSegmentsPerBar)
+            self.hasFiredStepsBarFilled = (stepsSeg == tank.stepsSegmentsPerBar)
+        } else {
+            self.hasFiredTankCompleted = false
+            self.hasFiredStepsBarFilled = false
+        }
     }
 
     /// Resets crossing memory to the start-of-tank defaults. Called from
@@ -227,7 +319,7 @@ extension ProgressionFeature.State {
     /// tank's terminal state.
     fileprivate mutating func resetCrossingMemory() {
         self.lastWaterSegment = 0
-        self.lastCreatureStage = .stage1
+        self.lastStageIndex = 0
         self.hasFiredTankCompleted = false
         self.hasFiredStepsBarFilled = false
     }

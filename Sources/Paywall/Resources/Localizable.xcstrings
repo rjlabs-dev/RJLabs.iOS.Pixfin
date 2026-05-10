@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything in Free · Tropical Reef + Deep Sea themes · 10 marine species (vs Free's 3 fish) · All 3 encyclopedias · Premium decor · Unlimited roster"
+            "value" : "Everything in Free · Tropical Reef + Deep Sea themes · 12 marine species (vs Free's 3 freshwater) · Premium journeys · All 3 encyclopedias · Premium decor · Unlimited roster"
           }
         }
       }
@@ -265,6 +265,18 @@
         }
       }
     },
+    "Paywall.Gallery.Journeys" : {
+      "comment" : "Gallery tile label — premium journeys category (per-segment scripted scene shifts the tank moves through as the steps bar fills)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journeys"
+          }
+        }
+      }
+    },
     "Paywall.Gallery.Species" : {
       "comment" : "Gallery tile label — expanded paid-tier marine species roster (octopus, jellyfish, sea star, etc.)",
       "extractionState" : "manual",
@@ -404,7 +416,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Subscribe to unlock premium themes, the full marine roster, and exclusive decor."
+            "value" : "Subscribe to unlock premium themes, journeys, the full marine roster, and exclusive decor."
           }
         }
       }

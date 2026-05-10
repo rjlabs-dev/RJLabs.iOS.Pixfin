@@ -173,6 +173,7 @@ public struct TankFeature {
     @Dependency(\.hydrationRepository)   var hydrationRepository
     @Dependency(\.notificationsService)  var notificationsService
     @Dependency(\.reviewPromptService)   var reviewPromptService
+    @Dependency(\.journeyRepository)     var journeyRepository
     @Dependency(\.date.now)              var now
     @Dependency(\.uuid)                  var uuid
 
@@ -224,10 +225,20 @@ extension TankFeature {
             return .send(.delegate(.openNewTankFlow))
 
         case let .newTankConfirmed(theme, species, name):
+            // v1: journey is auto-defaulted from the theme. A future "Pick a
+            // scene" step lands as a third pushed feature in the new-tank
+            // navigation stack and would pass an explicit journey id through
+            // `.newTankConfirmed`. Schema is already ready for that — the
+            // tank stores `journeyID` as a string and renderers tolerate
+            // unknown ids by falling back to the default.
+            let journey = journeyRepository.defaultJourney(for: theme)
             state.beginNewTank(
                 theme: theme,
                 species: species,
                 name: name,
+                journeyID: journey.id,
+                waterSegmentsPerBar: species.stageCount,
+                stepsSegmentsPerBar: journey.segmentsPerBar,
                 now: now,
                 tankID: uuid()
             )
@@ -377,6 +388,9 @@ extension TankFeature {
                 creatureName: archived.companionName,
                 species: archived.companionSpecies,
                 theme: archived.companionSpecies.theme,
+                journeyID: archived.journeyID,
+                waterSegmentsPerBar: archived.waterSegmentsPerBar,
+                stepsSegmentsPerBar: archived.stepsSegmentsPerBar,
                 startedAt: archived.startedAt,
                 completedAt: completionDate,
                 daysToComplete: daysToComplete,
@@ -486,11 +500,17 @@ extension TankFeature {
             return [.track(.init(id: .tankPillDaysTapped))]
 
         case let .newTankConfirmed(theme, species, _):
+            // The journey id picked at creation is part of the funnel — even
+            // in v1 where it's auto-defaulted, tracking it lets us see how
+            // future "Pick a scene" drop-off changes the distribution. When
+            // the picker step ships, the same property will carry whichever
+            // journey the user explicitly chose.
             return [.track(.init(
                 id: .tankCreated,
                 properties: [
                     .theme:       .string(theme.analyticsName),
                     .speciesId:   .string(species.id),
+                    .journeyId:   .string(state.currentTank?.journeyID ?? ""),
                     .tankOrdinal: .int(state.lifetimeTanksStarted + 1),
                 ]
             ))]
@@ -501,6 +521,7 @@ extension TankFeature {
                 id: .tankArchivedToGallery,
                 properties: [
                     .tankOrdinal:    .int(tank.tankOrdinal),
+                    .journeyId:      .string(tank.journeyID),
                     .waterLogCount:  .int(tank.waterLogs.count),
                 ]
             ))]
@@ -553,10 +574,17 @@ extension TankFeature.State {
     /// correct, then snapshots the current lifetime steps so the per-tank
     /// steps bar reads 0 on day 1. Records today's DayKey so a tank-creation
     /// counts as an active day even if the user doesn't log water on it.
+    /// `journeyID`, `waterSegmentsPerBar` (= species's stage count), and
+    /// `stepsSegmentsPerBar` (= journey's segment count) are captured
+    /// immutably for the tank's life — see `Tank` field doc for the
+    /// rationale on each.
     mutating func beginNewTank(
         theme: SpeciesTheme,
         species: Species,
         name: String,
+        journeyID: String,
+        waterSegmentsPerBar: Int,
+        stepsSegmentsPerBar: Int,
         now: Date,
         tankID: UUID,
         calendar: Calendar = .current
@@ -568,6 +596,9 @@ extension TankFeature.State {
             tankStartStepsSnapshot: lifetimeSteps,
             tankOrdinal: nextOrdinal,
             companionSpecies: species,
+            journeyID: journeyID,
+            waterSegmentsPerBar: waterSegmentsPerBar,
+            stepsSegmentsPerBar: stepsSegmentsPerBar,
             companionName: name,
             waterLogs: [],
             decorPlacements: DecorDefaults.starterPlacements(for: theme),
@@ -634,6 +665,17 @@ struct ActiveTankContent: View {
     let tank: Tank
 
     @Dependency(\.date.now) private var now
+    @Dependency(\.journeyRepository) private var journeyRepository
+
+    /// Resolves the tank's journey from the bundled catalog. Falls back to
+    /// the theme's default journey if the id is unknown — this is the
+    /// safety net for tanks persisted under an older bundle version
+    /// (`Tank.journeyID` may decode to `""` for those) and for any future
+    /// rollback situation where a referenced journey was removed.
+    private var journey: Journey {
+        journeyRepository.journey(id: tank.journeyID)
+            ?? journeyRepository.defaultJourney(for: tank.companionSpecies.theme)
+    }
 
     var body: some View {
         ScrollView {
@@ -641,7 +683,9 @@ struct ActiveTankContent: View {
                 topRow
                 TankSceneView(
                     tank: tank,
-                    waterSegment: store.progression.computedWaterSegment
+                    journey: journey,
+                    waterSegment: store.progression.computedWaterSegment,
+                    stepsSegment: store.progression.computedStepsSegment
                 )
                 .onLongPressGesture {
                     store.send(.creatureLongPressed)
@@ -673,7 +717,8 @@ struct ActiveTankContent: View {
             }
             MoodLabelView(
                 dayNumber: TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now),
-                waterSegment: store.progression.computedWaterSegment
+                waterSegment: store.progression.computedWaterSegment,
+                waterSegmentsPerBar: tank.waterSegmentsPerBar
             )
         }
     }
@@ -683,12 +728,14 @@ struct ActiveTankContent: View {
             WaterBarView(
                 segment: store.progression.computedWaterSegment,
                 logCount: tank.waterLogs.count,
-                logBudget: ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal)
+                logBudget: ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal),
+                segmentsPerBar: tank.waterSegmentsPerBar
             )
             StepsBarView(
                 segment: store.progression.computedStepsSegment,
                 stepDelta: store.progression.stepDelta,
-                stepBudget: ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)
+                stepBudget: ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal),
+                segmentsPerBar: tank.stepsSegmentsPerBar
             )
         }
         .padding(16)

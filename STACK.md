@@ -167,9 +167,9 @@ This shape is chosen specifically because Pixfin ships **three Apple targets in 
 Pixfin/
 ├── Package.swift                    // single package, ~15 internal targets
 ├── Sources/
-│   ├── Models/                      // Tank, Companion (marine creature), Entitlements, @Shared keys — zero internal deps
+│   ├── Models/                      // Tank, Companion (marine creature), Journey + Keyframe + ParticleConfig, Entitlements, @Shared keys — zero internal deps
 │   ├── SharedUI/                    // DesignTokens, reusable components — depends on Models
-│   ├── AppDependencies/             // HealthKitClient, StoreKitClient, etc. — depends on Models
+│   ├── AppDependencies/             // HealthKitClient, StoreKitClient, SpeciesRepository, JourneyRepository, etc. — depends on Models
 │   ├── AppTesting/                  // shared test helpers (Theme, DeviceConfig, Inert*/Unimplemented* stubs, SnapshotAlertOverlay) — only test targets depend on it
 │   │
 │   ├── Paywall/                     // leaf — depends on Models, SharedUI, AppDependencies
@@ -377,7 +377,11 @@ The retrofit cost of doing CloudKit third rather than first is low: keys are one
 
 ### 5.3 Creature gallery rule: metadata only, sprite-atlas re-render, no thumbnail cache
 
-**Each archived tank is a ~1 KB JSON record** (theme ID, creature name + species, decor item IDs + positions, completion stats, randomization seed). **The gallery cell renders only the matured creature sprite at ~80×80 px against a theme-tinted backdrop, drawn from the bundled sprite atlas — never persisted as an image asset.** Decor / full tank scene composition happens only on demand inside `CreatureDetailView` (per FEATURES.md §3.9), gated behind a tap.
+**Each archived tank is a ~1 KB JSON record** (theme ID, journey ID, creature name + species, decor item IDs + positions, completion stats, randomization seed). **The gallery cell renders only the matured creature sprite at ~80×80 px against a theme-tinted backdrop, drawn from the bundled sprite atlas — never persisted as an image asset.** Decor / full tank scene composition happens only on demand inside `CreatureDetailView` (per FEATURES.md §3.9), gated behind a tap.
+
+**Journeys follow the same by-id rule.** `Tank.journeyID` and `GalleryRecord.journeyID` are stable string references; the actual `Journey` / `Keyframe` / `ParticleConfig` data lives in `BundledJourneyRepository`'s in-app catalog (see FEATURES.md §3.8.1). A "re-render this tank" path inside `CreatureDetailView` reads the journey at render time from the catalog, so a v1.2 visual upgrade to the same journey id automatically benefits older archived tanks without any user-storage churn. The tradeoff is the **permanent registry rule**: once a journey ships and a tank references it, the catalog entry must remain in the bundle forever (retire by flipping `isPremium`, never by deleting). Catalog entries are tiny — three default journeys are ~1 KB total — so the bundle-size cost of permanence is negligible.
+
+**Per-tank bar density is snapshotted, not derived.** `Tank.waterSegmentsPerBar` (= the species's growth-stage count) and `Tank.stepsSegmentsPerBar` (= the journey's segment count) are captured into the `Tank` at creation and immutable for the tank's life. The same fields live on `GalleryRecord`. The reason is the same as for `journeyID`: the bundled catalog can ship revisions (e.g., v1.2 ships a 6-stage jellyfish where v1.0 had 5), but the user's in-flight tank — and any archived gallery record — must keep rendering through the segment density it was created with. Looking up `species.growthStages.count` at render time would change the segment count of a tank mid-flight whenever the catalog ships a stage revision, breaking the user's bar UI. Snapshotting the count locks the contract.
 
 This is the architectural rule that keeps a paid user's lifetime gallery storage trivial:
 

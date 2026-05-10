@@ -106,6 +106,44 @@ public struct UnimplementedSpeciesRepository: SpeciesRepository {
     }
 }
 
+/// Synchronous repo, so there's no Inert variant — Inert is for async work
+/// that should suspend forever. Tests that need a working journey lookup
+/// override with `BundledJourneyRepository.shared` (the live impl); tests
+/// that should NOT touch the catalog use this Unimplemented variant to fail
+/// loudly if any rendering code accidentally asks for journey data.
+///
+/// `defaultJourney(for:)` is non-Optional so it must return a Journey even
+/// after calling `Issue.record`. The fallback Journey here has no
+/// keyframes — any renderer that uses it gets `Keyframe.placeholder` from
+/// `Journey.keyframe(at:)`, so the Issue is recorded but the test doesn't
+/// also crash on a force-unwrap downstream.
+public struct UnimplementedJourneyRepository: JourneyRepository {
+    public init() {}
+    public func allJourneys() -> [Journey] {
+        Issue.record("JourneyRepository.allJourneys should not be called in this test")
+        return []
+    }
+    public func journeys(in theme: SpeciesTheme) -> [Journey] {
+        Issue.record("JourneyRepository.journeys(in:) should not be called in this test")
+        return []
+    }
+    public func journey(id: Journey.ID) -> Journey? {
+        Issue.record("JourneyRepository.journey(id:) should not be called in this test")
+        return nil
+    }
+    public func defaultJourney(for theme: SpeciesTheme) -> Journey {
+        Issue.record("JourneyRepository.defaultJourney(for:) should not be called in this test")
+        return Journey(
+            id: "",
+            theme: theme,
+            keyframes: [],
+            isPremium: false,
+            displayNameKey: "",
+            descriptionKey: ""
+        )
+    }
+}
+
 public struct UnimplementedHydrationRepository: HydrationRepository {
     public init() {}
     public func entries(on date: Date) async throws -> [HydrationEntry] {
