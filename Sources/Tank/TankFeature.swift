@@ -265,7 +265,12 @@ extension TankFeature {
         // MARK: WaterLog sheet
 
         case .viewWaterLogsTapped:
-            state.waterLog = WaterLogFeature.State()
+            // Pass the dependency-controlled `now` rather than letting
+            // `WaterLogFeature.State.init`'s default `Date()` fire — the
+            // default reads the real wall clock, which makes test diffs
+            // flake by milliseconds (the test's expected closure and the
+            // reducer call `Date()` at slightly different moments).
+            state.waterLog = WaterLogFeature.State(entryDate: now)
             return .none
 
         case let .waterLog(.presented(.delegate(.logged(entry)))):
@@ -324,6 +329,12 @@ extension TankFeature {
             return .none
 
         case .daysPillTapped:
+            // TODO: push `StatsFeature` onto the navigation stack once it
+            // ships. v1 cut: rolling-7-day steps bar chart (PixelPot-style
+            // weekly view). Lives in `Sources/Stats/` as a new SPM target.
+            // Days pill is the entry point. Build then add a Path case
+            // `case stats(StatsFeature)` to TankNavigationStackFeature and
+            // route this action to append it.
             return .none
 
         // MARK: Completion celebration
@@ -643,20 +654,26 @@ struct ActiveTankContent: View {
         }
     }
 
+    // Pills sit on their own row right-aligned above the mood label so the
+    // mood string and pills never compete for horizontal space. Putting them
+    // on the same row used to compress pills below their natural width on
+    // narrower iPhones, which collapsed the count text into a vertical strip.
     private var topRow: some View {
-        HStack(alignment: .center, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Spacer()
+                QuickStatPillsView(
+                    creaturesRaised: store.galleryRecords.count,
+                    decorUnlocked: -1,                       // Catalog not built yet — render "—".
+                    daysActive: store.daysActive.count,
+                    onCreaturesTap: { store.send(.galleryPillTapped) },
+                    onDecorTap:    { store.send(.decorPillTapped) },
+                    onDaysTap:     { store.send(.daysPillTapped) }
+                )
+            }
             MoodLabelView(
                 dayNumber: TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now),
                 waterSegment: store.progression.computedWaterSegment
-            )
-            Spacer()
-            QuickStatPillsView(
-                creaturesRaised: store.galleryRecords.count,
-                decorUnlocked: -1,                       // Catalog not built yet — render "—".
-                daysActive: store.daysActive.count,
-                onCreaturesTap: { store.send(.galleryPillTapped) },
-                onDecorTap:    { store.send(.decorPillTapped) },
-                onDaysTap:     { store.send(.daysPillTapped) }
             )
         }
     }
@@ -727,7 +744,7 @@ struct CompletedTankContent: View {
     }
 
     private var topRow: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack {
             Spacer()
             QuickStatPillsView(
                 creaturesRaised: store.galleryRecords.count,

@@ -134,13 +134,13 @@
       }
     },
     "Onboarding.HealthKit.Subtitle" : {
-      "comment" : "Onboarding screen 4 — subhead",
+      "comment" : "Onboarding screen 4 — subhead. Mentions the canonical 250 mL sample size so users see in Apple Health what each Pixfin water log writes (volume isn't tracked in-app, but HealthKit's `dietaryWater` API requires a quantity).",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We'll read your steps from Apple Health and write your water intake back. We never share this data."
+            "value" : "We'll read your steps from Apple Health and write your water intake back. Each log writes 250 mL (about one cup). We never share this data."
           }
         }
       }

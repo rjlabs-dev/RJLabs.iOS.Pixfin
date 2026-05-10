@@ -42,9 +42,10 @@ AppFeature (root)
 ├── WaterLogFeature              // manual water entry + reminders
 ├── HealthSyncFeature            // HealthKit read/write coordinator
 ├── GalleryFeature               // creature-roster collection (one matured creature — fish or non-fish — per archived tank)
-├── ThemePickerFeature           // tank theme picker (subscriber-gated for premium themes)
+├── ThemePickerFeature           // tank theme picker (subscriber-gated for premium themes); also `SpeciesPickerFeature` + `CreatureNamingFeature` for the new-tank flow's later steps
 ├── DecorStoreFeature            // decor catalog + drag-to-place inside tank
 ├── EncyclopediaFeature          // browsable species reference (educational layer)
+├── StatsFeature                 // v1 weekly stats screen — rolling 7-day step bar chart (PixelPot-style); pushed from Tank's days pill
 ├── SettingsFeature              // permissions, units, notifications
 ├── OnboardingFeature            // permission sequence
 └── PaywallFeature               // subscription purchase + restore
@@ -177,13 +178,14 @@ Pixfin/
 │   ├── Progression/                 // leaf (metric → growth rules)
 │   ├── WaterLog/                    // leaf
 │   ├── HealthSync/                  // leaf (background coordinator, no UI surface)
+│   ├── Stats/                       // leaf — weekly stats screen, reads HealthKit via AppDependencies (uses SwiftUI Charts for the bar chart)
 │   ├── Onboarding/                  // leaf — built
 │   │
-│   ├── ThemePicker/                 // → Paywall
+│   ├── ThemePicker/                 // → Paywall   (also hosts `SpeciesPickerFeature` + `CreatureNamingFeature` for the new-tank flow's later steps)
 │   ├── DecorStore/                  // → Paywall
 │   ├── CreatureDetail/              // → Encyclopedia
 │   │
-│   ├── Tank/                        // → CreatureSimulation, Progression, CreatureDetail, WaterLog, ThemePicker, DecorStore
+│   ├── Tank/                        // → CreatureSimulation, Progression, CreatureDetail, WaterLog, ThemePicker, DecorStore, Stats
 │   ├── Gallery/                     // → Encyclopedia
 │   ├── Settings/                    // → Paywall, ThemePicker
 │   │
@@ -480,7 +482,7 @@ Returns Timeline of TankEntry snapshots (every 15min for next hour)
 - **App Store Privacy Nutrition Label declares "Data Not Used to Track You"** — strongest possible privacy posture.
 - **One less Settings entry.** No "Tracking & Ads" row needed (per FEATURES.md §3.17).
 
-**Consequences for the IAP funnel:** the "remove ads" lever doesn't exist, so subscription pitches lean on premium themes, decor catalog, all-encyclopedias access, expanded paid-tier species roster (10 marine creatures vs free's 3 fish), and unlimited gallery (per FEATURES.md §4 "What subscription unlocks"). Advanced stats and the original personality archetype system were both considered for v1.0 but deferred to v2 backlog (§6.8 / §6.9) — the existing paid levers carry the value proposition.
+**Consequences for the IAP funnel:** the "remove ads" lever doesn't exist, so subscription pitches lean on premium themes, decor catalog, all-encyclopedias access, expanded paid-tier species roster (10 marine creatures vs free's 3 fish), and unlimited gallery (per FEATURES.md §4 "What subscription unlocks"). The full advanced `InsightsView` (per-tank breakdowns, day-of-week heatmap, personal records, water+steps cross-correlation) and the original personality archetype system were both considered as additional paid levers for v1.0 but deferred to v2 backlog (§6.8 / §6.9) — the basic weekly stats screen still ships in v1 as a free-tier surface, the v2 `InsightsView` is the layered-on paid upsell. The existing paid levers carry the v1 value proposition.
 
 ---
 

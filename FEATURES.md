@@ -432,7 +432,7 @@ This preserves §5 principle 1 (*never punish the user* — no rug-pull on compl
   - **Decor items unlocked** (encourages catalog completion, ties to §3.13)
   - **Days active** (streak-adjacent without the streak-loss punishment that violates §5 principle 1)
 - **Liquid Glass material** for the pill backgrounds (per STACK.md §3.0); concentric corner radii match the surrounding tank card
-- Each pill is **tappable** to navigate to the corresponding detail surface: Tanks → Gallery, Decor → Decor Store, Days → expanded stats
+- Each pill is **tappable** to navigate to the corresponding detail surface: Tanks → Gallery, Decor → Decor Store, Days → `StatsFeature` (the v1 weekly stats screen, see §3.19)
 - *(A fourth subscriber-only pill showing "Days remaining in this seasonal pack" was considered alongside seasonal drops — both deferred to v2 backlog per §6.)*
 
 ### 3.16 — Paywall presentation
@@ -504,6 +504,18 @@ LEGAL
 - **Localized via String Catalog** (per STACK.md §3.3) — every section header and row label lives in `Localizable.xcstrings`.
 - **Liquid Glass treatment** on grouped list backgrounds (per STACK.md §3.0).
 
+### 3.19 — Weekly stats screen (v1)
+
+- **Source / inspiration:** PixelPot's weekly stats card — single screen showing a 7-day bar chart of daily step counts with the period average above the chart and a Share affordance below. Pixfin matches that shape for v1.
+- **Surface:** `StatsFeature` lives in `Sources/Stats/` as its own SPM target. Pushed onto the Tank tab's `NavigationStack` from the §3.15 "Days active" pill — system back chevron handles dismissal (per TCA.md §6.7 / §7.1, no custom close button on pushed screens).
+- **Data window:** **rolling last 7 days** (not Mon–Sun current week). Every day shows a fully-populated bar regardless of when in the week the user opens the screen. Date range header reads e.g. *"May 4 – May 10"*; bars are labelled by their day-of-week abbreviation underneath.
+- **Metric:** **steps only in v1.0.** Each bar shows that day's cumulative step count from HealthKit; the screen header shows the 7-day average above the chart. Water bars on the same screen are deferred — adding them is a v1.1 polish if user feedback wants it (the §3.15 days pill is the only entry point; users with no HealthKit grant see an empty state explaining the prerequisite).
+- **Rendering:** SwiftUI's built-in `Charts` framework — no third-party dependency. One `BarMark` per day, daily count rendered as an annotation above each bar.
+- **Data source:** extends `HealthKitService` with a per-day aggregation method (e.g., `dailySteps(forDaysBack: Int) async throws -> [DayCount]`) backed by `HKStatisticsCollectionQuery` at `.day` interval granularity. The existing `cumulativeSteps(since:)` is unchanged — that one drives the home-tab steps-bar; the new method drives the chart.
+- **Share button:** TODO no-op for v1, mirroring the tank-completion share button (real `ImageRenderer` composite lands in a follow-up alongside the §3.9 three-place share).
+- **Subscription gating:** **none.** Basic weekly stats are a free-tier surface; the subscriber-only `InsightsView` (§6 v2 backlog item 8) extends this with day-of-week heatmaps, per-tank breakdowns, personal records, and a 30-day window option as a paid lever. v1 stays free-and-simple.
+- **Empty state:** if the user has no HealthKit grant or no step data, render a neutral "Connect Apple Health to see your weekly steps" message with a deep-link to Settings → Permissions. No error styling — the user simply hasn't opted in yet.
+
 ### 3.18 — Light + dark mode support
 
 - **Source:** standard iOS HIG expectation; system-wide Appearance preference users expect every well-built app to honor.
@@ -552,7 +564,7 @@ Switches to standard 30% only if/when annual revenue exceeds $1M.
 - All three encyclopedias (Freshwater + Tropical Reef + Deep Sea)
 - Premium decor catalog (~50% of decor items at launch; the other ~50% unlocks via gameplay progression for free users)
 
-*(Advanced stats — weekly habit patterns, day-of-week heatmaps, per-fish tank breakdowns, personal records — was considered for v1.0 but deferred to the §6 v2 backlog. The other paid levers above are strong enough on their own; advanced stats is post-launch polish.)*
+*(The full advanced `InsightsView` — day-of-week heatmaps, per-fish tank breakdowns, personal records, tank-growth correlation — was considered as a subscriber-only paid lever for v1.0 but deferred to the §6 v2 backlog. A basic weekly stats screen ships in v1 as a free-tier surface (§3.19); the v2 InsightsView extends it with the heatmap / per-tank / records layers as a paid upsell. The other paid levers above are strong enough on their own for v1; advanced insights is post-launch polish.)*
 
 ### Free tier (always usable)
 
@@ -656,7 +668,7 @@ Ordered by evidence strength, then estimated value:
 
 7. **[Inference] Apple Health "trends" widget** (weekly habit pattern overlaid on tank growth) — no review evidence. My synthesis; could be a strong engagement loop, but unvalidated.
 
-8. **[Inference] Advanced stats screen** (subscriber-only) — `InsightsView` with 30-day step + water bar charts, day-of-week habit heatmap, per-fish tank breakdowns (days to complete, peak day, daily-effort distribution), and personal records (fastest tank, longest active streak, max steps/water in a day). Optional v1.1+ extension: tank-growth correlation chart overlaying fish growth-stage line against step + water bars across the tank's lifecycle. **Deferred from v1.0** — the other paid levers (premium themes, expanded paid-tier species roster, premium decor, all encyclopedias, unlimited gallery) are strong enough alone for v1.0; advanced stats is post-launch polish. Surface via a 4th subscriber-only "Insights" pill on the Home top-bar (§3.15) + a Settings entry, both opening the same modal sheet. UI surface and data sources are already covered by HealthKit + the per-tank gallery records, so the implementation is mostly chart engineering, not data engineering.
+8. **[Inference] Advanced `InsightsView`** (subscriber-only, v2 extension of v1 stats) — extends the v1 weekly stats screen (§3.19) with day-of-week habit heatmap, per-tank breakdowns (days to complete, peak day, daily-effort distribution per archived tank), personal records (fastest tank, longest active streak, max steps/water in a day), tank-growth correlation chart (fish growth-stage line overlaid on step + water bars across a tank's lifecycle), and a 30-day window option alongside the v1 rolling 7-day chart. Adds water bars to the same chart surface alongside the v1 steps-only view. Surface via a 4th subscriber-only "Insights" pill on the Home top-bar (§3.15) + a Settings entry, both pushing the same expanded-insights screen. **Deferred from v1.0** — the v1 weekly stats screen is the free-tier baseline; the v2 `InsightsView` is the paid-tier upsell layered on top. UI surface and data sources are already covered by HealthKit + the per-tank gallery records, so the implementation is mostly chart engineering, not data engineering.
 
 9. **[Inference] Personality archetype system** — originally proposed as a subscriber-only behavioral flavor system (Curious / Calm / Bold / Shy / Drifting) with subtle effects on creature movement and reaction animations, plus a personality picker in the next-tank flow and a corner badge in the gallery. **Deferred from v1.0** — adds engineering surface (per-archetype animation tuning, picker UI, gallery badge layout) and content surface (per-species archetype availability table) for marginal value over the naming + species-roster levers already shipping in §3.12 + §3.7.1. Reconsider only if post-launch reviews ask for it. The original §3.7.1 archetype availability table is intentionally not preserved here — should the system return, re-derive availability from biology fresh.
 

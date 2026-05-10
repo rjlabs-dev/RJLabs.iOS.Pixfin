@@ -49,10 +49,23 @@ public struct TankNavigationStackFeature {
                 state.path.append(.speciesPicker(SpeciesPickerFeature.State(theme: theme)))
                 return .none
 
-            // Locked-theme tap → pop the flow and present the paywall on Tank.
-            case .path(.element(let id, action: .themePicker(.delegate(.subscribePromptTapped)))):
-                state.path.pop(from: id)
+            // Locked-theme tap → present the paywall on Tank without popping
+            // the theme picker. Paywall is a sheet on Tank, so it overlays
+            // the pushed theme picker; dismissing it returns the user to the
+            // picker with their stack position intact.
+            case .path(.element(_, action: .themePicker(.delegate(.subscribePromptTapped)))):
                 state.tank.presentPaywall()
+                return .none
+
+            // Successful paywall purchase → propagate the fresh entitlement
+            // down to any pushed theme picker on the stack so its locked-theme
+            // states refresh in place. Tank's own reducer also handles this
+            // delegate (sets `state.tank.entitlement`, dismisses the sheet);
+            // this case fans the same value into the path's cached copies.
+            case let .tank(.paywall(.presented(.delegate(.subscribed(entitlement))))):
+                for id in state.path.ids {
+                    state.path[id: id, case: \.themePicker]?.reduce(entitlement: entitlement)
+                }
                 return .none
 
             // Species step Continue → push the naming step.

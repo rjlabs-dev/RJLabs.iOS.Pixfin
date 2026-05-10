@@ -395,5 +395,6 @@ private struct StubNotificationsService: NotificationsService {
         body: String
     ) async throws {}
     func cancelAllReminders() async {}
+    func scheduleMilestone(title: String, body: String, after delay: TimeInterval) async throws {}
 }
 

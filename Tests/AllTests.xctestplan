@@ -116,6 +116,34 @@
         "identifier" : "GalleryTests",
         "name" : "GalleryTests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
+        "identifier" : "TankTests",
+        "name" : "TankTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
+        "identifier" : "CreatureSimulationTests",
+        "name" : "CreatureSimulationTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
+        "identifier" : "CreatureDetailTests",
+        "name" : "CreatureDetailTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
+        "identifier" : "DecorStoreTests",
+        "name" : "DecorStoreTests"
+      }
     }
   ],
   "version" : 1

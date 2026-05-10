@@ -428,6 +428,7 @@ private struct StubNotificationsService: NotificationsService {
     }
 
     func cancelAllReminders() async {}
+    func scheduleMilestone(title: String, body: String, after delay: TimeInterval) async throws {}
 }
 
 private actor CapturingNotificationsService: NotificationsService {
@@ -449,4 +450,6 @@ private actor CapturingNotificationsService: NotificationsService {
     func cancelAllReminders() async {
         lastScheduledIDs = []
     }
+
+    func scheduleMilestone(title: String, body: String, after delay: TimeInterval) async throws {}
 }

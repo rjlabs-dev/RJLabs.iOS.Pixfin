@@ -41,10 +41,9 @@ extension DependencyValues {
     }
 
     public enum SubscriptionServiceKey: DependencyKey {
-        public static let liveValue: any SubscriptionService & Sendable = MockSubscriptionServiceFreeTier.shared
+        public static let liveValue: any SubscriptionService & Sendable = MockSubscriptionServicePaidTier.shared
     }
 }
-
 
 public struct MockSubscriptionServiceFreeTier: SubscriptionService {
 

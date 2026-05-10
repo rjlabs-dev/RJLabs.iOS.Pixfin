@@ -566,6 +566,7 @@ private struct StubNotificationsService: NotificationsService {
     func isAuthorized() async -> Bool { authorized }
     func scheduleReminders(_ reminders: [HydrationReminder], title: String, body: String) async throws {}
     func cancelAllReminders() async {}
+    func scheduleMilestone(title: String, body: String, after delay: TimeInterval) async throws {}
 }
 
 private struct StubError: Error {}

@@ -286,37 +286,37 @@
       }
     },
     "Tank.Pill.CreaturesRaised" : {
-      "comment" : "Caption under the lifetime-creatures-raised pill",
+      "comment" : "VoiceOver label for the lifetime-creatures-raised pill (icon + count visually); the value is read alongside the count.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "raised"
+            "value" : "Creatures raised"
           }
         }
       }
     },
     "Tank.Pill.DaysActive" : {
-      "comment" : "Caption under the days-active pill",
+      "comment" : "VoiceOver label for the days-active pill (icon + count visually); the value is read alongside the count.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "days"
+            "value" : "Days active"
           }
         }
       }
     },
     "Tank.Pill.DecorUnlocked" : {
-      "comment" : "Caption under the decor-unlocked pill",
+      "comment" : "VoiceOver label for the decor-unlocked pill (icon + count visually); the value is read alongside the count.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "decor"
+            "value" : "Decor unlocked"
           }
         }
       }

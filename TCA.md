@@ -1602,6 +1602,26 @@ Test files use `@testable import <Feature>` to reach `internal` symbols. State s
 
 **Don't expose stored properties as `public`** just to make tests easier. The package boundary is the encapsulation; `internal` + `@testable` is the canonical pairing.
 
+### 13.4 Every test target must be listed in `AllTests.xctestplan`
+
+When you add a new `.testTarget(...)` to `Package.swift`, add a matching entry to `Tests/AllTests.xctestplan` in the **same change**. The xctestplan is the canonical "all tests" run target — anything not listed there silently doesn't run when developers (or CI) hit ⌘U on the AllTests scheme. A test target that builds and passes its own `swift test` invocation but isn't in the xctestplan is invisible to the team's actual test workflow, which means it rots until someone notices a regression in production.
+
+The entry shape:
+
+```json
+{
+  "target" : {
+    "containerPath" : "container:",
+    "identifier" : "<Name>Tests",
+    "name" : "<Name>Tests"
+  }
+}
+```
+
+`containerPath` is always `"container:"` (the package itself); `identifier` and `name` both match the `name:` argument of the `.testTarget(...)` declaration in `Package.swift`. The two strings are duplicated by Xcode's tooling — keep them in sync.
+
+**PR-review heuristic:** every `.testTarget(name: "FooTests", ...)` line in `Package.swift` must appear in `Tests/AllTests.xctestplan`. Treat a missing entry as a build failure — it's the equivalent of code that compiles but isn't reachable from `main`. The same rule applies to *renaming* a test target: update both files in lockstep.
+
 ---
 
 ## 14. Localization

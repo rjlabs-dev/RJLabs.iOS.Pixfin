@@ -34,6 +34,14 @@ public struct ThemePickerFeature {
         }
 
         var canContinue: Bool { selectedTheme != nil }
+
+        /// Public surface for the parent (TankNavigationStack) to push a
+        /// fresh entitlement down after a successful paywall purchase, so
+        /// previously-locked themes immediately render unlocked without the
+        /// user having to leave and re-enter the picker.
+        public mutating func reduce(entitlement: Entitlement) {
+            self.entitlement = entitlement
+        }
     }
 
     public enum Action: BindableAction, Sendable {
@@ -138,18 +146,27 @@ public struct ThemePickerView: View {
 
     public var body: some View {
         ScrollView {
-            VStack(spacing: 28) {
-                header
-                themeList
-                continueButton
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 24)
+            ThemePickerScreenContent(store: store)
         }
         .background(.background)
         .navigationTitle(Text("ThemePicker.Title", bundle: .module))
         .navigationBarTitleDisplayMode(.large)
         .onLoad { store.send(.onLoad) }
+    }
+}
+
+struct ThemePickerScreenContent: View {
+
+    @Bindable var store: StoreOf<ThemePickerFeature>
+
+    var body: some View {
+        VStack(spacing: 28) {
+            header
+            themeList
+            continueButton
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 24)
     }
 
     private var header: some View {
