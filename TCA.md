@@ -544,14 +544,19 @@ That's the entire close-button. SwiftUI renders the X glyph at the platform-corr
 
 | Role | When to use | What SwiftUI renders |
 |---|---|---|
-| `.close` | Sheet / push X-button. Fires `closeTapped → delegate(.dismissed)` in the reducer. | X glyph + system "Close" accessibility label |
+| `.close` | **Sheet root only.** Fires `closeTapped → delegate(.dismissed)` in the reducer. Pushed screens never need this — see the rule below. | X glyph + system "Close" accessibility label |
 | `.cancel` | Explicit "Cancel" button in a confirmation dialog or alert. | "Cancel" text label, secondary styling |
 | `.destructive` | Buttons whose action removes data. Pixfin has none in v1 (see [feedback_no_destructive_actions](feedback_no_destructive_actions.md)) — listed for completeness. | Red text, destructive prominence |
 
 **Drop the manual `.accessibilityLabel(...)` override and its xcstrings key.** The role's system label is already localized; piling a custom `<Feature>.CTA.Close` key on top is redundant work and an extra string to maintain. Use a custom label only when the button's role differs from its visible meaning (rare).
 
+**Pushed screens never get a close button.** When a feature is presented by being pushed onto a parent's `NavigationStack` (via `Path` element or `.navigationDestination(item:)`), `NavigationStack` already supplies a system back chevron in the leading toolbar position — that *is* the dismissal affordance. Adding `Button(role: .close)` to a pushed screen creates two competing exits in the same toolbar (the system chevron + the X), which looks broken. If a screen is presented in **both** sheet and push contexts, design the screen *without* the close button and let the sheet caller wrap it: `.sheet(item:) { childStore in NavigationStack { FeatureView(store: childStore) } }` so the sheet root inherits the same back-chevron-only affordance. Single source of truth for dismissal at the screen's root step.
+
+This also means a feature presented exclusively via push doesn't need a `closeTapped` action or a `.delegate(.dismissed)` case at all — system back clears the binding (`@Presents` optional → nil, or `StackState` element popped), which TCA's `.ifLet` / `.forEach` cleans up automatically with no reducer round-trip. Don't keep `closeTapped` as dead code "for future use"; remove it and re-add when a real close button comes back.
+
 **When NOT to use `Button(role:)`:**
 
+- Pushed screens (per the rule above) — system back chevron is the close affordance.
 - Primary CTAs (e.g., "Subscribe", "Continue", "Start tank") — these are app-specific, not system-semantic. Use the standard `Button { ... } label: { Text("Feature.CTA.Continue", bundle: .module) }` form.
 - Buttons with custom artwork (sprites, gradient backgrounds) — `Button { ... } label: { ... }` so you control the label.
 - Toolbar items that hand-pick a system symbol (e.g. `share`, `info.circle`) — those don't have a `ButtonRole`, so use the standard form.
@@ -575,6 +580,53 @@ Button {
 ---
 
 ## 7. The `*NavigationStackFeature` pattern
+
+### 7.1 Sheets for one-shots, push for linear multi-step flows
+
+> **Multi-step *linear* flows belong on a `NavigationStack`, not stacked sheets.** A sequential progression where each step advances toward a single end goal (theme → species → naming → confirm; list → detail → edit) wants the system back chevron at every level, slide transitions, and a stable "I'm N steps deep" mental model. Don't fake that with modals on top of modals — push the whole flow onto a parent stack.
+
+**Sheets compose fine when each layer is a leaf.** Sheet-from-sheet is *not* universally banned — it's the natural shape when the inner sheet is a one-shot configuration / secondary screen related to the outer sheet, not a step in a linear progression. Example: `WaterLogFeature` (manage today's logs) presents `WaterRemindersFeature` (set reminder times) as a second sheet. Both are self-contained, both dismiss with swipe-down, the relationship is "configure an aspect of the parent" rather than "step N of N." iOS handles this correctly and Apple's own apps do it routinely.
+
+**Use push when:**
+
+- The flow has clear sequential steps the user advances through (theme → species → naming → confirm).
+- Each step needs its own back-button-to-previous-step navigation.
+- The list-detail pattern applies (the `*NavigationStackFeature` triple in §7.2).
+- A reused feature needs to land in a stack from one parent and a sheet from another — design it push-only and let the sheet caller wrap: `.sheet(item:) { NavigationStack { FeatureView(store:) } }`.
+
+**Use a sheet (or sheet-from-sheet) when:**
+
+- The presented screen is a leaf — a one-shot the user finishes and dismisses.
+- The relationship is "configure / look at / do this thing once," not "step N of N."
+- The screen is unrelated to the surrounding flow (a paywall presented over any context, an onboarding replay).
+
+**Don't:**
+
+- Stack sheets to fake a linear flow. If you find yourself presenting sheet → sheet → sheet for theme → species → naming, that's the anti-pattern this section exists to prevent — push the flow instead.
+- Present a *push that escapes the sheet's `NavigationStack`*. Inner pushes inside a sheet's own `NavigationStack` are the right tool; pushes that punch out to a parent stack from inside a sheet are confusing for both the framework and the user.
+- **Show two back buttons in the toolbar.** When a multi-step flow lives inside a *single* pushed destination with internal step state (the way `ThemePickerFeature` switches between theme / species / naming inside one Path element), the parent `NavigationStack` is still drawing its system back chevron — and any custom step-back button you add in `.navigation` placement renders *next to* it, not in place of it. The user sees two `<` glyphs side by side: the system one pops the whole flow, yours steps inward by one substep. Fix it by hiding the system chevron at non-root substeps so only the inner step-back is visible:
+
+  ```swift
+  .navigationBarBackButtonHidden(store.step != .root)   // .theme in our case
+  .toolbar {
+      if store.step != .root {
+          ToolbarItem(placement: .navigation) {
+              Button { store.send(.backTapped) } label: {
+                  Image(systemName: "chevron.left")
+              }
+          }
+      }
+  }
+  ```
+
+  At the root substep the system back chevron pops the entire pushed destination off the parent stack (the user's "abandon the flow" affordance). At deeper substeps the custom button steps the inner state back by one. Same back-glyph affordance, never two of them.
+
+**Delegate consequence:**
+
+- **Sheet-presented features** emit `.dismissed` (close button → `.delegate(.dismissed)` → parent clears the optional).
+- **Push-presented features** don't emit `.dismissed` — system back chevron clears the binding (`@Presents` optional → nil, or `StackState` element popped) directly via `.ifLet` / `.forEach`. No `closeTapped` action, no `.dismissed` delegate case (per §6.7).
+
+### 7.2 List-detail flow: the `*NavigationStackFeature` triple
 
 A list-detail flow always lives in three features:
 - `<Name>ListFeature` — the root screen of the stack (e.g. `GalleryListFeature`)
@@ -681,6 +733,78 @@ case .tank(.path(.element(_, action: .tankDetails(.delegate(.completed))))):
 ```
 
 `AppFeature` reaches into its child navigation features the same way: clear the path, then call the root feature's `fetch()` mutating-reduce-style helper.
+
+### 7.3 Linear multi-step flows: one feature per step
+
+> **Each substep of a linear push flow is its own feature, pushed as its own `Path` element. Don't build a single feature with internal `step:` state and try to swap content per substep.**
+
+The new-tank flow on the Home tab is the canonical example — three pushed destinations, not one:
+
+```swift
+@Reducer
+public enum Path {
+    case themePicker(ThemePickerFeature)        // step 1: pick theme
+    case speciesPicker(SpeciesPickerFeature)    // step 2: pick species (init takes theme)
+    case creatureNaming(CreatureNamingFeature)  // step 3: name creature (init takes theme + species)
+}
+```
+
+**Why per-step features, not a single feature with `step` state:**
+
+- `NavigationStack` provides the system back chevron at the boundary between path elements, not between substeps inside a single destination. A single destination with internal `step` state has *one* system back chevron per push — popping the whole destination — for every substep. To navigate intra-step you'd add a custom `chevron.left` toolbar item, which renders *next to* the system one and produces the "two back buttons" anti-pattern from §7.1.
+- Per-step features mean per-step pushes. System back at species pops to theme; at naming pops to species; at theme pops the entire flow off the parent stack. No custom back UI required, no `.navigationBarBackButtonHidden`, no `backTapped` action.
+- State stays focused. ThemePicker has `selectedTheme` only. SpeciesPicker has `theme: SpeciesTheme` (let, passed in) plus its own `availableSpecies` / `selectedSpecies`. CreatureNaming has `theme` + `species` (both `let`) + `creatureName`. Nothing leaks between steps; no `if step == .X` branches anywhere.
+
+**State threading — encode the precondition in the type.** Each downstream step's `init` takes the upstream selections as `let` parameters. The species picker can't exist without a theme; the naming step can't exist without a theme + species:
+
+```swift
+public struct State: Hashable {
+    public let theme: SpeciesTheme
+    public let species: Species
+    var creatureName: String
+    public init(theme: SpeciesTheme, species: Species) { ... }
+}
+```
+
+No optionals to guard against, no "what if the theme isn't set" code paths.
+
+**Delegate threading — carry the upstream context forward** so the navigation feature doesn't walk the path back to find values from earlier steps:
+
+```swift
+// SpeciesPickerFeature.Delegate
+case speciesSelected(theme: SpeciesTheme, species: Species)
+```
+
+The navigation reducer reads the delegate and pushes the next step with both values in hand:
+
+```swift
+case let .path(.element(_, action: .speciesPicker(.delegate(.speciesSelected(theme, species))))):
+    state.path.append(.creatureNaming(CreatureNamingFeature.State(theme: theme, species: species)))
+    return .none
+```
+
+**Terminal step → collapse the entire flow.** The last step's confirm delegate carries a fully-formed result tuple. The navigation feature clears the whole path and forwards the result to the root feature via a public effect-returning helper:
+
+```swift
+case let .path(.element(_, action: .creatureNaming(.delegate(.confirmed(theme, species, name))))):
+    state.path = StackState()                                          // collapse the entire flow
+    return state.tank
+        .confirmNewTank(theme: theme, species: species, name: name)    // → Effect<TankFeature.Action>
+        .map(Action.tank)
+```
+
+(`state.path = StackState()` is the canonical "pop everything"; `state.path.removeAll()` works equivalently. Either collapses N elements at once — don't iterate `pop(from:)` per element.)
+
+**Branch handlers (locked theme tap, etc.) pop just the triggering element.** When a step's delegate signals an exit branch — paywall prompt, abandon-and-return — pop that one element and call a `mutating` helper on the root feature:
+
+```swift
+case .path(.element(let id, action: .themePicker(.delegate(.subscribePromptTapped)))):
+    state.path.pop(from: id)
+    state.tank.presentPaywall()
+    return .none
+```
+
+**Re-popping a step destroys its state.** When the user backs from species → theme and re-pushes species, a *new* `SpeciesPickerFeature.State(theme:)` is constructed and the previous selection is gone. That's intentional: species selection only makes sense relative to the chosen theme, so a theme change should reset the species pick. If you find yourself wanting to preserve cross-pop state, the flow probably wants different shape.
 
 ---
 

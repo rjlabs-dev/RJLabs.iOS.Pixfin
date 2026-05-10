@@ -1,0 +1,176 @@
+import Analytics
+import AppDependencies
+import ComposableArchitecture
+import Foundation
+import Models
+import SharedUI
+import SwiftUI
+
+/// Creature-naming step in the new-tank flow.
+///
+/// Pushed onto the parent `NavigationStack` after `SpeciesPickerFeature`
+/// emits `.delegate(.speciesSelected)`. The system back chevron handles
+/// popping back to the species step. On Confirm this feature emits
+/// `.delegate(.confirmed(theme:species:name:))` — the parent collapses the
+/// entire new-tank flow off the path and commits the new tank.
+///
+/// The creature name defaults to the species id (lowercased) so the Confirm
+/// button is reachable in one tap. The user is free to edit before tapping.
+@Reducer
+public struct CreatureNamingFeature {
+
+    public init() {}
+
+    @ObservableState
+    public struct State: Hashable {
+        public let theme: SpeciesTheme
+        public let species: Species
+        var creatureName: String
+
+        public init(theme: SpeciesTheme, species: Species) {
+            self.theme = theme
+            self.species = species
+            self.creatureName = species.id.lowercased()
+        }
+
+        var canConfirm: Bool {
+            !creatureName.trimmingCharacters(in: .whitespaces).isEmpty
+        }
+    }
+
+    public enum Action: BindableAction, Sendable {
+        case binding(BindingAction<State>)
+        case onLoad
+        case confirmTapped
+        case delegate(Delegate)
+    }
+
+    @CasePathable
+    public enum Delegate: Equatable, Sendable {
+        case confirmed(theme: SpeciesTheme, species: Species, name: String)
+    }
+
+    public var body: some ReducerOf<Self> {
+        BindingReducer()
+
+        Reduce { state, action in
+            switch action {
+            case .binding:
+                return .none
+
+            case .onLoad:
+                return .none
+
+            case .confirmTapped:
+                guard state.canConfirm else { return .none }
+                let trimmed = state.creatureName.trimmingCharacters(in: .whitespaces)
+                return .send(.delegate(.confirmed(
+                    theme: state.theme,
+                    species: state.species,
+                    name: trimmed
+                )))
+
+            case .delegate:
+                return .none
+            }
+        }
+        .analytics { state, action in
+            switch action {
+            case .onLoad:
+                return [
+                    .screen(.themePickerNaming),
+                    .track(.init(
+                        id: .themePickerNamingViewed,
+                        properties: [.speciesId: .string(state.species.id)]
+                    )),
+                ]
+
+            case .confirmTapped:
+                guard state.canConfirm else { return [] }
+                return [.track(.init(
+                    id: .themePickerConfirmed,
+                    properties: [
+                        .theme:     .string(state.theme.analyticsName),
+                        .speciesId: .string(state.species.id),
+                    ]
+                ))]
+
+            default:
+                return []
+            }
+        }
+    }
+}
+
+// MARK: - View
+
+public struct CreatureNamingView: View {
+
+    @Bindable var store: StoreOf<CreatureNamingFeature>
+
+    public init(store: StoreOf<CreatureNamingFeature>) {
+        self.store = store
+    }
+
+    public var body: some View {
+        ScrollView {
+            VStack(spacing: 28) {
+                header
+                nameField
+                confirmButton
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 24)
+        }
+        .background(.background)
+        .navigationTitle(Text("ThemePicker.Step.Naming.Title", bundle: .module))
+        .navigationBarTitleDisplayMode(.large)
+        .onLoad { store.send(.onLoad) }
+    }
+
+    private var header: some View {
+        VStack(spacing: 16) {
+            Image(systemName: store.species.symbolPlaceholder)
+                .font(.system(size: 64, weight: .regular))
+                .foregroundStyle(.tint)
+                .symbolRenderingMode(.hierarchical)
+                .frame(width: 120, height: 120)
+                .background {
+                    Circle().fill(.tertiary)
+                }
+            Text(store.species.scientificName)
+                .font(.subheadline.italic())
+                .foregroundStyle(.secondary)
+            Text("ThemePicker.Step.Naming.Subtitle", bundle: .module)
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var nameField: some View {
+        TextField(
+            String(localized: "ThemePicker.Naming.Placeholder", bundle: .module),
+            text: $store.creatureName
+        )
+        .textFieldStyle(.roundedBorder)
+        .font(.title3)
+        .multilineTextAlignment(.center)
+        .submitLabel(.done)
+    }
+
+    private var confirmButton: some View {
+        Button {
+            store.send(.confirmTapped)
+        } label: {
+            Text("ThemePicker.CTA.Confirm", bundle: .module)
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        .disabled(!store.canConfirm)
+    }
+}

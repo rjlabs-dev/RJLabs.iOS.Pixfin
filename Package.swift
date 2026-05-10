@@ -8,22 +8,26 @@ let package = Package(
         .iOS(.v26)
     ],
     products: [
-        .library(name: "Models",       targets: ["Models"]),
-        .library(name: "SharedUI",     targets: ["SharedUI"]),
-        .library(name: "AppDependencies", targets: ["AppDependencies"]),
-        .library(name: "AppTesting",   targets: ["AppTesting"]),
-        .library(name: "Analytics",    targets: ["Analytics"]),
-        .library(name: "Onboarding",   targets: ["Onboarding"]),
-        .library(name: "Paywall",      targets: ["Paywall"]),
-        .library(name: "Encyclopedia", targets: ["Encyclopedia"]),
-        .library(name: "ThemePicker",  targets: ["ThemePicker"]),
-        .library(name: "Gallery",      targets: ["Gallery"]),
-        .library(name: "Settings",     targets: ["Settings"]),
-        .library(name: "WaterLog",     targets: ["WaterLog"]),
-        .library(name: "HealthSync",   targets: ["HealthSync"]),
-        .library(name: "Progression",  targets: ["Progression"]),
-        .library(name: "AppRoot",      targets: ["AppRoot"]),
-        .library(name: "Root",         targets: ["Root"]),
+        .library(name: "Models",              targets: ["Models"]),
+        .library(name: "SharedUI",            targets: ["SharedUI"]),
+        .library(name: "AppDependencies",     targets: ["AppDependencies"]),
+        .library(name: "AppTesting",          targets: ["AppTesting"]),
+        .library(name: "Analytics",           targets: ["Analytics"]),
+        .library(name: "Onboarding",          targets: ["Onboarding"]),
+        .library(name: "Paywall",             targets: ["Paywall"]),
+        .library(name: "Encyclopedia",        targets: ["Encyclopedia"]),
+        .library(name: "ThemePicker",         targets: ["ThemePicker"]),
+        .library(name: "Gallery",             targets: ["Gallery"]),
+        .library(name: "Settings",            targets: ["Settings"]),
+        .library(name: "WaterLog",            targets: ["WaterLog"]),
+        .library(name: "HealthSync",          targets: ["HealthSync"]),
+        .library(name: "Progression",         targets: ["Progression"]),
+        .library(name: "CreatureSimulation",  targets: ["CreatureSimulation"]),
+        .library(name: "CreatureDetail",      targets: ["CreatureDetail"]),
+        .library(name: "DecorStore",          targets: ["DecorStore"]),
+        .library(name: "Tank",                targets: ["Tank"]),
+        .library(name: "AppRoot",             targets: ["AppRoot"]),
+        .library(name: "Root",                targets: ["Root"]),
     ],
     dependencies: [
         .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.25.5"),
@@ -204,6 +208,50 @@ let package = Package(
         ),
 
         .target(
+            name: "CreatureSimulation",
+            dependencies: [
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
+        ),
+
+        .target(
+            name: "CreatureDetail",
+            dependencies: [
+                "Models",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        .target(
+            name: "DecorStore",
+            dependencies: [
+                "Models",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        .target(
+            name: "Tank",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "Analytics",
+                "Progression",
+                "ThemePicker",
+                "WaterLog",
+                "Paywall",
+                "CreatureDetail",
+                "DecorStore",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        .target(
             name: "AppRoot",
             dependencies: [
                 "Models",
@@ -211,6 +259,9 @@ let package = Package(
                 "AppDependencies",
                 "Gallery",
                 "Settings",
+                "Tank",
+                "HealthSync",
+                "Paywall",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -350,6 +401,49 @@ let package = Package(
                 "AppTesting",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
+            ]
+        ),
+        .testTarget(
+            name: "CreatureSimulationTests",
+            dependencies: [
+                "CreatureSimulation",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
+        ),
+        .testTarget(
+            name: "CreatureDetailTests",
+            dependencies: [
+                "CreatureDetail",
+                "Models",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
+        ),
+        .testTarget(
+            name: "DecorStoreTests",
+            dependencies: [
+                "DecorStore",
+                "Models",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
+        ),
+        .testTarget(
+            name: "TankTests",
+            dependencies: [
+                "Tank",
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "AppTesting",
+                "Analytics",
+                "Progression",
+                "ThemePicker",
+                "WaterLog",
+                "Paywall",
+                "CreatureDetail",
+                "DecorStore",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+                .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),
             ]
         ),
     ],

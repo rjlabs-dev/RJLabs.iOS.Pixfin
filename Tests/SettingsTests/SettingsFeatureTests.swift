@@ -387,25 +387,6 @@ struct SettingsFeatureTests {
         }
     }
 
-    @Test("themePicker delegate(.dismissed) dismisses picker only")
-    func themePickerDismissedDismissesOnly() async {
-        var initial = SettingsFeature.State()
-        initial.themePicker = ThemePickerFeature.State()
-        let store = TestStore(initialState: initial) {
-            SettingsFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.notificationsService = UnimplementedNotificationsService()
-            $0.analyticsService = InertAnalyticsService()
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.themePicker(.presented(.delegate(.dismissed)))) {
-            $0.themePicker = nil
-        }
-    }
-
     // MARK: - Widget guide
 
     @Test("widgetGuideRowTapped flips widgetGuidePresented; tracks tap")

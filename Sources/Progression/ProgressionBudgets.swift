@@ -82,4 +82,28 @@ public enum ProgressionBudgets {
         default:   return .stage5
         }
     }
+
+    /// Locale-free mood key for the day-counter caption ("Day N · {mood}").
+    /// Tank's view maps the case to its localized phrase via the per-feature
+    /// xcstrings. Kept here next to the segment math so adding a sixth mood
+    /// (or shifting which segment maps to which mood) lives in one place.
+    public static func mood(forWaterSegment segment: Int) -> ProgressionMood {
+        switch segment {
+        case ..<1: return .sprouting
+        case 1:    return .settling
+        case 2:    return .reefForming
+        case 3:    return .coralThriving
+        case 4:    return .nearCompletion
+        default:   return .complete
+        }
+    }
+}
+
+public enum ProgressionMood: String, Hashable, Sendable, CaseIterable {
+    case sprouting
+    case settling
+    case reefForming
+    case coralThriving
+    case nearCompletion
+    case complete
 }

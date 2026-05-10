@@ -1,0 +1,263 @@
+import Analytics
+import AppDependencies
+import AppTesting
+import ComposableArchitecture
+import Foundation
+import Models
+import Sharing
+import Testing
+
+@testable import Tank
+
+@MainActor
+struct TankFeatureTests {
+
+    init() { uncheckedUseMainSerialExecutor = true }
+
+    // MARK: - Empty state
+
+    @Test("createFirstTankTapped emits .delegate(.openNewTankFlow) for the parent NavigationStack to push")
+    func createFirstTankRequestsPush() async {
+        let store = Self.makeStore(
+            currentTank: nil,
+            lifetimeTanksStarted: 0
+        )
+
+        await store.send(.createFirstTankTapped)
+        await store.receive(\.delegate.openNewTankFlow)
+    }
+
+    // MARK: - New-tank confirm
+
+    @Test("newTankConfirmed builds a fresh tank, increments ordinal, dispatches progression.tankStarted")
+    func newTankConfirmedBuildsTank() async {
+        let creationDate = Self.fixedNow
+        let newTankID = UUID(uuidString: "AAAAAAAA-0000-0000-0000-000000000001")!
+
+        let store = Self.makeStore(
+            currentTank: nil,
+            lifetimeTanksStarted: 0,
+            now: creationDate,
+            uuid: UUIDGenerator { newTankID }
+        )
+
+        await store.send(.newTankConfirmed(
+            theme: .freshwater,
+            species: Self.goldfish,
+            name: "Goldie"
+        )) {
+            $0.$lifetimeTanksStarted.withLock { $0 = 1 }
+            $0.$currentTank.withLock { $0 = Tank(
+                id: newTankID,
+                startedAt: creationDate,
+                tankStartStepsSnapshot: 0,
+                tankOrdinal: 1,
+                companionSpecies: Self.goldfish,
+                companionName: "Goldie",
+                waterLogs: [],
+                decorPlacements: DecorDefaults.starterPlacements(for: .freshwater),
+                completedAt: nil
+            ) }
+            $0.$daysActive.withLock { $0.insert(DayKey(creationDate)) }
+        }
+
+        await store.receive(\.progression.tankStarted)
+    }
+
+    // MARK: - Quick add water
+
+    @Test("quickAddWaterTapped on completed tank is a no-op")
+    func quickAddOnCompletedTankNoOp() async {
+        let completed = Self.activeTank(waterLogCount: 15, completedAt: Self.fixedNow)
+        let store = Self.makeStore(currentTank: completed)
+
+        await store.send(.quickAddWaterTapped)
+        // No effect, no state mutation expected.
+    }
+
+    @Test("quickAddWaterTapped logs via repository, dispatches progression (which appends to waterLogs), and emits delegate")
+    func quickAddDispatchesEverywhere() async {
+        let active = Self.activeTank(waterLogCount: 0)
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "BB000000-0000-0000-0000-000000000001")!,
+            loggedAt: Self.fixedNow
+        )
+
+        let store = Self.makeStore(
+            currentTank: active,
+            now: Self.fixedNow,
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry))
+        )
+
+        await store.send(.quickAddWaterTapped)
+        await store.receive(\.waterLogResult.success) {
+            $0.$daysActive.withLock { _ = $0.insert(DayKey(Self.fixedNow)) }
+        }
+        // Progression's reducer appends to the shared tank's waterLogs.
+        await store.receive(\.progression.waterLogged) {
+            $0.$currentTank.withLock { $0?.waterLogs.append(entry) }
+        }
+        await store.receive(\.delegate.waterLogged)
+    }
+
+    // MARK: - Sheet presentations
+
+    @Test("decorTapped presents the DecorStore sheet with the active tank's theme")
+    func decorTappedPresents() async {
+        let active = Self.activeTank(waterLogCount: 0)
+        let store = Self.makeStore(currentTank: active)
+
+        await store.send(.decorTapped) {
+            $0.decorStore = .init(theme: .freshwater)
+        }
+    }
+
+    @Test("creatureLongPressed presents the CreatureDetail sheet with the active tank")
+    func longPressPresentsDetail() async {
+        let active = Self.activeTank(waterLogCount: 0)
+        let store = Self.makeStore(currentTank: active)
+
+        await store.send(.creatureLongPressed) {
+            $0.creatureDetail = .init(tank: active)
+        }
+    }
+
+    @Test("viewWaterLogsTapped presents the WaterLog sheet")
+    func viewLogsPresentsSheet() async {
+        let active = Self.activeTank(waterLogCount: 0)
+        let store = Self.makeStore(currentTank: active)
+
+        await store.send(.viewWaterLogsTapped) {
+            $0.waterLog = .init()
+        }
+    }
+
+    // MARK: - Pill taps
+
+    @Test("galleryPillTapped emits delegate.openGallery")
+    func galleryPillEmitsDelegate() async {
+        let store = Self.makeStore(currentTank: Self.activeTank(waterLogCount: 0))
+        await store.send(.galleryPillTapped)
+        await store.receive(\.delegate.openGallery)
+    }
+
+    @Test("decorPillTapped presents the DecorStore sheet (same destination as the inline decor button)")
+    func decorPillPresentsSheet() async {
+        let active = Self.activeTank(waterLogCount: 0)
+        let store = Self.makeStore(currentTank: active)
+        await store.send(.decorPillTapped) {
+            $0.decorStore = .init(theme: .freshwater)
+        }
+    }
+
+    @Test("daysPillTapped is a no-op (TODO: expanded stats)")
+    func daysPillNoOp() async {
+        let store = Self.makeStore(currentTank: Self.activeTank(waterLogCount: 0))
+        await store.send(.daysPillTapped)
+    }
+}
+
+// MARK: - Fixtures
+
+extension TankFeatureTests {
+
+    fileprivate static let fixedNow: Date = {
+        var c = DateComponents()
+        c.year = 2026; c.month = 5; c.day = 10
+        c.hour = 9;    c.minute = 0
+        return Calendar(identifier: .gregorian).date(from: c) ?? Date(timeIntervalSinceReferenceDate: 0)
+    }()
+
+    fileprivate static let goldfish = Species(
+        id: "goldfish",
+        theme: .freshwater,
+        scientificName: "Carassius auratus",
+        conservationStatus: .leastConcern,
+        stageNames: [
+            .stage1: "hatchling",
+            .stage2: "fry",
+            .stage3: "juvenile",
+            .stage4: "sub-adult",
+            .stage5: "mature",
+        ],
+        symbolPlaceholder: "fish.fill"
+    )
+
+    fileprivate static let tankID = UUID(uuidString: "11111111-0000-0000-0000-000000000001")!
+
+    fileprivate static func activeTank(
+        waterLogCount: Int,
+        completedAt: Date? = nil
+    ) -> Tank {
+        Tank(
+            id: tankID,
+            startedAt: fixedNow.addingTimeInterval(-86400),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: goldfish,
+            companionName: "Goldie",
+            waterLogs: (0..<waterLogCount).map { i in
+                HydrationEntry(
+                    id: UUID(uuidString: "AA000000-0000-0000-0000-\(String(format: "%012d", i))")!,
+                    loggedAt: fixedNow.addingTimeInterval(TimeInterval(i * 3600))
+                )
+            },
+            decorPlacements: [],
+            completedAt: completedAt
+        )
+    }
+
+    fileprivate static func makeStore(
+        currentTank: Tank? = nil,
+        lifetimeSteps: Int = 0,
+        lifetimeTanksStarted: Int = 0,
+        galleryRecords: [GalleryRecord] = [],
+        daysActive: Set<DayKey> = [],
+        now: Date = fixedNow,
+        uuid: UUIDGenerator = .incrementing,
+        hydrationRepository: any HydrationRepository = UnimplementedHydrationRepository()
+    ) -> TestStoreOf<TankFeature> {
+        let initialState = TankFeature.State(
+            currentTank: Shared(value: currentTank),
+            lifetimeSteps: Shared(value: lifetimeSteps),
+            lifetimeTanksStarted: Shared(value: lifetimeTanksStarted),
+            galleryRecords: Shared(value: galleryRecords),
+            daysActive: Shared(value: daysActive)
+        )
+        return TestStore(initialState: initialState) {
+            TankFeature()
+        } withDependencies: {
+            $0.date.now = now
+            $0.uuid = uuid
+            $0.subscriptionService  = InertSubscriptionService()
+            $0.hydrationRepository  = hydrationRepository
+            $0.notificationsService = InertNotificationsService()
+            $0.reviewPromptService  = InertReviewPromptService()
+            $0.speciesRepository    = UnimplementedSpeciesRepository()
+            $0.analyticsService     = InertAnalyticsService()
+        }
+    }
+}
+
+// MARK: - Hydration repository stub
+
+private struct StubHydrationRepository: HydrationRepository {
+
+    enum Outcome {
+        case success(HydrationEntry)
+        case failure(StubError)
+    }
+
+    let addOutcome: Outcome
+
+    func entries(on date: Date) async throws -> [HydrationEntry] { [] }
+
+    func add(on date: Date) async throws -> HydrationEntry {
+        switch addOutcome {
+        case .success(let entry): return entry
+        case .failure(let error): throw error
+        }
+    }
+
+    func delete(id: UUID) async throws {}
+}

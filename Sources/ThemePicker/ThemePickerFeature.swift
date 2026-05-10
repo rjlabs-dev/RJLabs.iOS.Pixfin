@@ -6,6 +6,18 @@ import Models
 import SharedUI
 import SwiftUI
 
+/// Theme-selection step.
+///
+/// Two consumers, both push this onto an enclosing `NavigationStack` so the
+/// system back chevron handles dismissal at the root. The view supplies *no*
+/// custom back button:
+///  - **Settings → Appearance row** pushes via `.navigationDestination(item:)`
+///    and consumes `.delegate(.themeSelected(theme))` by writing
+///    `@Shared(.preferredTheme)` and clearing its presentation slot.
+///  - **Tank's new-tank flow** pushes via `TankNavigationStackFeature`'s
+///    `Path` and consumes the same delegate by appending the next step
+///    (`SpeciesPickerFeature`) onto the path. Each step is its own pushed
+///    destination so `NavigationStack` provides the back chevron between them.
 @Reducer
 public struct ThemePickerFeature {
 
@@ -20,6 +32,8 @@ public struct ThemePickerFeature {
             self.selectedTheme = selectedTheme
             self.entitlement = .notSubscribed
         }
+
+        var canContinue: Bool { selectedTheme != nil }
     }
 
     public enum Action: BindableAction, Sendable {
@@ -28,7 +42,6 @@ public struct ThemePickerFeature {
         case entitlementResolved(Entitlement)
         case themeTapped(SpeciesTheme)
         case continueTapped
-        case closeTapped
         case delegate(Delegate)
     }
 
@@ -36,7 +49,6 @@ public struct ThemePickerFeature {
     public enum Delegate: Equatable, Sendable {
         case themeSelected(SpeciesTheme)
         case subscribePromptTapped(SpeciesTheme)
-        case dismissed
     }
 
     @Dependency(\.subscriptionService) var subscriptionService
@@ -46,7 +58,6 @@ public struct ThemePickerFeature {
 
         Reduce { state, action in
             switch action {
-
             case .binding:
                 return .none
 
@@ -70,9 +81,6 @@ public struct ThemePickerFeature {
             case .continueTapped:
                 guard let theme = state.selectedTheme else { return .none }
                 return .send(.delegate(.themeSelected(theme)))
-
-            case .closeTapped:
-                return .send(.delegate(.dismissed))
 
             case .delegate:
                 return .none
@@ -111,9 +119,6 @@ public struct ThemePickerFeature {
                     properties: [.theme: .string(theme.analyticsName)]
                 ))]
 
-            case .closeTapped:
-                return [.track(.init(id: .themePickerDismissed))]
-
             default:
                 return []
             }
@@ -132,48 +137,28 @@ public struct ThemePickerView: View {
     }
 
     public var body: some View {
-        NavigationStack {
-            ScrollView {
-                ThemePickerScreenContent(store: store)
+        ScrollView {
+            VStack(spacing: 28) {
+                header
+                themeList
+                continueButton
             }
-            .background(.background)
-            .navigationTitle(Text("ThemePicker.Title", bundle: .module))
-            .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) {
-                        store.send(.closeTapped)
-                    }
-                }
-            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 24)
         }
+        .background(.background)
+        .navigationTitle(Text("ThemePicker.Title", bundle: .module))
+        .navigationBarTitleDisplayMode(.large)
         .onLoad { store.send(.onLoad) }
-    }
-}
-
-struct ThemePickerScreenContent: View {
-
-    @Bindable var store: StoreOf<ThemePickerFeature>
-
-    var body: some View {
-        VStack(spacing: 28) {
-            header
-            themeList
-            continueButton
-        }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 24)
     }
 
     private var header: some View {
-        VStack(spacing: 8) {
-            Text("ThemePicker.Subtitle", bundle: .module)
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity)
+        Text("ThemePicker.Subtitle", bundle: .module)
+            .font(.body)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
     }
 
     private var themeList: some View {
@@ -199,7 +184,7 @@ struct ThemePickerScreenContent: View {
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
-        .disabled(store.selectedTheme == nil)
+        .disabled(!store.canContinue)
     }
 }
 
@@ -314,9 +299,11 @@ private struct ThemeCell: View {
 }
 
 #Preview("ThemePicker") {
-    ThemePickerView(
-        store: Store(initialState: ThemePickerFeature.State()) {
-            ThemePickerFeature()
-        }
-    )
+    NavigationStack {
+        ThemePickerView(
+            store: Store(initialState: ThemePickerFeature.State()) {
+                ThemePickerFeature()
+            }
+        )
+    }
 }

@@ -1,0 +1,42 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "DecorStore.Placeholder.Subtitle" : {
+      "comment" : "Subtitle on the decor-catalog sheet (v1 stub) — explains the catalog isn't filled in yet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The decor catalog opens here. Themed items, drag-to-place, and premium-tier picks land in a coming update."
+          }
+        }
+      }
+    },
+    "DecorStore.Placeholder.Title" : {
+      "comment" : "Title on the decor-catalog sheet (v1 stub)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decor catalog coming soon"
+          }
+        }
+      }
+    },
+    "DecorStore.Title" : {
+      "comment" : "Navigation title for the decor-catalog sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decor"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

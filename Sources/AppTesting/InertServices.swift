@@ -47,6 +47,20 @@ public struct InertNotificationsService: NotificationsService {
     public func cancelAllReminders() async {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
+    public func scheduleMilestone(
+        title: String,
+        body: String,
+        after delay: TimeInterval
+    ) async throws {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Void, Error>) in }
+    }
+}
+
+public struct InertReviewPromptService: ReviewPromptService {
+    public init() {}
+    public func requestReview() async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
 }
 
 public struct InertSubscriptionService: SubscriptionService {

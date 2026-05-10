@@ -1,8 +1,32 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "ThemePicker.CTA.Confirm" : {
+      "comment" : "Final CTA on the naming step — emits .delegate(.confirmed(...))",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start tank"
+          }
+        }
+      }
+    },
     "ThemePicker.CTA.Continue" : {
-      "comment" : "Primary CTA — commits the selected theme and exits the picker",
+      "comment" : "Primary CTA on the theme step — commits the selected theme",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
+    },
+    "ThemePicker.CTA.SpeciesContinue" : {
+      "comment" : "CTA on the species step — advances to the naming step in the new-tank flow",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -21,6 +45,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subscribe to unlock"
+          }
+        }
+      }
+    },
+    "ThemePicker.Naming.Placeholder" : {
+      "comment" : "Placeholder for the creature-name TextField on the naming step",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name your creature"
+          }
+        }
+      }
+    },
+    "ThemePicker.Step.Naming.Subtitle" : {
+      "comment" : "Subtitle on the creature-naming step",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give your new companion a name. You can rename them any time before the tank completes."
+          }
+        }
+      }
+    },
+    "ThemePicker.Step.Naming.Title" : {
+      "comment" : "Navigation title for the creature-naming step",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name your creature"
+          }
+        }
+      }
+    },
+    "ThemePicker.Step.Species.Subtitle" : {
+      "comment" : "Subtitle on the species-selection step",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the marine creature that will star in your tank."
+          }
+        }
+      }
+    },
+    "ThemePicker.Step.Species.Title" : {
+      "comment" : "Navigation title for the species-selection step",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a creature"
           }
         }
       }

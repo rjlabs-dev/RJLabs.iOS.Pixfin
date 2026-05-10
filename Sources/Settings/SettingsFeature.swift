@@ -139,7 +139,9 @@ public struct SettingsFeature {
                 }
 
             case .themePickerRowTapped:
-                state.themePicker = ThemePickerFeature.State(selectedTheme: state.preferredTheme)
+                state.themePicker = ThemePickerFeature.State(
+                    selectedTheme: state.preferredTheme
+                )
                 return .none
 
             case .widgetGuideRowTapped:
@@ -182,10 +184,6 @@ public struct SettingsFeature {
             case .themePicker(.presented(.delegate(.subscribePromptTapped))):
                 state.themePicker = nil
                 state.paywall = PaywallFeature.State()
-                return .none
-
-            case .themePicker(.presented(.delegate(.dismissed))):
-                state.themePicker = nil
                 return .none
 
             case .themePicker:
@@ -299,13 +297,15 @@ public struct SettingsView: View {
             }
             .background(.background)
             .navigationTitle(Text("Settings.Title", bundle: .module))
+            .navigationDestination(
+                item: $store.scope(state: \.themePicker, action: \.themePicker)
+            ) { childStore in
+                ThemePickerView(store: childStore)
+            }
         }
         .onLoad { store.send(.onLoad) }
         .sheet(item: $store.scope(state: \.paywall, action: \.paywall)) { childStore in
             PaywallView(store: childStore)
-        }
-        .sheet(item: $store.scope(state: \.themePicker, action: \.themePicker)) { childStore in
-            ThemePickerView(store: childStore)
         }
         .sheet(item: $store.scope(state: \.onboarding, action: \.onboarding)) { childStore in
             OnboardingView(store: childStore)

@@ -1,0 +1,230 @@
+import Analytics
+import AppDependencies
+import ComposableArchitecture
+import Foundation
+import Models
+import SharedUI
+import SwiftUI
+
+/// Species-selection step in the new-tank flow.
+///
+/// Pushed onto the parent `NavigationStack` after `ThemePickerFeature` emits
+/// `.delegate(.themeSelected)`. The system back chevron handles popping back
+/// to the theme step. On Continue this feature emits
+/// `.delegate(.speciesSelected(theme:species:))` carrying the theme through
+/// so the parent can construct the next step (`CreatureNamingFeature`)
+/// without walking the path back to find the theme.
+@Reducer
+public struct SpeciesPickerFeature {
+
+    public init() {}
+
+    @ObservableState
+    public struct State: Hashable {
+        public let theme: SpeciesTheme
+        var availableSpecies: [Species]
+        var selectedSpecies: Species?
+
+        public init(theme: SpeciesTheme) {
+            self.theme = theme
+            self.availableSpecies = []
+            self.selectedSpecies = nil
+        }
+
+        var canContinue: Bool { selectedSpecies != nil }
+    }
+
+    public enum Action: BindableAction, Sendable {
+        case binding(BindingAction<State>)
+        case onLoad
+        case speciesLoaded([Species])
+        case speciesTapped(Species)
+        case continueTapped
+        case delegate(Delegate)
+    }
+
+    @CasePathable
+    public enum Delegate: Equatable, Sendable {
+        case speciesSelected(theme: SpeciesTheme, species: Species)
+    }
+
+    @Dependency(\.speciesRepository) var speciesRepository
+
+    public var body: some ReducerOf<Self> {
+        BindingReducer()
+
+        Reduce { state, action in
+            switch action {
+            case .binding:
+                return .none
+
+            case .onLoad:
+                let species = speciesRepository.species(in: state.theme)
+                return .send(.speciesLoaded(species))
+
+            case let .speciesLoaded(species):
+                state.availableSpecies = species
+                return .none
+
+            case let .speciesTapped(species):
+                state.selectedSpecies = species
+                return .none
+
+            case .continueTapped:
+                guard let species = state.selectedSpecies else { return .none }
+                return .send(.delegate(.speciesSelected(
+                    theme: state.theme,
+                    species: species
+                )))
+
+            case .delegate:
+                return .none
+            }
+        }
+        .analytics { state, action in
+            switch action {
+            case .onLoad:
+                return [
+                    .screen(.themePickerSpecies),
+                    .track(.init(
+                        id: .themePickerSpeciesViewed,
+                        properties: [.theme: .string(state.theme.analyticsName)]
+                    )),
+                ]
+
+            case let .speciesTapped(species):
+                return [.track(.init(
+                    id: .themePickerSpeciesSelected,
+                    properties: [.speciesId: .string(species.id)]
+                ))]
+
+            case .continueTapped:
+                guard let species = state.selectedSpecies else { return [] }
+                return [.track(.init(
+                    id: .themePickerSpeciesContinued,
+                    properties: [.speciesId: .string(species.id)]
+                ))]
+
+            default:
+                return []
+            }
+        }
+    }
+}
+
+// MARK: - View
+
+public struct SpeciesPickerView: View {
+
+    @Bindable var store: StoreOf<SpeciesPickerFeature>
+
+    public init(store: StoreOf<SpeciesPickerFeature>) {
+        self.store = store
+    }
+
+    public var body: some View {
+        ScrollView {
+            VStack(spacing: 28) {
+                header
+                speciesList
+                continueButton
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 24)
+        }
+        .background(.background)
+        .navigationTitle(Text("ThemePicker.Step.Species.Title", bundle: .module))
+        .navigationBarTitleDisplayMode(.large)
+        .onLoad { store.send(.onLoad) }
+    }
+
+    private var header: some View {
+        Text("ThemePicker.Step.Species.Subtitle", bundle: .module)
+            .font(.body)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+    }
+
+    private var speciesList: some View {
+        VStack(spacing: 12) {
+            ForEach(store.availableSpecies, id: \.id) { species in
+                SpeciesCell(
+                    species: species,
+                    isSelected: store.selectedSpecies?.id == species.id,
+                    onTap: { store.send(.speciesTapped(species)) }
+                )
+            }
+        }
+    }
+
+    private var continueButton: some View {
+        Button {
+            store.send(.continueTapped)
+        } label: {
+            Text("ThemePicker.CTA.SpeciesContinue", bundle: .module)
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        .disabled(!store.canContinue)
+    }
+}
+
+// MARK: - Species cell
+
+private struct SpeciesCell: View {
+
+    let species: Species
+    let isSelected: Bool
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 16) {
+                Image(systemName: species.symbolPlaceholder)
+                    .font(.system(size: 32, weight: .regular))
+                    .foregroundStyle(.tint)
+                    .symbolRenderingMode(.hierarchical)
+                    .frame(width: 56, height: 56)
+                    .background {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(.tertiary)
+                    }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(species.id.capitalized)
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Image(systemName: isSelected ? "circle.inset.filled" : "circle")
+                            .font(.title2)
+                            .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                    }
+                    Text(species.scientificName)
+                        .font(.subheadline.italic())
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(.regularMaterial)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(
+                        isSelected ? Color.accentColor : Color.secondary.opacity(0.2),
+                        lineWidth: isSelected ? 2 : 0.5
+                    )
+            }
+        }
+        .buttonStyle(.plain)
+    }
+}

@@ -77,7 +77,28 @@ public enum AnalyticsEventId: String, Sendable {
     case themePickerSelected               = "theme_picker_selected"
     case themePickerLocked                 = "theme_picker_locked"
     case themePickerContinued              = "theme_picker_continued"
-    case themePickerDismissed              = "theme_picker_dismissed"
+    case themePickerSpeciesViewed          = "theme_picker_species_viewed"
+    case themePickerSpeciesSelected        = "theme_picker_species_selected"
+    case themePickerSpeciesContinued       = "theme_picker_species_continued"
+    case themePickerNamingViewed           = "theme_picker_naming_viewed"
+    case themePickerConfirmed              = "theme_picker_confirmed"
+
+    // MARK: Tank
+    case tankViewed                        = "tank_viewed"
+    case tankCreateFirstTapped             = "tank_create_first_tapped"
+    case tankStartNewTapped                = "tank_start_new_tapped"
+    case tankQuickAddWaterTapped           = "tank_quick_add_water_tapped"
+    case tankViewLogsTapped                = "tank_view_logs_tapped"
+    case tankDecorTapped                   = "tank_decor_tapped"
+    case tankCreatureLongPressed           = "tank_creature_long_pressed"
+    case tankPillCreaturesTapped           = "tank_pill_creatures_tapped"
+    case tankPillDecorTapped               = "tank_pill_decor_tapped"
+    case tankPillDaysTapped                = "tank_pill_days_tapped"
+    case tankCreated                       = "tank_created"
+    case tankArchivedToGallery             = "tank_archived_to_gallery"
+    case tankCompletionPushScheduled       = "tank_completion_push_scheduled"
+    case tankCompletionPushFailed          = "tank_completion_push_failed"
+    case tankReviewPromptRequested         = "tank_review_prompt_requested"
 
     // MARK: WaterReminders
     case waterRemindersAuthRequested       = "water_reminders_auth_requested"
@@ -125,12 +146,15 @@ public enum AnalyticsScreen: String, Sendable {
     case onboarding
     case encyclopedia
     case paywall
-    case themePicker    = "theme_picker"
+    case themePicker         = "theme_picker"
+    case themePickerSpecies  = "theme_picker_species"
+    case themePickerNaming   = "theme_picker_naming"
     case settings
-    case waterLog       = "water_log"
-    case waterReminders = "water_reminders"
-    case gallery        = "gallery"
-    case galleryEntry   = "gallery_entry"
+    case waterLog            = "water_log"
+    case waterReminders      = "water_reminders"
+    case gallery             = "gallery"
+    case galleryEntry        = "gallery_entry"
+    case tank                = "tank"
 }
 
 public struct AnalyticsEvent: Identifiable, Hashable, Sendable {

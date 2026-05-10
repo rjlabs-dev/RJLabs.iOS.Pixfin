@@ -12,6 +12,15 @@ public protocol NotificationsService: Sendable {
         body: String
     ) async throws
     func cancelAllReminders() async
+
+    /// Schedules a one-shot milestone notification (tank completion, streak
+    /// alert, etc.) to fire after `delay` seconds. Distinct identifier prefix
+    /// from the reminders system so `cancelAllReminders` doesn't sweep these.
+    func scheduleMilestone(
+        title: String,
+        body: String,
+        after delay: TimeInterval
+    ) async throws
 }
 
 public struct NotificationsServiceImpl: NotificationsService {
@@ -20,6 +29,10 @@ public struct NotificationsServiceImpl: NotificationsService {
     /// our own pending requests on re-schedule, never anything else the app
     /// might queue up later (milestones, streak alerts, etc.).
     public static let reminderIdentifierPrefix = "pixfin.water-reminder."
+
+    /// Prefix used on milestone request identifiers so they aren't swept by
+    /// `cancelAllReminders` (which targets only the reminder prefix above).
+    public static let milestoneIdentifierPrefix = "pixfin.milestone."
 
     public init() {}
 
@@ -79,6 +92,31 @@ public struct NotificationsServiceImpl: NotificationsService {
             .map(\.identifier)
             .filter { $0.hasPrefix(Self.reminderIdentifierPrefix) }
         center.removePendingNotificationRequests(withIdentifiers: ids)
+    }
+
+    public func scheduleMilestone(
+        title: String,
+        body: String,
+        after delay: TimeInterval
+    ) async throws {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+
+        // Time-interval triggers must be > 0 — clamp to a small floor so a
+        // caller passing 0 still produces a deliverable request.
+        let trigger = UNTimeIntervalNotificationTrigger(
+            timeInterval: max(delay, 0.1),
+            repeats: false
+        )
+
+        let request = UNNotificationRequest(
+            identifier: Self.milestoneIdentifierPrefix + UUID().uuidString,
+            content: content,
+            trigger: trigger
+        )
+        try await UNUserNotificationCenter.current().add(request)
     }
 }
 

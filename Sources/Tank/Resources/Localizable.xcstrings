@@ -1,0 +1,362 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ / %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ / %2$@"
+          }
+        }
+      }
+    },
+    "%lld / %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "Tank.Bar.Steps.Label" : {
+      "comment" : "Label above the per-tank steps progress bar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps"
+          }
+        }
+      }
+    },
+    "Tank.Bar.Water.Label" : {
+      "comment" : "Label above the per-tank water progress bar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water"
+          }
+        }
+      }
+    },
+    "Tank.Completion.CTA.Share" : {
+      "comment" : "Share button on the completion celebration screen (TODO no-op in v1)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
+          }
+        }
+      }
+    },
+    "Tank.Completion.CTA.StartNew" : {
+      "comment" : "Primary CTA on the completion celebration screen — opens the new-tank flow",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a new tank"
+          }
+        }
+      }
+    },
+    "Tank.Completion.Hero" : {
+      "comment" : "Hero text on the tank-completion celebration screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tank complete!"
+          }
+        }
+      }
+    },
+    "Tank.Completion.Push.Body" : {
+      "comment" : "Body of the milestone push notification fired on tank completion",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature has matured. Open Pixfin to celebrate."
+          }
+        }
+      }
+    },
+    "Tank.Completion.Push.Title" : {
+      "comment" : "Title of the milestone push notification fired on tank completion",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tank complete!"
+          }
+        }
+      }
+    },
+    "Tank.Completion.Stat.DaysToComplete" : {
+      "comment" : "Caption under the days-to-complete stat tile on the completion screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days to complete"
+          }
+        }
+      }
+    },
+    "Tank.Completion.Stat.WaterLogs" : {
+      "comment" : "Caption under the water-logs stat tile on the completion screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "water logs"
+          }
+        }
+      }
+    },
+    "Tank.Decor.Label" : {
+      "comment" : "Label of the secondary decor button on the home tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decor"
+          }
+        }
+      }
+    },
+    "Tank.EmptyState.CTA" : {
+      "comment" : "Primary CTA on the empty state — opens the new-tank flow",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create your first tank"
+          }
+        }
+      }
+    },
+    "Tank.EmptyState.Hero" : {
+      "comment" : "Hero text shown on the empty state before the user has a tank",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your reef awaits"
+          }
+        }
+      }
+    },
+    "Tank.EmptyState.Subtitle" : {
+      "comment" : "Subtitle below the empty-state hero text",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a theme, choose a creature, give it a name — and start growing."
+          }
+        }
+      }
+    },
+    "Tank.Error.SaveFailed.Body" : {
+      "comment" : "Body of the error alert shown when a water log fails to save",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't record this water log. Please try again."
+          }
+        }
+      }
+    },
+    "Tank.Error.SaveFailed.Title" : {
+      "comment" : "Title of the error alert shown when a water log fails to save",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't log water"
+          }
+        }
+      }
+    },
+    "Tank.Mood.Complete" : {
+      "comment" : "Day-counter mood phrase at water segment 5 (tank complete)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tank complete"
+          }
+        }
+      }
+    },
+    "Tank.Mood.CoralThriving" : {
+      "comment" : "Day-counter mood phrase at water segment 3",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coral thriving"
+          }
+        }
+      }
+    },
+    "Tank.Mood.Day %lld" : {
+      "comment" : "Day-counter prefix shown above the tank scene; %lld is the 1-based calendar day count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %lld"
+          }
+        }
+      }
+    },
+    "Tank.Mood.NearCompletion" : {
+      "comment" : "Day-counter mood phrase at water segment 4",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tank near completion"
+          }
+        }
+      }
+    },
+    "Tank.Mood.ReefForming" : {
+      "comment" : "Day-counter mood phrase at water segment 2",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reef forming"
+          }
+        }
+      }
+    },
+    "Tank.Mood.Settling" : {
+      "comment" : "Day-counter mood phrase at water segment 1",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settling in"
+          }
+        }
+      }
+    },
+    "Tank.Mood.Sprouting" : {
+      "comment" : "Day-counter mood phrase at water segment 0",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprouting nicely"
+          }
+        }
+      }
+    },
+    "Tank.Pill.CreaturesRaised" : {
+      "comment" : "Caption under the lifetime-creatures-raised pill",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "raised"
+          }
+        }
+      }
+    },
+    "Tank.Pill.DaysActive" : {
+      "comment" : "Caption under the days-active pill",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days"
+          }
+        }
+      }
+    },
+    "Tank.Pill.DecorUnlocked" : {
+      "comment" : "Caption under the decor-unlocked pill",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "decor"
+          }
+        }
+      }
+    },
+    "Tank.QuickAdd.Label" : {
+      "comment" : "Primary CTA label — taps log a single water entry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log water"
+          }
+        }
+      }
+    },
+    "Tank.Scene.Placeholder.Marker" : {
+      "comment" : "Debug marker overlaid on the v1 placeholder tank scene; removed when SpriteKit lands",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placeholder scene · SpriteKit pending"
+          }
+        }
+      }
+    },
+    "Tank.ViewLogs.Label" : {
+      "comment" : "Label of the secondary view-logs button on the home tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's hydration"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,30 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CreatureDetail.Placeholder" : {
+      "comment" : "Placeholder copy on the creature-detail sheet (v1 stub) — informs the user that richer content arrives later",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More about this creature is coming soon — including \"did you know\" facts, lifetime stats, and a way to share."
+          }
+        }
+      }
+    },
+    "CreatureDetail.Title" : {
+      "comment" : "Navigation title for the creature-detail sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

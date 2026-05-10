@@ -54,6 +54,20 @@ public struct UnimplementedNotificationsService: NotificationsService {
     public func cancelAllReminders() async {
         Issue.record("NotificationsService.cancelAllReminders should not be called in this test")
     }
+    public func scheduleMilestone(
+        title: String,
+        body: String,
+        after delay: TimeInterval
+    ) async throws {
+        Issue.record("NotificationsService.scheduleMilestone should not be called in this test")
+    }
+}
+
+public struct UnimplementedReviewPromptService: ReviewPromptService {
+    public init() {}
+    public func requestReview() async {
+        Issue.record("ReviewPromptService.requestReview should not be called in this test")
+    }
 }
 
 public struct UnimplementedSubscriptionService: SubscriptionService {

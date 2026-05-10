@@ -281,28 +281,6 @@ struct ThemePickerFeatureTests {
         #expect(recorded == [])
     }
 
-    // MARK: - closeTapped
-
-    @Test("closeTapped emits delegate(.dismissed); tracks dismissed")
-    func closeTappedEmitsDelegate() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: ThemePickerFeature.State()) {
-            ThemePickerFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.closeTapped)
-        await store.receive(\.delegate.dismissed)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .themePickerDismissed)),
-        ])
-    }
-
     // MARK: - Bindings
 
     @Test("setting selectedTheme binding to nil clears it; does not track")

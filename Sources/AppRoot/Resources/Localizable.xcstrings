@@ -1,42 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "AppRoot.Home.Placeholder.Subtitle" : {
-      "comment" : "Home tab placeholder — subtitle while the tank scene is not yet built",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your aquarium will appear here once the tank scene is wired up."
-          }
-        }
-      }
-    },
-    "AppRoot.Home.Placeholder.Title" : {
-      "comment" : "Home tab placeholder — title shown while the tank scene is not yet built",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tank coming soon"
-          }
-        }
-      }
-    },
-    "AppRoot.Home.Title" : {
-      "comment" : "Navigation bar title for the Home tab",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Home"
-          }
-        }
-      }
-    },
     "AppRoot.Tab.Gallery" : {
       "comment" : "Tab bar label for the Gallery tab",
       "extractionState" : "manual",
@@ -49,18 +13,6 @@
         }
       }
     },
-    "AppRoot.Tab.Home" : {
-      "comment" : "Tab bar label for the Home tab",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Home"
-          }
-        }
-      }
-    },
     "AppRoot.Tab.Settings" : {
       "comment" : "Tab bar label for the Settings tab",
       "extractionState" : "manual",
@@ -69,6 +21,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
+          }
+        }
+      }
+    },
+    "AppRoot.Tab.Tank" : {
+      "comment" : "Tab bar label for the Tank (home) tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tank"
           }
         }
       }
