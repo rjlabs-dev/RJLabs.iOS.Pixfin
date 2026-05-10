@@ -1,0 +1,349 @@
+import Analytics
+import AppDependencies
+import ComposableArchitecture
+import Foundation
+import Models
+import SharedUI
+import SwiftUI
+
+/// Journey-selection step in the new-tank flow.
+///
+/// Pushed onto the parent `NavigationStack` after `ThemePickerFeature` emits
+/// `.delegate(.themeSelected)`. The system back chevron handles popping back
+/// to the theme step. On Continue this feature emits
+/// `.delegate(.journeySelected(theme:journey:))` carrying both values through
+/// so the parent can construct the next step (`SpeciesPickerFeature`)
+/// without walking the path back to find them.
+///
+/// In v1 a free user only reaches this step via the Freshwater theme (both
+/// Freshwater journeys are free), so the locked-card UX is effectively dead
+/// code — it's kept so v1.1+ can introduce premium journeys under a free
+/// theme without re-wiring the feature. The paywall handoff mirrors
+/// `ThemePickerFeature`'s `.subscribePromptTapped` flow exactly.
+@Reducer
+public struct JourneyPickerFeature {
+
+    public init() {}
+
+    @ObservableState
+    public struct State: Hashable {
+        public let theme: SpeciesTheme
+        var availableJourneys: [Journey]
+        var selectedJourney: Journey?
+        var entitlement: Entitlement
+
+        public init(
+            theme: SpeciesTheme,
+            selectedJourney: Journey? = nil
+        ) {
+            self.theme = theme
+            self.availableJourneys = []
+            self.selectedJourney = selectedJourney
+            self.entitlement = .notSubscribed
+        }
+
+        var canContinue: Bool { selectedJourney != nil }
+
+        /// Public surface for the parent (TankNavigationStack) to push a
+        /// fresh entitlement down after a successful paywall purchase, so
+        /// previously-locked journeys immediately render unlocked without
+        /// the user having to leave and re-enter the picker.
+        public mutating func reduce(entitlement: Entitlement) {
+            self.entitlement = entitlement
+        }
+    }
+
+    public enum Action: BindableAction, Sendable {
+        case binding(BindingAction<State>)
+        case onLoad
+        case dataResolved(journeys: [Journey], entitlement: Entitlement)
+        case journeyTapped(Journey)
+        case continueTapped
+        case delegate(Delegate)
+    }
+
+    @CasePathable
+    public enum Delegate: Equatable, Sendable {
+        case journeySelected(theme: SpeciesTheme, journey: Journey)
+        case subscribePromptTapped(journey: Journey)
+    }
+
+    @Dependency(\.journeyRepository)   var journeyRepository
+    @Dependency(\.subscriptionService) var subscriptionService
+
+    public var body: some ReducerOf<Self> {
+        BindingReducer()
+
+        Reduce { state, action in
+            switch action {
+            case .binding:
+                return .none
+
+            case .onLoad:
+                // Repository lookup is synchronous (pure read-only catalog),
+                // entitlement is async. Resolve journeys eagerly and let the
+                // entitlement call run inside `.run`.
+                let journeys = journeyRepository.journeys(in: state.theme)
+                return .run { [subscriptionService] send in
+                    let entitlement = await subscriptionService.currentEntitlement()
+                    await send(.dataResolved(
+                        journeys: journeys,
+                        entitlement: entitlement
+                    ))
+                }
+
+            case let .dataResolved(journeys, entitlement):
+                state.availableJourneys = journeys
+                state.entitlement = entitlement
+                return .none
+
+            case let .journeyTapped(journey):
+                if journey.isPremium && !state.entitlement.isPremium {
+                    return .send(.delegate(.subscribePromptTapped(journey: journey)))
+                }
+                state.selectedJourney = journey
+                return .none
+
+            case .continueTapped:
+                guard let journey = state.selectedJourney else { return .none }
+                return .send(.delegate(.journeySelected(
+                    theme: state.theme,
+                    journey: journey
+                )))
+
+            case .delegate:
+                return .none
+            }
+        }
+        .analytics { state, action in
+            switch action {
+            case .onLoad:
+                return [
+                    .screen(.themePickerJourney),
+                    .track(.init(
+                        id: .themePickerJourneyViewed,
+                        properties: [
+                            .theme:     .string(state.theme.analyticsName),
+                            .isPremium: .bool(state.entitlement.isPremium),
+                        ]
+                    )),
+                ]
+
+            case let .journeyTapped(journey):
+                if journey.isPremium && !state.entitlement.isPremium {
+                    return [.track(.init(
+                        id: .themePickerJourneyLocked,
+                        properties: [
+                            .theme:     .string(state.theme.analyticsName),
+                            .journeyId: .string(journey.id),
+                        ]
+                    ))]
+                }
+                return [.track(.init(
+                    id: .themePickerJourneySelected,
+                    properties: [
+                        .theme:     .string(state.theme.analyticsName),
+                        .journeyId: .string(journey.id),
+                        .isPremium: .bool(state.entitlement.isPremium),
+                    ]
+                ))]
+
+            case .continueTapped:
+                guard let journey = state.selectedJourney else { return [] }
+                return [.track(.init(
+                    id: .themePickerJourneyContinued,
+                    properties: [
+                        .theme:     .string(state.theme.analyticsName),
+                        .journeyId: .string(journey.id),
+                    ]
+                ))]
+
+            default:
+                return []
+            }
+        }
+    }
+}
+
+// MARK: - View
+
+public struct JourneyPickerView: View {
+
+    @Bindable var store: StoreOf<JourneyPickerFeature>
+
+    public init(store: StoreOf<JourneyPickerFeature>) {
+        self.store = store
+    }
+
+    public var body: some View {
+        ScrollView {
+            JourneyPickerScreenContent(store: store)
+        }
+        .background(.background)
+        .navigationTitle(Text("JourneyPicker.Title", bundle: .module))
+        .navigationBarTitleDisplayMode(.large)
+        .onLoad { store.send(.onLoad) }
+    }
+}
+
+struct JourneyPickerScreenContent: View {
+
+    @Bindable var store: StoreOf<JourneyPickerFeature>
+
+    var body: some View {
+        VStack(spacing: 28) {
+            header
+            journeyList
+            continueButton
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 24)
+    }
+
+    private var header: some View {
+        Text("JourneyPicker.Subtitle", bundle: .module)
+            .font(.body)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+    }
+
+    private var journeyList: some View {
+        VStack(spacing: 12) {
+            ForEach(store.availableJourneys, id: \.id) { journey in
+                JourneyCell(
+                    journey: journey,
+                    isSelected: store.selectedJourney?.id == journey.id,
+                    isLocked: journey.isPremium && !store.entitlement.isPremium,
+                    onTap: { store.send(.journeyTapped(journey)) }
+                )
+            }
+        }
+    }
+
+    private var continueButton: some View {
+        Button {
+            store.send(.continueTapped)
+        } label: {
+            Text("JourneyPicker.CTA.Continue", bundle: .module)
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        .disabled(!store.canContinue)
+    }
+}
+
+// MARK: - Journey cell
+
+private struct JourneyCell: View {
+
+    let journey: Journey
+    let isSelected: Bool
+    let isLocked: Bool
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 16) {
+                journeyIcon
+                    .frame(width: 56, height: 56)
+                    .background {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(.tertiary)
+                    }
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(LocalizedStringKey(journey.displayNameKey), bundle: .module)
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        trailingIndicator
+                    }
+                    Text(LocalizedStringKey(journey.descriptionKey), bundle: .module)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if isLocked {
+                        Text("JourneyPicker.Locked.Subtitle", bundle: .module)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.tint)
+                            .padding(.top, 2)
+                    }
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(.regularMaterial)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(strokeColor, lineWidth: strokeWidth)
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var journeyIcon: some View {
+        Image(systemName: symbolName)
+            .font(.system(size: 28, weight: .regular))
+            .foregroundStyle(.tint)
+            .symbolRenderingMode(.hierarchical)
+            .opacity(isLocked ? 0.6 : 1.0)
+    }
+
+    @ViewBuilder
+    private var trailingIndicator: some View {
+        if isLocked {
+            Image(systemName: "lock.fill")
+                .font(.title3)
+                .foregroundStyle(.tint)
+        } else {
+            Image(systemName: isSelected ? "circle.inset.filled" : "circle")
+                .font(.title2)
+                .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+        }
+    }
+
+    private var strokeColor: Color {
+        if isSelected { return .accentColor }
+        if isLocked   { return .accentColor.opacity(0.5) }
+        return .secondary.opacity(0.2)
+    }
+
+    private var strokeWidth: CGFloat {
+        isSelected ? 2 : (isLocked ? 1 : 0.5)
+    }
+
+    /// Particle-kind hint icon — gives the journey card a quick visual cue
+    /// for the kind of ambient layer the user is choosing (bubbles vs.
+    /// pollen vs. bioluminescence). Falls back to a generic wave symbol
+    /// if a future journey ships with no particle layer.
+    private var symbolName: String {
+        switch journey.keyframes.first?.particleConfig?.kind {
+        case .bubbles:          return "bubbles.and.sparkles.fill"
+        case .pollen:           return "leaf.fill"
+        case .bioluminescence:  return "sparkles"
+        case .marineSnow:       return "snowflake"
+        case .rust:             return "smoke.fill"
+        case .dust:             return "wind"
+        case .none:             return "water.waves"
+        }
+    }
+}
+
+#Preview("JourneyPicker") {
+    NavigationStack {
+        JourneyPickerView(
+            store: Store(initialState: JourneyPickerFeature.State(theme: .freshwater)) {
+                JourneyPickerFeature()
+            }
+        )
+    }
+}

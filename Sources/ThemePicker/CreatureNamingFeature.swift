@@ -11,11 +11,15 @@ import SwiftUI
 /// Pushed onto the parent `NavigationStack` after `SpeciesPickerFeature`
 /// emits `.delegate(.speciesSelected)`. The system back chevron handles
 /// popping back to the species step. On Confirm this feature emits
-/// `.delegate(.confirmed(theme:species:name:))` — the parent collapses the
-/// entire new-tank flow off the path and commits the new tank.
+/// `.delegate(.confirmed(theme:journey:species:name:))` — the parent
+/// collapses the entire new-tank flow off the path and commits the new
+/// tank.
 ///
 /// The creature name defaults to the species id (lowercased) so the Confirm
 /// button is reachable in one tap. The user is free to edit before tapping.
+///
+/// `journey` is threaded through state (not currently rendered on the
+/// screen) so a future scene-preview header can read it without re-wiring.
 @Reducer
 public struct CreatureNamingFeature {
 
@@ -24,11 +28,13 @@ public struct CreatureNamingFeature {
     @ObservableState
     public struct State: Hashable {
         public let theme: SpeciesTheme
+        public let journey: Journey
         public let species: Species
         var creatureName: String
 
-        public init(theme: SpeciesTheme, species: Species) {
+        public init(theme: SpeciesTheme, journey: Journey, species: Species) {
             self.theme = theme
+            self.journey = journey
             self.species = species
             self.creatureName = species.id.lowercased()
         }
@@ -47,7 +53,7 @@ public struct CreatureNamingFeature {
 
     @CasePathable
     public enum Delegate: Equatable, Sendable {
-        case confirmed(theme: SpeciesTheme, species: Species, name: String)
+        case confirmed(theme: SpeciesTheme, journey: Journey, species: Species, name: String)
     }
 
     public var body: some ReducerOf<Self> {
@@ -66,6 +72,7 @@ public struct CreatureNamingFeature {
                 let trimmed = state.creatureName.trimmingCharacters(in: .whitespaces)
                 return .send(.delegate(.confirmed(
                     theme: state.theme,
+                    journey: state.journey,
                     species: state.species,
                     name: trimmed
                 )))

@@ -8,12 +8,12 @@ import SwiftUI
 
 /// Species-selection step in the new-tank flow.
 ///
-/// Pushed onto the parent `NavigationStack` after `ThemePickerFeature` emits
-/// `.delegate(.themeSelected)`. The system back chevron handles popping back
-/// to the theme step. On Continue this feature emits
-/// `.delegate(.speciesSelected(theme:species:))` carrying the theme through
-/// so the parent can construct the next step (`CreatureNamingFeature`)
-/// without walking the path back to find the theme.
+/// Pushed onto the parent `NavigationStack` after `JourneyPickerFeature`
+/// emits `.delegate(.journeySelected)`. The system back chevron handles
+/// popping back to the journey step. On Continue this feature emits
+/// `.delegate(.speciesSelected(theme:journey:species:))` carrying the theme
+/// and journey through so the parent can construct the next step
+/// (`CreatureNamingFeature`) without walking the path back to find them.
 @Reducer
 public struct SpeciesPickerFeature {
 
@@ -22,11 +22,13 @@ public struct SpeciesPickerFeature {
     @ObservableState
     public struct State: Hashable {
         public let theme: SpeciesTheme
+        public let journey: Journey
         var availableSpecies: [Species]
         var selectedSpecies: Species?
 
-        public init(theme: SpeciesTheme) {
+        public init(theme: SpeciesTheme, journey: Journey) {
             self.theme = theme
+            self.journey = journey
             self.availableSpecies = []
             self.selectedSpecies = nil
         }
@@ -45,7 +47,7 @@ public struct SpeciesPickerFeature {
 
     @CasePathable
     public enum Delegate: Equatable, Sendable {
-        case speciesSelected(theme: SpeciesTheme, species: Species)
+        case speciesSelected(theme: SpeciesTheme, journey: Journey, species: Species)
     }
 
     @Dependency(\.speciesRepository) var speciesRepository
@@ -74,6 +76,7 @@ public struct SpeciesPickerFeature {
                 guard let species = state.selectedSpecies else { return .none }
                 return .send(.delegate(.speciesSelected(
                     theme: state.theme,
+                    journey: state.journey,
                     species: species
                 )))
 

@@ -20,7 +20,7 @@ import WaterLog
 /// (`ThemePickerFeature` → `SpeciesPickerFeature` → `CreatureNamingFeature`)
 /// is pushed onto the parent `TankNavigationStackFeature`'s path as three
 /// separate destinations; this feature emits `.delegate(.openNewTankFlow)`
-/// to request the first push and exposes `confirmNewTank(theme:species:name:)`
+/// to request the first push and exposes `confirmNewTank(theme:journey:species:name:)`
 /// so the parent can commit the result of the final step. `WaterLogFeature`,
 /// `PaywallFeature`, `CreatureDetailFeature`, and `DecorStoreFeature` are
 /// presented as sheets on this feature directly (the latter two are stubs
@@ -116,8 +116,8 @@ public struct TankFeature {
         case milestoneScheduleResult(Result<Void, Error>)
 
         // Parent-driven new-tank commit (dispatched from TankNavigationStack
-        // when the pushed ThemePicker emits `.delegate(.confirmed(...))`).
-        case newTankConfirmed(theme: SpeciesTheme, species: Species, name: String)
+        // when the naming step emits `.delegate(.confirmed(...))`).
+        case newTankConfirmed(theme: SpeciesTheme, journey: Journey, species: Species, name: String)
 
         // Child reducers / presentations
         case progression(ProgressionFeature.Action)
@@ -224,14 +224,12 @@ extension TankFeature {
             // pushes the ThemePicker (newTank mode) onto its stack path.
             return .send(.delegate(.openNewTankFlow))
 
-        case let .newTankConfirmed(theme, species, name):
-            // v1: journey is auto-defaulted from the theme. A future "Pick a
-            // scene" step lands as a third pushed feature in the new-tank
-            // navigation stack and would pass an explicit journey id through
-            // `.newTankConfirmed`. Schema is already ready for that — the
-            // tank stores `journeyID` as a string and renderers tolerate
-            // unknown ids by falling back to the default.
-            let journey = journeyRepository.defaultJourney(for: theme)
+        case let .newTankConfirmed(theme, journey, species, name):
+            // Journey is now explicit — picked by the user in the
+            // JourneyPickerFeature step between theme and species. The
+            // repository default is still the seed for the picker's
+            // initial selection; render paths fall back to it if a tank's
+            // journey id ever fails to resolve at render time.
             state.beginNewTank(
                 theme: theme,
                 species: species,
@@ -499,18 +497,17 @@ extension TankFeature {
         case .daysPillTapped:
             return [.track(.init(id: .tankPillDaysTapped))]
 
-        case let .newTankConfirmed(theme, species, _):
-            // The journey id picked at creation is part of the funnel — even
-            // in v1 where it's auto-defaulted, tracking it lets us see how
-            // future "Pick a scene" drop-off changes the distribution. When
-            // the picker step ships, the same property will carry whichever
-            // journey the user explicitly chose.
+        case let .newTankConfirmed(theme, journey, species, _):
+            // The journey id picked at creation is part of the funnel —
+            // sourced directly from the `.newTankConfirmed` payload so
+            // analytics records the user's explicit pick even on the same
+            // reducer pass that creates the tank.
             return [.track(.init(
                 id: .tankCreated,
                 properties: [
                     .theme:       .string(theme.analyticsName),
                     .speciesId:   .string(species.id),
-                    .journeyId:   .string(state.currentTank?.journeyID ?? ""),
+                    .journeyId:   .string(journey.id),
                     .tankOrdinal: .int(state.lifetimeTanksStarted + 1),
                 ]
             ))]
@@ -556,10 +553,16 @@ extension TankFeature.State {
     /// to `@Dependency(\.date.now)` and `@Dependency(\.uuid)`.
     public func confirmNewTank(
         theme: SpeciesTheme,
+        journey: Journey,
         species: Species,
         name: String
     ) -> Effect<TankFeature.Action> {
-        .send(.newTankConfirmed(theme: theme, species: species, name: name))
+        .send(.newTankConfirmed(
+            theme: theme,
+            journey: journey,
+            species: species,
+            name: name
+        ))
     }
 
     /// Public entry point for the parent to open the paywall on this feature

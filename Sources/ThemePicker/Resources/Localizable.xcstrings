@@ -1,6 +1,198 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Journey.BioluminescentDrift.Description" : {
+      "comment" : "Description shown on the Bioluminescent Drift journey card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glowing motes light the path through the abyss."
+          }
+        }
+      }
+    },
+    "Journey.BioluminescentDrift.Name" : {
+      "comment" : "Display name of the Bioluminescent Drift journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bioluminescent Drift"
+          }
+        }
+      }
+    },
+    "Journey.DeepSeaDescent.Description" : {
+      "comment" : "Description shown on the Deep Sea Descent journey card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sink past the twilight zone into the deep."
+          }
+        }
+      }
+    },
+    "Journey.DeepSeaDescent.Name" : {
+      "comment" : "Display name of the Deep Sea Descent journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Sea Descent"
+          }
+        }
+      }
+    },
+    "Journey.FreshwaterDrift.Description" : {
+      "comment" : "Description shown on the Freshwater Drift journey card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gentle drift downstream as the bar fills."
+          }
+        }
+      }
+    },
+    "Journey.FreshwaterDrift.Name" : {
+      "comment" : "Display name of the Freshwater Drift journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freshwater Drift"
+          }
+        }
+      }
+    },
+    "Journey.QuietPond.Description" : {
+      "comment" : "Description shown on the Quiet Pond journey card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calm waters with drifting pollen and dappled light."
+          }
+        }
+      }
+    },
+    "Journey.QuietPond.Name" : {
+      "comment" : "Display name of the Quiet Pond journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quiet Pond"
+          }
+        }
+      }
+    },
+    "Journey.SunsetReef.Description" : {
+      "comment" : "Description shown on the Sunset Reef journey card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm light over the reef at golden hour."
+          }
+        }
+      }
+    },
+    "Journey.SunsetReef.Name" : {
+      "comment" : "Display name of the Sunset Reef journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunset Reef"
+          }
+        }
+      }
+    },
+    "Journey.TropicalReefSwim.Description" : {
+      "comment" : "Description shown on the Tropical Reef Swim journey card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruise the reef as bubbles trail in your wake."
+          }
+        }
+      }
+    },
+    "Journey.TropicalReefSwim.Name" : {
+      "comment" : "Display name of the Tropical Reef Swim journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tropical Reef Swim"
+          }
+        }
+      }
+    },
+    "JourneyPicker.CTA.Continue" : {
+      "comment" : "Primary CTA on the journey step — commits the selected journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
+    },
+    "JourneyPicker.Locked.Subtitle" : {
+      "comment" : "Inline label shown on locked premium journey cells, prompting the user to subscribe",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribe to unlock"
+          }
+        }
+      }
+    },
+    "JourneyPicker.Subtitle" : {
+      "comment" : "Subtitle below the screen title, framing the picker action",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the scene your creature will swim through."
+          }
+        }
+      }
+    },
+    "JourneyPicker.Title" : {
+      "comment" : "Navigation title at the top of the journey picker screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a scene"
+          }
+        }
+      }
+    },
     "ThemePicker.CTA.Confirm" : {
       "comment" : "Final CTA on the naming step — emits .delegate(.confirmed(...))",
       "extractionState" : "manual",

@@ -320,10 +320,18 @@ A **journey** is the scripted environmental story the user "swims through" while
 - A *theme* constrains the species roster and the high-level biome palette. There are three themes in v1.0 and they don't change post-launch.
 - A *journey* scripts what the user sees segment-by-segment as they walk. Multiple journeys can exist within a single theme (a quiet pond and a koi pond are both Freshwater), and each journey can have radically different scenery — a future "Titanic descent" journey under Deep Sea sweeps the user past a wreck's bow, hull, stern, debris field, and seafloor in distinct keyframes; a "Quiet pond" journey under Freshwater is just a calm static scene.
 
-**v1 scope.** Three default journeys ship with v1.0, one per theme, all at `segmentsPerBar: 5`:
-- `freshwater_drift` (free) — preserves the existing v1 placeholder visual: theme gradient with a 0/8/16/24/32/40° hue ramp across segments and a bubble-intensity ramp from sparse → dense.
-- `tropical_reef_swim` (premium) — same authoring as `freshwater_drift` but with the tropical-reef gradient.
-- `deep_sea_descent` (premium) — same authoring with the deep-sea gradient.
+**v1 scope.** Six journeys ship with v1.0, two per theme, all at `segmentsPerBar: 5`. Within each theme one journey is the canonical default (used to seed the picker's initial selection and as the render-fallback for any tank whose journey id fails to resolve); the second is an alternate scene reachable only via the picker:
+
+| Theme | Journey | Tier | Authoring (gradient · hue ramp · particles) |
+|---|---|---|---|
+| Freshwater | `freshwater_drift` *(default)* | Free | Theme gradient · 0/8/16/24/32/40° · `.bubbles` 0.10 → 0.60 |
+| Freshwater | `quiet_pond` | Free | Theme gradient · -12/-8/-4/0/4/8° · `.pollen` 0.20 → 0.60, slower drift |
+| Tropical Reef | `tropical_reef_swim` *(default)* | Premium | Theme gradient · 0/8/16/24/32/40° · `.bubbles` 0.10 → 0.60 |
+| Tropical Reef | `sunset_reef` | Premium | Theme gradient · 20/30/40/50/60/70° (warm shift) · `.bubbles` 0.80 → 0.20 (inverse ramp) |
+| Deep Sea | `deep_sea_descent` *(default)* | Premium | Theme gradient · 0/8/16/24/32/40° · `.bubbles` 0.10 → 0.60 |
+| Deep Sea | `bioluminescent_drift` | Premium | Theme gradient · 0/-10/-20/-30/-40/-50° (cool/violet shift) · `.bioluminescence` 0 → 0.90, slow pulse |
+
+All six journeys reuse the existing four-stop theme gradients (`Theme.<Biome>.Stop1…4`) — visual differentiation comes from the hue ramp + `ParticleKind` + intensity curve. No new color assets ship with v1; complex future journeys (Titanic, kelp forest, etc.) add dedicated palettes via the `Keyframe`'s already-optional `sceneryAssetIDs` / `parallaxLayerIDs` / `lightingHint` fields without breaking these six.
 
 **v1 species ship with biologically-grounded stage counts (3–8).** Most reef and freshwater fish have 5 visible stages (hatchling → fry → juvenile → sub-adult → mature). Some species have simpler observable lifecycles — guppies are livebearers with no fry stage (4 stages), and gulper eels have a famously simple visible lifecycle (3 stages: leptocephalus → juvenile → adult). Other species are genuinely complex — moon jellyfish progress through polyp → strobila → ephyra → young medusa → sub-adult medusa → medusa (6 stages); reef-building corals span 7 phases from a planktonic planula through settlement, primary polyp, young/juvenile/mature colony, to a breeding colony; and moray eels have the longest of any v1 species at 8 stages (yolk-sac larva → leptocephalus → glass eel → elver → juvenile → sub-adult → adult → mature). Species with a distinct planktonic larval stage (blue tang, anglerfish, lanternfish) get an extra "larva" segment between hatching and juvenile (5 stages but with `larva` in the middle).
 
@@ -337,7 +345,7 @@ This means a tank #1 (15 logs) feels meaningfully different per species:
 
 Total tank effort is unchanged — only the *granularity* of feedback varies. The schema (per-species `growthStages: [GrowthStage]`, per-journey `segmentsPerBar: Int`) means future species or journeys with any segment count drop into the same code paths without changes.
 
-The new-tank flow does **not** include a "Pick a journey" step in v1.0 — the journey is auto-defaulted from the theme via `JourneyRepository.defaultJourney(for: theme)`. A "Pick a scene" picker step lands later as a separate workstream.
+The new-tank flow **includes a "Pick a scene" step** in v1.0, slotted between theme and species. The step is its own pushed feature on `TankNavigationStackFeature.Path` (mirroring `ThemePickerFeature`'s structure: state · action · `.delegate(.journeySelected(theme:journey:))` · paywall fan-out on locked taps). The picker is seeded with `JourneyRepository.defaultJourney(for: theme)` so Continue is reachable in one tap; the user can swap to the alternate journey before continuing. Same-journey repetition is allowed across tanks (mirroring same-theme / same-species).
 
 **Future complex journeys.** The `Journey` / `Keyframe` schema is forward-compatible for visually rich content:
 - Each `Keyframe` carries its own gradient palette, hue shift, particle layer, scenery sprites, parallax background layers, and lighting hint. v1 default journeys author only the gradient + hue + particle fields; future journeys (Titanic, kelp forest, coral reef nursery, ancient ruins) author the full set.
@@ -346,7 +354,7 @@ The new-tank flow does **not** include a "Pick a journey" step in v1.0 — the j
 - **Permanent registry rule:** once a journey ships and a tank references its id, that journey's catalog entry must remain in the bundle forever, even if we discontinue selling it. To retire a journey, flip its `isPremium` to `true` (or remove it from the picker) but keep the data — existing tanks and archived records keep rendering.
 - **Soft-revoke for entitlement changes.** Flipping a journey from free → premium does **not** strip it from existing tanks. Entitlement is checked at journey-pick time, not at render time.
 
-**Monetization opportunity.** Journeys are a natural fit for the subscriber catalog: each new journey is fresh content for paying users without expanding the species or theme catalog. v1.0 ships the three default journeys; v1.1+ can add premium journeys (Titanic, kelp forest, etc.) as a subscriber benefit drop without disturbing existing tanks. The free tier always retains `freshwater_drift` as a complete experience.
+**Monetization opportunity.** Journeys are a natural fit for the subscriber catalog: each new journey is fresh content for paying users without expanding the species or theme catalog. v1.0 ships the six baseline journeys (two per theme); v1.1+ can add complex premium journeys (Titanic, kelp forest, etc.) as a subscriber benefit drop without disturbing existing tanks. The free tier retains both Freshwater journeys (`freshwater_drift` + `quiet_pond`) as a complete experience.
 
 ### 3.9 — Creature gallery
 - **Source:** PP "collect fully bloomed plants in your digital gallery" (proven engagement loop), reframed for Pixfin as a **creature-roster collection** (each completed tank produces exactly one named creature — fish, octopus, jellyfish, sea star, etc.; the gallery is the lifetime collection of those creatures, not a thumbnails-of-tanks archive).
@@ -485,7 +493,7 @@ This preserves §5 principle 1 (*never punish the user* — no rug-pull on compl
 - **Screen architecture (top to bottom):**
   1. **Hero** — bold headline + emotional subhead. Starting copy: *"Your aquarium, customized."* / *"Subscribe to unlock premium themes, journeys, the full marine roster, and exclusive decor."*
   2. **"What's Included?" comparison** — three side-by-side cards (Free / Monthly / Yearly). Each card lists feature inclusions with check / dash icons. Yearly is visually emphasized (gold accent, "Recommended" badge, "7-day free trial" callout).
-  3. **Visual gallery strip** — horizontally scrollable previews showing: premium theme samples (Tropical Reef, Deep Sea), **journey samples** (per-theme scripted scene-shift previews — see §3.8.1), decor variety (rare items beside common), and the expanded paid-tier species roster (octopus, jellyfish, sea star, giant squid, coral, moray, etc.). **Strongest selling element** — show, don't tell. Inspired by PixelPot's "Pots You Can Create with Gold" photo strip. Journey tiles double as a teaser for the future "Pick a scene" content drops (additional premium journeys per theme without adding new species or decor).
+  3. **Visual gallery strip** — horizontally scrollable previews showing: premium theme samples (Tropical Reef, Deep Sea), **journey samples** (per-theme scripted scene-shift previews — see §3.8.1), decor variety (rare items beside common), and the expanded paid-tier species roster (octopus, jellyfish, sea star, giant squid, coral, moray, etc.). **Strongest selling element** — show, don't tell. Inspired by PixelPot's "Pots You Can Create with Gold" photo strip. Journey tiles double as a teaser for future complex-journey content drops (Titanic, kelp forest, etc.) — v1 already ships two journeys per theme, so the picker surface is real and the v1.1+ drops slot in without flow changes.
   4. **Subscription tier cards** (the actual purchase surface):
      - **Yearly $29.99 / yr** — gold-accented border, "Recommended" badge, 7-day free trial callout, primary CTA
      - **Monthly $4.99 / mo** — plain card, secondary CTA
@@ -499,7 +507,7 @@ This preserves §5 principle 1 (*never punish the user* — no rug-pull on compl
 - **Localization:** every string above lives in `Localizable.xcstrings`; the auto-renewal disclaimer lives there too — never hardcoded (per STACK.md §3.3).
 - **Entry points to the paywall** (in v1):
   - Tapping a subscription-gated theme in `ThemePickerFeature`
-  - Tapping a subscription-gated journey in the future "Pick a scene" picker (when that step lands; v1 auto-defaults the journey from the theme so this trigger isn't reachable yet)
+  - Tapping a subscription-gated journey in the "Pick a scene" picker (in v1, this is only reachable hypothetically — every premium journey lives under an already-premium theme, so a free user pre-paywall can't reach the journey step for a premium-only journey; the handler is wired for v1.1+ premium journeys under free themes)
   - Tapping a subscription-gated decor item in `DecorStoreFeature`
   - Tapping a "Pro" badge anywhere on a paid-only surface (premium species roster, decor catalog, advanced stats once it lands)
   - Settings → "Pixfin Premium" row

@@ -76,6 +76,10 @@ public enum AnalyticsEventId: String, Sendable {
     case themePickerSelected               = "theme_picker_selected"
     case themePickerLocked                 = "theme_picker_locked"
     case themePickerContinued              = "theme_picker_continued"
+    case themePickerJourneyViewed          = "theme_picker_journey_viewed"
+    case themePickerJourneySelected        = "theme_picker_journey_selected"
+    case themePickerJourneyLocked          = "theme_picker_journey_locked"
+    case themePickerJourneyContinued       = "theme_picker_journey_continued"
     case themePickerSpeciesViewed          = "theme_picker_species_viewed"
     case themePickerSpeciesSelected        = "theme_picker_species_selected"
     case themePickerSpeciesContinued       = "theme_picker_species_continued"
@@ -148,6 +152,7 @@ public enum AnalyticsScreen: String, Sendable {
     case encyclopedia
     case paywall
     case themePicker         = "theme_picker"
+    case themePickerJourney  = "theme_picker_journey"
     case themePickerSpecies  = "theme_picker_species"
     case themePickerNaming   = "theme_picker_naming"
     case settings

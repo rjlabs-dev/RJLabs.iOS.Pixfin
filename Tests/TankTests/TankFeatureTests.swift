@@ -41,8 +41,15 @@ struct TankFeatureTests {
             uuid: UUIDGenerator { newTankID }
         )
 
+        // Journey is now explicit (post Journey-Picker step). The picker
+        // seeds its selection with `JourneyRepository.defaultJourney(for:)`,
+        // so the test passes the same default in here to lock the
+        // tank → journey wiring contract for the canonical flow.
+        let freshwaterDrift = BundledJourneyRepository.shared.defaultJourney(for: .freshwater)
+
         await store.send(.newTankConfirmed(
             theme: .freshwater,
+            journey: freshwaterDrift,
             species: Self.goldfish,
             name: "Goldie"
         )) {
@@ -53,11 +60,6 @@ struct TankFeatureTests {
                 tankStartStepsSnapshot: 0,
                 tankOrdinal: 1,
                 companionSpecies: Self.goldfish,
-                // The reducer asks `JourneyRepository` for the default journey
-                // for the picked theme. The test wires `BundledJourneyRepository`
-                // (the same impl as live) so the id resolves to the bundled
-                // freshwater default. Asserted explicitly to lock the
-                // tank → journey wiring contract.
                 journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift,
                 // Snapshotted from the species's stage count (5 for goldfish)
                 // and the journey's segment count (5 for the v1 default
@@ -250,11 +252,11 @@ extension TankFeatureTests {
             $0.notificationsService = InertNotificationsService()
             $0.reviewPromptService  = InertReviewPromptService()
             $0.speciesRepository    = UnimplementedSpeciesRepository()
-            // The reducer reads `journeyRepository.defaultJourney(for:)`
-            // during `.newTankConfirmed` to resolve the auto-defaulted
-            // journey id. The bundled live impl is a pure read-only catalog
-            // lookup — safe to use in tests, and matches the contract the
-            // assertions rely on (`freshwater_drift` etc. resolved by id).
+            // Journey is passed in explicitly via `.newTankConfirmed` now
+            // (post Journey-Picker step). The reducer no longer calls
+            // `journeyRepository.defaultJourney(for:)` — but tests still
+            // wire the bundled live impl because the test itself looks up
+            // the canonical default to construct the payload.
             $0.journeyRepository    = BundledJourneyRepository.shared
             // Empty-provider impl so the `.analytics` modifier's `.run`
             // completes immediately. `InertAnalyticsService` suspends

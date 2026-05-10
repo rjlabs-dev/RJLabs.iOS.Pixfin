@@ -1,0 +1,86 @@
+#if os(iOS)
+import AppDependencies
+import AppTesting
+import ComposableArchitecture
+import Models
+import SnapshotTesting
+import SwiftUI
+import Testing
+import UIKit
+
+@testable import ThemePicker
+
+@MainActor
+@Suite(.serialized, .snapshots(record: .missing))
+struct JourneyPickerFeatureSnapshotTests {
+
+    @Test(arguments: Variant.allCases, Theme.allCases)
+    func snapshot(variant: Variant, theme: Theme) {
+        for device in DeviceConfig.allCases {
+            let store = withDependencies {
+                $0.journeyRepository    = BundledJourneyRepository.shared
+                $0.subscriptionService  = InertSubscriptionService()
+            } operation: {
+                Store(
+                    initialState: variant.state,
+                    reducer: { JourneyPickerFeature() }
+                )
+            }
+            let view = JourneyPickerScreenContent(store: store)
+                .frame(width: device.width)
+                .background(.background)
+                .preferredColorScheme(theme.colorScheme)
+                .environment(\.colorScheme, theme.colorScheme)
+
+            assertSnapshot(
+                of: view,
+                as: .image(
+                    precision: 0.99,
+                    perceptualPrecision: 0.98,
+                    layout: .sizeThatFits,
+                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                ),
+                named: "\(variant.label)-\(theme.label)-\(device.label)"
+            )
+        }
+    }
+
+    enum Variant: String, CaseIterable, Sendable {
+        case freshwaterFreeNoSelection
+        case freshwaterFreeWithDriftSelected
+        case tropicalReefPremiumNoSelection
+        case deepSeaPremiumWithBioluminescentSelected
+
+        var state: JourneyPickerFeature.State {
+            switch self {
+            case .freshwaterFreeNoSelection:
+                var state = JourneyPickerFeature.State(theme: .freshwater)
+                state.availableJourneys = BundledJourneyRepository.shared.journeys(in: .freshwater)
+                state.entitlement = .notSubscribed
+                return state
+            case .freshwaterFreeWithDriftSelected:
+                var state = JourneyPickerFeature.State(theme: .freshwater)
+                let journeys = BundledJourneyRepository.shared.journeys(in: .freshwater)
+                state.availableJourneys = journeys
+                state.entitlement = .notSubscribed
+                state.selectedJourney = journeys.first { $0.id == BundledJourneyRepository.JourneyID.freshwaterDrift }
+                return state
+            case .tropicalReefPremiumNoSelection:
+                var state = JourneyPickerFeature.State(theme: .tropicalReef)
+                state.availableJourneys = BundledJourneyRepository.shared.journeys(in: .tropicalReef)
+                state.entitlement = .lifetime
+                return state
+            case .deepSeaPremiumWithBioluminescentSelected:
+                var state = JourneyPickerFeature.State(theme: .deepSea)
+                let journeys = BundledJourneyRepository.shared.journeys(in: .deepSea)
+                state.availableJourneys = journeys
+                state.entitlement = .lifetime
+                state.selectedJourney = journeys.first { $0.id == BundledJourneyRepository.JourneyID.bioluminescentDrift }
+                return state
+            }
+        }
+
+        var label: String { rawValue }
+    }
+}
+#endif

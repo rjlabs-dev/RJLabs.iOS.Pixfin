@@ -1,19 +1,22 @@
+import AppDependencies
 import ComposableArchitecture
 import SwiftUI
 import ThemePicker
 
 /// Owns the Home tab's navigation stack. The path hosts the new-tank flow as
-/// three separate pushed destinations — `ThemePickerFeature`,
-/// `SpeciesPickerFeature`, `CreatureNamingFeature` — so the system back
-/// chevron handles step-to-step navigation between them naturally. Other
-/// Tank surfaces (water log management, decor catalog, creature detail,
-/// paywall) stay as sheet presentations on the root `TankFeature`.
+/// four separate pushed destinations — `ThemePickerFeature`,
+/// `JourneyPickerFeature`, `SpeciesPickerFeature`, `CreatureNamingFeature` —
+/// so the system back chevron handles step-to-step navigation between them
+/// naturally. Other Tank surfaces (water log management, decor catalog,
+/// creature detail, paywall) stay as sheet presentations on the root
+/// `TankFeature`.
 @Reducer
 public struct TankNavigationStackFeature {
 
     @Reducer
     public enum Path {
         case themePicker(ThemePickerFeature)
+        case journeyPicker(JourneyPickerFeature)
         case speciesPicker(SpeciesPickerFeature)
         case creatureNaming(CreatureNamingFeature)
     }
@@ -31,6 +34,8 @@ public struct TankNavigationStackFeature {
         case tank(TankFeature.Action)
     }
 
+    @Dependency(\.journeyRepository) var journeyRepository
+
     public init() {}
 
     public var body: some ReducerOf<Self> {
@@ -43,10 +48,16 @@ public struct TankNavigationStackFeature {
                 state.path.append(.themePicker(ThemePickerFeature.State()))
                 return .none
 
-            // Theme step Continue → push the species step. System back chevron
-            // on the species step pops back to theme; user can change their pick.
+            // Theme step Continue → push the journey step. The journey picker
+            // is seeded with the theme's canonical default so the Continue
+            // button is reachable in one tap; the user can override before
+            // confirming.
             case let .path(.element(_, action: .themePicker(.delegate(.themeSelected(theme))))):
-                state.path.append(.speciesPicker(SpeciesPickerFeature.State(theme: theme)))
+                let defaultJourney = journeyRepository.defaultJourney(for: theme)
+                state.path.append(.journeyPicker(JourneyPickerFeature.State(
+                    theme: theme,
+                    selectedJourney: defaultJourney
+                )))
                 return .none
 
             // Locked-theme tap → present the paywall on Tank without popping
@@ -57,31 +68,51 @@ public struct TankNavigationStackFeature {
                 state.tank.presentPaywall()
                 return .none
 
+            // Journey step Continue → push the species step. Theme and
+            // journey are threaded through so the species step can pass them
+            // forward to naming without walking the path back.
+            case let .path(.element(_, action: .journeyPicker(.delegate(.journeySelected(theme, journey))))):
+                state.path.append(.speciesPicker(SpeciesPickerFeature.State(
+                    theme: theme,
+                    journey: journey
+                )))
+                return .none
+
+            // Locked-journey tap → same paywall flow as locked-theme. v1
+            // never exercises this (free users only reach the journey step
+            // via Freshwater, where both journeys are free) but kept for
+            // forward-compat with v1.1+ premium journeys under free themes.
+            case .path(.element(_, action: .journeyPicker(.delegate(.subscribePromptTapped)))):
+                state.tank.presentPaywall()
+                return .none
+
             // Successful paywall purchase → propagate the fresh entitlement
-            // down to any pushed theme picker on the stack so its locked-theme
+            // down to any pushed picker on the stack so previously-locked
             // states refresh in place. Tank's own reducer also handles this
             // delegate (sets `state.tank.entitlement`, dismisses the sheet);
             // this case fans the same value into the path's cached copies.
             case let .tank(.paywall(.presented(.delegate(.subscribed(entitlement))))):
                 for id in state.path.ids {
                     state.path[id: id, case: \.themePicker]?.reduce(entitlement: entitlement)
+                    state.path[id: id, case: \.journeyPicker]?.reduce(entitlement: entitlement)
                 }
                 return .none
 
             // Species step Continue → push the naming step.
-            case let .path(.element(_, action: .speciesPicker(.delegate(.speciesSelected(theme, species))))):
+            case let .path(.element(_, action: .speciesPicker(.delegate(.speciesSelected(theme, journey, species))))):
                 state.path.append(.creatureNaming(CreatureNamingFeature.State(
                     theme: theme,
+                    journey: journey,
                     species: species
                 )))
                 return .none
 
             // Naming step Confirm → collapse the entire flow off the path and
             // hand the values to Tank for commit.
-            case let .path(.element(_, action: .creatureNaming(.delegate(.confirmed(theme, species, name))))):
+            case let .path(.element(_, action: .creatureNaming(.delegate(.confirmed(theme, journey, species, name))))):
                 state.path = StackState()
                 return state.tank
-                    .confirmNewTank(theme: theme, species: species, name: name)
+                    .confirmNewTank(theme: theme, journey: journey, species: species, name: name)
                     .map(Action.tank)
 
             default:
@@ -109,6 +140,8 @@ public struct TankNavigationStack: View {
             switch childStore.case {
             case let .themePicker(themePickerStore):
                 ThemePickerView(store: themePickerStore)
+            case let .journeyPicker(journeyPickerStore):
+                JourneyPickerView(store: journeyPickerStore)
             case let .speciesPicker(speciesPickerStore):
                 SpeciesPickerView(store: speciesPickerStore)
             case let .creatureNaming(creatureNamingStore):
