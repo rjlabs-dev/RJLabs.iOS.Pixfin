@@ -6,9 +6,7 @@ import Foundation
 import Models
 import Onboarding
 import Paywall
-import Sharing
 import Testing
-import ThemePicker
 
 @testable import Settings
 
@@ -315,78 +313,6 @@ struct SettingsFeatureTests {
         ])
     }
 
-    // MARK: - Theme picker row + delegates
-
-    @Test("themePickerRowTapped presents picker with current preferredTheme; tracks tap")
-    func themePickerRowTappedPresentsPicker() async {
-        await withDependencies {
-            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
-        } operation: {
-            let recorder = RecordingAnalyticsProvider()
-            let store = TestStore(initialState: SettingsFeature.State()) {
-                SettingsFeature()
-            } withDependencies: {
-                $0.subscriptionService = UnimplementedSubscriptionService()
-                $0.healthKitService = UnimplementedHealthKitService()
-                $0.notificationsService = UnimplementedNotificationsService()
-                $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-            }
-            store.exhaustivity = .off(showSkippedAssertions: false)
-
-            await store.send(.themePickerRowTapped) {
-                $0.themePicker = ThemePickerFeature.State(selectedTheme: nil)
-            }
-
-            await store.finish()
-            let recorded = await recorder.commands
-            #expect(recorded == [.track(.init(id: .settingsThemePickerTapped))])
-        }
-    }
-
-    @Test("themePicker delegate(.themeSelected) writes preferredTheme and dismisses")
-    func themePickerThemeSelectedWritesPreferredTheme() async {
-        await withDependencies {
-            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
-        } operation: {
-            var initial = SettingsFeature.State()
-            initial.themePicker = ThemePickerFeature.State()
-            let store = TestStore(initialState: initial) {
-                SettingsFeature()
-            } withDependencies: {
-                $0.subscriptionService = UnimplementedSubscriptionService()
-                $0.healthKitService = UnimplementedHealthKitService()
-                $0.notificationsService = UnimplementedNotificationsService()
-                $0.analyticsService = InertAnalyticsService()
-            }
-            store.exhaustivity = .off(showSkippedAssertions: false)
-
-            await store.send(.themePicker(.presented(.delegate(.themeSelected(.tropicalReef))))) {
-                $0.$preferredTheme.withLock { $0 = .tropicalReef }
-                $0.themePicker = nil
-            }
-        }
-    }
-
-    @Test("themePicker delegate(.subscribePromptTapped) dismisses picker AND presents paywall")
-    func themePickerSubscribePromptDismissesPickerAndPresentsPaywall() async {
-        var initial = SettingsFeature.State()
-        initial.themePicker = ThemePickerFeature.State()
-        let store = TestStore(initialState: initial) {
-            SettingsFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.notificationsService = UnimplementedNotificationsService()
-            $0.analyticsService = InertAnalyticsService()
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.themePicker(.presented(.delegate(.subscribePromptTapped(.deepSea))))) {
-            $0.themePicker = nil
-            $0.paywall = PaywallFeature.State()
-        }
-    }
-
     // MARK: - Widget guide
 
     @Test("widgetGuideRowTapped flips widgetGuidePresented; tracks tap")
@@ -507,15 +433,6 @@ struct SettingsFeatureTests {
         #expect(captured.value == [URL(string: "https://example.com/terms")!])
         let recorded = await recorder.commands
         #expect(recorded == [.track(.init(id: .settingsTermsTapped))])
-    }
-}
-
-extension SettingsFeatureTests {
-
-    /// Per-test UserDefaults suite name so persisted `@Shared(.preferredTheme)`
-    /// state from one test can't leak into another.
-    fileprivate static func uniqueSuite() -> String {
-        "SettingsFeatureTests.\(UUID().uuidString)"
     }
 }
 

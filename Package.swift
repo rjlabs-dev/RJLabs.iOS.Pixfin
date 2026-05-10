@@ -165,7 +165,6 @@ let package = Package(
                 "Analytics",
                 "Onboarding",
                 "Paywall",
-                "ThemePicker",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],

@@ -98,7 +98,7 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
 |---|---|
 | `WaterLogFeature` | Quick-add affordance + modal sheet on the Home tab |
 | `HealthSyncFeature` | Invisible — background coordinator, no UI surface |
-| `ThemePickerFeature` | Modal sheet from Home (when starting a new tank) and from Settings → Appearance |
+| `ThemePickerFeature` | Modal sheet from Home (when starting a new tank) — theme is chosen per tank, no persisted default |
 | `DecorStoreFeature` | Modal sheet from in-tank drag-to-place mode |
 | `EncyclopediaFeature` | Long-press on a fish opens species detail (per §3.12); a **"Browse all species"** entry on the Gallery tab opens the full encyclopedia |
 | `OnboardingFeature` | Full-screen takeover before the tab bar exists; rerunnable from Settings → Help → Replay onboarding tour |

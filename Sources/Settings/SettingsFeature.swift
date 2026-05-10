@@ -7,7 +7,6 @@ import Onboarding
 import Paywall
 import SharedUI
 import SwiftUI
-import ThemePicker
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -19,14 +18,12 @@ public struct SettingsFeature {
 
     @ObservableState
     public struct State: Equatable {
-        @Shared(.preferredTheme) var preferredTheme: SpeciesTheme?
         var entitlement: Entitlement
         var healthKitAuthorized: Bool
         var notificationsAuthorized: Bool
         var isRestoring: Bool
         var restoreMessage: String?
         @Presents var paywall: PaywallFeature.State?
-        @Presents var themePicker: ThemePickerFeature.State?
         @Presents var onboarding: OnboardingFeature.State?
         var widgetGuidePresented: Bool
 
@@ -37,7 +34,6 @@ public struct SettingsFeature {
             self.isRestoring = false
             self.restoreMessage = nil
             self.paywall = nil
-            self.themePicker = nil
             self.onboarding = nil
             self.widgetGuidePresented = false
         }
@@ -55,7 +51,6 @@ public struct SettingsFeature {
         case healthKitRowTapped
         case notificationsRowTapped
 
-        case themePickerRowTapped
         case widgetGuideRowTapped
         case replayOnboardingRowTapped
 
@@ -63,7 +58,6 @@ public struct SettingsFeature {
         case termsTapped
 
         case paywall(PresentationAction<PaywallFeature.Action>)
-        case themePicker(PresentationAction<ThemePickerFeature.Action>)
         case onboarding(PresentationAction<OnboardingFeature.Action>)
     }
 
@@ -138,12 +132,6 @@ public struct SettingsFeature {
                     _ = await openURL(url)
                 }
 
-            case .themePickerRowTapped:
-                state.themePicker = ThemePickerFeature.State(
-                    selectedTheme: state.preferredTheme
-                )
-                return .none
-
             case .widgetGuideRowTapped:
                 state.widgetGuidePresented = true
                 return .none
@@ -176,19 +164,6 @@ public struct SettingsFeature {
             case .paywall:
                 return .none
 
-            case let .themePicker(.presented(.delegate(.themeSelected(theme)))):
-                state.$preferredTheme.withLock { $0 = theme }
-                state.themePicker = nil
-                return .none
-
-            case .themePicker(.presented(.delegate(.subscribePromptTapped))):
-                state.themePicker = nil
-                state.paywall = PaywallFeature.State()
-                return .none
-
-            case .themePicker:
-                return .none
-
             case .onboarding(.presented(.delegate(.completed))):
                 state.onboarding = nil
                 return .none
@@ -198,7 +173,6 @@ public struct SettingsFeature {
             }
         }
         .ifLet(\.$paywall, action: \.paywall) { PaywallFeature() }
-        .ifLet(\.$themePicker, action: \.themePicker) { ThemePickerFeature() }
         .ifLet(\.$onboarding, action: \.onboarding) { OnboardingFeature() }
         .analytics { state, action in
             switch action {
@@ -237,9 +211,6 @@ public struct SettingsFeature {
                     id: .settingsNotificationsTapped,
                     properties: [.granted: .bool(state.notificationsAuthorized)]
                 ))]
-
-            case .themePickerRowTapped:
-                return [.track(.init(id: .settingsThemePickerTapped))]
 
             case .widgetGuideRowTapped:
                 return [.track(.init(id: .settingsWidgetGuideTapped))]
@@ -297,11 +268,6 @@ public struct SettingsView: View {
             }
             .background(.background)
             .navigationTitle(Text("Settings.Title", bundle: .module))
-            .navigationDestination(
-                item: $store.scope(state: \.themePicker, action: \.themePicker)
-            ) { childStore in
-                ThemePickerView(store: childStore)
-            }
         }
         .onLoad { store.send(.onLoad) }
         .sheet(item: $store.scope(state: \.paywall, action: \.paywall)) { childStore in
@@ -324,7 +290,6 @@ struct SettingsScreenContent: View {
         VStack(spacing: 24) {
             subscriptionSection
             permissionsSection
-            customizationSection
             helpSection
             aboutSection
         }
@@ -411,33 +376,6 @@ struct SettingsScreenContent: View {
                 .font(.subheadline)
                 .foregroundStyle(store.notificationsAuthorized ? .green : .secondary)
             }
-        }
-    }
-
-    // MARK: Customization
-
-    private var customizationSection: some View {
-        SettingsSection(headerKey: "Settings.Section.Customization") {
-            SettingsRow(
-                icon: "paintpalette.fill",
-                titleKey: "Settings.Customization.Theme.Title",
-                onTap: { store.send(.themePickerRowTapped) }
-            ) {
-                Text(themeValueKey, bundle: .module)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private var themeValueKey: LocalizedStringKey {
-        guard let theme = store.preferredTheme else {
-            return "Settings.Customization.Theme.NotSet"
-        }
-        switch theme {
-        case .freshwater:   return "Settings.Customization.Theme.Freshwater"
-        case .tropicalReef: return "Settings.Customization.Theme.TropicalReef"
-        case .deepSea:      return "Settings.Customization.Theme.DeepSea"
         }
     }
 

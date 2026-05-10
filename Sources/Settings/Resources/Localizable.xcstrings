@@ -37,66 +37,6 @@
         }
       }
     },
-    "Settings.Customization.Theme.DeepSea" : {
-      "comment" : "Display name for the Deep Sea theme as shown in Settings (mirrors ThemePicker.Theme.DeepSea.Name)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deep Sea"
-          }
-        }
-      }
-    },
-    "Settings.Customization.Theme.Freshwater" : {
-      "comment" : "Display name for the Freshwater theme as shown in Settings (mirrors ThemePicker.Theme.Freshwater.Name)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Freshwater"
-          }
-        }
-      }
-    },
-    "Settings.Customization.Theme.NotSet" : {
-      "comment" : "Trailing label on the theme row when no preferredTheme is stored yet",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not set"
-          }
-        }
-      }
-    },
-    "Settings.Customization.Theme.Title" : {
-      "comment" : "Customization-section row title for the default-theme picker",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Default theme"
-          }
-        }
-      }
-    },
-    "Settings.Customization.Theme.TropicalReef" : {
-      "comment" : "Display name for the Tropical Reef theme as shown in Settings (mirrors ThemePicker.Theme.TropicalReef.Name)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tropical Reef"
-          }
-        }
-      }
-    },
     "Settings.Help.Onboarding.Row" : {
       "comment" : "Help-section row that re-presents the onboarding tour as a sheet",
       "extractionState" : "manual",
@@ -201,18 +141,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "About"
-          }
-        }
-      }
-    },
-    "Settings.Section.Customization" : {
-      "comment" : "Section header above the default-theme row",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Customization"
           }
         }
       }
