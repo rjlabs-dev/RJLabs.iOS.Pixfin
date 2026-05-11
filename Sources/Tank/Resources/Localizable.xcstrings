@@ -333,18 +333,6 @@
         }
       }
     },
-    "Tank.Scene.Placeholder.Marker" : {
-      "comment" : "Debug marker overlaid on the v1 placeholder tank scene; removed when SpriteKit lands",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Placeholder scene · SpriteKit pending"
-          }
-        }
-      }
-    },
     "Tank.ViewLogs.Label" : {
       "comment" : "Label of the secondary view-logs button on the home tab",
       "extractionState" : "manual",

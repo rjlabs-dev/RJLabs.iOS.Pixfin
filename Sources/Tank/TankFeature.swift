@@ -1,7 +1,7 @@
 import Analytics
 import AppDependencies
 import ComposableArchitecture
-import CreatureDetail
+import CreatureSimulation
 import DecorStore
 import Foundation
 import Models
@@ -16,15 +16,17 @@ import WaterLog
 /// home-tab presentation surface and composes the progression math reducer.
 ///
 /// Owns the @Shared persistence slices that drive the home tab and composes
-/// `ProgressionFeature` for the metric → segment math. The new-tank flow
-/// (`ThemePickerFeature` → `SpeciesPickerFeature` → `CreatureNamingFeature`)
-/// is pushed onto the parent `TankNavigationStackFeature`'s path as three
-/// separate destinations; this feature emits `.delegate(.openNewTankFlow)`
-/// to request the first push and exposes `confirmNewTank(theme:journey:species:name:)`
-/// so the parent can commit the result of the final step. `WaterLogFeature`,
-/// `PaywallFeature`, `CreatureDetailFeature`, and `DecorStoreFeature` are
-/// presented as sheets on this feature directly (the latter two are stubs
-/// in v1).
+/// `ProgressionFeature` for the metric → segment math plus
+/// `CreatureSimulationFeature` for the SpriteKit scene's per-frame state.
+/// The new-tank flow (`ThemePickerFeature` → `SpeciesPickerFeature` →
+/// `CreatureNamingFeature`) is pushed onto the parent
+/// `TankNavigationStackFeature`'s path as three separate destinations; this
+/// feature emits `.delegate(.openNewTankFlow)` to request the first push and
+/// exposes `confirmNewTank(theme:journey:species:name:)` so the parent can
+/// commit the result of the final step. `WaterLogFeature`, `PaywallFeature`,
+/// and `DecorStoreFeature` are presented as sheets on this feature; the
+/// long-press `CreatureDetailFeature` sheet is owned by the simulation
+/// feature so the scene's interaction lifecycle stays self-contained.
 ///
 /// View phases are derived from `currentTank`:
 ///  - `nil` → empty state, primary CTA opens the new-tank flow
@@ -47,12 +49,17 @@ public struct TankFeature {
         @Shared public var daysActive: Set<DayKey>
 
         public var progression: ProgressionFeature.State
+        public var simulation: CreatureSimulationFeature.State
         public var entitlement: Entitlement
         public var errorAlert: ErrorAlert.State
 
+        /// Latest reduce-motion env value observed by the view. Pushed down
+        /// into the simulation reducer's swim-param math so the SpriteKit
+        /// scene clamps to ambient drift when the user has Reduce Motion on.
+        public var reduceMotion: Bool
+
         @Presents public var waterLog: WaterLogFeature.State?
         @Presents public var paywall: PaywallFeature.State?
-        @Presents public var creatureDetail: CreatureDetailFeature.State?
         @Presents public var decorStore: DecorStoreFeature.State?
 
         public init(
@@ -72,8 +79,10 @@ public struct TankFeature {
                 tank: currentTank,
                 lifetimeSteps: lifetimeSteps
             )
+            self.simulation = CreatureSimulationFeature.State()
             self.entitlement = entitlement
             self.errorAlert = ErrorAlert.State()
+            self.reduceMotion = false
         }
 
         // Computed view-phase. View switches on this; reducer never reads it.
@@ -105,11 +114,13 @@ public struct TankFeature {
         case quickAddWaterTapped
         case viewWaterLogsTapped
         case decorTapped
-        case creatureLongPressed
         case galleryPillTapped
         case decorPillTapped
         case daysPillTapped
         case shareCompletionTapped
+
+        // SwiftUI environment changes propagated into the reducer
+        case reduceMotionChanged(Bool)
 
         // Effect results
         case waterLogResult(Result<HydrationEntry, Error>)
@@ -121,9 +132,9 @@ public struct TankFeature {
 
         // Child reducers / presentations
         case progression(ProgressionFeature.Action)
+        case simulation(CreatureSimulationFeature.Action)
         case waterLog(PresentationAction<WaterLogFeature.Action>)
         case paywall(PresentationAction<PaywallFeature.Action>)
-        case creatureDetail(PresentationAction<CreatureDetailFeature.Action>)
         case decorStore(PresentationAction<DecorStoreFeature.Action>)
         case errorAlert(ErrorAlert.Action)
 
@@ -182,14 +193,23 @@ public struct TankFeature {
     public var body: some ReducerOf<Self> {
         BindingReducer()
         Scope(state: \.progression, action: \.progression) { ProgressionFeature() }
-        Scope(state: \.errorAlert, action: \.errorAlert) { ErrorAlert() }
-        
-        Reduce(self.core)
-            .ifLet(\.$waterLog, action: \.waterLog)           { WaterLogFeature() }
-            .ifLet(\.$paywall, action: \.paywall)             { PaywallFeature() }
-            .ifLet(\.$creatureDetail, action: \.creatureDetail) { CreatureDetailFeature() }
-            .ifLet(\.$decorStore, action: \.decorStore)       { DecorStoreFeature() }
-            .analytics(Self.mapAnalytics)
+        Scope(state: \.simulation,  action: \.simulation)  { CreatureSimulationFeature() }
+        Scope(state: \.errorAlert,  action: \.errorAlert)  { ErrorAlert() }
+
+        Reduce { state, action in
+            // Run the action-specific handler first, then re-push the
+            // simulation's rendering inputs so the SpriteKit scene reads the
+            // latest derived targets on its next `update(_:)` tick. Push is
+            // O(1) and idempotent — calling it on actions that don't move
+            // any input is a no-op recomputation.
+            let effect = self.core(state: &state, action: action)
+            self.pushSimulationInputs(state: &state)
+            return effect
+        }
+        .ifLet(\.$waterLog,   action: \.waterLog)   { WaterLogFeature() }
+        .ifLet(\.$paywall,    action: \.paywall)    { PaywallFeature() }
+        .ifLet(\.$decorStore, action: \.decorStore) { DecorStoreFeature() }
+        .analytics(Self.mapAnalytics)
     }
 }
 
@@ -313,18 +333,17 @@ extension TankFeature {
         case .decorStore:
             return .none
 
-        // MARK: Creature detail
+        // MARK: Reduce motion (env → reducer → simulation push)
 
-        case .creatureLongPressed:
-            guard let tank = state.currentTank else { return .none }
-            state.creatureDetail = CreatureDetailFeature.State(tank: tank)
+        case let .reduceMotionChanged(value):
+            state.reduceMotion = value
             return .none
 
-        case .creatureDetail(.presented(.delegate(.dismissed))):
-            state.creatureDetail = nil
-            return .none
+        // MARK: Simulation child (no internal handling — pushSimulationInputs
+        // already ran via the body wrapper, and the simulation reducer
+        // handles its own actions through the Scope composition above).
 
-        case .creatureDetail:
+        case .simulation:
             return .none
 
         // MARK: Pill taps
@@ -457,6 +476,30 @@ extension TankFeature {
     }
 }
 
+// MARK: - Simulation push
+
+extension TankFeature {
+
+    /// Resolves the active tank's journey from the bundled catalog and pushes
+    /// the latest rendering inputs into `state.simulation`. Called after
+    /// every action via the body's `Reduce` wrapper so the SpriteKit scene
+    /// always sees the freshest derived targets on its next render tick.
+    /// O(1) — safe to call on actions that didn't move any input.
+    fileprivate func pushSimulationInputs(state: inout State) {
+        let resolvedJourney: Journey? = state.currentTank.flatMap { tank in
+            journeyRepository.journey(id: tank.journeyID)
+                ?? journeyRepository.defaultJourney(for: tank.companionSpecies.theme)
+        }
+        state.simulation.reduce(
+            tank: state.currentTank,
+            waterSegment: state.progression.computedWaterSegment,
+            stepsSegment: state.progression.computedStepsSegment,
+            journey: resolvedJourney,
+            reduceMotion: state.reduceMotion
+        )
+    }
+}
+
 // MARK: - Analytics mapping
 
 extension TankFeature {
@@ -484,9 +527,6 @@ extension TankFeature {
 
         case .decorTapped:
             return [.track(.init(id: .tankDecorTapped))]
-
-        case .creatureLongPressed:
-            return [.track(.init(id: .tankCreatureLongPressed))]
 
         case .galleryPillTapped:
             return [.track(.init(id: .tankPillCreaturesTapped))]
@@ -619,6 +659,11 @@ public struct TankView: View {
 
     @Bindable var store: StoreOf<TankFeature>
 
+    /// Reduce-motion env observed at the Tank level so the value can flow
+    /// down to the simulation reducer via `.reduceMotionChanged(...)`. The
+    /// simulation's swim-param math reads it through Tank's pushSimulationInputs.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     public init(store: StoreOf<TankFeature>) {
         self.store = store
     }
@@ -650,11 +695,11 @@ public struct TankView: View {
         .sheet(item: $store.scope(state: \.paywall, action: \.paywall)) { childStore in
             PaywallView(store: childStore)
         }
-        .sheet(item: $store.scope(state: \.creatureDetail, action: \.creatureDetail)) { childStore in
-            CreatureDetailView(store: childStore)
-        }
         .sheet(item: $store.scope(state: \.decorStore, action: \.decorStore)) { childStore in
             DecorStoreView(store: childStore)
+        }
+        .onChange(of: reduceMotion, initial: true) { _, new in
+            store.send(.reduceMotionChanged(new))
         }
         .onLoad { store.send(.onLoad) }
     }
@@ -668,31 +713,21 @@ struct ActiveTankContent: View {
     let tank: Tank
 
     @Dependency(\.date.now) private var now
-    @Dependency(\.journeyRepository) private var journeyRepository
-
-    /// Resolves the tank's journey from the bundled catalog. Falls back to
-    /// the theme's default journey if the id is unknown — this is the
-    /// safety net for tanks persisted under an older bundle version
-    /// (`Tank.journeyID` may decode to `""` for those) and for any future
-    /// rollback situation where a referenced journey was removed.
-    private var journey: Journey {
-        journeyRepository.journey(id: tank.journeyID)
-            ?? journeyRepository.defaultJourney(for: tank.companionSpecies.theme)
-    }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
                 topRow
-                TankSceneView(
-                    tank: tank,
-                    journey: journey,
-                    waterSegment: store.progression.computedWaterSegment,
-                    stepsSegment: store.progression.computedStepsSegment
+                // SpriteKit scene wrapper. Reads stage / keyframe / swim
+                // targets from the simulation reducer's state; tap +
+                // long-press are handled inside the SKScene and dispatch
+                // to the simulation store directly.
+                CreatureSimulationView(
+                    store: store.scope(state: \.simulation, action: \.simulation)
                 )
-                .onLongPressGesture {
-                    store.send(.creatureLongPressed)
-                }
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 240, idealHeight: 280)
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 bars
                 actions
             }

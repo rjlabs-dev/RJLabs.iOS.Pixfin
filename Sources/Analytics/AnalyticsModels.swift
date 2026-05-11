@@ -93,6 +93,7 @@ public enum AnalyticsEventId: String, Sendable {
     case tankQuickAddWaterTapped           = "tank_quick_add_water_tapped"
     case tankViewLogsTapped                = "tank_view_logs_tapped"
     case tankDecorTapped                   = "tank_decor_tapped"
+    case tankCreatureTapped                = "tank_creature_tapped"
     case tankCreatureLongPressed           = "tank_creature_long_pressed"
     case tankPillCreaturesTapped           = "tank_pill_creatures_tapped"
     case tankPillDecorTapped               = "tank_pill_decor_tapped"

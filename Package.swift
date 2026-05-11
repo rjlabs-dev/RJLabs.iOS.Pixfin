@@ -209,8 +209,13 @@ let package = Package(
         .target(
             name: "CreatureSimulation",
             dependencies: [
+                "Models",
+                "SharedUI",
+                "Analytics",
+                "CreatureDetail",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
-            ]
+            ],
+            resources: [.process("Resources")]
         ),
 
         .target(
@@ -242,7 +247,7 @@ let package = Package(
                 "ThemePicker",
                 "WaterLog",
                 "Paywall",
-                "CreatureDetail",
+                "CreatureSimulation",
                 "DecorStore",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
@@ -406,6 +411,10 @@ let package = Package(
             name: "CreatureSimulationTests",
             dependencies: [
                 "CreatureSimulation",
+                "Models",
+                "Analytics",
+                "AppTesting",
+                "CreatureDetail",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
             ]
         ),
@@ -438,6 +447,7 @@ let package = Package(
                 "ThemePicker",
                 "WaterLog",
                 "Paywall",
+                "CreatureSimulation",
                 "CreatureDetail",
                 "DecorStore",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
