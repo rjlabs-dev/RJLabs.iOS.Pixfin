@@ -1,6 +1,6 @@
 # Pixfin — Feature Specification
 
-> Multi-metric pixel-aquarium iOS app. Daily habits grow the tank.
+> Multi-metric 2D cartoon aquarium iOS app. Daily habits grow the tank.
 > **v1 launch metrics:** steps + water (the two strongest aquarium-native inputs). Sleep ships in v1.1, mindful minutes in v1.2 — see §1 *Metric phasing* and §6 *Planned releases*.
 > **Available in:** worldwide via the App Store (excludes China mainland)
 > **Actively marketed in:** US + GB (English-speaking iOS users)
@@ -29,7 +29,7 @@ Multi-metric is the long-term vision but it's **unproven in this product categor
 
 | Version | Metrics live | Marketing hook |
 |---|---|---|
-| **v1.0** (launch) | **Steps + Water** | *"Walk + drink water → grow your pixel aquarium."* The two metrics with the strongest aquarium-native semantics: steps grow coral/plants; water adds new fish. Independent loops, no metric-combination algorithm to calibrate. |
+| **v1.0** (launch) | **Steps + Water** | *"Walk + drink water → grow your aquarium."* The two metrics with the strongest aquarium-native semantics: steps grow coral/plants; water adds new fish. Independent loops, no metric-combination algorithm to calibrate. |
 | **v1.1** (~2 months post-launch) | + Sleep | *"Pixfin just learned to dream — your sleep now lights the tank."* Sleep duration drives day/night lighting cycles + nocturnal creatures. Re-engagement push for v1 cohort. |
 | **v1.2** (~4 months post-launch) | + Mindful | *"Calm minutes hatch rare jellyfish in your reef."* Mindful minutes spawn rare jellyfish + slow-bloom anemones. Second re-engagement push. |
 
@@ -45,7 +45,7 @@ Multi-metric is the long-term vision but it's **unproven in this product categor
 
 **Validated demand (App Store keyword research, AppKittie):**
 - "virtual aquarium" — popularity 28 in both US + GB (cross-market signal)
-- "pixel aquarium" — popularity 17 GB / 18 US, low difficulty (~9)
+- "pixel aquarium" — popularity 17 GB / 18 US, low difficulty (~9) *[⚠ no longer applicable post-art-pivot — style is 2D cartoon, not pixel art; redo for cartoon-aquarium terms]*
 - "step tracker garden" — popularity 13 (PixelPot's category descriptor)
 
 ---
@@ -70,7 +70,7 @@ Multi-metric is the long-term vision but it's **unproven in this product categor
 | **Sleep duration** | Tank lighting cycles (day/night), rare nocturnal creatures | HealthKit auto | v1.1 (~2 months post-launch) |
 | **Mindful minutes** | Rare jellyfish, slow-bloom anemones | HealthKit auto (or manual) | v1.2 (~4 months post-launch) |
 
-The full multi-metric pitch — "unified habit dashboard disguised as a charming pixel aquarium" — is the v1.2 reality. v1.0 ships the **steps + water dual-metric** version: the aquarium responds to walking AND drinking water (the two most semantically-native inputs for an aquarium app), and sleep + mindful arrive as marketed re-engagement pushes per §1's phasing rationale.
+The full multi-metric pitch — "unified habit dashboard disguised as a charming 2D cartoon aquarium" — is the v1.2 reality. v1.0 ships the **steps + water dual-metric** version: the aquarium responds to walking AND drinking water (the two most semantically-native inputs for an aquarium app), and sleep + mindful arrive as marketed re-engagement pushes per §1's phasing rationale.
 
 **One-creature-per-tank mechanic** — directly modeled on PixelPot's "one plant per pot" pattern: each tank stars exactly one marine creature (a fish OR a non-fish species — see §3.7.1's species roster), which begins at stage 1 and grows through 5 stages until reaching `mature`. **Water drives the creature's growth; steps drive the creature's motion + environmental shift (the fish visibly swims to a new place as the user walks); both bars must reach 5/5 to archive the tank** (AND-gated completion — see §3.7.1 for the full semantics). Each metric maps to a distinct visible thing on the tank: drink water and the creature grows a stage; walk and the creature swims further while the environment around it transitions toward a new state. Plants, coral, sea grass, anemones, and every other tank element are user-placed static decor items (per §3.13). This mirrors PixelPot's proven viral mechanic with maximum fidelity (single focal entity per "pot/tank") while owning the aquarium category. The creature is nameable, gets a species roster from the tank's theme, and ultimately archives to the gallery as a distinct character — a roster of named creatures accumulates across tanks like PixelPot's flower collection.
 
@@ -256,7 +256,7 @@ Segment thresholds are derived as `target × (segment / 5)` — the progress bar
 
 The code stores generic `CreatureStage.stage1...stage5`; the UI looks up the biology-correct display name from a per-species table when rendering the species detail sheet (§3.14) and the tank-cumulative caption.
 
-| **Companions per tank** | **1 marine creature** *(locked in)* | Direct transposition of PixelPot's "one plant per pot" mechanic — the central creature (fish OR non-fish marine inhabitant per the species roster above) is the tank's star. Large enough to read as pixel art (~64–80px sprite on iPhone), nameable, distinct, becomes a pet-like character over the tank's lifecycle (5 days for tank #1, ~7.5 days for #2, 10 days for #3+ at target pace per the ramp). Decor placements (plants, coral, rocks, etc.) have full breathing room. Each completed tank archives to the gallery as a named, recognizable creature — the gallery becomes a roster of characters across tanks (vs. an anonymous "Tank #4" list). |
+| **Companions per tank** | **1 marine creature** *(locked in)* | Direct transposition of PixelPot's "one plant per pot" mechanic — the central creature (fish OR non-fish marine inhabitant per the species roster above) is the tank's star. Large enough to read as a recognizable 2D cartoon character (~64–80px rendered on iPhone), nameable, distinct, becomes a pet-like character over the tank's lifecycle (5 days for tank #1, ~7.5 days for #2, 10 days for #3+ at target pace per the ramp). Decor placements (plants, coral, rocks, etc.) have full breathing room. Each completed tank archives to the gallery as a named, recognizable creature — the gallery becomes a roster of characters across tanks (vs. an anonymous "Tank #4" list). |
 | **Log → creature-stage progression** | **N logs = 1 creature-growth stage** *(N varies by ordinal)* | Tank #1: **3 logs = 1 stage** (15 / 5 = 3). Tank #2: **~4.6 logs = 1 stage** (23 / 5, fractional). Tank #3+: **6 logs = 1 stage** (30 / 5 = 6). At each segment milestone the creature visibly grows: size increases, color saturation deepens, biological detail develops (fin/tentacle/limb development depending on species). Logs *between* segment boundaries fire the drop-ripple animation only; the segment-boundary log triggers the visible growth event. |
 | **Per-log feedback (every tap)** | **Drop-ripple animation** | Every water log fires a ripple on the water surface — per-tap visible reward independent of stage-advance events. |
 | **Per-step feedback (steady drift)** | **Creature motion + environment shift** | The tank's central creature is steps-driven for *position and surroundings*: as the steps bar fills, the creature visibly moves across the tank (e.g., from one side to the opposite by 5/5) and the surrounding environment (backdrop tone, depth, subtle scenery accents) shifts to suggest the fish has "swum to a new place." Walking is the metric users do passively in the background, so the visual reward also surfaces passively — open the app after a long walk and the creature is somewhere new with the scene visibly transformed, no explicit "tap to apply" moment. Pairs with the per-log ripple + creature-stage growth to give each metric its own distinct visible signature on the tank: water grows the creature, walking moves it. |
@@ -383,7 +383,7 @@ The new-tank flow **includes a "Pick a scene" step** in v1.0, slotted between th
 
 **Source / inspiration:** PixelPot's onboarding — three explainer screens before the HealthKit prompt. By the time the system permission sheet appears, the user has invested attention and mentally committed.
 
-**Design language (every screen):** centered icon → bold headline → plain-language subhead (≤2 lines) → single primary CTA. Page indicator dots at the bottom show progress. Liquid Glass chrome (STACK.md §3.0 / §3.3). Pixel art stays inside the SpriteKit scene only — onboarding is pure HIG-stock SwiftUI.
+**Design language (every screen):** centered icon → bold headline → plain-language subhead (≤2 lines) → single primary CTA. Page indicator dots at the bottom show progress. Liquid Glass chrome (STACK.md §3.0 / §3.3). 2D cartoon art stays inside the SpriteKit scene only — onboarding is pure HIG-stock SwiftUI.
 
 **Sequence (v1.0 starting copy — refine during TestFlight):**
 
@@ -576,7 +576,7 @@ LEGAL
 - **Every surface verified in both modes:**
   - Chrome (tab bar, toolbars, sheets, buttons, lists, alerts) — automatic via SwiftUI semantic colors
   - Liquid Glass material adapts automatically (Apple system behavior on iOS 26)
-  - The SpriteKit aquarium scene adapts: water tone, light caustics, and ambient color shift to feel right against both backgrounds. Pixel art sprite atlases stay shared (pixel art reads the same in both modes), but the scene's tonal / lighting layer changes.
+  - The SpriteKit aquarium scene adapts: water tone, light caustics, and ambient color shift to feel right against both backgrounds. Sprite atlases stay shared (line art and base shading read the same in both modes), but the scene's tonal / lighting layer changes.
   - Widget and watch complications render correctly in both modes
   - Onboarding, paywall, decor store, encyclopedia, settings — all tested in both modes
 - **No hex literals anywhere in code** (per STACK.md §3.4). All colors come from SwiftUI semantic tokens or named asset-catalog entries with both Light and Dark variants defined.
@@ -686,7 +686,7 @@ These are the **non-negotiable** principles distilled from 80 reviews across Pix
 
 | Release | Headline feature | Marketing hook |
 |---|---|---|
-| **v1.0** (launch) | Steps + water dual-metric tank | *"Walk + drink water → grow your pixel aquarium"* |
+| **v1.0** (launch) | Steps + water dual-metric tank | *"Walk + drink water → grow your aquarium"* |
 | **v1.1** (~2 months post-launch) | Sleep duration → tank lighting cycles + nocturnal creatures | *"Pixfin just learned to dream — your sleep now lights the tank"* |
 | **v1.2** (~4 months post-launch) | Mindful minutes → rare jellyfish + slow-bloom anemones | *"Calm minutes hatch rare jellyfish in your reef"* |
 
@@ -757,8 +757,8 @@ US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syr
 
 ### ASO metadata
 - **App name:** Pixfin
-- **Subtitle:** "Pixel Aquarium Habit Tracker" (keyword: aquarium, habit tracker)
-- **Keywords:** virtual aquarium, step tracker, water tracker, sleep tracker, pixel art, fish tank, habit tracker, health, fitness, hydration
+- **Subtitle:** *TBD pending fresh ASO research for 2D cartoon aquarium terms* (was "Pixel Aquarium Habit Tracker" — old framing no longer applies post-art-pivot)
+- **Keywords:** virtual aquarium, step tracker, water tracker, sleep tracker, fish tank, habit tracker, health, fitness, hydration *[+ 1–2 cartoon-aquarium terms TBD pending fresh ASO research; "pixel art" dropped post-art-pivot]*
 - **Categories:** Health & Fitness (primary), Lifestyle (secondary)
 
 ### Pre-launch checklist
@@ -778,7 +778,7 @@ To keep scope honest, these are explicit non-goals:
 - Android version — iOS-first, not iOS-only forever, but not v1
 - Multiplayer / real-time features
 - AR tank viewing
-- Custom fish design (users drawing their own pixel art)
+- Custom fish design (users drawing their own creature art)
 - Integration with non-Apple wearables (Garmin, Fitbit, etc.)
 - Gym/workout tracking beyond what HealthKit gives us natively
 

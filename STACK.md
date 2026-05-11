@@ -102,7 +102,7 @@ All live under `AppDependencies/` with `Live`, `Preview`, and `Test` implementat
 - **Liquid Glass throughout.** All chrome surfaces use Apple's translucent material from iOS 26 — sheets, toolbars, tab bars, popovers, alerts. Concentric corner radii respected everywhere. Don't fight the glass aesthetic with hard-edged custom panels.
 - **No design system reinvention.** SwiftUI's built-in `Material`, `Shape`, type ramp, color tokens, and animation curves. Pixfin's identity lives inside the SpriteKit aquarium scene; everything around it is stock iOS that users immediately recognize.
 - **HIG over personal taste.** When a design choice conflicts with the HIG, the HIG wins. Enforced in code review (even solo) and on TestFlight via the "does this look like a stock Apple app with a custom scene?" smoke test.
-- **No competing visual languages.** The aquarium scene uses pixel art; the chrome uses Liquid Glass. They coexist by living in clearly separate visual zones — pixel art never bleeds into navigation, glass never bleeds into the tank.
+- **No competing visual languages.** The aquarium scene uses 2D cartoon art (Flash/Rovio-style — bold outlines, smooth shading, expressive features); the chrome uses Liquid Glass. They coexist by living in clearly separate visual zones — cartoon art never bleeds into navigation, glass never bleeds into the tank.
 
 ### 3.1 Tank rendering pipeline
 
@@ -146,7 +146,7 @@ The SKScene reads the latest TCA state via a `WeakStoreReference` and updates no
   - **No hex literals in Swift code.** SwiftLint custom rule flags `Color(red:green:blue:)`, `UIColor(red:...)`, and any `init(hex:)` extension call outside the asset-catalog wrapper layer.
 - **Liquid Glass material** adapts automatically — no per-mode tuning needed for the chrome.
 - **SpriteKit tank scene:**
-  - Sprite atlases (creatures, decor) are shared across modes — pixel art is mode-invariant.
+  - Sprite atlases (creatures, decor) are shared across modes — line art and base shading are mode-invariant.
   - The scene's **tonal / lighting layer** swaps based on `traitCollection.userInterfaceStyle`: water gradient, light-caustic shader uniforms, and ambient overlay color shift between Light and Dark.
   - `TankScene.didChangeColorScheme(_:)` is invoked from the SwiftUI wrapper via `onChange(of: colorScheme)` to update uniforms without rebuilding the scene tree.
 - **Widget timeline** invalidates and rebuilds entries when system appearance changes — `WidgetCenter.shared.reloadAllTimelines()` triggered from `traitCollectionDidChange`.
