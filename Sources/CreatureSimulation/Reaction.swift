@@ -22,7 +22,7 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
 
     /// In-place puff — emits a small burst of extra bubbles around the node.
     /// Used for archetypes whose body shape doesn't read well in motion
-    /// (jellyfish, seahorse, coral).
+    /// (jellyfish, seahorse).
     case bubbleBlow
 
     /// How long the reducer holds `activeReaction` before clearing it.
@@ -49,7 +49,6 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
         case .octopus:    return .dart
         case .jellyfish:  return .bubbleBlow
         case .seahorse:   return .bubbleBlow
-        case .coral:      return .bubbleBlow
         }
     }
 }

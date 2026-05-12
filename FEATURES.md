@@ -239,19 +239,20 @@ Segment thresholds are derived as `target × (segment / 5)` — the progress bar
 | Theme | Species (count) | Notes |
 |---|---|---|
 | **Freshwater** (free) | goldfish, betta, guppy *(3 species, all fish)* | Classic freshwater aquarium inhabitants. All five-stage progression is *hatchling → fry → juvenile → sub-adult → mature*. |
-| **Tropical Reef** (paid) | clownfish, blue tang, angelfish, seahorse, octopus *(5 species — 4 fish + 1 invertebrate)* | The marine roster widens here. Octopus stages use creature-appropriate biology (see stage-name table below); seahorse, despite its unusual upright posture, follows the standard 5-stage fish ladder. |
-| **Deep Sea** (paid) | anglerfish, lanternfish, gulper eel, jellyfish, giant squid *(5 species — 3 fish + 2 invertebrates)* | Deep-sea wonder species; jellyfish and giant squid extend beyond fish biology. |
+| **Tropical Reef** (paid) | clownfish, blue tang, angelfish, seahorse, snowflake moray, octopus *(6 species — 5 fish + 1 invertebrate)* | The marine roster widens here. Octopus stages use creature-appropriate biology (see stage-name table below); seahorse, despite its unusual upright posture, follows the standard 5-stage fish ladder; snowflake moray is the longest-lived in the v1 catalog at 8 distinct visible stages. |
+| **Deep Sea** (paid) | anglerfish, viperfish, gulper eel, jellyfish, giant squid *(5 species — 3 fish + 2 invertebrates)* | Deep-sea wonder species; jellyfish and giant squid extend beyond fish biology. |
 
-**Total v1.0 species count:** 13 (3 free + 10 paid). Provides strong subscription value — paid users get **3.3× the species variety** of free users, plus access to two non-fish phyla (cnidarians = jellyfish; cephalopods = octopus + giant squid).
+**Total v1.0 species count:** 14 (3 free + 11 paid). Provides strong subscription value — paid users get **3.7× the species variety** of free users, plus access to two non-fish phyla (cnidarians = jellyfish; cephalopods = octopus + giant squid).
 
-**Per-species stage-name display (5 stages, lookup-tabled per species):**
+**Per-species stage-name display (representative 5 stages shown; jellyfish has 6 and snowflake moray has 8 actual lifecycle stages per the per-species growth tables — see §3.8.1):**
 
 | Species | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Stage 5 (mature) |
 |---|---|---|---|---|---|
-| **Fish** (goldfish, betta, guppy, clownfish, blue tang, angelfish, anglerfish, lanternfish, gulper eel, seahorse) | hatchling | fry | juvenile | sub-adult | mature |
+| **Fish** (goldfish, betta, guppy, clownfish, blue tang, angelfish, anglerfish, viperfish, gulper eel, seahorse) | hatchling | fry | juvenile | sub-adult | mature |
 | **Octopus** | paralarva | juvenile | sub-adult | adult | mature |
 | **Jellyfish** | polyp | ephyra | young medusa | sub-adult medusa | medusa |
 | **Giant squid** | paralarva | juvenile | sub-adult | adult | mature |
+| **Snowflake moray** *(8-stage)* | leptocephalus | glass eel | elver | juvenile | mature |
 
 The code stores generic `CreatureStage.stage1...stage5`; the UI looks up the biology-correct display name from a per-species table when rendering the species detail sheet (§3.14) and the tank-cumulative caption.
 
@@ -332,7 +333,7 @@ A **journey** is the scripted environmental story the user "swims through" while
 
 All six journeys reuse the existing four-stop theme gradients (`Theme.<Biome>.Stop1…4`) — visual differentiation comes from the hue ramp + `ParticleKind` + intensity curve. No new color assets ship with v1; complex future journeys (Titanic, kelp forest, etc.) add dedicated palettes via the `Keyframe`'s already-optional `sceneryAssetIDs` / `parallaxLayerIDs` / `lightingHint` fields without breaking these six.
 
-**v1 species ship with biologically-grounded stage counts (3–8).** Most reef and freshwater fish have 5 visible stages (hatchling → fry → juvenile → sub-adult → mature). Some species have simpler observable lifecycles — guppies are livebearers with no fry stage (4 stages), and gulper eels have a famously simple visible lifecycle (3 stages: leptocephalus → juvenile → adult). Other species are genuinely complex — moon jellyfish progress through polyp → strobila → ephyra → young medusa → sub-adult medusa → medusa (6 stages); and moray eels have the longest of any v1 species at 8 stages (yolk-sac larva → leptocephalus → glass eel → elver → juvenile → sub-adult → adult → mature). Species with a distinct planktonic larval stage (blue tang, anglerfish, lanternfish) get an extra "larva" segment between hatching and juvenile (5 stages but with `larva` in the middle). **Coral is intentionally not a creature in the v1 roster** — the tank's central creature must be a moving inhabitant (fish, octopus, jellyfish, seahorse, gulper eel, giant squid, etc.); coral appears only as static decor per §3.13.
+**v1 species ship with biologically-grounded stage counts (3–8).** Most reef and freshwater fish have 5 visible stages (hatchling → fry → juvenile → sub-adult → mature). Some species have simpler observable lifecycles — guppies are livebearers with no fry stage (4 stages), and gulper eels have a famously simple visible lifecycle (3 stages: leptocephalus → juvenile → adult). Other species are genuinely complex — moon jellyfish progress through polyp → strobila → ephyra → young medusa → sub-adult medusa → medusa (6 stages); and moray eels have the longest of any v1 species at 8 stages (yolk-sac larva → leptocephalus → glass eel → elver → juvenile → sub-adult → adult → mature). Species with a distinct planktonic larval stage (blue tang, anglerfish, viperfish) get an extra "larva" segment between hatching and juvenile (5 stages but with `larva` in the middle). **Coral is intentionally not a creature in the v1 roster** — the tank's central creature must be a moving inhabitant (fish, octopus, jellyfish, seahorse, gulper eel, giant squid, etc.); coral appears only as static decor per §3.13.
 
 This means a tank #1 (15 logs) feels meaningfully different per species:
 - **Gulper eel** (3 stages) → milestones every 5 logs, three big punches

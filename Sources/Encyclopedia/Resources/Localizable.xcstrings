@@ -483,62 +483,6 @@
         }
       }
     },
-    "Encyclopedia.Species.coral.Description" : {
-      "comment" : "Coral — short intro paragraph",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A colonial cnidarian that builds vast reef structures from limestone secreted by thousands of cooperating polyps."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.coral.Fact1" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Each coral colony starts as a single polyp that buds copies of itself, eventually forming branched structures meters across."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.coral.Fact2" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Most reef-building corals host photosynthetic algae inside their tissues — a partnership that gives them their colours and most of their energy."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.coral.Fact3" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Many species spawn once a year, all on the same night, releasing eggs and sperm in a synchronized cloud across whole reefs."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.coral.Name" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coral"
-          }
-        }
-      }
-    },
     "Encyclopedia.Species.giantSquid.Description" : {
       "comment" : "Giant Squid — short intro paragraph",
       "extractionState" : "manual",
@@ -819,58 +763,58 @@
         }
       }
     },
-    "Encyclopedia.Species.lanternfish.Description" : {
-      "comment" : "Lanternfish — short intro paragraph",
+    "Encyclopedia.Species.viperfish.Description" : {
+      "comment" : "Viperfish — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A small bioluminescent fish that makes up most of the planet's deep-sea biomass."
+            "value" : "A small but ferocious deep-sea predator armed with needle-sharp fangs too long to fit inside its own mouth."
           }
         }
       }
     },
-    "Encyclopedia.Species.lanternfish.Fact1" : {
+    "Encyclopedia.Species.viperfish.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lanternfish glow with patterns of photophores that camouflage them against faint downwelling light."
+            "value" : "Its lower fangs are so long they curve past the eyes — viperfish swallow prey by hinging the entire skull backward to open the mouth wide."
           }
         }
       }
     },
-    "Encyclopedia.Species.lanternfish.Fact2" : {
+    "Encyclopedia.Species.viperfish.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every night they migrate hundreds of metres up to feed, then dive back before dawn — Earth's largest animal migration."
+            "value" : "A glowing photophore on the tip of a long dorsal-fin spine acts as a fishing lure, dangling above the head to attract curious prey."
           }
         }
       }
     },
-    "Encyclopedia.Species.lanternfish.Fact3" : {
+    "Encyclopedia.Species.viperfish.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There may be more lanternfish in the ocean than all other ocean fish combined."
+            "value" : "Rows of small photophores along the belly camouflage the silhouette against faint light from above — a deep-sea trick called counter-illumination."
           }
         }
       }
     },
-    "Encyclopedia.Species.lanternfish.Name" : {
+    "Encyclopedia.Species.viperfish.Name" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lanternfish"
+            "value" : "Viperfish"
           }
         }
       }

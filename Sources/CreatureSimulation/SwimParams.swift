@@ -36,8 +36,8 @@ public struct SwimParams: Hashable, Sendable {
     /// Body-tilt amplitude in degrees, peak-to-peak halved.
     public var rotationDeg: Double
 
-    /// Optional uniform scale-pulse amplitude (jellyfish bell-pulse,
-    /// coral subtle breath). Zero for archetypes that don't pulse.
+    /// Optional uniform scale-pulse amplitude (jellyfish bell-pulse).
+    /// Zero for archetypes that don't pulse.
     public var scalePulseAmplitude: CGFloat
 
     /// Period of the scale-pulse cycle. Independent of `period` so the
@@ -153,21 +153,6 @@ public struct SwimParams: Hashable, Sendable {
             return (
                 start: SwimParams(baseX:  0, amplitudeX:  8, amplitudeY:  3, period: 3.5, rotationDeg:  3),
                 end:   SwimParams(baseX: 70, amplitudeX: 50, amplitudeY: 12, period: 1.2, rotationDeg: 18)
-            )
-
-        case .coral:
-            // Stationary — only a subtle scale-pulse to suggest "alive but
-            // anchored." Drift to zero on every channel; the size growth
-            // across stages is the primary visual progression.
-            return (
-                start: SwimParams(
-                    baseX: 0, amplitudeX: 0, amplitudeY: 0, period: 6.0, rotationDeg: 0,
-                    scalePulseAmplitude: 0.02, scalePulsePeriod: 3.0
-                ),
-                end: SwimParams(
-                    baseX: 0, amplitudeX: 0, amplitudeY: 0, period: 4.0, rotationDeg: 0,
-                    scalePulseAmplitude: 0.04, scalePulsePeriod: 2.0
-                )
             )
         }
     }

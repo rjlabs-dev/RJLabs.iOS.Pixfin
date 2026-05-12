@@ -57,7 +57,7 @@ extension BundledSpeciesRepository {
 
     /// 5-stage fish with a distinct planktonic larval phase: hatchling →
     /// larva → juvenile → sub-adult → mature. Blue tangs, anglerfish, and
-    /// lanternfish all spend significant time as visually distinct larvae
+    /// viperfish all spend significant time as visually distinct larvae
     /// before settling/metamorphosing.
     private static let larvalFishStages: [GrowthStage] = [
         GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
@@ -126,26 +126,6 @@ extension BundledSpeciesRepository {
         GrowthStage(id: "leptocephalus", nameKey: "GrowthStage.Leptocephalus"),
         GrowthStage(id: "juvenile",      nameKey: "GrowthStage.Juvenile"),
         GrowthStage(id: "adult",         nameKey: "GrowthStage.Adult"),
-    ]
-
-    /// 7-stage scleractinian (stony) coral lifecycle: planula (planktonic
-    /// larva drifting in the current) → settler (just-attached to the
-    /// substrate, beginning metamorphosis) → primary polyp (single
-    /// individual polyp, the seed of the colony) → young colony (a few
-    /// budded-off polyps) → juvenile colony (small visible colony with
-    /// distinct branching) → mature colony (full structural form) →
-    /// breeding colony (spawning-ready, releases gametes during the
-    /// annual coral-spawning event). Genuinely 7 distinct visual phases
-    /// — corals are unique among v1 species in being colonial organisms
-    /// that grow from a single polyp into a structured aggregate.
-    private static let coralStages: [GrowthStage] = [
-        GrowthStage(id: "planula",          nameKey: "GrowthStage.Planula"),
-        GrowthStage(id: "settler",          nameKey: "GrowthStage.Settler"),
-        GrowthStage(id: "primary_polyp",    nameKey: "GrowthStage.PrimaryPolyp"),
-        GrowthStage(id: "young_colony",     nameKey: "GrowthStage.YoungColony"),
-        GrowthStage(id: "juvenile_colony",  nameKey: "GrowthStage.JuvenileColony"),
-        GrowthStage(id: "mature_colony",    nameKey: "GrowthStage.MatureColony"),
-        GrowthStage(id: "breeding_colony",  nameKey: "GrowthStage.BreedingColony"),
     ]
 
     /// 8-stage moray-eel lifecycle: yolk-sac larva (immediately post-hatch,
@@ -241,18 +221,6 @@ extension BundledSpeciesRepository {
             symbolPlaceholder: "circle.hexagongrid.fill",
             imageAssetName: "octopus"
         ),
-        // Showcase species for the variable-stage architecture: 7 distinct
-        // life stages, the longest of any v1 fish/non-fish reef species
-        // bar moray. Acropora millepora is a real Indo-Pacific reef-builder,
-        // currently near-threatened due to climate-driven bleaching.
-        Species(
-            id: "coral",
-            theme: .tropicalReef,
-            scientificName: "Acropora millepora",
-            conservationStatus: .nearThreatened,
-            growthStages: coralStages,
-            symbolPlaceholder: "tree.fill"
-        ),
         // 8-stage species — the most stages in the v1 catalog. Snowflake
         // moray (Echidna nebulosa) is a popular reef-aquarium species and
         // a textbook example of the eel lifecycle, with the leaf-shaped
@@ -277,9 +245,9 @@ extension BundledSpeciesRepository {
             symbolPlaceholder: "fish.fill"
         ),
         Species(
-            id: "lanternfish",
+            id: "viperfish",
             theme: .deepSea,
-            scientificName: "Myctophum punctatum",
+            scientificName: "Chauliodus sloani",
             conservationStatus: .leastConcern,
             growthStages: larvalFishStages,
             symbolPlaceholder: "fish.fill"

@@ -17,7 +17,7 @@ import Models
 public enum MotionArchetype: Hashable, Sendable {
 
     /// Side-to-side swim with body-tilt — most fish (goldfish, betta, guppy,
-    /// clownfish, blue tang, angelfish, anglerfish, lanternfish, gulper eel,
+    /// clownfish, blue tang, angelfish, anglerfish, viperfish, gulper eel,
     /// snowflake moray). The default for any unknown species id.
     case fish
 
@@ -37,10 +37,6 @@ public enum MotionArchetype: Hashable, Sendable {
     /// open water in deliberate strokes rather than continuous wiggle.
     case squid
 
-    /// Stationary — corals don't move. Renders only the size scale-up as
-    /// the colony matures through its growth stages.
-    case coral
-
     /// Maps a `Species` to a motion archetype. Unknown species ids default
     /// to `.fish` — the safe assumption for the most common shape and the
     /// archetype the placeholder rendering math was originally tuned for.
@@ -50,7 +46,6 @@ public enum MotionArchetype: Hashable, Sendable {
         case "jellyfish":   return .jellyfish
         case "seahorse":    return .seahorse
         case "giantSquid":  return .squid
-        case "coral":       return .coral
         default:            return .fish
         }
     }

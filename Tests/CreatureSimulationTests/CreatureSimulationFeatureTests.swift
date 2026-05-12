@@ -158,15 +158,6 @@ struct CreatureSimulationFeatureTests {
             journey: Self.freshwaterDrift, reduceMotion: false
         )
         #expect(state.motionArchetype == .squid)
-
-        // coral → .coral
-        state = CreatureSimulationFeature.State()
-        state.reduce(
-            tank: Self.activeTank(species: Self.coral),
-            waterSegment: 0, stepsSegment: 0,
-            journey: Self.freshwaterDrift, reduceMotion: false
-        )
-        #expect(state.motionArchetype == .coral)
     }
 
     // MARK: - .creatureTapped lifecycle
@@ -412,15 +403,6 @@ extension CreatureSimulationFeatureTests {
         conservationStatus: .leastConcern,
         growthStages: Self.fishStages,
         symbolPlaceholder: "fish.fill"
-    )
-
-    fileprivate static let coral = Species(
-        id: "coral",
-        theme: .tropicalReef,
-        scientificName: "Acropora millepora",
-        conservationStatus: .nearThreatened,
-        growthStages: Self.fishStages,
-        symbolPlaceholder: "tree.fill"
     )
 
     fileprivate static let fishStages: [GrowthStage] = [
