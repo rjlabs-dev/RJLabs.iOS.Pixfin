@@ -4,7 +4,7 @@ import Models
 ///
 /// Per-species swim cycles need slightly different motion math — a goldfish
 /// arcs side-to-side with body-tilt, an octopus pulses vertically with longer
-/// period, a jellyfish uniformly bell-pulses, a sea star barely moves. With
+/// period, a jellyfish uniformly bell-pulses, a seahorse barely moves. With
 /// SF-Symbol placeholder textures we can't render distinct skeletons or
 /// per-bone deformation, but we can apply distinct *transform* profiles to a
 /// generic node and still convey the species's character. Real per-species
@@ -27,9 +27,11 @@ public enum MotionArchetype: Hashable, Sendable {
     /// Uniform bell-pulse via scale oscillation — minimal translation.
     case jellyfish
 
-    /// Near-stationary; slow rotation only, no translation. Sea stars
-    /// crawl rather than swim, so vigorous lateral motion would feel wrong.
-    case seaStar
+    /// Near-stationary upright drift with a gentle vertical sway driven by
+    /// the dorsal-fin flutter. Seahorses are famously slow swimmers — they
+    /// anchor with the prehensile tail and hold position against currents,
+    /// so vigorous lateral motion would feel wrong.
+    case seahorse
 
     /// High-amplitude lateral motion with longer period — squid jet through
     /// open water in deliberate strokes rather than continuous wiggle.
@@ -46,7 +48,7 @@ public enum MotionArchetype: Hashable, Sendable {
         switch species.id {
         case "octopus":     return .octopus
         case "jellyfish":   return .jellyfish
-        case "seaStar":     return .seaStar
+        case "seahorse":    return .seahorse
         case "giantSquid":  return .squid
         case "coral":       return .coral
         default:            return .fish

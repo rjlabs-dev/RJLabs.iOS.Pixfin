@@ -14,37 +14,13 @@
       }
     },
     "GrowthStage.Adult" : {
-      "comment" : "Terminal life stage of species that don't have a 'mature' phase distinct from adulthood (sea star, octopus, gulper eel, giant squid)",
+      "comment" : "Terminal life stage of species that don't have a 'mature' phase distinct from adulthood (octopus, gulper eel, giant squid)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adult"
-          }
-        }
-      }
-    },
-    "GrowthStage.Bipinnaria" : {
-      "comment" : "Sea star early planktonic larval stage",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bipinnaria"
-          }
-        }
-      }
-    },
-    "GrowthStage.Brachiolaria" : {
-      "comment" : "Sea star late larval (settling) stage",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Brachiolaria"
           }
         }
       }
@@ -290,7 +266,7 @@
       }
     },
     "GrowthStage.SubAdult" : {
-      "comment" : "Pre-mature stage shared across fish, sea star, octopus, squid",
+      "comment" : "Pre-mature stage shared across fish, octopus, squid",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

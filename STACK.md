@@ -36,7 +36,7 @@ The entire app is organized as a tree of TCA reducers. No MVVM, no controllers �
 ```
 AppFeature (root)
 ├── TankFeature                  // main aquarium scene
-│   ├── CreatureSimulationFeature  // SpriteKit bridge state for the central creature (fish, octopus, jellyfish, sea star, etc.)
+│   ├── CreatureSimulationFeature  // SpriteKit bridge state for the central creature (fish, octopus, jellyfish, seahorse, etc.)
 │   ├── ProgressionFeature         // metric → growth rules (v1.0: steps + water; v1.1: + sleep; v1.2: + mindful)
 │   └── CreatureDetailFeature      // tap-the-creature sheet: name, species, "did you know?"
 ├── WaterLogFeature              // manual water entry + reminders
@@ -102,7 +102,7 @@ All live under `AppDependencies/` with `Live`, `Preview`, and `Test` implementat
 - **Liquid Glass throughout.** All chrome surfaces use Apple's translucent material from iOS 26 — sheets, toolbars, tab bars, popovers, alerts. Concentric corner radii respected everywhere. Don't fight the glass aesthetic with hard-edged custom panels.
 - **No design system reinvention.** SwiftUI's built-in `Material`, `Shape`, type ramp, color tokens, and animation curves. Pixfin's identity lives inside the SpriteKit aquarium scene; everything around it is stock iOS that users immediately recognize.
 - **HIG over personal taste.** When a design choice conflicts with the HIG, the HIG wins. Enforced in code review (even solo) and on TestFlight via the "does this look like a stock Apple app with a custom scene?" smoke test.
-- **No competing visual languages.** The aquarium scene uses 2D cartoon art (Flash/Rovio-style — bold outlines, smooth shading, expressive features); the chrome uses Liquid Glass. They coexist by living in clearly separate visual zones — cartoon art never bleeds into navigation, glass never bleeds into the tank.
+- **No competing visual languages.** The aquarium scene uses 2D cartoon art (Flash-cartoon aesthetic — bold outlines, smooth shading, flat-shaded color; naturally-proportioned marine creatures with realistic anatomy, not anthropomorphic mascots); the chrome uses Liquid Glass. They coexist by living in clearly separate visual zones — cartoon art never bleeds into navigation, glass never bleeds into the tank.
 
 ### 3.1 Tank rendering pipeline
 
@@ -119,7 +119,7 @@ GPU
 The SKScene reads the latest TCA state via a `WeakStoreReference` and updates node positions/animations on each `update(_:)` tick. State changes flow one-way: TCA → SpriteKit. Touch events flow up: SpriteKit → store action.
 
 ### 3.2 Animation discipline
-- Marine creatures: sine-wave body curvature for fish; tentacle-undulation for octopus/squid; bell-pulse for jellyfish; minimal radial pivot for sea star. ~10-12fps simulation tick (lower than render rate, smoother visually)
+- Marine creatures: sine-wave body curvature for fish; tentacle-undulation for octopus/squid; bell-pulse for jellyfish; upright drift with dorsal-fin flutter for seahorse. ~10-12fps simulation tick (lower than render rate, smoother visually)
 - Plants/coral: keyframe stages with interpolated transitions
 - Water: shader-based ripple via `SKShader`
 - Avoid `CADisplayLink` — let SpriteKit own the render loop

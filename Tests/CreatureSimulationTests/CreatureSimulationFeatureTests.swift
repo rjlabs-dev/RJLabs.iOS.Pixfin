@@ -141,14 +141,14 @@ struct CreatureSimulationFeatureTests {
         )
         #expect(state.motionArchetype == .jellyfish)
 
-        // seaStar → .seaStar
+        // seahorse → .seahorse
         state = CreatureSimulationFeature.State()
         state.reduce(
-            tank: Self.activeTank(species: Self.seaStar),
+            tank: Self.activeTank(species: Self.seahorse),
             waterSegment: 0, stepsSegment: 0,
             journey: Self.freshwaterDrift, reduceMotion: false
         )
-        #expect(state.motionArchetype == .seaStar)
+        #expect(state.motionArchetype == .seahorse)
 
         // giantSquid → .squid
         state = CreatureSimulationFeature.State()
@@ -396,13 +396,13 @@ extension CreatureSimulationFeatureTests {
         symbolPlaceholder: "circle.dotted"
     )
 
-    fileprivate static let seaStar = Species(
-        id: "seaStar",
+    fileprivate static let seahorse = Species(
+        id: "seahorse",
         theme: .tropicalReef,
-        scientificName: "Asterias rubens",
-        conservationStatus: .leastConcern,
+        scientificName: "Hippocampus kuda",
+        conservationStatus: .vulnerable,
         growthStages: Self.fishStages,
-        symbolPlaceholder: "star.fill"
+        symbolPlaceholder: "fish.fill"
     )
 
     fileprivate static let giantSquid = Species(

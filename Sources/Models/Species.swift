@@ -1,6 +1,6 @@
 import Foundation
 
-/// A bundled marine species — fish, octopus, jellyfish, squid, sea star, etc.
+/// A bundled marine species — fish, octopus, jellyfish, squid, seahorse, etc.
 ///
 /// **Growth stages are species-defined.** Real marine biology has different
 /// numbers of recognizable life stages per taxon: a goldfish has the

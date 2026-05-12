@@ -134,7 +134,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clownfish, blue tang, sea stars, octopuses and more."
+            "value" : "Clownfish, blue tang, seahorses, octopuses and more."
           }
         }
       }
@@ -931,58 +931,58 @@
         }
       }
     },
-    "Encyclopedia.Species.seaStar.Description" : {
-      "comment" : "Sea Star — short intro paragraph",
+    "Encyclopedia.Species.seahorse.Description" : {
+      "comment" : "Seahorse — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A five-armed echinoderm that crawls across the seabed using thousands of tiny tube feet."
+            "value" : "An upright-swimming bony fish that anchors to coral and seagrass with its prehensile tail."
           }
         }
       }
     },
-    "Encyclopedia.Species.seaStar.Fact1" : {
+    "Encyclopedia.Species.seahorse.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sea stars can regrow lost arms — and a few species can grow an entire body from a single arm."
+            "value" : "Seahorses are the only animals in which the male carries the eggs — fry hatch inside the father's brood pouch."
           }
         }
       }
     },
-    "Encyclopedia.Species.seaStar.Fact2" : {
+    "Encyclopedia.Species.seahorse.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They eat shellfish by everting their stomach outside their body and digesting prey externally."
+            "value" : "Their eyes move independently, so a seahorse can scan for prey and predators in two directions at once."
           }
         }
       }
     },
-    "Encyclopedia.Species.seaStar.Fact3" : {
+    "Encyclopedia.Species.seahorse.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Found from tide pools to the deep sea, they have no brain — just a decentralised nerve net."
+            "value" : "They have no scales — instead, bony plates ringed under their skin armor them against the currents they drift in."
           }
         }
       }
     },
-    "Encyclopedia.Species.seaStar.Name" : {
+    "Encyclopedia.Species.seahorse.Name" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sea Star"
+            "value" : "Seahorse"
           }
         }
       }

@@ -278,7 +278,7 @@
       }
     },
     "Paywall.Gallery.Species" : {
-      "comment" : "Gallery tile label — expanded paid-tier marine species roster (octopus, jellyfish, sea star, etc.)",
+      "comment" : "Gallery tile label — expanded paid-tier marine species roster (octopus, jellyfish, seahorse, etc.)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

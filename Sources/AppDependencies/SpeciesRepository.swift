@@ -77,18 +77,6 @@ extension BundledSpeciesRepository {
         GrowthStage(id: "mature",    nameKey: "GrowthStage.Mature"),
     ]
 
-    /// 5-stage echinoderm (sea star) lifecycle with two distinct larval
-    /// stages: bipinnaria (early planktonic) → brachiolaria (settling) →
-    /// juvenile → sub-adult → adult. Sea stars don't have a "mature" vs
-    /// "adult" distinction — adult is the terminal state.
-    private static let seaStarStages: [GrowthStage] = [
-        GrowthStage(id: "bipinnaria",   nameKey: "GrowthStage.Bipinnaria"),
-        GrowthStage(id: "brachiolaria", nameKey: "GrowthStage.Brachiolaria"),
-        GrowthStage(id: "juvenile",     nameKey: "GrowthStage.Juvenile"),
-        GrowthStage(id: "sub_adult",    nameKey: "GrowthStage.SubAdult"),
-        GrowthStage(id: "adult",        nameKey: "GrowthStage.Adult"),
-    ]
-
     /// 4-stage octopus lifecycle: paralarva → juvenile → sub-adult → adult.
     /// Octopuses (Octopus vulgaris included) typically don't enjoy a
     /// prolonged "mature" phase — adults breed and die in semelparous
@@ -237,12 +225,12 @@ extension BundledSpeciesRepository {
             symbolPlaceholder: "fish.fill"
         ),
         Species(
-            id: "seaStar",
+            id: "seahorse",
             theme: .tropicalReef,
-            scientificName: "Asterias rubens",
-            conservationStatus: .leastConcern,
-            growthStages: seaStarStages,
-            symbolPlaceholder: "star.fill"
+            scientificName: "Hippocampus kuda",
+            conservationStatus: .vulnerable,
+            growthStages: fishStages,
+            symbolPlaceholder: "fish.fill"
         ),
         Species(
             id: "octopus",

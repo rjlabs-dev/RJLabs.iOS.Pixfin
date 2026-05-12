@@ -62,8 +62,8 @@ public struct CreatureSimulationFeature {
         public var activeKeyframe: Keyframe?
 
         /// Per-species motion class. Drives swim parameter endpoints and the
-        /// scene's per-archetype overlays (jellyfish bell-pulse, sea-star
-        /// rotation, etc.).
+        /// scene's per-archetype overlays (jellyfish bell-pulse, seahorse
+        /// dorsal-fin flutter, etc.).
         public var motionArchetype: MotionArchetype
 
         /// Interpolated swim parameter targets. Scene applies per-frame

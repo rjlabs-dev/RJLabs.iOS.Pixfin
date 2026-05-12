@@ -136,12 +136,14 @@ public struct SwimParams: Hashable, Sendable {
                 )
             )
 
-        case .seaStar:
-            // Crawls rather than swims — almost no translation, slow
-            // rotation conveys the "five-armed organism orientation."
+        case .seahorse:
+            // Upright drift with a gentle vertical sway from the dorsal-fin
+            // flutter. Seahorses are famously slow swimmers — minimal
+            // lateral motion, almost no body tilt (they hold upright),
+            // small but visible Y-axis bob.
             return (
-                start: SwimParams(baseX:   0, amplitudeX: 1, amplitudeY: 1, period: 5.0, rotationDeg: 2),
-                end:   SwimParams(baseX:  20, amplitudeX: 3, amplitudeY: 3, period: 3.0, rotationDeg: 8)
+                start: SwimParams(baseX:   0, amplitudeX: 1, amplitudeY: 2, period: 4.0, rotationDeg: 1),
+                end:   SwimParams(baseX:  25, amplitudeX: 4, amplitudeY: 6, period: 2.5, rotationDeg: 4)
             )
 
         case .squid:

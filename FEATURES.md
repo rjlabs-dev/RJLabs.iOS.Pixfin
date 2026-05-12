@@ -41,7 +41,7 @@ Multi-metric is the long-term vision but it's **unproven in this product categor
 - **Each new metric becomes a re-engagement event.** Adding sleep at v1.1 is a push notification + App Store update screenshot — better marketing than launching with everything at once and never having "what's new" copy.
 - **Onboarding shrinks.** v1 HealthKit screen requests 2 permissions (steps read + water write) instead of 4. Notifications screen unchanged. Sleep + mindful permissions deferred to in-app prompts when those features ship.
 
-**The differentiation argument still holds.** "Multi-metric vs single-metric" is the v1.2 framing. v1.0 differentiation lives in the rest of the stack — aquarium vs garden, fluid creature animation (fish + octopus + jellyfish + sea star + giant squid), real-species educational layer, decor catalog with progression unlocks, creature naming, Liquid Glass + light/dark + iPad-first chrome, ad-free + privacy-strong stance. That stack alone is substantially differentiated from PixelPot. Multi-metric is the icing, not the cake.
+**The differentiation argument still holds.** "Multi-metric vs single-metric" is the v1.2 framing. v1.0 differentiation lives in the rest of the stack — aquarium vs garden, fluid creature animation (fish + octopus + jellyfish + seahorse + giant squid), real-species educational layer, decor catalog with progression unlocks, creature naming, Liquid Glass + light/dark + iPad-first chrome, ad-free + privacy-strong stance. That stack alone is substantially differentiated from PixelPot. Multi-metric is the icing, not the cake.
 
 **Validated demand (App Store keyword research, AppKittie):**
 - "virtual aquarium" — popularity 28 in both US + GB (cross-market signal)
@@ -208,7 +208,7 @@ This keeps the gameplay loop simple: every visible bar matters, no decorative ba
 |---|---|
 | 1. Theme selection | Three theme cards: Freshwater (free) / Tropical Reef / Deep Sea. Subscriber-locked themes show a "Premium" badge — tapping opens `PaywallFeature` instead of advancing. **Same-theme repetition is allowed** — paid users can pick Tropical Reef twice in a row; no enforced rotation. |
 | 2. Species selection | Once a theme is chosen, the user **picks one species from that theme's roster** (not RNG). Rosters vary by theme: 3 species for Freshwater, 7 for Tropical Reef, 5 for Deep Sea. Each species card shows the sprite + name + a one-line "did you know?" hook from §3.14. **Same-species repetition is allowed.** |
-| 3. Creature naming | Inline rename affordance with the species name (lowercase) as the default, e.g. *"betta"*, *"octopus"*, *"sea star"*. The user edits to their chosen name (e.g. *"Squirt"*, *"Hank"*, *"Patrick"*). The "Start tank" CTA is disabled until the name field is non-empty. |
+| 3. Creature naming | Inline rename affordance with the species name (lowercase) as the default, e.g. *"betta"*, *"octopus"*, *"seahorse"*. The user edits to their chosen name (e.g. *"Squirt"*, *"Hank"*, *"Patrick"*). The "Start tank" CTA is disabled until the name field is non-empty. |
 | 4. Tank initialization | On confirm: `currentTank` is replaced with a fresh record (theme, species, companionName, creature at stage 1, day counter = 1, **both bars reset to 0** for this tank, `decorPlacements` = the theme's 2–3 default starter decor items per §3.13). The previous tank's record is appended to the gallery. ThemePicker dismisses; Home tab refreshes to the new tank scene. (No plant / coral growth state to initialize — those are static decor items, not progressing entities.) |
 
 **Bar-reset semantics (both bars):**
@@ -239,17 +239,16 @@ Segment thresholds are derived as `target × (segment / 5)` — the progress bar
 | Theme | Species (count) | Notes |
 |---|---|---|
 | **Freshwater** (free) | goldfish, betta, guppy *(3 species, all fish)* | Classic freshwater aquarium inhabitants. All five-stage progression is *hatchling → fry → juvenile → sub-adult → mature*. |
-| **Tropical Reef** (paid) | clownfish, blue tang, angelfish, sea star, octopus *(5 species — 3 fish + 2 invertebrates)* | The marine roster widens here. Sea star and octopus stages use creature-appropriate biology (see stage-name table below). |
+| **Tropical Reef** (paid) | clownfish, blue tang, angelfish, seahorse, octopus *(5 species — 4 fish + 1 invertebrate)* | The marine roster widens here. Octopus stages use creature-appropriate biology (see stage-name table below); seahorse, despite its unusual upright posture, follows the standard 5-stage fish ladder. |
 | **Deep Sea** (paid) | anglerfish, lanternfish, gulper eel, jellyfish, giant squid *(5 species — 3 fish + 2 invertebrates)* | Deep-sea wonder species; jellyfish and giant squid extend beyond fish biology. |
 
-**Total v1.0 species count:** 13 (3 free + 10 paid). Provides strong subscription value — paid users get **3.3× the species variety** of free users, plus access to two non-fish phyla (cnidarians = jellyfish; cephalopods = octopus + giant squid; echinoderms = sea star).
+**Total v1.0 species count:** 13 (3 free + 10 paid). Provides strong subscription value — paid users get **3.3× the species variety** of free users, plus access to two non-fish phyla (cnidarians = jellyfish; cephalopods = octopus + giant squid).
 
 **Per-species stage-name display (5 stages, lookup-tabled per species):**
 
 | Species | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Stage 5 (mature) |
 |---|---|---|---|---|---|
-| **Fish** (goldfish, betta, guppy, clownfish, blue tang, angelfish, anglerfish, lanternfish, gulper eel) | hatchling | fry | juvenile | sub-adult | mature |
-| **Sea star** | bipinnaria | brachiolaria | juvenile | sub-adult | adult |
+| **Fish** (goldfish, betta, guppy, clownfish, blue tang, angelfish, anglerfish, lanternfish, gulper eel, seahorse) | hatchling | fry | juvenile | sub-adult | mature |
 | **Octopus** | paralarva | juvenile | sub-adult | adult | mature |
 | **Jellyfish** | polyp | ephyra | young medusa | sub-adult medusa | medusa |
 | **Giant squid** | paralarva | juvenile | sub-adult | adult | mature |
@@ -333,14 +332,13 @@ A **journey** is the scripted environmental story the user "swims through" while
 
 All six journeys reuse the existing four-stop theme gradients (`Theme.<Biome>.Stop1…4`) — visual differentiation comes from the hue ramp + `ParticleKind` + intensity curve. No new color assets ship with v1; complex future journeys (Titanic, kelp forest, etc.) add dedicated palettes via the `Keyframe`'s already-optional `sceneryAssetIDs` / `parallaxLayerIDs` / `lightingHint` fields without breaking these six.
 
-**v1 species ship with biologically-grounded stage counts (3–8).** Most reef and freshwater fish have 5 visible stages (hatchling → fry → juvenile → sub-adult → mature). Some species have simpler observable lifecycles — guppies are livebearers with no fry stage (4 stages), and gulper eels have a famously simple visible lifecycle (3 stages: leptocephalus → juvenile → adult). Other species are genuinely complex — moon jellyfish progress through polyp → strobila → ephyra → young medusa → sub-adult medusa → medusa (6 stages); reef-building corals span 7 phases from a planktonic planula through settlement, primary polyp, young/juvenile/mature colony, to a breeding colony; and moray eels have the longest of any v1 species at 8 stages (yolk-sac larva → leptocephalus → glass eel → elver → juvenile → sub-adult → adult → mature). Species with a distinct planktonic larval stage (blue tang, anglerfish, lanternfish) get an extra "larva" segment between hatching and juvenile (5 stages but with `larva` in the middle).
+**v1 species ship with biologically-grounded stage counts (3–8).** Most reef and freshwater fish have 5 visible stages (hatchling → fry → juvenile → sub-adult → mature). Some species have simpler observable lifecycles — guppies are livebearers with no fry stage (4 stages), and gulper eels have a famously simple visible lifecycle (3 stages: leptocephalus → juvenile → adult). Other species are genuinely complex — moon jellyfish progress through polyp → strobila → ephyra → young medusa → sub-adult medusa → medusa (6 stages); and moray eels have the longest of any v1 species at 8 stages (yolk-sac larva → leptocephalus → glass eel → elver → juvenile → sub-adult → adult → mature). Species with a distinct planktonic larval stage (blue tang, anglerfish, lanternfish) get an extra "larva" segment between hatching and juvenile (5 stages but with `larva` in the middle). **Coral is intentionally not a creature in the v1 roster** — the tank's central creature must be a moving inhabitant (fish, octopus, jellyfish, seahorse, gulper eel, giant squid, etc.); coral appears only as static decor per §3.13.
 
 This means a tank #1 (15 logs) feels meaningfully different per species:
 - **Gulper eel** (3 stages) → milestones every 5 logs, three big punches
 - **Guppy / octopus / squid** (4 stages) → milestones every ~3.75 logs
 - **Goldfish / clownfish / etc.** (5 stages) → milestones every 3 logs (the v1 default rhythm)
 - **Jellyfish** (6 stages) → milestones every 2.5 logs, "lots of transformations"
-- **Coral** (7 stages) → milestones every ~2.1 logs, "every drink visibly grows the colony"
 - **Moray eel** (8 stages) → milestones every ~1.9 logs, the densest feedback rhythm in v1
 
 Total tank effort is unchanged — only the *granularity* of feedback varies. The schema (per-species `growthStages: [GrowthStage]`, per-journey `segmentsPerBar: Int`) means future species or journeys with any segment count drop into the same code paths without changes.
@@ -357,7 +355,7 @@ The new-tank flow **includes a "Pick a scene" step** in v1.0, slotted between th
 **Monetization opportunity.** Journeys are a natural fit for the subscriber catalog: each new journey is fresh content for paying users without expanding the species or theme catalog. v1.0 ships the six baseline journeys (two per theme); v1.1+ can add complex premium journeys (Titanic, kelp forest, etc.) as a subscriber benefit drop without disturbing existing tanks. The free tier retains both Freshwater journeys (`freshwater_drift` + `quiet_pond`) as a complete experience.
 
 ### 3.9 — Creature gallery
-- **Source:** PP "collect fully bloomed plants in your digital gallery" (proven engagement loop), reframed for Pixfin as a **creature-roster collection** (each completed tank produces exactly one named creature — fish, octopus, jellyfish, sea star, etc.; the gallery is the lifetime collection of those creatures, not a thumbnails-of-tanks archive).
+- **Source:** PP "collect fully bloomed plants in your digital gallery" (proven engagement loop), reframed for Pixfin as a **creature-roster collection** (each completed tank produces exactly one named creature — fish, octopus, jellyfish, seahorse, etc.; the gallery is the lifetime collection of those creatures, not a thumbnails-of-tanks archive).
 - **Why creature-only and not tank-scene thumbnails:** the named creature is the unique, recognizable artifact of each tank. Tank scenes vary in visual density (sparse early tanks vs decor-heavy later ones) and are expensive to compose into a row; creature portraits are uniform, compact, and pack cleanly into a Pokedex-style grid that reinforces the "collect them all" loop. The decor a user placed in a given tank is a tool they used during that tank's life, not a memory artifact preserved for browsing — decor unlocks are persistent (per §3.13), so users carry their whole catalog into the next tank.
 - **Gallery cell layout (compact, uniform):**
   - **Hero:** mature-stage creature sprite at ~80×80 px, rendered against a subtle theme-tinted backdrop (a 4-color gradient cued to the tank's theme: Freshwater = soft green/blue, Tropical Reef = coral/teal, Deep Sea = indigo/black). The backdrop hint communicates theme without rendering the full scene.
@@ -371,7 +369,7 @@ The new-tank flow **includes a "Pick a scene" step** in v1.0, slotted between th
   - **Inside CreatureDetailView** — same creature portrait card render, plus an option to render the full tank scene composite for users who want the whole-aquarium share.
 - **Lifetime stats header** at the top of the Gallery tab — three quick numbers:
   - **Days active** (lead metric — softer than starting with "Creatures raised: 0" on Day 1)
-  - **Creatures raised** (== number of completed tanks; named "Creatures raised" rather than "Tanks completed" to match the creature-roster framing — works whether the matured creature is a fish, octopus, jellyfish, sea star, etc.)
+  - **Creatures raised** (== number of completed tanks; named "Creatures raised" rather than "Tanks completed" to match the creature-roster framing — works whether the matured creature is a fish, octopus, jellyfish, seahorse, etc.)
   - **Composite score** — sum of all metrics contributed across every tank ever (single vanity number that grows from Day 1, even before the first creature matures; gives early-stage users a number they can watch climb)
 - **Friendly empty state** when no creatures have been raised: *"Your reef awaits"* + clear instruction *"Keep walking and hydrating — your first creature is growing."* (v1.1 widens the copy to *"…walking, sleeping, and hydrating…"*; v1.2 to *"…walking, sleeping, hydrating, and breathing…"* — phrasing tracks the active metric set per §1's phasing.) Avoid PixelPot's harsh "Plants Grown: 0" framing.
 - **Free tier cap: 3 raised creatures.** When a free user matures their 4th creature, the gallery shows the new creature but reveals a "Subscribe to keep your full roster" affordance over the oldest one — the older creatures remain visible but can't be added to without subscribing or replacing one in-place. The cap bites in **weeks 3–6** depending on the user's step pace, due to the §3.7.1 ramp:
@@ -389,7 +387,7 @@ The new-tank flow **includes a "Pick a scene" step** in v1.0, slotted between th
 
 | # | Screen | Headline | Subhead | CTA |
 |---|---|---|---|---|
-| 1 | Concept | **Your habits, your aquarium** | Drink water to grow the fish, octopus, jellyfish, or sea star at the heart of your tank. Walking fills your daily steps progress. | Next |
+| 1 | Concept | **Your habits, your aquarium** | Drink water to grow the fish, octopus, jellyfish, or seahorse at the heart of your tank. Walking fills your daily steps progress. | Next |
 | 2 | Surface | **Right on your home screen** | Watch your aquarium come to life on your home screen widget. | Next |
 | 3 | Depth | **Real species, real stories** | Tap any marine creature to learn its species and the world it lives in. | Next |
 | 4 | HealthKit | **Connect Health** | We'll read your steps from Apple Health and write your water intake back. We never share this data. | Connect → opens Apple's system sheet (toggles: Steps read + Water Intake write) |
@@ -427,7 +425,7 @@ The new-tank flow **includes a "Pick a scene" step** in v1.0, slotted between th
 - **Source:** DWA "wish I could buy decorations" (allthecoolnicknameweretaken172), "little store from points earned" (Redvelvcake), detailed customization request (me-,-). **[Strong]** evidence — promoted from v2 backlog.
 - In-tank cosmetic items: **everything visual besides the central creature** — rocks, anchors, treasure chests, ornaments, sand colors, plants, coral, sea grass, anemones, kelp, bioluminescent algae, geodes, shipwrecks, background variants. All decor is **static** (no growth states); items live in the catalog and the user drags them into the tank scene from the decor drawer.
 
-**Decor vs. live-creature disambiguation** — some species (anemones, jellyfish, sea stars) appear in both the decor catalog (as static placements) and the §3.7.1 species roster (as live, named creatures when chosen as a tank's central inhabitant). They are visually distinct: the **decor versions** are smaller, stationary, ambient (multiple can be placed in a tank); the **live versions** are larger, named, and progress through the 5-stage growth ladder when picked as the tank's central creature. A tank can have both — for example, a Tropical Reef tank with a live octopus as its central creature can ALSO have multiple sea anemones placed as decor. The two layers don't conflict.
+**Decor vs. live-creature disambiguation** — some species (anemones, jellyfish) appear in both the decor catalog (as static placements) and the §3.7.1 species roster (as live, named creatures when chosen as a tank's central inhabitant). They are visually distinct: the **decor versions** are smaller, stationary, ambient (multiple can be placed in a tank); the **live versions** are larger, named, and progress through the 5-stage growth ladder when picked as the tank's central creature. A tank can have both — for example, a Tropical Reef tank with a live octopus as its central creature can ALSO have multiple sea anemones placed as decor. The two layers don't conflict.
 
 **Catalog scope (hybrid):**
 
@@ -493,7 +491,7 @@ This preserves §5 principle 1 (*never punish the user* — no rug-pull on compl
 - **Screen architecture (top to bottom):**
   1. **Hero** — bold headline + emotional subhead. Starting copy: *"Your aquarium, customized."* / *"Subscribe to unlock premium themes, journeys, the full marine roster, and exclusive decor."*
   2. **"What's Included?" comparison** — three side-by-side cards (Free / Monthly / Yearly). Each card lists feature inclusions with check / dash icons. Yearly is visually emphasized (gold accent, "Recommended" badge, "7-day free trial" callout).
-  3. **Visual gallery strip** — horizontally scrollable previews showing: premium theme samples (Tropical Reef, Deep Sea), **journey samples** (per-theme scripted scene-shift previews — see §3.8.1), decor variety (rare items beside common), and the expanded paid-tier species roster (octopus, jellyfish, sea star, giant squid, coral, moray, etc.). **Strongest selling element** — show, don't tell. Inspired by PixelPot's "Pots You Can Create with Gold" photo strip. Journey tiles double as a teaser for future complex-journey content drops (Titanic, kelp forest, etc.) — v1 already ships two journeys per theme, so the picker surface is real and the v1.1+ drops slot in without flow changes.
+  3. **Visual gallery strip** — horizontally scrollable previews showing: premium theme samples (Tropical Reef, Deep Sea), **journey samples** (per-theme scripted scene-shift previews — see §3.8.1), decor variety (rare items beside common), and the expanded paid-tier species roster (octopus, jellyfish, seahorse, giant squid, moray, etc.). **Strongest selling element** — show, don't tell. Inspired by PixelPot's "Pots You Can Create with Gold" photo strip. Journey tiles double as a teaser for future complex-journey content drops (Titanic, kelp forest, etc.) — v1 already ships two journeys per theme, so the picker surface is real and the v1.1+ drops slot in without flow changes.
   4. **Subscription tier cards** (the actual purchase surface):
      - **Yearly $29.99 / yr** — gold-accented border, "Recommended" badge, 7-day free trial callout, primary CTA
      - **Monthly $4.99 / mo** — plain card, secondary CTA
@@ -614,7 +612,7 @@ Switches to standard 30% only if/when annual revenue exceeds $1M.
 
 - Premium themes: Tropical Reef + Deep Sea (free has Freshwater)
 - Premium journeys: each premium theme includes its base journey (`tropical_reef_swim`, `deep_sea_descent`); future content drops add more journeys per theme as a paid-tier benefit without expanding the species or decor catalog (per §3.8.1)
-- Expanded species roster: 12 paid-tier species (7 Tropical Reef + 5 Deep Sea) including coral and moray eel with the longest lifecycles (7 and 8 stages), versus 3 freshwater species in the free tier
+- Expanded species roster: paid-tier species across Tropical Reef and Deep Sea themes including moray eel with the longest lifecycle (8 stages), versus 3 freshwater species in the free tier
 - Unlimited gallery (free capped at 3 completed tanks)
 - All three encyclopedias (Freshwater + Tropical Reef + Deep Sea)
 - Premium decor catalog (~50% of decor items at launch; the other ~50% unlocks via gameplay progression for free users)
