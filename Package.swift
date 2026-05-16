@@ -289,7 +289,7 @@ let package = Package(
 
         .testTarget(name: "ModelsTests",       dependencies: ["Models"]),
         .testTarget(name: "SharedUITests",     dependencies: ["SharedUI", "Models"]),
-        .testTarget(name: "AppDependenciesTests", dependencies: ["AppDependencies"]),
+        .testTarget(name: "AppDependenciesTests", dependencies: ["AppDependencies", "SharedUI", "Models"]),
         .testTarget(name: "AnalyticsTests",    dependencies: ["Analytics", "AppTesting"]),
         .testTarget(name: "AppRootTests",      dependencies: ["AppRoot"]),
         .testTarget(

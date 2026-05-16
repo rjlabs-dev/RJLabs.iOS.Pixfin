@@ -260,7 +260,12 @@ extension BundledSpeciesRepository {
             scientificName: "Eurypharynx pelecanoides",
             conservationStatus: .leastConcern,
             growthStages: gulperEelStages,
-            symbolPlaceholder: "fish.fill"
+            symbolPlaceholder: "fish.fill",
+            // id is camelCase `gulperEel`; the shipped sprite folder is
+            // kebab-case `gulper-eel`, so the resolver prefix must be the
+            // explicit asset name, not the id (mirrors betta →
+            // "siamese-fighting-fish").
+            imageAssetName: "gulper-eel"
         ),
         Species(
             id: "jellyfish",
