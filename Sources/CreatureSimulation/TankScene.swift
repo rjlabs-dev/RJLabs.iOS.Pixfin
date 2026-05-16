@@ -46,6 +46,12 @@ final class TankScene: SKScene {
     /// `reactionFinished` so the next tap can fire.
     private var lastReactionRunKey: String?
 
+    /// Stage-transition key (`"stage.<id>"`) so the glow + cross-fade
+    /// sequence schedules exactly once per non-nil edge of
+    /// `state.activeStageTransition`. Cleared when the reducer clears the
+    /// flag (after `StageTransition.duration`) so a later advance animates.
+    private var lastStageTransitionRunKey: String?
+
     // MARK: - Lifecycle
 
     override func didMove(to view: SKView) {
@@ -191,20 +197,50 @@ final class TankScene: SKScene {
         creatureNode.isHidden = false
 
         // Texture is keyed by species AND growth stage — a water-segment
-        // crossing advances the stage and must swap to the new sprite.
+        // crossing advances the stage and swaps to the new sprite. When the
+        // reducer has a matching active stage transition the swap is
+        // animated (3-beat glow + cross-fade); otherwise it's instant
+        // (initial appearance, species change, or a stage change with no
+        // matching transition — e.g. a removed water log re-deriving the
+        // bar downward, or state restored mid-tank).
         let stage = species.growthStage(forWaterSegment: state.waterSegment)
         if lastSpeciesId != species.id || lastStageId != stage.id {
             let (texture, baseSize) = creatureTextureAndSize(species: species, stage: stage)
-            creatureNode.texture = texture
-            // Re-pin the sprite size — assigning `.texture` makes the
-            // sprite re-adopt the new texture's intrinsic dimensions
-            // (several hundred points for SF Symbols, 1024² for real
-            // sprite PNGs). Without this re-pin the creature renders at
-            // full texture size regardless of `setScale`.
-            creatureNode.size = baseSize
+            let isInitialOrSpeciesChange = (lastStageId == nil || lastSpeciesId != species.id)
+            let key = "stage.\(stage.id)"
+            if !isInitialOrSpeciesChange,
+               let transition = state.activeStageTransition,
+               transition.stage.id == stage.id,
+               lastStageTransitionRunKey != key {
+                lastStageTransitionRunKey = key
+                runStageTransition(texture: texture, baseSize: baseSize, theme: species.theme)
+            } else {
+                // Instant swap. Re-pin the sprite size — assigning
+                // `.texture` makes the sprite re-adopt the new texture's
+                // intrinsic dimensions (several hundred points for SF
+                // Symbols, 1024² for real sprite PNGs); without the re-pin
+                // the creature renders at full texture size regardless of
+                // `setScale`. Reset alpha in case a prior transition was
+                // interrupted mid-fade.
+                creatureNode.texture = texture
+                creatureNode.size = baseSize
+                creatureNode.alpha = 1
+            }
             lastSpeciesId = species.id
             lastStageId = stage.id
         }
+
+        // Reducer cleared the flag (after StageTransition.duration) — drop
+        // the run key so the next advance to a new stage animates again.
+        if state.activeStageTransition == nil {
+            lastStageTransitionRunKey = nil
+        }
+
+        // Swim freeze: while the transformation plays, the SKAction
+        // sequence fully owns the node's transform (fade, scale-pop,
+        // texture swap) plus the glow/burst children. Skipping per-frame
+        // motion keeps the moment clean (clearer share-clip framing).
+        guard state.activeStageTransition == nil else { return }
 
         // Creatures render at a constant size for the whole tank — they do
         // NOT grow with the water bar. Stage progression is conveyed only by
@@ -268,6 +304,97 @@ final class TankScene: SKScene {
             ])
         }
         creatureNode.run(action, withKey: "reaction")
+    }
+
+    /// The per-stage transformation: a theme-tinted glow ring + one-shot
+    /// bubble burst around the creature, the old sprite fading behind the
+    /// glow, then the next stage's sprite cross-fading in at the **same
+    /// resting size** (a ~1.1x scale-pop is a pure flourish that returns to
+    /// scale 1.0 — never a per-stage size change). Scheduled once per
+    /// advance (keyed `"stageTransition"` on the creature, and gated by
+    /// `lastStageTransitionRunKey` per non-nil edge); the whole sequence
+    /// fits inside `StageTransition.duration`, after which the reducer
+    /// clears the flag and per-frame swim resumes.
+    private func runStageTransition(texture: SKTexture, baseSize: CGSize, theme: SpeciesTheme) {
+        let center = creatureNode.position
+        let tint = Self.transitionTint(for: theme)
+        let radius = max(baseSize.width, baseSize.height) * 0.55
+
+        // Beat 1 — soft glow ring (expands + fades) behind the creature.
+        let glow = SKShapeNode(circleOfRadius: radius)
+        glow.position = center
+        glow.zPosition = creatureNode.zPosition - 1
+        glow.strokeColor = tint
+        glow.lineWidth = 5
+        glow.glowWidth = 14
+        glow.fillColor = .clear
+        glow.blendMode = .add
+        glow.alpha = 0
+        addChild(glow)
+        glow.run(.sequence([
+            .group([
+                .sequence([
+                    .fadeAlpha(to: 0.9, duration: 0.20),
+                    .fadeOut(withDuration: 1.05),
+                ]),
+                .scale(to: 2.4, duration: 1.25),
+            ]),
+            .removeFromParent(),
+        ]))
+
+        // Beat 1 (cont.) — one-shot bubble burst rising past the creature.
+        let burst = makeBubbleBurst()
+        burst.position = center
+        burst.zPosition = creatureNode.zPosition - 1
+        addChild(burst)
+        let burstLife = Double(burst.particleLifetime + burst.particleLifetimeRange) + 0.3
+        burst.run(.sequence([.wait(forDuration: burstLife), .removeFromParent()]))
+
+        // Beats 2→3 — old sprite fades behind the glow; at the trough the
+        // texture swaps to the next stage, which then fades back in with a
+        // brief scale-pop that settles to the constant resting scale.
+        creatureNode.removeAction(forKey: "stageTransition")
+        let swap = SKAction.run { [weak self] in
+            guard let self else { return }
+            self.creatureNode.texture = texture
+            self.creatureNode.size = baseSize
+        }
+        creatureNode.run(.sequence([
+            .fadeAlpha(to: 0.15, duration: 0.40),
+            swap,
+            .group([
+                .fadeAlpha(to: 1.0, duration: 0.50),
+                .sequence([
+                    .scale(to: 1.10, duration: 0.22),
+                    .scale(to: 1.00, duration: 0.34),
+                ]),
+            ]),
+        ]), withKey: "stageTransition")
+    }
+
+    /// One-shot bubble emitter for the stage-transition burst — reuses the
+    /// shared `.bubbles` configuration but tightens the spawn area around
+    /// the creature and emits a finite count fast (rather than the
+    /// continuous ambient stream the journey layer uses).
+    private func makeBubbleBurst() -> SKEmitterNode {
+        let e = ParticleEmitters.make(kind: .bubbles)
+        e.particlePositionRange = CGVector(dx: 70, dy: 70)
+        e.numParticlesToEmit = 28
+        e.particleBirthRate = 240
+        return e
+    }
+
+    /// Theme-tinted glow color for the transition ring: soft cyan
+    /// (Freshwater), warm gold (Tropical Reef), cool indigo (Deep Sea).
+    /// Inline `UIColor` literals match the scene/particle layer's existing
+    /// convention (see `ParticleEmitters`) — the cartoon scene tints are
+    /// mode-invariant and live outside the asset-catalog chrome layer.
+    private static func transitionTint(for theme: SpeciesTheme) -> UIColor {
+        switch theme {
+        case .freshwater:   return UIColor(red: 0.45, green: 0.85, blue: 0.95, alpha: 1)
+        case .tropicalReef: return UIColor(red: 1.00, green: 0.82, blue: 0.35, alpha: 1)
+        case .deepSea:      return UIColor(red: 0.58, green: 0.56, blue: 0.96, alpha: 1)
+        }
     }
 
     // MARK: - Touch dispatch

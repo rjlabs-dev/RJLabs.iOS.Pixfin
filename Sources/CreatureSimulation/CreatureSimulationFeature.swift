@@ -79,6 +79,16 @@ public struct CreatureSimulationFeature {
         /// next tap can fire.
         public var activeReaction: Reaction?
 
+        // MARK: Stage-transition lifecycle
+
+        /// Non-nil while the per-stage transformation is playing. Set when
+        /// the parent forwards `ProgressionFeature`'s `creatureAdvanced`
+        /// into `.stageAdvanced`; the scene observes the non-nil edge and
+        /// plays the glow + sprite cross-fade once (keyed by `stage.id`),
+        /// freezing swim motion meanwhile. Cleared via
+        /// `.stageTransitionFinished` after `StageTransition.duration`.
+        public var activeStageTransition: StageTransition?
+
         // MARK: Detail sheet presentation
 
         /// Long-press on the creature presents this. Owned here (not on Tank)
@@ -111,6 +121,7 @@ public struct CreatureSimulationFeature {
                 reduceMotion: false
             )
             self.activeReaction = nil
+            self.activeStageTransition = nil
         }
 
         /// Tank's core reducer calls this to push the latest rendering inputs
@@ -174,6 +185,18 @@ public struct CreatureSimulationFeature {
         /// clear `activeReaction` so the next tap can fire.
         case reactionFinished
 
+        /// Forwarded by the parent from `ProgressionFeature`'s authoritative
+        /// `creatureAdvanced` delegate when a water-bar segment crossing
+        /// advances the creature one growth stage. Starts the stage-transition
+        /// flourish. `stage` / `index` come straight from the progression
+        /// payload (Models types — no cross-feature dependency).
+        case stageAdvanced(stage: GrowthStage, index: Int)
+
+        /// Internal — dispatched after `StageTransition.duration` has elapsed
+        /// to clear `activeStageTransition` (resumes swim motion, allows the
+        /// next advance to animate).
+        case stageTransitionFinished
+
         /// Sheet plumbing for the long-press detail.
         case creatureDetail(PresentationAction<CreatureDetailFeature.Action>)
     }
@@ -189,10 +212,14 @@ public struct CreatureSimulationFeature {
             switch action {
 
             case .creatureTapped:
-                // Drop taps while a reaction is already playing — the scene
-                // hasn't finished the SKAction yet, so re-firing would
-                // restart the animation mid-flight and look glitchy.
-                guard state.activeReaction == nil else { return .none }
+                // Drop taps while a reaction OR a stage transition is
+                // already playing — the scene's SKAction is still in
+                // flight, so re-firing would restart it mid-animation and
+                // look glitchy (also keeps the transformation a clean
+                // share clip).
+                guard state.activeReaction == nil,
+                      state.activeStageTransition == nil
+                else { return .none }
                 let reaction = Reaction.random(forArchetype: state.motionArchetype)
                 state.activeReaction = reaction
                 return .run { [duration = reaction.duration, clock] send in
@@ -202,6 +229,24 @@ public struct CreatureSimulationFeature {
 
             case .reactionFinished:
                 state.activeReaction = nil
+                return .none
+
+            case let .stageAdvanced(stage, index):
+                // Drop a new advance while one is already animating. The
+                // scene swaps to the correct terminal texture from
+                // `waterSegment` regardless, so a multi-segment jump still
+                // reads as one clean transformation rather than restarting
+                // mid-flight (mirrors the tap-reaction drop-while-active
+                // rule).
+                guard state.activeStageTransition == nil else { return .none }
+                state.activeStageTransition = StageTransition(stage: stage, index: index)
+                return .run { [duration = StageTransition.duration, clock] send in
+                    try? await clock.sleep(for: duration)
+                    await send(.stageTransitionFinished)
+                }
+
+            case .stageTransitionFinished:
+                state.activeStageTransition = nil
                 return .none
 
             case .creatureLongPressed:

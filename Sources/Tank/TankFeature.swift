@@ -451,8 +451,17 @@ extension TankFeature {
                 .send(.delegate(.tankCompleted(completedTank)))
             )
 
-        case .progression(.delegate(.creatureAdvanced)):
-            return .none
+        case let .progression(.delegate(.creatureAdvanced(advance))):
+            // Forward the authoritative stage-advance into the simulation
+            // so the scene plays the stage-transition flourish (glow ring +
+            // bubble burst, then a sprite cross-fade at constant size).
+            // pushSimulationInputs runs after this and only recomputes
+            // derived render targets — it never touches activeStageTransition
+            // — so the flag set here survives the subsequent input push.
+            return .send(.simulation(.stageAdvanced(
+                stage: advance.stage,
+                index: advance.index
+            )))
 
         case .progression(.delegate(.stepsBarFilled)):
             return .none

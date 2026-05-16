@@ -2,6 +2,7 @@ import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
+import CreatureSimulation
 import Foundation
 import Models
 import Sharing
@@ -172,6 +173,47 @@ struct TankFeatureTests {
         await store.receive(\.progression.waterLogRemoved)
     }
 
+    @Test("crossing a water segment forwards progression.creatureAdvanced into simulation.stageAdvanced; flag survives pushSimulationInputs and clears after the timer")
+    func creatureAdvancedForwardsToSimulationStageTransition() async {
+        // activeTank uses the Tank.init default 5-segment water bar; on
+        // tank #1's 15-log budget the first segment threshold is the 3rd
+        // log, so 2 pre-existing logs + this quick-add (= 3) crosses one
+        // segment and ProgressionFeature emits `creatureAdvanced`.
+        let active = Self.activeTank(waterLogCount: 2)
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000001")!,
+            loggedAt: Self.fixedNow
+        )
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: active,
+            now: Self.fixedNow,
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry)),
+            continuousClock: clock
+        )
+        // Composed Tank → Progression → Simulation scopes mutate many
+        // nested fields; assert the forwarding contract + the flag, not the
+        // exhaustive diff (same concession as quickAddDispatchesEverywhere).
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped)
+        await store.receive(\.waterLogResult.success)
+        await store.receive(\.progression.waterLogged)
+        await store.receive(\.progression.delegate.creatureAdvanced)
+        await store.receive(\.simulation.stageAdvanced)
+
+        // The forward set the transition flag, and the pushSimulationInputs
+        // that runs after every action only recomputes render targets — it
+        // did NOT clobber it.
+        #expect(store.state.simulation.activeStageTransition != nil)
+
+        // Lifecycle is reducer-canonical through the composed Scope too:
+        // advancing the injected clock clears the flag.
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.simulation.stageTransitionFinished)
+        #expect(store.state.simulation.activeStageTransition == nil)
+    }
+
     // MARK: - Pill taps
 
     @Test("galleryPillTapped emits delegate.openGallery")
@@ -261,7 +303,8 @@ extension TankFeatureTests {
         daysActive: Set<DayKey> = [],
         now: Date = fixedNow,
         uuid: UUIDGenerator = .incrementing,
-        hydrationRepository: any HydrationRepository = UnimplementedHydrationRepository()
+        hydrationRepository: any HydrationRepository = UnimplementedHydrationRepository(),
+        continuousClock: any Clock<Duration> = ImmediateClock()
     ) -> TestStoreOf<TankFeature> {
         let initialState = TankFeature.State(
             currentTank: Shared(value: currentTank),
@@ -291,6 +334,11 @@ extension TankFeatureTests {
             // forever, which leaves every tracked action in-flight and
             // fails TestStore's exhaustive-effects check.
             $0.analyticsService     = AnalyticsServiceImpl(providers: [])
+            // Default ImmediateClock is inert for the existing suite (no
+            // TankFeature test triggers a clock effect); the stage-transition
+            // forwarding test injects a TestClock to control the
+            // CreatureSimulation timer deterministically.
+            $0.continuousClock      = continuousClock
         }
     }
 }

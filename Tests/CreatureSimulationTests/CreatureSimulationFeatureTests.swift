@@ -280,6 +280,102 @@ struct CreatureSimulationFeatureTests {
         await store.finish()
     }
 
+    // MARK: - .stageAdvanced lifecycle
+
+    @Test("stageAdvanced sets activeStageTransition, sleeps StageTransition.duration, clears via stageTransitionFinished; not tracked")
+    func stageAdvancedFiresTransition() async {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            waterSegment: 1,
+            stepsSegment: 0,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false
+        )
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = clock
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        let stage = Self.fishStages[1]   // fry
+        let transition = StageTransition(stage: stage, index: 1)
+        await store.send(.stageAdvanced(stage: stage, index: 1)) {
+            $0.activeStageTransition = transition
+        }
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.stageTransitionFinished) {
+            $0.activeStageTransition = nil
+        }
+
+        await store.finish()
+        // ProgressionFeature owns the canonical creature-advanced analytic;
+        // the simulation must not double-track it.
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("stageAdvanced while a transition is already active is a no-op and is not tracked")
+    func stageAdvancedNoOpWhileActive() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            waterSegment: 2,
+            stepsSegment: 0,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false
+        )
+        initial.activeStageTransition = StageTransition(stage: Self.fishStages[1], index: 1)
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = TestClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stageAdvanced(stage: Self.fishStages[2], index: 2))
+        // Guarded — no state change, no timer effect.
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("creatureTapped while a stage transition is active is a guarded no-op (still tracked)")
+    func creatureTappedNoOpDuringStageTransition() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            waterSegment: 1,
+            stepsSegment: 0,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false
+        )
+        initial.activeStageTransition = StageTransition(stage: Self.fishStages[1], index: 1)
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = TestClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.creatureTapped)
+        // activeReaction stays nil — the guard drops the tap while the
+        // transition animates. No reaction timer effect.
+
+        await store.finish()
+        // The `.analytics` modifier observes `.creatureTapped` regardless
+        // of the guard, so the tap is still tracked (same rationale as
+        // creatureTappedNoOpWhileReactionActive).
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .tankCreatureTapped))])
+    }
+
     // MARK: - .creatureLongPressed
 
     @Test("creatureLongPressed (tank present) presents CreatureDetailFeature with the active tank")
