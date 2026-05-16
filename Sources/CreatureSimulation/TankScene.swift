@@ -1,6 +1,7 @@
 #if canImport(SpriteKit)
 import ComposableArchitecture
 import Models
+import SharedUI
 import SpriteKit
 import UIKit
 
@@ -33,6 +34,7 @@ final class TankScene: SKScene {
     private var particleEmitter: SKEmitterNode?
     private var lastParticleKind: ParticleKind?
     private var lastSpeciesId: String?
+    private var lastStageId: String?
 
     /// Captured on the first `update(_:)` so per-frame motion math can use
     /// elapsed-since-start rather than absolute timestamps (the latter
@@ -96,6 +98,12 @@ final class TankScene: SKScene {
     /// minified texture stays crisp under bilinear filtering. The actual
     /// sprite still draws at `creatureSpriteSize`.
     private static let creatureTextureRenderSize: CGFloat = 280
+
+    /// Longest on-screen edge (scene points) for a real sprite at terminal
+    /// scale, before the per-stage `setScale` (0.4 → 1.0) is applied. The
+    /// sprite's own aspect ratio is preserved within this box so square
+    /// (1024²) PNGs aren't squashed into the SF-Symbol-tuned 200×160.
+    private static let creatureSpriteMaxDimension: CGFloat = 220
 
     private func setupCreature() {
         // Initial texture is a generic fish symbol; the real per-species
@@ -183,18 +191,20 @@ final class TankScene: SKScene {
         }
         creatureNode.isHidden = false
 
-        if lastSpeciesId != species.id {
-            creatureNode.texture = makeSymbolTexture(
-                name: species.symbolPlaceholder,
-                size: Self.creatureTextureRenderSize
-            )
+        // Texture is keyed by species AND growth stage — a water-segment
+        // crossing advances the stage and must swap to the new sprite.
+        let stage = species.growthStage(forWaterSegment: state.waterSegment)
+        if lastSpeciesId != species.id || lastStageId != stage.id {
+            let (texture, baseSize) = creatureTextureAndSize(species: species, stage: stage)
+            creatureNode.texture = texture
             // Re-pin the sprite size — assigning `.texture` makes the
-            // sprite re-adopt the new texture's intrinsic dimensions,
-            // which for SF Symbols are several hundred points. Without
-            // this re-pin a species swap would render the creature at
+            // sprite re-adopt the new texture's intrinsic dimensions
+            // (several hundred points for SF Symbols, 1024² for real
+            // sprite PNGs). Without this re-pin the creature renders at
             // full texture size regardless of `setScale`.
-            creatureNode.size = Self.creatureSpriteSize
+            creatureNode.size = baseSize
             lastSpeciesId = species.id
+            lastStageId = stage.id
         }
 
         // Discrete scale per water-bar segment. Drives size from
@@ -310,6 +320,29 @@ final class TankScene: SKScene {
     /// light/dark mode flip won't recolor the texture until the species
     /// changes (recreates the texture). Acceptable for v1 — real per-
     /// species sprite atlases will be mode-invariant pixel art anyway.
+    /// Real per-species/stage sprite from `SharedUI`'s asset catalog when
+    /// available, else the tinted SF Symbol placeholder. Returns the
+    /// texture plus its base sprite size: real sprites preserve their own
+    /// aspect ratio within `creatureSpriteMaxDimension`; the SF-Symbol
+    /// fallback keeps the legacy fixed `creatureSpriteSize`.
+    private func creatureTextureAndSize(species: Species, stage: GrowthStage) -> (SKTexture, CGSize) {
+        if let sprite = CreatureSpriteAtlas.spriteImage(for: species, stage: stage) {
+            let texture = SKTexture(image: sprite)
+            texture.filteringMode = .linear
+            let s = sprite.size
+            let aspect = s.width / max(1, s.height)
+            let maxDim = Self.creatureSpriteMaxDimension
+            let size = aspect >= 1
+                ? CGSize(width: maxDim, height: maxDim / aspect)
+                : CGSize(width: maxDim * aspect, height: maxDim)
+            return (texture, size)
+        }
+        return (
+            makeSymbolTexture(name: species.symbolPlaceholder, size: Self.creatureTextureRenderSize),
+            Self.creatureSpriteSize
+        )
+    }
+
     private func makeSymbolTexture(name: String, size: CGFloat) -> SKTexture {
         let config = UIImage.SymbolConfiguration(pointSize: size, weight: .regular)
         let image = (UIImage(systemName: name, withConfiguration: config)

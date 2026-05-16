@@ -77,15 +77,16 @@ extension BundledSpeciesRepository {
         GrowthStage(id: "mature",    nameKey: "GrowthStage.Mature"),
     ]
 
-    /// 4-stage octopus lifecycle: paralarva → juvenile → sub-adult → adult.
-    /// Octopuses (Octopus vulgaris included) typically don't enjoy a
-    /// prolonged "mature" phase — adults breed and die in semelparous
-    /// reproduction shortly after reaching the adult stage. Modeling 5
-    /// stages would inflate a phase that biologically doesn't exist.
+    /// 3-stage octopus lifecycle: paralarva → juvenile → adult. Octopuses
+    /// (Octopus vulgaris included) grow fast and don't enjoy a prolonged
+    /// "mature" phase — adults breed and die in semelparous reproduction
+    /// shortly after reaching the adult stage, and the juvenile→adult
+    /// transition is gradual enough that a distinct sub-adult phase isn't
+    /// visually meaningful. Modeling more stages would inflate phases that
+    /// biologically don't read.
     private static let octopusStages: [GrowthStage] = [
         GrowthStage(id: "paralarva",  nameKey: "GrowthStage.Paralarva"),
         GrowthStage(id: "juvenile",   nameKey: "GrowthStage.Juvenile"),
-        GrowthStage(id: "sub_adult",  nameKey: "GrowthStage.SubAdult"),
         GrowthStage(id: "adult",      nameKey: "GrowthStage.Adult"),
     ]
 

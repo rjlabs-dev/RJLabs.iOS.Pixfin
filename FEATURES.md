@@ -160,7 +160,7 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
 ### 3.7 — Smooth visible progression
 - **Source:** PP "stages 3-6 look identical," "10k steps and plant barely changes" (most-cited PP pain)
 - **Five micro-stages — central creature only (water-driven):** the `Tank.companion` (which can be a fish OR a non-fish marine creature — see §3.7.1's species roster) progresses through 5 stages. Generic ladder: `stage1 → stage2 → stage3 → stage4 → stage5`. Each water-bar segment milestone advances the creature to the next stage. The steps bar fills as the user walks but **does not drive any in-tank growth** — plants, coral, sea grass, anemones, and all other tank elements are static decor items (per §3.13), placed by the user from the decor catalog. Tank progression is creature-only.
-- **Stage 5 is `mature` and triggers tank completion.** Per-species display names lookup-tabled in §3.7.1 (a fish goes *hatchling → fry → juvenile → sub-adult → mature*; a jellyfish goes *polyp → ephyra → young medusa → sub-adult → medusa*; an octopus goes *paralarva → juvenile → sub-adult → adult → mature*; etc.). The code stores generic stage indices; the UI looks up biology-correct names for the species detail sheet (§3.14).
+- **Stage 5 is `mature` and triggers tank completion.** Per-species display names lookup-tabled in §3.7.1 (a fish goes *hatchling → fry → juvenile → sub-adult → mature*; a jellyfish goes *polyp → ephyra → young medusa → sub-adult → medusa*; an octopus goes *paralarva → juvenile → adult* (3 stages, semelparous — no distinct post-adult phase); etc.). The code stores generic stage indices; the UI looks up biology-correct names for the species detail sheet (§3.14).
 - **Why 5 stages and not 6:** the steps ramp (50 / 75 / 100 k) divides cleanly by 5 (10 / 15 / 20 k per segment); the water tank-#1 budget (15 logs) divides cleanly by 5 (3 logs per segment); and 5 stages over a 5-day first tank lands at exactly **one stage per day at target pace** — the cleanest possible rhythm.
 - Always-visible progress indicator (subtle bar or shimmer)
 - No "stuck plateaus" — every metric tick produces some visible response
@@ -173,7 +173,7 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
   - v1.1 + v1.2 (sleep + mindful) extend the same pattern: each new metric becomes another bar that must hit 5/5 for archival.
 - **Two-level metric display** on the home screen tank card:
   - **Today's contribution** — today's steps + water logs (v1.0). v1.1 adds sleep hours, v1.2 adds mindful minutes.
-  - **Tank-cumulative** — total contribution from this tank's lifetime, with the denominator coming from the ordinal-based ramp in §3.7.1 (e.g. for a user's 1st-ever tank with a betta: *"16,052 / 50,000 steps · 7 / 15 water logs · juvenile betta"*; for a 3rd+ tank with an octopus: *"24,800 / 100,000 steps · 12 / 30 water logs · sub-adult octopus"*). The stage label adapts to the species' biology per the §3.7.1 stage-name table.
+  - **Tank-cumulative** — total contribution from this tank's lifetime, with the denominator coming from the ordinal-based ramp in §3.7.1 (e.g. for a user's 1st-ever tank with a betta: *"16,052 / 50,000 steps · 7 / 15 water logs · juvenile betta"*; for a 3rd+ tank with an octopus: *"24,800 / 100,000 steps · 12 / 30 water logs · juvenile octopus"*). The stage label adapts to the species' biology per the §3.7.1 stage-name table.
   - Both shown simultaneously; user sees daily effort AND long-term tank progress without one hiding the other
 
 ### 3.7.1 — Tank completion semantics
@@ -249,7 +249,7 @@ Segment thresholds are derived as `target × (segment / 5)` — the progress bar
 | Species | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Stage 5 (mature) |
 |---|---|---|---|---|---|
 | **Fish** (goldfish, betta, guppy, clownfish, blue tang, angelfish, anglerfish, viperfish, gulper eel, seahorse) | hatchling | fry | juvenile | sub-adult | mature |
-| **Octopus** | paralarva | juvenile | sub-adult | adult | mature |
+| **Octopus** *(3-stage)* | paralarva | juvenile | adult | — | — |
 | **Jellyfish** | polyp | ephyra | young medusa | sub-adult medusa | medusa |
 | **Giant squid** | paralarva | juvenile | sub-adult | adult | mature |
 | **Snowflake moray** *(8-stage)* | leptocephalus | glass eel | elver | juvenile | mature |
@@ -302,6 +302,24 @@ The "tank ordinal" is the user's lifetime tank number (their 1st-ever / 2nd-ever
 - **Mid-tank abandonment** — **not allowed.** Once a tank is started, the user must run it to completion. There is no "delete this tank and start over" option in v1.0 — that path would invite users to gaming the species-picker (reroll until they get the species they want) and would conflict with §5 principle 1 (*never punish the user* — abandonment is a self-inflicted progress wipe). If a user genuinely picked a fish they regret, they can rename it any time per §3.12 to reframe the relationship. Reconsider in v1.1+ only if review evidence demands it.
 - **User uninstalls + reinstalls** — `currentTank` lives in `@Shared(.fileStorage)` inside the App Group container per STACK.md §2.3. Reinstall on the same Apple ID + iCloud restores it via CloudKit sync (§3.5). Reinstall on a fresh device with no iCloud restore = a new tank.
 
+### 3.7.2 — Stage-transition animation
+
+The visible per-stage growth event from §3.7 — fired when a water log crosses a segment boundary and advances `Tank.companion` to the next stage. ~1.5s in-place transformation moment, designed to satisfy §5's TikTok-shareability constraint at every stage advance (3–8 events per tank depending on species per §3.8.1's per-species growth tables), not only at tank completion.
+
+**Animation sequence:**
+
+1. **Soft glow ring + bubble burst** around the creature. Theme-tinted glow (Freshwater = soft cyan; Tropical Reef = warm gold; Deep Sea = cool indigo). Bubbles drift upward and fade as they reach the surface.
+2. **Old sprite scales up slightly (~110%) + fades behind the glow**, holding for ~0.3s while the burst peaks.
+3. **New (larger, more saturated, more biologically-detailed) sprite scales in** to its new resting size as the glow contracts and dissipates. The home-screen mood line (§3.7) updates at the start of this step.
+
+The "size increases, color saturation deepens, biological detail develops" framing from §3.7.1 is satisfied by the per-stage sprite differences themselves (sprite-per-stage rather than runtime morphing). The animation just sequences the swap.
+
+**Tank-completion bloom (§3.7.1 trigger sequence step 1) reuses this vocabulary at higher intensity** — longer bubble cascade (~3s), larger glow ring, broader theme-tint sweep across the full tank (not just around the creature), stronger haptic. One visual language, two intensities: the user learns "bubble + glow = something grew" and reads tank completion as the climactic version of the same event.
+
+**Open polish items (defer to implementation):**
+- Haptic intensity per stage event (likely a single soft tap, calibrated against the bloom haptic in-device).
+- Whether the creature's `steps`-driven swim motion (§3.7.1) freezes for the 1.5s or continues through the transformation. Recommend freezing — clearer share-clip framing.
+
 ### 3.8 — Tank themes
 - **Source:** PP "Premium Gold seeds = different designs each time" (proven monetization mechanic)
 - Three themes at launch: Freshwater (free), Tropical Reef (subscription), Deep Sea (subscription)
@@ -336,8 +354,8 @@ All six journeys reuse the existing four-stop theme gradients (`Theme.<Biome>.St
 **v1 species ship with biologically-grounded stage counts (3–8).** Most reef and freshwater fish have 5 visible stages (hatchling → fry → juvenile → sub-adult → mature). Some species have simpler observable lifecycles — guppies are livebearers with no fry stage (4 stages), and gulper eels have a famously simple visible lifecycle (3 stages: leptocephalus → juvenile → adult). Other species are genuinely complex — moon jellyfish progress through polyp → strobila → ephyra → young medusa → sub-adult medusa → medusa (6 stages); and moray eels have the longest of any v1 species at 8 stages (yolk-sac larva → leptocephalus → glass eel → elver → juvenile → sub-adult → adult → mature). Species with a distinct planktonic larval stage (blue tang, anglerfish, viperfish) get an extra "larva" segment between hatching and juvenile (5 stages but with `larva` in the middle). **Coral is intentionally not a creature in the v1 roster** — the tank's central creature must be a moving inhabitant (fish, octopus, jellyfish, seahorse, gulper eel, giant squid, etc.); coral appears only as static decor per §3.13.
 
 This means a tank #1 (15 logs) feels meaningfully different per species:
-- **Gulper eel** (3 stages) → milestones every 5 logs, three big punches
-- **Guppy / octopus / squid** (4 stages) → milestones every ~3.75 logs
+- **Gulper eel / octopus** (3 stages) → milestones every 5 logs, three big punches
+- **Guppy / squid** (4 stages) → milestones every ~3.75 logs
 - **Goldfish / clownfish / etc.** (5 stages) → milestones every 3 logs (the v1 default rhythm)
 - **Jellyfish** (6 stages) → milestones every 2.5 logs, "lots of transformations"
 - **Moray eel** (8 stages) → milestones every ~1.9 logs, the densest feedback rhythm in v1

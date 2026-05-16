@@ -151,7 +151,7 @@ The SKScene reads the latest TCA state via a `WeakStoreReference` and updates no
   - `TankScene.didChangeColorScheme(_:)` is invoked from the SwiftUI wrapper via `onChange(of: colorScheme)` to update uniforms without rebuilding the scene tree.
 - **Widget timeline** invalidates and rebuilds entries when system appearance changes — `WidgetCenter.shared.reloadAllTimelines()` triggered from `traitCollectionDidChange`.
 - **Testing:** `swift-snapshot-testing` captures every reducer's view in both `.light` and `.dark` color schemes. Snapshot diff failures block merge.
-- **Pre-launch asset audit:** every `*.colorset` and `*.imageset` in `Assets.xcassets` validated to have both Light and Dark appearance variants. CI script greps for missing entries.
+- **Pre-launch asset audit:** every `*.colorset` and `*.imageset` in `Assets.xcassets` validated to have both Light and Dark appearance variants. CI script greps for missing entries. **Exception:** creature growth-stage sprites (and decor sprites) in `SharedUI/Resources/Assets.xcassets` are mode-invariant by design (line-art + base shading don't change between Light/Dark — see §3.4 sprite bullet); they ship a single *universal* image and are excluded from the Light/Dark requirement. The audit script must skip the per-species sprite folders.
 
 ---
 
@@ -417,6 +417,19 @@ Anti-patterns to recognize and reject in code review:
 | Eager grid (`ScrollView { VStack { ForEach } }`) | ~50–500 MB depending on cell complexity | `LazyVGrid` is the only correct API here |
 | Composite full tank scenes per cell | Unbounded | Already rejected in the gallery reframe; creature-only cells avoid this |
 | `@State` holding all decoded records as `UIImage` | ~2.3 GB | Decode on demand via atlas, not at load time |
+
+### 5.3.1 Creature sprite asset-catalog convention
+
+The growth-stage sprites (54 across the 14-species roster, plus the 14 locked mature/terminal canonicals) follow a strict, code-enforced naming contract. Getting this wrong means the resolver silently falls back to an SF Symbol.
+
+- **Location — `Sources/SharedUI/Resources/Assets.xcassets/`.** Not the iOS app target's `App/Resources/Assets.xcassets` (that's app icon / launch screen / global tokens only per §4.1), and not a feature target's bundle (a leaf like `Encyclopedia` is unreachable from `Tank` / `Gallery` / Widget / Watch). `SharedUI` sits just above `Models` in the DAG, so every sprite consumer — `CreatureSimulation`'s SpriteKit scene, `Gallery` cells, Widget, Watch — resolves through `SharedUI`'s `Bundle.module`.
+- **Folder per species, `.imageset` per stage.** Single *universal* idiom image (no @1x/@2x/@3x buckets), transparent background, mode-invariant (per the §3.4 audit exception).
+- **Naming contract:** `{Species.imageAssetName}-{GrowthStage.id, underscores stripped}`.
+  - The folder/prefix is the species's **`imageAssetName`, NOT its `id`** — they can differ. Species `id: "betta"` has `imageAssetName: "siamese-fighting-fish"`, so the folder is `siamese-fighting-fish/` and imagesets are `siamese-fighting-fish-hatchling`, etc. A sprite placed in a `betta/` folder will not resolve.
+  - Underscores are stripped from the `GrowthStage.id` token: `sub_adult` → `subadult`, `yolk_sac_larva` → `yolksaclarva`, `young_medusa` → `youngmedusa`, `sub_adult_medusa` → `subadultmedusa`, `glass_eel` → `glasseel`.
+  - The terminal-stage token follows the model's split: fish / guppy / moray end in `mature`; octopus / gulperEel / giantSquid end in `adult` (semelparous — no distinct post-adult phase).
+- **Resolver — `SharedUI/CreatureSpriteAtlas`.** Owns the lookup `"\(species.imageAssetName)-\(stage.id.replacingOccurrences(of: \"_\", with: \"\"))"` against `Bundle.module`. **v1.0 status:** stubbed to `Image(systemName: species.symbolPlaceholder)` until per-species `imageAssetName` is populated (only `goldfish`, `betta`, `guppy`, `octopus` set as of 2026-05) and the real imagesets ship. Switching it off the stub is mechanical once assets land.
+- **Generation pipeline:** stage sprites are produced via GPT Image 2 (see project memory `feedback_gpt_image_2_for_stage_sprites.md` — NOT the Flux/LoRA path), background-cleaned, and dropped into the matching imageset under the exact contract name. No per-asset `Contents.json` or code change needed.
 
 ### 5.4 If we outgrow file-based storage
 
