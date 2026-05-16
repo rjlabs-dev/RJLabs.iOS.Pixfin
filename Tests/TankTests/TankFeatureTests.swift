@@ -151,6 +151,26 @@ struct TankFeatureTests {
         }
     }
 
+    @Test("waterLog deletedEntry delegate forwards to progression.waterLogRemoved")
+    func waterLogDeleteForwardsToProgression() async {
+        let active = Self.activeTank(waterLogCount: 3)
+        let removeID = active.waterLogs[0].id
+        let store = Self.makeStore(currentTank: active, now: Self.fixedNow)
+        // Composed Tank → Progression scope mutates nested + shared fields;
+        // the exhaustive diff is brittle here (same concession as the
+        // quickAdd test). The behavior under test: the WaterLog sheet's
+        // `.deletedEntry` delegate is forwarded to
+        // `progression.waterLogRemoved` so the water bar / creature stage
+        // re-derive after a swipe-delete.
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.viewWaterLogsTapped) {
+            $0.waterLog = .init(entryDate: Self.fixedNow)
+        }
+        await store.send(.waterLog(.presented(.delegate(.deletedEntry(removeID)))))
+        await store.receive(\.progression.waterLogRemoved)
+    }
+
     // MARK: - Pill taps
 
     @Test("galleryPillTapped emits delegate.openGallery")

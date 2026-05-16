@@ -317,6 +317,113 @@ struct ProgressionFeatureTests {
         #expect(recorded == [])
     }
 
+    // MARK: - .waterLogRemoved
+
+    @Test("waterLogRemoved drops the entry and re-derives segment/stage downward, no delegate")
+    func waterLogRemovedReDerivesDownward() async {
+        let recorder = RecordingAnalyticsProvider()
+        // 3 logs → water segment 1, creature at stage 1 (fry).
+        let tank = Self.tank1(waterLogCount: 3)
+        let removeID = tank.waterLogs[0].id
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: tank,
+                lastWaterSegment: 1,
+                lastStageIndex: 1
+            )
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // Removing one log → 2 logs → back below the first threshold:
+        // segment 1 → 0, stage 1 → 0. Growth events are forward-only, so
+        // no `creatureAdvanced` (or regress) delegate fires; the bar/stage
+        // just re-derive via `syncFromCurrent()`.
+        await store.send(.waterLogRemoved(removeID)) {
+            $0.$tank.withLock { $0?.waterLogs.removeAll { $0.id == removeID } }
+            $0.lastWaterSegment = 0
+            $0.lastStageIndex = 0
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("waterLogRemoved with nil tank: no-op")
+    func waterLogRemovedNilTankNoOp() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.makeState()) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.waterLogRemoved(Self.entry1.id))
+        // No tank → guard returns early. No state mutation, no delegate.
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("waterLogRemoved on a completed tank: no-op (completion is terminal/one-shot)")
+    func waterLogRemovedOnCompletedTankNoOp() async {
+        let recorder = RecordingAnalyticsProvider()
+        // Both bars at their terminal segment → tank AND-gate-completed.
+        let tank = Self.tank1(waterLogCount: 15)
+        let removeID = tank.waterLogs[0].id
+        var state = Self.makeState(tank: tank, lifetimeSteps: 50_000)
+        state.lastWaterSegment = 5
+        state.lastStageIndex = 4
+        state.hasFiredTankCompleted = true
+        state.hasFiredStepsBarFilled = true
+
+        let store = TestStore(initialState: state) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.waterLogRemoved(removeID))
+        // `!hasFiredTankCompleted` guard fails → returns before touching
+        // logs/segments. A late delete can't un-complete an archived tank
+        // (FEATURES.md §3.7.1 terminal/one-shot rule).
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("waterLogRemoved of an unknown id: logs unchanged, re-baseline is a no-op")
+    func waterLogRemovedUnknownIdNoChange() async {
+        let recorder = RecordingAnalyticsProvider()
+        // 5 logs → segment 1, stage 1. Seed crossing memory consistently so
+        // `syncFromCurrent()` recomputes identical values (no diff).
+        let tank = Self.tank1(waterLogCount: 5)
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: tank,
+                lastWaterSegment: 1,
+                lastStageIndex: 1
+            )
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // `entry16.id` is not among tank1's log ids → removeAll matches
+        // nothing; the re-derive yields the same segment/stage → no diff.
+        await store.send(.waterLogRemoved(Self.entry16.id))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
     // MARK: - .stepsChanged
 
     @Test("stepsChanged below terminal segment: no delegate")
