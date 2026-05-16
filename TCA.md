@@ -878,6 +878,46 @@ public struct RootFeature {
 
 `RootFeature` decides `onboarding (if !hasSeenOnboarding) → app`. Onboarding completion flips the flag and swaps the screen in one reducer step. `AppFeature` owns the 3-tab `TabView` (or `NavigationSplitView` on iPad) per FEATURES.md §3.0.
 
+> The `@Shared(.appStorage("hasSeenOnboarding"))` form above is the **Release** shape. In DEBUG it's wrapped per §8.1 so dev builds skip onboarding and start from a clean state every launch.
+
+### 8.1 Dev-state convention: `#if DEBUG` in-memory SharedKeys
+
+**Every persisted `@Shared` slice is `#if DEBUG → .inMemory` / `#else → real strategy`.** This covers the `SharedKeys.swift` keys (`currentTank`, `galleryRecords`, `daysActive`, `currentLifetimeSteps`, `lifetimeTanksStarted`) and inline feature flags like `RootFeature`'s `hasSeenOnboarding`. Zero raw `.appStorage` / `.fileStorage` exists outside an `#else` branch.
+
+A named `SharedKeys.swift` key wraps the whole extension (the key-type constraint differs between strategies, so the branch must be compile-time):
+
+```swift
+#if DEBUG
+extension SharedReaderKey where Self == InMemoryKey<Tank?>.Default {
+    public static var currentTank: Self { Self[.inMemory("currentTank"), default: nil] }
+}
+#else
+extension SharedReaderKey where Self == FileStorageKey<Tank?>.Default {
+    public static var currentTank: Self {
+        Self[.fileStorage(AppGroup.containerURL.appending(path: "currentTank.json")), default: nil]
+    }
+}
+#endif
+```
+
+An inline `@Shared` property in a feature's `State` (e.g. `RootFeature`) wraps the declaration itself:
+
+```swift
+#if DEBUG
+@Shared(.inMemory("hasSeenOnboarding")) public var hasSeenOnboarding: Bool = true
+#else
+@Shared(.appStorage("hasSeenOnboarding")) public var hasSeenOnboarding: Bool = false
+#endif
+```
+
+**Why.** A DEBUG launch must be a clean first run: no stale in-progress tank, no inherited `lifetimeTanksStarted` (a high persisted ordinal snapshots a wrong `tankOrdinal` → wrong budgets — e.g. 30 logs / 100k steps instead of first-tank 15 / 50k), and onboarding skipped. `.inMemory` resets every launch; **Release keeps the real `.fileStorage` / `.appStorage` strategy** because `currentTank` / gallery / etc. are irreplaceable user data that must survive restart and reinstall (STACK.md §5.2).
+
+**Invariant — strategy swap only.** Key identifiers and persisted data shapes are identical across both branches (STACK.md §5.2.3), so reducers, views, call sites, and tests are untouched. `@Shared(.currentTank)` resolves to whichever `SharedReaderKey` extension the active build configuration compiled.
+
+**Onboarding skip is the in-memory default, not an `init()` branch.** Because the DEBUG `hasSeenOnboarding` is `.inMemory` defaulting to `true`, `RootFeature.State.init()` stays single-path: `self.screen = _hasSeenOnboarding.wrappedValue ? .app(...) : .onboarding(...)` reads `true` in DEBUG (skips onboarding), `false` from real `.appStorage` in Release. No `#if DEBUG` inside `init()`.
+
+**Release safeguard.** The `#else` branches are the only thing keeping shipped builds persistent — never delete them. The entire `#if DEBUG` half is `// TODO: Remove before release` dev tooling; stripping it restores real persistence unconditionally.
+
 ---
 
 ## 9. The `EntryPoint.swift` boundary
