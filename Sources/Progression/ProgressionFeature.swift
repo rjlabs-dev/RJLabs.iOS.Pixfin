@@ -75,6 +75,7 @@ public struct ProgressionFeature {
     public enum Action: Sendable {
         case start
         case waterLogged(HydrationEntry)
+        case waterLogRemoved(UUID)
         case stepsChanged
         case tankStarted(Tank)
         case delegate(Delegate)
@@ -169,6 +170,23 @@ public struct ProgressionFeature {
                 state.lastWaterSegment = newSegment
 
                 return effects.isEmpty ? .none : .concatenate(effects)
+
+            case .waterLogRemoved(let id):
+                // Symmetric inverse of `.waterLogged`. The bar and creature
+                // stage are derived from `tank.waterLogs.count` via
+                // `computedWaterSegment`, so removing the entry makes them
+                // re-derive lower automatically. `syncFromCurrent()`
+                // re-baselines crossing memory so a later re-log fires
+                // `creatureAdvanced` from the correct (lower) stage index.
+                // Growth events are forward-only by design — no regress
+                // delegate. Guarded on `!hasFiredTankCompleted` (mirrors
+                // `.waterLogged`) so a completed/terminal tank is never
+                // mutated by a late delete.
+                guard state.tank != nil else { return .none }
+                guard !state.hasFiredTankCompleted else { return .none }
+                state.$tank.withLock { $0?.waterLogs.removeAll { $0.id == id } }
+                state.syncFromCurrent()
+                return .none
 
             case .stepsChanged:
                 guard let tank = state.tank else { return .none }

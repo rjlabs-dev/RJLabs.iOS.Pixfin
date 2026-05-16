@@ -313,8 +313,8 @@ extension TankFeature {
             state.waterLog = nil
             return .none
 
-        case .waterLog(.presented(.delegate(.deletedEntry))):
-            return .none
+        case let .waterLog(.presented(.delegate(.deletedEntry(id)))):
+            return .send(.progression(.waterLogRemoved(id)))
 
         case .waterLog:
             return .none

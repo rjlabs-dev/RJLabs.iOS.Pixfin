@@ -28,6 +28,12 @@ public struct RootFeature {
         public var screen: Screen.State
 
         public init() {
+            #if DEBUG
+            // Dev builds skip onboarding entirely.
+            // TODO: Remove before release — Release uses the real
+            // `hasSeenOnboarding` gate in the `#else` branch.
+            self.screen = .app(.init())
+            #else
             // Read the wrapper's backing storage directly — `self.hasSeenOnboarding`
             // would route through `@ObservableState`'s observation access, which
             // requires `self` to be fully initialized (and `_screen` isn't yet).
@@ -37,6 +43,7 @@ public struct RootFeature {
             self.screen = _hasSeenOnboarding.wrappedValue
                 ? .app(.init())
                 : .onboarding(.init())
+            #endif
         }
     }
 

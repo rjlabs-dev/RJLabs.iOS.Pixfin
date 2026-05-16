@@ -19,7 +19,7 @@ public enum CreatureSpriteAtlas {
     /// for the SpriteKit tank scene (which needs a `UIImage`/`SKTexture`,
     /// not a SwiftUI `Image`).
     ///
-    /// Naming contract — STACK.md §5.3.1:
+    /// Asset-name contract:
     /// `"\(species.imageAssetName)-\(stage.id, underscores stripped)"`,
     /// resolved against `SharedUI`'s `Bundle.module`. `imageAssetName` is
     /// the per-species asset prefix and may differ from `species.id`

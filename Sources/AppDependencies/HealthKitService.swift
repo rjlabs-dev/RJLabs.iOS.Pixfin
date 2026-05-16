@@ -1,6 +1,7 @@
 import Dependencies
 import Foundation
 import HealthKit
+import Synchronization
 
 public protocol HealthKitService: Sendable {
 
@@ -132,6 +133,56 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
     }
 }
 
+// MARK: - Mock (memory-based, no HealthKit / no storage)
+
+/// In-memory `HealthKitService` for development and tests. Holds a mutable
+/// cumulative step count behind a `Mutex` (no `HKHealthStore`, no
+/// persistence) and never presents a system permission sheet —
+/// `requestAuthorization()` simply returns `true`. Mirrors
+/// `MockHydrationRepository`'s shape so both metric sources run fully
+/// in-memory. Seed the steps bar in dev via `setSteps(_:)`.
+public final class MockHealthKitService: HealthKitService, Sendable {
+
+    public static let shared = MockHealthKitService()
+
+    private let steps = Mutex<Int>(0)
+    private let waterWriteCount = Mutex<Int>(0)
+
+    public init() {}
+
+    /// Dev/test seed — sets the in-memory cumulative step count. The next
+    /// `cumulativeSteps` / `stepUpdates` reflects it.
+    public func setSteps(_ count: Int) {
+        steps.withLock { $0 = count }
+    }
+
+    /// Count of `writeWater(on:)` calls — lets tests assert the
+    /// water-mirror path without touching HealthKit.
+    public var writtenWaterSamples: Int {
+        waterWriteCount.withLock { $0 }
+    }
+
+    public func requestAuthorization() async throws -> Bool { true }
+
+    public func isAuthorized() async -> Bool { true }
+
+    public func cumulativeSteps(since startDate: Date) async throws -> Int {
+        steps.withLock { $0 }
+    }
+
+    public func writeWater(on date: Date) async throws {
+        waterWriteCount.withLock { $0 += 1 }
+    }
+
+    public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
+        let current = steps.withLock { $0 }
+        return AsyncStream { continuation in
+            continuation.yield(current)
+            continuation.finish()
+        }
+    }
+}
+
 extension DependencyValues {
 
     public var healthKitService: any HealthKitService & Sendable {
@@ -140,6 +191,10 @@ extension DependencyValues {
     }
 
     public enum HealthKitServiceKey: DependencyKey {
-        public static let liveValue: any HealthKitService & Sendable = HealthKitServiceImpl()
+        // Dev default: fully in-memory, no HealthKit, no system sheet —
+        // mirrors `MockHydrationRepository` being the live value for the
+        // water-log side. Swap to `HealthKitServiceImpl()` before release
+        // to use real HealthKit.
+        public static let liveValue: any HealthKitService & Sendable = MockHealthKitService.shared
     }
 }

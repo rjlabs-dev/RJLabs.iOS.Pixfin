@@ -9,6 +9,22 @@ import Sharing
 // These slices are read by the iOS app, widget, and watch — file storage
 // goes through the App Group container so all three targets see the same data.
 
+// DEV NOTE: in-progress-state keys are `.inMemory` in DEBUG so dev builds
+// reset on every launch. Release keeps `.fileStorage` — currentTank /
+// galleryRecords / daysActive are irreplaceable user data that must
+// survive app restart and reinstall; shipping them in-memory would be a
+// silent data-loss bug. Do NOT delete the `#else` branches. (Strategy
+// swap only — the key identifiers and persisted data shapes are identical
+// across both branches, so reducers, views, and tests stay untouched.)
+#if DEBUG
+extension SharedReaderKey where Self == InMemoryKey<Tank?>.Default {
+
+    /// DEBUG: in-memory — resets every launch. See DEV NOTE above.
+    public static var currentTank: Self {
+        Self[.inMemory("currentTank"), default: nil]
+    }
+}
+#else
 extension SharedReaderKey where Self == FileStorageKey<Tank?>.Default {
 
     /// The active in-progress tank. `nil` until the user starts their first
@@ -20,6 +36,7 @@ extension SharedReaderKey where Self == FileStorageKey<Tank?>.Default {
         ]
     }
 }
+#endif
 
 extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
 
@@ -43,6 +60,23 @@ extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
     }
 }
 
+#if DEBUG
+extension SharedReaderKey where Self == InMemoryKey<[GalleryRecord]>.Default {
+
+    /// DEBUG: in-memory — resets every launch. See DEV NOTE above.
+    public static var galleryRecords: Self {
+        Self[.inMemory("galleryRecords"), default: []]
+    }
+}
+
+extension SharedReaderKey where Self == InMemoryKey<Set<DayKey>>.Default {
+
+    /// DEBUG: in-memory — resets every launch. See DEV NOTE above.
+    public static var daysActive: Self {
+        Self[.inMemory("daysActive"), default: []]
+    }
+}
+#else
 extension SharedReaderKey where Self == FileStorageKey<[GalleryRecord]>.Default {
 
     /// Lifetime gallery — every matured creature the user has raised, in
@@ -72,3 +106,4 @@ extension SharedReaderKey where Self == FileStorageKey<Set<DayKey>>.Default {
         ]
     }
 }
+#endif

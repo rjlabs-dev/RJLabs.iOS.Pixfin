@@ -7,8 +7,10 @@ import Foundation
 /// These are *targets* — the reducer computes them from `stepsFraction +
 /// motionArchetype + reduceMotion` whenever inputs change, and the SKScene
 /// applies them to the node via sine/cos math driven by the scene's own
-/// frame clock. Per [STACK.md §3.1](STACK.md), per-frame motion math lives
-/// in the scene; the reducer owns only the targets.
+/// frame clock. Per-frame motion math lives in the scene because SpriteKit
+/// owns the 60fps render loop — running it through the reducer would mean
+/// re-reducing every frame; the reducer owns only the targets, recomputed
+/// when inputs change.
 ///
 /// All fields are derived from the simulation's normalized `stepsFraction`
 /// (`[0, 1]`), interpolated linearly between an "ambient" start and a
