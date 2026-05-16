@@ -1,5 +1,3 @@
-// TODO: Remove before release.
-//
 // Dev/test feature gates. Lives in `Models` — the zero-dependency base that
 // every feature builds against and that the App target reaches transitively
 // via `Root` — so `AppDelegate` and package reducers (e.g. HealthSyncFeature)

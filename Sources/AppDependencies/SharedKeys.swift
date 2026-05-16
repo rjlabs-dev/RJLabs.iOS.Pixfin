@@ -38,6 +38,22 @@ extension SharedReaderKey where Self == FileStorageKey<Tank?>.Default {
 }
 #endif
 
+#if DEBUG
+extension SharedReaderKey where Self == InMemoryKey<Int>.Default {
+
+    /// DEBUG: in-memory — resets every launch. See DEV NOTE above.
+    public static var currentLifetimeSteps: Self {
+        Self[.inMemory("currentLifetimeSteps"), default: 0]
+    }
+
+    /// DEBUG: in-memory — resets every launch so dev runs start as a
+    /// pristine first-tank user (ordinal 1 → 15 logs / 50k steps) instead
+    /// of inheriting a persisted high ordinal. See DEV NOTE above.
+    public static var lifetimeTanksStarted: Self {
+        Self[.inMemory("lifetimeTanksStarted"), default: 0]
+    }
+}
+#else
 extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
 
     /// The user's most recently observed cumulative HealthKit step count.
@@ -59,6 +75,7 @@ extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
         Self[.appStorage("lifetimeTanksStarted"), default: 0]
     }
 }
+#endif
 
 #if DEBUG
 extension SharedReaderKey where Self == InMemoryKey<[GalleryRecord]>.Default {

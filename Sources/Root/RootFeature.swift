@@ -23,27 +23,20 @@ public struct RootFeature {
 
     @ObservableState
     public struct State: Equatable {
-
+        #if DEBUG
+        // Dev: in-memory so it never persists across launches, consistent
+        // with the other dev-state keys. Functionally inert in DEBUG anyway
+        // — `init()` below forces `.app`, skipping onboarding entirely.
+        @Shared(.inMemory("hasSeenOnboarding")) public var hasSeenOnboarding: Bool = true
+        #else
         @Shared(.appStorage("hasSeenOnboarding")) public var hasSeenOnboarding: Bool = false
+        #endif
         public var screen: Screen.State
 
         public init() {
-            #if DEBUG
-            // Dev builds skip onboarding entirely.
-            // TODO: Remove before release — Release uses the real
-            // `hasSeenOnboarding` gate in the `#else` branch.
-            self.screen = .app(.init())
-            #else
-            // Read the wrapper's backing storage directly — `self.hasSeenOnboarding`
-            // would route through `@ObservableState`'s observation access, which
-            // requires `self` to be fully initialized (and `_screen` isn't yet).
-            // `_hasSeenOnboarding` is the `Shared<Bool>` already initialized from
-            // the declaration default; `.wrappedValue` reads the `Bool` without
-            // touching `self`.
             self.screen = _hasSeenOnboarding.wrappedValue
                 ? .app(.init())
                 : .onboarding(.init())
-            #endif
         }
     }
 

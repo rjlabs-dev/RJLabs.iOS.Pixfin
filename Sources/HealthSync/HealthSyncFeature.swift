@@ -69,8 +69,8 @@ public struct HealthSyncFeature {
             switch action {
 
             case .start:
-                // Dev/test gate via `FeatureFlag` (Models; removed before
-                // release). When HealthKit is disabled, skip the
+                // Dev/test gate via `FeatureFlag`.
+                // When HealthKit is disabled, skip the
                 // authorization request so the system Health permission
                 // sheet never presents — no access, no step observation.
                 guard FeatureFlag.isHealthKitEnabled else { return .none }
