@@ -255,7 +255,12 @@ extension TankFeature {
                 species: species,
                 name: name,
                 journeyID: journey.id,
-                waterSegmentsPerBar: species.stageCount,
+                // n growth stages → n-1 water segments. The creature starts
+                // at stage 0 and each segment crossing is one of the n-1
+                // transitions to the terminal stage, so the bar fills exactly
+                // when the creature matures (no dead final segment). `max(1,)`
+                // floors a hypothetical 1-stage species at a usable bar.
+                waterSegmentsPerBar: max(1, species.stageCount - 1),
                 stepsSegmentsPerBar: journey.segmentsPerBar,
                 now: now,
                 tankID: uuid()
@@ -617,10 +622,10 @@ extension TankFeature.State {
     /// correct, then snapshots the current lifetime steps so the per-tank
     /// steps bar reads 0 on day 1. Records today's DayKey so a tank-creation
     /// counts as an active day even if the user doesn't log water on it.
-    /// `journeyID`, `waterSegmentsPerBar` (= species's stage count), and
-    /// `stepsSegmentsPerBar` (= journey's segment count) are captured
-    /// immutably for the tank's life — see `Tank` field doc for the
-    /// rationale on each.
+    /// `journeyID`, `waterSegmentsPerBar` (= species's stage count − 1, one
+    /// segment per stage transition), and `stepsSegmentsPerBar` (= journey's
+    /// segment count) are captured immutably for the tank's life — see `Tank`
+    /// field doc for the rationale on each.
     mutating func beginNewTank(
         theme: SpeciesTheme,
         species: Species,

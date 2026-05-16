@@ -54,17 +54,18 @@ public struct Species: Hashable, Codable, Sendable, Identifiable {
         self.imageAssetName = imageAssetName
     }
 
-    /// The number of growth stages this species defines. Used as the
-    /// water bar's segment count when a tank is created with this species
-    /// (snapshotted into `Tank.waterSegmentsPerBar`). At least 1; bundled
-    /// catalog guarantees ≥ 4 for v1.
+    /// The number of growth stages this species defines. The water bar's
+    /// segment count is `stageCount - 1` (one segment per stage transition,
+    /// snapshotted into `Tank.waterSegmentsPerBar` at tank creation). At
+    /// least 1; bundled catalog guarantees ≥ 4 for v1.
     public var stageCount: Int { growthStages.count }
 
     /// Returns the growth stage at a given segment index, clamped to the
-    /// species's stage range. Segment 0 → newborn, segment N (= stageCount)
-    /// → mature (the terminal stage; tank completion fires there). Out-of-
-    /// range indices clamp rather than crash so a snapshot-stored segment
-    /// from a future build that briefly went beyond the range still renders.
+    /// species's stage range. Segment 0 → newborn, segment `stageCount - 1`
+    /// (the full water bar) → mature (the terminal stage; tank completion
+    /// fires there). Out-of-range indices clamp rather than crash so a
+    /// snapshot-stored segment from a future build that briefly went beyond
+    /// the range still renders.
     public func growthStage(forWaterSegment segment: Int) -> GrowthStage {
         // Empty `growthStages` is a build-time bug, but the placeholder
         // keeps the renderer alive instead of crashing the home tab.

@@ -5,7 +5,7 @@ import Foundation
 import Models
 
 /// Owns the configuration-level state the SpriteKit scene reads to render the
-/// central creature: which growth-stage size to draw, which keyframe to apply
+/// central creature: which growth-stage sprite to draw, which keyframe to apply
 /// to the backdrop + particles, which motion archetype the swim cycle uses,
 /// the swim-parameter targets the per-frame motion math interpolates against,
 /// the active reaction the scene plays in response to a tap, and the
@@ -46,14 +46,15 @@ public struct CreatureSimulationFeature {
         /// parameter interpolation.
         public var stepsFraction: Double
 
-        /// Water progress on `[0, 1]`. Provided for parity with steps; not
-        /// directly read by the scene (creature size comes from `stageIndex`
-        /// instead, which gives discrete per-stage scale jumps rather than
-        /// smooth interpolation).
+        /// Water progress on `[0, 1]`. Provided for parity with steps; the
+        /// scene does not read it for sizing — the creature renders at a
+        /// fixed size for every stage (no size growth by design).
         public var waterFraction: Double
 
         /// Discrete growth-stage index, clamped to `[0, species.stageCount-1]`.
-        /// Drives the creature's discrete size scale per growth stage.
+        /// Identifies which named growth stage the creature has reached
+        /// (sprite swap, detail surfaces, analytics). It does NOT drive
+        /// size — the creature renders at a constant size for every stage.
         public var stageIndex: Int
 
         /// Journey keyframe at the current `stepsFraction`. The scene reads

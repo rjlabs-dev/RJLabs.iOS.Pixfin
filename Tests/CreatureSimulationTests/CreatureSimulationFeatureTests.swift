@@ -60,8 +60,8 @@ struct CreatureSimulationFeatureTests {
         #expect(state.stepsSegment == 3)
         #expect(state.journey == journey)
         #expect(state.reduceMotion == false)
-        // 2 / 5 = 0.4 water, 3 / 5 = 0.6 steps
-        #expect(state.waterFraction == 0.4)
+        // 2 / 4 = 0.5 water (5-stage goldfish → 4 segments), 3 / 5 = 0.6 steps
+        #expect(state.waterFraction == 0.5)
         #expect(state.stepsFraction == 0.6)
         // Goldfish has 5 stages; waterSegment 2 → stage index 2.
         #expect(state.stageIndex == 2)
@@ -455,7 +455,8 @@ extension CreatureSimulationFeatureTests {
             tankOrdinal: 1,
             companionSpecies: species,
             journeyID: "freshwater_drift",
-            waterSegmentsPerBar: species.stageCount,
+            // n stages → n-1 water segments (mirrors TankFeature.beginNewTank).
+            waterSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: 5,
             companionName: "Goldie",
             waterLogs: [],

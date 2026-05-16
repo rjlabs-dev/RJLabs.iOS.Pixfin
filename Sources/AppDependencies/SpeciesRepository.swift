@@ -34,9 +34,10 @@ extension BundledSpeciesRepository {
     // (hatchling → mature); livebearers and species with simpler observable
     // lifecycles ship at fewer; species with genuinely complex life cycles
     // (jellyfish) ship at more. The water bar's segment count is per-tank
-    // (`Tank.waterSegmentsPerBar` snapshots `species.stageCount` at
-    // creation), so a 3-stage gulper eel and a 6-stage jellyfish both
-    // render through identical view code — the bar density just varies.
+    // (`Tank.waterSegmentsPerBar` snapshots `species.stageCount - 1` at
+    // creation — one segment per stage transition), so a 3-stage gulper eel
+    // and a 6-stage jellyfish both render through identical view code — the
+    // bar density just varies.
     //
     // Stage ids are biological terms (lowercase snake_case); localization
     // keys are flat under `GrowthStage.<id>` and live in SharedUI's

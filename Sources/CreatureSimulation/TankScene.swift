@@ -83,15 +83,13 @@ final class TankScene: SKScene {
         view.addGestureRecognizer(longPress)
     }
 
-    /// Explicit sprite size in scene points (the "mature" / terminal-stage
-    /// rendering size). Decoupled from the texture's intrinsic dimensions
-    /// because SF Symbol images report bounding-box sizes much larger than
-    /// their nominal `pointSize` (a 200pt "fish.fill" produces a
-    /// multi-hundred-point image whose intrinsic size the sprite would
-    /// otherwise adopt — the creature rendered as a half-screen blob).
-    /// Combined with the per-stage scale (0.4 → 1.0) this lands at 80×64pt
-    /// (stage 0) → 200×160pt (mature) — each growth-stage advance is a
-    /// clearly visible size jump.
+    /// Explicit sprite size in scene points. Decoupled from the texture's
+    /// intrinsic dimensions because SF Symbol images report bounding-box
+    /// sizes much larger than their nominal `pointSize` (a 200pt "fish.fill"
+    /// produces a multi-hundred-point image whose intrinsic size the sprite
+    /// would otherwise adopt — the creature rendered as a half-screen blob).
+    /// The creature renders at this fixed size for every growth stage; it
+    /// does not scale with the water bar (no size growth by design).
     private static let creatureSpriteSize = CGSize(width: 200, height: 160)
 
     /// Render the SF Symbol texture larger than the sprite size so the
@@ -99,10 +97,11 @@ final class TankScene: SKScene {
     /// sprite still draws at `creatureSpriteSize`.
     private static let creatureTextureRenderSize: CGFloat = 280
 
-    /// Longest on-screen edge (scene points) for a real sprite at terminal
-    /// scale, before the per-stage `setScale` (0.4 → 1.0) is applied. The
+    /// Longest on-screen edge (scene points) for a real sprite. The
     /// sprite's own aspect ratio is preserved within this box so square
     /// (1024²) PNGs aren't squashed into the SF-Symbol-tuned 200×160.
+    /// Fixed for every growth stage — the creature does not scale with the
+    /// water bar (no size growth by design).
     private static let creatureSpriteMaxDimension: CGFloat = 220
 
     private func setupCreature() {
@@ -207,20 +206,13 @@ final class TankScene: SKScene {
             lastStageId = stage.id
         }
 
-        // Discrete scale per water-bar segment. Drives size from
-        // `waterSegment / waterSegmentsPerBar` directly (6 distinct sizes
-        // for the 6 bar states 0/5…5/5) rather than from the named
-        // `stageIndex / (stageCount - 1)` — the latter clamps at the
-        // final named stage so 4/5 and 5/5 bars both render at full
-        // mature size. Driving size from the raw segment instead means
-        // each segment crossing produces a visible size jump and the
-        // creature only reaches its terminal size when the bar fully
-        // fills. With the 200×160pt sprite at scale 0.4 → 1.0 this
-        // lands at 80×64pt (0/5) → 200×160pt (5/5).
-        let segmentsPerBar = max(1, state.currentTank?.waterSegmentsPerBar ?? 1)
-        let segmentNormalized = Double(state.waterSegment) / Double(segmentsPerBar)
-        let clamped = max(0, min(1, segmentNormalized))
-        let stageScale: CGFloat = 0.4 + 0.6 * CGFloat(clamped)
+        // Creatures render at a constant size for the whole tank — they do
+        // NOT grow with the water bar. Stage progression is conveyed only by
+        // the per-stage sprite swap above (biological detail), never by a
+        // size change. Fixed at terminal scale so the creature reads at full
+        // size from day one. `pulse` below is per-frame motion oscillation
+        // (jellyfish bell-pulse, etc.), not stage growth, so it still applies.
+        let baseScale: CGFloat = 1.0
 
         // Per-frame swim math from the reducer's targets.
         let p = state.swimParams
@@ -234,7 +226,7 @@ final class TankScene: SKScene {
 
         creatureNode.position = CGPoint(x: p.baseX + dx, y: dy)
         creatureNode.zRotation = CGFloat(tilt * .pi / 180)
-        creatureNode.setScale(stageScale + pulse)
+        creatureNode.setScale(baseScale + pulse)
     }
 
     /// Schedules the matching `SKAction` once per non-nil edge of

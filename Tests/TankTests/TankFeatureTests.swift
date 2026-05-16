@@ -67,11 +67,12 @@ struct TankFeatureTests {
                 tankOrdinal: 1,
                 companionSpecies: Self.goldfish,
                 journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift,
-                // Snapshotted from the species's stage count (5 for goldfish)
-                // and the journey's segment count (5 for the v1 default
+                // Snapshotted from the species's stage count − 1 (5 goldfish
+                // stages → 4 water segments, one per stage transition) and
+                // the journey's segment count (5 for the v1 default
                 // freshwater drift). Locks the per-tank bar density even if
                 // the bundled catalog rebalances either count later.
-                waterSegmentsPerBar: 5,
+                waterSegmentsPerBar: 4,
                 stepsSegmentsPerBar: 5,
                 companionName: "Goldie",
                 waterLogs: [],
