@@ -192,6 +192,7 @@ struct CreatureSimulationFeatureTests {
         let picked = store.state.activeReaction
         #expect(picked != nil)
         #expect(picked != .fart)
+        // Picked from the universal tap pool (same for every creature).
         #expect(Reaction.tapReactions.contains(picked ?? .fart))
 
         // Clock-driven lifecycle is deterministic regardless of which
@@ -235,9 +236,10 @@ struct CreatureSimulationFeatureTests {
         #expect(recorded == [.track(.init(id: .tankCreatureTapped))])
     }
 
-    @Test("tapReactions is every reaction except .fart (the double-tap-only bubble effect)")
+    @Test("tapReactions is the universal pool: every reaction except .fart (incl. .flip)")
     func tapReactionsExcludeFart() {
         #expect(!Reaction.tapReactions.contains(.fart))
+        #expect(Reaction.tapReactions.contains(.flip))   // flip is universal
         #expect(Reaction.tapReactions.count == Reaction.allCases.count - 1)
         #expect(Set(Reaction.tapReactions) == Set(Reaction.allCases).subtracting([.fart]))
     }

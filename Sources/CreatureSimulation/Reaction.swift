@@ -3,15 +3,16 @@ import Foundation
 /// A short visual flourish the creature plays in response to a touch.
 ///
 /// **Single tap** picks one of `tapReactions` at random — the same pool
-/// for every creature, no species/archetype mapping. **Double tap** is
-/// always `fart` (a bubble burst from the rear); `fart` is the *only*
-/// reaction that emits bubbles and is intentionally excluded from
-/// `tapReactions`. The reaction lifecycle is reducer-canonical — the
-/// reducer sets `state.activeReaction` on the gesture, runs an effect that
-/// sleeps for `duration`, then dispatches `.reactionFinished` to clear the
-/// flag. The SKScene observes the flag each render tick and runs the
-/// matching `SKAction` once per non-nil edge → keyed via
-/// `SKAction(withKey:)` so the animation doesn't restart on every frame.
+/// for every creature, no per-species mapping. **Double tap** is always
+/// `fart`
+/// (a bubble burst from the rear); `fart` is the *only* reaction that
+/// emits bubbles and is never in the tap pool. The reaction lifecycle is
+/// reducer-canonical — the reducer sets `state.activeReaction` on the
+/// gesture, runs an effect that sleeps for `duration`, then dispatches
+/// `.reactionFinished` to clear the flag. The SKScene observes the flag
+/// each render tick and runs the matching `SKAction` once per non-nil
+/// edge → keyed via `SKAction(withKey:)` so the animation doesn't restart
+/// on every frame.
 ///
 /// All single-tap reactions are pure node transforms (move / rotate /
 /// scale / path) so they work with the single static per-stage sprite —
@@ -24,6 +25,12 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
 
     /// Horizontal sprint — ~80pt sideways and back. A startled dash.
     case dart
+
+    /// A full 360° in-place barrel roll + a small hop — a somersault.
+    /// Universal (every creature). Note: the spin's corner sweep can clip
+    /// the tank card for larger sprites near an edge — accepted as the
+    /// tradeoff for a single shared reaction pool.
+    case flip
 
     /// A rapid damped left-right rotation shimmy — a playful "hi".
     case wiggle
@@ -47,14 +54,14 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
 
     /// Double-tap easter egg — the creature "farts" a bubble burst from
     /// its rear with a small recoil nudge. Species-agnostic, **never in
-    /// `tapReactions`** (the only bubble-emitting reaction); a sound effect
+    /// the tap pool** (the only bubble-emitting reaction); a sound effect
     /// hooks onto this case once the audio asset ships.
     case fart
 
-    /// The single-tap random pool — every reaction except `fart` (which is
-    /// double-tap-only and the sole bubble effect). Single source of truth
-    /// for "what a tap can do"; the reducer picks from this with an
-    /// injected RNG so tests stay deterministic.
+    /// The single-tap random pool — every reaction except `fart` (which
+    /// is double-tap-only and the sole bubble effect). The same pool for
+    /// every creature; the reducer picks from it with an injected RNG so
+    /// tests stay deterministic.
     public static var tapReactions: [Reaction] {
         allCases.filter { $0 != .fart }
     }
@@ -71,12 +78,14 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
     /// rest. The margin guarantees the action completes its return while
     /// still frozen; the brief at-rest hold before swim resumes is
     /// imperceptible. (Action lengths in `TankScene.applyReaction`: leap
-    /// .60 · dart .40 · wiggle .38 · boop .40 · startleRecoil .66 ·
-    /// curiousTilt .90 · bob .88 · loop .60 · fart-recoil .70.)
+    /// .60 · dart .40 · flip .50 · wiggle .38 · boop .40 ·
+    /// startleRecoil .66 · curiousTilt .90 · bob .88 · loop .60 ·
+    /// fart-recoil .70.)
     public var duration: Duration {
         switch self {
         case .leap:          return .milliseconds(800)
         case .dart:          return .milliseconds(600)
+        case .flip:          return .milliseconds(750)
         case .wiggle:        return .milliseconds(600)
         case .boop:          return .milliseconds(600)
         case .startleRecoil: return .milliseconds(900)

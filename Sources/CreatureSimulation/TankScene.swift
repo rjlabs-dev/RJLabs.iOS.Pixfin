@@ -325,6 +325,19 @@ final class TankScene: SKScene {
                 .moveBy(x: 80, y: 0, duration: 0.12),
                 .moveBy(x: -80, y: 0, duration: 0.28),
             ])
+        case .flip:
+            // 360° in-place barrel roll + a small hop — a somersault.
+            // Universal (every creature). The spin is centered on the node
+            // anchor so it doesn't translate; the ±22pt hop is the only
+            // displacement. (Corner sweep can clip the card for larger
+            // sprites near an edge — accepted tradeoff.)
+            action = .group([
+                .rotate(byAngle: 2 * .pi, duration: 0.5),
+                .sequence([
+                    .moveBy(x: 0, y: 22, duration: 0.2),
+                    .moveBy(x: 0, y: -22, duration: 0.3),
+                ]),
+            ])
         case .wiggle:
             // Rapid damped left-right rotation shimmy (net zero).
             action = .sequence([

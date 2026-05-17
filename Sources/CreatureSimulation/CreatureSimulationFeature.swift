@@ -175,8 +175,7 @@ public struct CreatureSimulationFeature {
     public enum Action: Sendable {
         /// Dispatched by the SKScene's single-tap recognizer. Sets
         /// `activeReaction` to a random reaction from `Reaction.tapReactions`
-        /// (same pool for every creature — no species mapping) and runs the
-        /// duration timer.
+        /// (the same pool for every creature) and runs the duration timer.
         case creatureTapped
 
         /// Dispatched by the SKScene's double-tap recognizer. Sets
@@ -228,15 +227,15 @@ public struct CreatureSimulationFeature {
                 guard state.activeReaction == nil,
                       state.activeStageTransition == nil
                 else { return .none }
-                // Random reaction, same pool for every creature (no species
-                // mapping). RNG is injected so reducer tests stay
-                // deterministic; `tapReactions` excludes `.fart` (double-tap
-                // only). The `?? .wiggle` can't trigger — the pool is never
-                // empty — it just avoids a force-unwrap.
+                // Random reaction from the universal tap pool — the same
+                // set for every creature. RNG is injected so reducer tests
+                // stay deterministic; the pool never contains `.fart`
+                // (double-tap only) and is never empty, so `?? .wiggle`
+                // can't actually trigger.
                 let reaction = withRandomNumberGenerator {
                     Reaction.tapReactions.randomElement(using: &$0) ?? .wiggle
                 }
-                state.activeReaction = .curiousTilt
+                state.activeReaction = reaction
                 return .run { [duration = reaction.duration, clock] send in
                     try? await clock.sleep(for: duration)
                     await send(.reactionFinished)
