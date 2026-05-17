@@ -173,9 +173,16 @@ public struct CreatureSimulationFeature {
     // MARK: Action
 
     public enum Action: Sendable {
-        /// Dispatched by the SKScene's touch handler when the user taps the
-        /// creature node. Sets `activeReaction` and runs the duration timer.
+        /// Dispatched by the SKScene's single-tap recognizer. Sets
+        /// `activeReaction` to a random reaction from `Reaction.tapReactions`
+        /// (same pool for every creature — no species mapping) and runs the
+        /// duration timer.
         case creatureTapped
+
+        /// Dispatched by the SKScene's double-tap recognizer. Sets
+        /// `activeReaction = .fart` (species-agnostic) and runs the duration
+        /// timer — the creature farts a bubble burst.
+        case creatureDoubleTapped
 
         /// Dispatched by the SKScene's `UILongPressGestureRecognizer` when
         /// the user long-presses the creature. Presents `CreatureDetailFeature`.
@@ -204,6 +211,7 @@ public struct CreatureSimulationFeature {
     // MARK: Dependencies
 
     @Dependency(\.continuousClock) var clock
+    @Dependency(\.withRandomNumberGenerator) var withRandomNumberGenerator
 
     // MARK: Body
 
@@ -220,7 +228,14 @@ public struct CreatureSimulationFeature {
                 guard state.activeReaction == nil,
                       state.activeStageTransition == nil
                 else { return .none }
-                let reaction = Reaction.random(forArchetype: state.motionArchetype)
+                // Random reaction, same pool for every creature (no species
+                // mapping). RNG is injected so reducer tests stay
+                // deterministic; `tapReactions` excludes `.fart` (double-tap
+                // only). The `?? .wiggle` can't trigger — the pool is never
+                // empty — it just avoids a force-unwrap.
+                let reaction = withRandomNumberGenerator {
+                    Reaction.tapReactions.randomElement(using: &$0) ?? .wiggle
+                }
                 state.activeReaction = reaction
                 return .run { [duration = reaction.duration, clock] send in
                     try? await clock.sleep(for: duration)
@@ -230,6 +245,21 @@ public struct CreatureSimulationFeature {
             case .reactionFinished:
                 state.activeReaction = nil
                 return .none
+
+            case .creatureDoubleTapped:
+                // Same drop-while-busy rule as `.creatureTapped`: don't
+                // interrupt an in-flight reaction or a stage transition.
+                // The fart is species-agnostic (not the archetype pick),
+                // and reuses the reaction lifecycle so the scene gets it
+                // through the same `activeReaction` channel.
+                guard state.activeReaction == nil,
+                      state.activeStageTransition == nil
+                else { return .none }
+                state.activeReaction = .fart
+                return .run { [duration = Reaction.fart.duration, clock] send in
+                    try? await clock.sleep(for: duration)
+                    await send(.reactionFinished)
+                }
 
             case let .stageAdvanced(stage, index):
                 // Drop a new advance while one is already animating. The
@@ -273,6 +303,8 @@ public struct CreatureSimulationFeature {
             switch action {
             case .creatureTapped:
                 return [.track(.init(id: .tankCreatureTapped))]
+            case .creatureDoubleTapped:
+                return [.track(.init(id: .tankCreatureDoubleTapped))]
             case .creatureLongPressed:
                 return [.track(.init(id: .tankCreatureLongPressed))]
             default:

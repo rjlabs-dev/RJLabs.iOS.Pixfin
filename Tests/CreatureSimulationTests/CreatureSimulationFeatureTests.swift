@@ -162,7 +162,7 @@ struct CreatureSimulationFeatureTests {
 
     // MARK: - .creatureTapped lifecycle
 
-    @Test("creatureTapped (no active reaction) sets activeReaction, sleeps, then clears via reactionFinished")
+    @Test("creatureTapped picks a random tapReaction (never .fart), sleeps its duration, clears via reactionFinished, tracks the tap")
     func creatureTappedFiresReaction() async {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
@@ -179,17 +179,26 @@ struct CreatureSimulationFeatureTests {
         } withDependencies: {
             $0.continuousClock = clock
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            // Deterministic (seeded) RNG: the pick is reproducible but
+            // archetype-independent. We assert the *contract* (some valid
+            // tapReaction, never .fart) rather than a hard-coded case, so
+            // the test is robust to the pool order — exhaustivity off for
+            // the random `send`, then deterministic lifecycle assertions.
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(LCRNG(seed: 1))
         }
+        store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.creatureTapped) {
-            // Goldfish archetype → .fish → .leap reaction.
-            $0.activeReaction = .leap
-        }
-        // Sleep advances the clock past the leap duration.
-        await clock.advance(by: Reaction.leap.duration)
-        await store.receive(\.reactionFinished) {
-            $0.activeReaction = nil
-        }
+        await store.send(.creatureTapped)
+        let picked = store.state.activeReaction
+        #expect(picked != nil)
+        #expect(picked != .fart)
+        #expect(Reaction.tapReactions.contains(picked ?? .fart))
+
+        // Clock-driven lifecycle is deterministic regardless of which
+        // reaction was picked — advance by that reaction's own duration.
+        await clock.advance(by: (picked ?? .leap).duration)
+        await store.receive(\.reactionFinished)
+        #expect(store.state.activeReaction == nil)
 
         await store.finish()
         let recorded = await recorder.commands
@@ -226,42 +235,26 @@ struct CreatureSimulationFeatureTests {
         #expect(recorded == [.track(.init(id: .tankCreatureTapped))])
     }
 
-    @Test("creatureTapped with octopus archetype fires a dart reaction")
-    func creatureTappedOctopusFiresDart() async {
-        let recorder = RecordingAnalyticsProvider()
-        let clock = TestClock()
-        var initial = CreatureSimulationFeature.State()
-        initial.reduce(
-            tank: Self.activeTank(species: Self.octopus),
-            waterSegment: 0, stepsSegment: 0,
-            journey: Self.freshwaterDrift, reduceMotion: false
-        )
-        let store = TestStore(initialState: initial) {
-            CreatureSimulationFeature()
-        } withDependencies: {
-            $0.continuousClock = clock
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.creatureTapped) {
-            $0.activeReaction = .dart
-        }
-        await clock.advance(by: Reaction.dart.duration)
-        await store.receive(\.reactionFinished) {
-            $0.activeReaction = nil
-        }
-        await store.finish()
+    @Test("tapReactions is every reaction except .fart (the double-tap-only bubble effect)")
+    func tapReactionsExcludeFart() {
+        #expect(!Reaction.tapReactions.contains(.fart))
+        #expect(Reaction.tapReactions.count == Reaction.allCases.count - 1)
+        #expect(Set(Reaction.tapReactions) == Set(Reaction.allCases).subtracting([.fart]))
     }
 
-    @Test("creatureTapped with jellyfish archetype fires a bubbleBlow reaction")
-    func creatureTappedJellyfishFiresBubbleBlow() async {
+    // MARK: - .creatureDoubleTapped lifecycle
+
+    @Test("creatureDoubleTapped (idle) sets .fart, sleeps Reaction.fart.duration, clears via reactionFinished; tracks the double-tap event")
+    func creatureDoubleTappedFartsAndClears() async {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
-            tank: Self.activeTank(species: Self.jellyfish),
-            waterSegment: 0, stepsSegment: 0,
-            journey: Self.freshwaterDrift, reduceMotion: false
+            tank: Self.activeTank(species: Self.goldfish),
+            waterSegment: 0,
+            stepsSegment: 0,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false
         )
         let store = TestStore(initialState: initial) {
             CreatureSimulationFeature()
@@ -270,14 +263,75 @@ struct CreatureSimulationFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.creatureTapped) {
-            $0.activeReaction = .bubbleBlow
+        // Fart is species-agnostic — a goldfish (.fish archetype) still farts.
+        await store.send(.creatureDoubleTapped) {
+            $0.activeReaction = .fart
         }
-        await clock.advance(by: Reaction.bubbleBlow.duration)
+        await clock.advance(by: Reaction.fart.duration)
         await store.receive(\.reactionFinished) {
             $0.activeReaction = nil
         }
+
         await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .tankCreatureDoubleTapped))])
+    }
+
+    @Test("creatureDoubleTapped while a reaction is already active is a guarded no-op (still tracked)")
+    func creatureDoubleTappedNoOpWhileReactionActive() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            waterSegment: 0,
+            stepsSegment: 0,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false
+        )
+        initial.activeReaction = .leap   // A single-tap reaction is mid-flight.
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = TestClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.creatureDoubleTapped)
+        // Guarded — activeReaction stays .leap, no fart effect fires.
+
+        await store.finish()
+        // The `.analytics` modifier observes the action regardless of the
+        // guard, so the double-tap is still tracked (same rationale as
+        // creatureTappedNoOpWhileReactionActive).
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .tankCreatureDoubleTapped))])
+    }
+
+    @Test("creatureDoubleTapped while a stage transition is active is a guarded no-op (still tracked)")
+    func creatureDoubleTappedNoOpDuringStageTransition() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            waterSegment: 1,
+            stepsSegment: 0,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false
+        )
+        initial.activeStageTransition = StageTransition(stage: Self.fishStages[1], index: 1)
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = TestClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.creatureDoubleTapped)
+        // Guarded by `activeStageTransition == nil` — no fart mid-transition.
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .tankCreatureDoubleTapped))])
     }
 
     // MARK: - .stageAdvanced lifecycle
@@ -559,5 +613,20 @@ extension CreatureSimulationFeatureTests {
             decorPlacements: [],
             completedAt: nil
         )
+    }
+}
+
+// MARK: - Deterministic RNG
+
+/// A small seeded linear-congruential generator so `withRandomNumber
+/// Generator`-driven reducer code is reproducible in tests. Well-
+/// distributed (never constant), so `randomElement(using:)`'s rejection
+/// sampling can't loop — unlike a constant generator.
+private struct LCRNG: RandomNumberGenerator {
+    private var state: UInt64
+    init(seed: UInt64) { self.state = seed }
+    mutating func next() -> UInt64 {
+        state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+        return state
     }
 }

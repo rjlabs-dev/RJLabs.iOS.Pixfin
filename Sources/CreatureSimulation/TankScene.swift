@@ -75,17 +75,34 @@ final class TankScene: SKScene {
 
         setupCreature()
 
-        // Long-press is a UIKit gesture rather than a SpriteKit touch
-        // sequence because SKScene doesn't expose long-press detection
-        // directly. minimumPressDuration matches the SwiftUI default
-        // (~0.5s); the recognizer's `cancelsTouchesInView = false` lets
-        // tap touches still reach `touchesEnded(_:with:)`.
+        // All three creature gestures are UIKit recognizers on the SKView
+        // (SKScene exposes neither double-tap nor long-press natively).
+        // `singleTap.require(toFail: doubleTap)` makes a double-tap suppress
+        // the single-tap archetype reaction so it only farts; long-press is
+        // independent (a quick double-tap is far too short to trip the 0.4s
+        // press).
+        let singleTap = UITapGestureRecognizer(
+            target: self,
+            action: #selector(handleSingleTap(_:))
+        )
+        singleTap.numberOfTapsRequired = 1
+
+        let doubleTap = UITapGestureRecognizer(
+            target: self,
+            action: #selector(handleDoubleTap(_:))
+        )
+        doubleTap.numberOfTapsRequired = 2
+        singleTap.require(toFail: doubleTap)
+
         let longPress = UILongPressGestureRecognizer(
             target: self,
             action: #selector(handleLongPress(_:))
         )
         longPress.minimumPressDuration = 0.4
         longPress.cancelsTouchesInView = false
+
+        view.addGestureRecognizer(singleTap)
+        view.addGestureRecognizer(doubleTap)
         view.addGestureRecognizer(longPress)
     }
 
@@ -236,11 +253,17 @@ final class TankScene: SKScene {
             lastStageTransitionRunKey = nil
         }
 
-        // Swim freeze: while the transformation plays, the SKAction
-        // sequence fully owns the node's transform (fade, scale-pop,
-        // texture swap) plus the glow/burst children. Skipping per-frame
-        // motion keeps the moment clean (clearer share-clip framing).
-        guard state.activeStageTransition == nil else { return }
+        // Swim freeze while a stage transition OR a tap reaction plays:
+        // the keyed `SKAction` fully owns the node's transform for its
+        // short duration. Without this, the per-frame writes below
+        // reassert the absolute swim position/rotation/scale every frame
+        // and fight the action — a `moveBy` leap (etc.) only ever shows a
+        // single frame's fragment of its motion, so larger amplitudes look
+        // like they have no effect. The reducer clears the flag when the
+        // timer fires and per-frame swim resumes.
+        guard state.activeStageTransition == nil,
+              state.activeReaction == nil
+        else { return }
 
         // Creatures render at a constant size for the whole tank — they do
         // NOT grow with the water bar. Stage progression is conveyed only by
@@ -285,6 +308,9 @@ final class TankScene: SKScene {
         let action: SKAction
         switch reaction {
         case .leap:
+            // Modest vertical breach in a 0.6s window (up quick, ease
+            // back). Renders at full amplitude now that reactions freeze
+            // swim, so 40pt reads cleanly without clipping the card.
             action = .sequence([
                 .moveBy(x: 0, y: 40, duration: 0.18),
                 .moveBy(x: 0, y: -40, duration: 0.42),
@@ -294,13 +320,97 @@ final class TankScene: SKScene {
                 .moveBy(x: 80, y: 0, duration: 0.12),
                 .moveBy(x: -80, y: 0, duration: 0.28),
             ])
-        case .bubbleBlow:
-            // Visual proxy: a small scale pop. A short burst of extra
-            // bubbles lands when the particle layer can spawn one-shot
-            // emitter children (TODO).
+        case .wiggle:
+            // Rapid damped left-right rotation shimmy (net zero).
             action = .sequence([
-                .scale(by: 1.2, duration: 0.2),
-                .scale(by: 1.0 / 1.2, duration: 0.6),
+                .rotate(byAngle: 0.22, duration: 0.07),
+                .rotate(byAngle: -0.44, duration: 0.12),
+                .rotate(byAngle: 0.44, duration: 0.12),
+                .rotate(byAngle: -0.22, duration: 0.07),
+            ])
+        case .boop:
+            // Anisotropic squash then rebound to the resting size.
+            action = .sequence([
+                .scaleX(by: 1.18, y: 0.84, duration: 0.10),
+                .scaleX(by: 1.0 / 1.18, y: 1.0 / 0.84, duration: 0.30),
+            ])
+        case .startleRecoil:
+            // Dash away from the touch, a beat, then drift back.
+            action = .sequence([
+                .moveBy(x: -70, y: 16, duration: 0.10),
+                .wait(forDuration: 0.06),
+                .moveBy(x: 70, y: -16, duration: 0.50),
+            ])
+        case .curiousTilt:
+            // Tilt over, hold a curious beat, then right itself.
+            action = .sequence([
+                .rotate(byAngle: -0.32, duration: 0.18),
+                .wait(forDuration: 0.50),
+                .rotate(byAngle: 0.32, duration: 0.22),
+            ])
+        case .bob:
+            // Two gentle up-down bobs with a slight tilt (net zero).
+            action = .repeat(
+                .sequence([
+                    .group([
+                        .moveBy(x: 0, y: 12, duration: 0.22),
+                        .rotate(byAngle: 0.05, duration: 0.22),
+                    ]),
+                    .group([
+                        .moveBy(x: 0, y: -12, duration: 0.22),
+                        .rotate(byAngle: -0.05, duration: 0.22),
+                    ]),
+                ]),
+                count: 2
+            )
+        case .loop:
+            // A small circular loop returning to the start. The path is a
+            // circle whose start/end point is the node's position (so
+            // `asOffset` doesn't jump): centered at (0, r), swept a full
+            // 2π from the bottom point.
+            let r: CGFloat = 30
+            let loopPath = CGMutablePath()
+            loopPath.addArc(
+                center: CGPoint(x: 0, y: r),
+                radius: r,
+                startAngle: -.pi / 2,
+                endAngle: 1.5 * .pi,
+                clockwise: false
+            )
+            action = .follow(
+                loopPath,
+                asOffset: true,
+                orientToPath: false,
+                duration: 0.6
+            )
+        case .fart:
+            // One-shot bubble puff from the creature's rear/underside,
+            // added imperatively as a scene child (like the stage-
+            // transition burst — not a creature action). `applyReaction`
+            // is gated once per non-nil edge, so this spawns exactly once
+            // per double-tap.
+            let facing: CGFloat = 1   // creature faces +x by convention
+            let burst = makeFartBurst()
+            // Origin pushed well behind the creature (its left side, since
+            // it faces +x) so the puff clears the body and reads as a
+            // distinct trail rather than bubbles rising through the sprite.
+            burst.position = CGPoint(
+                x: creatureNode.position.x - facing * creatureNode.size.width * 0.60,
+                y: creatureNode.position.y - creatureNode.size.height * 0.15
+            )
+            burst.zPosition = creatureNode.zPosition - 1
+            addChild(burst)
+            let life = Double(burst.particleLifetime + burst.particleLifetimeRange) + 0.3
+            burst.run(.sequence([.wait(forDuration: life), .removeFromParent()]))
+            // TODO: play the fart SFX here once the audio asset ships —
+            // group an `SKAction.playSoundFileNamed(...)` with the recoil
+            // below. Deferred per product (sound lands later).
+            // Small forward recoil as the gas expels rearward; position-
+            // only (like leap/dart) so it composes with the per-frame swim
+            // reassignment the same proven way.
+            action = .sequence([
+                .moveBy(x: facing * 16, y: 0, duration: 0.10),
+                .moveBy(x: -facing * 16, y: 0, duration: 0.60),
             ])
         }
         creatureNode.run(action, withKey: "reaction")
@@ -384,6 +494,42 @@ final class TankScene: SKScene {
         return e
     }
 
+    /// One-shot bubble plume for the double-tap "fart" from the creature's
+    /// rear. All overrides are scoped here only — the journey ambient
+    /// stream and the stage-transition burst keep the shared
+    /// `configureBubbles` defaults. Bubbles are deliberately **big and
+    /// chunky** with a wide size range for comedic variety. The 16
+    /// particles release over ~0.5s from a wide spawn box (not an
+    /// instantaneous pop) and fan out as they rise, so the plume disperses
+    /// instead of clumping into one blob. It's biased up-and-to-the-left
+    /// (emission angle past vertical + a leftward drift) so it trails away
+    /// from the creature's rear into open water — clearly visible and
+    /// expressive.
+    private func makeFartBurst() -> SKEmitterNode {
+        let e = ParticleEmitters.make(kind: .bubbles)
+        // Wide spawn box + low birth rate so the 16 particles emit over
+        // ~0.5s and scatter along the rise rather than overlapping into a
+        // single clump (numParticlesToEmit / particleBirthRate ≈ 0.5s).
+        e.particlePositionRange = CGVector(dx: 56, dy: 46)
+        e.numParticlesToEmit = 16
+        e.particleBirthRate = 30
+        e.particleScale = 2.2        // ~4.4x the default 0.5 bubble.
+        e.particleScaleRange = 0.9   // big → very big.
+        // Faster + a wider emission cone than the shared bubble defaults
+        // so the plume spreads out instead of travelling as one mass.
+        e.particleSpeed = 46
+        e.particleSpeedRange = 26
+        e.emissionAngleRange = .pi / 4
+        // Bias up-and-left: π/2 is straight up, π is straight left;
+        // ~2.25 rad (~129°) leans the puff leftward while still rising,
+        // and the negative xAcceleration keeps it drifting left over the
+        // particle lifetime (yAcceleration from configureBubbles still
+        // floats them up).
+        e.emissionAngle = 2.25
+        e.xAcceleration = -22
+        return e
+    }
+
     /// Theme-tinted glow color for the transition ring: soft cyan
     /// (Freshwater), warm gold (Tropical Reef), cool indigo (Deep Sea).
     /// Inline `UIColor` literals match the scene/particle layer's existing
@@ -399,28 +545,33 @@ final class TankScene: SKScene {
 
     // MARK: - Touch dispatch
 
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        guard let location = touches.first?.location(in: self) else { return }
-        // Generous hit area — the placeholder sprite is small and the
-        // user's finger is large; expand the creature's bounding box by
-        // 1.5x for tap detection so taps near the creature still register.
+    /// True when a recognizer's touch landed on the creature. Generous hit
+    /// area — the placeholder sprite is small relative to a fingertip, so
+    /// the creature's bounding box is expanded ~1.5x. Shared by the single-
+    /// tap / double-tap / long-press handlers (recognizer locations are in
+    /// view space; convert to scene space first).
+    private func touchHitsCreature(_ gr: UIGestureRecognizer) -> Bool {
+        guard let view else { return false }
+        let sceneLocation = convertPoint(fromView: gr.location(in: view))
         let frame = creatureNode.frame.insetBy(
             dx: -creatureNode.frame.width * 0.25,
             dy: -creatureNode.frame.height * 0.25
         )
-        guard frame.contains(location) else { return }
+        return frame.contains(sceneLocation)
+    }
+
+    @objc private func handleSingleTap(_ gr: UITapGestureRecognizer) {
+        guard gr.state == .ended, touchHitsCreature(gr) else { return }
         store?.send(.creatureTapped)
     }
 
+    @objc private func handleDoubleTap(_ gr: UITapGestureRecognizer) {
+        guard gr.state == .ended, touchHitsCreature(gr) else { return }
+        store?.send(.creatureDoubleTapped)
+    }
+
     @objc private func handleLongPress(_ gr: UILongPressGestureRecognizer) {
-        guard gr.state == .began, let view else { return }
-        let viewLocation = gr.location(in: view)
-        let sceneLocation = convertPoint(fromView: viewLocation)
-        let frame = creatureNode.frame.insetBy(
-            dx: -creatureNode.frame.width * 0.25,
-            dy: -creatureNode.frame.height * 0.25
-        )
-        guard frame.contains(sceneLocation) else { return }
+        guard gr.state == .began, touchHitsCreature(gr) else { return }
         store?.send(.creatureLongPressed)
     }
 
