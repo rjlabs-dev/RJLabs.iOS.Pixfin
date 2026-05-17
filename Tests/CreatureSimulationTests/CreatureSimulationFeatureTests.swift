@@ -203,7 +203,13 @@ struct CreatureSimulationFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .tankCreatureTapped))])
+        #expect(recorded == [.track(.init(
+            id: .tankCreatureTapped,
+            properties: [
+                .speciesId: .string("goldfish"),
+                .creatureStage: .string("hatchling"),
+            ]
+        ))])
     }
 
     @Test("creatureTapped while a reaction is already active is a no-op and is not tracked")
@@ -233,7 +239,13 @@ struct CreatureSimulationFeatureTests {
         // modifier observes the action, not the resulting effects). This
         // is acceptable: a guarded tap still represents user intent.
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .tankCreatureTapped))])
+        #expect(recorded == [.track(.init(
+            id: .tankCreatureTapped,
+            properties: [
+                .speciesId: .string("goldfish"),
+                .creatureStage: .string("hatchling"),
+            ]
+        ))])
     }
 
     @Test("tapReactions is the universal pool: every reaction except .fart (incl. .flip)")
@@ -276,7 +288,13 @@ struct CreatureSimulationFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .tankCreatureDoubleTapped))])
+        #expect(recorded == [.track(.init(
+            id: .tankCreatureDoubleTapped,
+            properties: [
+                .speciesId: .string("goldfish"),
+                .creatureStage: .string("hatchling"),
+            ]
+        ))])
     }
 
     @Test("creatureDoubleTapped while a reaction is already active is a guarded no-op (still tracked)")
@@ -306,7 +324,13 @@ struct CreatureSimulationFeatureTests {
         // guard, so the double-tap is still tracked (same rationale as
         // creatureTappedNoOpWhileReactionActive).
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .tankCreatureDoubleTapped))])
+        #expect(recorded == [.track(.init(
+            id: .tankCreatureDoubleTapped,
+            properties: [
+                .speciesId: .string("goldfish"),
+                .creatureStage: .string("hatchling"),
+            ]
+        ))])
     }
 
     @Test("creatureDoubleTapped while a stage transition is active is a guarded no-op (still tracked)")
@@ -333,7 +357,13 @@ struct CreatureSimulationFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .tankCreatureDoubleTapped))])
+        #expect(recorded == [.track(.init(
+            id: .tankCreatureDoubleTapped,
+            properties: [
+                .speciesId: .string("goldfish"),
+                .creatureStage: .string("fry"),
+            ]
+        ))])
     }
 
     // MARK: - .stageAdvanced lifecycle
@@ -429,7 +459,13 @@ struct CreatureSimulationFeatureTests {
         // of the guard, so the tap is still tracked (same rationale as
         // creatureTappedNoOpWhileReactionActive).
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .tankCreatureTapped))])
+        #expect(recorded == [.track(.init(
+            id: .tankCreatureTapped,
+            properties: [
+                .speciesId: .string("goldfish"),
+                .creatureStage: .string("fry"),
+            ]
+        ))])
     }
 
     // MARK: - .creatureLongPressed
@@ -457,7 +493,13 @@ struct CreatureSimulationFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .tankCreatureLongPressed))])
+        #expect(recorded == [.track(.init(
+            id: .tankCreatureLongPressed,
+            properties: [
+                .speciesId: .string("goldfish"),
+                .creatureStage: .string("hatchling"),
+            ]
+        ))])
     }
 
     @Test("creatureLongPressed without a tank is a guarded no-op")
@@ -476,9 +518,16 @@ struct CreatureSimulationFeatureTests {
         await store.finish()
         // The analytics modifier still observes the action — same rationale
         // as creatureTappedNoOpWhileReactionActive: user intent is real even
-        // when the action's primary effect is gated out.
+        // when the action's primary effect is gated out. No tank is mounted,
+        // so the species / stage properties default to "".
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .tankCreatureLongPressed))])
+        #expect(recorded == [.track(.init(
+            id: .tankCreatureLongPressed,
+            properties: [
+                .speciesId: .string(""),
+                .creatureStage: .string(""),
+            ]
+        ))])
     }
 
     @Test("CreatureDetail delegate .dismissed clears the presented sheet state")

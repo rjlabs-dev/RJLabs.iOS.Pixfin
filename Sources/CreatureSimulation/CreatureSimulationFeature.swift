@@ -298,14 +298,27 @@ public struct CreatureSimulationFeature {
         .ifLet(\.$creatureDetail, action: \.creatureDetail) {
             CreatureDetailFeature()
         }
-        .analytics { _, action in
+        .analytics { state, action in
+            // All three creature-gesture events carry the same context:
+            // which creature (species id) and which growth stage it is at.
+            // Both default to "" when no tank is mounted — the scene only
+            // attaches gesture recognizers once a creature exists, but the
+            // analytics modifier observes the action even when the reducer
+            // guards it out, so the keys stay present for a stable schema.
+            let species = state.currentTank?.companionSpecies
+            let creatureProperties: [AnalyticsParameterId: AnalyticsValue] = [
+                .speciesId: .string(species?.id ?? ""),
+                .creatureStage: .string(
+                    species?.growthStage(forWaterSegment: state.stageIndex).id ?? ""
+                ),
+            ]
             switch action {
             case .creatureTapped:
-                return [.track(.init(id: .tankCreatureTapped))]
+                return [.track(.init(id: .tankCreatureTapped, properties: creatureProperties))]
             case .creatureDoubleTapped:
-                return [.track(.init(id: .tankCreatureDoubleTapped))]
+                return [.track(.init(id: .tankCreatureDoubleTapped, properties: creatureProperties))]
             case .creatureLongPressed:
-                return [.track(.init(id: .tankCreatureLongPressed))]
+                return [.track(.init(id: .tankCreatureLongPressed, properties: creatureProperties))]
             default:
                 return []
             }
