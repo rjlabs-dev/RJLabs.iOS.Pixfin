@@ -66,6 +66,13 @@ public struct SpeciesPickerFeature {
 
             case let .speciesLoaded(species):
                 state.availableSpecies = species
+                // Preselect the first available creature so Continue is
+                // reachable in one tap, matching the journey step (which the
+                // parent seeds with the theme's default). Guarded so a
+                // selection made before the list resolves isn't clobbered.
+                if state.selectedSpecies == nil {
+                    state.selectedSpecies = species.first
+                }
                 return .none
 
             case let .speciesTapped(species):

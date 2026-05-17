@@ -1,5 +1,6 @@
 import AppDependencies
 import ComposableArchitecture
+import Models
 import SwiftUI
 import ThemePicker
 
@@ -43,9 +44,14 @@ public struct TankNavigationStackFeature {
         Reduce { state, action in
             switch action {
 
-            // Tank requested the new-tank flow be opened — push the theme step.
+            // Tank requested the new-tank flow be opened — push the theme
+            // step, preselected to the first non-premium theme so Continue is
+            // reachable in one tap (mirrors the parent-seeded journey step).
+            // Free themes are usable on every entitlement, so this is always
+            // a valid default regardless of subscription state.
             case .tank(.delegate(.openNewTankFlow)):
-                state.path.append(.themePicker(ThemePickerFeature.State()))
+                let defaultTheme = SpeciesTheme.allCases.first { !$0.isPremium } ?? .freshwater
+                state.path.append(.themePicker(ThemePickerFeature.State(selectedTheme: defaultTheme)))
                 return .none
 
             // Theme step Continue → push the journey step. The journey picker
