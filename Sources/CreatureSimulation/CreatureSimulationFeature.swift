@@ -236,7 +236,7 @@ public struct CreatureSimulationFeature {
                 let reaction = withRandomNumberGenerator {
                     Reaction.tapReactions.randomElement(using: &$0) ?? .wiggle
                 }
-                state.activeReaction = reaction
+                state.activeReaction = .curiousTilt
                 return .run { [duration = reaction.duration, clock] send in
                     try? await clock.sleep(for: duration)
                     await send(.reactionFinished)

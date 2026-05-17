@@ -60,20 +60,30 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
     }
 
     /// How long the reducer holds `activeReaction` before clearing it.
-    /// SKScene reads this implicitly via `Reaction.duration` when
-    /// scheduling the SKAction so the visual timing matches the state
-    /// lifecycle (each value is ≥ its SKAction's total run time).
+    ///
+    /// **Each value is the SKAction's total run time plus a ~200ms+
+    /// margin — keep the slack.** The reducer's `clock.sleep(for:)` and
+    /// the scene's `SKAction` run on independent timelines and the action
+    /// starts a frame *after* the flag is set, so if `duration` only
+    /// equalled the action length the flag could clear mid-action: the
+    /// swim-freeze lifts and `applyCreature` snaps the creature to the
+    /// swim position before the (net-zero) action finishes returning to
+    /// rest. The margin guarantees the action completes its return while
+    /// still frozen; the brief at-rest hold before swim resumes is
+    /// imperceptible. (Action lengths in `TankScene.applyReaction`: leap
+    /// .60 · dart .40 · wiggle .38 · boop .40 · startleRecoil .66 ·
+    /// curiousTilt .90 · bob .88 · loop .60 · fart-recoil .70.)
     public var duration: Duration {
         switch self {
-        case .leap:          return .milliseconds(600)
-        case .dart:          return .milliseconds(400)
-        case .wiggle:        return .milliseconds(480)
-        case .boop:          return .milliseconds(460)
-        case .startleRecoil: return .milliseconds(760)
-        case .curiousTilt:   return .milliseconds(980)
-        case .bob:           return .milliseconds(980)
-        case .loop:          return .milliseconds(700)
-        case .fart:          return .milliseconds(900)
+        case .leap:          return .milliseconds(800)
+        case .dart:          return .milliseconds(600)
+        case .wiggle:        return .milliseconds(600)
+        case .boop:          return .milliseconds(600)
+        case .startleRecoil: return .milliseconds(900)
+        case .curiousTilt:   return .milliseconds(1150)
+        case .bob:           return .milliseconds(1100)
+        case .loop:          return .milliseconds(820)
+        case .fart:          return .milliseconds(950)
         }
     }
 }

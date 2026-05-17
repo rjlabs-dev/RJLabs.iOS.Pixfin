@@ -294,7 +294,12 @@ final class TankScene: SKScene {
     private func applyReaction(_ reaction: Reaction?) {
         guard let reaction else {
             // Reducer cleared the flag — drop the run key so the next tap
-            // can schedule a fresh action.
+            // can schedule a fresh action, and remove any leftover keyed
+            // action so a pathologically-late finish can't keep fighting
+            // the swim that resumes this frame (clean handoff back to
+            // per-frame motion). Normally the net-zero action has already
+            // completed during the duration margin, making this a no-op.
+            creatureNode.removeAction(forKey: "reaction")
             lastReactionRunKey = nil
             return
         }
