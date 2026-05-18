@@ -86,6 +86,55 @@ struct TankFeatureTests {
         await store.receive(\.progression.tankStarted)
     }
 
+    #if DEBUG
+    // MARK: - DEBUG step shortcut
+
+    @Test("debugAddStepsTapped bumps lifetime steps by 5,000 and forwards progression.stepsChanged")
+    func debugAddStepsBumpsAndForwards() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(waterLogCount: 0),
+            lifetimeSteps: 0
+        )
+        // pushSimulationInputs mutates `state.simulation` after every action;
+        // that diff is covered in CreatureSimulationFeatureTests. Same
+        // concession as the other Tank tests.
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.debugAddStepsTapped) {
+            $0.$lifetimeSteps.withLock { $0 = 5_000 }
+        }
+        await store.receive(\.progression.stepsChanged)
+    }
+
+    @Test("debugRemoveStepsTapped decrements lifetime steps by 5,000 and forwards progression.stepsChanged")
+    func debugRemoveStepsDecrementsAndForwards() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(waterLogCount: 0),
+            lifetimeSteps: 12_000
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.debugRemoveStepsTapped) {
+            $0.$lifetimeSteps.withLock { $0 = 7_000 }
+        }
+        await store.receive(\.progression.stepsChanged)
+    }
+
+    @Test("debugRemoveStepsTapped clamps lifetime steps at 0 (never negative)")
+    func debugRemoveStepsClampsAtZero() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(waterLogCount: 0),
+            lifetimeSteps: 3_000
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.debugRemoveStepsTapped) {
+            $0.$lifetimeSteps.withLock { $0 = 0 }
+        }
+        await store.receive(\.progression.stepsChanged)
+    }
+    #endif
+
     // MARK: - Quick add water
 
     @Test("quickAddWaterTapped on completed tank is a no-op")

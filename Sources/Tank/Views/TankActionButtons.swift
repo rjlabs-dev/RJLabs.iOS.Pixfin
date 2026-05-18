@@ -44,6 +44,55 @@ struct ViewLogsButton: View {
     }
 }
 
+#if DEBUG
+/// DEBUG-only dev shortcut sitting right under the water CTA — simulates a
+/// 5,000-step walk so progression, the steps bar, and AND-gated tank
+/// completion can be exercised without real HealthKit data. Label is
+/// intentionally `verbatim` (not localized): this control never ships.
+struct DebugAddStepsButton: View {
+
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 8) {
+                Image(systemName: "figure.walk")
+                    .font(.subheadline.weight(.semibold))
+                Text(verbatim: "+5,000 steps (DEBUG)")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.regular)
+        .tint(.orange)
+    }
+}
+
+/// DEBUG-only counterpart to `DebugAddStepsButton` — rewinds the simulated
+/// step count by 5,000 (clamped at 0) so progression can be tested in both
+/// directions. Label is intentionally `verbatim` (not localized).
+struct DebugRemoveStepsButton: View {
+
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 8) {
+                Image(systemName: "figure.walk.motion")
+                    .font(.subheadline.weight(.semibold))
+                Text(verbatim: "-5,000 steps (DEBUG)")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.regular)
+        .tint(.orange)
+    }
+}
+#endif
+
 /// Tertiary action — opens the decor catalog. Stub destination in v1.
 struct DecorButton: View {
 

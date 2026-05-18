@@ -119,6 +119,13 @@ public struct TankFeature {
         case daysPillTapped
         case shareCompletionTapped
 
+        #if DEBUG
+        // DEBUG dev tools — simulate a ±5,000-step walk (see
+        // DebugAddStepsButton / DebugRemoveStepsButton).
+        case debugAddStepsTapped
+        case debugRemoveStepsTapped
+        #endif
+
         // SwiftUI environment changes propagated into the reducer
         case reduceMotionChanged(Bool)
 
@@ -374,6 +381,26 @@ extension TankFeature {
 
         case .shareCompletionTapped:
             return .none
+
+        #if DEBUG
+        case .debugAddStepsTapped, .debugRemoveStepsTapped:
+            // Simulate a ±5,000-step walk. Bump the canonical lifetime-steps
+            // shared (what the steps bar derives from), clamped at 0 since a
+            // lifetime counter is never negative, and keep the in-memory mock
+            // in lock-step so any later HealthKit read agrees. Forwarding
+            // `.stepsChanged` fires the steps-bar-filled / AND-gated
+            // tank-completion delegates exactly as a real step change would.
+            let delta: Int
+            if case .debugRemoveStepsTapped = action {
+                delta = -5_000
+            } else {
+                delta = 5_000
+            }
+            let updated = max(0, state.lifetimeSteps + delta)
+            state.$lifetimeSteps.withLock { $0 = updated }
+            MockHealthKitService.shared.setSteps(updated)
+            return .send(.progression(.stepsChanged))
+        #endif
 
         // MARK: Paywall
 
@@ -802,6 +829,14 @@ struct ActiveTankContent: View {
             QuickAddWaterButton {
                 store.send(.quickAddWaterTapped)
             }
+            #if DEBUG
+            DebugAddStepsButton {
+                store.send(.debugAddStepsTapped)
+            }
+            DebugRemoveStepsButton {
+                store.send(.debugRemoveStepsTapped)
+            }
+            #endif
             HStack(spacing: 12) {
                 ViewLogsButton {
                     store.send(.viewWaterLogsTapped)

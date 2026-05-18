@@ -191,10 +191,14 @@ extension DependencyValues {
     }
 
     public enum HealthKitServiceKey: DependencyKey {
-        // Dev default: fully in-memory, no HealthKit, no system sheet —
-        // mirrors `MockHydrationRepository` being the live value for the
-        // water-log side. Swap to `HealthKitServiceImpl()` before release
-        // to use real HealthKit.
+        #if DEBUG
+        // Dev: fully in-memory, no HealthKit, no system sheet — mirrors
+        // `MockHydrationRepository` being the live value for the water-log
+        // side. The Tank screen's DEBUG "+5,000 steps" control drives this
+        // mock. Release builds compile the real HealthKit-backed impl.
         public static let liveValue: any HealthKitService & Sendable = MockHealthKitService.shared
+        #else
+        public static let liveValue: any HealthKitService & Sendable = HealthKitServiceImpl()
+        #endif
     }
 }
