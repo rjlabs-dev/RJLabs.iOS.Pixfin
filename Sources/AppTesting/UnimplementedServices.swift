@@ -70,6 +70,13 @@ public struct UnimplementedReviewPromptService: ReviewPromptService {
     }
 }
 
+public struct UnimplementedHapticsService: HapticsService {
+    public init() {}
+    public func celebrate() async {
+        Issue.record("HapticsService.celebrate should not be called in this test")
+    }
+}
+
 public struct UnimplementedSubscriptionService: SubscriptionService {
     public init() {}
     public func currentEntitlement() async -> Entitlement {

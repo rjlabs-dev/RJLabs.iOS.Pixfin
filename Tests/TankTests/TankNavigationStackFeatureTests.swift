@@ -56,6 +56,7 @@ struct TankNavigationStackFeatureTests {
             $0.hydrationRepository  = UnimplementedHydrationRepository()
             $0.notificationsService = InertNotificationsService()
             $0.reviewPromptService  = InertReviewPromptService()
+            $0.hapticsService       = InertHapticsService()
             $0.speciesRepository    = UnimplementedSpeciesRepository()
             $0.journeyRepository    = BundledJourneyRepository.shared
             // Empty-provider impl so the composed features' `.analytics`

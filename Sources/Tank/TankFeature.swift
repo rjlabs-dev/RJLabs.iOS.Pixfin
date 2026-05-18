@@ -214,6 +214,7 @@ public struct TankFeature {
     @Dependency(\.hydrationRepository)   var hydrationRepository
     @Dependency(\.notificationsService)  var notificationsService
     @Dependency(\.reviewPromptService)   var reviewPromptService
+    @Dependency(\.hapticsService)        var hapticsService
     @Dependency(\.journeyRepository)     var journeyRepository
     @Dependency(\.date.now)              var now
     @Dependency(\.uuid)                  var uuid
@@ -513,10 +514,21 @@ extension TankFeature {
                 }
                 : .none
 
+            // Celebratory payoff buzz at the genuine completion moment.
+            // Fired here (not on every `.completedSceneAppeared`) so a
+            // tab-return / pop-back / relaunch replays the visual arrival
+            // burst without re-buzzing — matches the spec's "bloom
+            // celebration (haptic + visual flourish)" being the completion
+            // instant.
+            let hapticEffect: Effect<Action> = .run { [hapticsService] _ in
+                await hapticsService.celebrate()
+            }
+
             let completedTank = state.currentTank ?? archived
             return .merge(
                 pushEffect,
                 reviewEffect,
+                hapticEffect,
                 // In-scene bloom. Covers the steps-bar-lands-second case
                 // (creature already mature, no fresh stage advance fires
                 // here); the water-bar-lands-second case already played the

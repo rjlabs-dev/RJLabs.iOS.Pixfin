@@ -27,6 +27,7 @@ struct CompletionAuraView: View {
     let reduceMotion: Bool
 
     @State private var animating = false
+    @State private var burst = false
 
     /// Theme flavor from the gallery-gradient stops (asset-catalog colors
     /// with Light + Dark variants — no RGB literals in code).
@@ -80,6 +81,38 @@ struct CompletionAuraView: View {
 
                 // 2b. Twinkling glints on top — light catching the water.
                 sparkles(width: w, height: h)
+
+                // 4. One-shot arrival burst: an expanding ring + central
+                //    flash that plays once each time the completed scene
+                //    appears, then fades into the sustained aura. Pure
+                //    transient flourish — under Reduce Motion it's absent
+                //    entirely (the static aura already carries the
+                //    "celebration" read), so it lives behind the gate.
+                if !reduceMotion {
+                    RadialGradient(
+                        colors: [.white.opacity(0.75), .white.opacity(0.12), .clear],
+                        center: .center,
+                        startRadius: 0,
+                        endRadius: dim * 0.62
+                    )
+                    .scaleEffect(burst ? 1.5 : 0.25)
+                    .opacity(burst ? 0 : 0.9)
+                    .blendMode(.screen)
+
+                    Circle()
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [.white, lightTint],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            ),
+                            lineWidth: 5
+                        )
+                        .frame(width: dim * 0.9, height: dim * 0.9)
+                        .scaleEffect(burst ? 1.7 : 0.12)
+                        .opacity(burst ? 0 : 0.95)
+                        .blendMode(.screen)
+                }
             }
             .allowsHitTesting(false)
             .onAppear {
@@ -88,6 +121,12 @@ struct CompletionAuraView: View {
                     .easeInOut(duration: 1.9).repeatForever(autoreverses: true)
                 ) {
                     animating = true
+                }
+                // Re-seed then fire the one-shot so it replays on every
+                // appearance (tab return, pop-back from Celebrate, relaunch).
+                burst = false
+                withAnimation(.easeOut(duration: 0.9)) {
+                    burst = true
                 }
             }
         }

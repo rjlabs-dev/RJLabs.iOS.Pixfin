@@ -392,6 +392,46 @@ struct TankFeatureTests {
         // Tank not completed → guarded `.none`, no simulation effect.
         #expect(store.state.simulation.activeStageTransition == nil)
     }
+
+    @Test("progression.tankCompleted archives the tank and fires the celebratory haptic + in-scene bloom")
+    func tankCompletedFiresHapticAndBloom() async {
+        let spy = SpyHapticsService()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(waterLogCount: 15),
+            lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
+            notificationsService: PassthroughNotificationsService(),
+            hapticsService: spy,
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.progression(.delegate(.tankCompleted)))
+
+        // Auto-archived at the completion instant.
+        #expect(store.state.galleryRecords.count == 1)
+        #expect(store.state.currentTank?.completedAt != nil)
+
+        await store.receive(\.simulation.completionBloom)
+        await store.receive(\.delegate.tankCompleted)
+
+        // Bloom stage-transition timer clears.
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.simulation.stageTransitionFinished)
+
+        // The completed tank also started the periodic celebration-beat
+        // loop; turn Reduce Motion on and let the next tick self-cancel it
+        // so the store finishes with nothing in flight.
+        await store.send(.reduceMotionChanged(true))
+        await clock.advance(
+            by: .seconds(CreatureSimulationFeature.celebrationBeatInterval)
+        )
+        await store.receive(\.simulation.celebrationBeat)
+        await store.finish()
+
+        // The payoff buzz fired exactly once, at the completion moment.
+        #expect(await spy.celebrateCount == 1)
+    }
 }
 
 // MARK: - Fixtures
@@ -481,6 +521,8 @@ extension TankFeatureTests {
         now: Date = fixedNow,
         uuid: UUIDGenerator = .incrementing,
         hydrationRepository: any HydrationRepository = UnimplementedHydrationRepository(),
+        notificationsService: any NotificationsService = InertNotificationsService(),
+        hapticsService: any HapticsService = InertHapticsService(),
         continuousClock: any Clock<Duration> = ImmediateClock(),
         recorder: RecordingAnalyticsProvider? = nil
     ) -> TestStoreOf<TankFeature> {
@@ -498,8 +540,9 @@ extension TankFeatureTests {
             $0.uuid = uuid
             $0.subscriptionService  = InertSubscriptionService()
             $0.hydrationRepository  = hydrationRepository
-            $0.notificationsService = InertNotificationsService()
+            $0.notificationsService = notificationsService
             $0.reviewPromptService  = InertReviewPromptService()
+            $0.hapticsService       = hapticsService
             $0.speciesRepository    = UnimplementedSpeciesRepository()
             // Journey is passed in explicitly via `.newTankConfirmed` now
             // (post Journey-Picker step). The reducer no longer calls
@@ -545,4 +588,34 @@ private struct StubHydrationRepository: HydrationRepository {
     }
 
     func delete(id: UUID) async throws {}
+}
+
+// MARK: - Completion-handler stubs
+
+/// Passthrough so `pushEffect`'s `scheduleMilestone` completes immediately
+/// (the makeStore default `InertNotificationsService` suspends forever,
+/// which would hang `store.finish()` on the completion path). Only
+/// `scheduleMilestone` is exercised by the completion handler; the rest are
+/// inert no-ops.
+private struct PassthroughNotificationsService: NotificationsService {
+    func requestAuthorization() async throws -> Bool { true }
+    func isAuthorized() async -> Bool { true }
+    func scheduleReminders(
+        _ reminders: [HydrationReminder],
+        title: String,
+        body: String
+    ) async throws {}
+    func cancelAllReminders() async {}
+    func scheduleMilestone(
+        title: String,
+        body: String,
+        after delay: TimeInterval
+    ) async throws {}
+}
+
+/// Records how many times the celebratory buzz fired, so the completion
+/// test can assert it happens exactly once at the completion moment.
+private actor SpyHapticsService: HapticsService {
+    private(set) var celebrateCount = 0
+    func celebrate() async { celebrateCount += 1 }
 }

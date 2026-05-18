@@ -63,6 +63,13 @@ public struct InertReviewPromptService: ReviewPromptService {
     }
 }
 
+public struct InertHapticsService: HapticsService {
+    public init() {}
+    public func celebrate() async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+}
+
 public struct InertSubscriptionService: SubscriptionService {
     public init() {}
     public func currentEntitlement() async -> Entitlement {
