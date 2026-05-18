@@ -31,6 +31,13 @@ final class TankScene: SKScene {
     // MARK: - Node graph
 
     private var creatureNode: SKSpriteNode!
+
+    /// Procedural far-plane depth layer (no art): a few faint blobs that
+    /// slide as `stepsFraction` grows + drift perpetually, so the journey
+    /// reads as "the world is moving past me" while the creature itself
+    /// stays a stable, centered tap target.
+    private var farPlaneNode: SKNode!
+
     private var particleEmitter: SKEmitterNode?
     private var lastParticleKind: ParticleKind?
     private var lastSpeciesId: String?
@@ -73,6 +80,7 @@ final class TankScene: SKScene {
         backgroundColor = .clear
         physicsWorld.gravity = .zero
 
+        setupFarPlane()
         setupCreature()
 
         // All three creature gestures are UIKit recognizers on the SKView
@@ -127,6 +135,16 @@ final class TankScene: SKScene {
     /// water bar (no size growth by design).
     private static let creatureSpriteMaxDimension: CGFloat = 220
 
+    /// Peak horizontal particle "current" (scene-points/sec², applied as
+    /// `xAcceleration`) at full steps progress. Negative = leftward flow =
+    /// creature reads as moving rightward. Tuned subtle on purpose.
+    private static let maxParallaxCurrent: CGFloat = -90
+
+    /// How far (scene points) the far-plane slides between 0 and full steps
+    /// progress. Deliberately small — it's a secondary depth cue under the
+    /// particle flow, not the headline motion.
+    private static let farPlaneTravel: CGFloat = 160
+
     private func setupCreature() {
         // Initial texture is a generic fish symbol; the real per-species
         // texture gets swapped in `applyCreature(_:time:)` once `state`
@@ -141,6 +159,35 @@ final class TankScene: SKScene {
         creatureNode.zPosition = 10
         creatureNode.position = .zero
         addChild(creatureNode)
+    }
+
+    /// Builds the procedural far-plane: a handful of large, very-low-alpha
+    /// soft blobs (shape nodes — no texture/asset, so none of the SpriteKit
+    /// gradient-texture artifacts the backdrop comment warns about). Sits
+    /// behind the particle layer (`zPosition` -5 < emitter's -1 < creature
+    /// 10) and above the SwiftUI gradient (which is outside the scene).
+    /// `applyFarPlane` slides the whole container per frame.
+    private func setupFarPlane() {
+        let container = SKNode()
+        container.zPosition = -5
+        // Spread blobs wider than any phone/iPad width so the small
+        // per-frame shift never slides an edge into view.
+        let layout: [(x: CGFloat, y: CGFloat, r: CGFloat)] = [
+            (-360, 120, 200),
+            (40, -140, 240),
+            (380, 60, 180),
+        ]
+        for spec in layout {
+            let blob = SKShapeNode(ellipseOf: CGSize(width: spec.r * 2, height: spec.r * 2))
+            blob.fillColor = .white
+            blob.strokeColor = .clear
+            blob.alpha = 0.06          // Depth hint, not visible "shapes".
+            blob.blendMode = .add      // Reads as faint light on darker themes.
+            blob.position = CGPoint(x: spec.x, y: spec.y)
+            container.addChild(blob)
+        }
+        farPlaneNode = container
+        addChild(container)
     }
 
     // MARK: - Per-frame update
@@ -160,7 +207,8 @@ final class TankScene: SKScene {
 
         guard let state = store?.state else { return }
 
-        applyParticles(state.activeKeyframe?.particleConfig)
+        applyFarPlane(stepsFraction: state.stepsFraction, time: elapsed)
+        applyParticles(state.activeKeyframe?.particleConfig, stepsFraction: state.stepsFraction)
         applyCreature(state, time: elapsed)
         applyReaction(state.activeReaction)
 
@@ -180,8 +228,11 @@ final class TankScene: SKScene {
     // MARK: - Apply helpers
 
     /// Swaps the emitter when `kind` changes (one alloc per kind, not per
-    /// tick) and updates birth rate + speed from the per-tick intensity.
-    private func applyParticles(_ config: ParticleConfig?) {
+    /// tick), updates birth rate + speed from the per-tick intensity, and
+    /// biases a horizontal "current" by `stepsFraction` so the medium
+    /// streams *past* the centered creature — the primary parallax cue that
+    /// reads as "moving forward as you walk."
+    private func applyParticles(_ config: ParticleConfig?, stepsFraction: Double) {
         guard let config else {
             particleEmitter?.removeFromParent()
             particleEmitter = nil
@@ -202,6 +253,28 @@ final class TankScene: SKScene {
         particleEmitter?.particleBirthRate = CGFloat(intensity * 120)
         // Speed multiplier scales the configured per-kind base speed.
         particleEmitter?.particleSpeed = (particleEmitter?.particleSpeed ?? 30) * CGFloat(max(0.1, config.speed))
+        // Parallax: a leftward current that strengthens with steps, so the
+        // particle field flows past a stationary creature → reads as the
+        // creature travelling rightward. v1 kinds (bubbles / pollen /
+        // bioluminescence) carry no intrinsic xAcceleration, so driving it
+        // directly is correct; a future kind with its own horizontal drift
+        // would need this composed onto that base instead.
+        let f = max(0, min(1, stepsFraction))
+        particleEmitter?.xAcceleration = CGFloat(f) * Self.maxParallaxCurrent
+    }
+
+    /// Slides the far-plane container leftward as `stepsFraction` grows
+    /// (journey displacement) plus a slow perpetual sine drift so the depth
+    /// layer still breathes at a constant step count. Position is set
+    /// absolutely each frame (no accumulation), so changing steps can never
+    /// produce a speed spike.
+    private func applyFarPlane(stepsFraction: Double, time: TimeInterval) {
+        guard let farPlaneNode else { return }
+        let f = CGFloat(max(0, min(1, stepsFraction)))
+        farPlaneNode.position = CGPoint(
+            x: -f * Self.farPlaneTravel + CGFloat(sin(time * 0.12)) * 14,
+            y: CGFloat(sin(time * 0.08)) * 6
+        )
     }
 
     /// Updates the creature's texture (per species), discrete scale (per

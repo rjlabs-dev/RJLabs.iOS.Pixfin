@@ -35,7 +35,7 @@ struct CreatureSimulationFeatureTests {
         #expect(state.stageIndex == 0)
         #expect(state.activeKeyframe == nil)
         // No tank → fall back to .fish archetype (the default for unknown
-        // species ids) at fraction 0 = fish start endpoint. Scene won't
+        // species ids), which resolves to the .fish calm idle. Scene won't
         // render a creature anyway when currentTank is nil.
         #expect(state.motionArchetype == .fish)
         #expect(state.swimParams == SwimParams.interpolated(
@@ -68,7 +68,8 @@ struct CreatureSimulationFeatureTests {
         // Active keyframe is the journey's segment at fraction 0.6.
         #expect(state.activeKeyframe == journey.keyframe(atProgress: 0.6))
         #expect(state.motionArchetype == .fish)
-        // Swim params interpolate between the .fish endpoints.
+        // Swim params are the constant .fish calm idle — `stepsFraction`
+        // no longer interpolates motion (progress is shown via parallax).
         #expect(state.swimParams == SwimParams.interpolated(
             fraction: 0.6,
             archetype: .fish,
@@ -93,23 +94,39 @@ struct CreatureSimulationFeatureTests {
         #expect(state.waterFraction == 1.0)
     }
 
-    @Test("reduce(...) with reduceMotion clamps swim params to ambient with baseX = 0")
-    func reduceClampsSwimWithReduceMotion() {
-        var state = CreatureSimulationFeature.State()
-        let tank = Self.activeTank(species: Self.goldfish)
-        state.reduce(
-            tank: tank,
-            waterSegment: 0,
-            stepsSegment: 4,                // Late in steps progress.
-            journey: Self.freshwaterDrift,
-            reduceMotion: true              // ...but reduce motion is on.
+    @Test("swim params are a constant calm idle — independent of steps progress and reduce-motion")
+    func swimParamsConstantRegardlessOfStepsAndReduceMotion() {
+        // Early steps, motion on.
+        var early = CreatureSimulationFeature.State()
+        early.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            waterSegment: 0, stepsSegment: 0,
+            journey: Self.freshwaterDrift, reduceMotion: false
         )
-        #expect(state.reduceMotion == true)
-        // baseX held at 0 regardless of progress — journey translation suppressed.
-        #expect(state.swimParams.baseX == 0)
-        // Other fields match the .fish start endpoint (ambient drift).
-        let expected = SwimParams.interpolated(fraction: 0.8, archetype: .fish, reduceMotion: true)
-        #expect(state.swimParams == expected)
+        // Late steps, motion on.
+        var late = CreatureSimulationFeature.State()
+        late.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            waterSegment: 0, stepsSegment: 4,
+            journey: Self.freshwaterDrift, reduceMotion: false
+        )
+        // Late steps, reduce-motion on.
+        var reduced = CreatureSimulationFeature.State()
+        reduced.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            waterSegment: 0, stepsSegment: 4,
+            journey: Self.freshwaterDrift, reduceMotion: true
+        )
+
+        // The creature never translates or accelerates with steps — the
+        // journey is shown via scene parallax instead. So all three states
+        // share the identical .fish calm idle, centered (baseX 0).
+        #expect(early.swimParams == late.swimParams)
+        #expect(late.swimParams == reduced.swimParams)
+        #expect(early.swimParams.baseX == 0)
+        #expect(early.swimParams == SwimParams.interpolated(
+            fraction: 0, archetype: .fish, reduceMotion: false
+        ))
     }
 
     @Test("reduce(...) maps species to motion archetypes correctly")

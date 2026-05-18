@@ -12,12 +12,13 @@ import Foundation
 /// re-reducing every frame; the reducer owns only the targets, recomputed
 /// when inputs change.
 ///
-/// All fields are derived from the simulation's normalized `stepsFraction`
-/// (`[0, 1]`), interpolated linearly between an "ambient" start and a
-/// "vigorous" end whose endpoints differ per archetype. With Reduce Motion
-/// on, the result is clamped to the ambient baseline regardless of fraction
-/// — the creature stops translating, swim arcs shrink, the journey-progress
-/// motion cue is suppressed.
+/// The creature holds a **constant calm in-place idle** for the tank's
+/// whole life — it does NOT translate across the tank or speed up as steps
+/// accumulate. Journey progress is conveyed by scene parallax (particle
+/// flow streaming past + a subtle far-plane drift), so the creature stays a
+/// stable, easy tap target and tap reactions never fight a moving body.
+/// Profiles differ per archetype in character only (octopus undulates
+/// more, seahorse barely sways, jellyfish keeps its bell-pulse).
 public struct SwimParams: Hashable, Sendable {
 
     /// Persistent x-offset — where the creature has "swum to" along its
@@ -65,113 +66,57 @@ public struct SwimParams: Hashable, Sendable {
         self.scalePulsePeriod = scalePulsePeriod
     }
 
-    /// The "do nothing visible" baseline. Subtle drift only, used as the
-    /// reduce-motion clamp value and as the fraction-0 endpoint for fish.
-    public static let ambient = SwimParams(
-        baseX: 0,
-        amplitudeX: 4,
-        amplitudeY: 1.5,
-        period: 2.5,
-        rotationDeg: 1.5
-    )
-
-    /// Computes swim parameters for the given progress fraction + archetype.
-    /// Reduce-motion clamps to the archetype's ambient endpoint with no
-    /// journey translation regardless of fraction.
+    /// The creature's constant in-place idle for the given archetype.
+    ///
+    /// `fraction` and `reduceMotion` are kept for call-site / signature
+    /// stability but no longer affect the result: the creature deliberately
+    /// does not translate or accelerate with steps. Progress is shown by
+    /// scene parallax instead (see the type doc), which keeps the creature a
+    /// stable tap target and stops tap reactions from fighting a moving
+    /// body. Reduce-motion needs no special case — the idle is already calm
+    /// and centered.
     public static func interpolated(
         fraction: Double,
         archetype: MotionArchetype,
         reduceMotion: Bool
     ) -> SwimParams {
-        let endpoints = endpoints(for: archetype)
-        if reduceMotion {
-            // Clamp to archetype-appropriate ambient drift, baseX zeroed
-            // so the creature stays centered.
-            var clamped = endpoints.start
-            clamped.baseX = 0
-            return clamped
-        }
-        let f = max(0, min(1, fraction))
-        return lerp(start: endpoints.start, end: endpoints.end, fraction: f)
+        idle(for: archetype)
     }
 
-    /// Per-archetype start (fraction 0, ambient drift) and end (fraction 1,
-    /// vigorous motion) endpoints. Linear interpolation between them
-    /// smoothly maps the steps progress to motion intensity. Fish are the
-    /// reference profile; non-fish archetypes adjust amplitude / period /
-    /// pulse to convey their distinct character.
-    private static func endpoints(
-        for archetype: MotionArchetype
-    ) -> (start: SwimParams, end: SwimParams) {
+    /// The per-archetype calm in-place idle. Each profile keeps the creature
+    /// centered (`baseX: 0`) with gentle, fixed-rate motion that reads as
+    /// "alive" without crossing the tank — the journey is conveyed by scene
+    /// parallax, not by translating or accelerating the creature. Profiles
+    /// differ only in character. These reuse what were previously the
+    /// fraction-0 "ambient" endpoints, so the resting pose is unchanged;
+    /// only the step-driven escalation toward a "vigorous" end is removed.
+    private static func idle(for archetype: MotionArchetype) -> SwimParams {
         switch archetype {
         case .fish:
-            // Start centered (creature just arrived in the tank) and
-            // drift rightward as the steps bar fills — by the time the
-            // bar is full the fish has swum to the right side of the
-            // tank, conveying the "journey" mechanic visually.
-            return (
-                start: SwimParams(baseX:  0, amplitudeX:  6, amplitudeY:  2.5, period: 2.5, rotationDeg:  2),
-                end:   SwimParams(baseX: 70, amplitudeX: 40, amplitudeY: 10.0, period: 0.8, rotationDeg: 15)
-            )
+            return SwimParams(baseX: 0, amplitudeX: 6, amplitudeY: 2.5, period: 2.5, rotationDeg: 2)
 
         case .octopus:
-            // Slower lateral motion, more vertical undulation, longer
-            // period — octopus pulse-jets through the water rather than
-            // continuous swim. Starts centered.
-            return (
-                start: SwimParams(baseX:  0, amplitudeX:  4, amplitudeY:  5, period: 3.0, rotationDeg:  1),
-                end:   SwimParams(baseX: 60, amplitudeX: 20, amplitudeY: 24, period: 1.4, rotationDeg:  6)
-            )
+            // More vertical undulation, longer period — octopus pulse-jets
+            // rather than continuous swim.
+            return SwimParams(baseX: 0, amplitudeX: 4, amplitudeY: 5, period: 3.0, rotationDeg: 1)
 
         case .jellyfish:
-            // Minimal lateral motion, signature scale-pulse via the
-            // dedicated channel — bell contracts and expands rhythmically
-            // independent of the swim cycle.
-            return (
-                start: SwimParams(
-                    baseX: 0, amplitudeX: 2, amplitudeY: 6, period: 2.5, rotationDeg: 0,
-                    scalePulseAmplitude: 0.05, scalePulsePeriod: 1.4
-                ),
-                end: SwimParams(
-                    baseX: 30, amplitudeX: 10, amplitudeY: 22, period: 1.4, rotationDeg: 0,
-                    scalePulseAmplitude: 0.10, scalePulsePeriod: 0.9
-                )
+            // Minimal lateral motion; signature bell-pulse via the
+            // dedicated scale-pulse channel.
+            return SwimParams(
+                baseX: 0, amplitudeX: 2, amplitudeY: 6, period: 2.5, rotationDeg: 0,
+                scalePulseAmplitude: 0.05, scalePulsePeriod: 1.4
             )
 
         case .seahorse:
-            // Upright drift with a gentle vertical sway from the dorsal-fin
-            // flutter. Seahorses are famously slow swimmers — minimal
-            // lateral motion, almost no body tilt (they hold upright),
-            // small but visible Y-axis bob.
-            return (
-                start: SwimParams(baseX:   0, amplitudeX: 1, amplitudeY: 2, period: 4.0, rotationDeg: 1),
-                end:   SwimParams(baseX:  25, amplitudeX: 4, amplitudeY: 6, period: 2.5, rotationDeg: 4)
-            )
+            // Famously slow — minimal lateral motion, near-upright, small
+            // Y-axis bob.
+            return SwimParams(baseX: 0, amplitudeX: 1, amplitudeY: 2, period: 4.0, rotationDeg: 1)
 
         case .squid:
-            // Long-period, high-amplitude lateral strokes — squid jet
-            // through open water in deliberate bursts rather than
-            // continuous motion. Starts centered.
-            return (
-                start: SwimParams(baseX:  0, amplitudeX:  8, amplitudeY:  3, period: 3.5, rotationDeg:  3),
-                end:   SwimParams(baseX: 70, amplitudeX: 50, amplitudeY: 12, period: 1.2, rotationDeg: 18)
-            )
+            // Deliberate long-period strokes.
+            return SwimParams(baseX: 0, amplitudeX: 8, amplitudeY: 3, period: 3.5, rotationDeg: 3)
         }
     }
 
-    private static func lerp(
-        start: SwimParams,
-        end: SwimParams,
-        fraction f: Double
-    ) -> SwimParams {
-        SwimParams(
-            baseX:               start.baseX               + CGFloat(f) * (end.baseX - start.baseX),
-            amplitudeX:          start.amplitudeX          + CGFloat(f) * (end.amplitudeX - start.amplitudeX),
-            amplitudeY:          start.amplitudeY          + CGFloat(f) * (end.amplitudeY - start.amplitudeY),
-            period:              start.period              + f * (end.period - start.period),
-            rotationDeg:         start.rotationDeg         + f * (end.rotationDeg - start.rotationDeg),
-            scalePulseAmplitude: start.scalePulseAmplitude + CGFloat(f) * (end.scalePulseAmplitude - start.scalePulseAmplitude),
-            scalePulsePeriod:    start.scalePulsePeriod    + f * (end.scalePulsePeriod - start.scalePulsePeriod)
-        )
-    }
 }

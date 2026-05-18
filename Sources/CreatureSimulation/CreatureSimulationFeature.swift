@@ -109,12 +109,12 @@ public struct CreatureSimulationFeature {
             self.activeKeyframe = nil
             self.motionArchetype = .fish
             // Seed exactly what `recomputeTargets()` deterministically
-            // produces for this default input set (no tank → .fish, steps
-            // fraction 0, motion on). Tank pushes inputs via `reduce(...)`
-            // on every action, so a divergent placeholder here makes the
-            // simulation "settle" on the first action and trips every
-            // exhaustive parent test. `.ambient` is the Reduce-Motion
-            // clamp baseline, not the motion-on resting pose.
+            // produces for this default input set (no tank → .fish calm
+            // idle). Tank pushes inputs via `reduce(...)` on every action,
+            // so a divergent placeholder here makes the simulation "settle"
+            // on the first action and trips every exhaustive parent test.
+            // Swim params are now a constant in-place idle (no step-driven
+            // translation/escalation) — progress is shown via scene parallax.
             self.swimParams = SwimParams.interpolated(
                 fraction: 0,
                 archetype: .fish,
