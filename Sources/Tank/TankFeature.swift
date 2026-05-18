@@ -916,6 +916,13 @@ struct CompletedTankContent: View {
     @Bindable var store: StoreOf<TankFeature>
     let tank: Tank
 
+    /// One-shot header entrance + the looping trophy-border gleam. Both are
+    /// re-seeded on every appearance (see `.onAppear`) and suppressed under
+    /// Reduce Motion (pure chrome polish — the header text + static border
+    /// still carry all the information).
+    @State private var headerIn = false
+    @State private var sheenAngle: Double = 0
+
     /// Theme flavor for the persistent completed-scene glow. The lightest
     /// gallery-gradient stop is an asset-catalog color (Light + Dark
     /// variants) so there are no raw RGB literals in code.
@@ -966,12 +973,50 @@ struct CompletedTankContent: View {
                             lineWidth: 2
                         )
                 }
+                .overlay {
+                    // Trophy-frame gleam: a narrow bright sector that orbits
+                    // the border as `sheenAngle` sweeps 0→360. Pure chrome
+                    // flourish — absent under Reduce Motion (the static
+                    // gradient border above remains the frame).
+                    if !store.reduceMotion {
+                        RoundedRectangle(cornerRadius: 24, style: .continuous)
+                            .strokeBorder(
+                                AngularGradient(
+                                    gradient: Gradient(stops: [
+                                        .init(color: .clear, location: 0.00),
+                                        .init(color: .clear, location: 0.42),
+                                        .init(color: .white.opacity(0.85), location: 0.50),
+                                        .init(color: .clear, location: 0.58),
+                                        .init(color: .clear, location: 1.00),
+                                    ]),
+                                    center: .center,
+                                    angle: .degrees(sheenAngle)
+                                ),
+                                lineWidth: 2
+                            )
+                            .blendMode(.screen)
+                            .allowsHitTesting(false)
+                    }
+                }
                 actions
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
         }
-        .onAppear { store.send(.completedSceneAppeared) }
+        .onAppear {
+            store.send(.completedSceneAppeared)
+            guard !store.reduceMotion else { return }
+            // Re-seed then play so both replay on every appearance
+            // (tab return, pop-back from Celebrate, relaunch).
+            headerIn = false
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.72)) {
+                headerIn = true
+            }
+            sheenAngle = 0
+            withAnimation(.linear(duration: 3.6).repeatForever(autoreverses: false)) {
+                sheenAngle = 360
+            }
+        }
     }
 
     private var topRow: some View {
@@ -1002,6 +1047,13 @@ struct CompletedTankContent: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        // Spring entrance on appearance. `scaleEffect`/`offset`/`opacity`
+        // are render transforms — the header keeps its layout slot, so the
+        // scene card below never jumps. Static (fully in place) under
+        // Reduce Motion.
+        .scaleEffect(store.reduceMotion ? 1 : (headerIn ? 1 : 0.9))
+        .opacity(store.reduceMotion ? 1 : (headerIn ? 1 : 0))
+        .offset(y: store.reduceMotion ? 0 : (headerIn ? 0 : 10))
     }
 
     private var actions: some View {
