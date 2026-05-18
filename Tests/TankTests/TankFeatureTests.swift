@@ -292,6 +292,106 @@ struct TankFeatureTests {
 
         await store.send(.daysPillTapped)
     }
+
+    // MARK: - Completed-tank "Celebrate"
+
+    @Test("celebrateTapped on a completed tank emits delegate(.openCompletionCelebration) for the archived record; tracks tankCelebrateTapped")
+    func celebrateTappedEmitsDelegate() async {
+        let completed = Self.activeTank(waterLogCount: 15, completedAt: Self.fixedNow)
+        let record = Self.galleryRecord(for: completed)
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: completed,
+            galleryRecords: [record],
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.celebrateTapped)
+        await store.receive(\.delegate.openCompletionCelebration, record)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .tankCelebrateTapped))])
+    }
+
+    @Test("celebrateTapped with no resolvable record (tank not completed) is a no-op")
+    func celebrateTappedNoOpWithoutRecord() async {
+        let store = Self.makeStore(currentTank: Self.activeTank(waterLogCount: 0))
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.celebrateTapped)
+        // `completedRecord` is nil (tank.isCompleted == false) → no delegate.
+    }
+
+    @Test("completedRecord resolves the archived record by tankID once the tank is completed")
+    func completedRecordResolvesByTankID() {
+        let completed = Self.activeTank(waterLogCount: 15, completedAt: Self.fixedNow)
+        let record = Self.galleryRecord(for: completed)
+        let other = Self.galleryRecord(
+            for: Self.activeTank(waterLogCount: 1, completedAt: Self.fixedNow),
+            id: UUID(uuidString: "DD000000-0000-0000-0000-0000000000FF")!,
+            tankID: UUID(uuidString: "BB000000-0000-0000-0000-0000000000FF")!
+        )
+        let state = TankFeature.State(
+            currentTank: Shared(value: completed),
+            lifetimeSteps: Shared(value: 0),
+            lifetimeTanksStarted: Shared(value: 1),
+            galleryRecords: Shared(value: [other, record]),
+            daysActive: Shared(value: [])
+        )
+        #expect(state.completedRecord == record)
+
+        let activeState = TankFeature.State(
+            currentTank: Shared(value: Self.activeTank(waterLogCount: 0)),
+            lifetimeSteps: Shared(value: 0),
+            lifetimeTanksStarted: Shared(value: 1),
+            galleryRecords: Shared(value: [record]),
+            daysActive: Shared(value: [])
+        )
+        #expect(activeState.completedRecord == nil)
+    }
+
+    @Test("completedSceneAppeared on a completed tank replays the bloom and starts the cancellable celebration beat")
+    func completedSceneAppearedReplaysBloom() async {
+        let completed = Self.activeTank(waterLogCount: 15, completedAt: Self.fixedNow)
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: completed,
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.completedSceneAppeared)
+        await store.receive(\.simulation.completionBloom)
+        #expect(store.state.simulation.activeStageTransition != nil)
+
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.simulation.stageTransitionFinished)
+        #expect(store.state.simulation.activeStageTransition == nil)
+
+        // `.completionBloom` on a completed tank also started the periodic
+        // celebration-beat loop. Turn Reduce Motion on, then let the next
+        // beat tick fire — the beat handler self-cancels the loop under RM,
+        // so the test can finish with no effect left in flight.
+        await store.send(.reduceMotionChanged(true))
+        await clock.advance(
+            by: .seconds(CreatureSimulationFeature.celebrationBeatInterval)
+        )
+        await store.receive(\.simulation.celebrationBeat)
+        await store.finish()
+        #expect(store.state.simulation.activeReaction == nil)
+    }
+
+    @Test("completedSceneAppeared on an in-progress tank is a no-op (no bloom)")
+    func completedSceneAppearedNoOpWhenActive() async {
+        let store = Self.makeStore(currentTank: Self.activeTank(waterLogCount: 0))
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.completedSceneAppeared)
+        // Tank not completed → guarded `.none`, no simulation effect.
+        #expect(store.state.simulation.activeStageTransition == nil)
+    }
 }
 
 // MARK: - Fixtures
@@ -344,6 +444,34 @@ extension TankFeatureTests {
         )
     }
 
+    /// Builds the archived record the completion handler would have written
+    /// for `tank` (matched back to it by `tankID`). `id` / `tankID` are
+    /// overridable so a test can seed a non-matching sibling record.
+    fileprivate static func galleryRecord(
+        for tank: Tank,
+        id: UUID = UUID(uuidString: "DD000000-0000-0000-0000-000000000009")!,
+        tankID: UUID? = nil,
+        daysToComplete: Int = 1
+    ) -> GalleryRecord {
+        GalleryRecord(
+            id: id,
+            tankID: tankID ?? tank.id,
+            tankOrdinal: tank.tankOrdinal,
+            creatureName: tank.companionName,
+            species: tank.companionSpecies,
+            theme: tank.companionSpecies.theme,
+            journeyID: tank.journeyID,
+            waterSegmentsPerBar: tank.waterSegmentsPerBar,
+            stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
+            startedAt: tank.startedAt,
+            completedAt: tank.completedAt ?? fixedNow,
+            daysToComplete: daysToComplete,
+            totalSteps: 50_000,
+            totalWaterLogs: tank.waterLogs.count,
+            seed: 1
+        )
+    }
+
     fileprivate static func makeStore(
         currentTank: Tank? = nil,
         lifetimeSteps: Int = 0,
@@ -353,7 +481,8 @@ extension TankFeatureTests {
         now: Date = fixedNow,
         uuid: UUIDGenerator = .incrementing,
         hydrationRepository: any HydrationRepository = UnimplementedHydrationRepository(),
-        continuousClock: any Clock<Duration> = ImmediateClock()
+        continuousClock: any Clock<Duration> = ImmediateClock(),
+        recorder: RecordingAnalyticsProvider? = nil
     ) -> TestStoreOf<TankFeature> {
         let initialState = TankFeature.State(
             currentTank: Shared(value: currentTank),
@@ -381,8 +510,11 @@ extension TankFeatureTests {
             // Empty-provider impl so the `.analytics` modifier's `.run`
             // completes immediately. `InertAnalyticsService` suspends
             // forever, which leaves every tracked action in-flight and
-            // fails TestStore's exhaustive-effects check.
-            $0.analyticsService     = AnalyticsServiceImpl(providers: [])
+            // fails TestStore's exhaustive-effects check. Tests that assert
+            // emitted events pass a `RecordingAnalyticsProvider`.
+            $0.analyticsService     = AnalyticsServiceImpl(
+                providers: [recorder].compactMap { $0 }
+            )
             // Default ImmediateClock is inert for the existing suite (no
             // TankFeature test triggers a clock effect); the stage-transition
             // forwarding test injects a TestClock to control the

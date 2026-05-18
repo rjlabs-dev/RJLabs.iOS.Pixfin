@@ -57,14 +57,14 @@
         }
       }
     },
-    "Tank.Completion.CTA.StartNew" : {
-      "comment" : "Primary CTA on the completion celebration screen — opens the new-tank flow",
+    "Tank.Completion.CTA.Celebrate" : {
+      "comment" : "Primary CTA on the completed tank scene — pushes the celebration screen for the archived creature",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start a new tank"
+            "value" : "Celebrate"
           }
         }
       }
@@ -105,26 +105,14 @@
         }
       }
     },
-    "Tank.Completion.Stat.DaysToComplete" : {
-      "comment" : "Caption under the days-to-complete stat tile on the completion screen",
+    "Tank.Completion.Subtitle" : {
+      "comment" : "Secondary line under the 'Tank complete!' title on the completed tank scene",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "days to complete"
-          }
-        }
-      }
-    },
-    "Tank.Completion.Stat.WaterLogs" : {
-      "comment" : "Caption under the water-logs stat tile on the completion screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "water logs"
+            "value" : "Your creature has fully matured."
           }
         }
       }

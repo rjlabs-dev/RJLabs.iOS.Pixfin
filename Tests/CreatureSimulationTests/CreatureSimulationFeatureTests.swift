@@ -448,6 +448,222 @@ struct CreatureSimulationFeatureTests {
         #expect(recorded == [])
     }
 
+    // MARK: - .completionBloom lifecycle
+
+    @Test("completionBloom replays the flourish at the terminal stage, sleeps the duration, clears; not tracked")
+    func completionBloomFiresTerminalFlourish() async {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            waterSegment: 4,
+            stepsSegment: 5,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false
+        )
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = clock
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // goldfish → 5 stages → terminal index 4 ("mature").
+        let terminal = StageTransition(stage: Self.fishStages[4], index: 4)
+        await store.send(.completionBloom) {
+            $0.activeStageTransition = terminal
+        }
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.stageTransitionFinished) {
+            $0.activeStageTransition = nil
+        }
+
+        await store.finish()
+        // TankFeature owns the canonical completion analytic
+        // (`tankArchivedToGallery`); the simulation must not double-track.
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("completionBloom while a transition is already active is a guarded no-op (water-bar-second case)")
+    func completionBloomNoOpWhileTransitioning() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            waterSegment: 4,
+            stepsSegment: 5,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false
+        )
+        // The water bar landed its final segment second → the mature
+        // stage transition is already playing; completion must not restart it.
+        initial.activeStageTransition = StageTransition(stage: Self.fishStages[4], index: 4)
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = TestClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.completionBloom)
+        // Guarded — no state change, no timer effect.
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("completionBloom with no tank is a no-op")
+    func completionBloomNoOpWithoutTank() async {
+        let store = TestStore(initialState: CreatureSimulationFeature.State()) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = TestClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.completionBloom)
+        // No currentTank → guarded out before touching state or effects.
+
+        await store.finish()
+    }
+
+    // MARK: - Celebration swim profile (#2a)
+
+    @Test("completed tank → livelier celebration swim; reduce-motion or active tank → calm idle")
+    func celebrationSwimProfile() {
+        var celebrating = CreatureSimulationFeature.State()
+        celebrating.reduce(
+            tank: Self.completedTank(species: Self.goldfish),
+            waterSegment: 4,
+            stepsSegment: 5,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false
+        )
+        #expect(celebrating.swimParams == SwimParams.celebration(for: .fish))
+
+        var reduceMotion = CreatureSimulationFeature.State()
+        reduceMotion.reduce(
+            tank: Self.completedTank(species: Self.goldfish),
+            waterSegment: 4,
+            stepsSegment: 5,
+            journey: Self.freshwaterDrift,
+            reduceMotion: true
+        )
+        #expect(
+            reduceMotion.swimParams
+                == SwimParams.interpolated(fraction: 1, archetype: .fish, reduceMotion: true)
+        )
+
+        var active = CreatureSimulationFeature.State()
+        active.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            waterSegment: 0,
+            stepsSegment: 0,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false
+        )
+        #expect(
+            active.swimParams
+                == SwimParams.interpolated(fraction: 0, archetype: .fish, reduceMotion: false)
+        )
+    }
+
+    // MARK: - Celebration beat (#2b)
+
+    @Test("celebrationBeat on a completed tank plays a gentle joyful reaction; not tracked")
+    func celebrationBeatPlaysGentleReaction() async {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.completedTank(species: Self.goldfish),
+            waterSegment: 4,
+            stepsSegment: 5,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false
+        )
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = clock
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(LCRNG(seed: 1))
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // Sent directly (not via .completionBloom) so no loop is started —
+        // this isolates the beat handler to a single finite reaction.
+        await store.send(.celebrationBeat)
+        let picked = store.state.activeReaction
+        #expect(picked != nil)
+        #expect(Reaction.celebrationBeats.contains(picked ?? .fart))
+
+        await clock.advance(by: (picked ?? .wiggle).duration)
+        await store.receive(\.reactionFinished)
+        #expect(store.state.activeReaction == nil)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("celebrationBeat on a non-completed tank self-cancels the loop and plays nothing")
+    func celebrationBeatSelfCancelsWhenNotCompleted() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            waterSegment: 0,
+            stepsSegment: 0,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false
+        )
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = TestClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.celebrationBeat)
+        // Guard fails (tank not completed) → returns .cancel(id:), no
+        // reaction set, nothing tracked.
+        #expect(store.state.activeReaction == nil)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("celebrationBeat while a reaction is active skips the beat (doesn't fight it)")
+    func celebrationBeatSkipsWhenReactionActive() async {
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.completedTank(species: Self.goldfish),
+            waterSegment: 4,
+            stepsSegment: 5,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false
+        )
+        initial.activeReaction = .wiggle
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = TestClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.celebrationBeat)
+        // Guard `activeReaction == nil` fails → .none; the preset reaction
+        // is left untouched.
+        #expect(store.state.activeReaction == .wiggle)
+
+        await store.finish()
+    }
+
     @Test("creatureTapped while a stage transition is active is a guarded no-op (still tracked)")
     func creatureTappedNoOpDuringStageTransition() async {
         let recorder = RecordingAnalyticsProvider()
@@ -681,6 +897,14 @@ extension CreatureSimulationFeatureTests {
             decorPlacements: [],
             completedAt: nil
         )
+    }
+
+    /// Same tank, marked completed — drives the celebration swim profile
+    /// and the periodic celebration beat.
+    fileprivate static func completedTank(species: Species) -> Tank {
+        var tank = activeTank(species: species)
+        tank.completedAt = Date(timeIntervalSinceReferenceDate: 86_400)
+        return tank
     }
 }
 

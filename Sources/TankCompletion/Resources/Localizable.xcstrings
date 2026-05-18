@@ -1,0 +1,78 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "TankCompletion.CTA.StartNew" : {
+      "comment" : "Primary CTA on the celebration screen — collapses the screen and opens the new-tank flow",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a new tank"
+          }
+        }
+      }
+    },
+    "TankCompletion.Header" : {
+      "comment" : "Celebratory title at the top of the pushed tank-completion celebration screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tank complete!"
+          }
+        }
+      }
+    },
+    "TankCompletion.Stat.Days" : {
+      "comment" : "Caption under the days-to-complete stat cell on the celebration screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days to complete"
+          }
+        }
+      }
+    },
+    "TankCompletion.Stat.Steps" : {
+      "comment" : "Caption under the total-steps stat cell on the celebration screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "total steps"
+          }
+        }
+      }
+    },
+    "TankCompletion.Stat.WaterLogs" : {
+      "comment" : "Caption under the water-logs stat cell on the celebration screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "water logs"
+          }
+        }
+      }
+    },
+    "TankCompletion.Subtitle" : {
+      "comment" : "Secondary line under the celebration header",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature is fully grown."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

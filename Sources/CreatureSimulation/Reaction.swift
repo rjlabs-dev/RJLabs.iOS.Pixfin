@@ -66,6 +66,16 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
         allCases.filter { $0 != .fart }
     }
 
+    /// Curated subset played on the periodic "celebration beat" while a tank
+    /// is completed — only the gentle, *joyful* reads. Excludes startled /
+    /// big-displacement / easter-egg reactions (`dart`, `startleRecoil`,
+    /// `leap`, `flip`, `boop`, `fart`) so an unprompted ambient flourish
+    /// never looks like alarm or clips the card. Same injected-RNG pick as
+    /// the tap pool, so tests stay deterministic.
+    public static var celebrationBeats: [Reaction] {
+        [.wiggle, .bob, .loop]
+    }
+
     /// How long the reducer holds `activeReaction` before clearing it.
     ///
     /// **Each value is the SKAction's total run time plus a ~200ms+

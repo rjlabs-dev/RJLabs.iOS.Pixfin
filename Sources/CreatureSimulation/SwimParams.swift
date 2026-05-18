@@ -119,4 +119,48 @@ public struct SwimParams: Hashable, Sendable {
         }
     }
 
+    /// A livelier "the creature is thriving" profile used while the tank is
+    /// completed (and Reduce Motion is off). Same in-place, centered idle —
+    /// it still does NOT translate across the tank or change size — but with
+    /// a shorter period and larger sway / tilt / a gentle buoyancy breath so
+    /// the creature visibly reads as energetic and happy rather than calmly
+    /// idling. Tuned per archetype to stay anatomically natural (no
+    /// mascot-style bouncing): a seahorse stays comparatively reserved even
+    /// when celebrating; a fish/squid gets noticeably more animated.
+    public static func celebration(for archetype: MotionArchetype) -> SwimParams {
+        switch archetype {
+        case .fish:
+            return SwimParams(
+                baseX: 0, amplitudeX: 14, amplitudeY: 7, period: 1.5, rotationDeg: 7,
+                scalePulseAmplitude: 0.035, scalePulsePeriod: 1.1
+            )
+
+        case .octopus:
+            return SwimParams(
+                baseX: 0, amplitudeX: 8, amplitudeY: 10, period: 1.9, rotationDeg: 3,
+                scalePulseAmplitude: 0.05, scalePulsePeriod: 1.2
+            )
+
+        case .jellyfish:
+            // Excited bell-pulse — bigger, quicker than the calm idle pulse.
+            return SwimParams(
+                baseX: 0, amplitudeX: 3, amplitudeY: 9, period: 1.8, rotationDeg: 0,
+                scalePulseAmplitude: 0.10, scalePulsePeriod: 0.9
+            )
+
+        case .seahorse:
+            // Famously slow even when thriving — keep it modest.
+            return SwimParams(
+                baseX: 0, amplitudeX: 2, amplitudeY: 5, period: 2.6, rotationDeg: 3,
+                scalePulseAmplitude: 0.03, scalePulsePeriod: 1.3
+            )
+
+        case .squid:
+            return SwimParams(
+                baseX: 0, amplitudeX: 16, amplitudeY: 6, period: 2.2, rotationDeg: 6,
+                scalePulseAmplitude: 0.03, scalePulsePeriod: 1.2
+            )
+        }
+    }
+
 }

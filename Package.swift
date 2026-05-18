@@ -25,6 +25,7 @@ let package = Package(
         .library(name: "CreatureSimulation",  targets: ["CreatureSimulation"]),
         .library(name: "CreatureDetail",      targets: ["CreatureDetail"]),
         .library(name: "DecorStore",          targets: ["DecorStore"]),
+        .library(name: "TankCompletion",      targets: ["TankCompletion"]),
         .library(name: "Tank",                targets: ["Tank"]),
         .library(name: "AppRoot",             targets: ["AppRoot"]),
         .library(name: "Root",                targets: ["Root"]),
@@ -237,6 +238,17 @@ let package = Package(
         ),
 
         .target(
+            name: "TankCompletion",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "Analytics",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        .target(
             name: "Tank",
             dependencies: [
                 "Models",
@@ -249,6 +261,7 @@ let package = Package(
                 "Paywall",
                 "CreatureSimulation",
                 "DecorStore",
+                "TankCompletion",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -435,6 +448,18 @@ let package = Package(
             ]
         ),
         .testTarget(
+            name: "TankCompletionTests",
+            dependencies: [
+                "TankCompletion",
+                "Models",
+                "SharedUI",
+                "AppTesting",
+                "Analytics",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
             name: "TankTests",
             dependencies: [
                 "Tank",
@@ -450,6 +475,7 @@ let package = Package(
                 "CreatureSimulation",
                 "CreatureDetail",
                 "DecorStore",
+                "TankCompletion",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
                 .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),

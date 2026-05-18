@@ -5,6 +5,7 @@ import ComposableArchitecture
 import Foundation
 import Models
 import Paywall
+import TankCompletion
 import Testing
 
 @testable import Tank
@@ -26,6 +27,22 @@ struct TankNavigationStackFeatureTests {
         .defaultJourney(for: .tropicalReef)
     private static let goldfish = BundledSpeciesRepository.shared
         .species(in: .freshwater)[0]
+
+    private static let galleryRecord = GalleryRecord(
+        id: UUID(uuidString: "EE000000-0000-0000-0000-000000000001")!,
+        tankID: UUID(uuidString: "EE000000-0000-0000-0000-000000000002")!,
+        tankOrdinal: 1,
+        creatureName: "Goldie",
+        species: goldfish,
+        theme: .freshwater,
+        journeyID: "freshwater_drift",
+        startedAt: Date(timeIntervalSinceReferenceDate: 0),
+        completedAt: Date(timeIntervalSinceReferenceDate: 86_400),
+        daysToComplete: 1,
+        totalSteps: 50_000,
+        totalWaterLogs: 15,
+        seed: 1
+    )
 
     private static func makeStore(
         _ initialState: TankNavigationStackFeature.State = .init()
@@ -229,6 +246,44 @@ struct TankNavigationStackFeatureTests {
         // `.newTankConfirmed`); that commit is exhaustively covered in
         // TankFeatureTests. Here we only lock the path-collapse contract.
         #expect(store.state.path.isEmpty)
+
+        await store.finish()
+    }
+
+    // MARK: - Completion celebration
+
+    @Test("tank .openCompletionCelebration → pushes the celebration screen for the archived record")
+    func openCompletionCelebrationPushesScreen() async {
+        let store = Self.makeStore()
+
+        await store.send(.tank(.delegate(.openCompletionCelebration(Self.galleryRecord)))) {
+            $0.path.append(.tankCompletion(
+                TankCompletionFeature.State(record: Self.galleryRecord)
+            ))
+        }
+
+        await store.finish()
+    }
+
+    @Test("celebration .startNewTankRequested → collapses the screen and re-enters the new-tank flow at theme")
+    func celebrationStartNewCollapsesAndReopensFlow() async {
+        var initial = TankNavigationStackFeature.State()
+        initial.path.append(.tankCompletion(
+            TankCompletionFeature.State(record: Self.galleryRecord)
+        ))
+        let store = Self.makeStore(initial)
+        let id = store.state.path.ids[0]
+
+        await store.send(.path(.element(
+            id: id,
+            action: .tankCompletion(.delegate(.startNewTankRequested))
+        ))) {
+            $0.path = StackState()
+            $0.path.append(.themePicker(ThemePickerFeature.State(selectedTheme: .freshwater)))
+        }
+        // Net: the celebration element is gone and the new-tank flow's
+        // theme step is the only thing on the path.
+        #expect(store.state.path.count == 1)
 
         await store.finish()
     }

@@ -90,6 +90,17 @@ public struct TankFeature {
             guard let tank = currentTank else { return .empty }
             return tank.isCompleted ? .completed : .active
         }
+
+        /// The gallery record for the currently-completed tank, if any.
+        /// Derived (not stored) so it survives relaunch with no extra
+        /// persisted state: archiving is automatic at completion and the
+        /// gallery is append-only, so the record for `currentTank` is always
+        /// resolvable by its unique `tankID`. Drives the completed-scene
+        /// "Celebrate" affordance and the celebration-screen payload.
+        public var completedRecord: GalleryRecord? {
+            guard let tank = currentTank, tank.isCompleted else { return nil }
+            return galleryRecords.first { $0.tankID == tank.id }
+        }
     }
 
     @CasePathable
@@ -107,10 +118,17 @@ public struct TankFeature {
         // Lifecycle
         case onLoad
         case entitlementResolved(Entitlement)
+        /// The completed-tank scene became visible (initial completion, tab
+        /// return, pop-back from the celebration screen, or relaunch onto a
+        /// completed tank). Replays the in-scene bloom so the moment lands
+        /// every time — completion detection is one-shot and never re-fires
+        /// on load, so without this the scene is visually identical to an
+        /// in-progress tank.
+        case completedSceneAppeared
 
         // User-initiated
         case createFirstTankTapped
-        case startNewTankTapped
+        case celebrateTapped
         case quickAddWaterTapped
         case viewWaterLogsTapped
         case decorTapped
@@ -164,6 +182,11 @@ public struct TankFeature {
         /// (`ThemePickerFeature` → `SpeciesPickerFeature` → `CreatureNamingFeature`)
         /// onto its path, starting with the theme step.
         case openNewTankFlow
+        /// "Celebrate" tapped on the completed tank scene — parent
+        /// (TankNavigationStack) pushes the celebration screen for the
+        /// already-archived record. Pure navigation; the gallery write
+        /// happened automatically at the completion instant.
+        case openCompletionCelebration(GalleryRecord)
     }
 
     // MARK: Localized constants (exposed for tests per the bundle-resolution rule)
@@ -244,12 +267,31 @@ extension TankFeature {
             state.entitlement = entitlement
             return .none
 
+        case .completedSceneAppeared:
+            // Re-fire the in-scene bloom on every appearance of the
+            // completed scene. CreatureSimulation guards against stacking
+            // (`activeStageTransition == nil`), so the bloom fired at the
+            // completion instant isn't restarted, and a non-completed tank
+            // (defensive) does nothing.
+            guard state.currentTank?.isCompleted == true else { return .none }
+            return .send(.simulation(.completionBloom))
+
         // MARK: New-tank flow entry points
 
-        case .createFirstTankTapped, .startNewTankTapped:
+        case .createFirstTankTapped:
             // Parent (TankNavigationStack) intercepts this delegate and
             // pushes the ThemePicker (newTank mode) onto its stack path.
             return .send(.delegate(.openNewTankFlow))
+
+        case .celebrateTapped:
+            // "Celebrate" on the completed tank scene. The record was
+            // archived automatically at the completion instant, so this is
+            // pure navigation — hand the resolved record up for the parent
+            // to push the celebration screen. Guarded: if the record can't
+            // be resolved (not completed / not yet archived) this is a
+            // no-op rather than pushing an empty screen.
+            guard let record = state.completedRecord else { return .none }
+            return .send(.delegate(.openCompletionCelebration(record)))
 
         case let .newTankConfirmed(theme, journey, species, name):
             // Journey is now explicit — picked by the user in the
@@ -475,6 +517,12 @@ extension TankFeature {
             return .merge(
                 pushEffect,
                 reviewEffect,
+                // In-scene bloom. Covers the steps-bar-lands-second case
+                // (creature already mature, no fresh stage advance fires
+                // here); the water-bar-lands-second case already played the
+                // final stage transition and the simulation guards against
+                // double-firing.
+                .send(.simulation(.completionBloom)),
                 .send(.delegate(.tankCompleted(completedTank)))
             )
 
@@ -557,8 +605,8 @@ extension TankFeature {
         case .createFirstTankTapped:
             return [.track(.init(id: .tankCreateFirstTapped))]
 
-        case .startNewTankTapped:
-            return [.track(.init(id: .tankStartNewTapped))]
+        case .celebrateTapped:
+            return [.track(.init(id: .tankCelebrateTapped))]
 
         case .quickAddWaterTapped:
             return [.track(.init(id: .tankQuickAddWaterTapped))]
@@ -856,25 +904,62 @@ struct CompletedTankContent: View {
     @Bindable var store: StoreOf<TankFeature>
     let tank: Tank
 
-    @Dependency(\.date.now) private var now
+    /// Theme flavor for the persistent completed-scene glow. The lightest
+    /// gallery-gradient stop is an asset-catalog color (Light + Dark
+    /// variants) so there are no raw RGB literals in code.
+    private var completedTint: Color {
+        tank.companionSpecies.theme.galleryGradientColors.first ?? .white
+    }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
                 topRow
-                CompletionCelebrationView(
-                    tank: tank,
-                    daysToComplete: TankDayCounter.dayNumber(
-                        startedAt: tank.startedAt,
-                        now: tank.completedAt ?? now
-                    ),
-                    onStartNewTapped: { store.send(.startNewTankTapped) },
-                    onShareTapped:    { store.send(.shareCompletionTapped) }
-                )
+                header
+                // The live scene stays mounted — the matured creature keeps
+                // swimming in the now-thriving tank — but a sustained
+                // aquatic celebration aura (radiant glow + rising bubbles,
+                // Reduce-Motion-safe) is held over it so the screen reads as
+                // a celebration, not a mid-game tank. The transient in-scene
+                // bloom (replayed on appearance via `.onAppear` below) layers
+                // on top of this; the halo + bright border frames the card.
+                ZStack {
+                    CreatureSimulationView(
+                        store: store.scope(state: \.simulation, action: \.simulation)
+                    )
+                    CompletionAuraView(
+                        theme: tank.companionSpecies.theme,
+                        reduceMotion: store.reduceMotion
+                    )
+                }
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 240, idealHeight: 280)
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .background {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .fill(completedTint.opacity(0.55))
+                        .blur(radius: 18)
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [
+                                    .white.opacity(0.75),
+                                    completedTint.opacity(0.65),
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 2
+                        )
+                }
+                actions
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
         }
+        .onAppear { store.send(.completedSceneAppeared) }
     }
 
     private var topRow: some View {
@@ -888,6 +973,49 @@ struct CompletedTankContent: View {
                 onDecorTap:    { store.send(.decorPillTapped) },
                 onDaysTap:     { store.send(.daysPillTapped) }
             )
+        }
+    }
+
+    private var header: some View {
+        VStack(spacing: 6) {
+            Text("Tank.Completion.Hero", bundle: .module)
+                .font(.title.bold())
+                .multilineTextAlignment(.center)
+            Text(verbatim: tank.companionName)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(.tint)
+            Text("Tank.Completion.Subtitle", bundle: .module)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var actions: some View {
+        VStack(spacing: 8) {
+            Button {
+                store.send(.celebrateTapped)
+            } label: {
+                Text("Tank.Completion.CTA.Celebrate", bundle: .module)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 4)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+
+            Button {
+                store.send(.shareCompletionTapped)
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "square.and.arrow.up")
+                    Text("Tank.Completion.CTA.Share", bundle: .module)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.regular)
         }
     }
 }

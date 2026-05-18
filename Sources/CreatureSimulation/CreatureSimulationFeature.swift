@@ -162,11 +162,20 @@ public struct CreatureSimulationFeature {
                 .map { MotionArchetype.archetype(for: $0.companionSpecies) }
                 ?? .fish
 
-            self.swimParams = SwimParams.interpolated(
-                fraction: stepsFraction,
-                archetype: motionArchetype,
-                reduceMotion: reduceMotion
-            )
+            // While the tank is completed the creature switches to the
+            // livelier "thriving" profile so it visibly celebrates instead
+            // of calmly idling. Suppressed under Reduce Motion (the extra
+            // sway/tilt is added motion); the other completion cues — header,
+            // aura, persistent border — still carry the "complete" read, so
+            // RM users lose no information.
+            let celebrating = (currentTank?.isCompleted == true) && !reduceMotion
+            self.swimParams = celebrating
+                ? SwimParams.celebration(for: motionArchetype)
+                : SwimParams.interpolated(
+                    fraction: stepsFraction,
+                    archetype: motionArchetype,
+                    reduceMotion: reduceMotion
+                )
         }
     }
 
@@ -203,9 +212,34 @@ public struct CreatureSimulationFeature {
         /// next advance to animate).
         case stageTransitionFinished
 
+        /// Forwarded by the parent when the tank completes (both bars at
+        /// their terminal segment). Replays the stage-transition glow +
+        /// bubble flourish at the creature's terminal stage. Needed for the
+        /// steps-bar-lands-second case (creature already mature, no fresh
+        /// stage advance fires at the completion instant); the
+        /// water-bar-lands-second case already played the final stage
+        /// transition, and the `activeStageTransition == nil` guard means
+        /// completion never double-fires the flourish.
+        case completionBloom
+
+        /// Internal — fired on a repeating cadence while the tank is
+        /// completed (started by `.completionBloom`). Plays a gentle joyful
+        /// reaction so the creature periodically celebrates instead of only
+        /// idling. Self-cancels once the tank is no longer completed or
+        /// Reduce Motion is enabled.
+        case celebrationBeat
+
         /// Sheet plumbing for the long-press detail.
         case creatureDetail(PresentationAction<CreatureDetailFeature.Action>)
     }
+
+    /// Seconds between celebration beats while a tank is completed.
+    /// `public` so tests (which `import CreatureSimulation` without
+    /// `@testable`) can drive the loop deterministically, mirroring
+    /// `StageTransition.duration`.
+    public static let celebrationBeatInterval: Double = 7
+
+    private enum CancelID { case celebrationBeat }
 
     // MARK: Dependencies
 
@@ -277,6 +311,81 @@ public struct CreatureSimulationFeature {
             case .stageTransitionFinished:
                 state.activeStageTransition = nil
                 return .none
+
+            case .completionBloom:
+                guard let species = state.currentTank?.companionSpecies else {
+                    return .none
+                }
+
+                var effects: [Effect<Action>] = []
+
+                // One-shot bloom: reuse the stage-transition vocabulary at
+                // the terminal stage. Skipped if a transition is already in
+                // flight (the water bar landed its final segment second, so
+                // the mature cross-fade is still playing — that path already
+                // blooms). Otherwise (steps bar landed second; creature
+                // already mature) cross-fading to the already-current
+                // terminal sprite reads as a glow/bubble pulse.
+                if state.activeStageTransition == nil {
+                    let terminalIndex = max(0, species.stageCount - 1)
+                    let stage = species.growthStage(forWaterSegment: terminalIndex)
+                    state.activeStageTransition = StageTransition(
+                        stage: stage,
+                        index: terminalIndex
+                    )
+                    effects.append(.run { [duration = StageTransition.duration, clock] send in
+                        try? await clock.sleep(for: duration)
+                        await send(.stageTransitionFinished)
+                    })
+                }
+
+                // Sustained periodic "joyful beat" so the creature keeps
+                // celebrating, not just at the completion instant. Started
+                // independently of the bloom guard above (the water-bar-
+                // second case still needs the beat). Suppressed under Reduce
+                // Motion — the added reactions are motion the other
+                // completion cues don't need. `cancelInFlight` keeps a single
+                // loop across re-appearances; it self-cancels via
+                // `.celebrationBeat` once the tank is no longer completed.
+                if state.currentTank?.isCompleted == true, !state.reduceMotion {
+                    effects.append(
+                        .run { [clock] send in
+                            while !Task.isCancelled {
+                                try? await clock.sleep(
+                                    for: .seconds(Self.celebrationBeatInterval)
+                                )
+                                if Task.isCancelled { break }
+                                await send(.celebrationBeat)
+                            }
+                        }
+                        .cancellable(id: CancelID.celebrationBeat, cancelInFlight: true)
+                    )
+                }
+
+                if effects.isEmpty { return .none }
+                return .merge(effects)
+
+            case .celebrationBeat:
+                // Self-cancel once the tank is no longer completed (a new
+                // tank was started) or Reduce Motion was switched on.
+                guard state.currentTank?.isCompleted == true,
+                      !state.reduceMotion
+                else { return .cancel(id: CancelID.celebrationBeat) }
+                // Don't fight an in-flight reaction or stage transition —
+                // skip this beat; the loop continues for the next one.
+                guard state.activeReaction == nil,
+                      state.activeStageTransition == nil
+                else { return .none }
+                // Gentle joyful pick, same injected-RNG path as a tap so
+                // tests stay deterministic; reuses the reaction lifecycle.
+                let reaction = withRandomNumberGenerator {
+                    Reaction.celebrationBeats.randomElement(using: &$0) ?? .wiggle
+                }
+                state.activeReaction = reaction
+                return .run { [duration = reaction.duration, clock] send in
+                    try? await clock.sleep(for: duration)
+                    await send(.reactionFinished)
+                }
 
             case .creatureLongPressed:
                 // Defensive: long-press without an active tank shouldn't be
