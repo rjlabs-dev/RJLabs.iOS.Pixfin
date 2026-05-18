@@ -577,6 +577,46 @@ Button {
 
 …replace with `Button(role: .close) { store.send(.closeTapped) }` and delete the `<Feature>.CTA.Close` xcstrings entry.
 
+### 6.8 Reduce Motion
+
+> **Any feature with motion or animation must honor `accessibilityReduceMotion`.** Observe it once in the view, thread it through `State`, and gate motion in the render layer from state — never read `UIAccessibility` / `UITraitCollection` / the environment from inside a reducer or an SKScene.
+
+The flow mirrors every other external input — one-way and testable:
+
+```swift
+// View: observe the environment, forward it into the reducer.
+@Environment(\.accessibilityReduceMotion) private var reduceMotion
+// ...
+.onChange(of: reduceMotion, initial: true) { _, new in
+    store.send(.reduceMotionChanged(new))
+}
+```
+
+```swift
+// Feature: store it on State; push it into children via reduce(...),
+// the same as any other input — children never read the environment.
+case let .reduceMotionChanged(value):
+    state.reduceMotion = value
+    return .none
+```
+
+The render layer (SpriteKit scene, SwiftUI animation) reads `state.reduceMotion` and gates motion from it. The reference path is `TankView` → `TankFeature` → `CreatureSimulationFeature` → `TankScene`: the view observes the trait, the parent pushes it into the simulation child via `reduce(...)`, and the scene reads `state.reduceMotion` to suppress the step-driven parallax while the reducer-owned targets stay deterministic.
+
+**What to suppress vs. keep.** Reduce Motion targets *vection* — motion that simulates self-movement or can trigger vestibular discomfort, not animation in general:
+
+- **Suppress:** large translational moves, full-field or coherent-direction parallax / optical flow, big scale / slide / spring transitions — anything that reads as "the world is moving past you."
+- **Keep:** small, incoherent, ambient motion (subtle fades, gentle independent particles, a slow idle wiggle). The test is "could this read as self-motion," not "does this move at all."
+
+**Always preserve an equivalent non-motion representation of the same information.** If a motion conveys state or progress, suppressing it under Reduce Motion must not leave those users with *less information* — the same signal has to remain through a non-motion channel (a color / gradient / opacity shift, a bar, a label, a count). Example: the journey-progress cue is a coherent particle flow (suppressed under RM), but the keyframe-driven backdrop hue/gradient still advances with progress and the steps bar is unchanged, so RM users still perceive progress — just without the optical flow.
+
+**Testing.** Because `reduceMotion` lives on `State`, reducer tests assert the RM path deterministically (e.g. derived motion targets are identical / clamped when `reduceMotion: true`) — do this for any feature whose state derives motion. When the motion is purely render-side (an SKScene transform with no reducer-observable effect) there is no unit/snapshot surface: say so explicitly in the change and verify manually with Reduce Motion toggled both ways (Settings → Accessibility → Motion → Reduce Motion, or Xcode's Environment Overrides).
+
+**Anti-patterns:**
+
+- ❌ Reading `UIAccessibility.isReduceMotionEnabled` / `traitCollection` inside a reducer or SKScene. Thread it through `State` so it stays one-way and testable.
+- ❌ Suppressing a motion cue under Reduce Motion and leaving nothing in its place — that's an information regression, not an accessibility win.
+- ❌ Treating Reduce Motion as "disable all animation." Gentle ambient / idle motion is fine; only vection-inducing motion is in scope.
+
 ---
 
 ## 7. The `*NavigationStackFeature` pattern
@@ -1792,6 +1832,7 @@ Each catalog is added to *its own target's* resources — they don't collide bec
 - [ ] If the feature is presentable from anywhere (paywall, encyclopedia), it depends on **zero other feature targets**.
 - [ ] Unit tests are **exhaustive** (no `exhaustivity = .off`): every `Action` case that mutates state has a `TestStore.send { $0.foo = ... }` covering it; every effect has `TestStore.receive` for both success and failure paths (per §13.1).
 - [ ] Snapshot tests in both light and dark, both iPhone and iPad size classes (per STACK.md §10 and §13.2).
+- [ ] If the feature has motion/animation, `accessibilityReduceMotion` is observed in the view and threaded through `State` (never read from `UIAccessibility`/`traitCollection` in a reducer or scene); vection-inducing motion is suppressed under it with an equivalent non-motion cue preserved; the RM path has a reducer test, or the change explicitly flags it as render-side manual-verify (per §6.8).
 - [ ] If the feature has user-facing strings, the catalog is at `Sources/<Feature>/Resources/Localizable.xcstrings` and every `Text` / `Label` call passes `bundle: .module` (per §14.1). Strings used by the reducer (e.g. `state.errorMessage`) are exposed as `static let` constants on the feature for tests to reference (per §14.2).
 - [ ] If the feature emits analytics events, you appended `.analytics { state, action in ... }` to the reducer body, added new cases (with explicit `snake_case` raw values) to `Sources/Analytics/AnalyticsModels.swift`, and added `"Analytics"` to the feature target's dependencies in `Package.swift` (per §10.6).
 - [ ] One-shot startup actions (analytics screen events, initial loads, etc.) are dispatched from the view via `.onLoad { store.send(.onLoad) }` from `SharedUI/View+Convenience.swift` — never raw `.task` or `.onAppear` (per §10.6).

@@ -207,8 +207,16 @@ final class TankScene: SKScene {
 
         guard let state = store?.state else { return }
 
-        applyFarPlane(stepsFraction: state.stepsFraction, time: elapsed)
-        applyParticles(state.activeKeyframe?.particleConfig, stepsFraction: state.stepsFraction)
+        applyFarPlane(
+            stepsFraction: state.stepsFraction,
+            time: elapsed,
+            reduceMotion: state.reduceMotion
+        )
+        applyParticles(
+            state.activeKeyframe?.particleConfig,
+            stepsFraction: state.stepsFraction,
+            reduceMotion: state.reduceMotion
+        )
         applyCreature(state, time: elapsed)
         applyReaction(state.activeReaction)
 
@@ -231,8 +239,15 @@ final class TankScene: SKScene {
     /// tick), updates birth rate + speed from the per-tick intensity, and
     /// biases a horizontal "current" by `stepsFraction` so the medium
     /// streams *past* the centered creature — the primary parallax cue that
-    /// reads as "moving forward as you walk."
-    private func applyParticles(_ config: ParticleConfig?, stepsFraction: Double) {
+    /// reads as "moving forward as you walk." Under Reduce Motion the
+    /// step-driven current is suppressed (the emitter keeps only its
+    /// intrinsic kind motion), so the journey is never conveyed via
+    /// translation — consistent with the calm, non-translating creature.
+    private func applyParticles(
+        _ config: ParticleConfig?,
+        stepsFraction: Double,
+        reduceMotion: Bool
+    ) {
         guard let config else {
             particleEmitter?.removeFromParent()
             particleEmitter = nil
@@ -259,7 +274,8 @@ final class TankScene: SKScene {
         // bioluminescence) carry no intrinsic xAcceleration, so driving it
         // directly is correct; a future kind with its own horizontal drift
         // would need this composed onto that base instead.
-        let f = max(0, min(1, stepsFraction))
+        // Reduce Motion suppresses the step-driven travel current entirely.
+        let f = reduceMotion ? 0 : max(0, min(1, stepsFraction))
         particleEmitter?.xAcceleration = CGFloat(f) * Self.maxParallaxCurrent
     }
 
@@ -267,9 +283,19 @@ final class TankScene: SKScene {
     /// (journey displacement) plus a slow perpetual sine drift so the depth
     /// layer still breathes at a constant step count. Position is set
     /// absolutely each frame (no accumulation), so changing steps can never
-    /// produce a speed spike.
-    private func applyFarPlane(stepsFraction: Double, time: TimeInterval) {
+    /// produce a speed spike. Under Reduce Motion the layer is parked fully
+    /// static (no slide, no perpetual drift) — the journey-progress motion
+    /// cue is suppressed, mirroring the pre-parallax accessibility behaviour.
+    private func applyFarPlane(
+        stepsFraction: Double,
+        time: TimeInterval,
+        reduceMotion: Bool
+    ) {
         guard let farPlaneNode else { return }
+        if reduceMotion {
+            farPlaneNode.position = .zero
+            return
+        }
         let f = CGFloat(max(0, min(1, stepsFraction)))
         farPlaneNode.position = CGPoint(
             x: -f * Self.farPlaneTravel + CGFloat(sin(time * 0.12)) * 14,
