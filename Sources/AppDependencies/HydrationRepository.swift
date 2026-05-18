@@ -9,6 +9,24 @@ public protocol HydrationRepository: Sendable {
     func delete(id: UUID) async throws
 }
 
+// TODO: Finish implementation
+public struct HydrationRepositoryImpl: HydrationRepository {
+    
+    public static let shared = HydrationRepositoryImpl()
+    
+    public func entries(on date: Date) async throws -> [HydrationEntry] {
+        fatalError()
+    }
+    
+    public func add(on date: Date) async throws -> HydrationEntry {
+        fatalError()
+    }
+    
+    public func delete(id: UUID) async throws {
+        fatalError()
+    }
+}
+
 public final class MockHydrationRepository: HydrationRepository, Sendable {
 
     public static let shared = MockHydrationRepository()
@@ -49,6 +67,16 @@ extension DependencyValues {
     }
 
     public enum HydrationRepositoryKey: DependencyKey {
+        #if DEBUG
+        // Dev: fully in-memory water log, no persistence — mirrors the other
+        // mock-backed dev dependencies so the water flow runs without storage.
         public static let liveValue: any HydrationRepository & Sendable = MockHydrationRepository.shared
+        #else
+        // TODO: HydrationRepositoryImpl is still an unimplemented persistence
+        // stub (every method fatalErrors). It must be finished before a real
+        // release — but gating here guarantees the in-memory mock can never
+        // reach production.
+        public static let liveValue: any HydrationRepository & Sendable = HydrationRepositoryImpl.shared
+        #endif
     }
 }

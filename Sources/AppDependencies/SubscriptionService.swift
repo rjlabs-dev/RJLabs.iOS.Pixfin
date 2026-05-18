@@ -41,7 +41,18 @@ extension DependencyValues {
     }
 
     public enum SubscriptionServiceKey: DependencyKey {
+        #if DEBUG
+        // Dev: pretend the user already owns the paid tier so premium
+        // surfaces are reachable without StoreKit. This MUST NOT ship —
+        // in release every user would silently get lifetime premium.
         public static let liveValue: any SubscriptionService & Sendable = MockSubscriptionServicePaidTier.shared
+        #else
+        // TODO: SubscriptionServiceImpl is still an unimplemented StoreKit
+        // stub (every method fatalErrors). It must be finished before a
+        // real release — but gating here guarantees the paid-tier mock can
+        // never reach production.
+        public static let liveValue: any SubscriptionService & Sendable = SubscriptionServiceImpl.shared
+        #endif
     }
 }
 

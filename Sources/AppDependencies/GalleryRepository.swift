@@ -37,7 +37,14 @@ extension DependencyValues {
     }
 
     public enum GalleryRepositoryKey: DependencyKey {
+        #if DEBUG
+        // Dev: a fixed six-record seed so the gallery has a stable, varied
+        // set to render against. Release reads the real archived-tank list
+        // from the `@Shared(.galleryRecords)` slice.
         public static let liveValue: any GalleryRepository & Sendable = MockGalleryRepository()
+        #else
+        public static let liveValue: any GalleryRepository & Sendable = GalleryRepositoryImpl()
+        #endif
     }
 }
 

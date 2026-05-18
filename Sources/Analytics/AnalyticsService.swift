@@ -77,8 +77,17 @@ extension DependencyValues {
     }
 
     public enum AnalyticsServiceKey: DependencyKey {
+        #if DEBUG
+        // Dev: log every analytics command to the console. Release ships no
+        // providers for now — real ones (TelemetryDeck, Sentry) plug in here
+        // when they land; until then events are accepted and dropped.
         public static let liveValue: any AnalyticsService & Sendable = AnalyticsServiceImpl(
             providers: [ConsoleAnalyticsProvider()]
         )
+        #else
+        public static let liveValue: any AnalyticsService & Sendable = AnalyticsServiceImpl(
+            providers: []
+        )
+        #endif
     }
 }
