@@ -293,35 +293,24 @@ struct TankFeatureTests {
         await store.send(.daysPillTapped)
     }
 
-    // MARK: - Completed-tank "Celebrate"
+    // MARK: - Completed-tank "Start a new tank"
 
-    @Test("celebrateTapped on a completed tank emits delegate(.openCompletionCelebration) for the archived record; tracks tankCelebrateTapped")
-    func celebrateTappedEmitsDelegate() async {
+    @Test("startNewTankTapped emits .delegate(.openNewTankFlow); tracks tankStartNewTapped")
+    func startNewTankEmitsDelegate() async {
         let completed = Self.activeTank(waterLogCount: 15, completedAt: Self.fixedNow)
-        let record = Self.galleryRecord(for: completed)
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: completed,
-            galleryRecords: [record],
             recorder: recorder
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.celebrateTapped)
-        await store.receive(\.delegate.openCompletionCelebration, record)
+        await store.send(.startNewTankTapped)
+        await store.receive(\.delegate.openNewTankFlow)
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .tankCelebrateTapped))])
-    }
-
-    @Test("celebrateTapped with no resolvable record (tank not completed) is a no-op")
-    func celebrateTappedNoOpWithoutRecord() async {
-        let store = Self.makeStore(currentTank: Self.activeTank(waterLogCount: 0))
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.celebrateTapped)
-        // `completedRecord` is nil (tank.isCompleted == false) → no delegate.
+        #expect(recorded == [.track(.init(id: .tankStartNewTapped))])
     }
 
     @Test("completedRecord resolves the archived record by tankID once the tank is completed")

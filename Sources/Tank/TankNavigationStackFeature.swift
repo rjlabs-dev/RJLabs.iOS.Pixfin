@@ -2,7 +2,6 @@ import AppDependencies
 import ComposableArchitecture
 import Models
 import SwiftUI
-import TankCompletion
 import ThemePicker
 
 /// Owns the Home tab's navigation stack. The path hosts the new-tank flow as
@@ -21,7 +20,6 @@ public struct TankNavigationStackFeature {
         case journeyPicker(JourneyPickerFeature)
         case speciesPicker(SpeciesPickerFeature)
         case creatureNaming(CreatureNamingFeature)
-        case tankCompletion(TankCompletionFeature)
     }
 
     @ObservableState
@@ -44,9 +42,9 @@ public struct TankNavigationStackFeature {
     /// Pushes the new-tank flow's first step (theme), preselected to the
     /// first non-premium theme so Continue is reachable in one tap. Free
     /// themes are usable on every entitlement, so this is always a valid
-    /// default regardless of subscription state. Shared by the two entries
-    /// into the flow: the empty/active scene's "start a new tank" delegate
-    /// and the celebration screen's "Start a new tank" CTA.
+    /// default regardless of subscription state. Shared by both entries
+    /// into the flow: the empty-state CTA and the completed-scene "Start a
+    /// new tank" CTA (both emit `TankFeature.Delegate.openNewTankFlow`).
     private func appendNewTankFlow(into path: inout StackState<Path.State>) {
         let defaultTheme = SpeciesTheme.allCases.first { !$0.isPremium } ?? .freshwater
         path.append(.themePicker(ThemePickerFeature.State(selectedTheme: defaultTheme)))
@@ -60,23 +58,6 @@ public struct TankNavigationStackFeature {
             // Tank requested the new-tank flow be opened — push the theme
             // step (see `appendNewTankFlow` for the preselection rationale).
             case .tank(.delegate(.openNewTankFlow)):
-                appendNewTankFlow(into: &state.path)
-                return .none
-
-            // "Celebrate" on the completed tank scene → push the celebration
-            // screen for the already-archived record. Archiving happened
-            // automatically at the completion instant, so this is pure
-            // navigation; the record is resolved on Tank's side and handed
-            // up via the delegate.
-            case let .tank(.delegate(.openCompletionCelebration(record))):
-                state.path.append(.tankCompletion(TankCompletionFeature.State(record: record)))
-                return .none
-
-            // Celebration screen "Start a new tank" → collapse the
-            // celebration off the path and re-enter the new-tank flow at the
-            // theme step (same entry as the completed-scene path).
-            case .path(.element(_, action: .tankCompletion(.delegate(.startNewTankRequested)))):
-                state.path = StackState()
                 appendNewTankFlow(into: &state.path)
                 return .none
 
@@ -193,8 +174,6 @@ public struct TankNavigationStack: View {
                 SpeciesPickerView(store: speciesPickerStore)
             case let .creatureNaming(creatureNamingStore):
                 CreatureNamingView(store: creatureNamingStore)
-            case let .tankCompletion(tankCompletionStore):
-                TankCompletionView(store: tankCompletionStore)
             }
         }
     }

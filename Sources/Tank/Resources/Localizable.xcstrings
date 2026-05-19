@@ -57,14 +57,50 @@
         }
       }
     },
-    "Tank.Completion.CTA.Celebrate" : {
-      "comment" : "Primary CTA on the completed tank scene — pushes the celebration screen for the archived creature",
+    "Tank.Completion.CTA.StartNew" : {
+      "comment" : "Primary CTA on the completed tank scene — opens the new-tank flow",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Celebrate"
+            "value" : "Start a new tank"
+          }
+        }
+      }
+    },
+    "Tank.Completion.Stat.Days" : {
+      "comment" : "Caption under the days-to-complete stat cell on the completed tank scene",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days to complete"
+          }
+        }
+      }
+    },
+    "Tank.Completion.Stat.Steps" : {
+      "comment" : "Caption under the total-steps stat cell on the completed tank scene",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "total steps"
+          }
+        }
+      }
+    },
+    "Tank.Completion.Stat.WaterLogs" : {
+      "comment" : "Caption under the water-logs stat cell on the completed tank scene",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "water logs"
           }
         }
       }
@@ -105,14 +141,182 @@
         }
       }
     },
-    "Tank.Completion.Subtitle" : {
-      "comment" : "Secondary line under the 'Tank complete!' title on the completed tank scene",
+    "Tank.Completion.Subtitle %@" : {
+      "comment" : "Secondary line under the 'Tank complete!' title. %@ = the localized species common name (Tank.Species.<id>), e.g. 'goldfish', 'gulper eel'",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your creature has fully matured."
+            "value" : "Your %@ has fully matured."
+          }
+        }
+      }
+    },
+    "Tank.Species.angelfish" : {
+      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "angelfish"
+          }
+        }
+      }
+    },
+    "Tank.Species.anglerfish" : {
+      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "anglerfish"
+          }
+        }
+      }
+    },
+    "Tank.Species.betta" : {
+      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "betta"
+          }
+        }
+      }
+    },
+    "Tank.Species.blueTang" : {
+      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "blue tang"
+          }
+        }
+      }
+    },
+    "Tank.Species.clownfish" : {
+      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "clownfish"
+          }
+        }
+      }
+    },
+    "Tank.Species.giantSquid" : {
+      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "giant squid"
+          }
+        }
+      }
+    },
+    "Tank.Species.goldfish" : {
+      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "goldfish"
+          }
+        }
+      }
+    },
+    "Tank.Species.gulperEel" : {
+      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gulper eel"
+          }
+        }
+      }
+    },
+    "Tank.Species.guppy" : {
+      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "guppy"
+          }
+        }
+      }
+    },
+    "Tank.Species.jellyfish" : {
+      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jellyfish"
+          }
+        }
+      }
+    },
+    "Tank.Species.octopus" : {
+      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "octopus"
+          }
+        }
+      }
+    },
+    "Tank.Species.seahorse" : {
+      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "seahorse"
+          }
+        }
+      }
+    },
+    "Tank.Species.snowflakeMoray" : {
+      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "snowflake moray"
+          }
+        }
+      }
+    },
+    "Tank.Species.viperfish" : {
+      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "viperfish"
           }
         }
       }

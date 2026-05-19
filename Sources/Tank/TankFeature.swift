@@ -128,7 +128,7 @@ public struct TankFeature {
 
         // User-initiated
         case createFirstTankTapped
-        case celebrateTapped
+        case startNewTankTapped
         case quickAddWaterTapped
         case viewWaterLogsTapped
         case decorTapped
@@ -180,13 +180,10 @@ public struct TankFeature {
         case openGallery
         /// Parent (TankNavigationStack) should push the new-tank flow
         /// (`ThemePickerFeature` → `SpeciesPickerFeature` → `CreatureNamingFeature`)
-        /// onto its path, starting with the theme step.
+        /// onto its path, starting with the theme step. Emitted by both the
+        /// empty-state "create first tank" CTA and the completed-scene
+        /// "Start a new tank" CTA.
         case openNewTankFlow
-        /// "Celebrate" tapped on the completed tank scene — parent
-        /// (TankNavigationStack) pushes the celebration screen for the
-        /// already-archived record. Pure navigation; the gallery write
-        /// happened automatically at the completion instant.
-        case openCompletionCelebration(GalleryRecord)
     }
 
     // MARK: Localized constants (exposed for tests per the bundle-resolution rule)
@@ -279,20 +276,12 @@ extension TankFeature {
 
         // MARK: New-tank flow entry points
 
-        case .createFirstTankTapped:
+        case .createFirstTankTapped, .startNewTankTapped:
             // Parent (TankNavigationStack) intercepts this delegate and
             // pushes the ThemePicker (newTank mode) onto its stack path.
+            // Both the empty-state CTA and the completed-scene "Start a new
+            // tank" CTA funnel through the same new-tank flow.
             return .send(.delegate(.openNewTankFlow))
-
-        case .celebrateTapped:
-            // "Celebrate" on the completed tank scene. The record was
-            // archived automatically at the completion instant, so this is
-            // pure navigation — hand the resolved record up for the parent
-            // to push the celebration screen. Guarded: if the record can't
-            // be resolved (not completed / not yet archived) this is a
-            // no-op rather than pushing an empty screen.
-            guard let record = state.completedRecord else { return .none }
-            return .send(.delegate(.openCompletionCelebration(record)))
 
         case let .newTankConfirmed(theme, journey, species, name):
             // Journey is now explicit — picked by the user in the
@@ -617,8 +606,8 @@ extension TankFeature {
         case .createFirstTankTapped:
             return [.track(.init(id: .tankCreateFirstTapped))]
 
-        case .celebrateTapped:
-            return [.track(.init(id: .tankCelebrateTapped))]
+        case .startNewTankTapped:
+            return [.track(.init(id: .tankStartNewTapped))]
 
         case .quickAddWaterTapped:
             return [.track(.init(id: .tankQuickAddWaterTapped))]
@@ -930,6 +919,24 @@ struct CompletedTankContent: View {
         tank.companionSpecies.theme.galleryGradientColors.first ?? .white
     }
 
+    /// Localized common name for the matured creature's species (e.g.
+    /// "goldfish", "gulper eel"). The key is runtime-built per species, so
+    /// it's resolved via `String(localized:)` rather than a
+    /// `LocalizedStringKey` interpolation (SwiftUI would fold the species
+    /// into a `%@` and miss the per-species entries — same trap the
+    /// Encyclopedia lookup documents). Falls back to the raw id if a future
+    /// species ships without a `Tank.Species.<id>` entry (matches the
+    /// gallery cell's id-display precedent).
+    private var speciesDisplayName: String {
+        let id = tank.companionSpecies.id
+        let key = "Tank.Species.\(id)"
+        let resolved = String(
+            localized: String.LocalizationValue(key),
+            bundle: .module
+        )
+        return resolved == key ? id : resolved
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
@@ -998,6 +1005,7 @@ struct CompletedTankContent: View {
                             .allowsHitTesting(false)
                     }
                 }
+                statsGrid
                 actions
             }
             .padding(.horizontal, 20)
@@ -1041,7 +1049,7 @@ struct CompletedTankContent: View {
             Text(verbatim: tank.companionName)
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(.tint)
-            Text("Tank.Completion.Subtitle", bundle: .module)
+            Text("Tank.Completion.Subtitle \(speciesDisplayName)", bundle: .module)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -1056,12 +1064,48 @@ struct CompletedTankContent: View {
         .offset(y: store.reduceMotion ? 0 : (headerIn ? 0 : 10))
     }
 
+    /// Per-tank completion stats. Prefers the archived `GalleryRecord`
+    /// (precomputed + frozen at the completion instant); falls back to
+    /// deriving from the tank if the record can't be resolved (defensive —
+    /// archiving is automatic and persisted, so this should always hit).
+    private var stats: (days: Int, steps: Int, waterLogs: Int) {
+        if let record = store.completedRecord {
+            return (record.daysToComplete, record.totalSteps, record.totalWaterLogs)
+        }
+        let days = tank.completedAt.map {
+            TankDayCounter.dayNumber(startedAt: tank.startedAt, now: $0)
+        } ?? 0
+        return (
+            days,
+            max(0, store.lifetimeSteps - tank.tankStartStepsSnapshot),
+            tank.waterLogs.count
+        )
+    }
+
+    private var statsGrid: some View {
+        let s = stats
+        return HStack(spacing: 12) {
+            CompletionStatCell(
+                value: s.days.formatted(),
+                labelKey: "Tank.Completion.Stat.Days"
+            )
+            CompletionStatCell(
+                value: s.steps.formatted(),
+                labelKey: "Tank.Completion.Stat.Steps"
+            )
+            CompletionStatCell(
+                value: s.waterLogs.formatted(),
+                labelKey: "Tank.Completion.Stat.WaterLogs"
+            )
+        }
+    }
+
     private var actions: some View {
         VStack(spacing: 8) {
             Button {
-                store.send(.celebrateTapped)
+                store.send(.startNewTankTapped)
             } label: {
-                Text("Tank.Completion.CTA.Celebrate", bundle: .module)
+                Text("Tank.Completion.CTA.StartNew", bundle: .module)
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 4)
@@ -1081,5 +1125,30 @@ struct CompletedTankContent: View {
             .buttonStyle(.bordered)
             .controlSize(.regular)
         }
+    }
+}
+
+/// One cell of the completed-scene stats grid (days / steps / water logs).
+/// Mirrors the gallery detail's stat cell so the completion screen and the
+/// later gallery entry read consistently.
+private struct CompletionStatCell: View {
+
+    let value: String
+    let labelKey: LocalizedStringKey
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text(verbatim: value)
+                .font(.title2.bold())
+                .monospacedDigit()
+            Text(labelKey, bundle: .module)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 16)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }

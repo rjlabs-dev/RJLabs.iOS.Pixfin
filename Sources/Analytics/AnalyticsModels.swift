@@ -89,7 +89,7 @@ public enum AnalyticsEventId: String, Sendable {
     // MARK: Tank
     case tankViewed                        = "tank_viewed"
     case tankCreateFirstTapped             = "tank_create_first_tapped"
-    case tankCelebrateTapped               = "tank_celebrate_tapped"
+    case tankStartNewTapped                = "tank_start_new_tapped"
     case tankQuickAddWaterTapped           = "tank_quick_add_water_tapped"
     case tankViewLogsTapped                = "tank_view_logs_tapped"
     case tankDecorTapped                   = "tank_decor_tapped"
@@ -104,10 +104,6 @@ public enum AnalyticsEventId: String, Sendable {
     case tankCompletionPushScheduled       = "tank_completion_push_scheduled"
     case tankCompletionPushFailed          = "tank_completion_push_failed"
     case tankReviewPromptRequested         = "tank_review_prompt_requested"
-
-    // MARK: TankCompletion
-    case tankCompletionCelebrationViewed   = "tank_completion_celebration_viewed"
-    case tankCompletionStartNewTapped      = "tank_completion_start_new_tapped"
 
     // MARK: WaterReminders
     case waterRemindersAuthRequested       = "water_reminders_auth_requested"
@@ -167,7 +163,6 @@ public enum AnalyticsScreen: String, Sendable {
     case gallery             = "gallery"
     case galleryEntry        = "gallery_entry"
     case tank                = "tank"
-    case tankCompletion      = "tank_completion"
 }
 
 public struct AnalyticsEvent: Identifiable, Hashable, Sendable {

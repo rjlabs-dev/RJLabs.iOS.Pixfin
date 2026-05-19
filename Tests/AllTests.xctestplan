@@ -144,13 +144,6 @@
         "identifier" : "DecorStoreTests",
         "name" : "DecorStoreTests"
       }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "TankCompletionTests",
-        "name" : "TankCompletionTests"
-      }
     }
   ],
   "version" : 1
