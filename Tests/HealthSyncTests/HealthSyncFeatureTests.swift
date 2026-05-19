@@ -307,6 +307,8 @@ private struct StubHealthKitService: HealthKitService {
         }
     }
 
+    func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
+
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
         stepUpdates
     }

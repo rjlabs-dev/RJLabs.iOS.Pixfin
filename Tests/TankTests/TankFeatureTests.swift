@@ -577,6 +577,8 @@ private struct StubHydrationRepository: HydrationRepository {
     }
 
     func delete(id: UUID) async throws {}
+
+    func dailyCounts(from: Date, to: Date) async throws -> [DayCount] { [] }
 }
 
 // MARK: - Completion-handler stubs

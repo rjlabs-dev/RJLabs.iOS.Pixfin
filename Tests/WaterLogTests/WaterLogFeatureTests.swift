@@ -339,4 +339,6 @@ private struct StubHydrationRepository: HydrationRepository {
         case .failure(let error): throw error
         }
     }
+
+    func dailyCounts(from: Date, to: Date) async throws -> [DayCount] { [] }
 }

@@ -1,0 +1,144 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Count" : {
+
+    },
+    "Day" : {
+
+    },
+    "Stats.ConnectHealth.CTA" : {
+      "comment" : "Button label that deep-links to Settings so the user can grant HealthKit access",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        }
+      }
+    },
+    "Stats.ConnectHealth.Message" : {
+      "comment" : "Body copy explaining why the steps chart is empty until HealthKit is connected",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect Apple Health so Pixfin can read your daily steps."
+          }
+        }
+      }
+    },
+    "Stats.ConnectHealth.Title" : {
+      "comment" : "Headline shown in the steps half when HealthKit access is denied",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps need Apple Health"
+          }
+        }
+      }
+    },
+    "Stats.DateRange %@ %@" : {
+      "comment" : "Rolling 7-day window header (e.g. \"May 13 – May 19\"); first param is the inclusive window start, second is the inclusive window end",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – %@"
+          }
+        }
+      }
+    },
+    "Stats.Error.Title" : {
+      "comment" : "Title shown on stats error alerts",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong"
+          }
+        }
+      }
+    },
+    "Stats.Error.WaterLoadFailed" : {
+      "comment" : "Error message when loading the 7-day water-log counts fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load your weekly water logs. Please try again."
+          }
+        }
+      }
+    },
+    "Stats.Share" : {
+      "comment" : "Accessibility label for the share button in the stats screen toolbar (v1 placeholder — share action is a no-op)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
+          }
+        }
+      }
+    },
+    "Stats.Steps.Title" : {
+      "comment" : "Heading above the daily-steps bar chart",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps"
+          }
+        }
+      }
+    },
+    "Stats.Title" : {
+      "comment" : "Navigation title of the weekly stats sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stats"
+          }
+        }
+      }
+    },
+    "Stats.SummaryLine %@ %@ %@" : {
+      "comment" : "Calculation row below each chart's title. Placeholders, in order: period total (locale-formatted), bar count (locale-formatted, always 7 in v1), and rounded daily average (locale-formatted). Renders as \"Total 25,000 ÷ 7 days = Avg 3,571\" in en-US. The ÷ and = render verbatim; translators can reorder the words and adjust spacing for languages where the formula reads differently.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total %@ ÷ %@ days = Avg %@"
+          }
+        }
+      }
+    },
+    "Stats.Water.Title" : {
+      "comment" : "Heading above the daily-water-log bar chart",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

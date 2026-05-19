@@ -1,6 +1,7 @@
 import Dependencies
 import Foundation
 import HealthKit
+import Models
 import Synchronization
 
 public protocol HealthKitService: Sendable {
@@ -21,6 +22,17 @@ public protocol HealthKitService: Sendable {
     /// is unavailable on this device (iPad without paired iPhone) or if the
     /// user has not granted read access.
     func cumulativeSteps(since startDate: Date) async throws -> Int
+
+    /// Per-day step counts over the half-open `[from, to)` window. Returns
+    /// one `DayCount` per calendar day in the window — including zero-count
+    /// days — so callers can render a fixed-length bar series without
+    /// gap-filling. `from` MUST be `startOfDay`-aligned (callers compute
+    /// it via `Calendar.startOfDay(for:)`); the live impl uses `from` as
+    /// the anchor of an `HKStatisticsCollectionQuery` at `.day` granularity,
+    /// and unaligned anchors straddle midnight and produce off-by-one
+    /// bucket boundaries. Returns an empty array if HealthKit is
+    /// unavailable on this device.
+    func dailySteps(from: Date, to: Date) async throws -> [DayCount]
 
     /// Writes a water sample to HealthKit. Pixfin tracks water by count,
     /// not volume — but Apple's `dietaryWater` API requires an
@@ -106,6 +118,48 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
         try await store.save(sample)
     }
 
+    public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
+        guard HKHealthStore.isHealthDataAvailable() else { return [] }
+        let calendar = Calendar.current
+        let predicate = HKQuery.predicateForSamples(withStart: from, end: to)
+        let store = self.store
+        let stepsType = self.stepsType
+        // `anchorDate: from` requires `from` to be `startOfDay`-aligned —
+        // see the protocol doc. `intervalComponents: .day` yields one
+        // bucket per calendar day. Statistics objects exist for every
+        // bucket in the window, zero-summed where no samples landed, so
+        // the returned array length matches the requested window exactly.
+        return try await withCheckedThrowingContinuation { continuation in
+            let query = HKStatisticsCollectionQuery(
+                quantityType: stepsType,
+                quantitySamplePredicate: predicate,
+                options: .cumulativeSum,
+                anchorDate: from,
+                intervalComponents: DateComponents(day: 1)
+            )
+            query.initialResultsHandler = { _, collection, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                    return
+                }
+                guard let collection else {
+                    continuation.resume(returning: [])
+                    return
+                }
+                var counts: [DayCount] = []
+                collection.enumerateStatistics(from: from, to: to) { statistics, _ in
+                    let sum = statistics.sumQuantity()?.doubleValue(for: .count()) ?? 0
+                    counts.append(DayCount(
+                        day: DayKey(statistics.startDate, calendar: calendar),
+                        count: Int(sum)
+                    ))
+                }
+                continuation.resume(returning: counts)
+            }
+            store.execute(query)
+        }
+    }
+
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
         let store = self.store
         let stepsType = self.stepsType
@@ -172,6 +226,31 @@ public final class MockHealthKitService: HealthKitService, Sendable {
 
     public func writeWater(on date: Date) async throws {
         waterWriteCount.withLock { $0 += 1 }
+    }
+
+    /// Mock semantics: the in-memory store carries a single cumulative
+    /// total, not per-day deltas, so the bar series is honest about what
+    /// the mock knows — every day in the window is zero except today, which
+    /// carries the full cumulative count. The DEBUG ±5,000 step controls
+    /// bump that total via `setSteps(_:)`; only today's bar moves. Walks
+    /// the calendar day-by-day so the returned array length matches
+    /// `(to - from) / 1 day` exactly, mirroring the live impl's contract.
+    public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
+        let calendar = Calendar.current
+        let total = steps.withLock { $0 }
+        let todayStart = calendar.startOfDay(for: Date())
+        var counts: [DayCount] = []
+        var cursor = from
+        while cursor < to {
+            let isToday = calendar.isDate(cursor, inSameDayAs: todayStart)
+            counts.append(DayCount(
+                day: DayKey(cursor, calendar: calendar),
+                count: isToday ? total : 0
+            ))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+            cursor = next
+        }
+        return counts
     }
 
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {

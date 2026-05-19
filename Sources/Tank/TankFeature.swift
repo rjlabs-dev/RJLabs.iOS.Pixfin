@@ -9,6 +9,7 @@ import Paywall
 import Progression
 import SharedUI
 import Sharing
+import Stats
 import SwiftUI
 import WaterLog
 
@@ -61,6 +62,7 @@ public struct TankFeature {
         @Presents public var waterLog: WaterLogFeature.State?
         @Presents public var paywall: PaywallFeature.State?
         @Presents public var decorStore: DecorStoreFeature.State?
+        @Presents public var stats: StatsFeature.State?
 
         public init(
             currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
@@ -161,6 +163,7 @@ public struct TankFeature {
         case waterLog(PresentationAction<WaterLogFeature.Action>)
         case paywall(PresentationAction<PaywallFeature.Action>)
         case decorStore(PresentationAction<DecorStoreFeature.Action>)
+        case stats(PresentationAction<StatsFeature.Action>)
         case errorAlert(ErrorAlert.Action)
 
         case delegate(Delegate)
@@ -237,6 +240,7 @@ public struct TankFeature {
         .ifLet(\.$waterLog,   action: \.waterLog)   { WaterLogFeature() }
         .ifLet(\.$paywall,    action: \.paywall)    { PaywallFeature() }
         .ifLet(\.$decorStore, action: \.decorStore) { DecorStoreFeature() }
+        .ifLet(\.$stats,      action: \.stats)      { StatsFeature() }
         .analytics(Self.mapAnalytics)
     }
 }
@@ -377,6 +381,15 @@ extension TankFeature {
         case .decorStore:
             return .none
 
+        // MARK: Stats
+
+        case .stats(.presented(.delegate(.dismissed))):
+            state.stats = nil
+            return .none
+
+        case .stats:
+            return .none
+
         // MARK: Reduce motion (env → reducer → simulation push)
 
         case let .reduceMotionChanged(value):
@@ -401,12 +414,7 @@ extension TankFeature {
             return .none
 
         case .daysPillTapped:
-            // TODO: push `StatsFeature` onto the navigation stack once it
-            // ships. v1 cut: rolling-7-day steps bar chart (PixelPot-style
-            // weekly view). Lives in `Sources/Stats/` as a new SPM target.
-            // Days pill is the entry point. Build then add a Path case
-            // `case stats(StatsFeature)` to TankNavigationStackFeature and
-            // route this action to append it.
+            state.stats = StatsFeature.State()
             return .none
 
         // MARK: Completion celebration
@@ -787,6 +795,9 @@ public struct TankView: View {
         }
         .sheet(item: $store.scope(state: \.decorStore, action: \.decorStore)) { childStore in
             DecorStoreView(store: childStore)
+        }
+        .sheet(item: $store.scope(state: \.stats, action: \.stats)) { childStore in
+            StatsView(store: childStore)
         }
         .onChange(of: reduceMotion, initial: true) { _, new in
             store.send(.reduceMotionChanged(new))

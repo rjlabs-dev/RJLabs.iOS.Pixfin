@@ -20,6 +20,7 @@ let package = Package(
         .library(name: "Gallery",             targets: ["Gallery"]),
         .library(name: "Settings",            targets: ["Settings"]),
         .library(name: "WaterLog",            targets: ["WaterLog"]),
+        .library(name: "Stats",               targets: ["Stats"]),
         .library(name: "HealthSync",          targets: ["HealthSync"]),
         .library(name: "Progression",         targets: ["Progression"]),
         .library(name: "CreatureSimulation",  targets: ["CreatureSimulation"]),
@@ -185,6 +186,19 @@ let package = Package(
         ),
 
         .target(
+            name: "Stats",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "Analytics",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        .target(
             name: "HealthSync",
             dependencies: [
                 "Models",
@@ -246,6 +260,7 @@ let package = Package(
                 "Progression",
                 "ThemePicker",
                 "WaterLog",
+                "Stats",
                 "Paywall",
                 "CreatureSimulation",
                 "DecorStore",
@@ -371,6 +386,20 @@ let package = Package(
                 "AppTesting",
                 .product(name: "Sharing",         package: "swift-sharing"),
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
+            name: "StatsTests",
+            dependencies: [
+                "Stats",
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "AppTesting",
+                "Analytics",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+                .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),
             ]
         ),
         .testTarget(

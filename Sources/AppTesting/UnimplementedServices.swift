@@ -28,6 +28,10 @@ public struct UnimplementedHealthKitService: HealthKitService {
     public func writeWater(on date: Date) async throws {
         Issue.record("HealthKitService.writeWater should not be called in this test")
     }
+    public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
+        Issue.record("HealthKitService.dailySteps should not be called in this test")
+        return []
+    }
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
         Issue.record("HealthKitService.stepUpdates should not be called in this test")
         return AsyncStream { _ in }
@@ -163,6 +167,10 @@ public struct UnimplementedHydrationRepository: HydrationRepository {
     }
     public func delete(id: UUID) async throws {
         Issue.record("HydrationRepository.delete should not be called in this test")
+    }
+    public func dailyCounts(from: Date, to: Date) async throws -> [DayCount] {
+        Issue.record("HydrationRepository.dailyCounts should not be called in this test")
+        return []
     }
 }
 

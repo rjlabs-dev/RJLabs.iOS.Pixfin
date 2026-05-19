@@ -24,6 +24,9 @@ public struct InertHealthKitService: HealthKitService {
     public func writeWater(on date: Date) async throws {
         try await withCheckedThrowingContinuation { (_: CheckedContinuation<Void, Error>) in }
     }
+    public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<[DayCount], Error>) in }
+    }
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
         AsyncStream { _ in }
     }
@@ -96,6 +99,9 @@ public struct InertHydrationRepository: HydrationRepository {
     }
     public func delete(id: UUID) async throws {
         try await withCheckedThrowingContinuation { (_: CheckedContinuation<Void, Error>) in }
+    }
+    public func dailyCounts(from: Date, to: Date) async throws -> [DayCount] {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<[DayCount], Error>) in }
     }
 }
 

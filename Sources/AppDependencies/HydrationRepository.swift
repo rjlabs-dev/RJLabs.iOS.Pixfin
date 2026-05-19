@@ -7,6 +7,14 @@ public protocol HydrationRepository: Sendable {
     func entries(on date: Date) async throws -> [HydrationEntry]
     func add(on date: Date) async throws -> HydrationEntry
     func delete(id: UUID) async throws
+
+    /// Per-day log counts over the half-open `[from, to)` window. Returns
+    /// one `DayCount` per calendar day in the window — including zero-count
+    /// days — so callers can render a fixed-length bar series without
+    /// gap-filling. `from` MUST be `startOfDay`-aligned (callers compute it
+    /// via `Calendar.startOfDay(for:)`); impls walk the calendar one day
+    /// at a time so unaligned anchors would emit overlapping/partial days.
+    func dailyCounts(from: Date, to: Date) async throws -> [DayCount]
 }
 
 // TODO: Finish implementation
@@ -23,6 +31,10 @@ public struct HydrationRepositoryImpl: HydrationRepository {
     }
     
     public func delete(id: UUID) async throws {
+        fatalError()
+    }
+
+    public func dailyCounts(from: Date, to: Date) async throws -> [DayCount] {
         fatalError()
     }
 }
@@ -56,6 +68,31 @@ public final class MockHydrationRepository: HydrationRepository, Sendable {
         storage.withLock { entries in
             entries.removeAll { $0.id == id }
         }
+    }
+
+    /// Walks the calendar from `from` (exclusive of `to`) one day at a time
+    /// and counts entries that land in each bucket. Zero-fills missing days
+    /// — the result length is `(to - from) / 1 day` regardless of how many
+    /// entries the in-memory store holds.
+    public func dailyCounts(from: Date, to: Date) async throws -> [DayCount] {
+        let calendar = Calendar.current
+        let snapshot = storage.withLock { $0 }
+        var counts: [DayCount] = []
+        var cursor = from
+        while cursor < to {
+            let bucketCount = snapshot.reduce(into: 0) { acc, entry in
+                if calendar.isDate(entry.loggedAt, inSameDayAs: cursor) {
+                    acc += 1
+                }
+            }
+            counts.append(DayCount(
+                day: DayKey(cursor, calendar: calendar),
+                count: bucketCount
+            ))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+            cursor = next
+        }
+        return counts
     }
 }
 

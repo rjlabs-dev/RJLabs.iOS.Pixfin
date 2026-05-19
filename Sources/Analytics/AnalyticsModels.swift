@@ -163,6 +163,7 @@ public enum AnalyticsScreen: String, Sendable {
     case gallery             = "gallery"
     case galleryEntry        = "gallery_entry"
     case tank                = "tank"
+    case stats               = "stats"
 }
 
 public struct AnalyticsEvent: Identifiable, Hashable, Sendable {
