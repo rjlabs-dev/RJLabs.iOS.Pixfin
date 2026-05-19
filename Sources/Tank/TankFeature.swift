@@ -845,6 +845,7 @@ struct ActiveTankContent: View {
             }
             MoodLabelView(
                 dayNumber: TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now),
+                species: tank.companionSpecies,
                 waterSegment: store.progression.computedWaterSegment,
                 waterSegmentsPerBar: tank.waterSegmentsPerBar
             )

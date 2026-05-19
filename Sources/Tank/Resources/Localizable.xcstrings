@@ -394,85 +394,85 @@
       }
     },
     "Tank.Mood.Complete" : {
-      "comment" : "Day-counter mood phrase at water segment 5 (tank complete)",
+      "comment" : "Mood warm-tag at the terminal water segment (creature-agnostic); follows '{Stage}, ' in Tank.Mood.Line",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tank complete"
+            "value" : "fully grown"
           }
         }
       }
     },
     "Tank.Mood.CoralThriving" : {
-      "comment" : "Day-counter mood phrase at water segment 3",
+      "comment" : "Mood warm-tag at water segment 3 (creature-agnostic); follows '{Stage}, ' in Tank.Mood.Line",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coral thriving"
+            "value" : "really thriving"
           }
         }
       }
     },
-    "Tank.Mood.Day %lld" : {
-      "comment" : "Day-counter prefix shown above the tank scene; %lld is the 1-based calendar day count",
+    "Tank.Mood.Line %lld %@ %@" : {
+      "comment" : "Day-counter line above the tank scene. %1$lld = 1-based calendar day; %2$@ = localized current growth-stage name (e.g. 'Hatchling'); %3$@ = a Tank.Mood.* warm tag",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Day %lld"
+            "value" : "Day %1$lld · %2$@, %3$@"
           }
         }
       }
     },
     "Tank.Mood.NearCompletion" : {
-      "comment" : "Day-counter mood phrase at water segment 4",
+      "comment" : "Mood warm-tag at water segment 4 (creature-agnostic); follows '{Stage}, ' in Tank.Mood.Line",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tank near completion"
+            "value" : "almost fully grown"
           }
         }
       }
     },
     "Tank.Mood.ReefForming" : {
-      "comment" : "Day-counter mood phrase at water segment 2",
+      "comment" : "Mood warm-tag at water segment 2 (creature-agnostic); follows '{Stage}, ' in Tank.Mood.Line",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reef forming"
+            "value" : "growing strong"
           }
         }
       }
     },
     "Tank.Mood.Settling" : {
-      "comment" : "Day-counter mood phrase at water segment 1",
+      "comment" : "Mood warm-tag at water segment 1 (creature-agnostic); follows '{Stage}, ' in Tank.Mood.Line",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Settling in"
+            "value" : "settling in"
           }
         }
       }
     },
     "Tank.Mood.Sprouting" : {
-      "comment" : "Day-counter mood phrase at water segment 0",
+      "comment" : "Mood warm-tag at water segment 0 (creature-agnostic); follows '{Stage}, ' in Tank.Mood.Line",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprouting nicely"
+            "value" : "off to a great start"
           }
         }
       }

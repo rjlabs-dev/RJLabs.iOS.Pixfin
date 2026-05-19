@@ -1,42 +1,65 @@
 import Foundation
+import Models
 import Progression
+import SharedUI
 import SwiftUI
 
-/// "Day N · {mood}" caption shown above the tank scene.
+/// "Day N · {Stage}, {warm tag}" caption shown above the tank scene.
+///
+/// Leads with the creature's current localized growth-stage name (e.g.
+/// "Hatchling", "Medusa") — the real progress signal — and closes with a
+/// short, creature-agnostic progress qualifier from the §3.7 mood ladder
+/// (replacing the old plant-flavored copy). The whole line is one
+/// localized format so word order stays per-locale correct.
 ///
 /// `dayNumber` rolls over at local midnight using calendar-day math, so day
 /// counts are deterministic regardless of the time the user opened the app.
-/// Mood text comes from `ProgressionBudgets.mood(forWaterSegment:)` and is
-/// localized per-case via Tank's xcstrings.
 struct MoodLabelView: View {
 
-    let dayNumber: Int       // 1-based — the tank's first day reads "Day 1"
-    let waterSegment: Int    // 0...waterSegmentsPerBar
+    let dayNumber: Int            // 1-based — the tank's first day reads "Day 1"
+    let species: Species
+    let waterSegment: Int         // 0...waterSegmentsPerBar
     let waterSegmentsPerBar: Int
 
     var body: some View {
-        HStack(spacing: 6) {
-            Text("Tank.Mood.Day \(dayNumber)", bundle: .module)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Text(verbatim: "·")
-                .font(.subheadline)
-                .foregroundStyle(.tertiary)
-            Text(moodKey, bundle: .module)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
+        Text(
+            "Tank.Mood.Line \(dayNumber) \(stageName) \(warmTag)",
+            bundle: .module
+        )
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
     }
 
-    private var moodKey: LocalizedStringKey {
-        switch ProgressionBudgets.mood(forWaterSegment: waterSegment, segmentsPerBar: waterSegmentsPerBar) {
-        case .sprouting:      return "Tank.Mood.Sprouting"
-        case .settling:       return "Tank.Mood.Settling"
-        case .reefForming:    return "Tank.Mood.ReefForming"
-        case .coralThriving:  return "Tank.Mood.CoralThriving"
-        case .nearCompletion: return "Tank.Mood.NearCompletion"
-        case .complete:       return "Tank.Mood.Complete"
+    /// Localized current growth-stage name. Stage names live in SharedUI's
+    /// catalog (`GrowthStage.<id>.Name`, via `stage.nameKey`) — the same
+    /// source the Encyclopedia renders. Resolved to a `String` so it feeds
+    /// the single `Tank.Mood.Line` format (no cross-bundle `Text`
+    /// concatenation, word order stays localizable).
+    private var stageName: String {
+        let stage = species.growthStage(forWaterSegment: waterSegment)
+        return String(
+            localized: String.LocalizationValue(stage.nameKey),
+            bundle: .sharedUI
+        )
+    }
+
+    /// Short, creature-agnostic progress qualifier from the §3.7 mood
+    /// ladder (`ProgressionBudgets.mood`), reworded off the old botanical
+    /// copy. Localized in Tank's catalog.
+    private var warmTag: String {
+        let key: String
+        switch ProgressionBudgets.mood(
+            forWaterSegment: waterSegment,
+            segmentsPerBar: waterSegmentsPerBar
+        ) {
+        case .sprouting:      key = "Tank.Mood.Sprouting"
+        case .settling:       key = "Tank.Mood.Settling"
+        case .reefForming:    key = "Tank.Mood.ReefForming"
+        case .coralThriving:  key = "Tank.Mood.CoralThriving"
+        case .nearCompletion: key = "Tank.Mood.NearCompletion"
+        case .complete:       key = "Tank.Mood.Complete"
         }
+        return String(localized: String.LocalizationValue(key), bundle: .module)
     }
 }
 
