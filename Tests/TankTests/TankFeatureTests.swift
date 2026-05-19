@@ -443,7 +443,7 @@ extension TankFeatureTests {
             GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
             GrowthStage(id: "fry",       nameKey: "GrowthStage.Fry"),
             GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
-            GrowthStage(id: "sub_adult", nameKey: "GrowthStage.SubAdult"),
+            GrowthStage(id: "sub-adult", nameKey: "GrowthStage.SubAdult"),
             GrowthStage(id: "mature",    nameKey: "GrowthStage.Mature"),
         ],
         symbolPlaceholder: "fish.fill"

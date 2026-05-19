@@ -371,7 +371,7 @@
         }
       }
     },
-    "Encyclopedia.Species.blueTang.Description" : {
+    "Encyclopedia.Species.blue-tang.Description" : {
       "comment" : "Blue Tang — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
@@ -383,7 +383,7 @@
         }
       }
     },
-    "Encyclopedia.Species.blueTang.Fact1" : {
+    "Encyclopedia.Species.blue-tang.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -394,7 +394,7 @@
         }
       }
     },
-    "Encyclopedia.Species.blueTang.Fact2" : {
+    "Encyclopedia.Species.blue-tang.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -405,7 +405,7 @@
         }
       }
     },
-    "Encyclopedia.Species.blueTang.Fact3" : {
+    "Encyclopedia.Species.blue-tang.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -416,7 +416,7 @@
         }
       }
     },
-    "Encyclopedia.Species.blueTang.Name" : {
+    "Encyclopedia.Species.blue-tang.Name" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -483,7 +483,7 @@
         }
       }
     },
-    "Encyclopedia.Species.giantSquid.Description" : {
+    "Encyclopedia.Species.giant-squid.Description" : {
       "comment" : "Giant Squid — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
@@ -495,7 +495,7 @@
         }
       }
     },
-    "Encyclopedia.Species.giantSquid.Fact1" : {
+    "Encyclopedia.Species.giant-squid.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -506,7 +506,7 @@
         }
       }
     },
-    "Encyclopedia.Species.giantSquid.Fact2" : {
+    "Encyclopedia.Species.giant-squid.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -517,7 +517,7 @@
         }
       }
     },
-    "Encyclopedia.Species.giantSquid.Fact3" : {
+    "Encyclopedia.Species.giant-squid.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -528,7 +528,7 @@
         }
       }
     },
-    "Encyclopedia.Species.giantSquid.Name" : {
+    "Encyclopedia.Species.giant-squid.Name" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -595,7 +595,7 @@
         }
       }
     },
-    "Encyclopedia.Species.gulperEel.Description" : {
+    "Encyclopedia.Species.gulper-eel.Description" : {
       "comment" : "Gulper Eel — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
@@ -607,7 +607,7 @@
         }
       }
     },
-    "Encyclopedia.Species.gulperEel.Fact1" : {
+    "Encyclopedia.Species.gulper-eel.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -618,7 +618,7 @@
         }
       }
     },
-    "Encyclopedia.Species.gulperEel.Fact2" : {
+    "Encyclopedia.Species.gulper-eel.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -629,7 +629,7 @@
         }
       }
     },
-    "Encyclopedia.Species.gulperEel.Fact3" : {
+    "Encyclopedia.Species.gulper-eel.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -640,7 +640,7 @@
         }
       }
     },
-    "Encyclopedia.Species.gulperEel.Name" : {
+    "Encyclopedia.Species.gulper-eel.Name" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -931,7 +931,7 @@
         }
       }
     },
-    "Encyclopedia.Species.snowflakeMoray.Description" : {
+    "Encyclopedia.Species.snowflake-moray.Description" : {
       "comment" : "Snowflake Moray Eel — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
@@ -943,7 +943,7 @@
         }
       }
     },
-    "Encyclopedia.Species.snowflakeMoray.Fact1" : {
+    "Encyclopedia.Species.snowflake-moray.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -954,7 +954,7 @@
         }
       }
     },
-    "Encyclopedia.Species.snowflakeMoray.Fact2" : {
+    "Encyclopedia.Species.snowflake-moray.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -965,7 +965,7 @@
         }
       }
     },
-    "Encyclopedia.Species.snowflakeMoray.Fact3" : {
+    "Encyclopedia.Species.snowflake-moray.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -976,7 +976,7 @@
         }
       }
     },
-    "Encyclopedia.Species.snowflakeMoray.Name" : {
+    "Encyclopedia.Species.snowflake-moray.Name" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

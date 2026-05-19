@@ -39,7 +39,7 @@ extension BundledSpeciesRepository {
     // and a 6-stage jellyfish both render through identical view code — the
     // bar density just varies.
     //
-    // Stage ids are biological terms (lowercase snake_case); localization
+    // Stage ids are biological terms (lowercase kebab-case); localization
     // keys are flat under `GrowthStage.<id>` and live in SharedUI's
     // `Localizable.xcstrings` so multiple species sharing a stage term
     // (every "fish" species shares "hatchling") share one localized string.
@@ -52,7 +52,7 @@ extension BundledSpeciesRepository {
         GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
         GrowthStage(id: "fry",       nameKey: "GrowthStage.Fry"),
         GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
-        GrowthStage(id: "sub_adult", nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "sub-adult", nameKey: "GrowthStage.SubAdult"),
         GrowthStage(id: "mature",    nameKey: "GrowthStage.Mature"),
     ]
 
@@ -64,7 +64,7 @@ extension BundledSpeciesRepository {
         GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
         GrowthStage(id: "larva",     nameKey: "GrowthStage.Larva"),
         GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
-        GrowthStage(id: "sub_adult", nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "sub-adult", nameKey: "GrowthStage.SubAdult"),
         GrowthStage(id: "mature",    nameKey: "GrowthStage.Mature"),
     ]
 
@@ -74,7 +74,7 @@ extension BundledSpeciesRepository {
     private static let livebearerFishStages: [GrowthStage] = [
         GrowthStage(id: "newborn",   nameKey: "GrowthStage.Newborn"),
         GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
-        GrowthStage(id: "sub_adult", nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "sub-adult", nameKey: "GrowthStage.SubAdult"),
         GrowthStage(id: "mature",    nameKey: "GrowthStage.Mature"),
     ]
 
@@ -102,8 +102,8 @@ extension BundledSpeciesRepository {
         GrowthStage(id: "polyp",            nameKey: "GrowthStage.Polyp"),
         GrowthStage(id: "strobila",         nameKey: "GrowthStage.Strobila"),
         GrowthStage(id: "ephyra",           nameKey: "GrowthStage.Ephyra"),
-        GrowthStage(id: "young_medusa",     nameKey: "GrowthStage.YoungMedusa"),
-        GrowthStage(id: "sub_adult_medusa", nameKey: "GrowthStage.SubAdultMedusa"),
+        GrowthStage(id: "young-medusa",     nameKey: "GrowthStage.YoungMedusa"),
+        GrowthStage(id: "sub-adult-medusa", nameKey: "GrowthStage.SubAdultMedusa"),
         GrowthStage(id: "medusa",           nameKey: "GrowthStage.Medusa"),
     ]
 
@@ -114,7 +114,7 @@ extension BundledSpeciesRepository {
     private static let squidStages: [GrowthStage] = [
         GrowthStage(id: "paralarva",  nameKey: "GrowthStage.Paralarva"),
         GrowthStage(id: "juvenile",   nameKey: "GrowthStage.Juvenile"),
-        GrowthStage(id: "sub_adult",  nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "sub-adult",  nameKey: "GrowthStage.SubAdult"),
         GrowthStage(id: "adult",      nameKey: "GrowthStage.Adult"),
     ]
 
@@ -141,12 +141,12 @@ extension BundledSpeciesRepository {
     /// stages, with eels famously having the longest larval phase of any
     /// v1 species.
     private static let morayEelStages: [GrowthStage] = [
-        GrowthStage(id: "yolk_sac_larva", nameKey: "GrowthStage.YolkSacLarva"),
+        GrowthStage(id: "yolk-sac-larva", nameKey: "GrowthStage.YolkSacLarva"),
         GrowthStage(id: "leptocephalus",  nameKey: "GrowthStage.Leptocephalus"),
-        GrowthStage(id: "glass_eel",      nameKey: "GrowthStage.GlassEel"),
+        GrowthStage(id: "glass-eel",      nameKey: "GrowthStage.GlassEel"),
         GrowthStage(id: "elver",          nameKey: "GrowthStage.Elver"),
         GrowthStage(id: "juvenile",       nameKey: "GrowthStage.Juvenile"),
-        GrowthStage(id: "sub_adult",      nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "sub-adult",      nameKey: "GrowthStage.SubAdult"),
         GrowthStage(id: "adult",          nameKey: "GrowthStage.Adult"),
         GrowthStage(id: "mature",         nameKey: "GrowthStage.Mature"),
     ]
@@ -159,8 +159,7 @@ extension BundledSpeciesRepository {
             scientificName: "Carassius auratus",
             conservationStatus: .leastConcern,
             growthStages: fishStages,
-            symbolPlaceholder: "fish.fill",
-            imageAssetName: "goldfish"
+            symbolPlaceholder: "fish.fill"
         ),
         Species(
             id: "betta",
@@ -168,8 +167,7 @@ extension BundledSpeciesRepository {
             scientificName: "Betta splendens",
             conservationStatus: .vulnerable,
             growthStages: fishStages,
-            symbolPlaceholder: "fish.fill",
-            imageAssetName: "siamese-fighting-fish"
+            symbolPlaceholder: "fish.fill"
         ),
         Species(
             id: "guppy",
@@ -177,8 +175,7 @@ extension BundledSpeciesRepository {
             scientificName: "Poecilia reticulata",
             conservationStatus: .leastConcern,
             growthStages: livebearerFishStages,
-            symbolPlaceholder: "fish.fill",
-            imageAssetName: "guppy"
+            symbolPlaceholder: "fish.fill"
         ),
 
         // MARK: Tropical Reef (paid)
@@ -191,7 +188,7 @@ extension BundledSpeciesRepository {
             symbolPlaceholder: "fish.fill"
         ),
         Species(
-            id: "blueTang",
+            id: "blue-tang",
             theme: .tropicalReef,
             scientificName: "Paracanthurus hepatus",
             conservationStatus: .leastConcern,
@@ -220,8 +217,7 @@ extension BundledSpeciesRepository {
             scientificName: "Octopus vulgaris",
             conservationStatus: .leastConcern,
             growthStages: octopusStages,
-            symbolPlaceholder: "circle.hexagongrid.fill",
-            imageAssetName: "octopus"
+            symbolPlaceholder: "circle.hexagongrid.fill"
         ),
         // 8-stage species — the most stages in the v1 catalog. Snowflake
         // moray (Echidna nebulosa) is a popular reef-aquarium species and
@@ -229,7 +225,7 @@ extension BundledSpeciesRepository {
         // leptocephalus and transparent glass-eel phases as the visually
         // iconic developmental milestones.
         Species(
-            id: "snowflakeMoray",
+            id: "snowflake-moray",
             theme: .tropicalReef,
             scientificName: "Echidna nebulosa",
             conservationStatus: .leastConcern,
@@ -255,17 +251,12 @@ extension BundledSpeciesRepository {
             symbolPlaceholder: "fish.fill"
         ),
         Species(
-            id: "gulperEel",
+            id: "gulper-eel",
             theme: .deepSea,
             scientificName: "Eurypharynx pelecanoides",
             conservationStatus: .leastConcern,
             growthStages: gulperEelStages,
-            symbolPlaceholder: "fish.fill",
-            // id is camelCase `gulperEel`; the shipped sprite folder is
-            // kebab-case `gulper-eel`, so the resolver prefix must be the
-            // explicit asset name, not the id (mirrors betta →
-            // "siamese-fighting-fish").
-            imageAssetName: "gulper-eel"
+            symbolPlaceholder: "fish.fill"
         ),
         Species(
             id: "jellyfish",
@@ -276,7 +267,7 @@ extension BundledSpeciesRepository {
             symbolPlaceholder: "circle.dotted"
         ),
         Species(
-            id: "giantSquid",
+            id: "giant-squid",
             theme: .deepSea,
             scientificName: "Architeuthis dux",
             conservationStatus: .leastConcern,

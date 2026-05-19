@@ -696,8 +696,8 @@ final class TankScene: SKScene {
 
     /// Renders a tinted SF Symbol into an SKTexture for the creature node.
     /// Real per-species sprite atlases swap into this same code path
-    /// without changing the surrounding logic — `species.imageAssetName`
-    /// would resolve through `SKTexture(imageNamed:)` instead, with the
+    /// without changing the surrounding logic — `CreatureSpriteAtlas`
+    /// (`species.uiImage(.stage(_:))`) resolves the real sprite, with the
     /// SF-Symbol fallback retained as defensive default.
     ///
     /// Uses `UIColor.label` so the silhouette adapts to light/dark mode

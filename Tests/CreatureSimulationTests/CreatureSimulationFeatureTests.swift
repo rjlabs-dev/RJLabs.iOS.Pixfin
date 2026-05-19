@@ -167,7 +167,7 @@ struct CreatureSimulationFeatureTests {
         )
         #expect(state.motionArchetype == .seahorse)
 
-        // giantSquid → .squid
+        // giant-squid → .squid
         state = CreatureSimulationFeature.State()
         state.reduce(
             tank: Self.activeTank(species: Self.giantSquid),
@@ -831,7 +831,7 @@ extension CreatureSimulationFeatureTests {
     )
 
     fileprivate static let giantSquid = Species(
-        id: "giantSquid",
+        id: "giant-squid",
         theme: .deepSea,
         scientificName: "Architeuthis dux",
         conservationStatus: .leastConcern,
@@ -843,7 +843,7 @@ extension CreatureSimulationFeatureTests {
         GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
         GrowthStage(id: "fry",       nameKey: "GrowthStage.Fry"),
         GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
-        GrowthStage(id: "sub_adult", nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "sub-adult", nameKey: "GrowthStage.SubAdult"),
         GrowthStage(id: "mature",    nameKey: "GrowthStage.Mature"),
     ]
 

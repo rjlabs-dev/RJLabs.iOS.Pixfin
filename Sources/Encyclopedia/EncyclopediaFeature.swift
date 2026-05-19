@@ -257,8 +257,8 @@ private struct SpeciesCell: View {
 
     @ViewBuilder
     private var speciesArt: some View {
-        if let assetName = species.imageAssetName {
-            Image(assetName, bundle: .module)
+        if let art = species.image(.hero) {
+            art
                 .resizable()
                 .scaledToFit()
                 .padding(6)
@@ -404,8 +404,8 @@ struct SpeciesDetailContent: View {
 
     @ViewBuilder
     private var heroArt: some View {
-        if let assetName = species.imageAssetName {
-            Image(assetName, bundle: .module)
+        if let art = species.image(.hero) {
+            art
                 .resizable()
                 .scaledToFit()
                 .padding(16)

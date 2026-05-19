@@ -418,18 +418,22 @@ Anti-patterns to recognize and reject in code review:
 | Composite full tank scenes per cell | Unbounded | Already rejected in the gallery reframe; creature-only cells avoid this |
 | `@State` holding all decoded records as `UIImage` | ~2.3 GB | Decode on demand via atlas, not at load time |
 
-### 5.3.1 Creature sprite asset-catalog convention
+### 5.3.1 Creature image asset-catalog convention
 
-The growth-stage sprites (54 across the 14-species roster, plus the 14 locked mature/terminal canonicals) follow a strict, code-enforced naming contract. Getting this wrong means the resolver silently falls back to an SF Symbol.
+Every creature image — growth-stage sprites, the hero card, and the (future) real-world photo — uses a strict, code-enforced name derived **purely from `Species.id`**. Get it wrong and the resolver silently falls back to an SF Symbol.
 
-- **Location — `Sources/SharedUI/Resources/Assets.xcassets/`.** Not the iOS app target's `App/Resources/Assets.xcassets` (that's app icon / launch screen / global tokens only per §4.1), and not a feature target's bundle (a leaf like `Encyclopedia` is unreachable from `Tank` / `Gallery` / Widget / Watch). `SharedUI` sits just above `Models` in the DAG, so every sprite consumer — `CreatureSimulation`'s SpriteKit scene, `Gallery` cells, Widget, Watch — resolves through `SharedUI`'s `Bundle.module`.
-- **Folder per species, `.imageset` per stage.** Single *universal* idiom image (no @1x/@2x/@3x buckets), transparent background, mode-invariant (per the §3.4 audit exception).
-- **Naming contract:** `{Species.imageAssetName}-{GrowthStage.id, underscores stripped}`.
-  - The folder/prefix is the species's **`imageAssetName`, NOT its `id`** — they can differ. Species `id: "betta"` has `imageAssetName: "siamese-fighting-fish"`, so the folder is `siamese-fighting-fish/` and imagesets are `siamese-fighting-fish-hatchling`, etc. A sprite placed in a `betta/` folder will not resolve.
-  - Underscores are stripped from the `GrowthStage.id` token: `sub_adult` → `subadult`, `yolk_sac_larva` → `yolksaclarva`, `young_medusa` → `youngmedusa`, `sub_adult_medusa` → `subadultmedusa`, `glass_eel` → `glasseel`.
-  - The terminal-stage token follows the model's split: fish / guppy / moray end in `mature`; octopus / gulperEel / giantSquid end in `adult` (semelparous — no distinct post-adult phase).
-- **Resolver — `SharedUI/CreatureSpriteAtlas`.** Owns the lookup `"\(species.imageAssetName)-\(stage.id.replacingOccurrences(of: \"_\", with: \"\"))"` against `Bundle.module`. **v1.0 status:** stubbed to `Image(systemName: species.symbolPlaceholder)` until per-species `imageAssetName` is populated (only `goldfish`, `betta`, `guppy`, `octopus` set as of 2026-05) and the real imagesets ship. Switching it off the stub is mechanical once assets land.
-- **Generation pipeline:** stage sprites are produced via GPT Image 2 (see project memory `feedback_gpt_image_2_for_stage_sprites.md` — NOT the Flux/LoRA path), background-cleaned, and dropped into the matching imageset under the exact contract name. No per-asset `Contents.json` or code change needed.
+- **Single source of truth — ids, verbatim.** `Species.id` and `GrowthStage.id` are both **kebab-case and used as-is** — no transform, no `imageAssetName` override (that field was removed). The id *is* the asset prefix, the folder name, the localization-key segment, and the analytics value, spelled identically everywhere: `goldfish`, `octopus`, `gulper-eel`, `blue-tang`, and stages `hatchling`, `sub-adult`, `young-medusa`, `glass-eel`.
+- **Three asset kinds**, one folder per species — `Sources/SharedUI/Resources/Assets.xcassets/<id>/`:
+  - `<id>-hero` — stylized "card" image (Encyclopedia cell + detail, species picker, gallery, share). One per species.
+  - `<id>-<GrowthStage.id>` — one growth-stage sprite per stage, for the SpriteKit tank scene.
+  - `<id>-photo` — real-world photograph for the Encyclopedia educational layer (§3.14). None shipped yet.
+  - `hero` and `photo` are **reserved tokens** — no growth-stage id uses them, so a stage sprite never collides with the card/photo. Example: `gulper-eel` + stage `sub-adult` → imageset `gulper-eel-sub-adult` in folder `gulper-eel/`. The betta is `betta` everywhere (`betta-hero`, `betta-hatchling`, …); the old `siamese-fighting-fish` prefix is gone.
+- **Location rationale — `SharedUI`, not a feature bundle.** Not the app target's `App/Resources/Assets.xcassets` (icon / launch / global tokens only, §4.1), not a feature bundle (a leaf like `Encyclopedia` is unreachable from `Tank` / `Gallery` / Widget / Watch). `SharedUI` sits just above `Models` in the DAG, so every consumer — `CreatureSimulation`'s scene, `Gallery`, Widget, Watch, and `Encyclopedia` (which depends on `SharedUI`) — resolves through `SharedUI`'s `Bundle.module`. The hero cards were consolidated out of `Encyclopedia`'s catalog into `SharedUI` for exactly this reason.
+- **Single *universal* idiom** image (no @1x/@2x/@3x buckets), transparent background, mode-invariant (per the §3.4 audit exception — excluded from the Light/Dark requirement).
+- **Resolver — `SharedUI`.** `Species.assetName(_ kind: CreatureImageKind)` (`CreatureImageKind` = `.hero | .photo | .stage(GrowthStage)`) is the single place that builds the name; `Species.image(_:) -> Image?` and `uiImage(_:) -> UIImage?` resolve it against `SharedUI`'s `Bundle.module`, returning `nil` when the imageset hasn't shipped so the caller falls back to `symbolPlaceholder`. `CreatureSpriteAtlas.spriteImage(for:stage:)` just delegates to `uiImage(.stage(_:))`. `SharedUITests` and `AppDependenciesTests/CreatureSpriteResolutionTests` assert every shipped species resolves every stage.
+- **Ids are frozen post-ship.** `Species.id` / `GrowthStage.id` are snapshotted by value into persisted `Tank` / `GalleryRecord`s and emitted as analytics parameter values, so they obey the same permanent-registry rule as `Journey.id` — never change an id once a species ships. The kebab spelling was finalized pre-launch so it never has to.
+- **v1.0 status:** shipped under `SharedUI/Resources/Assets.xcassets/` — `goldfish/` and `octopus/` (full stage set + hero), `gulper-eel/` (full stage set, no hero yet), `betta/` and `guppy/` (hero only). The other nine species render the `symbolPlaceholder` SF Symbol until their imagesets land; no `-photo` assets exist yet.
+- **Generation pipeline:** stage sprites are produced via GPT Image 2 (see project memory `feedback_gpt_image_2_for_stage_sprites.md` — NOT the Flux/LoRA path), background-cleaned, and dropped into `…/Assets.xcassets/<id>/<id>-<token>.imageset/` under the exact contract name. No code change needed when assets land.
 
 ### 5.4 If we outgrow file-based storage
 
@@ -556,6 +560,7 @@ Returns Timeline of TankEntry snapshots (every 15min for next hour)
 - Views: `*View` for SwiftUI, `*Scene` for SpriteKit
 - Dependencies: `*Client` (e.g. `HealthKitClient`)
 - TCA actions: nested enum, namespaced (`.tank(.creatureTapped(id))`, `.alert(.dismissed)`)
+- Creature image assets: `<Species.id>-{hero | <GrowthStage.id> | photo}`, all kebab-case, `Species.id` / `GrowthStage.id` used verbatim (full contract in §5.3.1)
 
 ### 12.2 File layout per feature
 

@@ -175,7 +175,7 @@ struct ProgressionFeatureTests {
     func waterLoggedCompletesTankWhenStepsAlreadyFull() async {
         let recorder = RecordingAnalyticsProvider()
         // Pre-populate to mid-completion: 14 logs = segment 3 of the
-        // goldfish's 4-segment water bar (creature at sub_adult), steps
+        // goldfish's 4-segment water bar (creature at sub-adult), steps
         // already at their terminal segment. The 15th log crosses into the
         // terminal segment — the final stage transition matures the creature
         // AND, since steps are already full, completes the tank. The two
@@ -229,7 +229,7 @@ struct ProgressionFeatureTests {
     @Test("waterLogged 15th log when steps NOT yet at terminal segment: matures the creature, tank waits on walking")
     func waterLoggedAtMaturityWaitsOnSteps() async {
         let recorder = RecordingAnalyticsProvider()
-        // 14 logs (segment 3, sub_adult) + 0 steps. The 15th log crosses
+        // 14 logs (segment 3, sub-adult) + 0 steps. The 15th log crosses
         // into the terminal segment and matures the creature, but the tank
         // must not archive yet because the steps bar is still empty.
         let tank = Self.tank1(waterLogCount: 14)
@@ -270,11 +270,11 @@ struct ProgressionFeatureTests {
         ])
     }
 
-    @Test("waterLogged 12th log: crosses into sub_adult (index 3), tank not yet complete")
+    @Test("waterLogged 12th log: crosses into sub-adult (index 3), tank not yet complete")
     func waterLoggedReachesSubAdultBeforeCompletion() async {
         let recorder = RecordingAnalyticsProvider()
         // 11 logs = segment 2 (juvenile); the 12th crosses into segment 3
-        // (sub_adult). Not the terminal segment, so no tankCompleted.
+        // (sub-adult). Not the terminal segment, so no tankCompleted.
         let tank = Self.tank1(waterLogCount: 11)
         var state = Self.makeState(tank: tank)
         state.lastWaterSegment = 2
@@ -302,7 +302,7 @@ struct ProgressionFeatureTests {
             .track(.init(
                 id: .progressionCreatureAdvanced,
                 properties: [
-                    .creatureStage:      .string("sub_adult"),
+                    .creatureStage:      .string("sub-adult"),
                     .creatureStageIndex: .int(3),
                     .tankOrdinal:        .int(1),
                 ]
@@ -644,7 +644,7 @@ extension ProgressionFeatureTests {
         GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
         GrowthStage(id: "fry",       nameKey: "GrowthStage.Fry"),
         GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
-        GrowthStage(id: "sub_adult", nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "sub-adult", nameKey: "GrowthStage.SubAdult"),
         GrowthStage(id: "mature",    nameKey: "GrowthStage.Mature"),
     ]
 

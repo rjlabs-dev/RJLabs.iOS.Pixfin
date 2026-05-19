@@ -34,7 +34,6 @@ public struct Species: Hashable, Codable, Sendable, Identifiable {
     public let growthStages: [GrowthStage]
 
     public let symbolPlaceholder: String
-    public let imageAssetName: String?
 
     public init(
         id: String,
@@ -42,8 +41,7 @@ public struct Species: Hashable, Codable, Sendable, Identifiable {
         scientificName: String,
         conservationStatus: ConservationStatus,
         growthStages: [GrowthStage],
-        symbolPlaceholder: String,
-        imageAssetName: String? = nil
+        symbolPlaceholder: String
     ) {
         self.id = id
         self.theme = theme
@@ -51,7 +49,6 @@ public struct Species: Hashable, Codable, Sendable, Identifiable {
         self.conservationStatus = conservationStatus
         self.growthStages = growthStages
         self.symbolPlaceholder = symbolPlaceholder
-        self.imageAssetName = imageAssetName
     }
 
     /// The number of growth stages this species defines. The water bar's
@@ -88,7 +85,9 @@ public struct Species: Hashable, Codable, Sendable, Identifiable {
 /// through the exact same renderer; the only difference is `growthStages.count`.
 public struct GrowthStage: Hashable, Codable, Sendable, Identifiable {
 
-    /// Stable snake_case id, e.g. `"hatchling"`, `"polyp"`, `"medusa"`.
+    /// Stable kebab-case id, e.g. `"hatchling"`, `"sub-adult"`, `"medusa"`.
+    /// Matches the creature image-naming convention — the id maps directly
+    /// to its sprite asset token with no transform.
     /// Used in analytics events and as the key for any future per-stage
     /// lookups (e.g. localized stage names, stage-specific decor unlocks).
     /// Never change an id after a species ships — see `Journey`'s permanent

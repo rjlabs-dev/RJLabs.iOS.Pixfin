@@ -19,29 +19,17 @@ public enum CreatureSpriteAtlas {
     /// for the SpriteKit tank scene (which needs a `UIImage`/`SKTexture`,
     /// not a SwiftUI `Image`).
     ///
-    /// Asset-name contract:
-    /// `"\(species.imageAssetName)-\(stage.id, underscores stripped)"`,
-    /// resolved against `SharedUI`'s `Bundle.module`. `imageAssetName` is
-    /// the per-species asset prefix and may differ from `species.id`
-    /// (e.g. species `betta` → `siamese-fighting-fish`). Underscores are
-    /// stripped from the stage id (`sub_adult` → `subadult`).
+    /// The asset name follows the creature image-naming convention
+    /// (`Species.assetName(_:)`): `"<id>-<stage.id>"` — e.g. `gulper-eel` +
+    /// `sub-adult` → `gulper-eel-sub-adult` — resolved against `SharedUI`'s
+    /// `Bundle.module`. The name is a pure function of the stable
+    /// `species.id` + `stage.id`, so a `Species` snapshotted by-value into a
+    /// persisted `Tank` always resolves identically.
     ///
-    /// Returns `nil` when the species declares no `imageAssetName`, or the
-    /// imageset hasn't shipped yet — the caller falls back to the species'
-    /// `symbolPlaceholder` SF Symbol so the scene still renders.
+    /// Returns `nil` when the imageset hasn't shipped yet — the caller
+    /// falls back to the species' `symbolPlaceholder` SF Symbol so the
+    /// scene still renders.
     public static func spriteImage(for species: Species, stage: GrowthStage) -> UIImage? {
-        // `imageAssetName` is the canonical prefix, but a `Tank` persisted
-        // before that field shipped decodes it as `nil` (a `Species` value
-        // is snapshotted by-value into the Tank, and the synthesized
-        // `Codable` treats the absent optional key as `nil`). Fall back to
-        // the stable `species.id`, which equals the asset-folder prefix for
-        // every species whose folder name doesn't diverge from its id
-        // (goldfish, guppy, octopus, …). Species with a divergent folder
-        // (betta → "siamese-fighting-fish", gulperEel → "gulper-eel") carry
-        // a non-nil `imageAssetName` in fresh snapshots, so the explicit
-        // value still wins there once a tank is recreated post-field.
-        let prefix = species.imageAssetName ?? species.id
-        let token = stage.id.replacingOccurrences(of: "_", with: "")
-        return UIImage(named: "\(prefix)-\(token)", in: .module, compatibleWith: nil)
+        species.uiImage(.stage(stage))
     }
 }

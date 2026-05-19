@@ -45,7 +45,7 @@ public enum MotionArchetype: Hashable, Sendable {
         case "octopus":     return .octopus
         case "jellyfish":   return .jellyfish
         case "seahorse":    return .seahorse
-        case "giantSquid":  return .squid
+        case "giant-squid": return .squid
         default:            return .fish
         }
     }

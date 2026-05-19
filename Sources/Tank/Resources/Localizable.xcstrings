@@ -189,7 +189,7 @@
         }
       }
     },
-    "Tank.Species.blueTang" : {
+    "Tank.Species.blue-tang" : {
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
@@ -213,7 +213,7 @@
         }
       }
     },
-    "Tank.Species.giantSquid" : {
+    "Tank.Species.giant-squid" : {
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
@@ -237,7 +237,7 @@
         }
       }
     },
-    "Tank.Species.gulperEel" : {
+    "Tank.Species.gulper-eel" : {
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
@@ -297,7 +297,7 @@
         }
       }
     },
-    "Tank.Species.snowflakeMoray" : {
+    "Tank.Species.snowflake-moray" : {
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {

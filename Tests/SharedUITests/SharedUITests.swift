@@ -4,10 +4,10 @@ import Testing
 
 @testable import SharedUI
 
-/// Regression guard for the `CreatureSpriteAtlas` asset-name contract:
-/// `"\(species.imageAssetName)-\(stage.id, underscores stripped)"` must
-/// resolve to a real imageset in `SharedUI`'s `Bundle.module` for every
-/// growth stage of every species whose sprite folder has shipped.
+/// Regression guard for the creature image-naming convention: the asset
+/// name `Species.assetName(.stage(_:))` (`<id>-<stage.id>`) must resolve to
+/// a real imageset in `SharedUI`'s `Bundle.module` for every growth stage
+/// of every species whose sprite folder has shipped.
 ///
 /// This existed because the octopus and gulper-eel **terminal** imagesets
 /// were misnamed `*-mature` while those species are semelparous — their
@@ -19,9 +19,8 @@ import Testing
 struct CreatureSpriteAtlasTests {
 
     /// Species whose sprite folders have shipped under
-    /// `SharedUI/Resources/Assets.xcassets`, paired with the exact
-    /// `imageAssetName` prefix and the real `GrowthStage.id` list. Add a
-    /// row here when a new species's imagesets land.
+    /// `SharedUI/Resources/Assets.xcassets`, with the real `GrowthStage.id`
+    /// list. Add a row here when a new species's imagesets land.
     static let shipped: [Species] = [
         Species(
             id: "goldfish",
@@ -32,11 +31,10 @@ struct CreatureSpriteAtlasTests {
                 GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
                 GrowthStage(id: "fry",       nameKey: "GrowthStage.Fry"),
                 GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
-                GrowthStage(id: "sub_adult", nameKey: "GrowthStage.SubAdult"),
+                GrowthStage(id: "sub-adult", nameKey: "GrowthStage.SubAdult"),
                 GrowthStage(id: "mature",    nameKey: "GrowthStage.Mature"),
             ],
-            symbolPlaceholder: "fish.fill",
-            imageAssetName: "goldfish"
+            symbolPlaceholder: "fish.fill"
         ),
         // Semelparous — terminal stage is `adult`, NOT `mature`. The
         // imageset must be `octopus-adult`, which is what the rename fixed.
@@ -50,13 +48,12 @@ struct CreatureSpriteAtlasTests {
                 GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
                 GrowthStage(id: "adult",     nameKey: "GrowthStage.Adult"),
             ],
-            symbolPlaceholder: "circle.hexagongrid.fill",
-            imageAssetName: "octopus"
+            symbolPlaceholder: "circle.hexagongrid.fill"
         ),
-        // Semelparous — terminal stage is `adult`. Folder prefix diverges
-        // from a bare id, so `imageAssetName` is explicit (`gulper-eel`).
+        // Semelparous — terminal stage is `adult`. The id is the asset
+        // prefix: `gulper-eel-<stage>`.
         Species(
-            id: "gulperEel",
+            id: "gulper-eel",
             theme: .deepSea,
             scientificName: "Eurypharynx pelecanoides",
             conservationStatus: .leastConcern,
@@ -65,8 +62,7 @@ struct CreatureSpriteAtlasTests {
                 GrowthStage(id: "juvenile",      nameKey: "GrowthStage.Juvenile"),
                 GrowthStage(id: "adult",         nameKey: "GrowthStage.Adult"),
             ],
-            symbolPlaceholder: "fish.fill",
-            imageAssetName: "gulper-eel"
+            symbolPlaceholder: "fish.fill"
         ),
     ]
 
@@ -78,10 +74,9 @@ struct CreatureSpriteAtlasTests {
                 #expect(
                     sprite != nil,
                     """
-                    Missing sprite for \(species.imageAssetName ?? species.id)-\
-                    \(stage.id.replacingOccurrences(of: "_", with: "")) — the \
-                    imageset must be named to match the resolver contract \
-                    "{imageAssetName}-{stage.id, underscores stripped}".
+                    Missing sprite \(species.assetName(.stage(stage))) — the \
+                    imageset must follow the creature image-naming convention \
+                    "<id>-<stage.id>".
                     """
                 )
             }
