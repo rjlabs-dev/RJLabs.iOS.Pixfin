@@ -159,9 +159,9 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
 
 ### 3.7 — Smooth visible progression
 - **Source:** PP "stages 3-6 look identical," "10k steps and plant barely changes" (most-cited PP pain)
-- **Per-species micro-stages — central creature only (water-driven):** the `Tank.companion` (which can be a fish OR a non-fish marine creature — see §3.7.1's species roster) progresses through its species's growth stages (3–8 depending on species per §3.8.1; most fish are 5: `hatchling → fry → juvenile → sub-adult → mature`). **The water bar carries `stageCount − 1` segments — one per stage transition — so each segment milestone advances the creature one stage and the bar fills exactly when it reaches the terminal stage** (no dead final segment). The creature's **on-screen size is constant across every stage** — progression is read entirely from the per-stage sprite (form, coloration, biological detail), never a size change. The steps bar fills as the user walks but **does not drive any in-tank growth** — plants, coral, sea grass, anemones, and all other tank elements are static decor items (per §3.13), placed by the user from the decor catalog. Tank progression is creature-only.
+- **Per-species micro-stages — central creature only (water-driven):** the `Tank.companion` (which can be a fish OR a non-fish marine creature — see §3.7.1's species roster) progresses through its species's growth stages (3–7 depending on species per §3.8.1; most fish are 5: `hatchling → fry → juvenile → sub-adult → mature`). **The water bar carries `stageCount − 1` segments — one per stage transition — so each segment milestone advances the creature one stage and the bar fills exactly when it reaches the terminal stage** (no dead final segment). The creature's **on-screen size is constant across every stage** — progression is read entirely from the per-stage sprite (form, coloration, biological detail), never a size change. The steps bar fills as the user walks but **does not drive any in-tank growth** — plants, coral, sea grass, anemones, and all other tank elements are static decor items (per §3.13), placed by the user from the decor catalog. Tank progression is creature-only.
 - **Stage 5 is `mature` and triggers tank completion.** Per-species display names lookup-tabled in §3.7.1 (a fish goes *hatchling → fry → juvenile → sub-adult → mature*; a jellyfish goes *polyp → ephyra → young medusa → sub-adult → medusa*; an octopus goes *paralarva → juvenile → adult* (3 stages, semelparous — no distinct post-adult phase); etc.). The code stores generic stage indices; the UI looks up biology-correct names for the species detail sheet (§3.14).
-- **Why `stageCount − 1` water segments:** stage counts are biologically grounded per species (3–8 per §3.8.1; 5 is the common-fish default). The creature starts at stage 1, so reaching the terminal stage takes exactly `stageCount − 1` transitions — making the water bar `stageCount − 1` segments means **every segment crossing is a real stage advance and the bar fills precisely when the creature matures**. (An earlier model used `stageCount` segments, which left the creature mature one segment before the bar filled — a dead final segment / off-by-one this removes.) The tradeoff: the old "exactly one stage per day at target pace" rhythm no longer holds for 5-stage species (4 segments over a ~5-day first tank ≠ 1/day) — we trade clean daily cadence for exact mature⇔bar-full alignment. The steps bar keeps its own independent segment count (the journey's `segmentsPerBar`, 5 for every v1 journey).
+- **Why `stageCount − 1` water segments:** stage counts are biologically grounded per species (3–7 per §3.8.1; 5 is the common-fish default). The creature starts at stage 1, so reaching the terminal stage takes exactly `stageCount − 1` transitions — making the water bar `stageCount − 1` segments means **every segment crossing is a real stage advance and the bar fills precisely when the creature matures**. (An earlier model used `stageCount` segments, which left the creature mature one segment before the bar filled — a dead final segment / off-by-one this removes.) The tradeoff: the old "exactly one stage per day at target pace" rhythm no longer holds for 5-stage species (4 segments over a ~5-day first tank ≠ 1/day) — we trade clean daily cadence for exact mature⇔bar-full alignment. The steps bar keeps its own independent segment count (the journey's `segmentsPerBar`, 5 for every v1 journey).
 - Always-visible progress indicator (subtle bar or shimmer)
 - No "stuck plateaus" — every metric tick produces some visible response
 - **Day counter + mood descriptor** at the top of the home screen — e.g., "Day 1 · Sprouting nicely," "Day 3 · Reef forming," "Day 5 · Coral thriving," "Day 10 · Tank near completion." Mood text updates with each stage transition; gives a temporal anchor + emotional read in one glance. Pattern borrowed from PixelPot's "Day 1 · Sprouting nicely." The mood ladder copy stays universal but the *expected* day-to-completion is per-tank (5 days for tank #1, ~7.5 for #2, 10 for #3+ at target pace per §3.7.1's ramp table) — so the mood progression actually compresses for the first two tanks. Specific copy variants per ordinal are an optional polish in v1.1+; v1.0 ships one set of mood lines that read sensibly across all three pacings.
@@ -237,7 +237,7 @@ This keeps the gameplay loop simple: every visible bar matters, no decorative ba
 - **5-stage species** (goldfish/betta/most fish → 4 water segments): thresholds at logs **4 / 8 / 12 / 15** (`(logs × 4) / 15`, integer-log crossings).
 - **6-stage jellyfish** (5 segments): every **3 logs** (3 / 6 / 9 / 12 / 15).
 - **3-stage gulper eel / octopus** (2 segments): every **~7.5 logs** (8 / 15).
-- **8-stage moray** (7 segments): every **~2.1 logs** — the densest cadence in v1.
+- **7-stage moray** (6 segments): every **~2.5 logs** — the densest cadence in v1.
 
 Total water effort is the per-ordinal budget regardless of species — only the segment **granularity** differs. The 2nd-tank fractional thresholds are handled by interpolation; no special UI needed. The steps and water bars have independent segment counts: the old "1 stage/day at target pace" cadence no longer holds (a 5-stage species advances 4 times over a ~5-day first tank), traded for exact mature⇔bar-full alignment.
 
@@ -246,12 +246,12 @@ Total water effort is the per-ordinal budget regardless of species — only the 
 | Theme | Species (count) | Notes |
 |---|---|---|
 | **Freshwater** (free) | goldfish, betta, guppy *(3 species, all fish)* | Classic freshwater aquarium inhabitants. All five-stage progression is *hatchling → fry → juvenile → sub-adult → mature*. |
-| **Tropical Reef** (paid) | clownfish, blue tang, angelfish, seahorse, snowflake moray, octopus *(6 species — 5 fish + 1 invertebrate)* | The marine roster widens here. Octopus stages use creature-appropriate biology (see stage-name table below); seahorse, despite its unusual upright posture, follows the standard 5-stage fish ladder; snowflake moray is the longest-lived in the v1 catalog at 8 distinct visible stages. |
+| **Tropical Reef** (paid) | clownfish, blue tang, angelfish, seahorse, snowflake moray, octopus *(6 species — 5 fish + 1 invertebrate)* | The marine roster widens here. Octopus stages use creature-appropriate biology (see stage-name table below); seahorse, despite its unusual upright posture, follows the standard 5-stage fish ladder; snowflake moray is the longest-lived in the v1 catalog at 7 distinct visible stages. |
 | **Deep Sea** (paid) | anglerfish, viperfish, gulper eel, jellyfish, giant squid *(5 species — 3 fish + 2 invertebrates)* | Deep-sea wonder species; jellyfish and giant squid extend beyond fish biology. |
 
 **Total v1.0 species count:** 14 (3 free + 11 paid). Provides strong subscription value — paid users get **3.7× the species variety** of free users, plus access to two non-fish phyla (cnidarians = jellyfish; cephalopods = octopus + giant squid).
 
-**Per-species stage-name display (representative 5 stages shown; jellyfish has 6 and snowflake moray has 8 actual lifecycle stages per the per-species growth tables — see §3.8.1):**
+**Per-species stage-name display (representative 5 stages shown; jellyfish has 6 and snowflake moray has 7 actual lifecycle stages per the per-species growth tables — see §3.8.1):**
 
 | Species | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Stage 5 (mature) |
 |---|---|---|---|---|---|
@@ -259,7 +259,7 @@ Total water effort is the per-ordinal budget regardless of species — only the 
 | **Octopus** *(3-stage)* | paralarva | juvenile | adult | — | — |
 | **Jellyfish** | polyp | ephyra | young medusa | sub-adult medusa | medusa |
 | **Giant squid** | paralarva | juvenile | sub-adult | adult | mature |
-| **Snowflake moray** *(8-stage)* | leptocephalus | glass eel | elver | juvenile | mature |
+| **Snowflake moray** *(7-stage)* | leptocephalus | glass eel | elver | juvenile | mature |
 
 The code stores a per-species `growthStages: [GrowthStage]` array (stage ids are biological terms); the UI looks up the localized display name per stage when rendering the species detail sheet (§3.14) and the tank-cumulative caption.
 
@@ -314,7 +314,7 @@ The "tank ordinal" is the user's lifetime tank number (their 1st-ever / 2nd-ever
 
 ### 3.7.2 — Stage-transition animation
 
-The visible per-stage transition event from §3.7 — fired when a water log crosses a segment boundary and advances `Tank.companion` to the next stage. ~1.5s in-place transformation moment, designed to satisfy §5's TikTok-shareability constraint at every stage advance (`stageCount − 1` events per tank — 2 for a 3-stage species up to 7 for the 8-stage moray, per §3.8.1's per-species growth tables), not only at tank completion. It is a sprite change, **not** a size change — the creature renders at a constant size throughout.
+The visible per-stage transition event from §3.7 — fired when a water log crosses a segment boundary and advances `Tank.companion` to the next stage. ~1.5s in-place transformation moment, designed to satisfy §5's TikTok-shareability constraint at every stage advance (`stageCount − 1` events per tank — 2 for a 3-stage species up to 6 for the 7-stage moray, per §3.8.1's per-species growth tables), not only at tank completion. It is a sprite change, **not** a size change — the creature renders at a constant size throughout.
 
 **Animation sequence:**
 
@@ -361,14 +361,14 @@ A **journey** is the scripted environmental story the user "swims through" while
 
 All six journeys reuse the existing four-stop theme gradients (`Theme.<Biome>.Stop1…4`) — visual differentiation comes from the hue ramp + `ParticleKind` + intensity curve. No new color assets ship with v1; complex future journeys (Titanic, kelp forest, etc.) add dedicated palettes via the `Keyframe`'s already-optional `sceneryAssetIDs` / `parallaxLayerIDs` / `lightingHint` fields without breaking these six.
 
-**v1 species ship with biologically-grounded stage counts (3–8).** Most reef and freshwater fish have 5 visible stages (hatchling → fry → juvenile → sub-adult → mature). Some species have simpler observable lifecycles — guppies are livebearers with no fry stage (4 stages), and gulper eels have a famously simple visible lifecycle (3 stages: leptocephalus → juvenile → adult). Other species are genuinely complex — moon jellyfish progress through polyp → strobila → ephyra → young medusa → sub-adult medusa → medusa (6 stages); and moray eels have the longest of any v1 species at 8 stages (yolk-sac larva → leptocephalus → glass eel → elver → juvenile → sub-adult → adult → mature). Species with a distinct planktonic larval stage (blue tang, anglerfish, viperfish) get an extra "larva" segment between hatching and juvenile (5 stages but with `larva` in the middle). **Coral is intentionally not a creature in the v1 roster** — the tank's central creature must be a moving inhabitant (fish, octopus, jellyfish, seahorse, gulper eel, giant squid, etc.); coral appears only as static decor per §3.13.
+**v1 species ship with biologically-grounded stage counts (3–7).** Most reef and freshwater fish have 5 visible stages (hatchling → fry → juvenile → sub-adult → mature). Some species have simpler observable lifecycles — guppies are livebearers with no fry stage (4 stages), and gulper eels have a famously simple visible lifecycle (3 stages: leptocephalus → juvenile → adult). Other species are genuinely complex — moon jellyfish progress through polyp → strobila → ephyra → young medusa → sub-adult medusa → medusa (6 stages); and moray eels have the longest of any v1 species at 7 stages (yolk-sac larva → leptocephalus → glass eel → elver → juvenile → sub-adult → mature). Species with a distinct planktonic larval stage (blue tang, anglerfish, viperfish) get an extra "larva" segment between hatching and juvenile (5 stages but with `larva` in the middle). **Coral is intentionally not a creature in the v1 roster** — the tank's central creature must be a moving inhabitant (fish, octopus, jellyfish, seahorse, gulper eel, giant squid, etc.); coral appears only as static decor per §3.13.
 
 This means a tank #1 (15 logs) feels meaningfully different per species:
 - **Gulper eel / octopus** (3 stages → 2 water segments) → milestones every ~7.5 logs, two big punches
 - **Guppy / squid** (4 stages → 3 segments) → milestones every 5 logs
 - **Goldfish / clownfish / etc.** (5 stages → 4 segments) → milestones every ~3.75 logs (the v1 default rhythm)
 - **Jellyfish** (6 stages → 5 segments) → milestones every 3 logs, "lots of transformations"
-- **Moray eel** (8 stages → 7 segments) → milestones every ~2.1 logs, the densest feedback rhythm in v1
+- **Moray eel** (7 stages → 6 segments) → milestones every ~2.5 logs, the densest feedback rhythm in v1
 
 Total tank effort is unchanged — only the *granularity* of feedback varies. The schema (per-species `growthStages: [GrowthStage]`, per-journey `segmentsPerBar: Int`) means future species or journeys with any segment count drop into the same code paths without changes.
 
@@ -645,7 +645,7 @@ Switches to standard 30% only if/when annual revenue exceeds $1M.
 
 - Premium themes: Tropical Reef + Deep Sea (free has Freshwater)
 - Premium journeys: each premium theme includes its base journey (`tropical_reef_swim`, `deep_sea_descent`); future content drops add more journeys per theme as a paid-tier benefit without expanding the species or decor catalog (per §3.8.1)
-- Expanded species roster: paid-tier species across Tropical Reef and Deep Sea themes including moray eel with the longest lifecycle (8 stages), versus 3 freshwater species in the free tier
+- Expanded species roster: paid-tier species across Tropical Reef and Deep Sea themes including moray eel with the longest lifecycle (7 stages), versus 3 freshwater species in the free tier
 - Unlimited gallery (free capped at 3 completed tanks)
 - All three encyclopedias (Freshwater + Tropical Reef + Deep Sea)
 - Premium decor catalog (~50% of decor items at launch; the other ~50% unlocks via gameplay progression for free users)
