@@ -130,13 +130,13 @@ extension BundledSpeciesRepository {
         GrowthStage(id: "adult",         nameKey: "GrowthStage.Adult"),
     ]
 
-    /// 8-stage moray-eel lifecycle: yolk-sac larva (immediately post-hatch,
+    /// 7-stage moray-eel lifecycle: yolk-sac larva (immediately post-hatch,
     /// barely mobile, transparent with attached yolk sac) → leptocephalus
     /// (leaf-shaped transparent planktonic larva, the iconic eel-larval
     /// form that drifts for months) → glass eel (transparent
     /// post-metamorphosis, eel-shaped, swimming actively) → elver (small
     /// just-pigmented eel settling onto the reef) → juvenile (pattern
-    /// emerging, recognizably moray) → sub-adult → adult → mature. Real
+    /// emerging, recognizably moray) → sub-adult → mature. Real
     /// moray (Muraenidae) lifecycles do span this many distinct visual
     /// stages, with eels famously having the longest larval phase of any
     /// v1 species.
@@ -147,7 +147,6 @@ extension BundledSpeciesRepository {
         GrowthStage(id: "elver",          nameKey: "GrowthStage.Elver"),
         GrowthStage(id: "juvenile",       nameKey: "GrowthStage.Juvenile"),
         GrowthStage(id: "sub-adult",      nameKey: "GrowthStage.SubAdult"),
-        GrowthStage(id: "adult",          nameKey: "GrowthStage.Adult"),
         GrowthStage(id: "mature",         nameKey: "GrowthStage.Mature"),
     ]
 
@@ -219,7 +218,7 @@ extension BundledSpeciesRepository {
             growthStages: octopusStages,
             symbolPlaceholder: "circle.hexagongrid.fill"
         ),
-        // 8-stage species — the most stages in the v1 catalog. Snowflake
+        // 7-stage species — the most stages in the v1 catalog. Snowflake
         // moray (Echidna nebulosa) is a popular reef-aquarium species and
         // a textbook example of the eel lifecycle, with the leaf-shaped
         // leptocephalus and transparent glass-eel phases as the visually
