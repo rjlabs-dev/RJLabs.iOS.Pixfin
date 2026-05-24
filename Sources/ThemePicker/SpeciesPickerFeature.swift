@@ -194,15 +194,7 @@ private struct SpeciesCell: View {
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 16) {
-                Image(systemName: species.symbolPlaceholder)
-                    .font(.system(size: 32, weight: .regular))
-                    .foregroundStyle(.tint)
-                    .symbolRenderingMode(.hierarchical)
-                    .frame(width: 56, height: 56)
-                    .background {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(.tertiary)
-                    }
+                creatureThumbnail
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
@@ -236,5 +228,27 @@ private struct SpeciesCell: View {
             }
         }
         .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var creatureThumbnail: some View {
+        Group {
+            if let art = species.image(.hero) {
+                art
+                    .resizable()
+                    .scaledToFit()
+                    .padding(6)
+            } else {
+                Image(systemName: species.symbolPlaceholder)
+                    .font(.system(size: 32, weight: .regular))
+                    .foregroundStyle(.tint)
+                    .symbolRenderingMode(.hierarchical)
+            }
+        }
+        .frame(width: 56, height: 56)
+        .background {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(.tertiary)
+        }
     }
 }
