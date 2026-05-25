@@ -38,9 +38,9 @@ extension DependencyValues {
 
     public enum GalleryRepositoryKey: DependencyKey {
         #if DEBUG
-        // Dev: a fixed six-record seed so the gallery has a stable, varied
-        // set to render against. Release reads the real archived-tank list
-        // from the `@Shared(.galleryRecords)` slice.
+        // Dev: one fixed record per v1 species (all 14) so the gallery has a
+        // stable, varied set to render against. Release reads the real
+        // archived-tank list from the `@Shared(.galleryRecords)` slice.
         public static let liveValue: any GalleryRepository & Sendable = MockGalleryRepository()
         #else
         public static let liveValue: any GalleryRepository & Sendable = GalleryRepositoryImpl()
@@ -48,13 +48,17 @@ extension DependencyValues {
     }
 }
 
-/// In-memory `GalleryRepository` seeded with six fixed-date records so dev
-/// runs and snapshot tests have a stable, varied gallery to render against.
+/// In-memory `GalleryRepository` seeded with one fixed-date record per v1
+/// species — all 14 — so dev runs and snapshot tests have a stable gallery
+/// that exercises every creature's mature sprite.
 ///
-/// The seed covers all three themes (2 records each), mixes fish + non-fish
-/// species (octopus, jellyfish) to exercise the non-fish sprite paths, and
-/// uses fixed `Date(timeIntervalSince1970:)` constants so the rendered
-/// captions ("[species] · [N] days") are deterministic across runs.
+/// The seed spans all three themes and both non-fish phyla (octopus + giant
+/// squid cephalopods, jellyfish cnidarian) to cover every sprite path. It
+/// uses descending `tankOrdinal` 14 → 1 with the ordinal-based stat tiers
+/// (ordinal 1 = 50k steps / 15 logs, ordinal 2 = 75k / 23, ordinal 3+ =
+/// 100k / 30) and fixed `Date(timeIntervalSince1970:)` constants, so the
+/// rendered captions ("[species] · [N] days") and newest-first sort order
+/// are deterministic across runs.
 public final class MockGalleryRepository: GalleryRepository, Sendable {
 
     public static let shared = MockGalleryRepository()
@@ -68,52 +72,156 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         record(
             id: "11111111-1111-1111-1111-111111111111",
             tankID: "21111111-1111-1111-1111-111111111111",
-            ordinal: 6,
+            ordinal: 14,
             name: "Bubbles",
             speciesID: "jellyfish",
             theme: .deepSea,
-            completedDaysAgo: 5,
+            completedDaysAgo: 3,
             daysToComplete: 14,
             totalSteps: 142_300,
             totalWaterLogs: 30,
-            seed: 0x0000_0000_0000_0006
+            seed: 0x0000_0000_0000_000E
         ),
         record(
             id: "22222222-2222-2222-2222-222222222222",
             tankID: "32222222-2222-2222-2222-222222222222",
-            ordinal: 5,
+            ordinal: 13,
             name: "Octavia",
             speciesID: "octopus",
             theme: .tropicalReef,
-            completedDaysAgo: 18,
+            completedDaysAgo: 11,
             daysToComplete: 11,
             totalSteps: 118_500,
             totalWaterLogs: 30,
-            seed: 0x0000_0000_0000_0005
+            seed: 0x0000_0000_0000_000D
         ),
         record(
             id: "33333333-3333-3333-3333-333333333333",
             tankID: "43333333-3333-3333-3333-333333333333",
-            ordinal: 4,
+            ordinal: 12,
             name: "Lanterna",
             speciesID: "anglerfish",
             theme: .deepSea,
-            completedDaysAgo: 32,
+            completedDaysAgo: 19,
             daysToComplete: 9,
             totalSteps: 102_700,
             totalWaterLogs: 30,
-            seed: 0x0000_0000_0000_0004
+            seed: 0x0000_0000_0000_000C
         ),
         record(
             id: "44444444-4444-4444-4444-444444444444",
             tankID: "54444444-4444-4444-4444-444444444444",
-            ordinal: 3,
+            ordinal: 11,
             name: "Coral",
             speciesID: "clownfish",
             theme: .tropicalReef,
-            completedDaysAgo: 50,
+            completedDaysAgo: 28,
             daysToComplete: 8,
             totalSteps: 95_400,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_000B
+        ),
+        record(
+            id: "77777777-7777-7777-7777-777777777777",
+            tankID: "87777777-7777-7777-7777-777777777777",
+            ordinal: 10,
+            name: "Kraken",
+            speciesID: "giant-squid",
+            theme: .deepSea,
+            completedDaysAgo: 37,
+            daysToComplete: 13,
+            totalSteps: 138_900,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_000A
+        ),
+        record(
+            id: "88888888-8888-8888-8888-888888888888",
+            tankID: "98888888-8888-8888-8888-888888888888",
+            ordinal: 9,
+            name: "Noodle",
+            speciesID: "snowflake-moray",
+            theme: .tropicalReef,
+            completedDaysAgo: 46,
+            daysToComplete: 14,
+            totalSteps: 131_400,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0009
+        ),
+        record(
+            id: "99999999-9999-9999-9999-999999999999",
+            tankID: "a9999999-9999-9999-9999-999999999999",
+            ordinal: 8,
+            name: "Pegasus",
+            speciesID: "seahorse",
+            theme: .tropicalReef,
+            completedDaysAgo: 55,
+            daysToComplete: 9,
+            totalSteps: 116_800,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0008
+        ),
+        record(
+            id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+            tankID: "baaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+            ordinal: 7,
+            name: "Fang",
+            speciesID: "viperfish",
+            theme: .deepSea,
+            completedDaysAgo: 64,
+            daysToComplete: 10,
+            totalSteps: 126_700,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0007
+        ),
+        record(
+            id: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+            tankID: "cbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+            ordinal: 6,
+            name: "Pip",
+            speciesID: "guppy",
+            theme: .freshwater,
+            completedDaysAgo: 74,
+            daysToComplete: 7,
+            totalSteps: 104_900,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0006
+        ),
+        record(
+            id: "cccccccc-cccc-cccc-cccc-cccccccccccc",
+            tankID: "dccccccc-cccc-cccc-cccc-cccccccccccc",
+            ordinal: 5,
+            name: "Azure",
+            speciesID: "blue-tang",
+            theme: .tropicalReef,
+            completedDaysAgo: 85,
+            daysToComplete: 10,
+            totalSteps: 112_500,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0005
+        ),
+        record(
+            id: "dddddddd-dddd-dddd-dddd-dddddddddddd",
+            tankID: "eddddddd-dddd-dddd-dddd-dddddddddddd",
+            ordinal: 4,
+            name: "Pelican",
+            speciesID: "gulper-eel",
+            theme: .deepSea,
+            completedDaysAgo: 97,
+            daysToComplete: 12,
+            totalSteps: 121_300,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0004
+        ),
+        record(
+            id: "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee",
+            tankID: "feeeeeee-eeee-eeee-eeee-eeeeeeeeeeee",
+            ordinal: 3,
+            name: "Seraph",
+            speciesID: "angelfish",
+            theme: .tropicalReef,
+            completedDaysAgo: 110,
+            daysToComplete: 8,
+            totalSteps: 108_300,
             totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0003
         ),
@@ -124,7 +232,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Sunny",
             speciesID: "betta",
             theme: .freshwater,
-            completedDaysAgo: 75,
+            completedDaysAgo: 124,
             daysToComplete: 6,
             totalSteps: 80_200,
             totalWaterLogs: 23,
@@ -137,7 +245,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Goldie",
             speciesID: "goldfish",
             theme: .freshwater,
-            completedDaysAgo: 110,
+            completedDaysAgo: 140,
             daysToComplete: 5,
             totalSteps: 50_100,
             totalWaterLogs: 15,

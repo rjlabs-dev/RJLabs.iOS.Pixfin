@@ -51,8 +51,8 @@ struct GalleryListFeatureSnapshotTests {
     enum Variant: String, CaseIterable, Sendable {
         case empty
         case threeRecordsFree
-        case sixRecordsSubscribed
-        case sixRecordsFree
+        case fullSeedSubscribed
+        case fullSeedFree
 
         var state: GalleryListFeature.State {
             var state = GalleryListFeature.State()
@@ -64,10 +64,10 @@ struct GalleryListFeatureSnapshotTests {
             case .threeRecordsFree:
                 state.entitlement = .notSubscribed
                 state.records = Array(MockGalleryRepository.seed.prefix(3))
-            case .sixRecordsSubscribed:
+            case .fullSeedSubscribed:
                 state.entitlement = .lifetime
                 state.records = MockGalleryRepository.seed
-            case .sixRecordsFree:
+            case .fullSeedFree:
                 state.entitlement = .notSubscribed
                 state.records = MockGalleryRepository.seed
             }

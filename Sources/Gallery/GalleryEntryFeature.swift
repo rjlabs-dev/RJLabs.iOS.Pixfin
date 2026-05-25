@@ -129,10 +129,7 @@ struct GalleryEntryContent: View {
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
-            CreatureSpriteAtlas.image(for: record.species)
-                .font(.system(size: 96, weight: .light))
-                .foregroundStyle(.white)
-                .symbolRenderingMode(.hierarchical)
+            creatureArt
         }
         .frame(height: 240)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -148,6 +145,24 @@ struct GalleryEntryContent: View {
                     .shadow(radius: 2)
             }
             .padding(20)
+        }
+    }
+
+    /// The matured-stage sprite over the gradient. Falls back to the
+    /// species' SF Symbol when that stage's imageset hasn't shipped.
+    @ViewBuilder
+    private var creatureArt: some View {
+        if let mature = record.species.growthStages.last,
+           let art = record.species.image(.stage(mature)) {
+            art
+                .resizable()
+                .scaledToFit()
+                .padding(32)
+        } else {
+            Image(systemName: record.species.symbolPlaceholder)
+                .font(.system(size: 96, weight: .light))
+                .foregroundStyle(.white)
+                .symbolRenderingMode(.hierarchical)
         }
     }
 

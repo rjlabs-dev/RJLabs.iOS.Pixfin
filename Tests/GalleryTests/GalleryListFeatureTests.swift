@@ -60,8 +60,8 @@ struct GalleryListFeatureTests {
         ])
     }
 
-    @Test("onLoad → free user, 6 records: free_cap_applies=true, records_count=6")
-    func onLoadFreeUserSixRecordsAppliesCap() async {
+    @Test("onLoad → free user, full seed: free_cap_applies=true, records loaded")
+    func onLoadFreeUserFullSeedAppliesCap() async {
         let recorder = RecordingAnalyticsProvider()
         let seed = MockGalleryRepository.seed
         let store = TestStore(initialState: GalleryListFeature.State()) {
@@ -86,7 +86,7 @@ struct GalleryListFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         // .onLoad fires pre-base — records is still [] at fire time, so the
-        // tracked records_count is 0 even though six records arrive on the
+        // tracked records_count is 0 even though the full seed arrives on the
         // next reducer pass via .loadResolved.
         #expect(recorded == [
             .screen(.gallery),
@@ -101,8 +101,8 @@ struct GalleryListFeatureTests {
         ])
     }
 
-    @Test("onLoad → premium user, 6 records: free_cap_applies=false (premium overrides cap)")
-    func onLoadPremiumUserSixRecordsNoCap() async {
+    @Test("onLoad → premium user, full seed: free_cap_applies=false (premium overrides cap)")
+    func onLoadPremiumUserFullSeedNoCap() async {
         let recorder = RecordingAnalyticsProvider()
         let seed = MockGalleryRepository.seed
         var initial = GalleryListFeature.State()
