@@ -375,6 +375,8 @@ struct SpeciesDetailScreen: View {
 
     let species: Species
 
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -383,6 +385,13 @@ struct SpeciesDetailScreen: View {
             .background(.background)
             .navigationTitle(Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Name")))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) {
+                        dismiss()
+                    }
+                }
+            }
         }
     }
 }
@@ -404,27 +413,30 @@ struct SpeciesDetailContent: View {
 
     @ViewBuilder
     private var heroArt: some View {
-        if let art = species.image(.hero) {
+        if let art = species.image(.photo) {
             art
                 .resizable()
                 .scaledToFit()
-                .padding(16)
+                .frame(maxWidth: .infinity)
+                // Negative inset cancels SpeciesDetailContent's .padding(.horizontal, 20)
+                // so the photo bleeds to both screen edges.
+                .padding(.horizontal, -20)
         } else {
             Image(systemName: species.symbolPlaceholder)
                 .font(.system(size: 96, weight: .light))
                 .foregroundStyle(.tint)
                 .symbolRenderingMode(.hierarchical)
+                .frame(width: 160, height: 160)
+                .background {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .fill(.tertiary)
+                }
         }
     }
 
     private var hero: some View {
         VStack(spacing: 16) {
             heroArt
-                .frame(width: 160, height: 160)
-                .background {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(.tertiary)
-                }
 
             VStack(spacing: 4) {
                 Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Name"))
