@@ -404,7 +404,11 @@ struct SpeciesDetailContent: View {
         VStack(spacing: 24) {
             hero
             metadata
+            quickFacts
             facts
+            infoSection("Encyclopedia.Detail.Habitat", field: "Habitat")
+            infoSection("Encyclopedia.Detail.Diet", field: "Diet")
+            infoSection("Encyclopedia.Detail.Behavior", field: "Behavior")
             stageSection
         }
         .padding(.horizontal, 20)
@@ -476,6 +480,56 @@ struct SpeciesDetailContent: View {
             ForEach(1...3, id: \.self) { index in
                 FactBullet(speciesID: species.id, index: index)
             }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var quickFacts: some View {
+        HStack(alignment: .top, spacing: 0) {
+            quickFact("Encyclopedia.Detail.Size", field: "Size")
+            quickFactDivider
+            quickFact("Encyclopedia.Detail.Lifespan", field: "Lifespan")
+            quickFactDivider
+            quickFact("Encyclopedia.Detail.Range", field: "Range")
+        }
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity)
+        .background {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(.regularMaterial)
+        }
+    }
+
+    private var quickFactDivider: some View {
+        Divider().frame(height: 38)
+    }
+
+    private func quickFact(_ labelKey: LocalizedStringKey, field: String) -> some View {
+        VStack(spacing: 4) {
+            Text(labelKey, bundle: .module)
+                .font(.caption2.weight(.semibold))
+                .textCase(.uppercase)
+                .foregroundStyle(.secondary)
+            Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).\(field)"))
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 6)
+    }
+
+    private func infoSection(_ titleKey: LocalizedStringKey, field: String) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(titleKey, bundle: .module)
+                .font(.title3.bold())
+
+            Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).\(field)"))
+                .font(.body)
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
