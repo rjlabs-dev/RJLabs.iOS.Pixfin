@@ -5,21 +5,22 @@ import Foundation
 /// **Growth stages are species-defined.** Real marine biology has different
 /// numbers of recognizable life stages per taxon: a goldfish has the
 /// hatchling → fry → juvenile → sub-adult → mature progression (5), an
-/// octopus has paralarva → juvenile → sub-adult → adult → mature (5), a
-/// jellyfish realistically has many more (planula → polyp → ephyra →
-/// medusa, with sub-stages along the way). Pegging every species to a
-/// fixed 5-stage enum loses that biological texture and forces a future
-/// "real" jellyfish (6 stages) to either fake it or break a global enum.
+/// octopus has just paralarva → juvenile → adult (3), and a moon jellyfish
+/// has six (polyp → strobila → ephyra → young medusa → sub-adult medusa →
+/// medusa). Pegging every species to a fixed 5-stage enum loses that
+/// biological texture — the 3-stage octopus and 6-stage jellyfish would
+/// each have to fake it or break a global enum.
 ///
 /// Each `Species` ships its own ordered list of `GrowthStage`s, ordered
-/// from newborn to mature. The water bar's segment count for a tank
-/// snapshots `growthStages.count` at tank creation — so a 7-stage species
-/// renders a 7-segment water bar, with each segment crossing matching one
-/// growth-stage advance. Different species → different bar density. The
-/// total tank effort (water-log budget) is set by `tankOrdinal` and
-/// remains the same regardless of species; only the *granularity* of
-/// feedback varies. A more-staged species gives the user more frequent
-/// stage-advance celebrations along the way to the same completion.
+/// from newborn to mature. The water bar's segment count for a tank is
+/// `stageCount - 1` — one segment per stage *transition* — snapshotted into
+/// `Tank.waterSegmentsPerBar` at tank creation, so the bar fills exactly as
+/// the creature reaches its terminal stage (a 7-stage species → 6-segment
+/// water bar). Different species → different bar density. The total tank
+/// effort (water-log budget) is set by `tankOrdinal` and remains the same
+/// regardless of species; only the *granularity* of feedback varies. A
+/// more-staged species gives the user more frequent stage-advance
+/// celebrations along the way to the same completion.
 public struct Species: Hashable, Codable, Sendable, Identifiable {
 
     public let id: String
