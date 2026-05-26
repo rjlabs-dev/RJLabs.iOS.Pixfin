@@ -340,7 +340,6 @@ struct PaywallScreenContent: View {
             .init(icon: "paintpalette", titleKey: "Paywall.Gallery.Themes"),
             .init(icon: "map.fill",     titleKey: "Paywall.Gallery.Journeys"),
             .init(icon: "fish.fill",    titleKey: "Paywall.Gallery.Species"),
-            .init(icon: "archivebox",   titleKey: "Paywall.Gallery.Decor"),
         ]
     }
 

@@ -43,7 +43,6 @@ AppFeature (root)
 ├── HealthSyncFeature            // HealthKit read/write coordinator
 ├── GalleryFeature               // creature-roster collection (one matured creature — fish or non-fish — per archived tank)
 ├── ThemePickerFeature           // tank theme picker (subscriber-gated for premium themes); also `SpeciesPickerFeature` + `CreatureNamingFeature` for the new-tank flow's later steps
-├── DecorStoreFeature            // decor catalog + drag-to-place inside tank
 ├── EncyclopediaFeature          // browsable species reference (educational layer)
 ├── StatsFeature                 // v1 weekly stats screen — rolling 7-day step bar chart (PixelPot-style); pushed from Tank's days pill
 ├── SettingsFeature              // permissions, units, notifications
@@ -90,7 +89,7 @@ All live under `AppDependencies/` with `Live`, `Preview`, and `Test` implementat
 | Use case | Framework |
 |---|---|
 | App chrome (lists, settings, forms) | SwiftUI with Liquid Glass materials |
-| Tank scene (animated marine creature, water, decor) | SpriteKit, embedded via `SpriteView` under Liquid Glass chrome |
+| Tank scene (animated marine creature, water) | SpriteKit, embedded via `SpriteView` under Liquid Glass chrome |
 | Widget | SwiftUI + WidgetKit (iOS 26) |
 | Lock screen widget | SwiftUI accessory family |
 | Watch app | SwiftUI on watchOS 26 |
@@ -112,7 +111,7 @@ TankFeature.State
 TankSceneView (SwiftUI wrapper)
     ↓ (SKScene update at 60fps tick)
 TankScene (SpriteKit)
-    ↓ (renders the central creature node, decor sprites, water shader)
+    ↓ (renders the central creature node, water shader)
 GPU
 ```
 
@@ -146,12 +145,12 @@ The SKScene reads the latest TCA state via a `WeakStoreReference` and updates no
   - **No hex literals in Swift code.** SwiftLint custom rule flags `Color(red:green:blue:)`, `UIColor(red:...)`, and any `init(hex:)` extension call outside the asset-catalog wrapper layer.
 - **Liquid Glass material** adapts automatically — no per-mode tuning needed for the chrome.
 - **SpriteKit tank scene:**
-  - Sprite atlases (creatures, decor) are shared across modes — line art and base shading are mode-invariant.
+  - Sprite atlases (creatures) are shared across modes — line art and base shading are mode-invariant.
   - The scene's **tonal / lighting layer** swaps based on `traitCollection.userInterfaceStyle`: water gradient, light-caustic shader uniforms, and ambient overlay color shift between Light and Dark.
   - `TankScene.didChangeColorScheme(_:)` is invoked from the SwiftUI wrapper via `onChange(of: colorScheme)` to update uniforms without rebuilding the scene tree.
 - **Widget timeline** invalidates and rebuilds entries when system appearance changes — `WidgetCenter.shared.reloadAllTimelines()` triggered from `traitCollectionDidChange`.
 - **Testing:** `swift-snapshot-testing` captures every reducer's view in both `.light` and `.dark` color schemes. Snapshot diff failures block merge.
-- **Pre-launch asset audit:** every `*.colorset` and `*.imageset` in `Assets.xcassets` validated to have both Light and Dark appearance variants. CI script greps for missing entries. **Exception:** creature growth-stage sprites (and decor sprites) in `SharedUI/Resources/Assets.xcassets` are mode-invariant by design (line-art + base shading don't change between Light/Dark — see §3.4 sprite bullet); they ship a single *universal* image and are excluded from the Light/Dark requirement. The audit script must skip the per-species sprite folders.
+- **Pre-launch asset audit:** every `*.colorset` and `*.imageset` in `Assets.xcassets` validated to have both Light and Dark appearance variants. CI script greps for missing entries. **Exception:** creature growth-stage sprites in `SharedUI/Resources/Assets.xcassets` are mode-invariant by design (line-art + base shading don't change between Light/Dark — see §3.4 sprite bullet); they ship a single *universal* image and are excluded from the Light/Dark requirement. The audit script must skip the per-species sprite folders.
 
 ---
 
@@ -182,10 +181,9 @@ Pixfin/
 │   ├── Onboarding/                  // leaf — built
 │   │
 │   ├── ThemePicker/                 // → Paywall   (also hosts `SpeciesPickerFeature` + `CreatureNamingFeature` for the new-tank flow's later steps)
-│   ├── DecorStore/                  // → Paywall
 │   ├── CreatureDetail/              // → Encyclopedia
 │   │
-│   ├── Tank/                        // → CreatureSimulation, Progression, CreatureDetail, WaterLog, ThemePicker, DecorStore, Stats
+│   ├── Tank/                        // → CreatureSimulation, Progression, CreatureDetail, WaterLog, ThemePicker, Stats
 │   ├── Gallery/                     // → Encyclopedia
 │   ├── Settings/                    // → Paywall, ThemePicker
 │   │
@@ -223,7 +221,7 @@ Pixfin/
 
 **`EntryPoint.swift` is the only file in each Apple-target folder that owns the `@main` attribute.** It is intentionally thin: declare the SwiftUI `App` (or `WidgetBundle`), wire any `UIApplicationDelegateAdaptor` (e.g., Sentry / TelemetryDeck init), and instantiate the root store from the package. All app logic lives behind that boundary in package targets — the `Root` package product for the iOS app, `Tank` for the widget, etc. (Reducer types inside those packages keep the `*Feature` suffix — `RootFeature`, `TankFeature` — but the package targets / folders that contain them drop the suffix.) This matches the PhotoCRM pattern: `EntryPoint.swift` holds the `@main`, `RootFeature.swift` (inside the `Root` package target) holds the actual reducer + view.
 
-**Per-feature String Catalogs** live next to their feature target as `Sources/<Feature>/Resources/Localizable.xcstrings` (e.g. `Sources/Encyclopedia/Resources/Localizable.xcstrings`, `Sources/DecorStore/Resources/Localizable.xcstrings` — per §3.3). Each feature's catalog is namespaced by its target's `Bundle.module` so the identical filename across targets does not collide. Global strings (chrome, nav, errors) stay in `App/Localization/Localizable.xcstrings` under the iOS Xcode target folder (not the `App` package target).
+**Per-feature String Catalogs** live next to their feature target as `Sources/<Feature>/Resources/Localizable.xcstrings` (e.g. `Sources/Encyclopedia/Resources/Localizable.xcstrings`, `Sources/Settings/Resources/Localizable.xcstrings` — per §3.3). Each feature's catalog is namespaced by its target's `Bundle.module` so the identical filename across targets does not collide. Global strings (chrome, nav, errors) stay in `App/Localization/Localizable.xcstrings` under the iOS Xcode target folder (not the `App` package target).
 
 ### 4.2 Xcode target → package product wiring
 
@@ -254,8 +252,8 @@ The dependency graph is a strict DAG. Direction rules:
 - **Models** has zero internal deps — it is the bottom of the graph.
 - **SharedUI** and **AppDependencies** depend only on `Models`.
 - **Leaf features** (Paywall, Encyclopedia, CreatureSimulation, Progression, WaterLog, HealthSync, Onboarding) depend on `Models`, `SharedUI`, `AppDependencies` — and nothing else feature-shaped.
-- **Mid-tier features** (ThemePicker, DecorStore, CreatureDetail, Gallery, Settings) may depend on leaf features they present. They never depend on each other.
-- **Tank** is the thick aggregator — depends on every sub-feature it composes (CreatureSimulation, Progression, CreatureDetail, WaterLog, ThemePicker, DecorStore).
+- **Mid-tier features** (ThemePicker, CreatureDetail, Gallery, Settings) may depend on leaf features they present. They never depend on each other.
+- **Tank** is the thick aggregator — depends on every sub-feature it composes (CreatureSimulation, Progression, CreatureDetail, WaterLog, ThemePicker).
 - **AppRoot** depends on the three tab features + HealthSync.
 - **Root** depends on `AppRoot` + `Onboarding`.
 
@@ -290,7 +288,7 @@ All persistent state goes through Point-Free's [`swift-sharing`](https://github.
 
 ### 5.2 Sync strategy — required for v1, lands before TestFlight
 
-CloudKit sync ships in v1 — it is **not** deferable polish. The hard requirement: a user who deletes the app and reinstalls on the same Apple ID must recover their tank state, water history, and (once those features ship) gallery roster + decor unlocks. Anything less is a silent data-loss event we cannot ship.
+CloudKit sync ships in v1 — it is **not** deferable polish. The hard requirement: a user who deletes the app and reinstalls on the same Apple ID must recover their tank state, water history, and (once it ships) gallery roster. Anything less is a silent data-loss event we cannot ship. (Decor unlocks were in this list but decor is deferred from v1.0 — see FEATURES.md §3.13.)
 
 #### 5.2.1 What needs CloudKit (irreplaceable user data)
 
@@ -298,10 +296,9 @@ These slices live in `@Shared(.fileStorage)` / `@Shared(.appStorage)` and don't 
 
 | `@Shared` key | Backing | Why irreplaceable |
 |---|---|---|
-| `currentTank` | App Group fileStorage | In-progress tank state — water logs, decor placements, creature name + species, day counter; cannot be reconstructed |
+| `currentTank` | App Group fileStorage | In-progress tank state — water logs, creature name + species, day counter; cannot be reconstructed (carries an always-empty `decorPlacements` slot — decor deferred per FEATURES.md §3.13) |
 | `hydrationLog` (lifetime, when it lands) | App Group fileStorage | Complete hydration history; written at log time, never derived |
 | Gallery records (when `GalleryFeature` lands) | App Group fileStorage | Lifetime creature roster, names, per-tank stats — the user's emotional payload |
-| Decor unlock catalog (when `DecorStoreFeature` lands) | App Group fileStorage | Earned-via-milestone unlocks; cannot be re-earned post-reinstall without replaying the streak |
 | `lifetimeTanksStarted` | App Group AppStorage | Tank-ordinal counter; loss would reset the §3.7.1 difficulty ramp |
 | `userSettings` (quiet hours, units, notification toggles) | App Group AppStorage | User preferences |
 
@@ -377,7 +374,7 @@ The retrofit cost of doing CloudKit third rather than first is low: keys are one
 
 ### 5.3 Creature gallery rule: metadata only, sprite-atlas re-render, no thumbnail cache
 
-**Each archived tank is a ~1 KB JSON record** (theme ID, journey ID, creature name + species, decor item IDs + positions, completion stats, randomization seed). **The gallery cell renders only the matured creature sprite at ~80×80 px against a theme-tinted backdrop, drawn from the bundled sprite atlas — never persisted as an image asset.** Decor / full tank scene composition happens only on demand inside `CreatureDetailView` (per FEATURES.md §3.9), gated behind a tap.
+**Each archived tank is a ~1 KB JSON record** (theme ID, journey ID, creature name + species, completion stats, randomization seed, plus an always-empty `decorPlacements` slot — decor deferred per FEATURES.md §3.13). **The gallery cell renders only the matured creature sprite at ~80×80 px against a theme-tinted backdrop, drawn from the bundled sprite atlas — never persisted as an image asset.** Full tank scene composition happens only on demand inside `CreatureDetailView` (per FEATURES.md §3.9), gated behind a tap.
 
 **Journeys follow the same by-id rule.** `Tank.journeyID` and `GalleryRecord.journeyID` are stable string references; the actual `Journey` / `Keyframe` / `ParticleConfig` data lives in `BundledJourneyRepository`'s in-app catalog (see FEATURES.md §3.8.1). A "re-render this tank" path inside `CreatureDetailView` reads the journey at render time from the catalog, so a v1.2 visual upgrade to the same journey id automatically benefits older archived tanks without any user-storage churn. The tradeoff is the **permanent registry rule**: once a journey ships and a tank references it, the catalog entry must remain in the bundle forever (retire by flipping `isPremium`, never by deleting). Catalog entries are tiny — six v1 journeys (two per theme) are ~2 KB total — so the bundle-size cost of permanence is negligible.
 
@@ -503,7 +500,7 @@ Returns Timeline of TankEntry snapshots (every 15min for next hour)
 - **App Store Privacy Nutrition Label declares "Data Not Used to Track You"** — strongest possible privacy posture.
 - **One less Settings entry.** No "Tracking & Ads" row needed (per FEATURES.md §3.17).
 
-**Consequences for the IAP funnel:** the "remove ads" lever doesn't exist, so subscription pitches lean on premium themes, decor catalog, all-encyclopedias access, expanded paid-tier species roster (10 marine creatures vs free's 3 fish), and unlimited gallery (per FEATURES.md §4 "What subscription unlocks"). The full advanced `InsightsView` (per-tank breakdowns, day-of-week heatmap, personal records, water+steps cross-correlation) and the original personality archetype system were both considered as additional paid levers for v1.0 but deferred to v2 backlog (§6.8 / §6.9) — the basic weekly stats screen still ships in v1 as a free-tier surface, the v2 `InsightsView` is the layered-on paid upsell. The existing paid levers carry the v1 value proposition.
+**Consequences for the IAP funnel:** the "remove ads" lever doesn't exist, so subscription pitches lean on premium themes, all-encyclopedias access, expanded paid-tier species roster (10 marine creatures vs free's 3 fish), and unlimited gallery (per FEATURES.md §4 "What subscription unlocks"). The full advanced `InsightsView` (per-tank breakdowns, day-of-week heatmap, personal records, water+steps cross-correlation) and the original personality archetype system were both considered as additional paid levers for v1.0 but deferred to v2 backlog (§6.8 / §6.9) — the basic weekly stats screen still ships in v1 as a free-tier surface, the v2 `InsightsView` is the layered-on paid upsell. The existing paid levers carry the v1 value proposition.
 
 ---
 
@@ -624,7 +621,7 @@ Pinned in the root `Package.swift` and made available to internal targets that d
 
 - [x] **In-app review prompt timing** (RESOLVED): fire `SKStoreReviewController.requestReview()` after the user's first tank completion AND ≥3 active days since install. Debounce to play after the gallery save animation completes — don't interrupt the celebration moment. Subsequent prompts: at the 5th tank completion (≥30 active days since install), then on the 1-year install anniversary. Apple rate-limits to 3 prompts per 365-day window automatically.
 
-- [x] **CloudKit sync timing** (RESOLVED 2026-05-08): ships in v1 before TestFlight, lands as the third workstream after `ProgressionFeature` and `GalleryFeature`. Hard requirement — a delete + reinstall must recover the user's tank, hydration, gallery, and decor-unlock state. See §5.2 for the strategy, data classification, Apple Developer Program prerequisite, and sequencing rationale. Earlier wording ("may be deferred to v1.0.1") is superseded.
+- [x] **CloudKit sync timing** (RESOLVED 2026-05-08): ships in v1 before TestFlight, lands as the third workstream after `ProgressionFeature` and `GalleryFeature`. Hard requirement — a delete + reinstall must recover the user's tank, hydration, and gallery state. See §5.2 for the strategy, data classification, Apple Developer Program prerequisite, and sequencing rationale. Earlier wording ("may be deferred to v1.0.1") is superseded.
 
 ---
 

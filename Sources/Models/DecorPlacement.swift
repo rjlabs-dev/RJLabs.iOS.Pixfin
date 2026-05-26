@@ -8,10 +8,10 @@ import Foundation
 /// rotation and a future SpriteKit canvas resize without recomputing.
 ///
 /// `decorItemID` is a forward-reference string — the `DecorItem` catalog model
-/// ships with `DecorStoreFeature`. Defining the placement struct now avoids a
-/// CloudKit schema-add later: archived gallery records ship with an empty
-/// `[DecorPlacement]` array today and gain real entries once tanks start
-/// archiving with decor placed.
+/// will ship with a future decor feature. Defining the placement struct now
+/// avoids a CloudKit schema-add later: archived gallery records ship with an
+/// empty `[DecorPlacement]` array today and would gain real entries only if
+/// decor returns in a later release.
 ///
 /// `CGPoint` is intentionally avoided — Models stays platform-clean (no
 /// `CoreGraphics` import) so the package can compile against any Apple
@@ -22,22 +22,16 @@ public struct DecorPlacement: Hashable, Codable, Sendable, Identifiable {
     public let decorItemID: String
     public let x: Double
     public let y: Double
-    public let scale: Double
-    public let flippedHorizontally: Bool
 
     public init(
         id: UUID = UUID(),
         decorItemID: String,
         x: Double,
-        y: Double,
-        scale: Double = 1.0,
-        flippedHorizontally: Bool = false
+        y: Double
     ) {
         self.id = id
         self.decorItemID = decorItemID
         self.x = x
         self.y = y
-        self.scale = scale
-        self.flippedHorizontally = flippedHorizontally
     }
 }

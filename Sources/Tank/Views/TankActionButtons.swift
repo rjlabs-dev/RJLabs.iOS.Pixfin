@@ -92,23 +92,3 @@ struct DebugRemoveStepsButton: View {
     }
 }
 #endif
-
-/// Tertiary action — opens the decor catalog. Stub destination in v1.
-struct DecorButton: View {
-
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: 8) {
-                Image(systemName: "square.grid.3x1.below.line.grid.1x2")
-                    .font(.subheadline.weight(.semibold))
-                Text("Tank.Decor.Label", bundle: .module)
-                    .font(.subheadline.weight(.semibold))
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.bordered)
-        .controlSize(.regular)
-    }
-}

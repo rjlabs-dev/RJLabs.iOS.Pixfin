@@ -8,9 +8,8 @@ import ThemePicker
 /// four separate pushed destinations — `ThemePickerFeature`,
 /// `JourneyPickerFeature`, `SpeciesPickerFeature`, `CreatureNamingFeature` —
 /// so the system back chevron handles step-to-step navigation between them
-/// naturally. Other Tank surfaces (water log management, decor catalog,
-/// creature detail, paywall) stay as sheet presentations on the root
-/// `TankFeature`.
+/// naturally. Other Tank surfaces (water log management, creature detail,
+/// paywall) stay as sheet presentations on the root `TankFeature`.
 @Reducer
 public struct TankNavigationStackFeature {
 

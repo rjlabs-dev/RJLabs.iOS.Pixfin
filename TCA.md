@@ -167,7 +167,7 @@ struct State: Hashable {
     // ...
     var name: String
     var startedAt: Date
-    @Presents var decorStore: DecorStoreFeature.State?
+    @Presents var paywall: PaywallFeature.State?
 }
 ```
 
@@ -1072,7 +1072,7 @@ extension DependencyValues {
 
 **When to introduce a mapper:**
 - Network/CloudKit responses where the wire shape diverges from the domain model
-- Pixel-art atlas metadata where the JSON catalog doesn't match the in-app `DecorItem`
+- A bundled JSON catalog (e.g. a sprite-atlas manifest) whose on-disk shape diverges from its in-app domain model
 - Skip it for trivial 1:1 mappings — premature mapping is just boilerplate
 
 ### 10.3 Service

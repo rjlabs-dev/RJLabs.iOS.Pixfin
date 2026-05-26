@@ -77,7 +77,7 @@ struct TankFeatureTests {
                 stepsSegmentsPerBar: 5,
                 companionName: "Goldie",
                 waterLogs: [],
-                decorPlacements: DecorDefaults.starterPlacements(for: .freshwater),
+                decorPlacements: [],
                 completedAt: nil
             ) }
             $0.$daysActive.withLock { _ = $0.insert(DayKey(creationDate)) }
@@ -180,17 +180,6 @@ struct TankFeatureTests {
 
     // MARK: - Sheet presentations
 
-    @Test("decorTapped presents the DecorStore sheet with the active tank's theme")
-    func decorTappedPresents() async {
-        let active = Self.activeTank(waterLogCount: 0)
-        let store = Self.makeStore(currentTank: active)
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.decorTapped) {
-            $0.decorStore = .init(theme: .freshwater)
-        }
-    }
-
     @Test("viewWaterLogsTapped presents the WaterLog sheet")
     func viewLogsPresentsSheet() async {
         let active = Self.activeTank(waterLogCount: 0)
@@ -272,17 +261,6 @@ struct TankFeatureTests {
 
         await store.send(.galleryPillTapped)
         await store.receive(\.delegate.openGallery)
-    }
-
-    @Test("decorPillTapped presents the DecorStore sheet (same destination as the inline decor button)")
-    func decorPillPresentsSheet() async {
-        let active = Self.activeTank(waterLogCount: 0)
-        let store = Self.makeStore(currentTank: active)
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.decorPillTapped) {
-            $0.decorStore = .init(theme: .freshwater)
-        }
     }
 
     @Test("daysPillTapped is a no-op (TODO: expanded stats)")

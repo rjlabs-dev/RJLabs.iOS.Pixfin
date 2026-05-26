@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything in Free · Tropical Reef + Deep Sea themes · 12 marine species (vs Free's 3 freshwater) · Premium journeys · All 3 encyclopedias · Premium decor · Unlimited roster"
+            "value" : "Everything in Free · Tropical Reef + Deep Sea themes · 12 marine species (vs Free's 3 freshwater) · Premium journeys · All 3 encyclopedias · Unlimited roster"
           }
         }
       }
@@ -241,18 +241,6 @@
         }
       }
     },
-    "Paywall.Gallery.Decor" : {
-      "comment" : "Gallery tile label — premium decor catalog category",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decor"
-          }
-        }
-      }
-    },
     "Paywall.Gallery.Header" : {
       "comment" : "Section header above the horizontal preview gallery",
       "extractionState" : "manual",
@@ -416,7 +404,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Subscribe to unlock premium themes, journeys, the full marine roster, and exclusive decor."
+            "value" : "Subscribe to unlock premium themes, journeys, and the full marine roster."
           }
         }
       }

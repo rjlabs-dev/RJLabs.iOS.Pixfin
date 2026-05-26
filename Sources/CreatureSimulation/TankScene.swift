@@ -20,7 +20,7 @@ import UIKit
 /// - `Keyframe.parallaxLayerIDs` — v1 catalog populates none.
 /// - `Keyframe.sceneryAssetIDs` — v1 catalog populates none.
 /// - `Keyframe.lightingHint` — v1 ignores; future SKLightNode pass.
-/// - `Tank.decorPlacements` — DecorStore work; not in scope.
+/// - `Tank.decorPlacements` — always empty in v1; decor deferred to a future release.
 /// - Real per-species sprite atlases — placeholder uses SF Symbol textures.
 final class TankScene: SKScene {
 
@@ -227,8 +227,8 @@ final class TankScene: SKScene {
         //   `state.activeKeyframe?.sceneryAssetIDs` for the same reason.
         // TODO: v1.1+ apply `state.activeKeyframe?.lightingHint` via an
         //   SKLightNode and per-node lit textures.
-        // TODO: render `state.currentTank?.decorPlacements` once the
-        //   DecorStore feature ships.
+        // TODO: render `state.currentTank?.decorPlacements` if decor returns
+        //   in a future release (always empty in v1).
         // The gradient backdrop is rendered by the SwiftUI wrapper view
         // in a ZStack underneath this SpriteView — see CreatureSimulationView.
     }

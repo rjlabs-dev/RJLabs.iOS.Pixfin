@@ -25,7 +25,6 @@ let package = Package(
         .library(name: "Progression",         targets: ["Progression"]),
         .library(name: "CreatureSimulation",  targets: ["CreatureSimulation"]),
         .library(name: "CreatureDetail",      targets: ["CreatureDetail"]),
-        .library(name: "DecorStore",          targets: ["DecorStore"]),
         .library(name: "Tank",                targets: ["Tank"]),
         .library(name: "AppRoot",             targets: ["AppRoot"]),
         .library(name: "Root",                targets: ["Root"]),
@@ -242,15 +241,6 @@ let package = Package(
         ),
 
         .target(
-            name: "DecorStore",
-            dependencies: [
-                "Models",
-                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
-            ],
-            resources: [.process("Resources")]
-        ),
-
-        .target(
             name: "Tank",
             dependencies: [
                 "Models",
@@ -263,7 +253,6 @@ let package = Package(
                 "Stats",
                 "Paywall",
                 "CreatureSimulation",
-                "DecorStore",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -456,14 +445,6 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "DecorStoreTests",
-            dependencies: [
-                "DecorStore",
-                "Models",
-                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
-            ]
-        ),
-        .testTarget(
             name: "TankTests",
             dependencies: [
                 "Tank",
@@ -478,7 +459,6 @@ let package = Package(
                 "Paywall",
                 "CreatureSimulation",
                 "CreatureDetail",
-                "DecorStore",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
                 .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),

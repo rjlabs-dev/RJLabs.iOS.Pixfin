@@ -141,13 +141,6 @@
     {
       "target" : {
         "containerPath" : "container:",
-        "identifier" : "DecorStoreTests",
-        "name" : "DecorStoreTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
         "identifier" : "StatsTests",
         "name" : "StatsTests"
       }

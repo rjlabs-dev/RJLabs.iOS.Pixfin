@@ -52,9 +52,9 @@ import Foundation
 ///  - `companionName` — the user's chosen name for the central creature.
 ///    Set at tank creation, editable via the active-tank rename window
 ///    (long-press creature → name edit) but frozen at archive time.
-///  - `decorPlacements` — cosmetic items the user has placed in the tank.
-///    Initialized at creation to the theme's 2–3 default starter items;
-///    mutated as the user opens the decor catalog and rearranges.
+///  - `decorPlacements` — cosmetic items placed in the tank. Always empty in
+///    v1 (decor is deferred to a future release); the field is retained so the
+///    persisted / CloudKit schema stays stable for when decor returns.
 public struct Tank: Identifiable, Hashable, Codable, Sendable {
 
     public let id: UUID

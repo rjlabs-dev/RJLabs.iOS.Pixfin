@@ -2,7 +2,6 @@ import Analytics
 import AppDependencies
 import ComposableArchitecture
 import CreatureSimulation
-import DecorStore
 import Foundation
 import Models
 import Paywall
@@ -24,10 +23,10 @@ import WaterLog
 /// `TankNavigationStackFeature`'s path as three separate destinations; this
 /// feature emits `.delegate(.openNewTankFlow)` to request the first push and
 /// exposes `confirmNewTank(theme:journey:species:name:)` so the parent can
-/// commit the result of the final step. `WaterLogFeature`, `PaywallFeature`,
-/// and `DecorStoreFeature` are presented as sheets on this feature; the
-/// long-press `CreatureDetailFeature` sheet is owned by the simulation
-/// feature so the scene's interaction lifecycle stays self-contained.
+/// commit the result of the final step. `WaterLogFeature` and `PaywallFeature`
+/// are presented as sheets on this feature; the long-press
+/// `CreatureDetailFeature` sheet is owned by the simulation feature so the
+/// scene's interaction lifecycle stays self-contained.
 ///
 /// View phases are derived from `currentTank`:
 ///  - `nil` → empty state, primary CTA opens the new-tank flow
@@ -61,7 +60,6 @@ public struct TankFeature {
 
         @Presents public var waterLog: WaterLogFeature.State?
         @Presents public var paywall: PaywallFeature.State?
-        @Presents public var decorStore: DecorStoreFeature.State?
         @Presents public var stats: StatsFeature.State?
 
         public init(
@@ -133,9 +131,7 @@ public struct TankFeature {
         case startNewTankTapped
         case quickAddWaterTapped
         case viewWaterLogsTapped
-        case decorTapped
         case galleryPillTapped
-        case decorPillTapped
         case daysPillTapped
         case shareCompletionTapped
 
@@ -162,7 +158,6 @@ public struct TankFeature {
         case simulation(CreatureSimulationFeature.Action)
         case waterLog(PresentationAction<WaterLogFeature.Action>)
         case paywall(PresentationAction<PaywallFeature.Action>)
-        case decorStore(PresentationAction<DecorStoreFeature.Action>)
         case stats(PresentationAction<StatsFeature.Action>)
         case errorAlert(ErrorAlert.Action)
 
@@ -239,7 +234,6 @@ public struct TankFeature {
         }
         .ifLet(\.$waterLog,   action: \.waterLog)   { WaterLogFeature() }
         .ifLet(\.$paywall,    action: \.paywall)    { PaywallFeature() }
-        .ifLet(\.$decorStore, action: \.decorStore) { DecorStoreFeature() }
         .ifLet(\.$stats,      action: \.stats)      { StatsFeature() }
         .analytics(Self.mapAnalytics)
     }
@@ -287,14 +281,13 @@ extension TankFeature {
             // tank" CTA funnel through the same new-tank flow.
             return .send(.delegate(.openNewTankFlow))
 
-        case let .newTankConfirmed(theme, journey, species, name):
+        case let .newTankConfirmed(_, journey, species, name):
             // Journey is now explicit — picked by the user in the
             // JourneyPickerFeature step between theme and species. The
             // repository default is still the seed for the picker's
             // initial selection; render paths fall back to it if a tank's
             // journey id ever fails to resolve at render time.
             state.beginNewTank(
-                theme: theme,
                 species: species,
                 name: name,
                 journeyID: journey.id,
@@ -367,20 +360,6 @@ extension TankFeature {
         case .waterLog:
             return .none
 
-        // MARK: Decor
-
-        case .decorTapped:
-            guard let tank = state.currentTank else { return .none }
-            state.decorStore = DecorStoreFeature.State(theme: tank.companionSpecies.theme)
-            return .none
-
-        case .decorStore(.presented(.delegate(.dismissed))):
-            state.decorStore = nil
-            return .none
-
-        case .decorStore:
-            return .none
-
         // MARK: Stats
 
         case .stats(.presented(.delegate(.dismissed))):
@@ -407,11 +386,6 @@ extension TankFeature {
 
         case .galleryPillTapped:
             return .send(.delegate(.openGallery))
-
-        case .decorPillTapped:
-            guard let tank = state.currentTank else { return .none }
-            state.decorStore = DecorStoreFeature.State(theme: tank.companionSpecies.theme)
-            return .none
 
         case .daysPillTapped:
             state.stats = StatsFeature.State()
@@ -623,14 +597,8 @@ extension TankFeature {
         case .viewWaterLogsTapped:
             return [.track(.init(id: .tankViewLogsTapped))]
 
-        case .decorTapped:
-            return [.track(.init(id: .tankDecorTapped))]
-
         case .galleryPillTapped:
             return [.track(.init(id: .tankPillCreaturesTapped))]
-
-        case .decorPillTapped:
-            return [.track(.init(id: .tankPillDecorTapped))]
 
         case .daysPillTapped:
             return [.track(.init(id: .tankPillDaysTapped))]
@@ -720,7 +688,6 @@ extension TankFeature.State {
     /// segment count) are captured immutably for the tank's life — see `Tank`
     /// field doc for the rationale on each.
     mutating func beginNewTank(
-        theme: SpeciesTheme,
         species: Species,
         name: String,
         journeyID: String,
@@ -742,7 +709,7 @@ extension TankFeature.State {
             stepsSegmentsPerBar: stepsSegmentsPerBar,
             companionName: name,
             waterLogs: [],
-            decorPlacements: DecorDefaults.starterPlacements(for: theme),
+            decorPlacements: [],
             completedAt: nil
         )
         $lifetimeTanksStarted.withLock { $0 = nextOrdinal }
@@ -792,9 +759,6 @@ public struct TankView: View {
         }
         .sheet(item: $store.scope(state: \.paywall, action: \.paywall)) { childStore in
             PaywallView(store: childStore)
-        }
-        .sheet(item: $store.scope(state: \.decorStore, action: \.decorStore)) { childStore in
-            DecorStoreView(store: childStore)
         }
         .sheet(item: $store.scope(state: \.stats, action: \.stats)) { childStore in
             StatsView(store: childStore)
@@ -847,10 +811,8 @@ struct ActiveTankContent: View {
                 Spacer()
                 QuickStatPillsView(
                     creaturesRaised: store.galleryRecords.count,
-                    decorUnlocked: -1,                       // Catalog not built yet — render "—".
                     daysActive: store.daysActive.count,
                     onCreaturesTap: { store.send(.galleryPillTapped) },
-                    onDecorTap:    { store.send(.decorPillTapped) },
                     onDaysTap:     { store.send(.daysPillTapped) }
                 )
             }
@@ -898,13 +860,8 @@ struct ActiveTankContent: View {
                 store.send(.debugRemoveStepsTapped)
             }
             #endif
-            HStack(spacing: 12) {
-                ViewLogsButton {
-                    store.send(.viewWaterLogsTapped)
-                }
-                DecorButton {
-                    store.send(.decorTapped)
-                }
+            ViewLogsButton {
+                store.send(.viewWaterLogsTapped)
             }
         }
     }
@@ -1044,10 +1001,8 @@ struct CompletedTankContent: View {
             Spacer()
             QuickStatPillsView(
                 creaturesRaised: store.galleryRecords.count,
-                decorUnlocked: -1,
                 daysActive: store.daysActive.count,
                 onCreaturesTap: { store.send(.galleryPillTapped) },
-                onDecorTap:    { store.send(.decorPillTapped) },
                 onDaysTap:     { store.send(.daysPillTapped) }
             )
         }

@@ -19,8 +19,8 @@ import Foundation
 /// need to traverse `species` for every row at scroll time. The two fields
 /// are guaranteed equal at archive time.
 ///
-/// `decorPlacements` is empty for any tank archived before `DecorStoreFeature`
-/// ships. The field is declared up front so the JSON shape (and any future
+/// `decorPlacements` is always empty in v1 — decor is deferred to a future
+/// release. The field is declared up front so the JSON shape (and any future
 /// CloudKit record schema) doesn't need to gain a column later — record-type
 /// schema additions in CloudKit are painful once a record is in the wild.
 ///

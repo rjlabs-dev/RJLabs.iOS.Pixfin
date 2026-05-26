@@ -321,18 +321,6 @@
         }
       }
     },
-    "Tank.Decor.Label" : {
-      "comment" : "Label of the secondary decor button on the home tab",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decor"
-          }
-        }
-      }
-    },
     "Tank.EmptyState.CTA" : {
       "comment" : "Primary CTA on the empty state — opens the new-tank flow",
       "extractionState" : "manual",
@@ -497,18 +485,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Days active"
-          }
-        }
-      }
-    },
-    "Tank.Pill.DecorUnlocked" : {
-      "comment" : "VoiceOver label for the decor-unlocked pill (icon + count visually); the value is read alongside the count.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decor unlocked"
           }
         }
       }
