@@ -73,18 +73,6 @@
         }
       }
     },
-    "Gallery.Entry.ComingSoon" : {
-      "comment" : "Placeholder note on the gallery-entry detail view; the full surface ships with CreatureDetailFeature later",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encyclopedia facts and share are coming soon."
-          }
-        }
-      }
-    },
     "Gallery.Entry.Stats.Days" : {
       "comment" : "Stat label under the days-to-complete value on the gallery-entry detail view",
       "extractionState" : "manual",

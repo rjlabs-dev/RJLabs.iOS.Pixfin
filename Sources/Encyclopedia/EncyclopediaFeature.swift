@@ -403,13 +403,7 @@ struct SpeciesDetailContent: View {
     var body: some View {
         VStack(spacing: 24) {
             hero
-            metadata
-            quickFacts
-            facts
-            infoSection("Encyclopedia.Detail.Habitat", field: "Habitat")
-            infoSection("Encyclopedia.Detail.Diet", field: "Diet")
-            infoSection("Encyclopedia.Detail.Behavior", field: "Behavior")
-            stageSection
+            SpeciesInfoSections(species: species)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 24)
@@ -451,6 +445,34 @@ struct SpeciesDetailContent: View {
                     .font(.body.italic())
                     .foregroundStyle(.secondary)
             }
+        }
+    }
+}
+
+/// The species facts shown beneath a hero: conservation/theme badges, the
+/// Size·Lifespan·Range quick-facts row, the "did you know" overview + fact
+/// bullets, the Habitat/Diet/Behavior sections, and the life-stage list.
+///
+/// Extracted from `SpeciesDetailContent` so the gallery's creature detail can
+/// reuse the exact same content. It must live in the Encyclopedia target
+/// because every string resolves against this target's `Bundle.module`.
+public struct SpeciesInfoSections: View {
+
+    let species: Species
+
+    public init(species: Species) {
+        self.species = species
+    }
+
+    public var body: some View {
+        VStack(spacing: 24) {
+            metadata
+            quickFacts
+            facts
+            infoSection("Encyclopedia.Detail.Habitat", field: "Habitat")
+            infoSection("Encyclopedia.Detail.Diet", field: "Diet")
+            infoSection("Encyclopedia.Detail.Behavior", field: "Behavior")
+            stageSection
         }
     }
 

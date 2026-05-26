@@ -1,18 +1,19 @@
 import Analytics
 import ComposableArchitecture
+import Encyclopedia
 import Foundation
 import Models
 import SharedUI
 import SwiftUI
 
-/// Placeholder leaf detail view for a single archived creature.
+/// Detail view for a single archived creature: the species hero card, the
+/// user's chosen name, the per-tank stats grid, and the full species
+/// reference (badges, quick facts, "did you know" overview, habitat/diet/
+/// behavior, and life stages) reused from the encyclopedia via
+/// `SpeciesInfoSections`.
 ///
-/// v1.0 surface is intentionally thin: the species sprite, the user's chosen
-/// name, the species/theme caption, and the per-tank stats grid. Encyclopedia
-/// "did you know" facts, share-image rendering, and the optional re-render-
-/// the-tank-scene toggle land later when the real `CreatureDetailFeature`
-/// ships. Until then this struct stands in so the gallery's tap target has
-/// somewhere to push to.
+/// Still pending: share-image rendering and the optional re-render-the-tank-
+/// scene toggle.
 @Reducer
 public struct GalleryEntryFeature {
 
@@ -118,7 +119,7 @@ struct GalleryEntryContent: View {
         VStack(spacing: 24) {
             hero
             statsGrid
-            comingSoonNote
+            SpeciesInfoSections(species: record.species)
         }
     }
 
@@ -181,16 +182,6 @@ struct GalleryEntryContent: View {
                 labelKey: "Gallery.Entry.Stats.WaterLogs"
             )
         }
-    }
-
-    private var comingSoonNote: some View {
-        // Placeholder copy until the real detail surface ships — encyclopedia
-        // facts, share-image rendering, and the tank-scene re-render toggle.
-        Text("Gallery.Entry.ComingSoon", bundle: .module)
-            .font(.footnote)
-            .foregroundStyle(.tertiary)
-            .multilineTextAlignment(.center)
-            .padding(.top, 12)
     }
 }
 
