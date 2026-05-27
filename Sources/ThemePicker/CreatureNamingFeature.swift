@@ -121,30 +121,32 @@ public struct CreatureNamingView: View {
 
     public var body: some View {
         ScrollView {
-            VStack(spacing: 28) {
-                header
-                nameField
-                confirmButton
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 24)
+            CreatureNamingScreenContent(store: store)
         }
         .background(.background)
         .navigationTitle(Text("ThemePicker.Step.Naming.Title", bundle: .module))
         .navigationBarTitleDisplayMode(.large)
         .onLoad { store.send(.onLoad) }
     }
+}
+
+struct CreatureNamingScreenContent: View {
+
+    @Bindable var store: StoreOf<CreatureNamingFeature>
+
+    var body: some View {
+        VStack(spacing: 28) {
+            header
+            nameField
+            confirmButton
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 24)
+    }
 
     private var header: some View {
         VStack(spacing: 16) {
-            Image(systemName: store.species.symbolPlaceholder)
-                .font(.system(size: 64, weight: .regular))
-                .foregroundStyle(.tint)
-                .symbolRenderingMode(.hierarchical)
-                .frame(width: 120, height: 120)
-                .background {
-                    Circle().fill(.tertiary)
-                }
+            creatureImage
             Text(store.species.scientificName)
                 .font(.subheadline.italic())
                 .foregroundStyle(.secondary)
@@ -155,6 +157,27 @@ public struct CreatureNamingView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder
+    private var creatureImage: some View {
+        Group {
+            if let art = store.species.image(.hero) {
+                art
+                    .resizable()
+                    .scaledToFit()
+                    .padding(12)
+            } else {
+                Image(systemName: store.species.symbolPlaceholder)
+                    .font(.system(size: 64, weight: .regular))
+                    .foregroundStyle(.tint)
+                    .symbolRenderingMode(.hierarchical)
+            }
+        }
+        .frame(width: 120, height: 120)
+        .background {
+            Circle().fill(.tertiary)
+        }
     }
 
     private var nameField: some View {
