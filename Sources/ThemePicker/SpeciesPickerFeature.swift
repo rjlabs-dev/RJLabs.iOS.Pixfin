@@ -134,18 +134,27 @@ public struct SpeciesPickerView: View {
 
     public var body: some View {
         ScrollView {
-            VStack(spacing: 28) {
-                header
-                speciesList
-                continueButton
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 24)
+            SpeciesPickerScreenContent(store: store)
         }
         .background(.background)
         .navigationTitle(Text("ThemePicker.Step.Species.Title", bundle: .module))
         .navigationBarTitleDisplayMode(.large)
         .onLoad { store.send(.onLoad) }
+    }
+}
+
+struct SpeciesPickerScreenContent: View {
+
+    @Bindable var store: StoreOf<SpeciesPickerFeature>
+
+    var body: some View {
+        VStack(spacing: 28) {
+            header
+            speciesList
+            continueButton
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 24)
     }
 
     private var header: some View {

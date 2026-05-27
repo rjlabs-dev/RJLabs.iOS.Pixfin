@@ -1,0 +1,107 @@
+#if os(iOS)
+import AppDependencies
+import AppTesting
+import ComposableArchitecture
+import Models
+import SnapshotTesting
+import SwiftUI
+import Testing
+import UIKit
+
+@testable import ThemePicker
+
+@MainActor
+@Suite(.serialized, .snapshots(record: .missing))
+struct SpeciesPickerFeatureSnapshotTests {
+
+    @Test(arguments: Variant.allCases, Theme.allCases)
+    func snapshot(variant: Variant, theme: Theme) {
+        for device in DeviceConfig.allCases {
+            let store = withDependencies {
+                // The content view doesn't call `.onLoad`, so the repository is
+                // never read here (species are pre-populated on the state).
+                // Unimplemented catches a regression if a future `.onLoad`
+                // sneaks into the content view.
+                $0.speciesRepository = UnimplementedSpeciesRepository()
+            } operation: {
+                Store(
+                    initialState: variant.state,
+                    reducer: { SpeciesPickerFeature() }
+                )
+            }
+            let view = SpeciesPickerScreenContent(store: store)
+                .frame(width: device.width)
+                .background(.background)
+                .preferredColorScheme(theme.colorScheme)
+                .environment(\.colorScheme, theme.colorScheme)
+
+            assertSnapshot(
+                of: view,
+                as: .image(
+                    precision: 0.99,
+                    perceptualPrecision: 0.98,
+                    layout: .sizeThatFits,
+                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                ),
+                named: "\(variant.label)-\(theme.label)-\(device.label)"
+            )
+        }
+    }
+
+    enum Variant: String, CaseIterable, Sendable {
+        case freshwaterNoSelection
+        case freshwaterFirstSelected
+        case tropicalReefWithSelection
+        case deepSeaWithSelection
+
+        var state: SpeciesPickerFeature.State {
+            switch self {
+            case .freshwaterNoSelection:
+                var state = SpeciesPickerFeature.State(
+                    theme: .freshwater,
+                    journey: Self.journey(.freshwater)
+                )
+                state.availableSpecies = Self.species(.freshwater)
+                return state
+            case .freshwaterFirstSelected:
+                var state = SpeciesPickerFeature.State(
+                    theme: .freshwater,
+                    journey: Self.journey(.freshwater)
+                )
+                let species = Self.species(.freshwater)
+                state.availableSpecies = species
+                state.selectedSpecies = species.first
+                return state
+            case .tropicalReefWithSelection:
+                var state = SpeciesPickerFeature.State(
+                    theme: .tropicalReef,
+                    journey: Self.journey(.tropicalReef)
+                )
+                let species = Self.species(.tropicalReef)
+                state.availableSpecies = species
+                state.selectedSpecies = species.first
+                return state
+            case .deepSeaWithSelection:
+                var state = SpeciesPickerFeature.State(
+                    theme: .deepSea,
+                    journey: Self.journey(.deepSea)
+                )
+                let species = Self.species(.deepSea)
+                state.availableSpecies = species
+                state.selectedSpecies = species.first
+                return state
+            }
+        }
+
+        var label: String { rawValue }
+
+        private static func species(_ theme: SpeciesTheme) -> [Species] {
+            BundledSpeciesRepository.shared.species(in: theme)
+        }
+
+        private static func journey(_ theme: SpeciesTheme) -> Journey {
+            BundledJourneyRepository.shared.defaultJourney(for: theme)
+        }
+    }
+}
+#endif

@@ -73,6 +73,54 @@
         }
       }
     },
+    "Journey.MarineSnow.Description" : {
+      "comment" : "Description shown on the Marine Snow journey card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pale snow drifts down through the silent deep."
+          }
+        }
+      }
+    },
+    "Journey.MarineSnow.Name" : {
+      "comment" : "Display name of the Marine Snow journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marine Snow"
+          }
+        }
+      }
+    },
+    "Journey.MoonlitReef.Description" : {
+      "comment" : "Description shown on the Moonlit Reef journey card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glide the reef after dark as plankton glow."
+          }
+        }
+      }
+    },
+    "Journey.MoonlitReef.Name" : {
+      "comment" : "Display name of the Moonlit Reef journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moonlit Reef"
+          }
+        }
+      }
+    },
     "Journey.QuietPond.Description" : {
       "comment" : "Description shown on the Quiet Pond journey card",
       "extractionState" : "manual",

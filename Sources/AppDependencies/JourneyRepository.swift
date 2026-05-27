@@ -97,8 +97,10 @@ extension BundledJourneyRepository {
         public static let quietPond              = "quiet_pond"
         public static let tropicalReefSwim       = "tropical_reef_swim"
         public static let sunsetReef             = "sunset_reef"
+        public static let moonlitReef            = "moonlit_reef"
         public static let deepSeaDescent         = "deep_sea_descent"
         public static let bioluminescentDrift    = "bioluminescent_drift"
+        public static let marineSnow             = "marine_snow"
     }
 
     /// The bundled catalog. Order is the public display order in the
@@ -142,15 +144,19 @@ extension BundledJourneyRepository {
         ),
 
         // MARK: Tropical Reef
+        // The three reef journeys read as a day → dusk → night set, each with
+        // its own particle layer so they're distinct at a glance (not just a
+        // hue tweak): crisp white bubbles → drifting gold motes → glowing
+        // cyan plankton.
         Journey(
             id: JourneyID.tropicalReefSwim,
             theme: .tropicalReef,
             keyframes: Self.makeKeyframes(
-                gradientColorIDs: Self.tropicalReefStops,
-                hueRamp: { Double($0) * 8.0 },           // 0/8/16/24/32/40
-                particle: .bubbles,
-                intensityRamp: { progress in 0.10 + progress * 0.50 },
-                particleSpeed: 1.0
+                gradientColorIDs: Self.tropicalReefSwimStops,  // dedicated vivid turquoise palette
+                hueRamp: { Double($0) * 4.0 },           // 0/4/8/12/16/20 — water deepens gently as you progress
+                particle: .bubbles,                      // calm bubbles, clearly present from day 1
+                intensityRamp: { progress in 0.50 + progress * 0.25 },  // 0.50 → 0.75, visible even at the start
+                particleSpeed: 0.5                        // slow, gentle rise (not a fast stream)
             ),
             isPremium: true,
             displayNameKey: "Journey.TropicalReefSwim.Name",
@@ -161,14 +167,33 @@ extension BundledJourneyRepository {
             theme: .tropicalReef,
             keyframes: Self.makeKeyframes(
                 gradientColorIDs: Self.tropicalReefStops,
-                hueRamp: { 20.0 + Double($0) * 10.0 },   // 20/30/40/50/60/70
-                particle: .bubbles,
-                intensityRamp: { progress in 0.80 - progress * 0.60 },
-                particleSpeed: 1.0
+                hueRamp: { 18.0 + Double($0) * 4.0 },    // 18/22/26/30/34/38 — warm golden band, held clear of the green wrap
+                particle: .pollen,                       // gold motes adrift in low light, not bubbles
+                intensityRamp: { progress in 0.45 - progress * 0.10 },  // 0.45 → 0.35, calm settling dusk
+                particleSpeed: 0.6                        // slow, languid drift
             ),
             isPremium: true,
             displayNameKey: "Journey.SunsetReef.Name",
             descriptionKey: "Journey.SunsetReef.Description"
+        ),
+        Journey(
+            id: JourneyID.moonlitReef,
+            theme: .tropicalReef,
+            keyframes: Self.makeKeyframes(
+                // Reuses the Deep Sea gradient stops: a moonlit reef is dark
+                // night-blue water, not the bright daytime coral-teal, and
+                // borrowing existing dark stops keeps the v1 "no new color
+                // assets" rule intact. Theme stays .tropicalReef so the reef
+                // species roster is what's offered.
+                gradientColorIDs: Self.deepSeaStops,
+                hueRamp: { Double($0) * -5.0 },          // 0/-5/-10/-15/-20/-25 — slight cool drift as night deepens
+                particle: .bioluminescence,              // glowing cyan plankton = reef after dark
+                intensityRamp: { progress in 0.15 + progress * 0.70 },  // 0.15 → 0.85, glow grows as the creature matures
+                particleSpeed: 0.4                        // slow pulse
+            ),
+            isPremium: true,
+            displayNameKey: "Journey.MoonlitReef.Name",
+            descriptionKey: "Journey.MoonlitReef.Description"
         ),
 
         // MARK: Deep Sea
@@ -193,12 +218,30 @@ extension BundledJourneyRepository {
                 gradientColorIDs: Self.deepSeaStops,
                 hueRamp: { Double($0) * -10.0 },         // 0/-10/-20/-30/-40/-50
                 particle: .bioluminescence,
-                intensityRamp: { progress in progress * 0.90 },
+                intensityRamp: { progress in 0.25 + progress * 0.65 },  // 0.25 → 0.90 — glowing motes visible from day 1, brightening as you descend
                 particleSpeed: 0.4
             ),
             isPremium: true,
             displayNameKey: "Journey.BioluminescentDrift.Name",
             descriptionKey: "Journey.BioluminescentDrift.Description"
+        ),
+        Journey(
+            id: JourneyID.marineSnow,
+            theme: .deepSea,
+            keyframes: Self.makeKeyframes(
+                // Reuses the dark Deep Sea stops; the distinct look comes from
+                // the marine-snow particle (pale detritus drifting down) over a
+                // near-neutral palette, setting it apart from Descent (warm
+                // bubbles) and Bioluminescent Drift (violet glow).
+                gradientColorIDs: Self.deepSeaStops,
+                hueRamp: { Double($0) * -3.0 },          // 0/-3/-6/-9/-12/-15 — barely-there cool deepening
+                particle: .marineSnow,                   // pale organic detritus, slow steady fall
+                intensityRamp: { progress in 0.40 + progress * 0.30 },  // 0.40 → 0.70 — present from day 1, gently thickening
+                particleSpeed: 0.5                        // slow, suspended drift
+            ),
+            isPremium: true,
+            displayNameKey: "Journey.MarineSnow.Name",
+            descriptionKey: "Journey.MarineSnow.Description"
         ),
     ]
 
@@ -214,6 +257,19 @@ extension BundledJourneyRepository {
         "Theme.TropicalReef.Stop2",
         "Theme.TropicalReef.Stop3",
         "Theme.TropicalReef.Stop4",
+    ]
+
+    /// Reef Swim ships its own vivid turquoise palette instead of the shared
+    /// coral-teal theme stops, so the default tropical scene reads as clear,
+    /// distinct daytime water and calm white bubbles stay visible against it.
+    /// Sunset Reef keeps the warm theme gradient; Moonlit Reef borrows the
+    /// Deep Sea stops. The `Theme.TropicalReef.*` stops stay the theme's
+    /// gallery / theme-picker identity color, untouched.
+    private static let tropicalReefSwimStops = [
+        "Journey.TropicalReefSwim.Stop1",
+        "Journey.TropicalReefSwim.Stop2",
+        "Journey.TropicalReefSwim.Stop3",
+        "Journey.TropicalReefSwim.Stop4",
     ]
 
     private static let deepSeaStops = [
