@@ -239,10 +239,22 @@ final class TankScene: SKScene {
     /// tick), updates birth rate + speed from the per-tick intensity, and
     /// biases a horizontal "current" by `stepsFraction` so the medium
     /// streams *past* the centered creature — the primary parallax cue that
-    /// reads as "moving forward as you walk." Under Reduce Motion the
-    /// step-driven current is suppressed (the emitter keeps only its
-    /// intrinsic kind motion), so the journey is never conveyed via
-    /// translation — consistent with the calm, non-translating creature.
+    /// reads as "moving forward as you walk."
+    ///
+    /// Reduce Motion suppresses two layers here: (1) the step-driven
+    /// horizontal current goes to zero (no translation cue), and (2) the
+    /// per-tick intensity is clamped to a low ceiling so a dense full-field
+    /// shimmer can never read as optical flow — only sparse ambient drift
+    /// remains. Per the project's Reduce Motion contract, the gradient/hue
+    /// progress cue is what carries progression for RM users; the particle
+    /// layer is decoration, not signal.
+    ///
+    /// `reduceMotionIntensityCeiling` (= 0.15) is high enough that the
+    /// scene doesn't read as broken (a couple of particles drifting) and
+    /// low enough that it can never approach the prior 0.85–0.90 ceilings
+    /// that prompted the accessibility tuning.
+    private static let reduceMotionIntensityCeiling: Double = 0.15
+
     private func applyParticles(
         _ config: ParticleConfig?,
         stepsFraction: Double,
@@ -263,8 +275,13 @@ final class TankScene: SKScene {
         }
         // Birth rate ramps from 0 to ~120/sec across the 0...1 intensity
         // range — visible enough to read "more bubbles at later segments"
-        // without flooding the scene.
-        let intensity = max(0, min(1, config.intensity))
+        // without flooding the scene. Under Reduce Motion the intensity is
+        // clamped so a dense full-field layer (especially the additive
+        // biolum glow) can never read as optical flow.
+        let rawIntensity = max(0, min(1, config.intensity))
+        let intensity = reduceMotion
+            ? min(rawIntensity, Self.reduceMotionIntensityCeiling)
+            : rawIntensity
         particleEmitter?.particleBirthRate = CGFloat(intensity * 120)
         // Speed multiplier scales the configured per-kind base speed.
         particleEmitter?.particleSpeed = (particleEmitter?.particleSpeed ?? 30) * CGFloat(max(0.1, config.speed))

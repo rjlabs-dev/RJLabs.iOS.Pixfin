@@ -188,7 +188,7 @@ extension BundledJourneyRepository {
                 gradientColorIDs: Self.deepSeaStops,
                 hueRamp: { Double($0) * -5.0 },          // 0/-5/-10/-15/-20/-25 — slight cool drift as night deepens
                 particle: .bioluminescence,              // glowing cyan plankton = reef after dark
-                intensityRamp: { progress in 0.15 + progress * 0.70 },  // 0.15 → 0.85, glow grows as the creature matures
+                intensityRamp: { progress in 0.15 + progress * 0.45 },  // 0.15 → 0.60 — ambient night glow, deliberately understated vs the abyssal biolum scene
                 particleSpeed: 0.4                        // slow pulse
             ),
             isPremium: true,
@@ -218,7 +218,7 @@ extension BundledJourneyRepository {
                 gradientColorIDs: Self.deepSeaStops,
                 hueRamp: { Double($0) * -10.0 },         // 0/-10/-20/-30/-40/-50
                 particle: .bioluminescence,
-                intensityRamp: { progress in 0.25 + progress * 0.65 },  // 0.25 → 0.90 — glowing motes visible from day 1, brightening as you descend
+                intensityRamp: { progress in 0.25 + progress * 0.45 },  // 0.25 → 0.70 — visible from day 1, matches Marine Snow's ceiling so the trio sits in a coherent density band
                 particleSpeed: 0.4
             ),
             isPremium: true,

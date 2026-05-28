@@ -138,16 +138,25 @@ enum ParticleEmitters {
     }
 
     /// Glowing motes — bioluminescent plankton. Cyan tint, additive blend
-    /// for the glow effect, slow pulsing alpha. Used by the v1
-    /// `bioluminescent_drift` deep-sea journey.
+    /// over the soft `glowTexture` so each particle reads as a halo with
+    /// falloff rather than a discrete bright dot. Used by the
+    /// `bioluminescent_drift` and `moonlit_reef` journeys.
     private static func configureBioluminescence(_ e: SKEmitterNode) {
+        // Override the default `sharedDotTexture` with the radial-gradient
+        // glow sprite. Under `.add` blend mode the falloff is what produces
+        // the actual bloom.
+        e.particleTexture = Self.glowTexture
         e.particleColor = UIColor(red: 0.3, green: 0.85, blue: 1.0, alpha: 1.0)
         e.particleColorBlendFactor = 1.0
         e.particleBlendMode = .add    // Additive — reads as glow against dark backgrounds.
         e.particleAlpha = 0.8
         e.particleAlphaRange = 0.3
         e.particleAlphaSpeed = -0.2
-        e.particleScale = 0.35
+        // Scale chosen so the bright core stays comparable to the prior
+        // hard-dot particle (~4 pt across) while the halo extends a couple
+        // of points beyond. The glow texture is 32 pt vs the dot's 12 pt,
+        // so a smaller scale here keeps the visible centre tight.
+        e.particleScale = 0.30
         e.particleScaleRange = 0.2
         e.particleScaleSpeed = 0.05   // Slight grow over lifetime.
         e.particleSpeed = 12
@@ -180,12 +189,12 @@ enum ParticleEmitters {
 
     // MARK: - Shared placeholder texture
 
-    /// A small white-circle texture that all kinds use as the base sprite.
-    /// Real per-kind textures (bubble specular, snowflake mask, glow halo)
-    /// land later as part of the asset atlas work — until then, all kinds
-    /// share this single circle and lean on color/blend/scale to differ.
-    /// Cached as a static so we don't re-render the texture per emitter.
-    /// Access is `@MainActor`-isolated via the enclosing enum.
+    /// A small white-circle texture that the non-additive kinds use as
+    /// their base sprite. Cached as a static so we don't re-render the
+    /// texture per emitter. Access is `@MainActor`-isolated via the
+    /// enclosing enum. Future per-kind atlas art (bubble specular,
+    /// snowflake mask, …) lands here; `.bioluminescence` already moved to
+    /// `glowTexture` below.
     private static let sharedDotTexture: SKTexture = {
         let size = CGSize(width: 12, height: 12)
         let renderer = UIGraphicsImageRenderer(size: size)
@@ -195,6 +204,44 @@ enum ParticleEmitters {
         }
         let texture = SKTexture(image: image)
         texture.filteringMode = .linear   // Smooth circle, not pixelated.
+        return texture
+    }()
+
+    /// Soft radial-gradient texture used by additive glow particles
+    /// (currently `.bioluminescence`). Bright opaque centre fading to a
+    /// fully transparent edge — under `.add` blend mode the falloff lets
+    /// overlapping halos stack into real bloom instead of a flat field of
+    /// bright dots. Rendered larger than the shared dot so the gradient
+    /// has room to fade smoothly; per-kind `particleScale` keeps the
+    /// visible bright core close to the dot's footprint with halo extending
+    /// outward.
+    private static let glowTexture: SKTexture = {
+        let size = CGSize(width: 32, height: 32)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { ctx in
+            let cg = ctx.cgContext
+            let mid = CGPoint(x: size.width / 2, y: size.height / 2)
+            let radius = size.width / 2
+            let colors = [
+                UIColor.white.withAlphaComponent(1.0).cgColor,
+                UIColor.white.withAlphaComponent(0.35).cgColor,
+                UIColor.white.withAlphaComponent(0.0).cgColor,
+            ] as CFArray
+            let locations: [CGFloat] = [0.0, 0.45, 1.0]
+            guard let gradient = CGGradient(
+                colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                colors: colors,
+                locations: locations
+            ) else { return }
+            cg.drawRadialGradient(
+                gradient,
+                startCenter: mid, startRadius: 0,
+                endCenter: mid, endRadius: radius,
+                options: []
+            )
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
         return texture
     }()
 }
