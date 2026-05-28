@@ -23,8 +23,18 @@ public struct GalleryEntryFeature {
     public struct State: Hashable {
         public let record: GalleryRecord
 
+        /// Index into `record.species.growthStages` for the sprite shown on
+        /// the hero card. Driven by the slider beneath the hero so the user
+        /// can scrub through the species's lifecycle without leaving the
+        /// detail screen. Defaults to the terminal (mature) stage so the
+        /// first paint matches the gallery cell the user just tapped from.
+        /// Transient view state — not persisted, resets to mature whenever
+        /// the screen is re-opened from a fresh `.init(record:)`.
+        var stagePreviewIndex: Int
+
         public init(record: GalleryRecord) {
             self.record = record
+            self.stagePreviewIndex = max(0, record.species.growthStages.count - 1)
         }
     }
 
@@ -95,10 +105,17 @@ public struct GalleryEntryView: View {
     }
 
     public var body: some View {
-        ScrollView {
-            GalleryEntryContent(record: store.record)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 24)
+        // Explicit `.vertical` axis so horizontal panning is never offered,
+        // even if a child briefly overflows (e.g. a long species name in a
+        // future locale). Pairs with the maxWidth clamp on the inner
+        // content so neither layer can drift past the viewport.
+        ScrollView(.vertical) {
+            GalleryEntryContent(
+                record: store.record,
+                stageIndex: $store.stagePreviewIndex
+            )
+            .padding(.horizontal, 20)
+            .padding(.vertical, 24)
         }
         .background(.background)
         .navigationTitle(Text(verbatim: store.record.creatureName))
@@ -115,12 +132,25 @@ struct GalleryEntryContent: View {
 
     let record: GalleryRecord
 
+    /// Index into `record.species.growthStages` for the sprite shown on the
+    /// hero card. Driven by the slider beneath the hero. Snapshot tests pass
+    /// `.constant(_)`; the live feature passes `$store.stagePreviewIndex`.
+    @Binding var stageIndex: Int
+
     var body: some View {
         VStack(spacing: 24) {
             hero
+            if record.species.growthStages.count > 1 {
+                stageScrubber
+            }
             statsGrid
             SpeciesInfoSections(species: record.species)
         }
+        // Clamp the column to the parent's proposed width so the Slider's
+        // and quick-facts row's natural "fill available" appetite can't
+        // push the VStack wider than the ScrollView viewport (the symptom
+        // is the whole screen drifting horizontally under a drag).
+        .frame(maxWidth: .infinity)
     }
 
     private var hero: some View {
@@ -132,6 +162,11 @@ struct GalleryEntryContent: View {
             )
             creatureArt
         }
+        // Width clamp before the height frame so the gradient + sprite
+        // can't drift wider than the column. `scaledToFit()` on a
+        // landscape sprite (clownfish, moray, gulper eel) otherwise
+        // proposes its own natural width into the ZStack.
+        .frame(maxWidth: .infinity)
         .frame(height: 240)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(alignment: .bottomLeading) {
@@ -149,12 +184,13 @@ struct GalleryEntryContent: View {
         }
     }
 
-    /// The matured-stage sprite over the gradient. Falls back to the
-    /// species' SF Symbol when that stage's imageset hasn't shipped.
+    /// The sprite for the currently-scrubbed growth stage. Falls back to the
+    /// species' SF Symbol when the stage's imageset hasn't shipped (or when
+    /// `growthStages` is empty — a malformed-catalog defensive path).
     @ViewBuilder
     private var creatureArt: some View {
-        if let mature = record.species.growthStages.last,
-           let art = record.species.image(.stage(mature)) {
+        if let stage = currentStage,
+           let art = record.species.image(.stage(stage)) {
             art
                 .resizable()
                 .scaledToFit()
@@ -165,6 +201,69 @@ struct GalleryEntryContent: View {
                 .foregroundStyle(.white)
                 .symbolRenderingMode(.hierarchical)
         }
+    }
+
+    /// The clamped current stage. Out-of-range `stageIndex` (e.g. stale
+    /// state from a future build) clamps to the nearest valid stage rather
+    /// than crashing the detail view.
+    private var currentStage: GrowthStage? {
+        guard !record.species.growthStages.isEmpty else { return nil }
+        let clamped = max(0, min(record.species.growthStages.count - 1, stageIndex))
+        return record.species.growthStages[clamped]
+    }
+
+    /// Scrubber under the hero: stage caption ("Polyp · Stage 1 of 6") +
+    /// horizontal slider over the integer stage indices. Lets the user
+    /// step through the species's full lifecycle without leaving this
+    /// screen. Hidden for single-stage species (no scrub axis to expose).
+    private var stageScrubber: some View {
+        let stages = record.species.growthStages
+        let lastIndex = stages.count - 1
+        let stage = currentStage ?? stages[0]
+
+        // Stage names live in SharedUI's catalog (one term per stage, shared
+        // across every species that uses it). Resolve to a plain String so it
+        // can interpolate into the Gallery-bundle caption template.
+        // `NSLocalizedString` is the runtime-key path; `String(localized:)`
+        // and `LocalizedStringKey` only accept literals here.
+        let stageName = NSLocalizedString(
+            stage.nameKey,
+            bundle: .sharedUI,
+            comment: ""
+        )
+
+        // SwiftUI's `Slider` takes a `Binding<Double>`; bridge to the
+        // integer state so the source of truth stays a stage index and
+        // the slider's `step: 1` snaps to whole stages.
+        let doubleBinding = Binding<Double>(
+            get: { Double(max(0, min(lastIndex, stageIndex))) },
+            set: { stageIndex = Int($0.rounded()) }
+        )
+
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(
+                "Gallery.Entry.Stages.Caption \(stageName) \(stageIndex + 1) \(stages.count)",
+                bundle: .module
+            )
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(.secondary)
+            .monospacedDigit()
+
+            Slider(
+                value: doubleBinding,
+                in: 0...Double(lastIndex),
+                step: 1
+            ) {
+                Text("Gallery.Entry.Stages.SliderLabel", bundle: .module)
+            } minimumValueLabel: {
+                Image(systemName: "circle.dotted")
+                    .foregroundStyle(.tertiary)
+            } maximumValueLabel: {
+                Image(systemName: "circle.fill")
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .padding(.horizontal, 4)
     }
 
     private var statsGrid: some View {

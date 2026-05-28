@@ -21,7 +21,14 @@ struct GalleryEntrySnapshotTests {
     @Test(arguments: Theme.allCases)
     func snapshot(theme: Theme) {
         for device in DeviceConfig.allCases {
-            let view = GalleryEntryContent(record: Self.record)
+            // Pin the stage scrubber to the mature (terminal) index so the
+            // snapshot mirrors the live feature's first-paint default
+            // (`State.init(record:)` lands on the same index).
+            let matureIndex = max(0, Self.record.species.growthStages.count - 1)
+            let view = GalleryEntryContent(
+                record: Self.record,
+                stageIndex: .constant(matureIndex)
+            )
                 .padding(.horizontal, 20)
                 .padding(.vertical, 24)
                 .frame(width: device.width)

@@ -41,6 +41,35 @@ struct GalleryEntryFeatureTests {
         ])
     }
 
+    @Test("init defaults stagePreviewIndex to the species's terminal (mature) stage")
+    func initDefaultsStageIndexToMature() {
+        let state = GalleryEntryFeature.State(record: Self.record)
+        // Octavia / octopus → 3 stages (paralarva → juvenile → adult); mature index = 2.
+        #expect(state.stagePreviewIndex == Self.record.species.growthStages.count - 1)
+    }
+
+    @Test("binding stagePreviewIndex → writes through; does not track")
+    func stagePreviewBindingDoesNotTrack() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: GalleryEntryFeature.State(record: Self.record)) {
+            GalleryEntryFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // Scrub the slider down to the first stage (paralarva for the
+        // octopus seed). The mutation flows through BindingReducer with no
+        // reducer-side reactions; analytics stays silent — scrubs are
+        // ergonomic, not analytics-grade events.
+        await store.send(.binding(.set(\.stagePreviewIndex, 0))) {
+            $0.stagePreviewIndex = 0
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
     @Test("dismissTapped → emits delegate(.dismissed); tracks galleryEntryDismissed")
     func dismissTappedEmitsDelegate() async {
         let recorder = RecordingAnalyticsProvider()

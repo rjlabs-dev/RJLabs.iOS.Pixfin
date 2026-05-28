@@ -73,6 +73,30 @@
         }
       }
     },
+    "Gallery.Entry.Stages.Caption %@ %lld %lld" : {
+      "comment" : "Caption above the growth-stage slider on the gallery-entry detail view. %1$@ = localized stage name (e.g. \"Polyp\"), %2$lld = current stage index (1-based), %3$lld = total stage count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Stage %2$lld of %3$lld"
+          }
+        }
+      }
+    },
+    "Gallery.Entry.Stages.SliderLabel" : {
+      "comment" : "Accessibility label for the growth-stage slider on the gallery-entry detail view (the slider itself is unlabeled visually).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Growth stage"
+          }
+        }
+      }
+    },
     "Gallery.Entry.Stats.Days" : {
       "comment" : "Stat label under the days-to-complete value on the gallery-entry detail view",
       "extractionState" : "manual",
