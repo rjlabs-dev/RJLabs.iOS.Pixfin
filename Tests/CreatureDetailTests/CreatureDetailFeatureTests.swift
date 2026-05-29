@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import Foundation
 import Models
+import Sharing
 import Testing
 
 @testable import CreatureDetail
@@ -10,27 +11,242 @@ struct CreatureDetailFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
 
-    @Test("closeTapped emits .delegate(.dismissed)")
-    func closeEmitsDelegate() async {
-        let species = Species(
-            id: "goldfish",
-            theme: .freshwater,
-            scientificName: "Carassius auratus",
-            conservationStatus: .leastConcern,
-            growthStages: [GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling")],
-            symbolPlaceholder: "fish.fill"
-        )
-        let tank = Tank(
+    private static let species = Species(
+        id: "goldfish",
+        theme: .freshwater,
+        scientificName: "Carassius auratus",
+        conservationStatus: .leastConcern,
+        growthStages: [
+            GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
+            GrowthStage(id: "mature",    nameKey: "GrowthStage.Mature"),
+        ],
+        symbolPlaceholder: "fish.fill"
+    )
+
+    private static func makeTank(name: String = "Goldie") -> Tank {
+        Tank(
             startedAt: Date(timeIntervalSince1970: 0),
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,
             companionSpecies: species,
-            companionName: "Goldie"
+            companionName: name
         )
-        let store = TestStore(initialState: CreatureDetailFeature.State(tank: tank)) {
+    }
+
+    /// Builds an isolated `Shared<Tank?>` backed by a fresh in-memory key so
+    /// tests don't see each other's writes (the `.currentTank` default is
+    /// process-global in DEBUG).
+    private static func isolatedSharedTank(_ value: Tank? = nil) -> Shared<Tank?> {
+        Shared(wrappedValue: value, .inMemory("test-currentTank-\(UUID().uuidString)"))
+    }
+
+    @Test("closeTapped with unchanged draft → emits delegate(.dismissed) and writes nothing")
+    func closeWithoutRenameEmitsDelegate() async {
+        let tank = Self.makeTank()
+        let shared = Self.isolatedSharedTank(tank)
+        let store = TestStore(
+            initialState: CreatureDetailFeature.State(tank: tank, sharedTank: shared)
+        ) {
             CreatureDetailFeature()
         }
         await store.send(.closeTapped)
         await store.receive(\.delegate.dismissed)
+
+        // Same tank object stored — no write performed.
+        #expect(shared.wrappedValue?.companionName == "Goldie")
+    }
+
+    @Test("binding draftName → mutates state; does not write back yet")
+    func draftBindingMutatesStateOnly() async {
+        let tank = Self.makeTank()
+        let shared = Self.isolatedSharedTank(tank)
+        let store = TestStore(
+            initialState: CreatureDetailFeature.State(tank: tank, sharedTank: shared)
+        ) {
+            CreatureDetailFeature()
+        }
+
+        // Typing in the TextField writes through BindingReducer; the shared
+        // tank stays untouched until commit (closeTapped).
+        await store.send(.binding(.set(\.draftName, "Bubbles"))) {
+            $0.draftName = "Bubbles"
+        }
+        #expect(shared.wrappedValue?.companionName == "Goldie")
+    }
+
+    @Test("closeTapped with renamed draft → commits trimmed name to sharedTank, then dismisses")
+    func closeCommitsRename() async {
+        let tank = Self.makeTank()
+        let shared = Self.isolatedSharedTank(tank)
+        let store = TestStore(
+            initialState: CreatureDetailFeature.State(tank: tank, sharedTank: shared)
+        ) {
+            CreatureDetailFeature()
+        }
+        await store.send(.binding(.set(\.draftName, "  Bubbles  "))) {
+            $0.draftName = "  Bubbles  "
+        }
+        await store.send(.closeTapped) {
+            // Trimmed and written through to the shared tank.
+            $0.$sharedTank.withLock { $0?.companionName = "Bubbles" }
+        }
+        await store.receive(\.delegate.dismissed)
+
+        // Mirrored to the external Shared handle the test holds.
+        #expect(shared.wrappedValue?.companionName == "Bubbles")
+    }
+
+    @Test("closeTapped with empty/whitespace draft → does not blank out the existing name")
+    func closeWithEmptyDraftDoesNotBlankName() async {
+        let tank = Self.makeTank()
+        let shared = Self.isolatedSharedTank(tank)
+        let store = TestStore(
+            initialState: CreatureDetailFeature.State(tank: tank, sharedTank: shared)
+        ) {
+            CreatureDetailFeature()
+        }
+        await store.send(.binding(.set(\.draftName, "   "))) {
+            $0.draftName = "   "
+        }
+        await store.send(.closeTapped)
+        await store.receive(\.delegate.dismissed)
+
+        // The user's existing name is preserved — an all-whitespace draft
+        // reads as "I changed my mind," not "wipe it out."
+        #expect(shared.wrappedValue?.companionName == "Goldie")
+    }
+
+    // MARK: - Derived stat values
+
+    @Test("stepsSoFar = lifetimeSteps − tank.tankStartStepsSnapshot")
+    func stepsSoFarComputesDelta() {
+        let tank = Tank(
+            startedAt: Date(timeIntervalSince1970: 0),
+            tankStartStepsSnapshot: 12_500,
+            tankOrdinal: 1,
+            companionSpecies: Self.species,
+            companionName: "Goldie"
+        )
+        let state = CreatureDetailFeature.State(
+            tank: tank,
+            lifetimeSteps: Shared(wrappedValue: 38_900, .inMemory("test-steps-\(UUID().uuidString)"))
+        )
+        #expect(state.stepsSoFar == 26_400)
+    }
+
+    @Test("stepsSoFar clamps to 0 when the snapshot exceeds the live lifetime counter")
+    func stepsSoFarClampsToZero() {
+        // Pathological but possible: a HealthKit reset (or a corrupted
+        // snapshot from an older build) leaves the snapshot above the
+        // current lifetime read. We render `0`, not a negative number.
+        let tank = Tank(
+            startedAt: Date(timeIntervalSince1970: 0),
+            tankStartStepsSnapshot: 50_000,
+            tankOrdinal: 1,
+            companionSpecies: Self.species,
+            companionName: "Goldie"
+        )
+        let state = CreatureDetailFeature.State(
+            tank: tank,
+            lifetimeSteps: Shared(wrappedValue: 10_000, .inMemory("test-steps-\(UUID().uuidString)"))
+        )
+        #expect(state.stepsSoFar == 0)
+    }
+
+    @Test("waterLogsSoFar = tank.waterLogs.count")
+    func waterLogsSoFarCountsEntries() {
+        let logs = (0..<7).map { _ in HydrationEntry(loggedAt: Date()) }
+        let tank = Tank(
+            startedAt: Date(timeIntervalSince1970: 0),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: Self.species,
+            companionName: "Goldie",
+            waterLogs: logs
+        )
+        let state = CreatureDetailFeature.State(tank: tank)
+        #expect(state.waterLogsSoFar == 7)
+    }
+
+    @Test("waterLogsSoFar is 0 for a fresh tank")
+    func waterLogsSoFarStartsAtZero() {
+        let state = CreatureDetailFeature.State(tank: Self.makeTank())
+        #expect(state.waterLogsSoFar == 0)
+    }
+
+    @Test("daysOnTank counts calendar-day transitions, starting at Day 1")
+    func daysOnTankAcrossCalendarBoundaries() {
+        let cal = Calendar.current
+
+        // Day-of-start anchor: 2026-01-15 09:00 local.
+        let start = cal.date(from: DateComponents(year: 2026, month: 1, day: 15, hour: 9))!
+        let tank = Tank(
+            startedAt: start,
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: Self.species,
+            companionName: "Goldie"
+        )
+        let state = CreatureDetailFeature.State(tank: tank)
+
+        // Same calendar day → Day 1 (a brand-new tank reads "Day 1," not 0).
+        let sameDayLater = cal.date(from: DateComponents(year: 2026, month: 1, day: 15, hour: 22))!
+        #expect(state.daysOnTank(now: sameDayLater) == 1)
+
+        // Next calendar day → Day 2.
+        let nextDay = cal.date(from: DateComponents(year: 2026, month: 1, day: 16, hour: 7))!
+        #expect(state.daysOnTank(now: nextDay) == 2)
+
+        // 10 calendar days later → Day 11.
+        let tenDaysLater = cal.date(from: DateComponents(year: 2026, month: 1, day: 25, hour: 12))!
+        #expect(state.daysOnTank(now: tenDaysLater) == 11)
+    }
+
+    @Test("daysOnTank clamps to ≥ 1 when `now` precedes `startedAt`")
+    func daysOnTankClampsToOneForPastNow() {
+        // Defensive: a device clock that ran backward shouldn't render
+        // "Day -3" or "Day 0." Day 1 is the floor.
+        let cal = Calendar.current
+        let start = cal.date(from: DateComponents(year: 2026, month: 1, day: 15))!
+        let tank = Tank(
+            startedAt: start,
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: Self.species,
+            companionName: "Goldie"
+        )
+        let state = CreatureDetailFeature.State(tank: tank)
+        let beforeStart = cal.date(from: DateComponents(year: 2026, month: 1, day: 10))!
+        #expect(state.daysOnTank(now: beforeStart) == 1)
+    }
+
+    // MARK: - Mismatched-tank guard
+
+    @Test("closeTapped guards against a different live tank — never renames a non-matching tank")
+    func closeDoesNotRenameMismatchedTank() async {
+        // Sheet was opened while tank A was live; by close time the live
+        // tank is a different one. Defensive: don't rename the wrong tank.
+        let snapshotTank = Self.makeTank(name: "Goldie")
+        let differentLiveTank = Tank(
+            startedAt: Date(timeIntervalSince1970: 0),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 2,
+            companionSpecies: Self.species,
+            companionName: "Splash"
+        )
+        let shared = Self.isolatedSharedTank(differentLiveTank)
+        let store = TestStore(
+            initialState: CreatureDetailFeature.State(tank: snapshotTank, sharedTank: shared)
+        ) {
+            CreatureDetailFeature()
+        }
+        await store.send(.binding(.set(\.draftName, "Bubbles"))) {
+            $0.draftName = "Bubbles"
+        }
+        await store.send(.closeTapped)
+        await store.receive(\.delegate.dismissed)
+
+        // Different live tank — its name is unchanged.
+        #expect(shared.wrappedValue?.companionName == "Splash")
     }
 }

@@ -1,31 +1,108 @@
+import AppDependencies
 import ComposableArchitecture
+import Encyclopedia
 import Models
+import SharedUI
+import Sharing
 import SwiftUI
 
-/// Placeholder for the per-tank creature detail sheet.
+/// The per-tank creature-detail sheet — opened on long-press of the central
+/// creature in the tank scene.
 ///
-/// Tank presents this on long-press of the central creature. The real content
-/// (encyclopedia "did you know" facts, editable creature name, share affordance,
-/// per-tank stats) lands later — for v1 this is a minimal sheet showing the
-/// creature symbol + name + species + a TODO message, with a single close
-/// affordance.
+/// Renders the active tank's creature at its current growth stage, lets the
+/// user rename it in place (renames write through to `currentTank` and are
+/// allowed any time before tank archival; gallery records are name-frozen),
+/// shows the per-tank effort grid (days, steps, water logs), and the full
+/// species reference reused from the Encyclopedia.
 ///
-/// TODO: real content arrives with the long-press flow's full implementation.
+/// **Rename commits through `@Shared(.currentTank)`**, not via a delegate
+/// chain up through `CreatureSimulationFeature` and `TankFeature`. The sheet
+/// already needs `Sharing` + `AppDependencies` for the lifetime-steps stat,
+/// so taking the shared `currentTank` writer here cuts ~30 lines of plumbing
+/// off two other features. Trade-off: rename is *not* committed if the user
+/// dismisses with a swipe-down — only `closeTapped` (the X button or
+/// `onSubmit` on the field) writes through. That matches "tap X to keep,
+/// swipe away to discard" intuition and avoids per-keystroke writes to the
+/// file-backed tank slice.
 @Reducer
 public struct CreatureDetailFeature {
 
     public init() {}
 
     @ObservableState
-    public struct State: Hashable {
+    public struct State: Equatable {
+
+        /// Snapshot of the tank at sheet-presentation time. Drives every
+        /// piece of the layout that isn't editable (species, stats, hero
+        /// gradient). Stale-by-design once the sheet is open — write-back
+        /// goes through `sharedTank` so other features still see updates.
         public let tank: Tank
 
-        public init(tank: Tank) {
+        /// Current growth-stage index passed in by the simulation feature
+        /// at presentation time. Drives the hero sprite so the sheet shows
+        /// the same stage the scene is showing — derived from
+        /// `CreatureSimulationFeature.State.stageIndex`, which is the
+        /// canonical projection of `waterSegment → stage`. Computing it
+        /// here from `tank.waterLogs.count` alone would be wrong because
+        /// the stage cadence depends on `tankOrdinal`'s water budget, not
+        /// raw log count.
+        public let stageIndex: Int
+
+        /// In-progress edit of `tank.companionName`. The TextField binds to
+        /// this via `BindingReducer`; commit happens at `closeTapped`.
+        var draftName: String
+
+        /// Live writer for the active tank. Written by `closeTapped` when
+        /// the trimmed draft differs from the snapshot's name and is
+        /// non-empty (an empty/whitespace-only draft means "I changed my
+        /// mind"; we don't blank out the user's chosen name).
+        @Shared public var sharedTank: Tank?
+
+        /// Lifetime HealthKit step count, read for the per-tank steps stat
+        /// (`currentLifetimeSteps - tank.tankStartStepsSnapshot`).
+        @Shared public var lifetimeSteps: Int
+
+        public init(
+            tank: Tank,
+            stageIndex: Int = 0,
+            sharedTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
+            lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps)
+        ) {
             self.tank = tank
+            self.stageIndex = stageIndex
+            self.draftName = tank.companionName
+            self._sharedTank = sharedTank
+            self._lifetimeSteps = lifetimeSteps
+        }
+
+        /// Per-tank step delta, clamped to ≥ 0 — defensive against a stale
+        /// snapshot whose snapshot exceeds the live counter (e.g., a HealthKit
+        /// reset).
+        public var stepsSoFar: Int { max(0, lifetimeSteps - tank.tankStartStepsSnapshot) }
+
+        /// Per-tank water-log count.
+        public var waterLogsSoFar: Int { tank.waterLogs.count }
+
+        /// Calendar-days elapsed since the tank started, given `now`. Counts
+        /// calendar transitions rather than 24-hour buckets, so a tank
+        /// started yesterday at 11pm reads as "Day 2" today at 7am rather
+        /// than "Day 1" — matches the day-counter convention used elsewhere
+        /// on the home tab. Clamped to ≥ 1 because a brand-new tank is
+        /// "Day 1," not "Day 0."
+        ///
+        /// `now` is injected so tests can pin the result deterministically;
+        /// the live view passes `Date()`.
+        public func daysOnTank(now: Date) -> Int {
+            let cal = Calendar.current
+            let startDay = cal.startOfDay(for: tank.startedAt)
+            let today = cal.startOfDay(for: now)
+            let elapsed = (cal.dateComponents([.day], from: startDay, to: today).day ?? 0) + 1
+            return max(1, elapsed)
         }
     }
 
-    public enum Action: Sendable {
+    public enum Action: BindableAction, Sendable {
+        case binding(BindingAction<State>)
         case closeTapped
         case delegate(Delegate)
     }
@@ -36,10 +113,35 @@ public struct CreatureDetailFeature {
     }
 
     public var body: some ReducerOf<Self> {
-        Reduce { _, action in
+        BindingReducer()
+
+        Reduce { state, action in
             switch action {
+
+            case .binding:
+                return .none
+
             case .closeTapped:
+                // Commit the rename if (a) the draft has non-whitespace
+                // content and (b) it actually differs from the snapshot's
+                // name. Both checks matter: an empty draft is a discard,
+                // and an unchanged draft is a no-op write we'd rather not
+                // do (each write to a file-backed shared key hits disk in
+                // Release builds).
+                let trimmed = state.draftName.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !trimmed.isEmpty, trimmed != state.tank.companionName {
+                    // `id`-equality guards against a race where the user
+                    // started a new tank from a different surface while
+                    // this sheet was still mounted — don't rename the
+                    // wrong creature.
+                    state.$sharedTank.withLock { live in
+                        if live?.id == state.tank.id {
+                            live?.companionName = trimmed
+                        }
+                    }
+                }
                 return .send(.delegate(.dismissed))
+
             case .delegate:
                 return .none
             }
@@ -47,9 +149,11 @@ public struct CreatureDetailFeature {
     }
 }
 
+// MARK: - View
+
 public struct CreatureDetailView: View {
 
-    let store: StoreOf<CreatureDetailFeature>
+    @Bindable var store: StoreOf<CreatureDetailFeature>
 
     public init(store: StoreOf<CreatureDetailFeature>) {
         self.store = store
@@ -57,26 +161,23 @@ public struct CreatureDetailView: View {
 
     public var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                Image(systemName: store.tank.companionSpecies.symbolPlaceholder)
-                    .font(.system(size: 96, weight: .regular))
-                    .foregroundStyle(.tint)
-                    .symbolRenderingMode(.hierarchical)
-                Text(store.tank.companionName)
-                    .font(.title.bold())
-                Text(store.tank.companionSpecies.scientificName)
-                    .font(.subheadline.italic())
-                    .foregroundStyle(.secondary)
-                Text("CreatureDetail.Placeholder", bundle: .module)
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer()
+            ScrollView(.vertical) {
+                CreatureDetailContent(
+                    tank: store.tank,
+                    stageIndex: store.stageIndex,
+                    draftName: $store.draftName,
+                    stepsSoFar: store.stepsSoFar,
+                    waterLogsSoFar: store.waterLogsSoFar,
+                    // `store.daysOnTank(now:)` would route through the
+                    // `@ObservableState` macro's dynamic-member-lookup,
+                    // which only resolves *properties* — methods with
+                    // arguments need a direct hop through `store.state`.
+                    daysOnTank: store.state.daysOnTank(now: Date())
+                )
+                .padding(.horizontal, 20)
+                .padding(.vertical, 24)
+                .containerRelativeFrame(.horizontal)
             }
-            .padding(.top, 40)
-            .frame(maxWidth: .infinity)
             .background(.background)
             .navigationTitle(Text("CreatureDetail.Title", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
@@ -88,5 +189,153 @@ public struct CreatureDetailView: View {
                 }
             }
         }
+    }
+}
+
+/// Inner content block extracted from `CreatureDetailView` so snapshot
+/// tests can render it directly via `.image(layout: .sizeThatFits)`
+/// without fighting `ScrollView`'s lack of intrinsic height — same
+/// pattern Gallery's `GalleryEntryContent` uses.
+struct CreatureDetailContent: View {
+
+    let tank: Tank
+    let stageIndex: Int
+    @Binding var draftName: String
+    let stepsSoFar: Int
+    let waterLogsSoFar: Int
+    /// Precomputed calendar-day count from `State.daysOnTank(now:)`. Passed
+    /// in (rather than recomputed via `Date()` inside the View) so snapshot
+    /// tests can pin it deterministically.
+    let daysOnTank: Int
+
+    var body: some View {
+        VStack(spacing: 24) {
+            hero
+            nameField
+            statsGrid
+            SpeciesInfoSections(species: tank.companionSpecies)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// The hero card — theme gradient + the creature's current-stage sprite.
+    /// Mirrors the Gallery entry detail's visual treatment. The sprite is the
+    /// **active** stage (whatever the water bar has the creature at right
+    /// now), not the mature stage — this is the live tank, not an archived
+    /// memory.
+    private var hero: some View {
+        ZStack {
+            LinearGradient(
+                colors: tank.companionSpecies.theme.galleryGradientColors,
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            creatureArt
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 240)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(alignment: .bottomLeading) {
+            Text(verbatim: tank.companionSpecies.scientificName)
+                .font(.subheadline.italic())
+                .foregroundStyle(.white.opacity(0.85))
+                .shadow(radius: 2)
+                .padding(20)
+        }
+    }
+
+    /// Sprite for the creature's current growth stage. Falls back to the
+    /// species' SF Symbol when the stage's imageset hasn't shipped (or when
+    /// `growthStages` is malformed-empty).
+    @ViewBuilder
+    private var creatureArt: some View {
+        if let stage = currentStage,
+           let art = tank.companionSpecies.image(.stage(stage)) {
+            art
+                .resizable()
+                .scaledToFit()
+                .padding(32)
+        } else {
+            Image(systemName: tank.companionSpecies.symbolPlaceholder)
+                .font(.system(size: 96, weight: .light))
+                .foregroundStyle(.white)
+                .symbolRenderingMode(.hierarchical)
+        }
+    }
+
+    /// The growth stage the creature is currently at. Reads the parent-pushed
+    /// `stageIndex` (the canonical projection of `waterSegment → stage` from
+    /// `CreatureSimulationFeature`) and looks up the matching `GrowthStage`,
+    /// clamping defensively against an out-of-range value from stale state.
+    private var currentStage: GrowthStage? {
+        guard !tank.companionSpecies.growthStages.isEmpty else { return nil }
+        return tank.companionSpecies.growthStage(forWaterSegment: stageIndex)
+    }
+
+    /// Inline rename affordance — the active-tank rename window. A plain
+    /// `TextField` styled with a round-rect material background so it reads
+    /// as a tappable input, not just text. The placeholder when the field is
+    /// empty is the species id lowercase (e.g. `goldfish`), matching the
+    /// default-name convention everywhere else; the accessibility label is
+    /// the localized "Name your creature" string.
+    ///
+    /// Uses the label-builder `TextField` overload (rather than the
+    /// `titleKey:` overload) so the localization key resolves against this
+    /// feature's `Bundle.module`. The `titleKey:` overload doesn't accept
+    /// a bundle, so it can only find strings in the consuming target's
+    /// bundle — fine for one-target apps, wrong for SPM-target features.
+    private var nameField: some View {
+        TextField(
+            text: $draftName,
+            prompt: Text(verbatim: tank.companionSpecies.id)
+        ) {
+            Text("CreatureDetail.NamePlaceholder", bundle: .module)
+        }
+        .font(.title.bold())
+        .multilineTextAlignment(.center)
+        .textInputAutocapitalization(.words)
+        .autocorrectionDisabled(true)
+        .submitLabel(.done)
+        .padding(.vertical, 14)
+        .padding(.horizontal, 16)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private var statsGrid: some View {
+        HStack(spacing: 12) {
+            StatCell(
+                value: String(daysOnTank),
+                labelKey: "CreatureDetail.Stats.Days"
+            )
+            StatCell(
+                value: String(stepsSoFar),
+                labelKey: "CreatureDetail.Stats.Steps"
+            )
+            StatCell(
+                value: String(waterLogsSoFar),
+                labelKey: "CreatureDetail.Stats.WaterLogs"
+            )
+        }
+    }
+}
+
+private struct StatCell: View {
+    let value: String
+    let labelKey: LocalizedStringKey
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text(verbatim: value)
+                .font(.title2.bold())
+                .monospacedDigit()
+            Text(labelKey, bundle: .module)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 16)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }

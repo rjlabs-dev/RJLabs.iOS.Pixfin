@@ -235,7 +235,11 @@ let package = Package(
             name: "CreatureDetail",
             dependencies: [
                 "Models",
+                "SharedUI",
+                "AppDependencies",
+                "Encyclopedia",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
             ],
             resources: [.process("Resources")]
         ),
@@ -441,7 +445,12 @@ let package = Package(
             dependencies: [
                 "CreatureDetail",
                 "Models",
+                "SharedUI",
+                "AppDependencies",
+                "AppTesting",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+                .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),
             ]
         ),
         .testTarget(

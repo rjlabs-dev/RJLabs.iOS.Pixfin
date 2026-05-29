@@ -1,14 +1,50 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "CreatureDetail.Placeholder" : {
-      "comment" : "Placeholder copy on the creature-detail sheet (v1 stub) — informs the user that richer content arrives later",
+    "CreatureDetail.NamePlaceholder" : {
+      "comment" : "Placeholder shown inside the rename TextField when the user clears their creature's name — falls back to the species id (lowercase, e.g. \"goldfish\") so the field never reads as empty",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "More about this creature is coming soon — including \"did you know\" facts, lifetime stats, and a way to share."
+            "value" : "Name your creature"
+          }
+        }
+      }
+    },
+    "CreatureDetail.Stats.Days" : {
+      "comment" : "Stat label under the day-counter value on the creature-detail sheet's per-tank stats grid",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days"
+          }
+        }
+      }
+    },
+    "CreatureDetail.Stats.Steps" : {
+      "comment" : "Stat label under the per-tank-steps value on the creature-detail sheet's per-tank stats grid",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps"
+          }
+        }
+      }
+    },
+    "CreatureDetail.Stats.WaterLogs" : {
+      "comment" : "Stat label under the per-tank-water-logs value on the creature-detail sheet's per-tank stats grid",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water logs"
           }
         }
       }

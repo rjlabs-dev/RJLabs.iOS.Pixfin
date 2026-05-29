@@ -721,7 +721,10 @@ struct CreatureSimulationFeatureTests {
         }
 
         await store.send(.creatureLongPressed) {
-            $0.creatureDetail = CreatureDetailFeature.State(tank: tank)
+            // Test setup runs `reduce(waterSegment: 0)`, so `state.stageIndex`
+            // is 0 at the moment of presentation — the reducer passes that
+            // through to the sheet so the hero sprite matches the scene.
+            $0.creatureDetail = CreatureDetailFeature.State(tank: tank, stageIndex: 0)
         }
 
         await store.finish()
@@ -772,7 +775,7 @@ struct CreatureSimulationFeatureTests {
             waterSegment: 0, stepsSegment: 0,
             journey: Self.freshwaterDrift, reduceMotion: false
         )
-        initial.creatureDetail = CreatureDetailFeature.State(tank: tank)
+        initial.creatureDetail = CreatureDetailFeature.State(tank: tank, stageIndex: 0)
         let store = TestStore(initialState: initial) {
             CreatureSimulationFeature()
         } withDependencies: {

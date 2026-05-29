@@ -393,7 +393,14 @@ public struct CreatureSimulationFeature {
                 // `currentTank` is non-nil), but guard anyway so a stray
                 // gesture during state transitions can't crash.
                 guard let tank = state.currentTank else { return .none }
-                state.creatureDetail = CreatureDetailFeature.State(tank: tank)
+                // Pass the canonical stage index down so the detail sheet's
+                // hero sprite matches the scene's. `stageIndex` is recomputed
+                // by `recomputeTargets()` on every input change, so it
+                // reflects the freshest derivation here.
+                state.creatureDetail = CreatureDetailFeature.State(
+                    tank: tank,
+                    stageIndex: state.stageIndex
+                )
                 return .none
 
             case .creatureDetail(.presented(.delegate(.dismissed))):
