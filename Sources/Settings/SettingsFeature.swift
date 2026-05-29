@@ -6,6 +6,7 @@ import Models
 import Onboarding
 import Paywall
 import SharedUI
+import StoreKit
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
@@ -26,6 +27,19 @@ public struct SettingsFeature {
         @Presents var paywall: PaywallFeature.State?
         @Presents var onboarding: OnboardingFeature.State?
         var widgetGuidePresented: Bool
+        /// Reducer-side intent flag for Apple's
+        /// `.manageSubscriptionsSheet(isPresented:)`. Routed here for active
+        /// Monthly/Yearly (and trial) subscribers tapping the subscription
+        /// row, instead of the in-app paywall (paywall is for prospects,
+        /// the system sheet is for managing what they already own).
+        ///
+        /// The view does NOT bind this directly to the StoreKit modifier —
+        /// that modifier reads its `isPresented:` binding from a background
+        /// task, which trips Perception's main-thread assertion when it
+        /// touches the TCA store. Instead the view mirrors this flag into a
+        /// local `@State` via `.onChange`, and signals dismissal back via
+        /// `.manageSubscriptionsDismissed`.
+        var isPresentingManageSubscriptions: Bool
 
         public init() {
             self.entitlement = .notSubscribed
@@ -36,6 +50,7 @@ public struct SettingsFeature {
             self.paywall = nil
             self.onboarding = nil
             self.widgetGuidePresented = false
+            self.isPresentingManageSubscriptions = false
         }
     }
 
@@ -45,6 +60,7 @@ public struct SettingsFeature {
         case statusResolved(entitlement: Entitlement, healthKit: Bool, notifications: Bool)
 
         case subscriptionRowTapped
+        case manageSubscriptionsDismissed
         case restoreTapped
         case restoreComplete(Result<Entitlement, Error>)
 
@@ -75,6 +91,25 @@ public struct SettingsFeature {
             case .binding:
                 return .none
 
+            case .manageSubscriptionsDismissed:
+                // Apple's manage sheet dismissed — clear our intent flag
+                // and re-read StoreKit so a cancellation or plan switch
+                // immediately reflects in the row's status text, instead of
+                // staying stale until the next view re-load. The view fires
+                // this when its local `@State` flag flips false (see the
+                // `.onChange` bridge in `SettingsView`).
+                state.isPresentingManageSubscriptions = false
+                return .run { [subscriptionService, healthKitService, notificationsService] send in
+                    async let entitlement = subscriptionService.currentEntitlement()
+                    async let healthKit = healthKitService.isAuthorized()
+                    async let notifications = notificationsService.isAuthorized()
+                    await send(.statusResolved(
+                        entitlement: entitlement,
+                        healthKit: healthKit,
+                        notifications: notifications
+                    ))
+                }
+
             case .onLoad:
                 return .run { [subscriptionService, healthKitService, notificationsService] send in
                     async let entitlement = subscriptionService.currentEntitlement()
@@ -94,8 +129,26 @@ public struct SettingsFeature {
                 return .none
 
             case .subscriptionRowTapped:
-                state.paywall = PaywallFeature.State()
-                return .none
+                // Tap routing by entitlement:
+                //   - `.lifetime`:   no-op (non-consumable; nothing to manage
+                //     or upgrade — the view layer also blocks the tap, this
+                //     branch is defense-in-depth).
+                //   - `.subscribed` / `.trialActive`: Apple's system sheet
+                //     to cancel/renew/switch plans. The HIG-canonical flow;
+                //     keeps subscription management at the StoreKit layer
+                //     instead of duplicating it in-app.
+                //   - `.notSubscribed`: the paywall (the only path that
+                //     actually leads to a purchase).
+                switch state.entitlement.status {
+                case .lifetime:
+                    return .none
+                case .subscribed, .trialActive:
+                    state.isPresentingManageSubscriptions = true
+                    return .none
+                case .notSubscribed:
+                    state.paywall = PaywallFeature.State()
+                    return .none
+                }
 
             case .restoreTapped:
                 guard !state.isRestoring else { return .none }
@@ -186,6 +239,11 @@ public struct SettingsFeature {
                 ]
 
             case .subscriptionRowTapped:
+                // Mirror the reducer's lifetime guard — the row is
+                // non-interactive in that state, so the tap shouldn't
+                // exist in analytics either. Keeps the `subscription_tapped`
+                // funnel honest (taps that don't lead anywhere don't count).
+                if case .lifetime = state.entitlement.status { return [] }
                 return [.track(.init(id: .settingsSubscriptionTapped))]
 
             case .restoreTapped:
@@ -257,6 +315,18 @@ public struct SettingsView: View {
 
     @Bindable var store: StoreOf<SettingsFeature>
 
+    /// Local presentation flag for Apple's `.manageSubscriptionsSheet`.
+    /// We can't bind the modifier to `$store.isPresentingManageSubscriptions`
+    /// directly — StoreKit reads its `isPresented:` binding from a
+    /// background task and that triggers Perception's main-thread assertion
+    /// when the binding reaches into the TCA store (crashes in
+    /// `ScopedCore.state.getter` with EXC_BREAKPOINT). The local `@State` is
+    /// safe because SwiftUI handles its own state's thread safety.
+    /// `.onChange` bridges the two directions: reducer-driven open is
+    /// mirrored in, user-driven dismissal is signalled back out via
+    /// `.manageSubscriptionsDismissed`.
+    @State private var showingManageSubscriptions = false
+
     public init(store: StoreOf<SettingsFeature>) {
         self.store = store
     }
@@ -278,6 +348,23 @@ public struct SettingsView: View {
         }
         .sheet(isPresented: $store.widgetGuidePresented) {
             WidgetGuideSheet()
+        }
+        .manageSubscriptionsSheet(isPresented: $showingManageSubscriptions)
+        // Reducer → local: when the store wants the sheet open, mirror that
+        // into local `@State`. Triggered by `.subscriptionRowTapped` for
+        // subscribed/trial entitlement.
+        .onChange(of: store.isPresentingManageSubscriptions) { _, newValue in
+            showingManageSubscriptions = newValue
+        }
+        // Local → reducer: when SwiftUI tears the sheet down (user
+        // dismissal), tell the reducer so it can clear its intent flag and
+        // re-read the entitlement. The `&& store.isPresenting...` guard
+        // prevents an echo when this onChange itself fires from the
+        // reducer-driven open (no-op for the open transition).
+        .onChange(of: showingManageSubscriptions) { _, newValue in
+            if !newValue, store.isPresentingManageSubscriptions {
+                store.send(.manageSubscriptionsDismissed)
+            }
         }
     }
 }
@@ -304,6 +391,10 @@ struct SettingsScreenContent: View {
             SettingsRow(
                 icon: "crown.fill",
                 titleKey: "Settings.Subscription.Row.Title",
+                // Lifetime is a non-consumable — nothing to subscribe to,
+                // no auto-renewal to manage. The row becomes a read-only
+                // status surface (no chevron, no paywall on tap).
+                isInteractive: !isLifetime,
                 onTap: { store.send(.subscriptionRowTapped) }
             ) {
                 Text(subscriptionStatusKey, bundle: .module)
@@ -341,6 +432,15 @@ struct SettingsScreenContent: View {
         case .subscribed:       return "Settings.Subscription.Status.Subscribed"
         case .lifetime:         return "Settings.Subscription.Status.Lifetime"
         }
+    }
+
+    /// True when the user owns the Lifetime non-consumable. Drives the
+    /// subscription row's read-only treatment — Lifetime has no
+    /// subscribe / upgrade / renew surface, so opening the paywall over
+    /// it would be a dead end.
+    private var isLifetime: Bool {
+        if case .lifetime = store.entitlement.status { return true }
+        return false
     }
 
     // MARK: Permissions
@@ -464,17 +564,25 @@ struct SettingsRow<Trailing: View>: View {
 
     let icon: String
     let titleKey: LocalizedStringKey
+    /// When `false`, the row drops its chevron and blocks taps so the
+    /// content reads as a read-only status row (used for the Lifetime
+    /// subscription state where there's nothing to manage). Same visual
+    /// weight otherwise — no greyed-out treatment, since the row isn't
+    /// "disabled" in the user's mental model, just informational.
+    let isInteractive: Bool
     let onTap: () -> Void
     @ViewBuilder var trailing: () -> Trailing
 
     init(
         icon: String,
         titleKey: LocalizedStringKey,
+        isInteractive: Bool = true,
         onTap: @escaping () -> Void,
         @ViewBuilder trailing: @escaping () -> Trailing
     ) {
         self.icon = icon
         self.titleKey = titleKey
+        self.isInteractive = isInteractive
         self.onTap = onTap
         self.trailing = trailing
     }
@@ -491,14 +599,21 @@ struct SettingsRow<Trailing: View>: View {
                     .foregroundStyle(.primary)
                 Spacer()
                 trailing()
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                if isInteractive {
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // `.allowsHitTesting(false)` blocks the tap without applying the
+        // `.disabled` greyed-out style — the row still reads as a normal
+        // status row, just non-interactive.
+        .allowsHitTesting(isInteractive)
     }
 }
 
@@ -506,9 +621,15 @@ extension SettingsRow where Trailing == EmptyView {
     init(
         icon: String,
         titleKey: LocalizedStringKey,
+        isInteractive: Bool = true,
         onTap: @escaping () -> Void
     ) {
-        self.init(icon: icon, titleKey: titleKey, onTap: onTap) { EmptyView() }
+        self.init(
+            icon: icon,
+            titleKey: titleKey,
+            isInteractive: isInteractive,
+            onTap: onTap
+        ) { EmptyView() }
     }
 }
 

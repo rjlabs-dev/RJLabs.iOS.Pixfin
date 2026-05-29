@@ -100,6 +100,116 @@ struct SettingsFeatureTests {
         #expect(recorded == [.track(.init(id: .settingsSubscriptionTapped))])
     }
 
+    @Test("subscriptionRowTapped with active subscription → opens Apple manage sheet (not the paywall); tracks tap")
+    func subscriptionRowTappedOpensManageSheetForSubscribed() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        initial.entitlement = Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_800_000_000)))
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // Apple's `.manageSubscriptionsSheet` lets users cancel, renew, or
+        // switch plans via StoreKit — the canonical path for management of
+        // an already-owned auto-renewing subscription. We surface it
+        // instead of the paywall (paywall is for prospects).
+        await store.send(.subscriptionRowTapped) {
+            $0.isPresentingManageSubscriptions = true
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .settingsSubscriptionTapped))])
+    }
+
+    @Test("subscriptionRowTapped during a free trial → also opens manage sheet (trial is an auto-renewing subscription)")
+    func subscriptionRowTappedOpensManageSheetForTrial() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        initial.entitlement = Entitlement(status: .trialActive(until: Date(timeIntervalSince1970: 1_800_000_000)))
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.subscriptionRowTapped) {
+            $0.isPresentingManageSubscriptions = true
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .settingsSubscriptionTapped))])
+    }
+
+    @Test("manageSubscriptionsDismissed → clears intent flag and re-reads entitlement (cancellation lands immediately)")
+    func manageSubscriptionsDismissedRefreshesEntitlement() async {
+        // Scenario: user opens the manage sheet as a subscriber, then
+        // cancels mid-cycle in Apple's flow. The view's `.onChange` bridge
+        // dispatches `.manageSubscriptionsDismissed` when SwiftUI tears the
+        // sheet down. The reducer clears its intent flag and re-reads
+        // StoreKit; the stub returns `.notSubscribed` to simulate the
+        // post-cancel state. Row text updates without requiring a re-enter
+        // of the Settings tab.
+        var initial = SettingsFeature.State()
+        initial.entitlement = Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_800_000_000)))
+        initial.isPresentingManageSubscriptions = true
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
+            $0.healthKitService = StubHealthKitService(authorized: true)
+            $0.notificationsService = StubNotificationsService(authorized: true)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.manageSubscriptionsDismissed) {
+            $0.isPresentingManageSubscriptions = false
+        }
+        await store.receive(\.statusResolved) {
+            $0.entitlement = .notSubscribed
+        }
+    }
+
+    @Test("subscriptionRowTapped with lifetime entitlement → no paywall, no tracking (the row is read-only)")
+    func subscriptionRowTappedIsNoOpForLifetime() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        initial.entitlement = .lifetime
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // The view's `isInteractive: !isLifetime` already blocks the tap
+        // from firing, but the reducer mirrors the gate so a stray dispatch
+        // can't open a dead-end paywall over a non-consumable purchase.
+        await store.send(.subscriptionRowTapped)
+        // No state change — `$0.paywall` stays nil.
+
+        await store.finish()
+        let recorded = await recorder.commands
+        // No analytics either — the tap funnel only counts taps that
+        // actually lead somewhere.
+        #expect(recorded == [])
+    }
+
     @Test("paywall delegate(.subscribed) updates entitlement and dismisses sheet")
     func paywallSubscribedUpdatesEntitlement() async {
         let recorder = RecordingAnalyticsProvider()

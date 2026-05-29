@@ -45,7 +45,7 @@ extension DependencyValues {
         // Dev: pretend the user already owns the paid tier so premium
         // surfaces are reachable without StoreKit. This MUST NOT ship —
         // in release every user would silently get lifetime premium.
-        public static let liveValue: any SubscriptionService & Sendable = MockSubscriptionServicePaidTier.shared
+        public static let liveValue: any SubscriptionService & Sendable = MockSubscriptionServicePaidMonthlyTier.shared
         #else
         // TODO: SubscriptionServiceImpl is still an unimplemented StoreKit
         // stub (every method fatalErrors). It must be finished before a
@@ -80,9 +80,9 @@ public struct MockSubscriptionServiceFreeTier: SubscriptionService {
     public func restorePurchases() async throws -> Entitlement { .notSubscribed }
 }
 
-public struct MockSubscriptionServicePaidTier: SubscriptionService {
+public struct MockSubscriptionServicePaidLifetimeTier: SubscriptionService {
 
-    public static let shared = MockSubscriptionServicePaidTier()
+    public static let shared = MockSubscriptionServicePaidLifetimeTier()
 
     public init() {}
 
@@ -99,4 +99,93 @@ public struct MockSubscriptionServicePaidTier: SubscriptionService {
     }
 
     public func restorePurchases() async throws -> Entitlement { .lifetime }
+}
+
+public struct MockSubscriptionServicePaidYearlyTier: SubscriptionService {
+
+    public static let shared = MockSubscriptionServicePaidYearlyTier()
+
+    public init() {}
+
+    public func currentEntitlement() async -> Entitlement {
+        Self.yearlyEntitlement()
+    }
+
+    public func refreshEntitlements() async throws -> Entitlement {
+        Self.yearlyEntitlement()
+    }
+
+    public func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
+        // Realistic upgrade/downgrade — purchasing a different tier swaps
+        // the entitlement in place after the usual dev-animation delay.
+        // (Real StoreKit would also handle proration; mock doesn't need to.)
+        try await Task.sleep(for: .seconds(1))
+        return Self.entitlement(for: plan)
+    }
+
+    public func restorePurchases() async throws -> Entitlement {
+        Self.yearlyEntitlement()
+    }
+
+    /// Yearly subscription with a renewal date ~365 days out — fresh each
+    /// call so the Settings row's "Renews [date]" copy always reads as a
+    /// future date during long dev sessions.
+    private static func yearlyEntitlement() -> Entitlement {
+        let renewsOn = Date().addingTimeInterval(365 * 24 * 60 * 60)
+        return Entitlement(status: .subscribed(renewsOn: renewsOn))
+    }
+
+    private static func entitlement(for plan: SubscriptionPlan) -> Entitlement {
+        switch plan {
+        case .lifetime: return .lifetime
+        case .yearly:   return yearlyEntitlement()
+        case .monthly:
+            let renewsOn = Date().addingTimeInterval(30 * 24 * 60 * 60)
+            return Entitlement(status: .subscribed(renewsOn: renewsOn))
+        }
+    }
+}
+
+public struct MockSubscriptionServicePaidMonthlyTier: SubscriptionService {
+
+    public static let shared = MockSubscriptionServicePaidMonthlyTier()
+
+    public init() {}
+
+    public func currentEntitlement() async -> Entitlement {
+        Self.monthlyEntitlement()
+    }
+
+    public func refreshEntitlements() async throws -> Entitlement {
+        Self.monthlyEntitlement()
+    }
+
+    public func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
+        // Realistic upgrade/downgrade path — monthly → yearly is the most
+        // valuable conversion the live paywall would route through here.
+        try await Task.sleep(for: .seconds(1))
+        return Self.entitlement(for: plan)
+    }
+
+    public func restorePurchases() async throws -> Entitlement {
+        Self.monthlyEntitlement()
+    }
+
+    /// Monthly subscription with a renewal date ~30 days out — fresh each
+    /// call so the Settings row's "Renews [date]" copy reads as a future
+    /// date during long dev sessions.
+    private static func monthlyEntitlement() -> Entitlement {
+        let renewsOn = Date().addingTimeInterval(30 * 24 * 60 * 60)
+        return Entitlement(status: .subscribed(renewsOn: renewsOn))
+    }
+
+    private static func entitlement(for plan: SubscriptionPlan) -> Entitlement {
+        switch plan {
+        case .lifetime: return .lifetime
+        case .monthly:  return monthlyEntitlement()
+        case .yearly:
+            let renewsOn = Date().addingTimeInterval(365 * 24 * 60 * 60)
+            return Entitlement(status: .subscribed(renewsOn: renewsOn))
+        }
+    }
 }
