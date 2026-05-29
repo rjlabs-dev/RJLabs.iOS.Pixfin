@@ -105,10 +105,13 @@ public struct GalleryEntryView: View {
     }
 
     public var body: some View {
-        // Explicit `.vertical` axis so horizontal panning is never offered,
-        // even if a child briefly overflows (e.g. a long species name in a
-        // future locale). Pairs with the maxWidth clamp on the inner
-        // content so neither layer can drift past the viewport.
+        // `.vertical` axis blocks horizontal panning at the gesture layer;
+        // `containerRelativeFrame(.horizontal)` binds the content explicitly
+        // to the scroll container's horizontal extent, so even if a child
+        // (the hero sprite's `scaledToFit`, the Slider's appetite for width)
+        // proposes more than offered, the column can't exceed the viewport.
+        // The `.frame(maxWidth: .infinity)` clamps inside `GalleryEntryContent`
+        // are belt-and-suspenders; this one is the real ceiling.
         ScrollView(.vertical) {
             GalleryEntryContent(
                 record: store.record,
@@ -116,6 +119,7 @@ public struct GalleryEntryView: View {
             )
             .padding(.horizontal, 20)
             .padding(.vertical, 24)
+            .containerRelativeFrame(.horizontal)
         }
         .background(.background)
         .navigationTitle(Text(verbatim: store.record.creatureName))
