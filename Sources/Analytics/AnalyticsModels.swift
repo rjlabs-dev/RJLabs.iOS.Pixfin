@@ -102,6 +102,7 @@ public enum AnalyticsEventId: String, Sendable {
     case tankCompletionPushScheduled       = "tank_completion_push_scheduled"
     case tankCompletionPushFailed          = "tank_completion_push_failed"
     case tankReviewPromptRequested         = "tank_review_prompt_requested"
+    case tankCompletionShareTapped         = "tank_completion_share_tapped"
 
     // MARK: WaterReminders
     case waterRemindersAuthRequested       = "water_reminders_auth_requested"
@@ -122,6 +123,9 @@ public enum AnalyticsEventId: String, Sendable {
     case galleryBrowseSpeciesTapped        = "gallery_browse_species_tapped"
     case galleryEntryViewed                = "gallery_entry_viewed"
     case galleryEntryDismissed             = "gallery_entry_dismissed"
+
+    // MARK: Stats
+    case statsShareTapped                  = "stats_share_tapped"
 }
 
 public enum AnalyticsParameterId: String, Sendable {

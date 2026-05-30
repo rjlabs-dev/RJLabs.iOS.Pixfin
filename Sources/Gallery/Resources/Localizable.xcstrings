@@ -73,6 +73,18 @@
         }
       }
     },
+    "Gallery.Entry.Share" : {
+      "comment" : "Accessibility label / title for the Share button in the gallery-entry detail toolbar (renders icon-only).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
+          }
+        }
+      }
+    },
     "Gallery.Entry.Stages.Caption %@ %lld %lld" : {
       "comment" : "Caption above the growth-stage slider on the gallery-entry detail view. %1$@ = localized stage name (e.g. \"Polyp\"), %2$lld = current stage index (1-based), %3$lld = total stage count.",
       "extractionState" : "manual",

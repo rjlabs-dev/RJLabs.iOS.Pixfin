@@ -10,8 +10,9 @@ import SwiftUI
 /// `GalleryFreeCapOverlay` covers the whole cell and routes any tap to
 /// `onCapOverlayTap` — the underlying tap gesture is preempted.
 ///
-/// The long-press context menu Share button is wired to `onShare` but the
-/// share-image rendering is a follow-up (`SharingService` ships later).
+/// The long-press context menu Share button calls `onShare`, which the
+/// feature routes through `SharingService` to render the creature portrait
+/// card and present the system share sheet.
 struct GalleryCell: View {
 
     let record: GalleryRecord

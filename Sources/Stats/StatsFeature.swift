@@ -10,8 +10,8 @@ import UIKit
 
 /// Weekly stats — rolling-7-day daily steps + daily water-log counts, two
 /// stacked bar charts each with its own 7-day average. Presented as a sheet
-/// from the Home tab's "Days active" pill. Single entry point; share button
-/// is a v1 placeholder.
+/// from the Home tab's "Days active" pill. Single entry point; the share
+/// button renders a weekly-summary card through `SharingService`.
 ///
 /// Steps half: gated on HealthKit authorization. `isAuthorized() == false`
 /// or a thrown read falls back to a "Connect Apple Health" prompt that
@@ -97,6 +97,7 @@ public struct StatsFeature {
 
     @Dependency(\.healthKitService)    var healthKitService
     @Dependency(\.hydrationRepository) var hydrationRepository
+    @Dependency(\.sharingService)      var sharingService
     @Dependency(\.date.now)            var now
 
     // MARK: Body
@@ -178,9 +179,17 @@ public struct StatsFeature {
                 return .send(.delegate(.dismissed))
 
             case .shareTapped:
-                // v1 placeholder — share affordance is visible but un-wired,
-                // matching the tank-completion share button.
-                return .none
+                // Render the weekly-stats summary card and present the share
+                // sheet. Fire-and-forget — no follow-up action; analytics is
+                // tracked in the `.analytics` modifier.
+                return .run { [steps = state.dailySteps, water = state.dailyWater, start = state.windowStart, end = state.windowEnd, sharingService] _ in
+                    await sharingService.share(.statsSummary(StatsShareData(
+                        steps: steps,
+                        water: water,
+                        windowStart: start,
+                        windowEnd: end
+                    )))
+                }
 
             case .connectAppleHealthTapped:
                 // Action exists so the future analytics event has a
@@ -203,6 +212,8 @@ public struct StatsFeature {
             switch action {
             case .onLoad:
                 return [.screen(.stats)]
+            case .shareTapped:
+                return [.track(.init(id: .statsShareTapped))]
             default:
                 return []
             }

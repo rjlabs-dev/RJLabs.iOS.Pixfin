@@ -12,8 +12,7 @@ import SwiftUI
 /// behavior, and life stages) reused from the encyclopedia via
 /// `SpeciesInfoSections`.
 ///
-/// Still pending: share-image rendering and the optional re-render-the-tank-
-/// scene toggle.
+/// Still pending: the optional re-render-the-tank-scene toggle.
 @Reducer
 public struct GalleryEntryFeature {
 
@@ -41,6 +40,7 @@ public struct GalleryEntryFeature {
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
+        case shareTapped
         case dismissTapped
         case delegate(Delegate)
     }
@@ -50,10 +50,12 @@ public struct GalleryEntryFeature {
         case dismissed
     }
 
+    @Dependency(\.sharingService) var sharingService
+
     public var body: some ReducerOf<Self> {
         BindingReducer()
 
-        Reduce { _, action in
+        Reduce { state, action in
             switch action {
 
             case .binding:
@@ -61,6 +63,14 @@ public struct GalleryEntryFeature {
 
             case .onLoad:
                 return .none
+
+            case .shareTapped:
+                // Share the stage the scrubber is currently on, so the card
+                // matches what the user is looking at. Fire-and-forget — no
+                // follow-up action.
+                return .run { [record = state.record, stageIndex = state.stagePreviewIndex, sharingService] _ in
+                    await sharingService.share(.creaturePortrait(record, stageIndex: stageIndex))
+                }
 
             case .dismissTapped:
                 return .send(.delegate(.dismissed))
@@ -83,6 +93,16 @@ public struct GalleryEntryFeature {
                         ]
                     )),
                 ]
+
+            case .shareTapped:
+                return [.track(.init(
+                    id: .galleryShareTapped,
+                    properties: [
+                        .speciesId:   .string(state.record.species.id),
+                        .theme:       .string(state.record.theme.analyticsName),
+                        .tankOrdinal: .int(state.record.tankOrdinal),
+                    ]
+                ))]
 
             case .dismissTapped:
                 return [.track(.init(id: .galleryEntryDismissed))]
@@ -124,6 +144,19 @@ public struct GalleryEntryView: View {
         .background(.background)
         .navigationTitle(Text(verbatim: store.record.creatureName))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    store.send(.shareTapped)
+                } label: {
+                    Label {
+                        Text("Gallery.Entry.Share", bundle: .module)
+                    } icon: {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                }
+            }
+        }
         .onLoad { store.send(.onLoad) }
     }
 }

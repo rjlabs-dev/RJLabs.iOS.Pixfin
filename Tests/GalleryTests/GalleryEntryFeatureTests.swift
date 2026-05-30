@@ -4,6 +4,7 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
+import SharedUI
 import Testing
 
 @testable import Gallery
@@ -86,6 +87,39 @@ struct GalleryEntryFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .galleryEntryDismissed)),
+        ])
+    }
+
+    @Test("shareTapped → shares the scrubber's current stage; tracks galleryShareTapped with species + theme + ordinal")
+    func shareTappedSharesSelectedStageAndTracks() async {
+        let recorder = RecordingAnalyticsProvider()
+        let sharer = RecordingSharingService()
+        let store = TestStore(initialState: GalleryEntryFeature.State(record: Self.record)) {
+            GalleryEntryFeature()
+        } withDependencies: {
+            $0.sharingService = sharer
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // Scrub to the first stage, then share — the card should render the
+        // selected stage (0), not the matured default.
+        await store.send(.binding(.set(\.stagePreviewIndex, 0))) {
+            $0.stagePreviewIndex = 0
+        }
+        await store.send(.shareTapped)
+
+        await store.finish()
+        #expect(await sharer.shared == [.creaturePortrait(Self.record, stageIndex: 0)])
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .galleryShareTapped,
+                properties: [
+                    .speciesId:   .string(Self.record.species.id),
+                    .theme:       .string(Self.record.theme.analyticsName),
+                    .tankOrdinal: .int(Self.record.tankOrdinal),
+                ]
+            )),
         ])
     }
 }

@@ -5,6 +5,7 @@ import ComposableArchitecture
 import CreatureSimulation
 import Foundation
 import Models
+import SharedUI
 import Sharing
 import Testing
 
@@ -319,6 +320,40 @@ struct TankFeatureTests {
         #expect(activeState.completedRecord == nil)
     }
 
+    @Test("shareCompletionTapped on a completed tank → shares the matured creature portrait; tracks tankCompletionShareTapped")
+    func shareCompletionSharesMaturePortrait() async {
+        let completed = Self.activeTank(waterLogCount: 15, completedAt: Self.fixedNow)
+        let record = Self.galleryRecord(for: completed)
+        let sharer = RecordingSharingService()
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: completed,
+            lifetimeTanksStarted: 1,
+            galleryRecords: [record],
+            sharingService: sharer,
+            recorder: recorder
+        )
+        // pushSimulationInputs mutates `state.simulation` after every action;
+        // this test asserts the share request + analytics, not render inputs.
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.shareCompletionTapped)
+
+        await store.finish()
+        let matureIndex = max(0, record.species.growthStages.count - 1)
+        #expect(await sharer.shared == [.creaturePortrait(record, stageIndex: matureIndex)])
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .tankCompletionShareTapped,
+                properties: [
+                    .speciesId:   .string(record.species.id),
+                    .theme:       .string(record.theme.analyticsName),
+                    .tankOrdinal: .int(record.tankOrdinal),
+                ]
+            )),
+        ])
+    }
+
     @Test("completedSceneAppeared on a completed tank replays the bloom and starts the cancellable celebration beat")
     func completedSceneAppearedReplaysBloom() async {
         let completed = Self.activeTank(waterLogCount: 15, completedAt: Self.fixedNow)
@@ -490,6 +525,7 @@ extension TankFeatureTests {
         hydrationRepository: any HydrationRepository = UnimplementedHydrationRepository(),
         notificationsService: any NotificationsService = InertNotificationsService(),
         hapticsService: any HapticsService = InertHapticsService(),
+        sharingService: any SharingService & Sendable = InertSharingService(),
         continuousClock: any Clock<Duration> = ImmediateClock(),
         recorder: RecordingAnalyticsProvider? = nil
     ) -> TestStoreOf<TankFeature> {
@@ -510,6 +546,7 @@ extension TankFeatureTests {
             $0.notificationsService = notificationsService
             $0.reviewPromptService  = InertReviewPromptService()
             $0.hapticsService       = hapticsService
+            $0.sharingService       = sharingService
             $0.speciesRepository    = UnimplementedSpeciesRepository()
             // Journey is passed in explicitly via `.newTankConfirmed` now
             // (post Journey-Picker step). The reducer no longer calls

@@ -296,7 +296,14 @@ let package = Package(
         // MARK: Tests
 
         .testTarget(name: "ModelsTests",       dependencies: ["Models"]),
-        .testTarget(name: "SharedUITests",     dependencies: ["SharedUI", "Models"]),
+        .testTarget(
+            name: "SharedUITests",
+            dependencies: [
+                "SharedUI",
+                "Models",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]
+        ),
         .testTarget(name: "AppDependenciesTests", dependencies: ["AppDependencies", "SharedUI", "Models"]),
         .testTarget(name: "AnalyticsTests",    dependencies: ["Analytics", "AppTesting"]),
         .testTarget(name: "AppRootTests",      dependencies: ["AppRoot"]),

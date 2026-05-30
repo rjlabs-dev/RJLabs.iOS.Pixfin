@@ -4,6 +4,7 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
+import SharedUI
 import Testing
 
 @testable import Gallery
@@ -228,9 +229,10 @@ struct GalleryListFeatureTests {
 
     // MARK: - shareTapped
 
-    @Test("shareTapped does not mutate state; tracks galleryShareTapped with species + theme + ordinal")
-    func shareTappedTracks() async {
+    @Test("shareTapped: requests a creature-portrait share and tracks galleryShareTapped with species + theme + ordinal")
+    func shareTappedSharesAndTracks() async {
         let recorder = RecordingAnalyticsProvider()
+        let sharer = RecordingSharingService()
         let record = MockGalleryRepository.seed[1] // Octavia / octopus
         let store = TestStore(initialState: GalleryListFeature.State()) {
             GalleryListFeature()
@@ -238,12 +240,18 @@ struct GalleryListFeatureTests {
             $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
             $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.sharingService = sharer
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.shareTapped(record))
 
         await store.finish()
+        // No scrubber on the cell → shares the matured stage (octopus seed
+        // has 3 stages, so the matured index is 2).
+        #expect(await sharer.shared == [
+            .creaturePortrait(record, stageIndex: record.species.growthStages.count - 1),
+        ])
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(

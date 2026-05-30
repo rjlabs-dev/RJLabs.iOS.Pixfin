@@ -2,6 +2,7 @@ import Analytics
 import AppDependencies
 import Foundation
 import Models
+import SharedUI
 import Testing
 
 // MARK: - Unimplemented dependency stubs
@@ -203,5 +204,12 @@ public struct UnimplementedGalleryStatsRepository: GalleryStatsRepository {
     public func loadStats() async -> GalleryStats {
         Issue.record("GalleryStatsRepository.loadStats should not be called in this test")
         return .zero
+    }
+}
+
+public struct UnimplementedSharingService: SharingService {
+    public init() {}
+    public func share(_ content: ShareContent) async {
+        Issue.record("SharingService.share should not be called in this test")
     }
 }

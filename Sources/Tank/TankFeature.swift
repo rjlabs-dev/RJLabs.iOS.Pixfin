@@ -210,6 +210,7 @@ public struct TankFeature {
     @Dependency(\.notificationsService)  var notificationsService
     @Dependency(\.reviewPromptService)   var reviewPromptService
     @Dependency(\.hapticsService)        var hapticsService
+    @Dependency(\.sharingService)        var sharingService
     @Dependency(\.journeyRepository)     var journeyRepository
     @Dependency(\.date.now)              var now
     @Dependency(\.uuid)                  var uuid
@@ -394,7 +395,14 @@ extension TankFeature {
         // MARK: Completion celebration
 
         case .shareCompletionTapped:
-            return .none
+            // Share the matured creature portrait of the just-completed tank.
+            // Fire-and-forget — no follow-up action; analytics is tracked in
+            // `mapAnalytics`.
+            guard let record = state.completedRecord else { return .none }
+            return .run { [sharingService] _ in
+                let matureIndex = max(0, record.species.growthStages.count - 1)
+                await sharingService.share(.creaturePortrait(record, stageIndex: matureIndex))
+            }
 
         #if DEBUG
         case .debugAddStepsTapped, .debugRemoveStepsTapped:
@@ -634,6 +642,17 @@ extension TankFeature {
 
         case .milestoneScheduleResult(.failure):
             return [.track(.init(id: .tankCompletionPushFailed))]
+
+        case .shareCompletionTapped:
+            guard let record = state.completedRecord else { return [] }
+            return [.track(.init(
+                id: .tankCompletionShareTapped,
+                properties: [
+                    .speciesId:   .string(record.species.id),
+                    .theme:       .string(record.theme.analyticsName),
+                    .tankOrdinal: .int(record.tankOrdinal),
+                ]
+            ))]
 
         default:
             return []

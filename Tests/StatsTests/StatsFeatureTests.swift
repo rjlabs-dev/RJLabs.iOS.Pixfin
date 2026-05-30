@@ -237,22 +237,33 @@ struct StatsFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("shareTapped: no state change, no effect, no analytics (v1 placeholder)")
-    func shareTappedNoOp() async {
+    @Test("shareTapped: renders the weekly-stats summary for sharing; tracks statsShareTapped; touches no repo")
+    func shareTappedSharesSummaryAndTracks() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: StatsFeature.State()) {
+        let sharer = RecordingSharingService()
+        let initial = StatsFeature.State()
+        let store = TestStore(initialState: initial) {
             StatsFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
             $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.sharingService = sharer
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.shareTapped)
 
         await store.finish()
+        #expect(await sharer.shared == [
+            .statsSummary(StatsShareData(
+                steps: initial.dailySteps,
+                water: initial.dailyWater,
+                windowStart: initial.windowStart,
+                windowEnd: initial.windowEnd
+            )),
+        ])
         let recorded = await recorder.commands
-        #expect(recorded == [])
+        #expect(recorded == [.track(.init(id: .statsShareTapped))])
     }
 
     @Test("connectAppleHealthTapped: no state change, no effect, no analytics")

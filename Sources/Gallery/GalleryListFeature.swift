@@ -81,6 +81,7 @@ public struct GalleryListFeature {
     @Dependency(\.galleryRepository)      var galleryRepository
     @Dependency(\.galleryStatsRepository) var galleryStatsRepository
     @Dependency(\.subscriptionService)    var subscriptionService
+    @Dependency(\.sharingService)         var sharingService
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -120,11 +121,14 @@ public struct GalleryListFeature {
             case .browseSpeciesTapped:
                 return .send(.delegate(.openEncyclopedia))
 
-            case .shareTapped:
-                // TODO: Render share image once SharingService ships. For
-                // now the long-press menu fires but produces no artifact —
-                // the analytics signal still tracks the user's intent.
-                return .none
+            case let .shareTapped(record):
+                // Share the matured creature (the cell has no stage scrubber,
+                // and shows the matured sprite). Fire-and-forget — no
+                // follow-up action; analytics is in the `.analytics` modifier.
+                return .run { [sharingService] _ in
+                    let matureIndex = max(0, record.species.growthStages.count - 1)
+                    await sharingService.share(.creaturePortrait(record, stageIndex: matureIndex))
+                }
 
             case .delegate:
                 return .none

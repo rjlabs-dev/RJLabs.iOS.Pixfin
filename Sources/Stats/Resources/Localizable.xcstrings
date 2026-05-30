@@ -80,7 +80,7 @@
       }
     },
     "Stats.Share" : {
-      "comment" : "Accessibility label for the share button in the stats screen toolbar (v1 placeholder — share action is a no-op)",
+      "comment" : "Accessibility label for the share button in the stats screen toolbar (shares a weekly-summary card)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

@@ -2,6 +2,7 @@ import Analytics
 import AppDependencies
 import Foundation
 import Models
+import SharedUI
 
 // MARK: - Inert dependency stubs
 //
@@ -132,5 +133,12 @@ public struct InertGalleryStatsRepository: GalleryStatsRepository {
     public init() {}
     public func loadStats() async -> GalleryStats {
         await withCheckedContinuation { (_: CheckedContinuation<GalleryStats, Never>) in }
+    }
+}
+
+public struct InertSharingService: SharingService {
+    public init() {}
+    public func share(_ content: ShareContent) async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
 }

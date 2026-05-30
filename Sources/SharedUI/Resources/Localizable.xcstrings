@@ -312,6 +312,18 @@
           }
         }
       }
+    },
+    "Share.Stats.DateRange %@ %@" : {
+      "comment" : "Date range header on the shareable weekly-stats card. %1$@ = window start (e.g. \"May 13\"), %2$@ = window end inclusive (e.g. \"May 19\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
