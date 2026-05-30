@@ -30,7 +30,6 @@ struct EntryPoint: App {
     var body: some Scene {
         WindowGroup {
             RootView(store: .init(initialState: .init(), reducer: { RootFeature() }))
-                .preferredColorScheme(.light) // TODO: Remove it before launch.
         }
     }
 }
