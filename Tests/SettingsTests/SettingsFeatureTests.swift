@@ -6,6 +6,7 @@ import Foundation
 import Models
 import Onboarding
 import Paywall
+import SharedUI
 import Testing
 
 @testable import Settings
@@ -493,12 +494,15 @@ struct SettingsFeatureTests {
         }
     }
 
-    // MARK: - Legal links
+    // MARK: - Legal screens
 
-    @Test("privacyTapped opens privacy URL; tracks tap")
-    func privacyTappedOpensURL() async {
+    @Test("privacyTapped pushes the native Privacy Policy screen (no URL opened); tracks tap")
+    func privacyTappedPushesPrivacyDocument() async {
         let recorder = RecordingAnalyticsProvider()
-        let captured = LockIsolated<[URL]>([])
+        // Pixfin hosts no legal URL — the tap pushes a native screen instead
+        // of opening a browser. A recording openURL that's asserted empty
+        // locks in that the old web-view behavior is gone.
+        let opened = LockIsolated<[URL]>([])
         let store = TestStore(initialState: SettingsFeature.State()) {
             SettingsFeature()
         } withDependencies: {
@@ -507,23 +511,25 @@ struct SettingsFeatureTests {
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
             $0.openURL = OpenURLEffect { url in
-                captured.withValue { $0.append(url) }
+                opened.withValue { $0.append(url) }
                 return true
             }
         }
 
-        await store.send(.privacyTapped)
+        await store.send(.privacyTapped) {
+            $0.legalDocument = .privacy
+        }
 
         await store.finish()
-        #expect(captured.value == [URL(string: "https://example.com/privacy")!])
+        #expect(opened.value == [])
         let recorded = await recorder.commands
         #expect(recorded == [.track(.init(id: .settingsPrivacyTapped))])
     }
 
-    @Test("termsTapped opens terms URL; tracks tap")
-    func termsTappedOpensURL() async {
+    @Test("termsTapped pushes the native Terms of Service screen (no URL opened); tracks tap")
+    func termsTappedPushesTermsDocument() async {
         let recorder = RecordingAnalyticsProvider()
-        let captured = LockIsolated<[URL]>([])
+        let opened = LockIsolated<[URL]>([])
         let store = TestStore(initialState: SettingsFeature.State()) {
             SettingsFeature()
         } withDependencies: {
@@ -532,17 +538,44 @@ struct SettingsFeatureTests {
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
             $0.openURL = OpenURLEffect { url in
-                captured.withValue { $0.append(url) }
+                opened.withValue { $0.append(url) }
                 return true
             }
         }
 
-        await store.send(.termsTapped)
+        await store.send(.termsTapped) {
+            $0.legalDocument = .terms
+        }
 
         await store.finish()
-        #expect(captured.value == [URL(string: "https://example.com/terms")!])
+        #expect(opened.value == [])
         let recorded = await recorder.commands
         #expect(recorded == [.track(.init(id: .settingsTermsTapped))])
+    }
+
+    @Test("system back from a legal screen clears legalDocument via binding; does not track")
+    func legalDocumentBindingClears() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        initial.legalDocument = .privacy
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // navigationDestination(item:) nils the binding when the user pops via
+        // the system back chevron — no dedicated action, no analytics.
+        await store.send(.binding(.set(\.legalDocument, nil))) {
+            $0.legalDocument = nil
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
     }
 }
 

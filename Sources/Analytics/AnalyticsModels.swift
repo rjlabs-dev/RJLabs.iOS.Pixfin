@@ -46,6 +46,8 @@ public enum AnalyticsEventId: String, Sendable {
     case paywallRestoreEmpty               = "paywall_restore_empty"
     case paywallRestoreFailed              = "paywall_restore_failed"
     case paywallDismissed                  = "paywall_dismissed"
+    case paywallTermsTapped                = "paywall_terms_tapped"
+    case paywallPrivacyTapped              = "paywall_privacy_tapped"
 
     // MARK: WaterLog
     case waterLogLogTapped                 = "water_log_log_tapped"

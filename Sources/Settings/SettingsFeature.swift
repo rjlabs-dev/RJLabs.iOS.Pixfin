@@ -40,6 +40,13 @@ public struct SettingsFeature {
         /// local `@State` via `.onChange`, and signals dismissal back via
         /// `.manageSubscriptionsDismissed`.
         var isPresentingManageSubscriptions: Bool
+        /// The legal screen currently pushed on the Settings stack, or `nil`.
+        /// Pixfin hosts no website, so Privacy Policy / Terms of Service are
+        /// rendered as native in-app screens. Set by `.privacyTapped` /
+        /// `.termsTapped`; cleared by the system back chevron via the
+        /// `navigationDestination(item:)` binding (no close button, no
+        /// delegate — it's a pushed read-only leaf).
+        var legalDocument: LegalDocument?
 
         public init() {
             self.entitlement = .notSubscribed
@@ -51,6 +58,7 @@ public struct SettingsFeature {
             self.onboarding = nil
             self.widgetGuidePresented = false
             self.isPresentingManageSubscriptions = false
+            self.legalDocument = nil
         }
     }
 
@@ -194,16 +202,12 @@ public struct SettingsFeature {
                 return .none
 
             case .privacyTapped:
-                return .run { [openURL] _ in
-                    guard let url = URL(string: "https://example.com/privacy") else { return }
-                    _ = await openURL(url)
-                }
+                state.legalDocument = .privacy
+                return .none
 
             case .termsTapped:
-                return .run { [openURL] _ in
-                    guard let url = URL(string: "https://example.com/terms") else { return }
-                    _ = await openURL(url)
-                }
+                state.legalDocument = .terms
+                return .none
 
             case let .paywall(.presented(.delegate(.subscribed(entitlement)))):
                 state.entitlement = entitlement
@@ -338,6 +342,12 @@ public struct SettingsView: View {
             }
             .background(.background)
             .navigationTitle(Text("Settings.Title", bundle: .module))
+            // Privacy Policy / Terms of Service are native pushed screens, not
+            // a web view — Pixfin hosts no legal URLs. The system back chevron
+            // clears `legalDocument` through this binding.
+            .navigationDestination(item: $store.legalDocument) { document in
+                LegalDocumentView(document: document)
+            }
         }
         .onLoad { store.send(.onLoad) }
         .sheet(item: $store.scope(state: \.paywall, action: \.paywall)) { childStore in

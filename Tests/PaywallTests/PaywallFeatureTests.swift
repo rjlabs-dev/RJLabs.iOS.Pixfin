@@ -4,6 +4,7 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
+import SharedUI
 import Testing
 
 @testable import Paywall
@@ -341,6 +342,67 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [.track(.init(id: .paywallDismissed))])
+    }
+
+    // MARK: - Legal screens
+
+    @Test("termsTapped pushes the native Terms screen; tracks tap")
+    func termsTappedPushesTermsDocument() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.termsTapped) {
+            $0.legalDocument = .terms
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .paywallTermsTapped))])
+    }
+
+    @Test("privacyTapped pushes the native Privacy screen; tracks tap")
+    func privacyTappedPushesPrivacyDocument() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.privacyTapped) {
+            $0.legalDocument = .privacy
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .paywallPrivacyTapped))])
+    }
+
+    @Test("system back from a legal screen clears legalDocument via binding; does not track")
+    func legalDocumentBindingClears() async {
+        let recorder = RecordingAnalyticsProvider()
+        var state = PaywallFeature.State()
+        state.legalDocument = .terms
+        let store = TestStore(initialState: state) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.binding(.set(\.legalDocument, nil))) {
+            $0.legalDocument = nil
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
     }
 
     // MARK: - Feedback hygiene — error/restore messages clear on a new attempt

@@ -324,6 +324,7 @@ let package = Package(
             dependencies: [
                 "Paywall",
                 "Models",
+                "SharedUI",
                 "AppDependencies",
                 "AppTesting",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
@@ -369,6 +370,7 @@ let package = Package(
             dependencies: [
                 "Settings",
                 "Models",
+                "SharedUI",
                 "AppDependencies",
                 "AppTesting",
                 "Analytics",

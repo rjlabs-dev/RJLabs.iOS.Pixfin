@@ -19,6 +19,12 @@ public struct PaywallFeature {
         var errorMessage: String?
         var restoreMessage: String?
         var entitlement: Entitlement
+        /// The legal screen pushed on the paywall's own navigation stack, or
+        /// `nil`. The footer Terms / Privacy buttons push the same native
+        /// `LegalDocumentView` from `SharedUI` that Settings uses; the system
+        /// back chevron clears this through the `navigationDestination(item:)`
+        /// binding.
+        var legalDocument: LegalDocument?
 
         public init() {
             self.selectedPlan = .yearly
@@ -27,6 +33,7 @@ public struct PaywallFeature {
             self.errorMessage = nil
             self.restoreMessage = nil
             self.entitlement = .notSubscribed
+            self.legalDocument = nil
         }
     }
 
@@ -37,6 +44,8 @@ public struct PaywallFeature {
         case planSelected(SubscriptionPlan)
         case subscribeTapped
         case restoreTapped
+        case termsTapped
+        case privacyTapped
         case closeTapped
         case purchaseComplete(Result<Entitlement, Error>)
         case restoreComplete(Result<Entitlement, Error>)
@@ -96,6 +105,14 @@ public struct PaywallFeature {
                         try await subscriptionService.restorePurchases()
                     }))
                 }
+
+            case .termsTapped:
+                state.legalDocument = .terms
+                return .none
+
+            case .privacyTapped:
+                state.legalDocument = .privacy
+                return .none
 
             case .closeTapped:
                 return .send(.delegate(.dismissed))
@@ -177,6 +194,12 @@ public struct PaywallFeature {
             case .restoreComplete(.failure):
                 return [.track(.init(id: .paywallRestoreFailed))]
 
+            case .termsTapped:
+                return [.track(.init(id: .paywallTermsTapped))]
+
+            case .privacyTapped:
+                return [.track(.init(id: .paywallPrivacyTapped))]
+
             case .closeTapped:
                 return [.track(.init(id: .paywallDismissed))]
 
@@ -244,6 +267,11 @@ public struct PaywallView: View {
                         .padding(24)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
                 }
+            }
+            // Footer Terms / Privacy push the shared native legal screens onto
+            // the paywall's own stack (no web view — Pixfin hosts no legal URLs).
+            .navigationDestination(item: $store.legalDocument) { document in
+                LegalDocumentView(document: document)
             }
         }
         .onLoad { store.send(.onLoad) }
@@ -436,16 +464,26 @@ struct PaywallScreenContent: View {
 
     private var legalLinks: some View {
         HStack(spacing: 16) {
-            Link(destination: URL(string: "https://example.com/terms")!) {
+            Button {
+                store.send(.termsTapped)
+            } label: {
                 Text("Paywall.CTA.Terms", bundle: .module)
                     .font(.footnote)
             }
+            .buttonStyle(.plain)
+            .foregroundStyle(.tint)
+
             Text(verbatim: "·")
                 .foregroundStyle(.tertiary)
-            Link(destination: URL(string: "https://example.com/privacy")!) {
+
+            Button {
+                store.send(.privacyTapped)
+            } label: {
                 Text("Paywall.CTA.Privacy", bundle: .module)
                     .font(.footnote)
             }
+            .buttonStyle(.plain)
+            .foregroundStyle(.tint)
         }
     }
 }
