@@ -148,8 +148,13 @@ public struct EncyclopediaView: View {
         // should wrap it in their own `NavigationStack` and provide their
         // own dismiss control bound to `store.send(.closeTapped)` — the
         // reducer still emits `.delegate(.dismissed)` for that flow.
-        ScrollView {
+        // `.vertical` + `containerRelativeFrame(.horizontal)` pin the list to
+        // the viewport width so it can't drift sideways — same guard as
+        // SpeciesDetailScreen. Belt-and-suspenders here: the rows already
+        // clamp their own width, but this makes the column the hard ceiling.
+        ScrollView(.vertical) {
             EncyclopediaScreenContent(store: store)
+                .containerRelativeFrame(.horizontal)
         }
         .background(.background)
         .navigationTitle(Text("Encyclopedia.Title", bundle: .module))
@@ -379,8 +384,14 @@ struct SpeciesDetailScreen: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            // `.vertical` blocks horizontal panning at the gesture layer;
+            // `containerRelativeFrame(.horizontal)` pins the content to the
+            // scroll container's width so the hero photo's edge-to-edge
+            // negative inset can't widen the scrollable region and let the
+            // screen drift sideways. Mirrors CreatureDetailView.
+            ScrollView(.vertical) {
                 SpeciesDetailContent(species: species)
+                    .containerRelativeFrame(.horizontal)
             }
             .background(.background)
             .navigationTitle(Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Name")))
