@@ -1116,6 +1116,7 @@ extension DependencyValues {
 | `StoreKitClient` / `SubscriptionService` | StoreKit 2 |
 | `CloudSyncService` | CloudKit private DB |
 | `HapticsClient` | `UINotificationFeedbackGenerator` |
+| `AmbientAudioService` | `AVAudioEngine` + `AVAudioPlayerNode` — per-journey ambient loop (gapless, `.ambient` session) |
 
 (STACK.md §2.4 uses `*Client` for platform-API wrappers and this guide follows that — `*Service` and `*Client` are interchangeable in TCA literature, but pick one and apply consistently.)
 

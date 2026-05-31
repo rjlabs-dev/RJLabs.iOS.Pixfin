@@ -213,3 +213,13 @@ public struct UnimplementedSharingService: SharingService {
         Issue.record("SharingService.share should not be called in this test")
     }
 }
+
+public struct UnimplementedAmbientAudioService: AmbientAudioService {
+    public init() {}
+    public func play(journeyID: String) async {
+        Issue.record("AmbientAudioService.play should not be called in this test (journeyID: \(journeyID))")
+    }
+    public func stop() async {
+        Issue.record("AmbientAudioService.stop should not be called in this test")
+    }
+}

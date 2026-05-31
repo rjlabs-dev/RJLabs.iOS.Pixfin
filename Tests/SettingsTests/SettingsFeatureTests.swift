@@ -7,6 +7,7 @@ import Models
 import Onboarding
 import Paywall
 import SharedUI
+import Sharing
 import Testing
 
 @testable import Settings
@@ -576,6 +577,23 @@ struct SettingsFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [])
+    }
+
+    @Test("soundToggled flips the shared soundEnabled flag both directions")
+    func soundToggleFlips() async {
+        let sound = Shared(value: false)
+        let store = TestStore(initialState: SettingsFeature.State(soundEnabled: sound)) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+        store.exhaustivity = .off
+
+        await store.send(.soundToggled)
+        #expect(sound.wrappedValue == true)
+
+        await store.send(.soundToggled)
+        #expect(sound.wrappedValue == false)
     }
 }
 

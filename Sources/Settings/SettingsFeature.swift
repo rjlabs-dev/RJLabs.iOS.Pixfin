@@ -22,6 +22,10 @@ public struct SettingsFeature {
         var entitlement: Entitlement
         var healthKitAuthorized: Bool
         var notificationsAuthorized: Bool
+        /// Whether the ambient soundscape plays. Mirrors the in-scene tank
+        /// speaker toggle through the shared `.soundEnabled` key — flipping it
+        /// here updates the tank's toggle and vice versa.
+        @Shared var soundEnabled: Bool
         var isRestoring: Bool
         var restoreMessage: String?
         @Presents var paywall: PaywallFeature.State?
@@ -48,7 +52,10 @@ public struct SettingsFeature {
         /// delegate — it's a pushed read-only leaf).
         var legalDocument: LegalDocument?
 
-        public init() {
+        public init(
+            soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled)
+        ) {
+            self._soundEnabled = soundEnabled
             self.entitlement = .notSubscribed
             self.healthKitAuthorized = false
             self.notificationsAuthorized = false
@@ -80,6 +87,8 @@ public struct SettingsFeature {
 
         case privacyTapped
         case termsTapped
+
+        case soundToggled
 
         case paywall(PresentationAction<PaywallFeature.Action>)
         case onboarding(PresentationAction<OnboardingFeature.Action>)
@@ -207,6 +216,10 @@ public struct SettingsFeature {
 
             case .termsTapped:
                 state.legalDocument = .terms
+                return .none
+
+            case .soundToggled:
+                state.$soundEnabled.withLock { $0.toggle() }
                 return .none
 
             case let .paywall(.presented(.delegate(.subscribed(entitlement)))):
@@ -387,6 +400,7 @@ struct SettingsScreenContent: View {
         VStack(spacing: 24) {
             subscriptionSection
             permissionsSection
+            soundSection
             helpSection
             aboutSection
         }
@@ -486,6 +500,19 @@ struct SettingsScreenContent: View {
                 .font(.subheadline)
                 .foregroundStyle(store.notificationsAuthorized ? .green : .secondary)
             }
+        }
+    }
+
+    // MARK: Sound
+
+    private var soundSection: some View {
+        SettingsSection(headerKey: "Settings.Section.Sound") {
+            SettingsToggleRow(
+                icon: store.soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill",
+                titleKey: "Settings.Sound.Row.Title",
+                isOn: store.soundEnabled,
+                onToggle: { store.send(.soundToggled) }
+            )
         }
     }
 
@@ -640,6 +667,40 @@ extension SettingsRow where Trailing == EmptyView {
             isInteractive: isInteractive,
             onTap: onTap
         ) { EmptyView() }
+    }
+}
+
+/// A settings row with a leading icon, a title, and a trailing toggle switch.
+/// The whole row is the tap target (`onToggle`); the `Toggle` is a read-only
+/// reflection of `isOn` (`.allowsHitTesting(false)`), because the flag is
+/// `@Shared` and mutates through the reducer, not a two-way SwiftUI binding.
+struct SettingsToggleRow: View {
+
+    let icon: String
+    let titleKey: LocalizedStringKey
+    let isOn: Bool
+    let onToggle: () -> Void
+
+    var body: some View {
+        Button(action: onToggle) {
+            HStack(spacing: 16) {
+                Image(systemName: icon)
+                    .font(.title3)
+                    .foregroundStyle(.tint)
+                    .frame(width: 28)
+                Text(titleKey, bundle: .module)
+                    .font(.body)
+                    .foregroundStyle(.primary)
+                Spacer()
+                Toggle("", isOn: .constant(isOn))
+                    .labelsHidden()
+                    .allowsHitTesting(false)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

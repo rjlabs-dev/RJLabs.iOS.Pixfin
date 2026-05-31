@@ -64,7 +64,8 @@ let package = Package(
                 .product(name: "Sharing",       package: "swift-sharing"),
                 .product(name: "TelemetryDeck", package: "SwiftSDK"),
                 .product(name: "Sentry",        package: "sentry-cocoa"),
-            ]
+            ],
+            resources: [.process("Resources")]
         ),
 
         .target(

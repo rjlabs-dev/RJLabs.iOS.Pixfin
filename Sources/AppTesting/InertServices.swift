@@ -142,3 +142,13 @@ public struct InertSharingService: SharingService {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
 }
+
+public struct InertAmbientAudioService: AmbientAudioService {
+    public init() {}
+    public func play(journeyID: String) async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+    public func stop() async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+}

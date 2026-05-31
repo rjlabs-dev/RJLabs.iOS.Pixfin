@@ -48,6 +48,11 @@ public struct TankFeature {
         @Shared public var galleryRecords: [GalleryRecord]
         @Shared public var daysActive: Set<DayKey>
 
+        /// Whether the in-scene ambient soundscape plays. Off by default; the
+        /// speaker toggle on the tank scene flips it. Gates `updateAmbientAudio`
+        /// alongside scene visibility + foreground.
+        @Shared public var soundEnabled: Bool
+
         public var progression: ProgressionFeature.State
         public var simulation: CreatureSimulationFeature.State
         public var entitlement: Entitlement
@@ -57,6 +62,23 @@ public struct TankFeature {
         /// into the simulation reducer's swim-param math so the SpriteKit
         /// scene clamps to ambient drift when the user has Reduce Motion on.
         public var reduceMotion: Bool
+
+        /// Whether the Home tab is the on-screen tab (set from the view's
+        /// `onAppear` / `onDisappear`). Combined with `isForeground` and the
+        /// active journey to gate ambient-audio playback — the loops sound
+        /// only while the tank scene is actually visible and foregrounded.
+        public var isSceneVisible: Bool
+
+        /// Whether the app is in the foreground (`scenePhase == .active`).
+        /// Backgrounding stops the ambient loops; returning resumes them.
+        public var isForeground: Bool
+
+        /// Journey id the ambient audio is currently playing, or nil when
+        /// stopped. Lets the reducer emit a play/stop effect only on a real
+        /// transition (became visible, backgrounded, journey changed) rather
+        /// than on every lifecycle tick. Bookkeeping only — the audio service
+        /// is the source of truth for what is actually sounding.
+        public var audioJourneyID: String?
 
         @Presents public var waterLog: WaterLogFeature.State?
         @Presents public var paywall: PaywallFeature.State?
@@ -68,6 +90,7 @@ public struct TankFeature {
             lifetimeTanksStarted: Shared<Int> = Shared(wrappedValue: 0, .lifetimeTanksStarted),
             galleryRecords: Shared<[GalleryRecord]> = Shared(wrappedValue: [], .galleryRecords),
             daysActive: Shared<Set<DayKey>> = Shared(wrappedValue: [], .daysActive),
+            soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled),
             entitlement: Entitlement = .notSubscribed
         ) {
             self._currentTank = currentTank
@@ -75,6 +98,7 @@ public struct TankFeature {
             self._lifetimeTanksStarted = lifetimeTanksStarted
             self._galleryRecords = galleryRecords
             self._daysActive = daysActive
+            self._soundEnabled = soundEnabled
             self.progression = ProgressionFeature.State(
                 tank: currentTank,
                 lifetimeSteps: lifetimeSteps
@@ -83,6 +107,9 @@ public struct TankFeature {
             self.entitlement = entitlement
             self.errorAlert = ErrorAlert.State()
             self.reduceMotion = false
+            self.isSceneVisible = false
+            self.isForeground = true
+            self.audioJourneyID = nil
         }
 
         // Computed view-phase. View switches on this; reducer never reads it.
@@ -144,6 +171,20 @@ public struct TankFeature {
 
         // SwiftUI environment changes propagated into the reducer
         case reduceMotionChanged(Bool)
+
+        // Ambient-audio lifecycle (view → reducer → AmbientAudioService)
+        /// The Home tab became / stopped being the on-screen tab (view
+        /// `onAppear` / `onDisappear`). Gated against `isForeground`.
+        case sceneVisibilityChanged(Bool)
+        /// The app entered / left the foreground (`scenePhase == .active`).
+        case foregroundChanged(Bool)
+        /// Re-evaluate playback because the active journey changed (a new tank
+        /// was confirmed) without a visibility/foreground transition. Sent from
+        /// the view on `currentTank.journeyID` change.
+        case ambientAudioReevaluate
+        /// The in-scene speaker toggle was tapped — flips `soundEnabled` and
+        /// starts/stops the soundscape accordingly.
+        case soundToggled
 
         // Effect results
         case waterLogResult(Result<HydrationEntry, Error>)
@@ -212,6 +253,7 @@ public struct TankFeature {
     @Dependency(\.hapticsService)        var hapticsService
     @Dependency(\.sharingService)        var sharingService
     @Dependency(\.journeyRepository)     var journeyRepository
+    @Dependency(\.ambientAudioService)   var ambientAudioService
     @Dependency(\.date.now)              var now
     @Dependency(\.uuid)                  var uuid
 
@@ -375,6 +417,23 @@ extension TankFeature {
         case let .reduceMotionChanged(value):
             state.reduceMotion = value
             return .none
+
+        // MARK: Ambient audio (view lifecycle → reducer → audio service)
+
+        case let .sceneVisibilityChanged(visible):
+            state.isSceneVisible = visible
+            return updateAmbientAudio(state: &state)
+
+        case let .foregroundChanged(foreground):
+            state.isForeground = foreground
+            return updateAmbientAudio(state: &state)
+
+        case .ambientAudioReevaluate:
+            return updateAmbientAudio(state: &state)
+
+        case .soundToggled:
+            state.$soundEnabled.withLock { $0.toggle() }
+            return updateAmbientAudio(state: &state)
 
         // MARK: Simulation child (no internal handling — pushSimulationInputs
         // already ran via the body wrapper, and the simulation reducer
@@ -578,6 +637,28 @@ extension TankFeature {
             reduceMotion: state.reduceMotion
         )
     }
+
+    /// Decides whether the active journey's ambient loops should be playing and
+    /// emits the matching play/stop effect — but only when the decision
+    /// actually changes (tracked via `state.audioJourneyID`), so repeated
+    /// lifecycle ticks don't re-issue commands. Loops sound only while the tank
+    /// scene is visible AND the app is foregrounded AND a tank exists; the
+    /// journey id selects which loops (a journey shipping no audio resolves to
+    /// silence inside the service).
+    fileprivate func updateAmbientAudio(state: inout State) -> Effect<Action> {
+        let desired: String? = (state.soundEnabled && state.isSceneVisible && state.isForeground)
+            ? state.currentTank?.journeyID
+            : nil
+        guard desired != state.audioJourneyID else { return .none }
+        state.audioJourneyID = desired
+        return .run { [ambientAudioService] _ in
+            if let journeyID = desired {
+                await ambientAudioService.play(journeyID: journeyID)
+            } else {
+                await ambientAudioService.stop()
+            }
+        }
+    }
 }
 
 // MARK: - Analytics mapping
@@ -748,6 +829,10 @@ public struct TankView: View {
     /// simulation's swim-param math reads it through Tank's pushSimulationInputs.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// Foreground/background observed at the Tank level so the ambient loops
+    /// stop when the app backgrounds and resume when it returns.
+    @Environment(\.scenePhase) private var scenePhase
+
     public init(store: StoreOf<TankFeature>) {
         self.store = store
     }
@@ -785,11 +870,44 @@ public struct TankView: View {
         .onChange(of: reduceMotion, initial: true) { _, new in
             store.send(.reduceMotionChanged(new))
         }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            store.send(.foregroundChanged(phase == .active))
+        }
+        .onChange(of: store.currentTank?.journeyID) { _, _ in
+            store.send(.ambientAudioReevaluate)
+        }
+        .onAppear { store.send(.sceneVisibilityChanged(true)) }
+        .onDisappear { store.send(.sceneVisibilityChanged(false)) }
         .onLoad { store.send(.onLoad) }
     }
 }
 
 // MARK: - Active tank content
+
+/// Speaker toggle overlaid on the tank scene — the in-scene mute control.
+/// Ambient audio is opt-in (off by default), so this is the discoverable place
+/// to switch the soundscape on or off, right where the sound lives.
+private struct TankSoundToggle: View {
+
+    let store: StoreOf<TankFeature>
+
+    var body: some View {
+        Button {
+            store.send(.soundToggled)
+        } label: {
+            Image(systemName: store.soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 34, height: 34)
+                .background(.regularMaterial, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .padding(12)
+        .accessibilityLabel(
+            Text(store.soundEnabled ? "Mute ambient sound" : "Play ambient sound", bundle: .module)
+        )
+    }
+}
 
 struct ActiveTankContent: View {
 
@@ -812,6 +930,7 @@ struct ActiveTankContent: View {
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 240, idealHeight: 280)
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .overlay(alignment: .bottomTrailing) { TankSoundToggle(store: store) }
                 bars
                 actions
             }
@@ -949,6 +1068,7 @@ struct CompletedTankContent: View {
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 240, idealHeight: 280)
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .overlay(alignment: .bottomTrailing) { TankSoundToggle(store: store) }
                 .background {
                     RoundedRectangle(cornerRadius: 24, style: .continuous)
                         .fill(completedTint.opacity(0.55))

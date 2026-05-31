@@ -384,6 +384,22 @@ The new-tank flow **includes a "Pick a scene" step** in v1.0, slotted between th
 
 **Monetization opportunity.** Journeys are a natural fit for the subscriber catalog: each new journey is fresh content for paying users without expanding the species or theme catalog. v1.0 ships the eight baseline journeys (two for Freshwater, three each for Tropical Reef and Deep Sea); v1.1+ can add complex premium journeys (Titanic, kelp forest, etc.) as a subscriber benefit drop without disturbing existing tanks. The free tier retains both Freshwater journeys (`freshwater_drift` + `quiet_pond`) as a complete experience.
 
+### 3.8.2 — Journey ambient audio
+
+Each journey carries its own **ambient soundscape** — a quiet, looping audio bed that plays on the Home tank scene while the user fills that journey's tank. Like the visual keyframes, audio is a **per-journey** axis: the soundscape matches the journey's mood (gentle pond, bright reef, abyssal hush), not the theme or species.
+
+**One merged loop per journey.** Each soundscape is two layers — an **environmental SFX bed** (water, bubbles, current) plus a **subtle musical pad** sitting ~6 dB underneath — mixed and balanced at authoring time into a **single seamless, gapless loop** (`<journeyID>.m4a`). The app plays one file; there is no runtime layer mixing. (Shipping the two layers separately for runtime rebalancing or a "music off, water on" split was considered and rejected for v1 simplicity.)
+
+**Opt-in, off by default.** Audio **never auto-plays.** This extends §5 principle 5 (*notifications must earn attention*) to sound: a habit tracker opened briefly and often, in quiet or public settings, must not surprise the user with audio. The soundscape is silent until the user turns it on.
+
+**Two controls, one switch.** A small **speaker toggle in the bottom-right corner of the tank scene** is the primary, discoverable control — sound flips on/off right where you hear it. A **Sound row in Settings** (§3.17) mirrors it. Both read/write a single `soundEnabled` preference, so flipping either updates the other.
+
+**Respectful playback.** Audio uses the iOS `.ambient` category with `mixWithOthers`: it **obeys the hardware ring/silent switch** (a muted phone hears nothing even with the toggle on) and **mixes with other apps' audio** (never interrupts the user's music or podcast). It plays only while the tank scene is visible and the app is foregrounded; it stops on backgrounding or switching tabs.
+
+**Consistent loudness.** All journey loops are loudness-matched (≈−29 LUFS) so moving from one tank to the next never jumps in volume.
+
+**v1.0 status.** `freshwater_drift` ships with audio; the remaining seven journeys are silent until their loops land (a missing file degrades to silence, never a crash) — a natural content-drop cadence. Sound is **not paywalled** — it's available on every journey the user's tier can reach.
+
 ### 3.9 — Creature gallery
 - **Source:** PP "collect fully bloomed plants in your digital gallery" (proven engagement loop), reframed for Pixfin as a **creature-roster collection** (each completed tank produces exactly one named creature — fish, octopus, jellyfish, seahorse, etc.; the gallery is the lifetime collection of those creatures, not a thumbnails-of-tanks archive).
 - **Why creature-only and not tank-scene thumbnails:** the named creature is the unique, recognizable artifact of each tank. Creature portraits are uniform, compact, and pack cleanly into a Pokedex-style grid that reinforces the "collect them all" loop — far better than composing variable full tank scenes into each row.
@@ -529,6 +545,9 @@ PERMISSIONS & PRIVACY
 
 APPEARANCE
 └── Theme                                   → routes to ThemePickerFeature (§3.8)
+
+SOUND
+└── Ambient sounds            · Off          → toggles the per-journey soundscape (§3.8.2); off by default, mirrors the in-scene speaker
 
 HELP
 ├── How to Add Widget                       → modal with 4-step iOS widget instructions

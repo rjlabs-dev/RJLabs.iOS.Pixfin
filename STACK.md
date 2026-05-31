@@ -75,6 +75,7 @@ NotificationsClient    // schedules milestone alerts
 StoreKitClient         // subscription transactions, entitlement checks
 CloudSyncService        // CloudKit sync coordinator
 HapticsClient          // milestone celebrations
+AmbientAudioService    // per-journey ambient soundscape (AVAudioEngine, gapless loop)
 AnalyticsClient        // privacy-respecting events
 ```
 
@@ -90,6 +91,7 @@ All live under `AppDependencies/` with `Live`, `Preview`, and `Test` implementat
 |---|---|
 | App chrome (lists, settings, forms) | SwiftUI with Liquid Glass materials |
 | Tank scene (animated marine creature, water) | SpriteKit, embedded via `SpriteView` under Liquid Glass chrome |
+| Ambient soundscape (per-journey audio loop) | AVFoundation — `AVAudioEngine` + `AVAudioPlayerNode` (gapless looping), `.ambient` session |
 | Widget | SwiftUI + WidgetKit (iOS 26) |
 | Lock screen widget | SwiftUI accessory family |
 | Watch app | SwiftUI on watchOS 26 |
@@ -151,6 +153,18 @@ The SKScene reads the latest TCA state via a `WeakStoreReference` and updates no
 - **Widget timeline** invalidates and rebuilds entries when system appearance changes — `WidgetCenter.shared.reloadAllTimelines()` triggered from `traitCollectionDidChange`.
 - **Testing:** `swift-snapshot-testing` captures every reducer's view in both `.light` and `.dark` color schemes. Snapshot diff failures block merge.
 - **Pre-launch asset audit:** every `*.colorset` and `*.imageset` in `Assets.xcassets` validated to have both Light and Dark appearance variants. CI script greps for missing entries. **Exception:** creature growth-stage sprites in `SharedUI/Resources/Assets.xcassets` are mode-invariant by design (line-art + base shading don't change between Light/Dark — see §3.4 sprite bullet); they ship a single *universal* image and are excluded from the Light/Dark requirement. The audit script must skip the per-species sprite folders.
+
+### 3.5 Audio (ambient soundscapes)
+
+Each journey plays a quiet, looping **ambient soundscape** on the Home tank scene (per FEATURES.md §3.8.2). One merged loop per journey; the app never mixes layers at runtime.
+
+- **`AmbientAudioService`** — a `@Dependency`-registered `actor` in `AppDependencies` wrapping `AVAudioEngine`. `play(journeyID:)` / `stop()` are its whole surface; the Tank reducer drives them through effects (never inline), and tests swap in `Inert` / `Unimplemented` / `Recording` stubs.
+- **Gapless looping.** An `AVAudioPlayerNode` schedules a pre-decoded `AVAudioPCMBuffer` with `.loops` — sample-accurate, so the authored crossfade seam survives. (`AVAudioPlayer.numberOfLoops` can drop a frame at the wrap; the async `scheduleBuffer(...)` overload must be avoided — it suspends until the buffer finishes, which for a loop is never.)
+- **Session.** `.ambient` + `.mixWithOthers` — obeys the hardware ring/silent switch and layers over other apps' audio without interrupting it.
+- **Assets — by id, in the bundle.** One `<journeyID>.m4a` per journey under `Sources/AppDependencies/Resources/Audio/`, resolved by id (`Bundle.module.url(forResource: journeyID, …)`) just like the sprite convention (§5.3.1). A journey with no file resolves to silence (no crash). Loops are AAC 256k, ~0.9 MB each; the shipped asset is the **merged** loop (raw layer files / WAV masters are working files, never bundled).
+- **Loudness standard.** Every loop is normalized to **≈−29 LUFS** (K-weighted, ITU-R BS.1770) with a **−1 dBFS true-peak ceiling** — *not* peak-normalized — so journeys match *perceived* loudness, not just peak. `freshwater_drift` is the reference level.
+- **Off by default + gated.** A `@Shared(.appStorage("soundEnabled"))` flag (off by default; the §8.1 DEBUG `.inMemory` wrapper applies) gates playback alongside scene-visibility + foreground. Flipped from the in-scene speaker button and a Settings row (both write the one key). The live service plays at a fixed `ambientVolume` (−6 dB) for a comfortable in-app *absolute* level — separate from the cross-journey loudness match.
+- **iOS-only surface.** Only the iOS app plays audio (the widget + watch never call the service); `AVAudioSession` config is `#if os(iOS)`-guarded.
 
 ---
 

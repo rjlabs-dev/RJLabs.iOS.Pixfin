@@ -434,6 +434,118 @@ struct TankFeatureTests {
         // The payoff buzz fired exactly once, at the completion moment.
         #expect(await spy.celebrateCount == 1)
     }
+
+    // MARK: - Ambient audio lifecycle
+
+    @Test("becoming visible while foregrounded with a tank plays that journey's loops")
+    func ambientPlaysWhenVisibleAndForeground() async {
+        let active = Self.activeTank(waterLogCount: 3)
+        let audio = RecordingAmbientAudioService()
+        let store = Self.makeStore(currentTank: active, soundEnabled: true, ambientAudioService: audio)
+        // First action with a tank populates state.simulation via the
+        // pushSimulationInputs wrapper; that diff is covered in
+        // CreatureSimulationFeatureTests, so we assert only the audio contract.
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // isForeground defaults true, so becoming the visible tab is enough.
+        await store.send(.sceneVisibilityChanged(true)) {
+            $0.isSceneVisible = true
+            $0.audioJourneyID = active.journeyID
+        }
+        await store.finish()
+        #expect(await audio.calls == [.play(journeyID: active.journeyID)])
+    }
+
+    @Test("backgrounding the app stops the ambient loops")
+    func ambientStopsOnBackground() async {
+        let active = Self.activeTank(waterLogCount: 3)
+        let audio = RecordingAmbientAudioService()
+        let store = Self.makeStore(currentTank: active, soundEnabled: true, ambientAudioService: audio)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true)) {
+            $0.isSceneVisible = true
+            $0.audioJourneyID = active.journeyID
+        }
+        await store.send(.foregroundChanged(false)) {
+            $0.isForeground = false
+            $0.audioJourneyID = nil
+        }
+        await store.finish()
+        #expect(await audio.calls == [.play(journeyID: active.journeyID), .stop])
+    }
+
+    @Test("leaving the Home tab stops the ambient loops")
+    func ambientStopsOnDisappear() async {
+        let active = Self.activeTank(waterLogCount: 3)
+        let audio = RecordingAmbientAudioService()
+        let store = Self.makeStore(currentTank: active, soundEnabled: true, ambientAudioService: audio)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true)) {
+            $0.isSceneVisible = true
+            $0.audioJourneyID = active.journeyID
+        }
+        await store.send(.sceneVisibilityChanged(false)) {
+            $0.isSceneVisible = false
+            $0.audioJourneyID = nil
+        }
+        await store.finish()
+        #expect(await audio.calls == [.play(journeyID: active.journeyID), .stop])
+    }
+
+    @Test("becoming visible with no tank issues no audio command")
+    func ambientSilentWithoutTank() async {
+        let audio = RecordingAmbientAudioService()
+        let store = Self.makeStore(currentTank: nil, soundEnabled: true, ambientAudioService: audio)
+
+        // No tank → desired journey is nil and audioJourneyID was already nil,
+        // so the reducer issues nothing. No tank also means no simulation diff,
+        // so this stays exhaustive.
+        await store.send(.sceneVisibilityChanged(true)) {
+            $0.isSceneVisible = true
+        }
+        await store.finish()
+        #expect(await audio.calls == [])
+    }
+
+    @Test("with sound off, becoming visible plays nothing")
+    func ambientGatedOffWhenSoundDisabled() async {
+        let active = Self.activeTank(waterLogCount: 3)
+        let audio = RecordingAmbientAudioService()
+        let store = Self.makeStore(currentTank: active, soundEnabled: false, ambientAudioService: audio)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // Visible + foregrounded + a tank, but sound is off → no playback.
+        await store.send(.sceneVisibilityChanged(true)) {
+            $0.isSceneVisible = true
+        }
+        await store.finish()
+        #expect(await audio.calls == [])
+    }
+
+    @Test("the speaker toggle starts then stops the soundscape")
+    func soundToggleStartsThenStops() async {
+        let active = Self.activeTank(waterLogCount: 3)
+        let audio = RecordingAmbientAudioService()
+        let store = Self.makeStore(currentTank: active, soundEnabled: false, ambientAudioService: audio)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // Visible + foregrounded, sound still off → silent.
+        await store.send(.sceneVisibilityChanged(true)) {
+            $0.isSceneVisible = true
+        }
+        // Tap the speaker on → the journey loop starts.
+        await store.send(.soundToggled) {
+            $0.audioJourneyID = active.journeyID
+        }
+        // Tap it off → stops.
+        await store.send(.soundToggled) {
+            $0.audioJourneyID = nil
+        }
+        await store.finish()
+        #expect(await audio.calls == [.play(journeyID: active.journeyID), .stop])
+    }
 }
 
 // MARK: - Fixtures
@@ -520,12 +632,14 @@ extension TankFeatureTests {
         lifetimeTanksStarted: Int = 0,
         galleryRecords: [GalleryRecord] = [],
         daysActive: Set<DayKey> = [],
+        soundEnabled: Bool = false,
         now: Date = fixedNow,
         uuid: UUIDGenerator = .incrementing,
         hydrationRepository: any HydrationRepository = UnimplementedHydrationRepository(),
         notificationsService: any NotificationsService = InertNotificationsService(),
         hapticsService: any HapticsService = InertHapticsService(),
         sharingService: any SharingService & Sendable = InertSharingService(),
+        ambientAudioService: any AmbientAudioService & Sendable = InertAmbientAudioService(),
         continuousClock: any Clock<Duration> = ImmediateClock(),
         recorder: RecordingAnalyticsProvider? = nil
     ) -> TestStoreOf<TankFeature> {
@@ -534,7 +648,8 @@ extension TankFeatureTests {
             lifetimeSteps: Shared(value: lifetimeSteps),
             lifetimeTanksStarted: Shared(value: lifetimeTanksStarted),
             galleryRecords: Shared(value: galleryRecords),
-            daysActive: Shared(value: daysActive)
+            daysActive: Shared(value: daysActive),
+            soundEnabled: Shared(value: soundEnabled)
         )
         return TestStore(initialState: initialState) {
             TankFeature()
@@ -547,6 +662,7 @@ extension TankFeatureTests {
             $0.reviewPromptService  = InertReviewPromptService()
             $0.hapticsService       = hapticsService
             $0.sharingService       = sharingService
+            $0.ambientAudioService  = ambientAudioService
             $0.speciesRepository    = UnimplementedSpeciesRepository()
             // Journey is passed in explicitly via `.newTankConfirmed` now
             // (post Journey-Picker step). The reducer no longer calls

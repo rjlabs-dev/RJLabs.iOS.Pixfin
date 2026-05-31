@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {
+
+    },
     "Settings.About.Privacy" : {
       "comment" : "About-section row that opens the privacy policy",
       "extractionState" : "manual",
@@ -169,6 +172,18 @@
         }
       }
     },
+    "Settings.Section.Sound" : {
+      "comment" : "Section header above the ambient-sound toggle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound"
+          }
+        }
+      }
+    },
     "Settings.Section.Subscription" : {
       "comment" : "Section header above the subscription status and restore rows",
       "extractionState" : "manual",
@@ -177,6 +192,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subscription"
+          }
+        }
+      }
+    },
+    "Settings.Sound.Row.Title" : {
+      "comment" : "Toggle row that turns the in-app ambient soundscape on or off",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambient sounds"
           }
         }
       }

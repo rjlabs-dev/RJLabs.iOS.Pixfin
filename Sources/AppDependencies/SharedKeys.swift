@@ -124,3 +124,24 @@ extension SharedReaderKey where Self == FileStorageKey<Set<DayKey>>.Default {
     }
 }
 #endif
+
+#if DEBUG
+extension SharedReaderKey where Self == InMemoryKey<Bool>.Default {
+
+    /// DEBUG: in-memory — resets every launch. See DEV NOTE above.
+    public static var soundEnabled: Self {
+        Self[.inMemory("soundEnabled"), default: false]
+    }
+}
+#else
+extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
+
+    /// Whether the in-scene ambient soundscape plays. **Off by default** —
+    /// audio is opt-in via the speaker toggle on the tank scene (Pixfin's
+    /// "earn attention" principle: nothing auto-plays sound). App-group
+    /// AppStorage so the preference is one value shared across surfaces.
+    public static var soundEnabled: Self {
+        Self[.appStorage("soundEnabled"), default: false]
+    }
+}
+#endif
