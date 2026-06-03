@@ -140,7 +140,7 @@ enum ParticleEmitters {
     /// Glowing motes — bioluminescent plankton. Cyan tint, additive blend
     /// over the soft `glowTexture` so each particle reads as a halo with
     /// falloff rather than a discrete bright dot. Used by the
-    /// `bioluminescent_drift` and `moonlit_reef` journeys.
+    /// `bioluminescent-drift` and `moonlit-reef` journeys.
     private static func configureBioluminescence(_ e: SKEmitterNode) {
         // Override the default `sharedDotTexture` with the radial-gradient
         // glow sprite. Under `.add` blend mode the falloff is what produces

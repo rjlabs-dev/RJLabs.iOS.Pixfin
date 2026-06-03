@@ -35,9 +35,9 @@ public protocol JourneyRepository: Sendable {
 
     /// The canonical first-pick journey for a theme. Always returns a value
     /// (the catalog guarantees at least one journey per theme). v1 defaults:
-    /// `freshwater_drift`, `tropical_reef_swim`, `deep_sea_descent` —
-    /// the second journey per theme (`quiet_pond`, `sunset_reef`,
-    /// `bioluminescent_drift`) is reachable only via the "Pick a scene"
+    /// `freshwater-drift`, `tropical-reef-swim`, `deep-sea-descent` —
+    /// the second journey per theme (`quiet-pond`, `sunset-reef`,
+    /// `bioluminescent-drift`) is reachable only via the "Pick a scene"
     /// step at tank creation.
     func defaultJourney(for theme: SpeciesTheme) -> Journey
 }
@@ -93,14 +93,14 @@ extension BundledJourneyRepository {
     /// sites (Tank's tank-creation flow, tests, analytics) reference them by
     /// name rather than typo-prone string literals.
     public enum JourneyID {
-        public static let freshwaterDrift        = "freshwater_drift"
-        public static let quietPond              = "quiet_pond"
-        public static let tropicalReefSwim       = "tropical_reef_swim"
-        public static let sunsetReef             = "sunset_reef"
-        public static let moonlitReef            = "moonlit_reef"
-        public static let deepSeaDescent         = "deep_sea_descent"
-        public static let bioluminescentDrift    = "bioluminescent_drift"
-        public static let marineSnow             = "marine_snow"
+        public static let freshwaterDrift        = "freshwater-drift"
+        public static let quietPond              = "quiet-pond"
+        public static let tropicalReefSwim       = "tropical-reef-swim"
+        public static let sunsetReef             = "sunset-reef"
+        public static let moonlitReef            = "moonlit-reef"
+        public static let deepSeaDescent         = "deep-sea-descent"
+        public static let bioluminescentDrift    = "bioluminescent-drift"
+        public static let marineSnow             = "marine-snow"
     }
 
     /// The bundled catalog. Order is the public display order in the

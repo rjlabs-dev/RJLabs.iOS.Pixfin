@@ -351,16 +351,16 @@ A **journey** is the scripted environmental story the user "swims through" while
 
 | Theme | Journey | Tier | Authoring (gradient · hue ramp · particles) |
 |---|---|---|---|
-| Freshwater | `freshwater_drift` *(default)* | Free | Theme gradient · 0/8/16/24/32/40° · `.bubbles` 0.10 → 0.60 |
-| Freshwater | `quiet_pond` | Free | Theme gradient · -12/-8/-4/0/4/8° · `.pollen` 0.20 → 0.60, slower drift |
-| Tropical Reef | `tropical_reef_swim` *(default)* | Premium | **Dedicated turquoise palette** (`Journey.TropicalReefSwim.Stop1…4`) · 0/4/8/12/16/20° · calm `.bubbles` 0.50 → 0.75 (speed 0.5) — bright clear daytime |
-| Tropical Reef | `sunset_reef` | Premium | Theme gradient · 18/22/26/30/34/38° (warm gold) · `.pollen` 0.45 → 0.35, slow drift (speed 0.6) — golden dusk |
-| Tropical Reef | `moonlit_reef` | Premium | **Deep Sea** gradient (dark night water) · 0/−5/−10/−15/−20/−25° (cool) · `.bioluminescence` 0.15 → 0.60 (ambient night glow), slow pulse (speed 0.4) — night |
-| Deep Sea | `deep_sea_descent` *(default)* | Premium | Theme gradient · 0/8/16/24/32/40° · `.bubbles` 0.10 → 0.60 |
-| Deep Sea | `bioluminescent_drift` | Premium | Theme gradient · 0/-10/-20/-30/-40/-50° (cool/violet shift) · `.bioluminescence` 0.25 → 0.70 (visible from day 1, matches Marine Snow's ceiling), slow pulse |
-| Deep Sea | `marine_snow` | Premium | Theme gradient · 0/−3/−6/−9/−12/−15° (near-neutral) · `.marineSnow` 0.40 → 0.70 (visible from day 1), slow fall |
+| Freshwater | `freshwater-drift` *(default)* | Free | Theme gradient · 0/8/16/24/32/40° · `.bubbles` 0.10 → 0.60 |
+| Freshwater | `quiet-pond` | Free | Theme gradient · -12/-8/-4/0/4/8° · `.pollen` 0.20 → 0.60, slower drift |
+| Tropical Reef | `tropical-reef-swim` *(default)* | Premium | **Dedicated turquoise palette** (`Journey.TropicalReefSwim.Stop1…4`) · 0/4/8/12/16/20° · calm `.bubbles` 0.50 → 0.75 (speed 0.5) — bright clear daytime |
+| Tropical Reef | `sunset-reef` | Premium | Theme gradient · 18/22/26/30/34/38° (warm gold) · `.pollen` 0.45 → 0.35, slow drift (speed 0.6) — golden dusk |
+| Tropical Reef | `moonlit-reef` | Premium | **Deep Sea** gradient (dark night water) · 0/−5/−10/−15/−20/−25° (cool) · `.bioluminescence` 0.15 → 0.60 (ambient night glow), slow pulse (speed 0.4) — night |
+| Deep Sea | `deep-sea-descent` *(default)* | Premium | Theme gradient · 0/8/16/24/32/40° · `.bubbles` 0.10 → 0.60 |
+| Deep Sea | `bioluminescent-drift` | Premium | Theme gradient · 0/-10/-20/-30/-40/-50° (cool/violet shift) · `.bioluminescence` 0.25 → 0.70 (visible from day 1, matches Marine Snow's ceiling), slow pulse |
+| Deep Sea | `marine-snow` | Premium | Theme gradient · 0/−3/−6/−9/−12/−15° (near-neutral) · `.marineSnow` 0.40 → 0.70 (visible from day 1), slow fall |
 
-Most journeys reuse the existing four-stop theme gradients (`Theme.<Biome>.Stop1…4`); the three Tropical Reef journeys are the exception that proves the journey-palette schema. `tropical_reef_swim` ships its **own** dedicated four-stop palette (`Journey.TropicalReefSwim.Stop1…4`, a vivid turquoise) so the flagship daytime scene is distinct from the theme's gallery/picker identity color and reads as clear bright water; `moonlit_reef` borrows the Deep Sea stops for a dark night-water backdrop; `sunset_reef` keeps the warm theme gradient. Visual differentiation comes from the gradient choice + hue ramp + `ParticleKind` + intensity/speed curve; the three Tropical Reef journeys deliberately use three different particle kinds (calm `.bubbles` / drifting `.pollen` / glowing `.bioluminescence`) so they read as distinct scenes rather than hue variants, and the three Deep Sea journeys do the same on the shared dark palette (`.bubbles` / `.bioluminescence` / `.marineSnow`). The only new color assets in v1 are Reef Swim's four turquoise stops (each with Light + Dark variants per the §3.4 audit); complex future journeys (Titanic, kelp forest, etc.) add further dedicated palettes plus the `Keyframe`'s already-optional `sceneryAssetIDs` / `parallaxLayerIDs` / `lightingHint` fields without breaking these eight.
+Most journeys reuse the existing four-stop theme gradients (`Theme.<Biome>.Stop1…4`); the three Tropical Reef journeys are the exception that proves the journey-palette schema. `tropical-reef-swim` ships its **own** dedicated four-stop palette (`Journey.TropicalReefSwim.Stop1…4`, a vivid turquoise) so the flagship daytime scene is distinct from the theme's gallery/picker identity color and reads as clear bright water; `moonlit-reef` borrows the Deep Sea stops for a dark night-water backdrop; `sunset-reef` keeps the warm theme gradient. Visual differentiation comes from the gradient choice + hue ramp + `ParticleKind` + intensity/speed curve; the three Tropical Reef journeys deliberately use three different particle kinds (calm `.bubbles` / drifting `.pollen` / glowing `.bioluminescence`) so they read as distinct scenes rather than hue variants, and the three Deep Sea journeys do the same on the shared dark palette (`.bubbles` / `.bioluminescence` / `.marineSnow`). The only new color assets in v1 are Reef Swim's four turquoise stops (each with Light + Dark variants per the §3.4 audit); complex future journeys (Titanic, kelp forest, etc.) add further dedicated palettes plus the `Keyframe`'s already-optional `sceneryAssetIDs` / `parallaxLayerIDs` / `lightingHint` fields without breaking these eight.
 
 **v1 species ship with biologically-grounded stage counts (3–7).** Most reef and freshwater fish have 5 visible stages (hatchling → fry → juvenile → sub-adult → mature). Some species have simpler observable lifecycles — guppies are livebearers with no fry stage (4 stages), and gulper eels have a famously simple visible lifecycle (3 stages: leptocephalus → juvenile → adult). Other species are genuinely complex — moon jellyfish progress through polyp → strobila → ephyra → young medusa → sub-adult medusa → medusa (6 stages); and moray eels have the longest of any v1 species at 7 stages (yolk-sac larva → leptocephalus → glass eel → elver → juvenile → sub-adult → mature). Species with a distinct planktonic larval stage (blue tang, anglerfish, viperfish) get an extra "larva" segment between hatching and juvenile (5 stages but with `larva` in the middle). **Coral is intentionally not a creature in the v1 roster** — the tank's central creature must be a moving inhabitant (fish, octopus, jellyfish, seahorse, gulper eel, giant squid, etc.). Coral would return as static decor if §3.13 ships (deferred from v1.0).
 
@@ -382,7 +382,7 @@ The new-tank flow **includes a "Pick a scene" step** in v1.0, slotted between th
 - **Permanent registry rule:** once a journey ships and a tank references its id, that journey's catalog entry must remain in the bundle forever, even if we discontinue selling it. To retire a journey, flip its `isPremium` to `true` (or remove it from the picker) but keep the data — existing tanks and archived records keep rendering.
 - **Soft-revoke for entitlement changes.** Flipping a journey from free → premium does **not** strip it from existing tanks. Entitlement is checked at journey-pick time, not at render time.
 
-**Monetization opportunity.** Journeys are a natural fit for the subscriber catalog: each new journey is fresh content for paying users without expanding the species or theme catalog. v1.0 ships the eight baseline journeys (two for Freshwater, three each for Tropical Reef and Deep Sea); v1.1+ can add complex premium journeys (Titanic, kelp forest, etc.) as a subscriber benefit drop without disturbing existing tanks. The free tier retains both Freshwater journeys (`freshwater_drift` + `quiet_pond`) as a complete experience.
+**Monetization opportunity.** Journeys are a natural fit for the subscriber catalog: each new journey is fresh content for paying users without expanding the species or theme catalog. v1.0 ships the eight baseline journeys (two for Freshwater, three each for Tropical Reef and Deep Sea); v1.1+ can add complex premium journeys (Titanic, kelp forest, etc.) as a subscriber benefit drop without disturbing existing tanks. The free tier retains both Freshwater journeys (`freshwater-drift` + `quiet-pond`) as a complete experience.
 
 ### 3.8.2 — Journey ambient audio
 
@@ -398,7 +398,7 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 
 **Consistent loudness.** All journey loops are loudness-matched (≈−29 LUFS) so moving from one tank to the next never jumps in volume.
 
-**v1.0 status.** `freshwater_drift` ships with audio; the remaining seven journeys are silent until their loops land (a missing file degrades to silence, never a crash) — a natural content-drop cadence. Sound is **not paywalled** — it's available on every journey the user's tier can reach.
+**v1.0 status.** `freshwater-drift` and `quiet-pond` ship with audio; the remaining six journeys are silent until their loops land (a missing file degrades to silence, never a crash) — a natural content-drop cadence. Sound is **not paywalled** — it's available on every journey the user's tier can reach.
 
 ### 3.9 — Creature gallery
 - **Source:** PP "collect fully bloomed plants in your digital gallery" (proven engagement loop), reframed for Pixfin as a **creature-roster collection** (each completed tank produces exactly one named creature — fish, octopus, jellyfish, seahorse, etc.; the gallery is the lifetime collection of those creatures, not a thumbnails-of-tanks archive).
@@ -633,7 +633,7 @@ Switches to standard 30% only if/when annual revenue exceeds $1M.
 ### What premium unlocks (v1) — same set across Yearly / Monthly / Lifetime
 
 - Premium themes: Tropical Reef + Deep Sea (free has Freshwater)
-- Premium journeys: each premium theme includes its base journey (`tropical_reef_swim`, `deep_sea_descent`); future content drops add more journeys per theme as a paid-tier benefit without expanding the species catalog (per §3.8.1)
+- Premium journeys: each premium theme includes its base journey (`tropical-reef-swim`, `deep-sea-descent`); future content drops add more journeys per theme as a paid-tier benefit without expanding the species catalog (per §3.8.1)
 - Expanded species roster: paid-tier species across Tropical Reef and Deep Sea themes including moray eel with the longest lifecycle (7 stages), versus 3 freshwater species in the free tier
 - Unlimited gallery (free capped at 3 completed tanks)
 - All three encyclopedias (Freshwater + Tropical Reef + Deep Sea)

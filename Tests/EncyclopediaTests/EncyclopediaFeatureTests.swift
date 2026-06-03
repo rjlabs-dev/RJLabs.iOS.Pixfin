@@ -164,7 +164,7 @@ struct EncyclopediaFeatureTests {
                 id: .encyclopediaSpeciesTapped,
                 properties: [
                     .speciesId: .string("clownfish"),
-                    .theme:     .string("tropical_reef"),
+                    .theme:     .string("tropical-reef"),
                 ]
             )),
         ])
@@ -213,7 +213,7 @@ struct EncyclopediaFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .encyclopediaLockedSectionTapped,
-                properties: [.theme: .string("tropical_reef")]
+                properties: [.theme: .string("tropical-reef")]
             )),
         ])
     }
@@ -237,7 +237,7 @@ struct EncyclopediaFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .encyclopediaLockedSectionTapped,
-                properties: [.theme: .string("deep_sea")]
+                properties: [.theme: .string("deep-sea")]
             )),
         ])
     }

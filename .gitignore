@@ -68,3 +68,7 @@ fastlane/test_output
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Ambient-audio working masters / previews — working files only.
+# Shipped loops live in Sources/AppDependencies/Resources/Audio/<journeyID>.m4a
+/audio/

@@ -914,7 +914,7 @@
       }
     },
     "Journey.DeepSeaDescent.Description" : {
-      "comment" : "One-line description of the deep_sea_descent journey",
+      "comment" : "One-line description of the deep-sea-descent journey",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -926,7 +926,7 @@
       }
     },
     "Journey.DeepSeaDescent.Name" : {
-      "comment" : "Display name for the deep_sea_descent journey",
+      "comment" : "Display name for the deep-sea-descent journey",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -938,7 +938,7 @@
       }
     },
     "Journey.FreshwaterDrift.Description" : {
-      "comment" : "One-line description of the freshwater_drift journey",
+      "comment" : "One-line description of the freshwater-drift journey",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -950,7 +950,7 @@
       }
     },
     "Journey.FreshwaterDrift.Name" : {
-      "comment" : "Display name for the freshwater_drift journey",
+      "comment" : "Display name for the freshwater-drift journey",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -962,7 +962,7 @@
       }
     },
     "Journey.TropicalReefSwim.Description" : {
-      "comment" : "One-line description of the tropical_reef_swim journey",
+      "comment" : "One-line description of the tropical-reef-swim journey",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -974,7 +974,7 @@
       }
     },
     "Journey.TropicalReefSwim.Name" : {
-      "comment" : "Display name for the tropical_reef_swim journey",
+      "comment" : "Display name for the tropical-reef-swim journey",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

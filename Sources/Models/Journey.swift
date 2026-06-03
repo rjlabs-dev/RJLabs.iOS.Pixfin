@@ -6,8 +6,8 @@ import Foundation
 /// `Species` (which creature). The theme constrains the species roster; the
 /// journey is a separate, swappable visual + narrative track that drives the
 /// per-segment scene shift as the steps bar fills. The same theme can host
-/// many journeys: the bundled `freshwater_drift` is a quiet pond, but a future
-/// `koi_pond` or `reed_marsh` premium journey would also be `.freshwater`.
+/// many journeys: the bundled `freshwater-drift` is a quiet pond, but a future
+/// `koi-pond` or `reed-marsh` premium journey would also be `.freshwater`.
 ///
 /// **Why journey ≠ theme.** The original v1 design pegged each tank's visual
 /// progression to a single property (theme), with hue rotation as the only
@@ -16,9 +16,9 @@ import Foundation
 /// the user needs to see distinct scenery sweep past at each segment. By
 /// separating journey from theme we can:
 ///   1. Keep the existing free freshwater visual exactly (it's just
-///      `freshwater_drift`, the default journey for that theme).
+///      `freshwater-drift`, the default journey for that theme).
 ///   2. Sell additional journeys per theme as premium content (e.g.
-///      `coral_reef_dive` for tropical reef, `titanic_descent` for deep sea).
+///      `coral-reef-dive` for tropical reef, `titanic-descent` for deep sea).
 ///   3. Let a single keyframe carry distinct gradients, scenery, particle
 ///      layers, and lighting at each segment — not just a hue shift.
 ///
@@ -38,7 +38,8 @@ import Foundation
 /// ignore it at render time.
 public struct Journey: Identifiable, Hashable, Codable, Sendable {
 
-    /// Stable snake_case identifier. Captured into `Tank.journeyID` at tank
+    /// Stable kebab-case identifier (matches the `Species.id` convention).
+    /// Captured into `Tank.journeyID` at tank
     /// creation and into `GalleryRecord.journeyID` at archive time. Never
     /// change a journey's id after it ships; introduce a new id and a
     /// migration mapping if visual identity needs to change drastically.
@@ -270,7 +271,7 @@ public struct Keyframe: Hashable, Codable, Sendable {
 
 /// Coarse ambient-light cue used by future renderers. Stored on `Keyframe`
 /// so a journey's scene can shift from bright to dim across the bar (e.g.
-/// "deep_sea_descent" goes from `.dim` at segment 0 to `.abyssal` at
+/// "deep-sea-descent" goes from `.dim` at segment 0 to `.abyssal` at
 /// segment 5). v1 placeholder ignores this; declared up front so adding
 /// the SpriteKit renderer doesn't need a `Codable` migration.
 public enum LightingHint: String, Hashable, Codable, Sendable, CaseIterable {

@@ -80,7 +80,7 @@ struct JourneyPickerFeatureTests {
             .track(.init(
                 id: .themePickerJourneyViewed,
                 properties: [
-                    .theme:     .string("tropical_reef"),
+                    .theme:     .string("tropical-reef"),
                     .isPremium: .bool(false),
                 ]
             )),
@@ -89,7 +89,7 @@ struct JourneyPickerFeatureTests {
 
     // MARK: - journeyTapped: free journey always selectable
 
-    @Test("journeyTapped(freshwater_drift) selects regardless of entitlement; tracks selected with isPremium=false")
+    @Test("journeyTapped(freshwater-drift) selects regardless of entitlement; tracks selected with isPremium=false")
     func journeyTappedFreshwaterDriftAsFreeUserSelects() async {
         let recorder = RecordingAnalyticsProvider()
         let drift = BundledJourneyRepository.shared.defaultJourney(for: .freshwater)
@@ -121,7 +121,7 @@ struct JourneyPickerFeatureTests {
 
     // MARK: - journeyTapped: premium journey — locked path for free users
 
-    @Test("journeyTapped(tropical_reef_swim) when free → no selection, delegate(.subscribePromptTapped); tracks locked")
+    @Test("journeyTapped(tropical-reef-swim) when free → no selection, delegate(.subscribePromptTapped); tracks locked")
     func journeyTappedTropicalReefSwimWhenFreeEmitsDelegate() async {
         let recorder = RecordingAnalyticsProvider()
         let swim = BundledJourneyRepository.shared.defaultJourney(for: .tropicalReef)
@@ -142,7 +142,7 @@ struct JourneyPickerFeatureTests {
             .track(.init(
                 id: .themePickerJourneyLocked,
                 properties: [
-                    .theme:     .string("tropical_reef"),
+                    .theme:     .string("tropical-reef"),
                     .journeyId: .string(swim.id),
                 ]
             )),
@@ -151,7 +151,7 @@ struct JourneyPickerFeatureTests {
 
     // MARK: - journeyTapped: premium journey — unlocked for premium users
 
-    @Test("journeyTapped(deep_sea_descent) when premium selects; tracks selected with isPremium=true")
+    @Test("journeyTapped(deep-sea-descent) when premium selects; tracks selected with isPremium=true")
     func journeyTappedDeepSeaDescentWhenPremiumSelects() async {
         let recorder = RecordingAnalyticsProvider()
         let descent = BundledJourneyRepository.shared.defaultJourney(for: .deepSea)
@@ -178,7 +178,7 @@ struct JourneyPickerFeatureTests {
             .track(.init(
                 id: .themePickerJourneySelected,
                 properties: [
-                    .theme:     .string("deep_sea"),
+                    .theme:     .string("deep-sea"),
                     .journeyId: .string(descent.id),
                     .isPremium: .bool(true),
                 ]

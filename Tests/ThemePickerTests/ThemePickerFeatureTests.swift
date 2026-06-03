@@ -117,7 +117,7 @@ struct ThemePickerFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .themePickerLocked,
-                properties: [.theme: .string("tropical_reef")]
+                properties: [.theme: .string("tropical-reef")]
             )),
         ])
     }
@@ -140,7 +140,7 @@ struct ThemePickerFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .themePickerLocked,
-                properties: [.theme: .string("deep_sea")]
+                properties: [.theme: .string("deep-sea")]
             )),
         ])
     }
@@ -169,7 +169,7 @@ struct ThemePickerFeatureTests {
             .track(.init(
                 id: .themePickerSelected,
                 properties: [
-                    .theme:     .string("tropical_reef"),
+                    .theme:     .string("tropical-reef"),
                     .isPremium: .bool(true),
                 ]
             )),
@@ -198,7 +198,7 @@ struct ThemePickerFeatureTests {
             .track(.init(
                 id: .themePickerSelected,
                 properties: [
-                    .theme:     .string("deep_sea"),
+                    .theme:     .string("deep-sea"),
                     .isPremium: .bool(true),
                 ]
             )),
@@ -230,7 +230,7 @@ struct ThemePickerFeatureTests {
             .track(.init(
                 id: .themePickerSelected,
                 properties: [
-                    .theme:     .string("deep_sea"),
+                    .theme:     .string("deep-sea"),
                     .isPremium: .bool(true),
                 ]
             )),

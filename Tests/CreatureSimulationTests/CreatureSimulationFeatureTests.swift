@@ -850,13 +850,13 @@ extension CreatureSimulationFeatureTests {
         GrowthStage(id: "mature",    nameKey: "GrowthStage.Mature"),
     ]
 
-    /// Bundled freshwater_drift journey shape, hand-rolled so this test
+    /// Bundled freshwater-drift journey shape, hand-rolled so this test
     /// target doesn't need to import `AppDependencies` (which would pull
     /// in HealthKit and other heavy framework deps just to read a constant
     /// journey catalog). Field shape matches `BundledJourneyRepository`'s
-    /// freshwater_drift exactly.
+    /// freshwater-drift exactly.
     fileprivate static let freshwaterDrift = Journey(
-        id: "freshwater_drift",
+        id: "freshwater-drift",
         theme: .freshwater,
         keyframes: (0...5).map { segment in
             let progress = Double(segment) / 5.0
@@ -891,7 +891,7 @@ extension CreatureSimulationFeatureTests {
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,
             companionSpecies: species,
-            journeyID: "freshwater_drift",
+            journeyID: "freshwater-drift",
             // n stages → n-1 water segments (mirrors TankFeature.beginNewTank).
             waterSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: 5,

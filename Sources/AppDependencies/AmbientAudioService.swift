@@ -12,8 +12,8 @@ import Foundation
 ///
 /// Loops bundle per-journey by id — `<journeyID>.m4a` under this target's
 /// `Resources/Audio/`. A journey that ships no file plays nothing (graceful
-/// no-op); only `freshwater_drift` ships audio today, so every other journey is
-/// silent until its loop lands.
+/// no-op); `freshwater-drift` and `quiet-pond` ship audio today, so every
+/// other journey is silent until its loop lands.
 ///
 /// Playback uses `AVAudioPlayerNode` + a pre-decoded PCM buffer scheduled with
 /// `.loops`, which is sample-accurate gapless — it preserves the crossfade seam

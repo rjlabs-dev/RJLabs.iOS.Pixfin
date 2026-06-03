@@ -11,9 +11,9 @@ import Foundation
 //     let store = TestStore(...) { Feature() } withDependencies: {
 //         $0.ambientAudioService = audio
 //     }
-//     await store.send(.sceneVisibilityChanged(true)) { $0.isSceneVisible = true; $0.audioJourneyID = "freshwater_drift" }
+//     await store.send(.sceneVisibilityChanged(true)) { $0.isSceneVisible = true; $0.audioJourneyID = "freshwater-drift" }
 //     await store.finish()
-//     #expect(await audio.calls == [.play(journeyID: "freshwater_drift")])
+//     #expect(await audio.calls == [.play(journeyID: "freshwater-drift")])
 //
 // `await store.finish()` flushes the fire-and-forget `.run` audio effect
 // before the assertion reads `calls`.
