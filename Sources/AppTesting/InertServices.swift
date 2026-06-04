@@ -152,3 +152,10 @@ public struct InertAmbientAudioService: AmbientAudioService {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
 }
+
+public struct InertSoundEffectService: SoundEffectService {
+    public init() {}
+    public func play(_ name: String) async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+}

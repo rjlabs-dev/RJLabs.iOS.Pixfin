@@ -223,3 +223,10 @@ public struct UnimplementedAmbientAudioService: AmbientAudioService {
         Issue.record("AmbientAudioService.stop should not be called in this test")
     }
 }
+
+public struct UnimplementedSoundEffectService: SoundEffectService {
+    public init() {}
+    public func play(_ name: String) async {
+        Issue.record("SoundEffectService.play should not be called in this test (name: \(name))")
+    }
+}

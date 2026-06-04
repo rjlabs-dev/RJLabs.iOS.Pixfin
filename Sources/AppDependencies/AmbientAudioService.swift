@@ -12,8 +12,9 @@ import Foundation
 ///
 /// Loops bundle per-journey by id — `<journeyID>.m4a` under this target's
 /// `Resources/Audio/`. A journey that ships no file plays nothing (graceful
-/// no-op); `freshwater-drift` and `quiet-pond` ship audio today, so every
-/// other journey is silent until its loop lands.
+/// no-op). All eight v1 journeys ship a loop, plus a non-journey
+/// `tank-complete` celebration loop played on the finished-tank scene (see
+/// `AmbientAudioID`).
 ///
 /// Playback uses `AVAudioPlayerNode` + a pre-decoded PCM buffer scheduled with
 /// `.loops`, which is sample-accurate gapless — it preserves the crossfade seam
@@ -31,6 +32,16 @@ public protocol AmbientAudioService: Sendable {
 
     /// Stop playback.
     func stop() async
+}
+
+/// Bundled ambient-loop ids that are NOT journeys. The service plays any
+/// `<id>.m4a` in `Resources/Audio/` by id — journeys pass their `Journey.id`;
+/// these constants name the non-journey loops.
+public enum AmbientAudioID {
+    /// Celebration loop for the finished-tank scene (`tank-complete.m4a`),
+    /// played in place of the journey ambience while the completed scene is
+    /// shown. Not a journey id.
+    public static let tankComplete = "tank-complete"
 }
 
 public actor AmbientAudioServiceImpl: AmbientAudioService {

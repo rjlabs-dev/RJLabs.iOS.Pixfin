@@ -73,8 +73,9 @@ public struct TankFeature {
         /// Backgrounding stops the ambient loops; returning resumes them.
         public var isForeground: Bool
 
-        /// Journey id the ambient audio is currently playing, or nil when
-        /// stopped. Lets the reducer emit a play/stop effect only on a real
+        /// Loop id the ambient audio is currently playing — a journey id, or
+        /// the celebration loop on a completed tank — or nil when stopped.
+        /// Lets the reducer emit a play/stop effect only on a real
         /// transition (became visible, backgrounded, journey changed) rather
         /// than on every lifecycle tick. Bookkeeping only — the audio service
         /// is the source of truth for what is actually sounding.
@@ -254,6 +255,7 @@ public struct TankFeature {
     @Dependency(\.sharingService)        var sharingService
     @Dependency(\.journeyRepository)     var journeyRepository
     @Dependency(\.ambientAudioService)   var ambientAudioService
+    @Dependency(\.soundEffectService)    var soundEffectService
     @Dependency(\.date.now)              var now
     @Dependency(\.uuid)                  var uuid
 
@@ -263,6 +265,26 @@ public struct TankFeature {
         BindingReducer()
         Scope(state: \.progression, action: \.progression) { ProgressionFeature() }
         Scope(state: \.simulation,  action: \.simulation)  { CreatureSimulationFeature() }
+            // A reaction starting — a tap blip, a double-tap fart, or a periodic
+            // celebration beat — flips `simulation.activeReaction` non-nil. Play
+            // that reaction's one-shot SFX over the ambient bed. Gated on the
+            // same predicate as the ambient loop (sound on + scene visible +
+            // foregrounded) so an off-screen or backgrounded celebration beat
+            // stays silent. CreatureSimulation owns the reaction lifecycle but is
+            // kept free of audio/AppDependencies deps, so playback is
+            // orchestrated here, where the sound service and the `soundEnabled`
+            // flag already live.
+            .onChange(of: \.simulation.activeReaction) { _, reaction in
+                Reduce { state, _ in
+                    guard
+                        let reaction,
+                        state.soundEnabled, state.isSceneVisible, state.isForeground
+                    else { return .none }
+                    return .run { [soundEffectService] _ in
+                        await soundEffectService.play(reaction.soundEffectName)
+                    }
+                }
+            }
         Scope(state: \.errorAlert,  action: \.errorAlert)  { ErrorAlert() }
 
         Reduce { state, action in
@@ -563,10 +585,17 @@ extension TankFeature {
             }
 
             let completedTank = state.currentTank ?? archived
+            // Switch ambient audio from the journey loop to the celebration
+            // loop now that the tank reads as completed. The journey id is
+            // unchanged at completion, so the view's journey-change reevaluate
+            // never fires — this reducer-level switch is the only thing that
+            // flips it. A no-op when sound is off or the scene isn't visible.
+            let audioEffect = updateAmbientAudio(state: &state)
             return .merge(
                 pushEffect,
                 reviewEffect,
                 hapticEffect,
+                audioEffect,
                 // In-scene bloom. Covers the steps-bar-lands-second case
                 // (creature already mature, no fresh stage advance fires
                 // here); the water-bar-lands-second case already played the
@@ -647,7 +676,7 @@ extension TankFeature {
     /// silence inside the service).
     fileprivate func updateAmbientAudio(state: inout State) -> Effect<Action> {
         let desired: String? = (state.soundEnabled && state.isSceneVisible && state.isForeground)
-            ? state.currentTank?.journeyID
+            ? state.currentTank.map { $0.isCompleted ? AmbientAudioID.tankComplete : $0.journeyID }
             : nil
         guard desired != state.audioJourneyID else { return .none }
         state.audioJourneyID = desired

@@ -1,0 +1,141 @@
+import AVFoundation
+import Dependencies
+import Foundation
+
+/// Plays short, fire-and-forget sound effects — the creature's reaction blips —
+/// layered over whatever ambient loop is already playing.
+///
+/// Deliberately separate from `AmbientAudioService`: that one owns a single
+/// seamless *loop*; these are *one-shots* that must be able to overlap both the
+/// ambient bed and a still-ringing previous effect. So this service runs its own
+/// `AVAudioEngine` with a small pool of player voices (round-robin), rather than
+/// the ambient service's single looping node.
+///
+/// Effects bundle by basename — `<name>.m4a` under this target's
+/// `Resources/Audio/` (e.g. `"reaction-leap"`). A name with no bundled file is a
+/// graceful no-op. The session is `.ambient` + `.mixWithOthers` (matching the
+/// ambient bed), so a ring/silent-switched phone stays silent and the OS mixes
+/// these over any ambient loop. Gating (sound on, scene visible, foregrounded)
+/// is the caller's job — `Tank` already owns that predicate for the ambient bed.
+public protocol SoundEffectService: Sendable {
+
+    /// Play the bundled one-shot named `name` (a file basename, no extension).
+    /// Fire-and-forget: returns as soon as the sound is scheduled, never waits
+    /// for it to finish. A no-op when the file is absent or playback can't start.
+    func play(_ name: String) async
+}
+
+public actor SoundEffectServiceImpl: SoundEffectService {
+
+    /// Playback level for one-shots. The reaction cues are mastered hotter than
+    /// the ambient loops (≈−20 LUFS vs ≈−29) so a tap reads clearly, and they
+    /// play *on top of* the ambient bed (itself ~−6 dB) — so a touch under unity
+    /// keeps them noticeable without startling. Tune here, once, like
+    /// `AmbientAudioServiceImpl.ambientVolume`.
+    private static let effectVolume: Float = 0.6
+
+    /// A few voices so a new reaction can start while a previous cue's tail is
+    /// still ringing. Reactions are gated one-at-a-time in the reducer, so
+    /// overlap is rare — a small round-robin pool is plenty.
+    private static let voiceCount = 4
+
+    private let engine = AVAudioEngine()
+    private let voices: [AVAudioPlayerNode]
+    private var connected = false
+    private var sessionConfigured = false
+    private var nextVoice = 0
+    private var cache: [String: AVAudioPCMBuffer] = [:]
+
+    public init() {
+        voices = (0 ..< Self.voiceCount).map { _ in AVAudioPlayerNode() }
+        for voice in voices { engine.attach(voice) }
+    }
+
+    public func play(_ name: String) async {
+        guard let buffer = buffer(for: name) else { return }
+        configureSession()
+        connect(format: buffer.format)
+        guard startIfNeeded() else { return }
+
+        let voice = voices[nextVoice]
+        nextVoice = (nextVoice + 1) % voices.count
+        voice.stop()                       // reset this voice's queue + render clock
+        voice.volume = Self.effectVolume
+        voice.scheduleBuffer(buffer, at: nil, completionHandler: nil)
+        voice.play()
+    }
+
+    /// Wires every voice into the mixer once, using the first effect's format.
+    /// All reaction cues share one format (48 kHz stereo), so a single
+    /// connection serves every one-shot.
+    private func connect(format: AVAudioFormat) {
+        guard !connected else { return }
+        connected = true
+        for voice in voices {
+            engine.connect(voice, to: engine.mainMixerNode, format: format)
+        }
+    }
+
+    private func startIfNeeded() -> Bool {
+        guard !engine.isRunning else { return true }
+        do {
+            try engine.start()
+            return true
+        } catch {
+            // Sound effects are non-essential — fail soft, never surface.
+            return false
+        }
+    }
+
+    /// Decodes (and caches) a bundled one-shot into a PCM buffer. Returns `nil`
+    /// (→ silence) when the file is absent or unreadable, so an unshipped cue
+    /// degrades to no sound rather than a crash.
+    private func buffer(for name: String) -> AVAudioPCMBuffer? {
+        if let cached = cache[name] { return cached }
+        guard
+            let url = Bundle.module.url(forResource: name, withExtension: "m4a"),
+            let file = try? AVAudioFile(forReading: url),
+            let buffer = AVAudioPCMBuffer(
+                pcmFormat: file.processingFormat,
+                frameCapacity: AVAudioFrameCount(file.length)
+            ),
+            (try? file.read(into: buffer)) != nil
+        else { return nil }
+        cache[name] = buffer
+        return buffer
+    }
+
+    private func configureSession() {
+        guard !sessionConfigured else { return }
+        sessionConfigured = true
+        #if os(iOS)
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.ambient, options: [.mixWithOthers])
+        try? session.setActive(true)
+        #endif
+    }
+}
+
+extension DependencyValues {
+
+    public var soundEffectService: any SoundEffectService & Sendable {
+        get { self[SoundEffectServiceKey.self] }
+        set { self[SoundEffectServiceKey.self] = newValue }
+    }
+
+    public enum SoundEffectServiceKey: DependencyKey {
+        public static let liveValue: any SoundEffectService & Sendable = SoundEffectServiceImpl()
+        /// Silent no-op for tests, so a reducer/snapshot test that incidentally
+        /// hits the playback path (e.g. a sound-on celebration beat) gets nothing
+        /// rather than a real `AVAudioEngine`. Tests that assert *which* effects
+        /// fire override with `RecordingSoundEffectService` (AppTesting).
+        public static let testValue: any SoundEffectService & Sendable = NoopSoundEffectService()
+    }
+}
+
+/// Silent default backing `SoundEffectServiceKey.testValue`. Lives here (not
+/// AppTesting) so the dependency ships a safe test default without inverting the
+/// AppDependencies → AppTesting layering.
+private struct NoopSoundEffectService: SoundEffectService {
+    func play(_ name: String) async {}
+}

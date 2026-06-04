@@ -435,6 +435,104 @@ struct TankFeatureTests {
         #expect(await spy.celebrateCount == 1)
     }
 
+    @Test("completing a tank with sound on switches the ambient loop to the celebration cue")
+    func tankCompletedSwitchesAudioToCelebration() async {
+        let active = Self.activeTank(waterLogCount: 15)
+        let audio = RecordingAmbientAudioService()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: active,
+            lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
+            soundEnabled: true,
+            notificationsService: PassthroughNotificationsService(),
+            hapticsService: SpyHapticsService(),
+            ambientAudioService: audio,
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // Becoming visible starts the active journey's loop.
+        await store.send(.sceneVisibilityChanged(true)) {
+            $0.isSceneVisible = true
+            $0.audioJourneyID = active.journeyID
+        }
+
+        // Completion flips the loop to the celebration cue — the journey id is
+        // unchanged at completion, so the reducer-level switch in the
+        // tankCompleted handler is the only thing that does it.
+        await store.send(.progression(.delegate(.tankCompleted))) {
+            $0.audioJourneyID = AmbientAudioID.tankComplete
+        }
+
+        // Settle the completion bloom + celebration-beat loop (their own
+        // behavior is asserted in tankCompletedFiresHapticAndBloom; here we
+        // only care about the audio switch).
+        await store.receive(\.simulation.completionBloom)
+        await store.receive(\.delegate.tankCompleted)
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.simulation.stageTransitionFinished)
+        await store.send(.reduceMotionChanged(true))
+        await clock.advance(by: .seconds(CreatureSimulationFeature.celebrationBeatInterval))
+        await store.receive(\.simulation.celebrationBeat)
+        await store.finish()
+
+        #expect(await audio.calls == [
+            .play(journeyID: active.journeyID),
+            .play(journeyID: AmbientAudioID.tankComplete),
+        ])
+    }
+
+    // MARK: - Reaction sound effects
+
+    @Test("a creature reaction plays its one-shot effect when the scene is audible")
+    func reactionPlaysSoundEffectWhenAudible() async {
+        let active = Self.activeTank(waterLogCount: 3)
+        let sfx = RecordingSoundEffectService()
+        let store = Self.makeStore(
+            currentTank: active,
+            soundEnabled: true,
+            // Recording (not the default Inert) so the ambient `play` that
+            // becoming-visible kicks off completes instead of suspending forever.
+            ambientAudioService: RecordingAmbientAudioService(),
+            soundEffectService: sfx
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // Sound on + visible + foregrounded (default) = the scene is audible.
+        await store.send(.sceneVisibilityChanged(true)) {
+            $0.isSceneVisible = true
+            $0.audioJourneyID = active.journeyID
+        }
+        // Double-tap is the one deterministic reaction (.fart) — no RNG needed;
+        // it flips `simulation.activeReaction`, which the Tank `onChange` hook
+        // turns into a one-shot play.
+        await store.send(.simulation(.creatureDoubleTapped))
+        await store.finish()
+
+        #expect(await sfx.calls == [.play(name: "reaction-fart")])
+    }
+
+    @Test("a creature reaction is silent when sound is off")
+    func reactionSilentWhenSoundOff() async {
+        let active = Self.activeTank(waterLogCount: 3)
+        let sfx = RecordingSoundEffectService()
+        let store = Self.makeStore(
+            currentTank: active,
+            soundEnabled: false,
+            soundEffectService: sfx
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // Visible + foregrounded, but sound is off → the gate suppresses it (and
+        // sound-off means no ambient `play` fires, so the default Inert ambient
+        // service is never touched).
+        await store.send(.sceneVisibilityChanged(true)) { $0.isSceneVisible = true }
+        await store.send(.simulation(.creatureDoubleTapped))
+        await store.finish()
+
+        #expect(await sfx.calls == [])
+    }
+
     // MARK: - Ambient audio lifecycle
 
     @Test("becoming visible while foregrounded with a tank plays that journey's loops")
@@ -640,6 +738,7 @@ extension TankFeatureTests {
         hapticsService: any HapticsService = InertHapticsService(),
         sharingService: any SharingService & Sendable = InertSharingService(),
         ambientAudioService: any AmbientAudioService & Sendable = InertAmbientAudioService(),
+        soundEffectService: any SoundEffectService & Sendable = InertSoundEffectService(),
         continuousClock: any Clock<Duration> = ImmediateClock(),
         recorder: RecordingAnalyticsProvider? = nil
     ) -> TestStoreOf<TankFeature> {
@@ -663,6 +762,7 @@ extension TankFeatureTests {
             $0.hapticsService       = hapticsService
             $0.sharingService       = sharingService
             $0.ambientAudioService  = ambientAudioService
+            $0.soundEffectService   = soundEffectService
             $0.speciesRepository    = UnimplementedSpeciesRepository()
             // Journey is passed in explicitly via `.newTankConfirmed` now
             // (post Journey-Picker step). The reducer no longer calls

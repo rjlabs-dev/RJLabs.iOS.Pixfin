@@ -54,8 +54,8 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
 
     /// Double-tap easter egg — the creature "farts" a bubble burst from
     /// its rear with a small recoil nudge. Species-agnostic, **never in
-    /// the tap pool** (the only bubble-emitting reaction); a sound effect
-    /// hooks onto this case once the audio asset ships.
+    /// the tap pool** (the only bubble-emitting reaction). Plays the
+    /// `reaction-fart` cue like every other case (see `soundEffectName`).
     case fart
 
     /// The single-tap random pool — every reaction except `fart` (which
@@ -103,6 +103,28 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
         case .bob:           return .milliseconds(1100)
         case .loop:          return .milliseconds(820)
         case .fart:          return .milliseconds(950)
+        }
+    }
+
+    /// Basename of the one-shot sound effect this reaction plays (no
+    /// extension) — bundled as `<name>.m4a` in `AppDependencies`'
+    /// `Resources/Audio/`. Kebab-cased to match the asset convention, so it is
+    /// deliberately NOT `rawValue` (which is camelCase): `startleRecoil` →
+    /// `"reaction-startle-recoil"`. `Tank` resolves and plays it through
+    /// `SoundEffectService` the moment a reaction begins; the cues are mastered
+    /// a touch hotter than the ambient bed so a touch reads clearly over it.
+    public var soundEffectName: String {
+        switch self {
+        case .leap:          return "reaction-leap"
+        case .dart:          return "reaction-dart"
+        case .flip:          return "reaction-flip"
+        case .wiggle:        return "reaction-wiggle"
+        case .boop:          return "reaction-boop"
+        case .startleRecoil: return "reaction-startle-recoil"
+        case .curiousTilt:   return "reaction-curious-tilt"
+        case .bob:           return "reaction-bob"
+        case .loop:          return "reaction-loop"
+        case .fart:          return "reaction-fart"
         }
     }
 }
