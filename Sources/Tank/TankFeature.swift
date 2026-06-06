@@ -285,6 +285,20 @@ public struct TankFeature {
                     }
                 }
             }
+            // A growth-stage advance — or the completion bloom, which reuses the
+            // same transition — flips `simulation.activeStageTransition` non-nil.
+            // Play the one-shot stage-up flourish, gated like the reaction cue.
+            .onChange(of: \.simulation.activeStageTransition) { _, transition in
+                Reduce { state, _ in
+                    guard
+                        transition != nil,
+                        state.soundEnabled, state.isSceneVisible, state.isForeground
+                    else { return .none }
+                    return .run { [soundEffectService] _ in
+                        await soundEffectService.play(SoundEffectID.stageUp)
+                    }
+                }
+            }
         Scope(state: \.errorAlert,  action: \.errorAlert)  { ErrorAlert() }
 
         Reduce { state, action in
@@ -903,6 +917,14 @@ public struct TankView: View {
             store.send(.foregroundChanged(phase == .active))
         }
         .onChange(of: store.currentTank?.journeyID) { _, _ in
+            store.send(.ambientAudioReevaluate)
+        }
+        .onChange(of: store.soundEnabled) { _, _ in
+            // Sound can be toggled from OUTSIDE this scene — the Settings SOUND
+            // toggle writes the same `.soundEnabled` shared key without routing
+            // through `.soundToggled`. React to it so the loop starts/stops
+            // immediately, instead of waiting for the next lifecycle event (the
+            // in-scene speaker already reevaluates inside `.soundToggled`).
             store.send(.ambientAudioReevaluate)
         }
         .onAppear { store.send(.sceneVisibilityChanged(true)) }

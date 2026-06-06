@@ -25,6 +25,15 @@ public protocol SoundEffectService: Sendable {
     func play(_ name: String) async
 }
 
+/// Bundled one-shot effect names that aren't per-reaction. Reaction cues resolve
+/// their own file from `Reaction.soundEffectName`; these constants name the rest.
+public enum SoundEffectID {
+    /// Growth-stage transition flourish (`stage-up.m4a`), played when the
+    /// creature advances a growth stage — and on the completion bloom, which
+    /// reuses the same transition.
+    public static let stageUp = "stage-up"
+}
+
 public actor SoundEffectServiceImpl: SoundEffectService {
 
     /// Playback level for one-shots. The reaction cues are mastered hotter than

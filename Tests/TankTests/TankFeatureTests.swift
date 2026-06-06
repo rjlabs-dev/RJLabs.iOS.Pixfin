@@ -533,6 +533,35 @@ struct TankFeatureTests {
         #expect(await sfx.calls == [])
     }
 
+    // MARK: - Stage-transition sound effect
+
+    @Test("a growth-stage transition with sound on plays the stage-up cue")
+    func stageTransitionPlaysStageUp() async {
+        let active = Self.activeTank(waterLogCount: 3)
+        let sfx = RecordingSoundEffectService()
+        let store = Self.makeStore(
+            currentTank: active,
+            soundEnabled: true,
+            // Recording so the ambient `play` from becoming visible completes.
+            ambientAudioService: RecordingAmbientAudioService(),
+            soundEffectService: sfx
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true)) {
+            $0.isSceneVisible = true
+            $0.audioJourneyID = active.journeyID
+        }
+        // A growth-stage advance flips `activeStageTransition` non-nil, which the
+        // Tank hook turns into the one-shot stage-up flourish. (The default
+        // ImmediateClock fires the transition timer right away and clears it, but
+        // the nil->non-nil edge already played the cue.)
+        await store.send(.simulation(.stageAdvanced(stage: Self.goldfish.growthStages[1], index: 1)))
+        await store.finish()
+
+        #expect(await sfx.calls == [.play(name: "stage-up")])
+    }
+
     // MARK: - Ambient audio lifecycle
 
     @Test("becoming visible while foregrounded with a tank plays that journey's loops")
@@ -551,6 +580,29 @@ struct TankFeatureTests {
             $0.audioJourneyID = active.journeyID
         }
         await store.finish()
+        #expect(await audio.calls == [.play(journeyID: active.journeyID)])
+    }
+
+    @Test("enabling sound from outside the scene starts the loop on reevaluate")
+    func ambientStartsWhenSoundEnabledExternally() async {
+        let active = Self.activeTank(waterLogCount: 3)
+        let audio = RecordingAmbientAudioService()
+        let store = Self.makeStore(currentTank: active, soundEnabled: false, ambientAudioService: audio)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // Visible + foregrounded, but sound is off → nothing plays yet.
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.audioJourneyID == nil)
+
+        // Sound enabled from OUTSIDE the tank (the Settings toggle writes the same
+        // shared key without routing through `.soundToggled`). The view's
+        // onChange(soundEnabled) bridges that to a reevaluate — which must start
+        // the loop. Regression: there was previously no such reevaluate, so the
+        // loop stayed silent until the in-scene speaker was toggled off then on.
+        store.state.$soundEnabled.withLock { $0 = true }
+        await store.send(.ambientAudioReevaluate)
+        await store.finish()
+
         #expect(await audio.calls == [.play(journeyID: active.journeyID)])
     }
 
@@ -738,7 +790,11 @@ extension TankFeatureTests {
         hapticsService: any HapticsService = InertHapticsService(),
         sharingService: any SharingService & Sendable = InertSharingService(),
         ambientAudioService: any AmbientAudioService & Sendable = InertAmbientAudioService(),
-        soundEffectService: any SoundEffectService & Sendable = InertSoundEffectService(),
+        // Completing default (not Inert): the reaction + stage-transition SFX
+        // hooks fire incidentally in sound-on tests (a celebration beat, the
+        // completion bloom), and a suspend-forever stub would hang store.finish().
+        // Tests that assert which effects fire pass their own recorder.
+        soundEffectService: any SoundEffectService & Sendable = RecordingSoundEffectService(),
         continuousClock: any Clock<Duration> = ImmediateClock(),
         recorder: RecordingAnalyticsProvider? = nil
     ) -> TestStoreOf<TankFeature> {
