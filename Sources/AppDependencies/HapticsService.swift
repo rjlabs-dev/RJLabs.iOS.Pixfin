@@ -1,6 +1,11 @@
 import Dependencies
 import Foundation
+
+#if os(iOS)
 import UIKit
+#elseif os(watchOS)
+import WatchKit
+#endif
 
 /// Wraps UIKit haptic feedback. Kept as a `@Dependency` so reducers fire
 /// haptics through an effect (never inline) and tests can suppress them
@@ -19,6 +24,7 @@ public struct HapticsServiceImpl: HapticsService {
 
     @MainActor
     public func celebrate() async {
+        #if os(iOS)
         let notification = UINotificationFeedbackGenerator()
         notification.prepare()
         notification.notificationOccurred(.success)
@@ -26,6 +32,12 @@ public struct HapticsServiceImpl: HapticsService {
         let impact = UIImpactFeedbackGenerator(style: .soft)
         impact.prepare()
         impact.impactOccurred(intensity: 0.85)
+        #elseif os(watchOS)
+        // watchOS routes haptics through the Taptic engine, not UIKit feedback
+        // generators. `.success` is the closest analogue to the iOS
+        // success-notification + soft-impact celebration pairing.
+        WKInterfaceDevice.current().play(.success)
+        #endif
     }
 }
 

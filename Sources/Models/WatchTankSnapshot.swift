@@ -1,0 +1,74 @@
+import Foundation
+
+/// Immutable projection of the phone's gameplay state, shipped to the watch
+/// over `WatchSyncService` (WCSession).
+///
+/// App Group containers do **not** cross the watch ⇄ phone device boundary, so
+/// the phone — the source of truth — pushes this snapshot and the watch (and
+/// its complication) render from it. The snapshot embeds the active `Tank`
+/// rather than pre-flattened display values: the watch derives bar segments,
+/// growth stage, and the creature sprite from it via `ProgressionBudgets`,
+/// reusing the *exact* phone-side logic so the two surfaces can never drift.
+/// The few values not derivable from `Tank` alone — the lifetime counters,
+/// today's count, and the day number — ride along.
+public struct WatchTankSnapshot: Equatable, Codable, Sendable {
+
+    /// The active in-progress tank, or `nil` when the user has no tank yet
+    /// (fresh install, or between completing one and starting the next).
+    public var tank: Tank?
+
+    /// Latest cumulative HealthKit step count. The watch computes the per-tank
+    /// steps-bar delta as `currentLifetimeSteps - tank.tankStartStepsSnapshot`,
+    /// mirroring `TankFeature`.
+    public var currentLifetimeSteps: Int
+
+    /// Count of water logs recorded today — drives the watch's water page
+    /// "today" readout (the bar itself comes from `tank.waterLogs`).
+    public var todayWaterCount: Int
+
+    /// 1-based day counter for the active tank (`0` when there's no tank),
+    /// computed phone-side so the watch glance needn't read the clock.
+    public var dayNumber: Int
+
+    /// Lifetime count of matured creatures (== completed tanks).
+    public var creaturesRaised: Int
+
+    /// Number of distinct active days — the "Days active" pill.
+    public var daysActive: Int
+
+    /// When the phone built this snapshot. Lets the watch keep the newer of two
+    /// deliveries and decide whether to supersede its optimistic state.
+    public var generatedAt: Date
+
+    public init(
+        tank: Tank?,
+        currentLifetimeSteps: Int,
+        todayWaterCount: Int,
+        dayNumber: Int,
+        creaturesRaised: Int,
+        daysActive: Int,
+        generatedAt: Date
+    ) {
+        self.tank = tank
+        self.currentLifetimeSteps = currentLifetimeSteps
+        self.todayWaterCount = todayWaterCount
+        self.dayNumber = dayNumber
+        self.creaturesRaised = creaturesRaised
+        self.daysActive = daysActive
+        self.generatedAt = generatedAt
+    }
+
+    /// The "no data yet" snapshot — what the watch shows before its first
+    /// delivery from the phone.
+    public static let empty = WatchTankSnapshot(
+        tank: nil,
+        currentLifetimeSteps: 0,
+        todayWaterCount: 0,
+        dayNumber: 0,
+        creaturesRaised: 0,
+        daysActive: 0,
+        generatedAt: .distantPast
+    )
+
+    public var hasActiveTank: Bool { tank != nil }
+}

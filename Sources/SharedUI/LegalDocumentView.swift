@@ -102,7 +102,9 @@ public struct LegalDocumentView: View {
         }
         .background(.background)
         .navigationTitle(Text(document.navigationTitleKey, bundle: .module))
+        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+        #endif
     }
 }
 

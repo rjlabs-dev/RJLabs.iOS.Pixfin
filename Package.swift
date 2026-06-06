@@ -5,7 +5,8 @@ let package = Package(
     name: "Pixfin",
     defaultLocalization: "en",
     platforms: [
-        .iOS(.v26)
+        .iOS(.v26),
+        .watchOS(.v26)
     ],
     products: [
         .library(name: "Models",              targets: ["Models"]),
@@ -28,6 +29,7 @@ let package = Package(
         .library(name: "Tank",                targets: ["Tank"]),
         .library(name: "AppRoot",             targets: ["AppRoot"]),
         .library(name: "Root",                targets: ["Root"]),
+        .library(name: "WatchUI",             targets: ["WatchUI"]),
     ],
     dependencies: [
         .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.25.5"),
@@ -294,6 +296,30 @@ let package = Package(
             ]
         ),
 
+        // MARK: Watch
+
+        // watchOS feature layer — the watch's reducers + SwiftUI views.
+        // Consumed only by the thin `Watch/` Xcode target (which mounts
+        // `WatchAppView`), mirroring how the iOS app mounts `Root`. Depends on
+        // the same reducers the phone uses (WaterLog, HealthSync) plus the
+        // pure progression rules; the iOS-only views in those targets are
+        // `#if os(iOS)`-guarded so this target compiles for watchOS.
+        .target(
+            name: "WatchUI",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "Analytics",
+                "WaterLog",
+                "HealthSync",
+                "Progression",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
         // MARK: Tests
 
         .testTarget(name: "ModelsTests",       dependencies: ["Models"]),
@@ -478,6 +504,18 @@ let package = Package(
                 "Paywall",
                 "CreatureSimulation",
                 "CreatureDetail",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+                .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
+            name: "WatchUITests",
+            dependencies: [
+                "WatchUI",
+                "Models",
+                "AppDependencies",
+                "AppTesting",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
                 .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),

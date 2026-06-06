@@ -230,3 +230,21 @@ public struct UnimplementedSoundEffectService: SoundEffectService {
         Issue.record("SoundEffectService.play should not be called in this test (name: \(name))")
     }
 }
+
+public struct UnimplementedWatchSyncService: WatchSyncService {
+    public init() {}
+    public func activate() async {
+        Issue.record("WatchSyncService.activate should not be called in this test")
+    }
+    public func pushSnapshot(_ snapshot: WatchTankSnapshot) async {
+        Issue.record("WatchSyncService.pushSnapshot should not be called in this test")
+    }
+    public func sendLogWater() async -> WatchLogDelivery {
+        Issue.record("WatchSyncService.sendLogWater should not be called in this test")
+        return .queued
+    }
+    public func events() -> AsyncStream<WatchSyncEvent> {
+        Issue.record("WatchSyncService.events should not be called in this test")
+        return AsyncStream { $0.finish() }
+    }
+}

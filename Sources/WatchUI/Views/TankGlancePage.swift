@@ -1,0 +1,107 @@
+import ComposableArchitecture
+import Models
+import Progression
+import SharedUI
+import SwiftUI
+
+/// Read-only glance at the active tank — the creature at its current stage, the
+/// water + steps progress rings (derived from the snapshot via the same
+/// `ProgressionBudgets` rules the phone uses, so the two surfaces can't drift),
+/// and a "Day N · stage" caption.
+struct TankGlancePage: View {
+
+    let store: StoreOf<WatchAppFeature>
+
+    var body: some View {
+        if let tank = store.snapshot.tank {
+            glance(
+                tank: tank,
+                lifetimeSteps: store.snapshot.currentLifetimeSteps,
+                dayNumber: store.snapshot.dayNumber
+            )
+        } else {
+            emptyState
+        }
+    }
+
+    private func glance(tank: Tank, lifetimeSteps: Int, dayNumber: Int) -> some View {
+        let species = tank.companionSpecies
+        let waterSegment = ProgressionBudgets.waterSegment(
+            logCount: tank.waterLogs.count,
+            tankOrdinal: tank.tankOrdinal,
+            segmentsPerBar: tank.waterSegmentsPerBar
+        )
+        let stepsSegment = ProgressionBudgets.stepsSegment(
+            stepDelta: lifetimeSteps - tank.tankStartStepsSnapshot,
+            tankOrdinal: tank.tankOrdinal,
+            segmentsPerBar: tank.stepsSegmentsPerBar
+        )
+        let stage = species.growthStage(forWaterSegment: waterSegment)
+
+        return VStack(spacing: 6) {
+            sprite(species: species, stage: stage)
+                .frame(height: 54)
+
+            Text(verbatim: tank.companionName.isEmpty ? species.id : tank.companionName)
+                .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+
+            HStack(spacing: 16) {
+                ring(value: waterSegment, total: tank.waterSegmentsPerBar, icon: "drop.fill", tint: .cyan)
+                ring(value: stepsSegment, total: tank.stepsSegmentsPerBar, icon: "figure.walk", tint: .green)
+            }
+
+            caption(stage: stage, dayNumber: dayNumber)
+        }
+        .padding(.horizontal, 8)
+    }
+
+    @ViewBuilder
+    private func sprite(species: Species, stage: GrowthStage) -> some View {
+        if let art = species.image(.stage(stage)) {
+            art.resizable().scaledToFit()
+        } else {
+            Image(systemName: species.symbolPlaceholder)
+                .font(.system(size: 36, weight: .light))
+                .foregroundStyle(.secondary)
+                .symbolRenderingMode(.hierarchical)
+        }
+    }
+
+    private func ring(value: Int, total: Int, icon: String, tint: Color) -> some View {
+        Gauge(value: Double(value), in: 0...Double(max(1, total))) {
+            Image(systemName: icon)
+        }
+        .gaugeStyle(.accessoryCircularCapacity)
+        .tint(tint)
+    }
+
+    private func caption(stage: GrowthStage, dayNumber: Int) -> some View {
+        // Stage display names live in SharedUI's catalog (the same source the
+        // Encyclopedia + iOS mood label use), so resolve against `.sharedUI`.
+        let stageName = String(
+            localized: String.LocalizationValue(stage.nameKey),
+            bundle: .sharedUI
+        )
+        return Text("WatchApp.Glance.DayStage \(dayNumber) \(stageName)", bundle: .module)
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "fish")
+                .font(.system(size: 30))
+                .foregroundStyle(.secondary)
+                .symbolRenderingMode(.hierarchical)
+            Text("WatchApp.Glance.Empty", bundle: .module)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding()
+    }
+}

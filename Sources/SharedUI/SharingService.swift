@@ -58,8 +58,12 @@ public struct SharingServiceImpl: SharingService {
 
     @MainActor
     public func share(_ content: ShareContent) async {
+        #if os(iOS)
         guard let image = Self.renderImage(for: content) else { return }
         present([image])
+        #endif
+        // watchOS has no share-sheet surface — no-op. Sharing is iOS-only; the
+        // watch never renders or presents share cards.
     }
 
     /// Renders the card for `content` at share resolution. `internal` +
@@ -82,6 +86,7 @@ public struct SharingServiceImpl: SharingService {
         return renderer.uiImage
     }
 
+    #if os(iOS)
     @MainActor
     private func present(_ items: [Any]) {
         guard
@@ -104,6 +109,7 @@ public struct SharingServiceImpl: SharingService {
         }
         top.present(activity, animated: true)
     }
+    #endif
 }
 
 extension DependencyValues {

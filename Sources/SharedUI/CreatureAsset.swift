@@ -42,8 +42,14 @@ extension Species {
 
     /// `UIImage` for SpriteKit / `SKTexture` use. `nil` when the imageset
     /// hasn't shipped yet — callers fall back to `symbolPlaceholder`.
+    ///
+    /// Uses the `with:` (`UIImage.Configuration?`) initializer rather than
+    /// `compatibleWith:` (`UITraitCollection?`): the latter is iOS/tvOS-only,
+    /// while `with:` is available on watchOS too, and these sprites are
+    /// universal + mode-invariant so a nil configuration resolves the same
+    /// image on every platform.
     public func uiImage(_ kind: CreatureImageKind) -> UIImage? {
-        UIImage(named: assetName(kind), in: .module, compatibleWith: nil)
+        UIImage(named: assetName(kind), in: .module, with: nil)
     }
 
     /// SwiftUI `Image` for the asset, or `nil` when the imageset hasn't

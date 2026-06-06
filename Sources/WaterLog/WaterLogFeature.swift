@@ -210,6 +210,12 @@ extension WaterLogFeature {
 }
 
 // MARK: - View
+//
+// iOS-only. The watch drives `WaterLogFeature` (the reducer above) from its
+// own watchOS-native views in the `WatchUI` target — these SwiftUI views use
+// iOS-only chrome (navigation-bar title display mode, top-bar toolbar
+// placements, inset-grouped list style) that doesn't exist on watchOS.
+#if os(iOS)
 
 public struct WaterLogView: View {
 
@@ -354,3 +360,5 @@ private struct HydrationEntryRow: View {
         }
     }
 }
+
+#endif

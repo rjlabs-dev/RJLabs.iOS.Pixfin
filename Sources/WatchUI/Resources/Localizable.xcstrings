@@ -1,0 +1,61 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "WatchApp.Glance.DayStage %lld %@" : {
+      "comment" : "Watch tank-glance caption. %1 = day number, %2 = localized growth-stage name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %1$lld · %2$@"
+          }
+        }
+      }
+    },
+    "WatchApp.Glance.Empty" : {
+      "comment" : "Watch glance empty state shown when there is no active tank.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No active tank.\nStart one on your iPhone."
+          }
+        }
+      }
+    },
+    "WatchApp.Water.LogButton" : {
+      "comment" : "Watch primary action button: log a glass of water.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log Water"
+          }
+        }
+      }
+    },
+    "WatchApp.Water.Queued" : {
+      "comment" : "Transient hint when a watch log was queued because the phone was unreachable.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queued"
+          }
+        }
+      }
+    },
+    "WatchApp.Water.TodayLabel" : {
+      "comment" : "Caption under the watch today-water count.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "today"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

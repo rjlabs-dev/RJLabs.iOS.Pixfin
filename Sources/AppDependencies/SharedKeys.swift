@@ -145,3 +145,32 @@ extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
     }
 }
 #endif
+
+#if DEBUG
+extension SharedReaderKey where Self == InMemoryKey<[HydrationEntry]>.Default {
+
+    /// DEBUG: in-memory — resets every launch. See DEV NOTE above.
+    public static var hydrationLog: Self {
+        Self[.inMemory("hydrationLog"), default: []]
+    }
+}
+#else
+extension SharedReaderKey where Self == FileStorageKey<[HydrationEntry]>.Default {
+
+    /// Lifetime hydration log — the union of every water log across all tanks
+    /// (the per-tank slice lives on `Tank.waterLogs`). Written at log time,
+    /// never derived. `HydrationRepositoryImpl` is the sole reader/writer;
+    /// callers go through that repository, not this key directly.
+    ///
+    /// File-backed in the App Group container (so the widget can read it) and
+    /// on the CloudKit-mirroring path: when sync lands it flips to
+    /// `.cloudKitMirroredFileStorage` in one line and the repository is
+    /// untouched, so hydration history survives a delete + reinstall.
+    public static var hydrationLog: Self {
+        Self[
+            .fileStorage(AppGroup.containerURL.appending(path: "hydration-log.json")),
+            default: []
+        ]
+    }
+}
+#endif

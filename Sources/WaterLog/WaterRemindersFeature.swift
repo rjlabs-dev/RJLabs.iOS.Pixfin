@@ -301,6 +301,11 @@ extension URL {
 }
 
 // MARK: - View
+//
+// iOS-only — see the note in `WaterLogFeature`. The watch builds on
+// `WaterRemindersFeature` (the reducer above) rather than these iOS-chrome
+// views, which use toolbar placements and list styles absent on watchOS.
+#if os(iOS)
 
 public struct WaterRemindersView: View {
 
@@ -496,3 +501,5 @@ private struct ReminderRow: View {
         }
     }
 }
+
+#endif

@@ -13,7 +13,7 @@ import SwiftUI
 ///    plus twinkling glints, the calm-but-rich beauty of a sunlit tank.
 /// 3. **Aquatic celebration** — a livelier rising bubble stream + a tinted
 ///    rim halo. Pixfin's celebration vocabulary, never paper confetti
-///    (the §3.7.2 one-visual-language rule).
+///    (the one-visual-language rule).
 ///
 /// Reduce Motion: the pulse / drift / rise / twinkle are coherent optical
 /// flow, so under RM every animated layer collapses to an equally rich

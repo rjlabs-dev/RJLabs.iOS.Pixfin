@@ -159,3 +159,19 @@ public struct InertSoundEffectService: SoundEffectService {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
 }
+
+public struct InertWatchSyncService: WatchSyncService {
+    public init() {}
+    public func activate() async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+    public func pushSnapshot(_ snapshot: WatchTankSnapshot) async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+    public func sendLogWater() async -> WatchLogDelivery {
+        await withCheckedContinuation { (_: CheckedContinuation<WatchLogDelivery, Never>) in }
+    }
+    // Never-finishing stream: a consuming `for await` suspends forever, so no
+    // inbound event can mutate state mid-render.
+    public func events() -> AsyncStream<WatchSyncEvent> { AsyncStream { _ in } }
+}

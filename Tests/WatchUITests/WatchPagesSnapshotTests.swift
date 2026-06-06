@@ -1,0 +1,157 @@
+#if os(iOS)
+import AppDependencies
+import AppTesting
+import ComposableArchitecture
+import Foundation
+import Models
+import SnapshotTesting
+import SwiftUI
+import Testing
+import UIKit
+
+@testable import WatchUI
+
+/// Snapshots of the watch pages.
+///
+/// swift-snapshot-testing has no watchOS image strategy, so the watch views are
+/// rendered on the **iOS host** at a 45 mm-watch frame (198×242 pt). These catch
+/// layout + content regressions (counts, empty state, ring fill, the queued
+/// hint); the chrome is iOS's rendering of the SwiftUI, not pixel-accurate
+/// watchOS — that would need a watchOS-sim render path the library doesn't have.
+@MainActor
+@Suite(.serialized, .snapshots(record: .missing))
+struct WatchPagesSnapshotTests {
+
+    static let watchSize = CGSize(width: 198, height: 242)
+
+    @Test(arguments: WaterVariant.allCases, Theme.allCases)
+    func waterLogPage(variant: WaterVariant, theme: Theme) {
+        assertSnapshot(
+            of: Self.host(WaterLogPage(store: Self.store(variant.state)), theme: theme),
+            as: Self.strategy(theme: theme),
+            named: "\(variant.rawValue)-\(theme.label)"
+        )
+    }
+
+    @Test(arguments: GlanceVariant.allCases, Theme.allCases)
+    func tankGlancePage(variant: GlanceVariant, theme: Theme) {
+        assertSnapshot(
+            of: Self.host(TankGlancePage(store: Self.store(variant.state)), theme: theme),
+            as: Self.strategy(theme: theme),
+            named: "\(variant.rawValue)-\(theme.label)"
+        )
+    }
+}
+
+// MARK: - Host + strategy
+
+extension WatchPagesSnapshotTests {
+
+    static func host(_ page: some View, theme: Theme) -> UIViewController {
+        let host = UIHostingController(rootView: page.preferredColorScheme(theme.colorScheme))
+        host.overrideUserInterfaceStyle = theme.uiStyle
+        return host
+    }
+
+    static func strategy(theme: Theme) -> Snapshotting<UIViewController, UIImage> {
+        let traits = UITraitCollection(userInterfaceStyle: theme.uiStyle)
+        return .image(
+            on: ViewImageConfig(safeArea: .zero, size: watchSize, traits: traits),
+            precision: 0.99,
+            perceptualPrecision: 0.98,
+            traits: traits
+        )
+    }
+
+    static func store(_ state: WatchAppFeature.State) -> StoreOf<WatchAppFeature> {
+        withDependencies {
+            $0.watchSyncService = InertWatchSyncService()
+        } operation: {
+            Store(initialState: state) { WatchAppFeature() }
+        }
+    }
+}
+
+// MARK: - Variants + fixtures
+
+extension WatchPagesSnapshotTests {
+
+    enum WaterVariant: String, CaseIterable, Sendable {
+        /// Day one, nothing logged yet.
+        case zero
+        /// A phone count (3) plus two un-reconciled optimistic taps → shows 5.
+        case counting
+        /// The last log fell back to the offline queue.
+        case queued
+
+        var state: WatchAppFeature.State {
+            switch self {
+            case .zero:     return .init(snapshot: emptySnapshot(today: 0))
+            case .counting: return .init(snapshot: emptySnapshot(today: 3), pendingLogs: 2)
+            case .queued:   return .init(snapshot: emptySnapshot(today: 3), lastDelivery: .queued)
+            }
+        }
+    }
+
+    enum GlanceVariant: String, CaseIterable, Sendable {
+        /// A goldfish mid-progress (fry stage, partially-filled rings).
+        case active
+        /// No active tank.
+        case empty
+
+        var state: WatchAppFeature.State {
+            switch self {
+            case .active: return .init(snapshot: activeSnapshot)
+            case .empty:  return .init(snapshot: emptySnapshot(today: 0))
+            }
+        }
+    }
+
+    nonisolated static func emptySnapshot(today: Int) -> WatchTankSnapshot {
+        WatchTankSnapshot(
+            tank: nil,
+            currentLifetimeSteps: 0,
+            todayWaterCount: today,
+            dayNumber: 0,
+            creaturesRaised: 0,
+            daysActive: 0,
+            generatedAt: Date(timeIntervalSince1970: 1000)
+        )
+    }
+
+    nonisolated static var activeSnapshot: WatchTankSnapshot {
+        let goldfish = BundledSpeciesRepository.shared.species(id: "goldfish")!
+        let tank = Tank(
+            id: UUID(uuidString: "00000000-0000-0000-0000-0000000000AA")!,
+            startedAt: Date(timeIntervalSince1970: 0),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: goldfish,
+            journeyID: "freshwater-drift",
+            waterSegmentsPerBar: 4,
+            stepsSegmentsPerBar: 5,
+            companionName: "Goldie",
+            waterLogs: entries(6),
+            completedAt: nil
+        )
+        return WatchTankSnapshot(
+            tank: tank,
+            currentLifetimeSteps: 20_000,
+            todayWaterCount: 3,
+            dayNumber: 2,
+            creaturesRaised: 1,
+            daysActive: 2,
+            generatedAt: Date(timeIntervalSince1970: 1000)
+        )
+    }
+
+    nonisolated static func entries(_ count: Int) -> [HydrationEntry] {
+        (0 ..< count).map { i in
+            HydrationEntry(
+                id: UUID(uuidString: "00000000-0000-0000-0000-0000000000\(String(format: "%02X", i))")!,
+                loggedAt: Date(timeIntervalSince1970: TimeInterval(i))
+            )
+        }
+    }
+}
+#endif

@@ -8,7 +8,7 @@ import SwiftUI
 ///
 /// Leads with the creature's current localized growth-stage name (e.g.
 /// "Hatchling", "Medusa") — the real progress signal — and closes with a
-/// short, creature-agnostic progress qualifier from the §3.7 mood ladder
+/// short, creature-agnostic progress qualifier from the mood ladder
 /// (replacing the old plant-flavored copy). The whole line is one
 /// localized format so word order stays per-locale correct.
 ///
@@ -43,7 +43,7 @@ struct MoodLabelView: View {
         )
     }
 
-    /// Short, creature-agnostic progress qualifier from the §3.7 mood
+    /// Short, creature-agnostic progress qualifier from the mood
     /// ladder (`ProgressionBudgets.mood`), reworded off the old botanical
     /// copy. Localized in Tank's catalog.
     private var warmTag: String {

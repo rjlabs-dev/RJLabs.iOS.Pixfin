@@ -29,6 +29,7 @@ public struct AppFeature {
         var gallery: GalleryListNavigationStackFeature.State = .init()
         var settings: SettingsFeature.State = .init()
         var healthSync: HealthSyncFeature.State = .init()
+        var watchSync: WatchSyncFeature.State = .init()
         var selectedTab: Tab = .tank
 
         public init() {}
@@ -41,6 +42,7 @@ public struct AppFeature {
         case gallery(GalleryListNavigationStackFeature.Action)
         case settings(SettingsFeature.Action)
         case healthSync(HealthSyncFeature.Action)
+        case watchSync(WatchSyncFeature.Action)
     }
 
     public init() {}
@@ -51,15 +53,19 @@ public struct AppFeature {
         Scope(state: \.gallery, action: \.gallery, child: GalleryListNavigationStackFeature.init)
         Scope(state: \.settings, action: \.settings, child: SettingsFeature.init)
         Scope(state: \.healthSync, action: \.healthSync, child: HealthSyncFeature.init)
+        Scope(state: \.watchSync, action: \.watchSync, child: WatchSyncFeature.init)
         Reduce { state, action in
             switch action {
 
             case .onLoad:
-                return .send(.healthSync(.start))
+                return .merge(
+                    .send(.healthSync(.start)),
+                    .send(.watchSync(.start))
+                )
 
             // Tank → HealthSync: every water log mirrors to Apple Health via
             // the count-based write (HealthSync owns the canonical sample
-            // size internally — see ReviewPromptService and the §3.3 plan).
+            // size internally).
             case let .tank(.tank(.delegate(.waterLogged(entry)))):
                 return .send(.healthSync(.waterLogged(entry)))
 
@@ -75,6 +81,12 @@ public struct AppFeature {
             case .tank(.tank(.delegate(.openGallery))):
                 state.selectedTab = .gallery
                 return .none
+
+            // Watch → phone: a wrist water-log request runs the canonical
+            // quick-add path (persist → progression → stage / completion →
+            // HealthKit mirror), exactly like tapping "Log" on the phone.
+            case .watchSync(.delegate(.logWaterRequested)):
+                return .send(.tank(.tank(.quickAddWaterTapped)))
 
             default:
                 return .none
