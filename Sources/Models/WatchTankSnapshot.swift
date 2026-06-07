@@ -58,6 +58,46 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
         self.generatedAt = generatedAt
     }
 
+    /// Builds a snapshot from the raw gameplay slices, deriving the two
+    /// fields that need the clock: `todayWaterCount` (the active tank's logs
+    /// dated to `now`) and the 1-based `dayNumber` (calendar-day math so it
+    /// rolls at local midnight, not on a 24h boundary; `0` when there's no
+    /// tank). The caller passes lifetime counters and the lifetime-counter
+    /// counts (`creaturesRaised`, `daysActive`) verbatim.
+    ///
+    /// Shared by the phone's `WatchSyncFeature` (phone → watch push) and the
+    /// iOS home-screen widget's timeline provider, so both surfaces compute
+    /// the day counter and today's count identically.
+    public static func make(
+        tank: Tank?,
+        currentLifetimeSteps: Int,
+        creaturesRaised: Int,
+        daysActive: Int,
+        now: Date,
+        calendar: Calendar = .current
+    ) -> WatchTankSnapshot {
+        let todayWaterCount = tank?.waterLogs.filter {
+            calendar.isDate($0.loggedAt, inSameDayAs: now)
+        }.count ?? 0
+        let dayNumber: Int = tank.map { tank in
+            let elapsed = calendar.dateComponents(
+                [.day],
+                from: calendar.startOfDay(for: tank.startedAt),
+                to: calendar.startOfDay(for: now)
+            ).day ?? 0
+            return max(1, elapsed + 1)
+        } ?? 0
+        return WatchTankSnapshot(
+            tank: tank,
+            currentLifetimeSteps: currentLifetimeSteps,
+            todayWaterCount: todayWaterCount,
+            dayNumber: dayNumber,
+            creaturesRaised: creaturesRaised,
+            daysActive: daysActive,
+            generatedAt: now
+        )
+    }
+
     /// The "no data yet" snapshot — what the watch shows before its first
     /// delivery from the phone.
     public static let empty = WatchTankSnapshot(

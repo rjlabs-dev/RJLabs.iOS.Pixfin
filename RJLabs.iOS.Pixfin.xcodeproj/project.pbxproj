@@ -15,10 +15,10 @@
 		D98604C52FCA5CDD007A4837 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = D98604BF2FCA589A007A4837 /* AppIcon.icon */; };
 		D9B2448F2F9EC6FC00EF0B3F /* Root in Frameworks */ = {isa = PBXBuildFile; productRef = D9B2448E2F9EC6FC00EF0B3F /* Root */; };
 		D9C2B4302FD4F0D600967216 /* WatchComplications in Frameworks */ = {isa = PBXBuildFile; productRef = D9C2B42F2FD4F0D600967216 /* WatchComplications */; };
+		D9C2B4502FD4F0D600967216 /* Widgets in Frameworks */ = {isa = PBXBuildFile; productRef = D9C2B4512FD4F0D600967216 /* Widgets */; };
 		D9D424842F9D753F00AA6E97 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D9D424832F9D753F00AA6E97 /* WidgetKit.framework */; };
 		D9D424862F9D753F00AA6E97 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D9D424852F9D753F00AA6E97 /* SwiftUI.framework */; };
 		D9D424892F9D753F00AA6E97 /* PixfinWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D424882F9D753F00AA6E97 /* PixfinWidgetBundle.swift */; };
-		D9D4248B2F9D753F00AA6E97 /* PixfinWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D4248A2F9D753F00AA6E97 /* PixfinWidget.swift */; };
 		D9D424912F9D754000AA6E97 /* PixfinWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D9D424812F9D753F00AA6E97 /* PixfinWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D9D4249F2F9D775A00AA6E97 /* PixfinWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D4249E2F9D775A00AA6E97 /* PixfinWatchApp.swift */; };
 		D9D424A62F9D775B00AA6E97 /* PixfinWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = D9D4249C2F9D775A00AA6E97 /* PixfinWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -127,7 +127,6 @@
 		D9D424832F9D753F00AA6E97 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		D9D424852F9D753F00AA6E97 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		D9D424882F9D753F00AA6E97 /* PixfinWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixfinWidgetBundle.swift; sourceTree = "<group>"; };
-		D9D4248A2F9D753F00AA6E97 /* PixfinWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixfinWidget.swift; sourceTree = "<group>"; };
 		D9D4248E2F9D754000AA6E97 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D9D4249C2F9D775A00AA6E97 /* PixfinWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PixfinWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9D4249E2F9D775A00AA6E97 /* PixfinWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixfinWatchApp.swift; sourceTree = "<group>"; };
@@ -163,6 +162,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D9C2B4502FD4F0D600967216 /* Widgets in Frameworks */,
 				D9D424862F9D753F00AA6E97 /* SwiftUI.framework in Frameworks */,
 				D9D424842F9D753F00AA6E97 /* WidgetKit.framework in Frameworks */,
 			);
@@ -320,7 +320,6 @@
 			isa = PBXGroup;
 			children = (
 				D9510BDD2FA4325900A84B5E /* Localization */,
-				D9D4248A2F9D753F00AA6E97 /* PixfinWidget.swift */,
 				D9D424882F9D753F00AA6E97 /* PixfinWidgetBundle.swift */,
 				D9D4248E2F9D754000AA6E97 /* Info.plist */,
 				D9D424B42F9D7D7600AA6E97 /* Configs */,
@@ -478,6 +477,7 @@
 			);
 			name = PixfinWidget;
 			packageProductDependencies = (
+				D9C2B4512FD4F0D600967216 /* Widgets */,
 			);
 			productName = PixfinWidgetExtension;
 			productReference = D9D424812F9D753F00AA6E97 /* PixfinWidget.appex */;
@@ -621,7 +621,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				D9D424892F9D753F00AA6E97 /* PixfinWidgetBundle.swift in Sources */,
-				D9D4248B2F9D753F00AA6E97 /* PixfinWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1143,6 +1142,11 @@
 		D9C2B42F2FD4F0D600967216 /* WatchComplications */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = WatchComplications;
+		};
+		D9C2B4512FD4F0D600967216 /* Widgets */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D9F6DAE12F9D6EB7004E9E13 /* XCLocalSwiftPackageReference "../RJLabs.iOS.Pixfin" */;
+			productName = Widgets;
 		};
 		DA01DA01DA01DA01DA01DA01 /* WatchUI */ = {
 			isa = XCSwiftPackageProductDependency;

@@ -31,6 +31,7 @@ let package = Package(
         .library(name: "Root",                targets: ["Root"]),
         .library(name: "WatchUI",             targets: ["WatchUI"]),
         .library(name: "WatchComplications",  targets: ["WatchComplications"]),
+        .library(name: "Widgets",             targets: ["Widgets"]),
     ],
     dependencies: [
         .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.25.5"),
@@ -334,6 +335,22 @@ let package = Package(
             resources: [.process("Resources")]
         ),
 
+        // iOS home-screen widget (WidgetKit). Lean target — timeline provider +
+        // views + the `Widget` — mounted by the thin `Widget/` Xcode target's
+        // @main WidgetBundle. Reads the App Group `@Shared` slices directly
+        // (the phone process can, unlike the watch) and folds them into the
+        // same `WatchTankSnapshot` view-model the watch complication uses.
+        .target(
+            name: "Widgets",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "Progression",
+            ],
+            resources: [.process("Resources")]
+        ),
+
         // MARK: Tests
 
         .testTarget(name: "ModelsTests",       dependencies: ["Models"]),
@@ -542,6 +559,16 @@ let package = Package(
             name: "WatchComplicationsTests",
             dependencies: [
                 "WatchComplications",
+                "Models",
+                "AppDependencies",
+                "AppTesting",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
+            name: "WidgetsTests",
+            dependencies: [
+                "Widgets",
                 "Models",
                 "AppDependencies",
                 "AppTesting",

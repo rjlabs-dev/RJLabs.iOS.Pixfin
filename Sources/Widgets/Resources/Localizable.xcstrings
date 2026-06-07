@@ -1,0 +1,72 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Widget.Complete" : {
+      "comment" : "Caption shown on the widget once the tank is finished.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tank complete!"
+          }
+        }
+      }
+    },
+    "Widget.Day %lld" : {
+      "comment" : "Compact day counter on the small + rectangular widget. %1 = day number.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %lld"
+          }
+        }
+      }
+    },
+    "Widget.Day.Stage %lld %@" : {
+      "comment" : "Widget caption: day number + the creature's current growth-stage name. %1 = day number, %2 = stage name (e.g. \"Juvenile\").",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %1$lld · %2$@"
+          }
+        }
+      }
+    },
+    "Widget.Description" : {
+      "comment" : "Widget description shown in the widget gallery.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your aquarium and today's progress at a glance."
+          }
+        }
+      }
+    },
+    "Widget.DisplayName" : {
+      "comment" : "Widget name shown in the widget gallery.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin Tank"
+          }
+        }
+      }
+    },
+    "Widget.Empty" : {
+      "comment" : "Widget state when there is no active tank yet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a tank"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -3,18 +3,22 @@ import Combine
 import ComposableArchitecture
 import Foundation
 import Models
+import WidgetKit
 
 /// Phone-side WCSession coordinator. No UI surface — `AppFeature` mounts it for
 /// the app's lifetime, mirroring `HealthSyncFeature`.
 ///
 /// The phone is the source of truth, so this feature:
 ///  1. Activates the `WCSession` on launch.
-///  2. Pushes a `WatchTankSnapshot` whenever **any** synced slice changes —
+///  2. Builds a `WatchTankSnapshot` whenever **any** synced slice changes —
 ///     `currentTank` (covers logs, stage advances, renames, and new tanks),
 ///     the gallery roster, days-active, and lifetime steps — by observing each
-///     `@Shared` value's publisher. `Shared.publisher` prepends the current
-///     value on subscribe, so this also fires a launch push; the bursts
-///     coalesce because `updateApplicationContext` only keeps the latest.
+///     `@Shared` value's publisher, and fans it to both glance surfaces: the
+///     watch (over WCSession) and the iOS home-screen widget (App Group file +
+///     WidgetKit reload — see `distribute`). `Shared.publisher` prepends the
+///     current value on subscribe, so this also fires a launch refresh; the
+///     bursts coalesce (`updateApplicationContext` keeps only the latest, and
+///     WidgetKit coalesces reloads).
 ///  3. Re-pushes current state when the session activates or the watch
 ///     reconnects (`reachabilityChanged`) — the launch push in (2) can race
 ///     `WCSession` activation and be dropped, so this is what guarantees a
@@ -57,6 +61,21 @@ public struct WatchSyncFeature {
 
     private enum CancelID { case events, observation }
 
+    /// Fan the freshly-built projection to every glance surface from one place:
+    /// the watch (over WCSession) and the iOS home-screen widget (cache the
+    /// snapshot to the App Group file the widget reads, then ask WidgetKit to
+    /// re-render). A single gameplay change updates both from the same
+    /// `WatchTankSnapshot`, so they can't drift. The file write runs off the
+    /// main thread inside the effect; `reloadAllTimelines()` is cheap and
+    /// coalesced by WidgetKit.
+    private func distribute(_ snapshot: WatchTankSnapshot) -> Effect<Action> {
+        .run { [watchSyncService] _ in
+            WidgetSnapshotStore.save(snapshot)
+            WidgetCenter.shared.reloadAllTimelines()
+            await watchSyncService.pushSnapshot(snapshot)
+        }
+    }
+
     public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
@@ -87,8 +106,7 @@ public struct WatchSyncFeature {
                 )
 
             case .sharedStateChanged:
-                let snapshot = state.makeSnapshot(now: now)
-                return .run { [watchSyncService] _ in await watchSyncService.pushSnapshot(snapshot) }
+                return distribute(state.makeSnapshot(now: now))
 
             case .watchEvent(.logWaterRequested):
                 return .send(.delegate(.logWaterRequested))
@@ -101,8 +119,7 @@ public struct WatchSyncFeature {
                 // the watch on a stale tank: after the phone relaunches with a
                 // fresh (or empty) tank, nothing reaches the wrist until the
                 // next progress event pushes again.
-                let snapshot = state.makeSnapshot(now: now)
-                return .run { [watchSyncService] _ in await watchSyncService.pushSnapshot(snapshot) }
+                return distribute(state.makeSnapshot(now: now))
 
             case .watchEvent(.snapshotReceived):
                 // The phone sends snapshots; it never consumes them.
@@ -118,31 +135,16 @@ public struct WatchSyncFeature {
 extension WatchSyncFeature.State {
 
     /// Build the watch projection from the current synced slices. Today's
-    /// water count is derived from the active tank's logs (all of today's logs
-    /// land in the current tank) so the snapshot stays synchronous.
+    /// water count and the day counter are derived by the shared
+    /// `WatchTankSnapshot.make` factory (also used by the iOS widget) so the
+    /// two surfaces never drift.
     func makeSnapshot(now: Date) -> WatchTankSnapshot {
-        let calendar = Calendar.current
-        let todayWaterCount = currentTank?.waterLogs.filter {
-            calendar.isDate($0.loggedAt, inSameDayAs: now)
-        }.count ?? 0
-        // 1-based day counter via calendar-day math (so it rolls at local
-        // midnight, not on a 24h boundary); 0 when there's no active tank.
-        let dayNumber: Int = currentTank.map { tank in
-            let elapsed = calendar.dateComponents(
-                [.day],
-                from: calendar.startOfDay(for: tank.startedAt),
-                to: calendar.startOfDay(for: now)
-            ).day ?? 0
-            return max(1, elapsed + 1)
-        } ?? 0
-        return WatchTankSnapshot(
+        WatchTankSnapshot.make(
             tank: currentTank,
             currentLifetimeSteps: currentLifetimeSteps,
-            todayWaterCount: todayWaterCount,
-            dayNumber: dayNumber,
             creaturesRaised: galleryRecords.count,
             daysActive: daysActive.count,
-            generatedAt: now
+            now: now
         )
     }
 }

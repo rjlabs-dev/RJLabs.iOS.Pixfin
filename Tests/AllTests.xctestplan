@@ -158,6 +158,13 @@
         "identifier" : "WatchComplicationsTests",
         "name" : "WatchComplicationsTests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
+        "identifier" : "WidgetsTests",
+        "name" : "WidgetsTests"
+      }
     }
   ],
   "version" : 1
