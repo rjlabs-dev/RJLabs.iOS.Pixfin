@@ -71,4 +71,13 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
     )
 
     public var hasActiveTank: Bool { tank != nil }
+
+    /// Whether the wrist can log water right now. Mirrors the phone's quick-add
+    /// guard (an active, *incomplete* tank): with no tank — or a completed one
+    /// not yet replaced — the phone drops the log, so the watch must neither
+    /// offer the action nor optimistically count it.
+    public var canLogWater: Bool {
+        guard let tank else { return false }
+        return !tank.isCompleted
+    }
 }

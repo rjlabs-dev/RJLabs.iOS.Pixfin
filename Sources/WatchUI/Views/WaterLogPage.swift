@@ -1,5 +1,6 @@
 import AppDependencies
 import ComposableArchitecture
+import Models
 import SwiftUI
 
 /// The wrist's primary action — one tap logs a glass of water. Shows today's
@@ -10,6 +11,14 @@ struct WaterLogPage: View {
     let store: StoreOf<WatchAppFeature>
 
     var body: some View {
+        if store.snapshot.canLogWater {
+            logContent
+        } else {
+            noTankState
+        }
+    }
+
+    private var logContent: some View {
         VStack(spacing: 10) {
             Spacer(minLength: 0)
 
@@ -57,5 +66,21 @@ struct WaterLogPage: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 8)
+    }
+
+    /// Shown when there's no loggable tank — the phone would drop a log, so the
+    /// wrist points the user to start a tank rather than offering a no-op button.
+    private var noTankState: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "drop.fill")
+                .font(.system(size: 30))
+                .foregroundStyle(.secondary)
+                .symbolRenderingMode(.hierarchical)
+            Text("WatchApp.Water.NoTank", bundle: .module)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding()
     }
 }

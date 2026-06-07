@@ -111,6 +111,11 @@ public struct WatchAppFeature {
                 return .none
 
             case .logTapped:
+                // No loggable tank → the phone would drop the request (its
+                // quick-add guards on an active, incomplete tank), so don't
+                // fire a no-op round trip or bump an optimistic count that
+                // could never reconcile.
+                guard state.snapshot.canLogWater else { return .none }
                 // Optimistic: bump the wrist count now; the phone's reconciling
                 // snapshot clears `pendingLogs` once it lands. Every tap fires
                 // its own send, so rapid logging isn't blocked.

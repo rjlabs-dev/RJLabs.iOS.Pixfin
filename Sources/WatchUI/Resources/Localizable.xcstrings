@@ -34,6 +34,17 @@
         }
       }
     },
+    "WatchApp.Water.NoTank" : {
+      "comment" : "Watch water-log page empty state when there is no active tank to log into.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No active tank.\nStart one on your iPhone."
+          }
+        }
+      }
+    },
     "WatchApp.Water.Queued" : {
       "comment" : "Transient hint when a watch log was queued because the phone was unreachable.",
       "localizations" : {

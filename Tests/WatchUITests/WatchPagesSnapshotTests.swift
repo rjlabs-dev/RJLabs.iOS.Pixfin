@@ -83,12 +83,16 @@ extension WatchPagesSnapshotTests {
         case counting
         /// The last log fell back to the offline queue.
         case queued
+        /// No active tank — the log action is unavailable, so the page shows
+        /// its "start a tank on iPhone" empty state instead of the button.
+        case noTank
 
         var state: WatchAppFeature.State {
             switch self {
-            case .zero:     return .init(snapshot: emptySnapshot(today: 0))
-            case .counting: return .init(snapshot: emptySnapshot(today: 3), pendingLogs: 2)
-            case .queued:   return .init(snapshot: emptySnapshot(today: 3), lastDelivery: .queued)
+            case .zero:     return .init(snapshot: loggableSnapshot(today: 0))
+            case .counting: return .init(snapshot: loggableSnapshot(today: 3), pendingLogs: 2)
+            case .queued:   return .init(snapshot: loggableSnapshot(today: 3), lastDelivery: .queued)
+            case .noTank:   return .init(snapshot: emptySnapshot(today: 0))
             }
         }
     }
@@ -115,6 +119,36 @@ extension WatchPagesSnapshotTests {
             dayNumber: 0,
             creaturesRaised: 0,
             daysActive: 0,
+            generatedAt: Date(timeIntervalSince1970: 1000)
+        )
+    }
+
+    /// A snapshot with an active, incomplete tank (so `canLogWater` is true).
+    /// `WaterLogPage` renders only the count, button, and queued hint — never
+    /// tank data — so its layout is identical to the old tankless fixture; this
+    /// just satisfies the log page's no-tank guard.
+    nonisolated static func loggableSnapshot(today: Int) -> WatchTankSnapshot {
+        let goldfish = BundledSpeciesRepository.shared.species(id: "goldfish")!
+        let tank = Tank(
+            id: UUID(uuidString: "00000000-0000-0000-0000-0000000000AA")!,
+            startedAt: Date(timeIntervalSince1970: 0),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: goldfish,
+            journeyID: "freshwater-drift",
+            waterSegmentsPerBar: 4,
+            stepsSegmentsPerBar: 5,
+            companionName: "Goldie",
+            waterLogs: [],
+            completedAt: nil
+        )
+        return WatchTankSnapshot(
+            tank: tank,
+            currentLifetimeSteps: 0,
+            todayWaterCount: today,
+            dayNumber: 1,
+            creaturesRaised: 0,
+            daysActive: 1,
             generatedAt: Date(timeIntervalSince1970: 1000)
         )
     }

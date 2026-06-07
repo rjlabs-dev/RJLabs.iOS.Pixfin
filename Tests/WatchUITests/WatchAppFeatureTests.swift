@@ -16,7 +16,7 @@ struct WatchAppFeatureTests {
     func logTappedBumpsAndSends() async {
         let sync = RecordingWatchSyncService()
         let store = TestStore(
-            initialState: WatchAppFeature.State(snapshot: Self.snapshot(today: 2, at: 100))
+            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 2, at: 100))
         ) {
             WatchAppFeature()
         } withDependencies: {
@@ -40,7 +40,7 @@ struct WatchAppFeatureTests {
     func rapidLogsEachSend() async {
         let sync = RecordingWatchSyncService()
         let store = TestStore(
-            initialState: WatchAppFeature.State(snapshot: Self.snapshot(today: 0, at: 100))
+            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 0, at: 100))
         ) {
             WatchAppFeature()
         } withDependencies: {
@@ -59,6 +59,47 @@ struct WatchAppFeatureTests {
         #expect(sync.calls == [.sendLogWater, .sendLogWater])
         // Both optimistic taps stacked; no snapshot arrived to reconcile them.
         #expect(store.state.todayWaterCount == 2)
+    }
+
+    @Test("logTapped with no tank: no-op — nothing sent, no optimistic bump")
+    func logTappedWithoutTankIsNoOp() async {
+        let sync = RecordingWatchSyncService()
+        let store = TestStore(
+            initialState: WatchAppFeature.State(snapshot: Self.snapshot(today: 0, at: 100))
+        ) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.watchSyncService = sync
+        }
+
+        // The phone drops a tankless log, so the wrist must neither send nor
+        // optimistically count it: no state change, no call.
+        await store.send(.logTapped)
+        await store.finish()
+
+        #expect(sync.calls.isEmpty)
+        #expect(store.state.todayWaterCount == 0)
+    }
+
+    @Test("logTapped with a completed tank: no-op — the phone would drop it")
+    func logTappedWithCompletedTankIsNoOp() async {
+        let sync = RecordingWatchSyncService()
+        let store = TestStore(
+            initialState: WatchAppFeature.State(
+                snapshot: Self.tankSnapshot(logs: 4, completed: true, at: 100)
+            )
+        ) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.watchSyncService = sync
+        }
+
+        // hasActiveTank is true here, but canLogWater is false — a completed
+        // tank can't take a log, matching the phone's quick-add guard.
+        await store.send(.logTapped)
+        await store.finish()
+
+        #expect(sync.calls.isEmpty)
     }
 
     @Test("snapshotReceived (newer): adopts it and clears the optimistic delta")
