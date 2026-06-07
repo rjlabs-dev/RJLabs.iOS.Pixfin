@@ -119,6 +119,7 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
 - Shows current tank state, animated where iOS allows (timeline reloads)
 - Multiple widget sizes: small (single fish), medium (tank slice), large (full tank)
 - Lock screen widget variant
+- **v1.0 status — shipped.** Built as the `Widgets` package target (`TankWidget`), mounted by the thin `Widget/` extension. Ships **six families**: system small / medium / large + the three lock-screen accessory families (circular / rectangular / inline). Renders a *static* snapshot — creature sprite + water/steps bars + "Day N · stage" caption — derived from the same `ProgressionBudgets` rules as the home tab (no live SpriteKit; see STACK.md §7). The app keeps it fresh by writing a `WatchTankSnapshot` to a shared App Group file on every change, which the widget reads (works in Debug + Release alike). **Tap-through:** tapping the widget deep-links into the app and surfaces the Tank tab. **Analytics:** `widget_active` (adoption — which families are installed, recorded on launch) + `widget_opened` (tap-through).
 
 ### 3.2 — Fluid fish animation
 - **Source:** DWA "fish are cardboard cutouts," "robot fish," "no fin or tail movement" (cited 3+ times)

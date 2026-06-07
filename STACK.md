@@ -77,7 +77,10 @@ CloudSyncService        // CloudKit sync coordinator
 HapticsClient          // milestone celebrations
 AmbientAudioService    // per-journey ambient soundscape (AVAudioEngine, gapless loop)
 AnalyticsClient        // privacy-respecting events
+WidgetInfoService      // reads WidgetCenter.getCurrentConfigurations for widget-adoption analytics (§7)
 ```
+
+`WatchSyncService` (§2.5) and the by-id snapshot stores `WatchSnapshotStore` / `WidgetSnapshotStore` (§7) round out the App-Group/WCSession surface; the latter two are plain static stores, not `@Dependency` clients.
 
 The `HealthKitClient` protocol surface stays stable across the phasing — v1.0 ships it with `requestAuthorization(for: [Steps, WaterIntake])`, and v1.1 / v1.2 extend the requested types in-place. Sleep + mindful permission requests fire from `HealthSyncFeature` on first launch after the relevant update lands, not from onboarding (which stays at the v1.0 two-permission shape per FEATURES.md §3.10).
 
@@ -88,8 +91,8 @@ All live under `AppDependencies/` with `Live`, `Preview`, and `Test` implementat
 App Group containers do **not** cross the phone⇄watch device boundary, so the watch can't read the `@Shared` slices above — it mirrors them over a live link. The watch is therefore a **remote control + glance**, and the **phone is the source of truth**.
 
 - **`WatchSyncService`** (`AppDependencies`, both devices) wraps `WCSession`. Phone→watch is `updateApplicationContext` (latest-wins, battery-friendly, survives backgrounding). Watch→phone is `sendMessage` when reachable, falling back to `transferUserInfo` (a queued, guaranteed-delivery transfer) when not. It exposes an `events()` `AsyncStream` and is `#if canImport(WatchConnectivity)`-guarded so non-watch builds still compile.
-- **`WatchTankSnapshot`** (`Models`) is the phone→watch contract. It **embeds the `Tank`**, so the watch derives water/steps bars, growth stage, and mood through the same pure `ProgressionBudgets` rules the phone uses — no duplicated progression logic — plus phone-computed fields (`todayWaterCount`, `dayNumber`, `currentLifetimeSteps`, gallery/days counts).
-- **`WatchSyncFeature`** (`AppRoot`, phone-only, no UI — mounted by `AppFeature` like `HealthSyncFeature`) observes every synced `@Shared` slice and pushes a fresh snapshot on any change. It **re-pushes on `reachabilityChanged`** (which fires when the session activates): the launch push can otherwise race `WCSession` activation and be dropped, and that re-push is what lets a relaunched phone resync the wrist instead of stranding it on a stale tank. Inbound "log water" requests are routed to Tank's canonical `quickAddWaterTapped`, so a watch log behaves exactly like a phone log (persist → progression → stage/completion → HealthKit mirror → analytics).
+- **`WatchTankSnapshot`** (`Models`) is the phone→watch contract — and the iOS widget's view-model too (§7). It **embeds the `Tank`**, so both surfaces derive water/steps bars, growth stage, and mood through the same pure `ProgressionBudgets` rules the phone uses — no duplicated progression logic — plus phone-computed fields (`todayWaterCount`, `dayNumber`, `currentLifetimeSteps`, gallery/days counts). Built once via the shared `WatchTankSnapshot.make` factory.
+- **`WatchSyncFeature`** (`AppRoot`, phone-only, no UI — mounted by `AppFeature` like `HealthSyncFeature`) observes every synced `@Shared` slice and, on any change, **fans a fresh snapshot to both glance surfaces** from one place (`distribute`): the watch (over `WCSession`) and the iOS home-screen widget (cache to the App Group file `WidgetSnapshotStore`, then `WidgetCenter.reloadAllTimelines()`, §7). It **re-pushes on `reachabilityChanged`** (which fires when the session activates): the launch push can otherwise race `WCSession` activation and be dropped, and that re-push is what lets a relaunched phone resync the wrist instead of stranding it on a stale tank. Inbound "log water" requests are routed to Tank's canonical `quickAddWaterTapped` (tagged `.watch` for analytics attribution), so a watch log behaves exactly like a phone log (persist → progression → stage/completion → HealthKit mirror → analytics).
 - **`WatchAppFeature`** (`WatchUI`) drives the watch app: optimistic logging (a tap bumps a local `pendingLogs`, reconciled to 0 when a fresher snapshot lands), milestone haptics derived from snapshot stage/completion transitions, and a `canLogWater` gate mirroring the phone's quick-add guard (no tankless no-op logs).
 - **Complication reads.** `WatchSnapshotStore` persists each received snapshot to the watch's own App Group file, so the WidgetKit complication (`WatchComplications`) renders the latest state even when the watch app isn't running; `WidgetCenter.reloadAllTimelines()` is kicked on each delivery.
 
@@ -215,7 +218,10 @@ Pixfin/
 │   ├── Settings/                    // → Paywall, ThemePicker
 │   │
 │   ├── AppRoot/                     // → Tank, Gallery, Settings, HealthSync   (planned name; avoids clash with the App/ Xcode target folder)
-│   └── Root/                        // → AppRoot, Onboarding
+│   ├── Root/                        // → AppRoot, Onboarding
+│   ├── Widgets/                     // iOS home-screen widget (TankWidget + provider + views) — mounted by Widget/; → Models, SharedUI, AppDependencies, Progression
+│   ├── WatchUI/                     // watchOS app feature layer — mounted by Watch/
+│   └── WatchComplications/          // watchOS complication (WidgetKit) — mounted by WatchWidget/
 │
 ├── Tests/
 │   ├── ModelsTests/
@@ -235,10 +241,13 @@ Pixfin/
 │   │   └── InfoPlist.xcstrings      // permission prompts, app name
 │   ├── Scene/
 │   │   └── TankScene.swift          // SpriteKit — depends on TankFeature state
-│   └── Info.plist / xcconfig
+│   ├── Info.plist                   // partial — CFBundleURLTypes registers the pixfin:// scheme (merged with INFOPLIST_KEY_* via GENERATE_INFOPLIST_FILE)
+│   └── xcconfig
 │
 ├── Widget/                          // widget extension Xcode target
-│   ├── EntryPoint.swift             // @main WidgetBundle — mounts widget views from TankFeature
+│   ├── PixfinWidgetBundle.swift     // @main WidgetBundle — mounts TankWidget from the Widgets product
+│   ├── Configs/                     // Debug/Release xcconfig + PixfinWidget.entitlements (App Group)
+│   ├── Localization/InfoPlist.xcstrings
 │   └── Info.plist
 │
 ├── Watch/                           // watchOS app Xcode target
@@ -252,7 +261,7 @@ Pixfin/
     └── Info.plist
 ```
 
-**`EntryPoint.swift` is the only file in each Apple-target folder that owns the `@main` attribute.** It is intentionally thin: declare the SwiftUI `App` (or `WidgetBundle`), wire any `UIApplicationDelegateAdaptor` (e.g., Sentry / TelemetryDeck init), and instantiate the root store from the package. All app logic lives behind that boundary in package targets — the `Root` package product for the iOS app, `Tank` for the widget, etc. (Reducer types inside those packages keep the `*Feature` suffix — `RootFeature`, `TankFeature` — but the package targets / folders that contain them drop the suffix.) This matches the PhotoCRM pattern: `EntryPoint.swift` holds the `@main`, `RootFeature.swift` (inside the `Root` package target) holds the actual reducer + view.
+**`EntryPoint.swift` is the only file in each Apple-target folder that owns the `@main` attribute.** It is intentionally thin: declare the SwiftUI `App` (or `WidgetBundle`), wire any `UIApplicationDelegateAdaptor` (e.g., Sentry / TelemetryDeck init), and instantiate the root store from the package. All app logic lives behind that boundary in package targets — the `Root` package product for the iOS app, `Widgets` for the widget, etc. (Reducer types inside those packages keep the `*Feature` suffix — `RootFeature`, `TankFeature` — but the package targets / folders that contain them drop the suffix.) This matches the PhotoCRM pattern: `EntryPoint.swift` holds the `@main`, `RootFeature.swift` (inside the `Root` package target) holds the actual reducer + view.
 
 **Per-feature String Catalogs** live next to their feature target as `Sources/<Feature>/Resources/Localizable.xcstrings` (e.g. `Sources/Encyclopedia/Resources/Localizable.xcstrings`, `Sources/Settings/Resources/Localizable.xcstrings` — per §3.3). Each feature's catalog is namespaced by its target's `Bundle.module` so the identical filename across targets does not collide. Global strings (chrome, nav, errors) stay in `App/Localization/Localizable.xcstrings` under the iOS Xcode target folder (not the `App` package target).
 
@@ -263,7 +272,7 @@ Each Apple-required target depends only on the package products it actually uses
 | Target | Package products it depends on |
 |---|---|
 | iOS app (`App/`) | `Root` (transitively pulls everything) |
-| Widget extension (`Widget/`) | `Models`, `SharedUI`, `Tank` (read-only — uses pre-baked sprite atlases, not the live SpriteKit scene) |
+| Widget extension (`Widget/`) | `Widgets` (→ `Models`, `SharedUI`, `AppDependencies`, `Progression`) — renders a cached `WatchTankSnapshot` from the App Group (§7), not the live SpriteKit scene |
 | Watch app (`Watch/`) | `WatchUI` (→ `Models`, `SharedUI`, `AppDependencies`, `Analytics`, `WaterLog`, `HealthSync`, `Progression`) |
 | Watch complication (`WatchWidget/`) | `WatchComplications` (→ `Models`, `AppDependencies`, `Progression`) |
 
@@ -490,25 +499,32 @@ Widget timeline reload + push notification if milestone hit
 
 **Permission strategy:** sequenced over onboarding, not bulk-requested. Each permission has its own value-justifying screen.
 
-**Background delivery:** uses `HKObserverQuery` + `enableBackgroundDelivery`. The observer fires an `Effect` that updates the shared state, which the widget reads on its next timeline reload.
+**Background delivery:** uses `HKObserverQuery` + `enableBackgroundDelivery`. The observer fires an `Effect` that updates the shared state; that change fans out to the widget (via `WatchSyncFeature`, §7) and a milestone push if a threshold was crossed.
 
 ---
 
 ## 7. Widget pipeline
 
-Widget extension is its own target, but reuses `TankFeature` reducer to compute the displayed state.
+The home-screen widget is the **`Widgets` package target** (`TankWidget` + `TankWidgetProvider` + `TankWidgetView`), mounted by the thin `Widget/` Xcode extension's `@main WidgetBundle`. It does **not** run the live SpriteKit scene or the `TankFeature` reducer — it renders a static snapshot, deriving bars / stage / day from `ProgressionBudgets` exactly as the home tab and watch complication do, so the surfaces can't drift.
+
+**Six families:** system small / medium / large plus the three lock-screen accessory families (circular / rectangular / inline), all from one `Widget` switching on `widgetFamily`.
+
+**Data — a cached snapshot file, not `@Shared` directly.** The widget is a separate process, and the gameplay `@Shared` slices are `.inMemory` in DEBUG (which doesn't cross the process boundary), so reading them directly would show an empty store. Instead the app writes the **same `WatchTankSnapshot` it pushes to the watch** to an App Group file, and the widget reads that — an App Group file is cross-process in DEBUG and Release alike, and it leaves the `.inMemory` dev-reset convention untouched (a launch writes the reset/empty snapshot, so dev still starts clean):
 
 ```
-WidgetKit timeline provider
+WatchSyncFeature  (app — on every @Shared change, §2.5's `distribute`)
+    ↓  WatchTankSnapshot.make(...)
+    ↓  WidgetSnapshotStore.save(...)  +  WidgetCenter.reloadAllTimelines()
+App Group file (widget-snapshot.json)
     ↓
-Reads @Shared currentTank from App Group container
-    ↓
-Reduces with TankFeature to compute "current visible state"
-    ↓
-Returns Timeline of TankEntry snapshots (every 15min for next hour)
+TankWidgetProvider.getTimeline  (widget process)
+    ↓  re-derives day / today fields for the entry's date (now + next local midnight)
+TankWidgetView  → creature sprite (bundled SharedUI atlas, §5.3.1) + bars over the theme gradient
 ```
 
-**Constraint:** widget renders are static images, not live SpriteKit. So the widget version of the tank uses pre-baked sprite atlases composed in SwiftUI Canvas. Same art, different render path.
+`WidgetSnapshotStore` (`AppDependencies`) is the iOS-widget analogue of `WatchSnapshotStore` (§2.5). Widget renders are static images, not live SpriteKit — same art, different render path.
+
+**Tap-through + adoption analytics.** Each family carries a `.widgetURL` (`pixfin://widget?family=…`, built by `WidgetDeepLink`; the `pixfin` scheme is registered in `App/Info.plist`). The app handles the tap via `RootView.onOpenURL` → `RootFeature` → `AppFeature`, which surfaces the Tank tab and records `widget_opened { family }`. Separately, `AppFeature` queries `WidgetInfoService` (`WidgetCenter.getCurrentConfigurations`, §2.4) on launch and records `widget_active { widget_count, widget_families }` when ≥1 widget is placed.
 
 ---
 
