@@ -7,6 +7,7 @@
 
 import AppRoot
 import ComposableArchitecture
+import Foundation
 import Onboarding
 import SwiftUI
 
@@ -42,6 +43,7 @@ public struct RootFeature {
 
     public enum Action {
         case screen(Screen.Action)
+        case openURL(URL)
     }
 
     public var body: some ReducerOf<Self> {
@@ -54,6 +56,12 @@ public struct RootFeature {
                 state.$hasSeenOnboarding.withLock { $0 = true }
                 state.screen = .app(.init())
                 return .none
+
+            // Inbound deep links (widget tap-throughs today) belong to the app
+            // screen — forward when it's mounted, ignore during onboarding.
+            case let .openURL(url):
+                guard case .app = state.screen else { return .none }
+                return .send(.screen(.app(.openURL(url))))
 
             default:
                 return .none
@@ -85,5 +93,6 @@ public struct RootView: View {
                 }
             }
         }
+        .onOpenURL { store.send(.openURL($0)) }
     }
 }

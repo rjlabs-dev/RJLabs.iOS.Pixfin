@@ -1,3 +1,4 @@
+import AppDependencies
 import Models
 import Progression
 import SharedUI
@@ -21,6 +22,9 @@ struct TankWidgetView: View {
     var body: some View {
         content(for: family)
             .containerBackground(for: .widget) { widgetBackground(for: family) }
+            // Tap-through: opens the app to the tank tab and records
+            // `widget_opened` with this family. The whole widget is the target.
+            .widgetURL(WidgetFamilyKind(family).map(WidgetDeepLink.url(family:)))
     }
 
     /// Family-specific content, taking the family explicitly so snapshot tests

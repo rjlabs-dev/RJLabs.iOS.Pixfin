@@ -128,6 +128,10 @@ public enum AnalyticsEventId: String, Sendable {
 
     // MARK: Stats
     case statsShareTapped                  = "stats_share_tapped"
+
+    // MARK: Widget
+    case widgetActive                      = "widget_active"
+    case widgetOpened                      = "widget_opened"
 }
 
 public enum AnalyticsParameterId: String, Sendable {
@@ -152,6 +156,9 @@ public enum AnalyticsParameterId: String, Sendable {
     case recordsCount          = "records_count"
     case freeCapApplies        = "free_cap_applies"
     case daysToComplete        = "days_to_complete"
+    case family                = "family"
+    case widgetCount           = "widget_count"
+    case widgetFamilies        = "widget_families"
 }
 
 public enum AnalyticsScreen: String, Sendable {

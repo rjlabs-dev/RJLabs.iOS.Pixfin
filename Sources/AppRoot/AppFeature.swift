@@ -5,6 +5,8 @@
 //  Created by Rokas on 28/04/2026.
 //
 
+import Analytics
+import AppDependencies
 import ComposableArchitecture
 import Gallery
 import HealthSync
@@ -43,9 +45,14 @@ public struct AppFeature {
         case settings(SettingsFeature.Action)
         case healthSync(HealthSyncFeature.Action)
         case watchSync(WatchSyncFeature.Action)
+        case widgetConfigsLoaded([WidgetFamilyKind])
+        case openURL(URL)
+        case widgetOpened(WidgetFamilyKind)
     }
 
     public init() {}
+
+    @Dependency(\.widgetInfoService) var widgetInfoService
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -60,8 +67,27 @@ public struct AppFeature {
             case .onLoad:
                 return .merge(
                     .send(.healthSync(.start)),
-                    .send(.watchSync(.start))
+                    .send(.watchSync(.start)),
+                    .run { [widgetInfoService] send in
+                        await send(.widgetConfigsLoaded(widgetInfoService.installedFamilies()))
+                    }
                 )
+
+            // Widget adoption: families fetched once on launch; the `.analytics`
+            // modifier records `widget_active` from the result.
+            case .widgetConfigsLoaded:
+                return .none
+
+            // Widget tap-through: a `.widgetURL` deep link opened the app. Parse
+            // the family; if it's ours, surface the Home/Tank tab (where the
+            // widget's content lives) and let `.analytics` record `widget_opened`.
+            case let .openURL(url):
+                guard let family = WidgetDeepLink.family(from: url) else { return .none }
+                return .send(.widgetOpened(family))
+
+            case .widgetOpened:
+                state.selectedTab = .tank
+                return .none
 
             // Tank → HealthSync: every water log mirrors to Apple Health via
             // the count-based write (HealthSync owns the canonical sample
@@ -92,6 +118,30 @@ public struct AppFeature {
 
             default:
                 return .none
+            }
+        }
+        .analytics { _, action in
+            switch action {
+            case let .widgetConfigsLoaded(families):
+                guard !families.isEmpty else { return [] }
+                return [.track(.init(
+                    id: .widgetActive,
+                    properties: [
+                        .widgetCount: .int(families.count),
+                        .widgetFamilies: .string(
+                            families.map(\.rawValue).sorted().joined(separator: ",")
+                        ),
+                    ]
+                ))]
+
+            case let .widgetOpened(family):
+                return [.track(.init(
+                    id: .widgetOpened,
+                    properties: [.family: .string(family.rawValue)]
+                ))]
+
+            default:
+                return []
             }
         }
     }

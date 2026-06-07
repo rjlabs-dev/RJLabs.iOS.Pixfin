@@ -7,6 +7,16 @@
 PRODUCT_BUNDLE_IDENTIFIER = $(BASE_BUNDLE_ID)
 APP_GROUP_IDENTIFIER = $(BASE_GROUP)
 
+// MARK: Info.plist
+//
+// Partial Info.plist supplying CFBundleURLTypes (the `pixfin://` scheme for
+// widget deep links) — a key that can't be expressed as a scalar
+// INFOPLIST_KEY_*. GENERATE_INFOPLIST_FILE still merges the INFOPLIST_KEY_*
+// values (display name, HealthKit usage, scene manifest) on top. Path is
+// relative to SRCROOT.
+
+INFOPLIST_FILE = App/Info.plist
+
 // MARK: Platform
 
 IPHONEOS_DEPLOYMENT_TARGET = 26.0

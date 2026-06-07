@@ -178,3 +178,10 @@ public struct InertWatchSyncService: WatchSyncService {
     // inbound event can mutate state mid-render.
     public func events() -> AsyncStream<WatchSyncEvent> { AsyncStream { _ in } }
 }
+
+public struct InertWidgetInfoService: WidgetInfoService {
+    public init() {}
+    public func installedFamilies() async -> [WidgetFamilyKind] {
+        await withCheckedContinuation { (_: CheckedContinuation<[WidgetFamilyKind], Never>) in }
+    }
+}

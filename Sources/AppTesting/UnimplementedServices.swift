@@ -251,3 +251,11 @@ public struct UnimplementedWatchSyncService: WatchSyncService {
         return AsyncStream { $0.finish() }
     }
 }
+
+public struct UnimplementedWidgetInfoService: WidgetInfoService {
+    public init() {}
+    public func installedFamilies() async -> [WidgetFamilyKind] {
+        Issue.record("WidgetInfoService.installedFamilies should not be called in this test")
+        return []
+    }
+}
