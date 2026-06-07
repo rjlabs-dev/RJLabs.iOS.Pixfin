@@ -1,0 +1,8 @@
+#include "../../App/Configs/Shared.xcconfig"
+
+// PixfinWatchWidget — Release build settings.
+
+// MARK: Identity
+
+PRODUCT_BUNDLE_IDENTIFIER = $(BASE_BUNDLE_ID).watchkitapp.tankwidget
+APP_GROUP_IDENTIFIER = $(BASE_GROUP)

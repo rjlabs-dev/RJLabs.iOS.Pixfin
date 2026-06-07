@@ -1,0 +1,10 @@
+#include "../../App/Configs/Shared.xcconfig"
+
+// PixfinWatchWidget — Debug build settings.
+
+// MARK: Identity
+
+// App-extension bundle id must nest under the watch app's Debug id
+// ($(BASE_BUNDLE_ID).dev.watchkitapp).
+PRODUCT_BUNDLE_IDENTIFIER = $(BASE_BUNDLE_ID).dev.watchkitapp.tankwidget
+APP_GROUP_IDENTIFIER = $(BASE_GROUP).dev

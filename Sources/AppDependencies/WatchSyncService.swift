@@ -2,6 +2,7 @@ import Dependencies
 import Foundation
 import Models
 import Synchronization
+import WidgetKit
 
 #if canImport(WatchConnectivity)
 import WatchConnectivity
@@ -186,6 +187,8 @@ public final class WatchSyncServiceImpl: NSObject, WatchSyncService, @unchecked 
         // Persist on receipt so this device's complication reads the same
         // state even when the app isn't actively consuming the stream.
         WatchSnapshotStore.save(snapshot)
+        // Refresh the watch complication now that fresh state has landed.
+        WidgetCenter.shared.reloadAllTimelines()
         emit(.snapshotReceived(snapshot))
     }
 

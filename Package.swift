@@ -30,6 +30,7 @@ let package = Package(
         .library(name: "AppRoot",             targets: ["AppRoot"]),
         .library(name: "Root",                targets: ["Root"]),
         .library(name: "WatchUI",             targets: ["WatchUI"]),
+        .library(name: "WatchComplications",  targets: ["WatchComplications"]),
     ],
     dependencies: [
         .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.25.5"),
@@ -320,6 +321,19 @@ let package = Package(
             resources: [.process("Resources")]
         ),
 
+        // watchOS complication (WidgetKit). Lean target — timeline provider +
+        // views + the `Widget` — mounted by the thin watch widget-extension's
+        // @main WidgetBundle. Reads the synced snapshot via WatchSnapshotStore.
+        .target(
+            name: "WatchComplications",
+            dependencies: [
+                "Models",
+                "AppDependencies",
+                "Progression",
+            ],
+            resources: [.process("Resources")]
+        ),
+
         // MARK: Tests
 
         .testTarget(name: "ModelsTests",       dependencies: ["Models"]),
@@ -519,6 +533,16 @@ let package = Package(
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
                 .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
+            name: "WatchComplicationsTests",
+            dependencies: [
+                "WatchComplications",
+                "Models",
+                "AppDependencies",
+                "AppTesting",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),
     ],
