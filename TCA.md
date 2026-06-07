@@ -962,7 +962,7 @@ An inline `@Shared` property in a feature's `State` (e.g. `RootFeature`) wraps t
 
 ## 9. The `EntryPoint.swift` boundary
 
-Each Apple-required Xcode target (`App/`, `Widget/`, `Watch/`) holds exactly one `EntryPoint.swift` with the `@main` attribute and nothing else. The iOS app target's looks like:
+Each Apple-required Xcode target holds exactly one file with the `@main` attribute and nothing else. There are four: `App/EntryPoint.swift` (iOS app) and `Widget/EntryPoint.swift` (widget) keep that name; the two watch targets keep Xcode's template-generated names — `Watch/PixfinWatchApp.swift` (watch app) and `WatchWidget/PixfinWatchWidgetBundle.swift` (watch complication extension) — but follow the same thin-boundary rule: build the root store and mount a view from a package product, nothing more. The iOS app target's looks like:
 
 ```swift
 import ComposableArchitecture
@@ -995,7 +995,7 @@ struct EntryPoint: App {
 }
 ```
 
-No `.preferredColorScheme(...)` — Pixfin honors system Appearance per STACK.md §3.4. The entry point owns the global store. Everything below it is declared in package targets.
+No `.preferredColorScheme(...)` — Pixfin honors system Appearance per STACK.md §3.4. The entry point owns the global store. Everything below it is declared in package targets. The watch app's `PixfinWatchApp.swift` is the same shape — it mounts `WatchAppView` from the `WatchUI` product; the complication's `PixfinWatchWidgetBundle.swift` mounts the `Widget` from `WatchComplications`.
 
 ---
 

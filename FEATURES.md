@@ -141,9 +141,11 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
 
 ### 3.4 — Apple Watch companion
 - **Source:** DWA "wonderful additions would be Apple Watch support" (multiple requests)
-- One-tap water logging from the wrist
-- Complications showing tank state
-- Haptic milestone notifications
+- **One-tap water logging from the wrist** — optimistic count, reconciled when the phone's snapshot lands; falls back to a queued transfer when the phone is unreachable. Gated on an active, incomplete tank (mirrors the phone's quick-add guard), with a "start a tank on your iPhone" empty state otherwise.
+- **Tank glance** — the current creature, water + steps progress rings, and a "Day N · stage" caption, all derived from the synced snapshot via `ProgressionBudgets`.
+- **Complications showing tank state** — circular (water ring), rectangular (name · day + water/steps bars), and inline (today's count) accessory families. They read the last synced snapshot, so they render without the watch app running.
+- **Haptic milestone notifications** — a tap on growth-stage advances and a celebration buzz on tank completion, detected from snapshot transitions on the wrist.
+- **Sync:** the phone is the source of truth; state flows over `WatchConnectivity` because App Groups don't cross the device boundary (see STACK.md §2.5).
 
 ### 3.5 — iCloud sync (free tier)
 - **Source:** PP "lost data on device migration," DWA "asks for info again on iPad" (X)

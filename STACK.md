@@ -29,7 +29,7 @@ The entire app is organized as a tree of TCA reducers. No MVVM, no controllers �
 - **Testability** — `TestStore` covers reducer logic deterministically without UI. Critical for HealthKit + IAP flows where manual testing is painful.
 - **Composition** — phone, watch, and widget targets all consume the same feature reducers. Write once, mount in three contexts.
 - **Effect management** — HealthKit background delivery, StoreKit transactions, push notifications all flow through `Effect` and `@Dependency`, so they're swappable in tests.
-- **Shared state** — `@Shared` property wrapper makes user data (tank state, hydration log, settings) trivially synchronized between app + widget + watch.
+- **Shared state** — `@Shared` property wrapper makes user data (tank state, hydration log, settings) trivially synchronized between the iOS app and its widget (a shared App Group container on the same device). The **watch is a separate device** — App Group containers don't reach it — so it syncs over `WatchConnectivity` instead (§2.5).
 
 ### 2.2 Feature tree (planned)
 
@@ -54,7 +54,7 @@ Each top-level reducer is its own SPM target under `Sources/` (see §4). The red
 
 ### 2.3 Shared state (`@Shared`)
 
-These slices live in `@Shared` and are used by phone, widget, and watch:
+These slices live in `@Shared` and are read directly by the iOS app and its widget (same-device App Group). The watch can't reach them across the device boundary — it receives a projection over `WatchConnectivity` instead (§2.5):
 
 | Key | Type | Persistence |
 |---|---|---|
@@ -63,7 +63,7 @@ These slices live in `@Shared` and are used by phone, widget, and watch:
 | `userSettings` | `UserSettings` | `.appStorage` |
 | `iapEntitlements` | `Entitlements` | `.appStorage` |
 
-App Group identifier: `group.app.rjlabs.pixfin` (so widget + watch can read).
+App Group identifier: `group.app.rjlabs.pixfin` — shared by the iOS app and its widget. **The watch cannot read this container** (App Groups don't cross the phone⇄watch boundary); it gets its data via `WatchConnectivity` (§2.5). The watch app and *its own* complication share a separate App Group on the watch.
 
 ### 2.4 Dependencies (`@DependencyClient`)
 
@@ -83,6 +83,18 @@ The `HealthKitClient` protocol surface stays stable across the phasing — v1.0 
 
 All live under `AppDependencies/` with `Live`, `Preview`, and `Test` implementations colocated per file.
 
+### 2.5 Watch ↔ phone connectivity (`WatchConnectivity`)
+
+App Group containers do **not** cross the phone⇄watch device boundary, so the watch can't read the `@Shared` slices above — it mirrors them over a live link. The watch is therefore a **remote control + glance**, and the **phone is the source of truth**.
+
+- **`WatchSyncService`** (`AppDependencies`, both devices) wraps `WCSession`. Phone→watch is `updateApplicationContext` (latest-wins, battery-friendly, survives backgrounding). Watch→phone is `sendMessage` when reachable, falling back to `transferUserInfo` (a queued, guaranteed-delivery transfer) when not. It exposes an `events()` `AsyncStream` and is `#if canImport(WatchConnectivity)`-guarded so non-watch builds still compile.
+- **`WatchTankSnapshot`** (`Models`) is the phone→watch contract. It **embeds the `Tank`**, so the watch derives water/steps bars, growth stage, and mood through the same pure `ProgressionBudgets` rules the phone uses — no duplicated progression logic — plus phone-computed fields (`todayWaterCount`, `dayNumber`, `currentLifetimeSteps`, gallery/days counts).
+- **`WatchSyncFeature`** (`AppRoot`, phone-only, no UI — mounted by `AppFeature` like `HealthSyncFeature`) observes every synced `@Shared` slice and pushes a fresh snapshot on any change. It **re-pushes on `reachabilityChanged`** (which fires when the session activates): the launch push can otherwise race `WCSession` activation and be dropped, and that re-push is what lets a relaunched phone resync the wrist instead of stranding it on a stale tank. Inbound "log water" requests are routed to Tank's canonical `quickAddWaterTapped`, so a watch log behaves exactly like a phone log (persist → progression → stage/completion → HealthKit mirror → analytics).
+- **`WatchAppFeature`** (`WatchUI`) drives the watch app: optimistic logging (a tap bumps a local `pendingLogs`, reconciled to 0 when a fresher snapshot lands), milestone haptics derived from snapshot stage/completion transitions, and a `canLogWater` gate mirroring the phone's quick-add guard (no tankless no-op logs).
+- **Complication reads.** `WatchSnapshotStore` persists each received snapshot to the watch's own App Group file, so the WidgetKit complication (`WatchComplications`) renders the latest state even when the watch app isn't running; `WidgetCenter.reloadAllTimelines()` is kicked on each delivery.
+
+> **Testing caveat.** `WCSession` only fully exercises on **real paired devices**. DEBUG builds use in-memory mocks + the `.dev` App Group, so cross-device sync isn't observable in the simulator.
+
 ---
 
 ## 3. UI layer
@@ -96,6 +108,7 @@ All live under `AppDependencies/` with `Live`, `Preview`, and `Test` implementat
 | Lock screen widget | SwiftUI accessory family |
 | Watch app | SwiftUI on watchOS 26 |
 | Watch complications | WidgetKit on watchOS 26 |
+| Watch ↔ phone sync | WatchConnectivity (`WCSession`) — App Groups don't cross the device boundary (§2.5) |
 
 ### 3.0 Design principles (non-negotiable)
 
@@ -228,8 +241,14 @@ Pixfin/
 │   ├── EntryPoint.swift             // @main WidgetBundle — mounts widget views from TankFeature
 │   └── Info.plist
 │
-└── Watch/                           // watchOS Xcode target
-    ├── EntryPoint.swift             // @main App for watchOS — mounts watch RootView
+├── Watch/                           // watchOS app Xcode target
+│   ├── PixfinWatchApp.swift         // @main App — mounts WatchAppView from the WatchUI product
+│   ├── Configs/                     // Debug/Release xcconfig + PixfinWatch.entitlements (own App Group)
+│   └── Localization/InfoPlist.xcstrings
+│
+└── WatchWidget/                     // watch complication extension Xcode target
+    ├── PixfinWatchWidgetBundle.swift  // @main WidgetBundle — mounts the Widget from WatchComplications
+    ├── Configs/                     // xcconfig + PixfinWatchWidget.entitlements
     └── Info.plist
 ```
 
@@ -245,7 +264,8 @@ Each Apple-required target depends only on the package products it actually uses
 |---|---|
 | iOS app (`App/`) | `Root` (transitively pulls everything) |
 | Widget extension (`Widget/`) | `Models`, `SharedUI`, `Tank` (read-only — uses pre-baked sprite atlases, not the live SpriteKit scene) |
-| Watch app (`Watch/`) | `Models`, `SharedUI`, `WaterLog`, `HealthSync`, `Tank` (state read for complications) |
+| Watch app (`Watch/`) | `WatchUI` (→ `Models`, `SharedUI`, `AppDependencies`, `Analytics`, `WaterLog`, `HealthSync`, `Progression`) |
+| Watch complication (`WatchWidget/`) | `WatchComplications` (→ `Models`, `AppDependencies`, `Progression`) |
 
 Per-file Target Membership reduces to **zero**. If a file needs to be in a target, it lives in a package product that target imports.
 
@@ -295,7 +315,7 @@ All persistent state goes through Point-Free's [`swift-sharing`](https://github.
 
 ### 5.1 Why swift-sharing instead of SwiftData / Core Data
 - **TCA-native** — no two-source-of-truth problem between a database and reducer state
-- **App Group sharing is trivial** — the same `@Shared` key works in app, widget, and watch
+- **App Group sharing is trivial** — the same `@Shared` key works across the iOS app and its widget (same-device App Group). The watch is a separate device and syncs over `WatchConnectivity` instead (§2.5), not by reading these keys.
 - **Testable** — strategies are swappable via `withDependencies` in `TestStore` tests
 - **No schema migration ceremony** for simple model changes — `Codable` round-trips handle it
 - **Lighter** — no `ModelContainer` lifecycle, no SQLite layer for the data volumes Pixfin needs
@@ -406,7 +426,7 @@ A 30-year extreme power user fits in ~4 MB — smaller than a single phone photo
 
 **The rule is non-negotiable.** Caching thumbnails (say 100 KB × 365 tanks/year) would put a 10-year paid user at ~360 MB — uncomfortable in the CloudKit free tier (1 GB shared with all of the user's apps + photos). When someone later asks "can we cache the gallery thumbnails to make the list scroll faster?" — the answer is **no**: re-render via SwiftUI Canvas + `Image(decorative:)` lookups against the bundled sprite atlas. Sprite atlases live in the app bundle (download size, not user storage), so per-user storage stays at the metadata-only floor. Use `.task(id:)` + an in-memory `LRUCache` if scroll performance becomes an issue — *in-memory*, never on-disk.
 
-Apply the same rule to the `currentTank` snapshot used by widget + watch — the widget reads the metadata record from the App Group container and renders its preview via SwiftUI Canvas, not via a cached PNG.
+Apply the same rule to the `currentTank` snapshot — the widget reads the metadata record from the App Group container and renders its preview via SwiftUI Canvas, not via a cached PNG (the watch renders the equivalent from its `WatchConnectivity` snapshot, §2.5).
 
 **Runtime memory rules (RAM-side companion to the storage rule):**
 
