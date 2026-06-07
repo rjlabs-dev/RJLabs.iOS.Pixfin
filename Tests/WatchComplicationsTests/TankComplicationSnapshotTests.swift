@@ -20,24 +20,28 @@ import WidgetKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct TankComplicationSnapshotTests {
 
-    @Test(arguments: Family.allCases, Variant.allCases, Theme.allCases)
-    func complication(family: Family, variant: Variant, theme: Theme) {
-        let traits = UITraitCollection(userInterfaceStyle: theme.uiStyle)
-        let view = TankComplicationView(entry: Self.entry(variant.snapshot))
-            .environment(\.widgetFamily, family.widgetFamily)
-            .preferredColorScheme(theme.colorScheme)
-        let host = UIHostingController(rootView: view)
-        host.overrideUserInterfaceStyle = theme.uiStyle
-        assertSnapshot(
-            of: host,
-            as: .image(
-                on: ViewImageConfig(safeArea: .zero, size: family.size, traits: traits),
-                precision: 0.99,
-                perceptualPrecision: 0.98,
-                traits: traits
-            ),
-            named: "\(family.rawValue)-\(variant.rawValue)-\(theme.label)"
-        )
+    @Test(arguments: Variant.allCases, Theme.allCases)
+    func complication(variant: Variant, theme: Theme) {
+        // `@Test(arguments:)` supports at most two collections, so the family
+        // axis loops inside the test.
+        for family in Family.allCases {
+            let traits = UITraitCollection(userInterfaceStyle: theme.uiStyle)
+            let view = TankComplicationView(entry: Self.entry(variant.snapshot))
+                .content(for: family.widgetFamily)
+                .preferredColorScheme(theme.colorScheme)
+            let host = UIHostingController(rootView: view)
+            host.overrideUserInterfaceStyle = theme.uiStyle
+            assertSnapshot(
+                of: host,
+                as: .image(
+                    on: ViewImageConfig(safeArea: .zero, size: family.size, traits: traits),
+                    precision: 0.99,
+                    perceptualPrecision: 0.98,
+                    traits: traits
+                ),
+                named: "\(family.rawValue)-\(variant.rawValue)-\(theme.label)"
+            )
+        }
     }
 
     enum Family: String, CaseIterable, Sendable {

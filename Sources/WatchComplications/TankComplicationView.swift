@@ -14,6 +14,15 @@ struct TankComplicationView: View {
     let entry: TankComplicationEntry
 
     var body: some View {
+        content(for: family)
+    }
+
+    /// Family-specific content, taking the family explicitly so snapshot tests
+    /// can render a given accessory family directly — the `\.widgetFamily`
+    /// environment value is read-only, so it can't be injected via
+    /// `.environment(_:_:)`.
+    @ViewBuilder
+    func content(for family: WidgetFamily) -> some View {
         switch family {
         case .accessoryCircular:    circular
         case .accessoryRectangular: rectangular
@@ -45,19 +54,25 @@ struct TankComplicationView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
-                Gauge(value: metrics.waterFraction) {
-                    Image(systemName: "drop.fill")
-                }
-                .gaugeStyle(.accessoryLinearCapacity)
-                .tint(.cyan)
-                Gauge(value: metrics.stepsFraction) {
-                    Image(systemName: "figure.walk")
-                }
-                .gaugeStyle(.accessoryLinearCapacity)
-                .tint(.green)
+                bar(icon: "drop.fill", value: metrics.waterFraction, tint: .cyan)
+                bar(icon: "figure.walk", value: metrics.stepsFraction, tint: .green)
             }
         } else {
             emptyLabel
+        }
+    }
+
+    /// A compact icon + progress bar on one line, keeping the rectangular
+    /// complication within its ~3-line height. (The `.accessoryLinearCapacity`
+    /// gauge stacks the icon *above* the bar, which overflowed and clipped the
+    /// title row off the top.)
+    private func bar(icon: String, value: Double, tint: Color) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: icon)
+                .font(.caption2)
+                .frame(width: 14)
+            ProgressView(value: value)
+                .tint(tint)
         }
     }
 

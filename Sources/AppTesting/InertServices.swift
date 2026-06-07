@@ -72,6 +72,9 @@ public struct InertHapticsService: HapticsService {
     public func celebrate() async {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
+    public func stageAdvanced() async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
 }
 
 public struct InertSubscriptionService: SubscriptionService {

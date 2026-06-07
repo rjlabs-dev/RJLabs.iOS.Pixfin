@@ -11,11 +11,14 @@ import WatchKit
 /// haptics through an effect (never inline) and tests can suppress them
 /// (Inert) or assert they should not fire (Unimplemented).
 ///
-/// `celebrate()` is the tank-completion payoff buzz — a success
-/// notification feedback paired with a soft impact so it reads as a
-/// distinct "you did it" moment rather than a generic tap.
+/// `celebrate()` is the tank-completion payoff buzz — a success notification
+/// feedback paired with a soft impact so it reads as a distinct "you did it"
+/// moment. `stageAdvanced()` is the lighter milestone tap for when a creature
+/// reaches its next growth stage (the watch's foreground milestone feedback),
+/// deliberately gentler so frequent stage-ups don't over-buzz.
 public protocol HapticsService: Sendable {
     func celebrate() async
+    func stageAdvanced() async
 }
 
 public struct HapticsServiceImpl: HapticsService {
@@ -37,6 +40,18 @@ public struct HapticsServiceImpl: HapticsService {
         // generators. `.success` is the closest analogue to the iOS
         // success-notification + soft-impact celebration pairing.
         WKInterfaceDevice.current().play(.success)
+        #endif
+    }
+
+    @MainActor
+    public func stageAdvanced() async {
+        #if os(iOS)
+        let impact = UIImpactFeedbackGenerator(style: .rigid)
+        impact.prepare()
+        impact.impactOccurred()
+        #elseif os(watchOS)
+        // A single upward tap — lighter than the completion `.success`.
+        WKInterfaceDevice.current().play(.directionUp)
         #endif
     }
 }

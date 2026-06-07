@@ -1,6 +1,7 @@
 import AppDependencies
 import ComposableArchitecture
 import Models
+import Progression
 import SharedUI
 import SwiftUI
 
@@ -53,7 +54,14 @@ public struct WatchAppFeature {
         case logDelivered(WatchLogDelivery)
     }
 
+    /// A celebratory transition the wrist should buzz for.
+    enum Milestone: Equatable, Sendable {
+        case stageAdvanced
+        case tankCompleted
+    }
+
     @Dependency(\.watchSyncService) var watchSyncService
+    @Dependency(\.hapticsService) var hapticsService
 
     private enum CancelID { case events }
 
@@ -82,8 +90,20 @@ public struct WatchAppFeature {
                 return .none
 
             case let .watchEvent(.snapshotReceived(snapshot)):
+                // Detect a milestone against the current snapshot *before*
+                // adopting, then buzz the matching foreground haptic. The
+                // background path is the phone's milestone notification, which
+                // watchOS forwards to the wrist on its own.
+                let milestone = state.milestone(adopting: snapshot)
                 state.adopt(snapshot)
-                return .none
+                switch milestone {
+                case .tankCompleted:
+                    return .run { [hapticsService] _ in await hapticsService.celebrate() }
+                case .stageAdvanced:
+                    return .run { [hapticsService] _ in await hapticsService.stageAdvanced() }
+                case nil:
+                    return .none
+                }
 
             case .watchEvent(.logWaterRequested), .watchEvent(.reachabilityChanged):
                 // The watch sends logs and renders snapshots; it doesn't act on
@@ -120,6 +140,34 @@ extension WatchAppFeature.State {
         guard snapshot.generatedAt >= self.snapshot.generatedAt else { return }
         self.snapshot = snapshot
         self.pendingLogs = 0
+    }
+
+    /// The celebratory milestone crossed by adopting `new` (vs the current
+    /// snapshot), or `nil` when `new` is stale, there's no prior/active tank,
+    /// it's a different tank, or nothing advanced. Computed *before* `adopt`,
+    /// so the first real snapshot (prior tank `nil`) never buzzes.
+    func milestone(adopting new: WatchTankSnapshot) -> WatchAppFeature.Milestone? {
+        guard
+            new.generatedAt >= snapshot.generatedAt,
+            let oldTank = snapshot.tank,
+            let newTank = new.tank,
+            oldTank.id == newTank.id
+        else { return nil }
+        if !oldTank.isCompleted, newTank.isCompleted { return .tankCompleted }
+        if Self.stageIndex(of: newTank) > Self.stageIndex(of: oldTank) { return .stageAdvanced }
+        return nil
+    }
+
+    /// Growth-stage index from the tank's water bar — the water bar IS the
+    /// growth bar, so this reuses the same `ProgressionBudgets` rule the phone
+    /// and the glance use.
+    static func stageIndex(of tank: Tank) -> Int {
+        let waterSegment = ProgressionBudgets.waterSegment(
+            logCount: tank.waterLogs.count,
+            tankOrdinal: tank.tankOrdinal,
+            segmentsPerBar: tank.waterSegmentsPerBar
+        )
+        return ProgressionBudgets.growthStageIndex(forWaterSegment: waterSegment, species: tank.companionSpecies)
     }
 }
 

@@ -13,9 +13,13 @@ import Models
 ///     `currentTank` (covers logs, stage advances, renames, and new tanks),
 ///     the gallery roster, days-active, and lifetime steps — by observing each
 ///     `@Shared` value's publisher. `Shared.publisher` prepends the current
-///     value on subscribe, so this also fires the first push; the bursts
+///     value on subscribe, so this also fires a launch push; the bursts
 ///     coalesce because `updateApplicationContext` only keeps the latest.
-///  3. Forwards an inbound "log water" request up as a delegate; `AppFeature`
+///  3. Re-pushes current state when the session activates or the watch
+///     reconnects (`reachabilityChanged`) — the launch push in (2) can race
+///     `WCSession` activation and be dropped, so this is what guarantees a
+///     freshly launched phone resyncs the wrist (e.g. clears a stale tank).
+///  4. Forwards an inbound "log water" request up as a delegate; `AppFeature`
 ///     routes it into Tank's canonical `quickAddWaterTapped` path so a watch
 ///     log behaves exactly like a phone log (persist → progression → stage /
 ///     completion → HealthKit mirror → analytics).
@@ -89,10 +93,19 @@ public struct WatchSyncFeature {
             case .watchEvent(.logWaterRequested):
                 return .send(.delegate(.logWaterRequested))
 
-            case .watchEvent(.snapshotReceived), .watchEvent(.reachabilityChanged):
-                // The phone only sends snapshots; it never consumes them. A
-                // reconnect is already covered by `updateApplicationContext`
-                // re-delivering the latest context, so nothing to do here.
+            case .watchEvent(.reachabilityChanged):
+                // Activation (or a watch reconnect) just completed — re-push
+                // current state. The publisher's initial push on `.start` can
+                // fire before the `WCSession` finishes activating and get
+                // dropped by the activation guard, which would otherwise strand
+                // the watch on a stale tank: after the phone relaunches with a
+                // fresh (or empty) tank, nothing reaches the wrist until the
+                // next progress event pushes again.
+                let snapshot = state.makeSnapshot(now: now)
+                return .run { [watchSyncService] _ in await watchSyncService.pushSnapshot(snapshot) }
+
+            case .watchEvent(.snapshotReceived):
+                // The phone sends snapshots; it never consumes them.
                 return .none
 
             case .delegate:

@@ -895,5 +895,7 @@ private struct PassthroughNotificationsService: NotificationsService {
 /// test can assert it happens exactly once at the completion moment.
 private actor SpyHapticsService: HapticsService {
     private(set) var celebrateCount = 0
+    private(set) var stageAdvancedCount = 0
     func celebrate() async { celebrateCount += 1 }
+    func stageAdvanced() async { stageAdvancedCount += 1 }
 }

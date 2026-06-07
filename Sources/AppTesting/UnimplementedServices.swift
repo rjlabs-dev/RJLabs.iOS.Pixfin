@@ -80,6 +80,9 @@ public struct UnimplementedHapticsService: HapticsService {
     public func celebrate() async {
         Issue.record("HapticsService.celebrate should not be called in this test")
     }
+    public func stageAdvanced() async {
+        Issue.record("HapticsService.stageAdvanced should not be called in this test")
+    }
 }
 
 public struct UnimplementedSubscriptionService: SubscriptionService {
