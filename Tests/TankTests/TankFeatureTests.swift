@@ -146,7 +146,7 @@ struct TankFeatureTests {
         // populated on the first action — covered in CreatureSimulationFeatureTests.
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.quickAddWaterTapped)
+        await store.send(.quickAddWaterTapped(.phone))
         // No effect (no .receive), no Tank-owned state mutation expected.
     }
 
@@ -173,10 +173,42 @@ struct TankFeatureTests {
         // still verified below, which is the contract that matters.
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.quickAddWaterTapped)
+        await store.send(.quickAddWaterTapped(.phone))
         await store.receive(\.waterLogResult.success)
         await store.receive(\.progression.waterLogged)
         await store.receive(\.delegate.waterLogged)
+    }
+
+    @Test(
+        "quickAddWaterTapped attributes tankQuickAddWaterTapped to its source",
+        arguments: [WaterLogSource.phone, .watch]
+    )
+    func quickAddTracksSource(_ source: WaterLogSource) async {
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "BB000000-0000-0000-0000-000000000002")!,
+            loggedAt: Self.fixedNow
+        )
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(waterLogCount: 0),
+            now: Self.fixedNow,
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry)),
+            recorder: recorder
+        )
+        // One log on a fresh tank #1 stays below the first water-segment
+        // threshold, so the quick-add is the only tracked event — no stage /
+        // completion analytics to crowd the assertion.
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(source))
+        await store.finish()
+
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .tankQuickAddWaterTapped,
+                properties: [.source: .string(source.rawValue)]
+            )),
+        ])
     }
 
     // MARK: - Sheet presentations
@@ -235,7 +267,7 @@ struct TankFeatureTests {
         // exhaustive diff (same concession as quickAddDispatchesEverywhere).
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.quickAddWaterTapped)
+        await store.send(.quickAddWaterTapped(.phone))
         await store.receive(\.waterLogResult.success)
         await store.receive(\.progression.waterLogged)
         await store.receive(\.progression.delegate.creatureAdvanced)

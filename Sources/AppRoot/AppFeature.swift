@@ -84,9 +84,11 @@ public struct AppFeature {
 
             // Watch → phone: a wrist water-log request runs the canonical
             // quick-add path (persist → progression → stage / completion →
-            // HealthKit mirror), exactly like tapping "Log" on the phone.
+            // HealthKit mirror), exactly like tapping "Log" on the phone —
+            // tagged `.watch` so analytics can attribute wrist logs apart from
+            // phone-screen taps.
             case .watchSync(.delegate(.logWaterRequested)):
-                return .send(.tank(.tank(.quickAddWaterTapped)))
+                return .send(.tank(.tank(.quickAddWaterTapped(.watch))))
 
             default:
                 return .none

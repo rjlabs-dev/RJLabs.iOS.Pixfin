@@ -133,6 +133,7 @@ public enum AnalyticsEventId: String, Sendable {
 public enum AnalyticsParameterId: String, Sendable {
     case step                  = "step"
     case granted               = "granted"
+    case source                = "source"
     case healthKitGranted      = "health_kit_granted"
     case notificationsGranted  = "notifications_granted"
     case theme                 = "theme"

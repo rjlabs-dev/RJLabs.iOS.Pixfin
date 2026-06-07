@@ -12,6 +12,15 @@ import Stats
 import SwiftUI
 import WaterLog
 
+/// Where a `quickAddWaterTapped` originated. Both entry points funnel through
+/// the same quick-add path, so this rides along purely for analytics
+/// attribution — phone is the in-app "Log" button; watch is a wrist log
+/// forwarded by `AppFeature` from `WatchSyncFeature`.
+public enum WaterLogSource: String, Sendable {
+    case phone
+    case watch
+}
+
 /// The Home tab's root feature — the thick aggregator that owns every
 /// home-tab presentation surface and composes the progression math reducer.
 ///
@@ -157,7 +166,7 @@ public struct TankFeature {
         // User-initiated
         case createFirstTankTapped
         case startNewTankTapped
-        case quickAddWaterTapped
+        case quickAddWaterTapped(WaterLogSource)
         case viewWaterLogsTapped
         case galleryPillTapped
         case daysPillTapped
@@ -723,8 +732,11 @@ extension TankFeature {
         case .startNewTankTapped:
             return [.track(.init(id: .tankStartNewTapped))]
 
-        case .quickAddWaterTapped:
-            return [.track(.init(id: .tankQuickAddWaterTapped))]
+        case let .quickAddWaterTapped(source):
+            return [.track(.init(
+                id: .tankQuickAddWaterTapped,
+                properties: [.source: .string(source.rawValue)]
+            ))]
 
         case .viewWaterLogsTapped:
             return [.track(.init(id: .tankViewLogsTapped))]
@@ -1039,7 +1051,7 @@ struct ActiveTankContent: View {
     private var actions: some View {
         VStack(spacing: 12) {
             QuickAddWaterButton {
-                store.send(.quickAddWaterTapped)
+                store.send(.quickAddWaterTapped(.phone))
             }
             #if DEBUG
             DebugAddStepsButton {
