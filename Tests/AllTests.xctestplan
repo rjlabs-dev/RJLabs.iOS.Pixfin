@@ -36,6 +36,13 @@
     {
       "target" : {
         "containerPath" : "container:",
+        "identifier" : "FeedbackTests",
+        "name" : "FeedbackTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
         "identifier" : "OnboardingTests",
         "name" : "OnboardingTests"
       }

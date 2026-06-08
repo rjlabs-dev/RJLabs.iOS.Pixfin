@@ -554,12 +554,13 @@ SOUND
 
 HELP
 ├── How to Add Widget                       → modal with 4-step iOS widget instructions
+├── Send Feedback                           → in-app feedback sheet → support email (§3.20)
 ├── Replay onboarding tour                  → re-runs §3.10 sequence from screen 1
 └── Restore Purchases                       → triggers StoreKit transaction restore
 
 ABOUT
 ├── Version
-├── Contact Support                         → mailto: with diagnostic info
+├── Contact Support                         → routes to Send Feedback (§3.20); the planned mailto is realized as a structured in-app flow
 ├── Store Page                              → opens App Store listing
 └── Write a Review                          → SKStoreReviewController.requestReview()
 
@@ -605,6 +606,17 @@ LEGAL
 - **No hex literals anywhere in code** (per STACK.md §3.4). All colors come from SwiftUI semantic tokens or named asset-catalog entries with both Light and Dark variants defined.
 - **Snapshot tests capture every screen in both modes** (per STACK.md §10) — regressions caught at PR time, never in TestFlight.
 - **Marketing assets:** App Store screenshots ship in both light and dark variants per locale; TikTok demo recordings cover both modes.
+
+### 3.20 — In-app feedback
+
+- **Realizes the §3.17 "Contact Support" intent** as a structured in-app flow rather than a raw `mailto:`.
+- **Reachable from Settings → Help → "Send feedback."** `FeedbackFeature` is its own SPM target (STACK.md §4.1), presented as a sheet — the same `@Presents` + `.ifLet` wiring Settings uses for the paywall and onboarding.
+- **One free-text message + Send.** No category picker — the user types a bug or idea in a single growable field; Send stays disabled until the message has non-whitespace text.
+- **Delivery rides the user's own mail.** Pixfin has no backend (§1, STACK.md §5), so Send opens Apple's mail composer (`MFMailComposeViewController` behind `MailComposeService`, STACK.md §2.4) pre-filled to **support@rjlabs.app**, subject "Pixfin Feedback." With no Mail account configured it falls back to a `mailto:` link, then to an error alert surfacing the support address.
+- **Always-appended diagnostics footer** — app version + build, iOS version, device model, and locale. The device model maps the `hw.machine` identifier (e.g. `iPhone18,2`) to a friendly name ("iPhone 17 Pro Max"), falling back to the raw code for unrecognized hardware. No user-facing toggle.
+- **Privacy:** the footer is environment-only and non-PII (no `UIDevice.current.name` — that's PII, and generic since iOS 16). Consistent with §5 principle 6 and the "Data Not Used to Track You" nutrition label (STACK.md §14).
+- **Analytics:** a `feedback` screen plus `feedback_send_tapped` / `feedback_sent` / `feedback_cancelled` / `feedback_failed` / `feedback_dismissed`, and `settings_feedback_tapped` on the Settings row.
+- **v1.0 status — shipped.**
 
 ---
 

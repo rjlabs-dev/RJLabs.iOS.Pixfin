@@ -40,6 +40,18 @@
         }
       }
     },
+    "Settings.Help.Feedback.Row" : {
+      "comment" : "Help-section row that opens the feedback sheet (bug report or idea, sent to support)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send feedback"
+          }
+        }
+      }
+    },
     "Settings.Help.Onboarding.Row" : {
       "comment" : "Help-section row that re-presents the onboarding tour as a sheet",
       "extractionState" : "manual",

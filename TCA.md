@@ -1117,6 +1117,7 @@ extension DependencyValues {
 | `CloudSyncService` | CloudKit private DB |
 | `HapticsClient` | `UINotificationFeedbackGenerator` |
 | `AmbientAudioService` | `AVAudioEngine` + `AVAudioPlayerNode` — per-journey ambient loop (gapless, `.ambient` session) |
+| `MailComposeService` | `MFMailComposeViewController` — presents the system mail composer for in-app feedback and returns a result (same "service drives a system sheet" shape as `SubscriptionService.purchase()`) |
 
 (STACK.md §2.4 uses `*Client` for platform-API wrappers and this guide follows that — `*Service` and `*Client` are interchangeable in TCA literature, but pick one and apply consistently.)
 

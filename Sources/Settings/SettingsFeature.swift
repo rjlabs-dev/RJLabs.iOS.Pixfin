@@ -1,6 +1,7 @@
 import Analytics
 import AppDependencies
 import ComposableArchitecture
+import Feedback
 import Foundation
 import Models
 import Onboarding
@@ -30,6 +31,8 @@ public struct SettingsFeature {
         var restoreMessage: String?
         @Presents var paywall: PaywallFeature.State?
         @Presents var onboarding: OnboardingFeature.State?
+        /// The feedback sheet (bug report / idea → support email), or `nil`.
+        @Presents var feedback: FeedbackFeature.State?
         var widgetGuidePresented: Bool
         /// Reducer-side intent flag for Apple's
         /// `.manageSubscriptionsSheet(isPresented:)`. Routed here for active
@@ -63,6 +66,7 @@ public struct SettingsFeature {
             self.restoreMessage = nil
             self.paywall = nil
             self.onboarding = nil
+            self.feedback = nil
             self.widgetGuidePresented = false
             self.isPresentingManageSubscriptions = false
             self.legalDocument = nil
@@ -84,6 +88,7 @@ public struct SettingsFeature {
 
         case widgetGuideRowTapped
         case replayOnboardingRowTapped
+        case feedbackRowTapped
 
         case privacyTapped
         case termsTapped
@@ -92,6 +97,7 @@ public struct SettingsFeature {
 
         case paywall(PresentationAction<PaywallFeature.Action>)
         case onboarding(PresentationAction<OnboardingFeature.Action>)
+        case feedback(PresentationAction<FeedbackFeature.Action>)
     }
 
     @Dependency(\.subscriptionService)  var subscriptionService
@@ -210,6 +216,10 @@ public struct SettingsFeature {
                 state.onboarding = OnboardingFeature.State()
                 return .none
 
+            case .feedbackRowTapped:
+                state.feedback = FeedbackFeature.State()
+                return .none
+
             case .privacyTapped:
                 state.legalDocument = .privacy
                 return .none
@@ -240,10 +250,18 @@ public struct SettingsFeature {
 
             case .onboarding:
                 return .none
+
+            case .feedback(.presented(.delegate(.dismissed))):
+                state.feedback = nil
+                return .none
+
+            case .feedback:
+                return .none
             }
         }
         .ifLet(\.$paywall, action: \.paywall) { PaywallFeature() }
         .ifLet(\.$onboarding, action: \.onboarding) { OnboardingFeature() }
+        .ifLet(\.$feedback, action: \.feedback) { FeedbackFeature() }
         .analytics { state, action in
             switch action {
             case .onLoad:
@@ -292,6 +310,9 @@ public struct SettingsFeature {
 
             case .replayOnboardingRowTapped:
                 return [.track(.init(id: .settingsReplayOnboardingTapped))]
+
+            case .feedbackRowTapped:
+                return [.track(.init(id: .settingsFeedbackTapped))]
 
             case .privacyTapped:
                 return [.track(.init(id: .settingsPrivacyTapped))]
@@ -371,6 +392,9 @@ public struct SettingsView: View {
         }
         .sheet(isPresented: $store.widgetGuidePresented) {
             WidgetGuideSheet()
+        }
+        .sheet(item: $store.scope(state: \.feedback, action: \.feedback)) { childStore in
+            FeedbackView(store: childStore)
         }
         .manageSubscriptionsSheet(isPresented: $showingManageSubscriptions)
         // Reducer → local: when the store wants the sheet open, mirror that
@@ -529,6 +553,11 @@ struct SettingsScreenContent: View {
                 icon: "play.circle.fill",
                 titleKey: "Settings.Help.Onboarding.Row",
                 onTap: { store.send(.replayOnboardingRowTapped) }
+            )
+            SettingsRow(
+                icon: "envelope.fill",
+                titleKey: "Settings.Help.Feedback.Row",
+                onTap: { store.send(.feedbackRowTapped) }
             )
         }
     }

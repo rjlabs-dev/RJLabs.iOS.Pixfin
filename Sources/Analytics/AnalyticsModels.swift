@@ -72,6 +72,14 @@ public enum AnalyticsEventId: String, Sendable {
     case settingsReplayOnboardingTapped    = "settings_replay_onboarding_tapped"
     case settingsPrivacyTapped             = "settings_privacy_tapped"
     case settingsTermsTapped               = "settings_terms_tapped"
+    case settingsFeedbackTapped            = "settings_feedback_tapped"
+
+    // MARK: Feedback
+    case feedbackSendTapped                = "feedback_send_tapped"
+    case feedbackSent                      = "feedback_sent"
+    case feedbackCancelled                 = "feedback_cancelled"
+    case feedbackFailed                    = "feedback_failed"
+    case feedbackDismissed                 = "feedback_dismissed"
 
     // MARK: ThemePicker
     case themePickerViewed                 = "theme_picker_viewed"
@@ -159,6 +167,7 @@ public enum AnalyticsParameterId: String, Sendable {
     case family                = "family"
     case widgetCount           = "widget_count"
     case widgetFamilies        = "widget_families"
+    case feedbackMessageLength = "feedback_message_length"
 }
 
 public enum AnalyticsScreen: String, Sendable {
@@ -170,6 +179,7 @@ public enum AnalyticsScreen: String, Sendable {
     case themePickerSpecies  = "theme_picker_species"
     case themePickerNaming   = "theme_picker_naming"
     case settings
+    case feedback
     case waterLog            = "water_log"
     case waterReminders      = "water_reminders"
     case gallery             = "gallery"

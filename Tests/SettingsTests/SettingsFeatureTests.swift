@@ -2,6 +2,7 @@ import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
+import Feedback
 import Foundation
 import Models
 import Onboarding
@@ -492,6 +493,49 @@ struct SettingsFeatureTests {
         )
         await store.send(.onboarding(.presented(.delegate(.completed(result))))) {
             $0.onboarding = nil
+        }
+    }
+
+    // MARK: - Feedback
+
+    @Test("feedbackRowTapped presents the Feedback sheet; tracks tap")
+    func feedbackRowTappedPresentsFeedback() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: SettingsFeature.State()) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.feedbackRowTapped) {
+            $0.feedback = FeedbackFeature.State()
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .settingsFeedbackTapped))])
+    }
+
+    @Test("feedback delegate(.dismissed) clears the sheet")
+    func feedbackDismissedClearsSheet() async {
+        var initial = SettingsFeature.State()
+        initial.feedback = FeedbackFeature.State()
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = InertAnalyticsService()
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.feedback(.presented(.delegate(.dismissed)))) {
+            $0.feedback = nil
         }
     }
 

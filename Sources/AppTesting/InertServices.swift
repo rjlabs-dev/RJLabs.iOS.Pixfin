@@ -185,3 +185,13 @@ public struct InertWidgetInfoService: WidgetInfoService {
         await withCheckedContinuation { (_: CheckedContinuation<[WidgetFamilyKind], Never>) in }
     }
 }
+
+public struct InertMailComposeService: MailComposeService {
+    public init() {}
+    public func canSendMail() async -> Bool {
+        await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
+    }
+    public func compose(_ message: MailMessage) async -> MailComposeResult {
+        await withCheckedContinuation { (_: CheckedContinuation<MailComposeResult, Never>) in }
+    }
+}

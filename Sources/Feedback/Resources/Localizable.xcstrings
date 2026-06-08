@@ -1,0 +1,93 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    "Feedback.CTA.Send" : {
+      "comment" : "Primary button that opens the mail composer with the typed feedback",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        }
+      }
+    },
+    "Feedback.Error.NoMail" : {
+      "comment" : "Error alert message shown when neither the system mail composer nor a mailto link can be opened",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't open Mail on this device. You can reach us anytime at support@rjlabs.app."
+          }
+        }
+      }
+    },
+    "Feedback.Error.Title" : {
+      "comment" : "Title shown on the feedback error alert",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't open Mail"
+          }
+        }
+      }
+    },
+    "Feedback.Prompt" : {
+      "comment" : "Placeholder text inside the multi-line feedback text field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found a bug or have an idea? Tell us here…"
+          }
+        }
+      }
+    },
+    "Feedback.Subject" : {
+      "comment" : "Subject line of the feedback email sent to support",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin Feedback"
+          }
+        }
+      }
+    },
+    "Feedback.Subtitle" : {
+      "comment" : "Short explanatory line under the title on the feedback sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found a bug or have an idea? We read every message."
+          }
+        }
+      }
+    },
+    "Feedback.Title" : {
+      "comment" : "Navigation bar title on the feedback sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Feedback"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -20,6 +20,7 @@ let package = Package(
         .library(name: "ThemePicker",         targets: ["ThemePicker"]),
         .library(name: "Gallery",             targets: ["Gallery"]),
         .library(name: "Settings",            targets: ["Settings"]),
+        .library(name: "Feedback",            targets: ["Feedback"]),
         .library(name: "WaterLog",            targets: ["WaterLog"]),
         .library(name: "Stats",               targets: ["Stats"]),
         .library(name: "HealthSync",          targets: ["HealthSync"]),
@@ -170,6 +171,20 @@ let package = Package(
                 "Analytics",
                 "Onboarding",
                 "Paywall",
+                "Feedback",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        .target(
+            name: "Feedback",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "Analytics",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -431,6 +446,19 @@ let package = Package(
             name: "SettingsTests",
             dependencies: [
                 "Settings",
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "AppTesting",
+                "Analytics",
+                .product(name: "Sharing",         package: "swift-sharing"),
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
+            name: "FeedbackTests",
+            dependencies: [
+                "Feedback",
                 "Models",
                 "SharedUI",
                 "AppDependencies",

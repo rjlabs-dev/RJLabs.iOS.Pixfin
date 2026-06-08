@@ -259,3 +259,15 @@ public struct UnimplementedWidgetInfoService: WidgetInfoService {
         return []
     }
 }
+
+public struct UnimplementedMailComposeService: MailComposeService {
+    public init() {}
+    public func canSendMail() async -> Bool {
+        Issue.record("MailComposeService.canSendMail should not be called in this test")
+        return false
+    }
+    public func compose(_ message: MailMessage) async -> MailComposeResult {
+        Issue.record("MailComposeService.compose should not be called in this test")
+        return .failed
+    }
+}

@@ -78,9 +78,10 @@ HapticsClient          // milestone celebrations
 AmbientAudioService    // per-journey ambient soundscape (AVAudioEngine, gapless loop)
 AnalyticsClient        // privacy-respecting events
 WidgetInfoService      // reads WidgetCenter.getCurrentConfigurations for widget-adoption analytics (§7)
+MailComposeService     // wraps MFMailComposeViewController for in-app feedback (FEATURES.md §3.20); falls back to a mailto: link
 ```
 
-`WatchSyncService` (§2.5) and the by-id snapshot stores `WatchSnapshotStore` / `WidgetSnapshotStore` (§7) round out the App-Group/WCSession surface; the latter two are plain static stores, not `@Dependency` clients.
+`WatchSyncService` (§2.5) and the by-id snapshot stores `WatchSnapshotStore` / `WidgetSnapshotStore` (§7) round out the App-Group/WCSession surface; the latter two are plain static stores, not `@Dependency` clients. Not every `@Dependency` is a side-effect client: `AppInfo` is a pure value provider — app version + OS + a friendly-mapped device model + locale — feeding the in-app feedback diagnostics footer (FEATURES.md §3.20).
 
 The `HealthKitClient` protocol surface stays stable across the phasing — v1.0 ships it with `requestAuthorization(for: [Steps, WaterIntake])`, and v1.1 / v1.2 extend the requested types in-place. Sleep + mindful permission requests fire from `HealthSyncFeature` on first launch after the relevant update lands, not from onboarding (which stays at the v1.0 two-permission shape per FEATURES.md §3.10).
 
@@ -209,13 +210,14 @@ Pixfin/
 │   ├── HealthSync/                  // leaf (background coordinator, no UI surface)
 │   ├── Stats/                       // leaf — weekly stats screen, reads HealthKit via AppDependencies (uses SwiftUI Charts for the bar chart)
 │   ├── Onboarding/                  // leaf — built
+│   ├── Feedback/                    // leaf — bug/idea form → support email via MailComposeService (FEATURES.md §3.20)
 │   │
 │   ├── ThemePicker/                 // → Paywall   (also hosts `SpeciesPickerFeature` + `CreatureNamingFeature` for the new-tank flow's later steps)
 │   ├── CreatureDetail/              // → Encyclopedia
 │   │
 │   ├── Tank/                        // → CreatureSimulation, Progression, CreatureDetail, WaterLog, ThemePicker, Stats
 │   ├── Gallery/                     // → Encyclopedia
-│   ├── Settings/                    // → Paywall, ThemePicker
+│   ├── Settings/                    // → Paywall, ThemePicker, Feedback
 │   │
 │   ├── AppRoot/                     // → Tank, Gallery, Settings, HealthSync   (planned name; avoids clash with the App/ Xcode target folder)
 │   ├── Root/                        // → AppRoot, Onboarding
@@ -294,7 +296,7 @@ The dependency graph is a strict DAG. Direction rules:
 
 - **Models** has zero internal deps — it is the bottom of the graph.
 - **SharedUI** and **AppDependencies** depend only on `Models`.
-- **Leaf features** (Paywall, Encyclopedia, CreatureSimulation, Progression, WaterLog, HealthSync, Onboarding) depend on `Models`, `SharedUI`, `AppDependencies` — and nothing else feature-shaped.
+- **Leaf features** (Paywall, Encyclopedia, CreatureSimulation, Progression, WaterLog, HealthSync, Onboarding, Feedback) depend on `Models`, `SharedUI`, `AppDependencies` — and nothing else feature-shaped.
 - **Mid-tier features** (ThemePicker, CreatureDetail, Gallery, Settings) may depend on leaf features they present. They never depend on each other.
 - **Tank** is the thick aggregator — depends on every sub-feature it composes (CreatureSimulation, Progression, CreatureDetail, WaterLog, ThemePicker).
 - **AppRoot** depends on the three tab features + HealthSync.
