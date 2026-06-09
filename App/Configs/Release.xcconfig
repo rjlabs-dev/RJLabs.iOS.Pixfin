@@ -22,6 +22,11 @@ INFOPLIST_FILE = App/Info.plist
 IPHONEOS_DEPLOYMENT_TARGET = 26.0
 TARGETED_DEVICE_FAMILY = 1,2
 
+// iPad multitasking requires all four orientations (App Store validation 90474).
+// iPhone stays portrait-only via the base UISupportedInterfaceOrientations (set
+// in the target's pbxproj); this adds the iPad-specific (~ipad) set.
+INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+
 // MARK: Compiler
 
 SWIFT_OPTIMIZATION_LEVEL = -O
