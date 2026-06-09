@@ -1,5 +1,6 @@
 import Dependencies
 import Foundation
+import Models
 #if canImport(Darwin)
 import Darwin
 #endif
@@ -44,9 +45,8 @@ extension AppInfo {
     /// Reads the live environment. Foundation + Darwin only (no UIKit), so it
     /// compiles for every platform this package targets.
     public static var current: AppInfo {
-        let info = Bundle.main.infoDictionary
-        let version = info?["CFBundleShortVersionString"] as? String ?? "—"
-        let build = info?["CFBundleVersion"] as? String ?? "—"
+        let version = Bundle.main.appVersion ?? "—"
+        let build = Bundle.main.buildNumber ?? "—"
 
         let os = ProcessInfo.processInfo.operatingSystemVersion
         let osVersion = "\(os.majorVersion).\(os.minorVersion).\(os.patchVersion)"

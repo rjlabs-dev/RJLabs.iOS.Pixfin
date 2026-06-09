@@ -595,8 +595,7 @@ struct SettingsScreenContent: View {
     }
 
     private var appVersion: String {
-        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
-        return short ?? "—"
+        Bundle.main.appVersion ?? "—"
     }
 }
 

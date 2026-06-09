@@ -1,4 +1,5 @@
 import Foundation
+import Models
 #if os(iOS) || os(watchOS)
 import Sentry
 #endif
@@ -18,8 +19,7 @@ public enum CrashReporter {
 
     public static func start() {
         #if os(iOS) || os(watchOS)
-        guard let dsn = Bundle.main.object(forInfoDictionaryKey: "SentryDSN") as? String,
-              !dsn.isEmpty else { return }
+        guard let dsn = Bundle.main.sentryDSN else { return }
 
         SentrySDK.start { options in
             options.dsn = dsn

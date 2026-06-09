@@ -90,6 +90,7 @@ let package = Package(
         .target(
             name: "Analytics",
             dependencies: [
+                "Models",
                 .product(name: "Dependencies",           package: "swift-dependencies"),
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "TelemetryDeck",          package: "SwiftSDK"),

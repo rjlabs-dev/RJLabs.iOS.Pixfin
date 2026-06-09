@@ -1,5 +1,6 @@
 import Dependencies
 import Foundation
+import Models
 
 public protocol AnalyticsService: Sendable {
     func track(_ event: AnalyticsEvent) async
@@ -92,8 +93,7 @@ extension DependencyValues {
         // un-provisioned build.
         public static let liveValue: any AnalyticsService & Sendable = {
             var providers: [any AnalyticsProvider] = []
-            if let appID = Bundle.main.object(forInfoDictionaryKey: "TelemetryDeckAppID") as? String,
-               !appID.isEmpty {
+            if let appID = Bundle.main.telemetryDeckAppID {
                 providers.append(TelemetryDeckAnalyticsProvider(appID: appID))
             }
             return AnalyticsServiceImpl(providers: providers)
