@@ -1174,7 +1174,7 @@ Three pieces:
 | Type | Role |
 |---|---|
 | `AnalyticsService` | `@Dependency`-registered protocol with `track(_:)`, `screen(_:)`, `identify(userId:traits:)`, `reset()`. |
-| `AnalyticsServiceImpl(providers: [...])` | Multiplexer — fans every command out to each registered `AnalyticsProvider` in order. The live value registers `[ConsoleAnalyticsProvider()]`. Real providers (TelemetryDeck, Sentry, etc.) plug in by conforming to `AnalyticsProvider` and being added to the providers array. |
+| `AnalyticsServiceImpl(providers: [...])` | Multiplexer — fans every command out to each registered `AnalyticsProvider` in order. The live value registers `[ConsoleAnalyticsProvider()]` in Debug and `[TelemetryDeckAnalyticsProvider]` in Release (when a TelemetryDeck app id is present in `Info.plist`). Add further providers (Sentry, etc.) by conforming to `AnalyticsProvider` and appending to the array. |
 | `.analytics { state, action in ... }` | Reducer modifier that maps actions to `[AnalyticsCommand]` (`.track`, `.screen`, `.identify`, `.reset`). |
 
 **Wiring a feature for tracking — three steps:**

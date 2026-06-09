@@ -1,5 +1,5 @@
 {
-  "originHash" : "6c7c820929532b82bc8351c1c8ee6eae984ef42de97f3e2f12bb5e4b535c5748",
+  "originHash" : "95f9a02bb4fad8c7fd6027da01e40840ad91f71c1afca5af8fbe15ebcb1d090b",
   "pins" : [
     {
       "identity" : "combine-schedulers",
@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/TelemetryDeck/SwiftSDK",
       "state" : {
-        "revision" : "d41d6e86265dc182ba4474f9ef53ecddbbe052b8",
-        "version" : "2.12.0"
+        "revision" : "ad4a03ec7ea7416a4081370f21c86e55b02a5b88",
+        "version" : "2.14.1"
       }
     },
     {

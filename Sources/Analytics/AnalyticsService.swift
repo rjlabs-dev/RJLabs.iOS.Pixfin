@@ -78,16 +78,26 @@ extension DependencyValues {
 
     public enum AnalyticsServiceKey: DependencyKey {
         #if DEBUG
-        // Dev: log every analytics command to the console. Release ships no
-        // providers for now — real ones (TelemetryDeck, Sentry) plug in here
-        // when they land; until then events are accepted and dropped.
+        // Dev: log every analytics command to the console and never emit
+        // production signals. The live TelemetryDeck provider is wired only in
+        // the Release branch below.
         public static let liveValue: any AnalyticsService & Sendable = AnalyticsServiceImpl(
             providers: [ConsoleAnalyticsProvider()]
         )
         #else
-        public static let liveValue: any AnalyticsService & Sendable = AnalyticsServiceImpl(
-            providers: []
-        )
+        // Release: forward to TelemetryDeck when an app id is present in the
+        // app's Info.plist (bridged there from the TELEMETRYDECK_APP_ID build
+        // setting). A missing or empty id leaves the provider list empty, so
+        // events are accepted and dropped rather than crashing an
+        // un-provisioned build.
+        public static let liveValue: any AnalyticsService & Sendable = {
+            var providers: [any AnalyticsProvider] = []
+            if let appID = Bundle.main.object(forInfoDictionaryKey: "TelemetryDeckAppID") as? String,
+               !appID.isEmpty {
+                providers.append(TelemetryDeckAnalyticsProvider(appID: appID))
+            }
+            return AnalyticsServiceImpl(providers: providers)
+        }()
         #endif
     }
 }

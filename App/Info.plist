@@ -22,5 +22,10 @@
 			</array>
 		</dict>
 	</array>
+	<!-- TelemetryDeck app identifier, populated from the TELEMETRYDECK_APP_ID
+	     build setting (empty in Debug, the production id in Release). Read at
+	     runtime by the live AnalyticsService to initialize TelemetryDeck. -->
+	<key>TelemetryDeckAppID</key>
+	<string>$(TELEMETRYDECK_APP_ID)</string>
 </dict>
 </plist>

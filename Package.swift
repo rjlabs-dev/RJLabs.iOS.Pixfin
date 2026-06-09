@@ -39,7 +39,7 @@ let package = Package(
         .package(url: "https://github.com/pointfreeco/swift-sharing",                 from: "2.8.0"),
         .package(url: "https://github.com/pointfreeco/swift-dependencies",            from: "1.12.0"),
         .package(url: "https://github.com/pointfreeco/swift-snapshot-testing",        from: "1.19.2"),
-        .package(url: "https://github.com/TelemetryDeck/SwiftSDK",                    from: "2.12.0"),
+        .package(url: "https://github.com/TelemetryDeck/SwiftSDK",                    from: "2.14.1"),
         .package(url: "https://github.com/getsentry/sentry-cocoa",                    from: "9.11.0"),
     ],
     targets: [
@@ -67,7 +67,6 @@ let package = Package(
                 "Models",
                 .product(name: "Dependencies",  package: "swift-dependencies"),
                 .product(name: "Sharing",       package: "swift-sharing"),
-                .product(name: "TelemetryDeck", package: "SwiftSDK"),
                 .product(name: "Sentry",        package: "sentry-cocoa"),
             ],
             resources: [.process("Resources")]
@@ -90,6 +89,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Dependencies",           package: "swift-dependencies"),
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "TelemetryDeck",          package: "SwiftSDK"),
             ]
         ),
 

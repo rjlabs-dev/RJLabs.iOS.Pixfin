@@ -47,3 +47,14 @@ INFOPLIST_KEY_NSHealthUpdateUsageDescription = Pixfin saves your water intake to
 // (PixfinWidget / PixfinWatch) — pbxproj build settings beat xcconfig.
 
 INFOPLIST_KEY_CFBundleDisplayName = $(APP_DISPLAY_NAME)
+
+// MARK: Analytics
+//
+// TelemetryDeck app identifier. Empty here (the shared default); the real
+// production value is set in the iOS app's Release.xcconfig and bridged into
+// the synthesized Info.plist as TelemetryDeckAppID via $(TELEMETRYDECK_APP_ID).
+// Debug inherits the empty value and never starts TelemetryDeck — dev builds
+// log analytics to the console instead. The app id is a public client
+// identifier (it ships in the binary), not a secret, so it is safe to commit.
+
+TELEMETRYDECK_APP_ID =

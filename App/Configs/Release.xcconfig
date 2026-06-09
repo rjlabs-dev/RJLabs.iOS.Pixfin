@@ -34,3 +34,10 @@ ONLY_ACTIVE_ARCH = NO
 DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
 COPY_PHASE_STRIP = NO
 VALIDATE_PRODUCT = YES
+
+// MARK: Analytics
+
+// Production TelemetryDeck app identifier (overrides the empty Shared default).
+// Bridged into Info.plist as TelemetryDeckAppID; read at runtime by the live
+// AnalyticsService to start TelemetryDeck. Public client identifier, not a secret.
+TELEMETRYDECK_APP_ID = A0231BFA-4C4A-4ED0-A6F7-6CA7E7F43B95

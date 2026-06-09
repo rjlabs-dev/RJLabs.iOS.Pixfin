@@ -594,6 +594,8 @@ TankWidgetView  → creature sprite (bundled SharedUI atlas, §5.3.1) + bars ove
 | Logging | `OSLog` with subsystem `app.rjlabs.pixfin` |
 | Performance | Instruments + MetricKit for production telemetry |
 
+**TelemetryDeck setup:** the SDK is initialized by the live `AnalyticsService` (in the `Analytics` target) through a `TelemetryDeckAnalyticsProvider`, which forwards each `AnalyticsCommand` as a TelemetryDeck signal (events by id, screens funnelled through one `screen_view` signal). The app id is stored as the `TELEMETRYDECK_APP_ID` build setting — empty in `Shared.xcconfig`, the production id in the iOS app's `Release.xcconfig` — bridged into `Info.plist` as `TelemetryDeckAppID` and read at runtime. Debug builds register only the `ConsoleAnalyticsProvider` and never start TelemetryDeck; Release starts it only when the id is present. The app id is a public client identifier embedded in the binary, not a secret.
+
 **Privacy stance:**
 - No PII collected. Ever.
 - Analytics events are anonymous and aggregated (`tank_completed`, `iap_purchased`, etc.).
@@ -642,7 +644,7 @@ Tests/TankTests/
 
 ## 13. External Swift Packages
 
-Pinned in the root `Package.swift` and made available to internal targets that declare them as dependencies (e.g., every feature target depends on `ComposableArchitecture`; only `AppDependencies` depends on Sentry / TelemetryDeck):
+Pinned in the root `Package.swift` and made available to internal targets that declare them as dependencies (e.g., every feature target depends on `ComposableArchitecture`; the `Analytics` target depends on TelemetryDeck via its live `AnalyticsProvider`; `AppDependencies` depends on Sentry):
 
 | Package | Purpose |
 |---|---|
