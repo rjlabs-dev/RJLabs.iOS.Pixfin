@@ -594,7 +594,9 @@ TankWidgetView  → creature sprite (bundled SharedUI atlas, §5.3.1) + bars ove
 | Logging | `OSLog` with subsystem `app.rjlabs.pixfin` |
 | Performance | Instruments + MetricKit for production telemetry |
 
-**TelemetryDeck setup:** the SDK is initialized by the live `AnalyticsService` (in the `Analytics` target) through a `TelemetryDeckAnalyticsProvider`, which forwards each `AnalyticsCommand` as a TelemetryDeck signal (events by id, screens funnelled through one `screen_view` signal). The app id is stored as the `TELEMETRYDECK_APP_ID` build setting — empty in `Shared.xcconfig`, the production id in the iOS app's `Release.xcconfig` — bridged into `Info.plist` as `TelemetryDeckAppID` and read at runtime. Debug builds register only the `ConsoleAnalyticsProvider` and never start TelemetryDeck; Release starts it only when the id is present. The app id is a public client identifier embedded in the binary, not a secret.
+**TelemetryDeck setup:** the SDK is initialized by the live `AnalyticsService` (in the `Analytics` target) through a `TelemetryDeckAnalyticsProvider`, which forwards each `AnalyticsCommand` as a TelemetryDeck signal (events by id, screens funnelled through one `screen_view` signal). It runs on both the iOS app and the watch app (each builds `Analytics`; the watch fires a `watch` screen view and a `watch_log_delivered` event). The app id is defined once as `TELEMETRYDECK_APP_ID_PROD` in `Shared.xcconfig`; each target's `Release.xcconfig` sets `TELEMETRYDECK_APP_ID = $(TELEMETRYDECK_APP_ID_PROD)`, while `TELEMETRYDECK_APP_ID` is empty by default. It's bridged into each target's `Info.plist` as `TelemetryDeckAppID` and read at runtime. Debug builds register only the `ConsoleAnalyticsProvider` and never start TelemetryDeck; Release starts it only when the id is present. The app id is a public client identifier embedded in the binary, not a secret.
+
+**Sentry setup:** crash reporting is started at launch by `CrashReporter.start()` (in `AppDependencies`), invoked on iOS via `AppLaunch.bootstrap()` (the `Root` product, from the `UIApplicationDelegate`) and on watchOS via `WatchLaunch.bootstrap()` (the `WatchUI` product, from `PixfinWatchApp.init()`) — each app target links only its top package product, so the entry points never import the SDK directly. The production DSN is defined once as `SENTRY_DSN_PROD` in `Shared.xcconfig` (assembled with a `$(SENTRY_DSN_SLASH)` variable because xcconfig treats a literal `//` as the start of a comment); each target's `Release.xcconfig` sets `SENTRY_DSN = $(SENTRY_DSN_PROD)`, while `SENTRY_DSN` is empty by default so Debug builds never report. It's bridged into each target's `Info.plist` as `SentryDSN` (the app and watch each ship a partial Info.plist for the key) and read at runtime. `sendDefaultPii` is off and HealthKit data is never sent. The DSN is a public client ingestion key, not a secret.
 
 **Privacy stance:**
 - No PII collected. Ever.
@@ -644,7 +646,7 @@ Tests/TankTests/
 
 ## 13. External Swift Packages
 
-Pinned in the root `Package.swift` and made available to internal targets that declare them as dependencies (e.g., every feature target depends on `ComposableArchitecture`; the `Analytics` target depends on TelemetryDeck via its live `AnalyticsProvider`; `AppDependencies` depends on Sentry):
+Pinned in the root `Package.swift` and made available to internal targets that declare them as dependencies (e.g., every feature target depends on `ComposableArchitecture`; the `Analytics` target depends on TelemetryDeck via its live `AnalyticsProvider`; `AppDependencies` depends on Sentry (gated to iOS + watchOS via a platform condition)):
 
 | Package | Purpose |
 |---|---|

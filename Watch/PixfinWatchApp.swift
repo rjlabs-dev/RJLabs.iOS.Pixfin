@@ -11,12 +11,18 @@ import WatchUI
 
 /// watchOS entry point — the thin `@main` boundary.
 ///
-/// It owns no app logic: it builds the root store and mounts `WatchAppView`
-/// from the `WatchUI` package, mirroring how `App/EntryPoint.swift` mounts
-/// `RootView` from the `Root` package on iOS. All watch behaviour lives behind
-/// that package boundary.
+/// It owns minimal launch logic — `init()` starts crash reporting via
+/// `WatchLaunch.bootstrap()` — then builds the root store and mounts
+/// `WatchAppView` from the `WatchUI` package, mirroring how
+/// `App/EntryPoint.swift` bootstraps and mounts `RootView` on iOS. All watch
+/// behaviour lives behind that package boundary.
 @main
 struct PixfinWatchApp: App {
+
+    init() {
+        WatchLaunch.bootstrap()
+    }
+
     var body: some Scene {
         WindowGroup {
             WatchAppView(

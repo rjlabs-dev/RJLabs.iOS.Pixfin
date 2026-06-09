@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Partial Info.plist for the watch app target. GENERATE_INFOPLIST_FILE = YES
+  still merges the INFOPLIST_KEY_* build settings (companion bundle id, display
+  name, scene manifest) on top of this file, so this only carries the custom
+  SentryDSN and TelemetryDeckAppID keys, which can't be expressed as scalar
+  build settings.
+
+  Both are populated from build settings (SENTRY_DSN / TELEMETRYDECK_APP_ID;
+  empty in Debug, the production values in Release) and read at runtime —
+  SentryDSN by CrashReporter at launch, TelemetryDeckAppID by the live
+  AnalyticsService.
+-->
+<plist version="1.0">
+<dict>
+	<key>SentryDSN</key>
+	<string>$(SENTRY_DSN)</string>
+	<key>TelemetryDeckAppID</key>
+	<string>$(TELEMETRYDECK_APP_ID)</string>
+</dict>
+</plist>

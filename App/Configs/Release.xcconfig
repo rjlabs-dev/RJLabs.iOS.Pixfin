@@ -37,7 +37,12 @@ VALIDATE_PRODUCT = YES
 
 // MARK: Analytics
 
-// Production TelemetryDeck app identifier (overrides the empty Shared default).
-// Bridged into Info.plist as TelemetryDeckAppID; read at runtime by the live
-// AnalyticsService to start TelemetryDeck. Public client identifier, not a secret.
-TELEMETRYDECK_APP_ID = A0231BFA-4C4A-4ED0-A6F7-6CA7E7F43B95
+// Enable TelemetryDeck for the iOS app by pointing TELEMETRYDECK_APP_ID at the
+// production id defined in Shared.xcconfig (empty in Debug → console only).
+TELEMETRYDECK_APP_ID = $(TELEMETRYDECK_APP_ID_PROD)
+
+// MARK: Crash reporting
+
+// Enable Sentry for the iOS app by pointing SENTRY_DSN at the production DSN
+// defined in Shared.xcconfig (empty in Debug → Sentry stays off there).
+SENTRY_DSN = $(SENTRY_DSN_PROD)

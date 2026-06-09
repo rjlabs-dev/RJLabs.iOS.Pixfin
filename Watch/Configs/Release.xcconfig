@@ -9,6 +9,27 @@ APP_GROUP_IDENTIFIER = $(BASE_GROUP)
 
 // Companion bundle ID — must equal the iOS host's PRODUCT_BUNDLE_IDENTIFIER
 // in the same configuration so iOS can pair watch ⇄ phone install.
-// Xcode 26 generates the Info.plist from build settings (no Info.plist file);
-// this overrides the placeholder still living in project.pbxproj.
+// Xcode 26 generates the Info.plist by merging these INFOPLIST_KEY_* values
+// onto the partial Watch/Info.plist below; this overrides the placeholder
+// still living in project.pbxproj.
 INFOPLIST_KEY_WKCompanionAppBundleIdentifier = $(BASE_BUNDLE_ID)
+
+// MARK: Analytics
+
+// Enable TelemetryDeck for the watch app — same production id as the iOS app,
+// defined in Shared.xcconfig. Empty in Debug (inherited) → console only.
+TELEMETRYDECK_APP_ID = $(TELEMETRYDECK_APP_ID_PROD)
+
+// MARK: Crash reporting
+
+// Enable Sentry for the watch app — same production DSN as the iOS app, defined
+// in Shared.xcconfig. Empty in Debug (inherited) → Sentry stays off there.
+SENTRY_DSN = $(SENTRY_DSN_PROD)
+
+// MARK: Info.plist
+//
+// Partial Info.plist carrying the custom SentryDSN + TelemetryDeckAppID keys
+// (the $(SENTRY_DSN) / $(TELEMETRYDECK_APP_ID) bridges), which can't be
+// expressed as scalar INFOPLIST_KEY_*. GENERATE_INFOPLIST_FILE still merges the
+// INFOPLIST_KEY_* values on top. Path is relative to SRCROOT.
+INFOPLIST_FILE = Watch/Info.plist

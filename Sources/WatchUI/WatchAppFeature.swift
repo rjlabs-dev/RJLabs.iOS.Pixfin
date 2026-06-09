@@ -1,3 +1,4 @@
+import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Models
@@ -127,6 +128,21 @@ public struct WatchAppFeature {
             case let .logDelivered(delivery):
                 state.lastDelivery = delivery
                 return .none
+            }
+        }
+        .analytics { _, action in
+            switch action {
+            case .onLoad:
+                return [.screen(.watch)]
+
+            case let .logDelivered(delivery):
+                return [.track(.init(
+                    id: .watchLogDelivered,
+                    properties: [.outcome: .string(delivery == .delivered ? "delivered" : "queued")]
+                ))]
+
+            default:
+                return []
             }
         }
     }

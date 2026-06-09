@@ -140,6 +140,9 @@ public enum AnalyticsEventId: String, Sendable {
     // MARK: Widget
     case widgetActive                      = "widget_active"
     case widgetOpened                      = "widget_opened"
+
+    // MARK: Watch
+    case watchLogDelivered                 = "watch_log_delivered"
 }
 
 public enum AnalyticsParameterId: String, Sendable {
@@ -168,6 +171,7 @@ public enum AnalyticsParameterId: String, Sendable {
     case widgetCount           = "widget_count"
     case widgetFamilies        = "widget_families"
     case feedbackMessageLength = "feedback_message_length"
+    case outcome               = "outcome"
 }
 
 public enum AnalyticsScreen: String, Sendable {
@@ -186,6 +190,7 @@ public enum AnalyticsScreen: String, Sendable {
     case galleryEntry        = "gallery_entry"
     case tank                = "tank"
     case stats               = "stats"
+    case watch               = "watch"
 }
 
 public struct AnalyticsEvent: Identifiable, Hashable, Sendable {

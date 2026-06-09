@@ -1,5 +1,5 @@
 {
-  "originHash" : "95f9a02bb4fad8c7fd6027da01e40840ad91f71c1afca5af8fbe15ebcb1d090b",
+  "originHash" : "b00d0decbaacce56a8c03bb763e6fe767a38815f447b261acfc508cbae92cdec",
   "pins" : [
     {
       "identity" : "combine-schedulers",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/getsentry/sentry-cocoa",
       "state" : {
-        "revision" : "a49e7c2148ac9e38bd35ef4f13bc9d6ea3ff0b81",
-        "version" : "9.11.0"
+        "revision" : "e6d00b6171c0c055debdf278554db035ae958926",
+        "version" : "9.16.1"
       }
     },
     {

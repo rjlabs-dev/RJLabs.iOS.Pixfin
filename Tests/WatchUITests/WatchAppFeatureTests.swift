@@ -1,3 +1,4 @@
+import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
@@ -12,15 +13,17 @@ struct WatchAppFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
 
-    @Test("logTapped: bumps today count optimistically and sends one log")
+    @Test("logTapped: bumps today count optimistically, sends one log, tracks delivery")
     func logTappedBumpsAndSends() async {
         let sync = RecordingWatchSyncService()
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(
             initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 2, at: 100))
         ) {
             WatchAppFeature()
         } withDependencies: {
             $0.watchSyncService = sync
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.logTapped) {
@@ -34,17 +37,50 @@ struct WatchAppFeatureTests {
         #expect(sync.calls == [.sendLogWater])
         // Optimistic display: the phone's count (2) plus the un-reconciled tap.
         #expect(store.state.todayWaterCount == 3)
+        // The watch-side delivery is tracked with its transport outcome.
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .watchLogDelivered, properties: [.outcome: .string("delivered")]))
+        ])
+    }
+
+    @Test("logDelivered queued: tracks the queued transport outcome")
+    func queuedDeliveryTracksQueued() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 0, at: 100))
+        ) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.watchSyncService = QueuingWatchSyncService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.logTapped) {
+            $0.pendingLogs = 1
+        }
+        await store.receive(\.logDelivered, .queued) {
+            $0.lastDelivery = .queued
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .watchLogDelivered, properties: [.outcome: .string("queued")]))
+        ])
     }
 
     @Test("logTapped twice: each tap sends and the optimistic count stacks")
     func rapidLogsEachSend() async {
         let sync = RecordingWatchSyncService()
+        let recorder = RecordingAnalyticsProvider()
         let store = TestStore(
             initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 0, at: 100))
         ) {
             WatchAppFeature()
         } withDependencies: {
             $0.watchSyncService = sync
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         // The two taps spawn concurrent log effects whose `.logDelivered`
@@ -59,6 +95,12 @@ struct WatchAppFeatureTests {
         #expect(sync.calls == [.sendLogWater, .sendLogWater])
         // Both optimistic taps stacked; no snapshot arrived to reconcile them.
         #expect(store.state.todayWaterCount == 2)
+        // Each delivery is tracked; both delivered (completion order isn't significant).
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .watchLogDelivered, properties: [.outcome: .string("delivered")])),
+            .track(.init(id: .watchLogDelivered, properties: [.outcome: .string("delivered")])),
+        ])
     }
 
     @Test("logTapped with no tank: no-op — nothing sent, no optimistic bump")
@@ -269,4 +311,13 @@ extension WatchAppFeatureTests {
             generatedAt: Date(timeIntervalSince1970: seconds)
         )
     }
+}
+
+// A watch sync stub whose send always queues, to exercise the queued analytics
+// outcome. `.logTapped` only invokes `sendLogWater()`; the rest are inert.
+private struct QueuingWatchSyncService: WatchSyncService {
+    func activate() async {}
+    func pushSnapshot(_ snapshot: WatchTankSnapshot) async {}
+    func sendLogWater() async -> WatchLogDelivery { .queued }
+    func events() -> AsyncStream<WatchSyncEvent> { AsyncStream { $0.finish() } }
 }

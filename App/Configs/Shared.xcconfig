@@ -50,11 +50,28 @@ INFOPLIST_KEY_CFBundleDisplayName = $(APP_DISPLAY_NAME)
 
 // MARK: Analytics
 //
-// TelemetryDeck app identifier. Empty here (the shared default); the real
-// production value is set in the iOS app's Release.xcconfig and bridged into
-// the synthesized Info.plist as TelemetryDeckAppID via $(TELEMETRYDECK_APP_ID).
-// Debug inherits the empty value and never starts TelemetryDeck — dev builds
-// log analytics to the console instead. The app id is a public client
-// identifier (it ships in the binary), not a secret, so it is safe to commit.
+// TelemetryDeck app identifier, shared by the iOS app and the watch app.
+// TELEMETRYDECK_APP_ID is empty by default — Debug builds inherit this and log
+// analytics to the console instead of starting TelemetryDeck. Each target's
+// Release.xcconfig sets TELEMETRYDECK_APP_ID = $(TELEMETRYDECK_APP_ID_PROD), the
+// production id defined once below. It's bridged into each target's Info.plist
+// as TelemetryDeckAppID and read at runtime. The app id is a public client
+// identifier (it ships in the binary), not a secret — safe to commit.
 
+TELEMETRYDECK_APP_ID_PROD = A0231BFA-4C4A-4ED0-A6F7-6CA7E7F43B95
 TELEMETRYDECK_APP_ID =
+
+// MARK: Crash reporting
+//
+// Sentry DSN, shared by the iOS app and the watch app (both report crashes).
+// SENTRY_DSN is empty by default — Debug builds inherit this and never start
+// Sentry. Each target's Release.xcconfig sets SENTRY_DSN = $(SENTRY_DSN_PROD),
+// the production DSN defined once below. The `//` after the scheme is assembled
+// from $(SENTRY_DSN_SLASH) because xcconfig treats a literal `//` as the start
+// of a comment and would otherwise truncate the value to "https:". The DSN is
+// bridged into each target's Info.plist as SentryDSN and read at runtime. A DSN
+// is a public client ingestion key (it ships in the binary), not a secret.
+
+SENTRY_DSN_SLASH = /
+SENTRY_DSN_PROD = https:$(SENTRY_DSN_SLASH)$(SENTRY_DSN_SLASH)67b276559ee09fde8ee6845ab449332e@o4511532699353088.ingest.de.sentry.io/4511532702105680
+SENTRY_DSN =

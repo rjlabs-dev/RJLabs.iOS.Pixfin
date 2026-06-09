@@ -40,7 +40,7 @@ let package = Package(
         .package(url: "https://github.com/pointfreeco/swift-dependencies",            from: "1.12.0"),
         .package(url: "https://github.com/pointfreeco/swift-snapshot-testing",        from: "1.19.2"),
         .package(url: "https://github.com/TelemetryDeck/SwiftSDK",                    from: "2.14.1"),
-        .package(url: "https://github.com/getsentry/sentry-cocoa",                    from: "9.11.0"),
+        .package(url: "https://github.com/getsentry/sentry-cocoa",                    from: "9.16.1"),
     ],
     targets: [
         // MARK: Foundation
@@ -67,7 +67,10 @@ let package = Package(
                 "Models",
                 .product(name: "Dependencies",  package: "swift-dependencies"),
                 .product(name: "Sharing",       package: "swift-sharing"),
-                .product(name: "Sentry",        package: "sentry-cocoa"),
+                // Crash reporting (CrashReporter) runs on the iOS app and the
+                // watch app; both link Sentry. Widget/complication extensions
+                // build AppDependencies too but never call it (linked, unused).
+                .product(name: "Sentry",        package: "sentry-cocoa", condition: .when(platforms: [.iOS, .watchOS])),
             ],
             resources: [.process("Resources")]
         ),
@@ -579,6 +582,7 @@ let package = Package(
                 "Models",
                 "AppDependencies",
                 "AppTesting",
+                "Analytics",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
                 .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),

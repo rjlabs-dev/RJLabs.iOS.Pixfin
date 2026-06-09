@@ -966,19 +966,13 @@ Each Apple-required Xcode target holds exactly one file with the `@main` attribu
 
 ```swift
 import ComposableArchitecture
-import RootFeature
-import Sentry
+import Root
 import SwiftUI
-import TelemetryDeck
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: ...) -> Bool {
-        SentrySDK.start { options in
-            options.dsn = "..."
-            options.environment = "release"
-        }
-        TelemetryDeck.initialize(config: .init(appID: "..."))
+        AppLaunch.bootstrap()   // launch-time setup (crash reporting); the app target imports no SDKs
         return true
     }
 }
@@ -995,7 +989,7 @@ struct EntryPoint: App {
 }
 ```
 
-No `.preferredColorScheme(...)` — Pixfin honors system Appearance per STACK.md §3.4. The entry point owns the global store. Everything below it is declared in package targets. The watch app's `PixfinWatchApp.swift` is the same shape — it mounts `WatchAppView` from the `WatchUI` product; the complication's `PixfinWatchWidgetBundle.swift` mounts the `Widget` from `WatchComplications`.
+No `.preferredColorScheme(...)` — Pixfin honors system Appearance per STACK.md §3.4. The entry point owns the global store. SDK bootstrapping stays out of it: crash reporting (Sentry) is started from each app's entry point — `AppLaunch.bootstrap()` (iOS) and `WatchLaunch.bootstrap()` (watch), both forwarding to `CrashReporter` in package targets — and analytics (TelemetryDeck) initializes lazily inside the live `AnalyticsService` provider, so neither app target imports an SDK directly. Everything below it is declared in package targets. The watch app's `PixfinWatchApp.swift` is the same shape — its `init()` calls `WatchLaunch.bootstrap()`, then it mounts `WatchAppView` from the `WatchUI` product; the complication's `PixfinWatchWidgetBundle.swift` mounts the `Widget` from `WatchComplications`.
 
 ---
 
