@@ -448,6 +448,7 @@
 				D96FA4682F9D725900F132C1 /* Resources */,
 				D9D424962F9D754000AA6E97 /* Embed Foundation Extensions */,
 				D9D424AA2F9D775B00AA6E97 /* Embed Watch Content */,
+				D9B4FC982FD7BA8E009AB53E /* Upload dSYMs to Sentry */,
 			);
 			buildRules = (
 			);
@@ -491,6 +492,7 @@
 				D9D424992F9D775A00AA6E97 /* Frameworks */,
 				D9D4249A2F9D775A00AA6E97 /* Resources */,
 				D9FA3FF62FD4EBD700BB1C6F /* Embed Foundation Extensions */,
+				D9C4209A2FD8C7BC009D7294 /* Upload dSYMs to Sentry */,
 			);
 			buildRules = (
 			);
@@ -512,6 +514,7 @@
 				D9FA3FE42FD4EBD600BB1C6F /* Sources */,
 				D9FA3FE52FD4EBD600BB1C6F /* Frameworks */,
 				D9FA3FE62FD4EBD600BB1C6F /* Resources */,
+				D9C4209B2FD8C7F8009D7294 /* Upload dSYMs to Sentry */,
 			);
 			buildRules = (
 			);
@@ -606,6 +609,66 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		D9B4FC982FD7BA8E009AB53E /* Upload dSYMs to Sentry */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Upload dSYMs to Sentry";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/scripts/sentry-upload-dsyms.sh\"\n";
+		};
+		D9C4209A2FD8C7BC009D7294 /* Upload dSYMs to Sentry */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Upload dSYMs to Sentry";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/scripts/sentry-upload-dsyms.sh\"\n";
+		};
+		D9C4209B2FD8C7F8009D7294 /* Upload dSYMs to Sentry */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Upload dSYMs to Sentry";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/scripts/sentry-upload-dsyms.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		D96FA45B2F9D725900F132C1 /* Sources */ = {

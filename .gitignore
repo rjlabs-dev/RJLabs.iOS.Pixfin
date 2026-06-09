@@ -31,7 +31,10 @@ DerivedData/
 .swiftpm/
 # Package.resolved is intentionally tracked — pins dependency versions for reproducible builds
 
-# Sensitive / local config (xcconfig overrides for secrets like AdMob app ID, Sentry DSN, TelemetryDeck app ID)
+# Sensitive / local config — real secrets only. (The Sentry DSN and TelemetryDeck
+# app id are public client identifiers committed in xcconfig — NOT secrets.)
+# .sentryclirc holds the Sentry auth token for sentry-cli dSYM uploads.
+.sentryclirc
 *.local.xcconfig
 secrets.plist
 secrets.json

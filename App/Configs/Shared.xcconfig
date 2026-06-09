@@ -75,3 +75,14 @@ TELEMETRYDECK_APP_ID =
 SENTRY_DSN_SLASH = /
 SENTRY_DSN_PROD = https:$(SENTRY_DSN_SLASH)$(SENTRY_DSN_SLASH)67b276559ee09fde8ee6845ab449332e@o4511532699353088.ingest.de.sentry.io/4511532702105680
 SENTRY_DSN =
+
+// MARK: Run-script build phases
+//
+// The "Upload dSYMs to Sentry" build phase (app target) runs sentry-cli, which
+// reads dSYMs and uploads them over the network — both denied by Xcode's user
+// script sandbox (the cause of "Sandbox: deny file-read-data ... Operation not
+// permitted"). Disable it so the upload phase (and any future build script) can
+// run. This is a target-level value (each target's xcconfig includes this file),
+// so it overrides the project-level ENABLE_USER_SCRIPT_SANDBOXING = YES.
+
+ENABLE_USER_SCRIPT_SANDBOXING = NO
