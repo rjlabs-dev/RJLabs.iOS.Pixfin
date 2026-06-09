@@ -27,6 +27,11 @@ public enum CrashReporter {
             // Pixfin collects no PII and never forwards HealthKit data to third
             // parties; keep Sentry to anonymous crash reporting only.
             options.sendDefaultPii = false
+            // Attach a stack trace to manually-captured events (captureTestEvent,
+            // and any future captureMessage/captureError) — the only way to get a
+            // symbolicated event off watchOS, where automatic crash capture is
+            // unreliable (Apple restricts the crash-handler hooks).
+            options.attachStacktrace = true
         }
         #endif
     }
