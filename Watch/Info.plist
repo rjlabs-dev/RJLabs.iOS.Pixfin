@@ -18,5 +18,9 @@
 	<string>$(SENTRY_DSN)</string>
 	<key>TelemetryDeckAppID</key>
 	<string>$(TELEMETRYDECK_APP_ID)</string>
+	<!-- Export compliance: HTTPS/TLS via the OS only (no proprietary or bundled
+	     encryption) — exempt. Bypasses the App Store Connect prompt. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>
