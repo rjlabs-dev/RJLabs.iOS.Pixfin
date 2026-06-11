@@ -266,7 +266,7 @@ struct SettingsFeatureTests {
 
     // MARK: - Restore Purchases
 
-    @Test("restoreTapped → success premium clears flag, sets entitlement; tracks succeeded")
+    @Test("restoreTapped → success premium clears flag, shows confirmation, sets entitlement; tracks succeeded")
     func restoreTappedSuccessPremium() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: SettingsFeature.State()) {
@@ -282,11 +282,12 @@ struct SettingsFeatureTests {
             $0.isRestoring = true
         }
         // The service (stubbed with the same publishing contract as the live
-        // impl) writes the shared slice during the effect; the reducer only
-        // clears its own flag.
+        // impl) writes the shared slice during the effect; the reducer clears
+        // its flag and shows the success confirmation.
         await store.receive(\.restoreComplete) {
             $0.isRestoring = false
             $0.$entitlement.withLock { $0 = .lifetime }
+            $0.restoreMessage = SettingsFeature.restoreSuccessMessage
         }
 
         await store.finish()

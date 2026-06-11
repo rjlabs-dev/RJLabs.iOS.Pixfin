@@ -188,13 +188,16 @@ public struct SettingsFeature {
                 }
 
             case let .restoreComplete(.success(entitlement)):
-                // The service already published the entitlement to the
-                // shared slice; the payload only decides the empty-result
-                // messaging.
+                // The service already published the entitlement to the shared
+                // slice; the payload only decides which inline message to show.
+                // A premium result gets a positive confirmation — without it, a
+                // restore that succeeds while the user is already premium (e.g.
+                // after a reinstall where the launch reconcile already restored
+                // them) shows no change and reads as "the button did nothing".
                 state.isRestoring = false
-                if !entitlement.isPremium {
-                    state.restoreMessage = Self.restoreEmptyMessage
-                }
+                state.restoreMessage = entitlement.isPremium
+                    ? Self.restoreSuccessMessage
+                    : Self.restoreEmptyMessage
                 return .none
 
             case .restoreComplete(.failure):
@@ -336,6 +339,10 @@ public struct SettingsFeature {
 
 extension SettingsFeature {
 
+    static let restoreSuccessMessage = String(
+        localized: "Settings.Subscription.Restore.Success",
+        bundle: .module
+    )
     static let restoreEmptyMessage = String(
         localized: "Settings.Subscription.Restore.Empty",
         bundle: .module

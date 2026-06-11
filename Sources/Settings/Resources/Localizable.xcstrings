@@ -220,6 +220,18 @@
         }
       }
     },
+    "Settings.Subscription.Restore.Success" : {
+      "comment" : "Inline confirmation shown when restore-purchases succeeds and the account owns an active purchase (covers subscriptions and the Lifetime non-consumable)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchases restored."
+          }
+        }
+      }
+    },
     "Settings.Subscription.Restore.Empty" : {
       "comment" : "Inline message shown when restore-purchases finds no active purchase to restore (never purchased, or a subscription that was cancelled and lapsed)",
       "extractionState" : "manual",
