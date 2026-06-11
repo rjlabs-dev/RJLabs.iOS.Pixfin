@@ -221,13 +221,13 @@
       }
     },
     "Settings.Subscription.Restore.Empty" : {
-      "comment" : "Inline message shown when restore-purchases finds no eligible subscription",
+      "comment" : "Inline message shown when restore-purchases finds no active purchase to restore (never purchased, or a subscription that was cancelled and lapsed)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No previous purchases found on this Apple ID."
+            "value" : "No active purchases to restore."
           }
         }
       }

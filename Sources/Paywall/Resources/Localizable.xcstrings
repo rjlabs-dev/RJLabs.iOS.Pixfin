@@ -386,13 +386,13 @@
       }
     },
     "Paywall.Restore.NothingToRestore" : {
-      "comment" : "Shown when restore completes but no active subscription was found",
+      "comment" : "Shown when restore completes but no active purchase was found to restore (covers subscriptions and the Lifetime non-consumable)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No active subscription found on this Apple ID."
+            "value" : "No active purchases to restore."
           }
         }
       }
