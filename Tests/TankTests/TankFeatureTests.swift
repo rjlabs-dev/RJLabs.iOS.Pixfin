@@ -843,7 +843,6 @@ extension TankFeatureTests {
         } withDependencies: {
             $0.date.now = now
             $0.uuid = uuid
-            $0.subscriptionService  = InertSubscriptionService()
             $0.hydrationRepository  = hydrationRepository
             $0.notificationsService = notificationsService
             $0.reviewPromptService  = InertReviewPromptService()

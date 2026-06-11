@@ -61,7 +61,7 @@ These slices live in `@Shared` and are read directly by the iOS app and its widg
 | `currentTank` | `Tank` | `.fileStorage` (App Group) |
 | `hydrationLog` | `[HydrationEntry]` | `.fileStorage` (App Group) |
 | `userSettings` | `UserSettings` | `.appStorage` |
-| `iapEntitlements` | `Entitlements` | `.appStorage` |
+| `iapEntitlements` | `Entitlement` | `.fileStorage` (App Group) — `Entitlement` is a Codable struct, so appStorage doesn't fit. Written **only** by `SubscriptionService` implementations (purchase / restore / launch reconcile / `Transaction.updates`); every premium-gating feature reads this one slice. |
 
 App Group identifier: `group.app.rjlabs.pixfin` — shared by the iOS app and its widget. **The watch cannot read this container** (App Groups don't cross the phone⇄watch boundary); it gets its data via `WatchConnectivity` (§2.5). The watch app and *its own* complication share a separate App Group on the watch.
 

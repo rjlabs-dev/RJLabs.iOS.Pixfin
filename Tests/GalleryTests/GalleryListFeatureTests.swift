@@ -30,7 +30,6 @@ struct GalleryListFeatureTests {
         } withDependencies: {
             $0.galleryRepository = StubGalleryRepository(records: [])
             $0.galleryStatsRepository = StubGalleryStatsRepository(stats: Self.stubStats)
-            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -40,7 +39,6 @@ struct GalleryListFeatureTests {
         await store.receive(\.loadResolved) {
             $0.records = []
             $0.stats = Self.stubStats
-            $0.entitlement = .notSubscribed
             $0.isLoading = false
         }
 
@@ -70,7 +68,6 @@ struct GalleryListFeatureTests {
         } withDependencies: {
             $0.galleryRepository = StubGalleryRepository(records: seed)
             $0.galleryStatsRepository = StubGalleryStatsRepository(stats: Self.stubStats)
-            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -80,7 +77,6 @@ struct GalleryListFeatureTests {
         await store.receive(\.loadResolved) {
             $0.records = seed
             $0.stats = Self.stubStats
-            $0.entitlement = .notSubscribed
             $0.isLoading = false
         }
 
@@ -107,13 +103,12 @@ struct GalleryListFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let seed = MockGalleryRepository.seed
         var initial = GalleryListFeature.State()
-        initial.entitlement = .lifetime
+        initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             GalleryListFeature()
         } withDependencies: {
             $0.galleryRepository = StubGalleryRepository(records: seed)
             $0.galleryStatsRepository = StubGalleryStatsRepository(stats: Self.stubStats)
-            $0.subscriptionService = StubSubscriptionService(current: .lifetime)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -123,16 +118,14 @@ struct GalleryListFeatureTests {
         await store.receive(\.loadResolved) {
             $0.records = seed
             $0.stats = Self.stubStats
-            $0.entitlement = .lifetime
             $0.isLoading = false
         }
 
         await store.finish()
         let recorded = await recorder.commands
-        // .onLoad fires pre-base — `initial.entitlement = .lifetime` is set
-        // at construction time, so the tracked isPremium reads as true. But
-        // records is still [] until .loadResolved arrives, so records_count
-        // is 0 here.
+        // .onLoad fires pre-base — the seeded shared slice reads premium, so
+        // the tracked isPremium is true. But records is still [] until
+        // .loadResolved arrives, so records_count is 0 here.
         #expect(recorded == [
             .screen(.gallery),
             .track(.init(
@@ -157,7 +150,6 @@ struct GalleryListFeatureTests {
         } withDependencies: {
             $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -189,7 +181,6 @@ struct GalleryListFeatureTests {
         } withDependencies: {
             $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -213,7 +204,6 @@ struct GalleryListFeatureTests {
         } withDependencies: {
             $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -239,7 +229,6 @@ struct GalleryListFeatureTests {
         } withDependencies: {
             $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
             $0.sharingService = sharer
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -270,7 +259,7 @@ struct GalleryListFeatureTests {
     @Test("isLocked: free user — first 3 cells unlocked, 4th onward locked")
     func isLockedFreeUserCapAtThree() {
         var state = GalleryListFeature.State()
-        state.entitlement = .notSubscribed
+        state.$entitlement.withLock { $0 = .notSubscribed }
         #expect(state.isLocked(atIndex: 0) == false)
         #expect(state.isLocked(atIndex: 1) == false)
         #expect(state.isLocked(atIndex: 2) == false)
@@ -282,7 +271,7 @@ struct GalleryListFeatureTests {
     @Test("isLocked: premium user — every cell unlocked, regardless of index")
     func isLockedPremiumUserAlwaysFalse() {
         var state = GalleryListFeature.State()
-        state.entitlement = .lifetime
+        state.$entitlement.withLock { $0 = .lifetime }
         for index in 0..<10 {
             #expect(state.isLocked(atIndex: index) == false)
         }
@@ -302,12 +291,4 @@ private struct StubGalleryRepository: GalleryRepository {
 private struct StubGalleryStatsRepository: GalleryStatsRepository {
     var stats: GalleryStats
     func loadStats() async -> GalleryStats { stats }
-}
-
-private struct StubSubscriptionService: SubscriptionService {
-    var current: Entitlement = .notSubscribed
-    func currentEntitlement() async -> Entitlement { current }
-    func refreshEntitlements() async throws -> Entitlement { current }
-    func purchase(plan: SubscriptionPlan) async throws -> Entitlement { current }
-    func restorePurchases() async throws -> Entitlement { current }
 }

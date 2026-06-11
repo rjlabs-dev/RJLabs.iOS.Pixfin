@@ -15,24 +15,21 @@ struct JourneyPickerFeatureTests {
 
     // MARK: - onLoad
 
-    @Test("onLoad in Freshwater for free user loads two journeys; tracks screen + viewed with isPremium=false")
+    @Test("onLoad in Freshwater loads two journeys synchronously; tracks screen + viewed with isPremium=false")
     func onLoadFreshwaterFreeUser() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: JourneyPickerFeature.State(theme: .freshwater)) {
             JourneyPickerFeature()
         } withDependencies: {
-            $0.journeyRepository    = BundledJourneyRepository.shared
-            $0.subscriptionService  = StubSubscriptionService(current: .notSubscribed)
-            $0.analyticsService     = AnalyticsServiceImpl(providers: [recorder])
+            $0.journeyRepository = BundledJourneyRepository.shared
+            $0.analyticsService  = AnalyticsServiceImpl(providers: [recorder])
         }
 
         let freshwaterJourneys = BundledJourneyRepository.shared.journeys(in: .freshwater)
         #expect(freshwaterJourneys.count == 2)
 
-        await store.send(.onLoad)
-        await store.receive(\.dataResolved) {
+        await store.send(.onLoad) {
             $0.availableJourneys = freshwaterJourneys
-            $0.entitlement = .notSubscribed
         }
 
         await store.finish()
@@ -49,31 +46,29 @@ struct JourneyPickerFeatureTests {
         ])
     }
 
-    @Test("onLoad in Tropical Reef for premium user loads three journeys; viewed records pre-base isPremium=false")
+    @Test("onLoad in Tropical Reef as premium user (seeded shared slice) loads three journeys; viewed records isPremium=true")
     func onLoadTropicalReefPremiumUser() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: JourneyPickerFeature.State(theme: .tropicalReef)) {
+        var initial = JourneyPickerFeature.State(theme: .tropicalReef)
+        initial.$entitlement.withLock { $0 = .lifetime }
+        let store = TestStore(initialState: initial) {
             JourneyPickerFeature()
         } withDependencies: {
-            $0.journeyRepository   = BundledJourneyRepository.shared
-            $0.subscriptionService = StubSubscriptionService(current: .lifetime)
-            $0.analyticsService    = AnalyticsServiceImpl(providers: [recorder])
+            $0.journeyRepository = BundledJourneyRepository.shared
+            $0.analyticsService  = AnalyticsServiceImpl(providers: [recorder])
         }
 
         let tropicalReefJourneys = BundledJourneyRepository.shared.journeys(in: .tropicalReef)
         #expect(tropicalReefJourneys.count == 3)
         #expect(tropicalReefJourneys.contains { $0.id == BundledJourneyRepository.JourneyID.moonlitReef })
 
-        await store.send(.onLoad)
-        await store.receive(\.dataResolved) {
+        await store.send(.onLoad) {
             $0.availableJourneys = tropicalReefJourneys
-            $0.entitlement = .lifetime
         }
 
         await store.finish()
-        // viewed fires from .onLoad reading pre-base state — entitlement is
-        // still the initial .notSubscribed at fire time. The premium upgrade
-        // arrives via .dataResolved on the next reducer pass.
+        // Entitlement gating reads the @Shared slice directly, so the viewed
+        // event reflects premium immediately — no resolve round-trip.
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.themePickerJourney),
@@ -81,7 +76,7 @@ struct JourneyPickerFeatureTests {
                 id: .themePickerJourneyViewed,
                 properties: [
                     .theme:     .string("tropical-reef"),
-                    .isPremium: .bool(false),
+                    .isPremium: .bool(true),
                 ]
             )),
         ])
@@ -97,7 +92,6 @@ struct JourneyPickerFeatureTests {
             JourneyPickerFeature()
         } withDependencies: {
             $0.journeyRepository    = UnimplementedJourneyRepository()
-            $0.subscriptionService  = UnimplementedSubscriptionService()
             $0.analyticsService     = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -129,7 +123,6 @@ struct JourneyPickerFeatureTests {
             JourneyPickerFeature()
         } withDependencies: {
             $0.journeyRepository    = UnimplementedJourneyRepository()
-            $0.subscriptionService  = UnimplementedSubscriptionService()
             $0.analyticsService     = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -159,12 +152,11 @@ struct JourneyPickerFeatureTests {
         #expect(deepSeaJourneys.count == 3)
         #expect(deepSeaJourneys.contains { $0.id == BundledJourneyRepository.JourneyID.marineSnow })
         var initial = JourneyPickerFeature.State(theme: .deepSea)
-        initial.entitlement = .lifetime
+        initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             JourneyPickerFeature()
         } withDependencies: {
             $0.journeyRepository    = UnimplementedJourneyRepository()
-            $0.subscriptionService  = UnimplementedSubscriptionService()
             $0.analyticsService     = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -201,7 +193,6 @@ struct JourneyPickerFeatureTests {
             JourneyPickerFeature()
         } withDependencies: {
             $0.journeyRepository    = UnimplementedJourneyRepository()
-            $0.subscriptionService  = UnimplementedSubscriptionService()
             $0.analyticsService     = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -235,7 +226,6 @@ struct JourneyPickerFeatureTests {
             JourneyPickerFeature()
         } withDependencies: {
             $0.journeyRepository    = UnimplementedJourneyRepository()
-            $0.subscriptionService  = UnimplementedSubscriptionService()
             $0.analyticsService     = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -262,7 +252,6 @@ struct JourneyPickerFeatureTests {
             JourneyPickerFeature()
         } withDependencies: {
             $0.journeyRepository    = UnimplementedJourneyRepository()
-            $0.subscriptionService  = UnimplementedSubscriptionService()
             $0.analyticsService     = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -272,19 +261,4 @@ struct JourneyPickerFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [])
     }
-}
-
-// MARK: - Stubs
-
-private struct StubSubscriptionService: SubscriptionService {
-
-    var current: Entitlement = .notSubscribed
-
-    func currentEntitlement() async -> Entitlement { current }
-
-    func refreshEntitlements() async throws -> Entitlement { current }
-
-    func purchase(plan: SubscriptionPlan) async throws -> Entitlement { current }
-
-    func restorePurchases() async throws -> Entitlement { current }
 }

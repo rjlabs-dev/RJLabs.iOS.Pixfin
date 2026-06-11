@@ -26,28 +26,31 @@ public struct ThemePickerFeature {
     @ObservableState
     public struct State: Hashable {
         var selectedTheme: SpeciesTheme?
-        var entitlement: Entitlement
+        /// App-wide premium entitlement — written only by
+        /// `SubscriptionService` implementations (purchase / restore /
+        /// launch reconcile / renewal updates). Reading the shared slice
+        /// means a paywall purchase unlocks this picker in place, with no
+        /// parent plumbing and no per-screen StoreKit read.
+        @Shared(.iapEntitlements) var entitlement: Entitlement
 
         public init(selectedTheme: SpeciesTheme? = nil) {
             self.selectedTheme = selectedTheme
-            self.entitlement = .notSubscribed
         }
 
         var canContinue: Bool { selectedTheme != nil }
 
-        /// Public surface for the parent (TankNavigationStack) to push a
-        /// fresh entitlement down after a successful paywall purchase, so
-        /// previously-locked themes immediately render unlocked without the
-        /// user having to leave and re-enter the picker.
-        public mutating func reduce(entitlement: Entitlement) {
-            self.entitlement = entitlement
+        // `@Shared` isn't `Hashable`, so the compiler can't synthesize
+        // `Hashable` through the wrapper. Hash the wrapped entitlement value
+        // (what the synthesized `==` already compares) with the rest.
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(selectedTheme)
+            hasher.combine(entitlement)
         }
     }
 
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
-        case entitlementResolved(Entitlement)
         case themeTapped(SpeciesTheme)
         case continueTapped
         case delegate(Delegate)
@@ -59,8 +62,6 @@ public struct ThemePickerFeature {
         case subscribePromptTapped(SpeciesTheme)
     }
 
-    @Dependency(\.subscriptionService) var subscriptionService
-
     public var body: some ReducerOf<Self> {
         BindingReducer()
 
@@ -70,13 +71,8 @@ public struct ThemePickerFeature {
                 return .none
 
             case .onLoad:
-                return .run { [subscriptionService] send in
-                    let entitlement = await subscriptionService.currentEntitlement()
-                    await send(.entitlementResolved(entitlement))
-                }
-
-            case let .entitlementResolved(entitlement):
-                state.entitlement = entitlement
+                // Analytics hook only — entitlement gating reads the
+                // app-wide @Shared slice, no per-screen StoreKit read.
                 return .none
 
             case let .themeTapped(theme):

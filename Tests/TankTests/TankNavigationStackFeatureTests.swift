@@ -35,7 +35,6 @@ struct TankNavigationStackFeatureTests {
         } withDependencies: {
             $0.date.now = Date(timeIntervalSinceReferenceDate: 0)
             $0.uuid = .incrementing
-            $0.subscriptionService  = InertSubscriptionService()
             $0.hydrationRepository  = UnimplementedHydrationRepository()
             $0.notificationsService = InertNotificationsService()
             $0.reviewPromptService  = InertReviewPromptService()
@@ -178,24 +177,28 @@ struct TankNavigationStackFeatureTests {
         await store.finish()
     }
 
-    // MARK: - Paywall fan-out
+    // MARK: - Paywall purchase → pickers read the shared slice
 
-    @Test("tank paywall .subscribed → fans the fresh entitlement into the pushed pickers")
-    func paywallSubscribedFansEntitlementIntoPathPickers() async {
+    @Test("tank paywall .subscribed → dismisses the sheet; pushed pickers read premium from the shared slice")
+    func paywallSubscribedDismissesAndPickersReadSharedSlice() async {
         var initial = TankNavigationStackFeature.State()
         initial.path.append(.themePicker(ThemePickerFeature.State(selectedTheme: .freshwater)))
         initial.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .freshwater)))
         initial.tank.paywall = PaywallFeature.State()
+        // In production the service publishes the fresh entitlement to
+        // @Shared(.iapEntitlements) before the paywall emits `.subscribed`;
+        // mirror that ordering here.
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
         let store = Self.makeStore(initial)
         let themeID = store.state.path.ids[0]
         let journeyID = store.state.path.ids[1]
 
         await store.send(.tank(.paywall(.presented(.delegate(.subscribed(.lifetime)))))) {
             $0.tank.paywall = nil
-            $0.tank.entitlement = .lifetime
         }
-        // The nav feature's distinct job: push the new entitlement into every
-        // picker still on the stack so previously-locked rows refresh in place.
+        // No fan-out exists anymore: every picker reads the same shared
+        // slice the service published, so previously-locked rows are
+        // unlocked in place without the nav feature touching them.
         #expect(store.state.path[id: themeID, case: \.themePicker]?.entitlement == .lifetime)
         #expect(store.state.path[id: journeyID, case: \.journeyPicker]?.entitlement == .lifetime)
 

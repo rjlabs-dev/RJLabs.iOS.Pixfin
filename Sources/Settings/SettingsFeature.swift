@@ -20,7 +20,11 @@ public struct SettingsFeature {
 
     @ObservableState
     public struct State: Equatable {
-        var entitlement: Entitlement
+        /// App-wide premium entitlement — written only by
+        /// `SubscriptionService` implementations (purchase / restore /
+        /// launch reconcile / renewal updates); Settings reads it for the
+        /// plan row and the subscription-tap routing.
+        @Shared(.iapEntitlements) var entitlement: Entitlement
         var healthKitAuthorized: Bool
         var notificationsAuthorized: Bool
         /// Whether the ambient soundscape plays. Mirrors the in-scene tank
@@ -59,7 +63,6 @@ public struct SettingsFeature {
             soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled)
         ) {
             self._soundEnabled = soundEnabled
-            self.entitlement = .notSubscribed
             self.healthKitAuthorized = false
             self.notificationsAuthorized = false
             self.isRestoring = false
@@ -76,7 +79,7 @@ public struct SettingsFeature {
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
-        case statusResolved(entitlement: Entitlement, healthKit: Bool, notifications: Bool)
+        case statusResolved(healthKit: Bool, notifications: Bool)
 
         case subscriptionRowTapped
         case manageSubscriptionsDismissed
@@ -123,30 +126,31 @@ public struct SettingsFeature {
                 // `.onChange` bridge in `SettingsView`).
                 state.isPresentingManageSubscriptions = false
                 return .run { [subscriptionService, healthKitService, notificationsService] send in
-                    async let entitlement = subscriptionService.currentEntitlement()
+                    // A cancellation / plan switch in Apple's sheet changes
+                    // the auto-renew preference without emitting a
+                    // transaction, so re-derive + publish the shared
+                    // entitlement explicitly; the slice updates this row in
+                    // place. Permission rows re-read alongside.
+                    _ = await subscriptionService.currentEntitlement()
                     async let healthKit = healthKitService.isAuthorized()
                     async let notifications = notificationsService.isAuthorized()
                     await send(.statusResolved(
-                        entitlement: entitlement,
                         healthKit: healthKit,
                         notifications: notifications
                     ))
                 }
 
             case .onLoad:
-                return .run { [subscriptionService, healthKitService, notificationsService] send in
-                    async let entitlement = subscriptionService.currentEntitlement()
+                return .run { [healthKitService, notificationsService] send in
                     async let healthKit = healthKitService.isAuthorized()
                     async let notifications = notificationsService.isAuthorized()
                     await send(.statusResolved(
-                        entitlement: entitlement,
                         healthKit: healthKit,
                         notifications: notifications
                     ))
                 }
 
-            case let .statusResolved(entitlement, healthKit, notifications):
-                state.entitlement = entitlement
+            case let .statusResolved(healthKit, notifications):
                 state.healthKitAuthorized = healthKit
                 state.notificationsAuthorized = notifications
                 return .none
@@ -184,8 +188,10 @@ public struct SettingsFeature {
                 }
 
             case let .restoreComplete(.success(entitlement)):
+                // The service already published the entitlement to the
+                // shared slice; the payload only decides the empty-result
+                // messaging.
                 state.isRestoring = false
-                state.entitlement = entitlement
                 if !entitlement.isPremium {
                     state.restoreMessage = Self.restoreEmptyMessage
                 }
@@ -232,8 +238,9 @@ public struct SettingsFeature {
                 state.$soundEnabled.withLock { $0.toggle() }
                 return .none
 
-            case let .paywall(.presented(.delegate(.subscribed(entitlement)))):
-                state.entitlement = entitlement
+            case .paywall(.presented(.delegate(.subscribed))):
+                // Entitlement already published to the shared slice by the
+                // service — just dismiss the sheet.
                 state.paywall = nil
                 return .none
 

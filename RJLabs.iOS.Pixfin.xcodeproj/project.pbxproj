@@ -90,6 +90,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		D90071482FDA1B76009EF5CA /* Pixfin.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Pixfin.storekit; sourceTree = "<group>"; };
 		D9052D562F9EBAD900772B1C /* EntryPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryPoint.swift; sourceTree = "<group>"; };
 		D9436DF82F9D86FF0089792A /* Pixfin.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pixfin.entitlements; sourceTree = "<group>"; };
 		D9436DF92F9D87A70089792A /* PixfinWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWidget.entitlements; sourceTree = "<group>"; };
@@ -408,6 +409,7 @@
 		D9F6DAE02F9D6DB6004E9E13 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				D90071482FDA1B76009EF5CA /* Pixfin.storekit */,
 				D98604C02FCA589A007A4837 /* Resources */,
 				D95EDF382FA4293C00F3B2D8 /* Localization */,
 				D9052D562F9EBAD900772B1C /* EntryPoint.swift */,

@@ -28,13 +28,16 @@ public struct GalleryListFeature {
     public struct State: Equatable {
         var records: [GalleryRecord]
         var stats: GalleryStats
-        var entitlement: Entitlement
+        /// App-wide premium entitlement — written only by
+        /// `SubscriptionService` implementations (purchase / restore /
+        /// launch reconcile / renewal updates); the free-tier gallery cap
+        /// reads the same slice every other premium surface does.
+        @Shared(.iapEntitlements) var entitlement: Entitlement
         var isLoading: Bool
 
         public init() {
             self.records = []
             self.stats = .zero
-            self.entitlement = .notSubscribed
             self.isLoading = false
         }
 
@@ -63,7 +66,7 @@ public struct GalleryListFeature {
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
-        case loadResolved(records: [GalleryRecord], stats: GalleryStats, entitlement: Entitlement)
+        case loadResolved(records: [GalleryRecord], stats: GalleryStats)
         case recordTapped(GalleryRecord)
         case capOverlayTapped
         case browseSpeciesTapped
@@ -80,7 +83,6 @@ public struct GalleryListFeature {
 
     @Dependency(\.galleryRepository)      var galleryRepository
     @Dependency(\.galleryStatsRepository) var galleryStatsRepository
-    @Dependency(\.subscriptionService)    var subscriptionService
     @Dependency(\.sharingService)         var sharingService
 
     public var body: some ReducerOf<Self> {
@@ -94,21 +96,18 @@ public struct GalleryListFeature {
 
             case .onLoad:
                 state.isLoading = true
-                return .run { [galleryRepository, galleryStatsRepository, subscriptionService] send in
+                return .run { [galleryRepository, galleryStatsRepository] send in
                     async let records = galleryRepository.records()
                     async let stats = galleryStatsRepository.loadStats()
-                    async let entitlement = subscriptionService.currentEntitlement()
                     await send(.loadResolved(
                         records: records,
-                        stats: stats,
-                        entitlement: entitlement
+                        stats: stats
                     ))
                 }
 
-            case let .loadResolved(records, stats, entitlement):
+            case let .loadResolved(records, stats):
                 state.records = records
                 state.stats = stats
-                state.entitlement = entitlement
                 state.isLoading = false
                 return .none
 

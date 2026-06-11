@@ -146,6 +146,33 @@ extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
 }
 #endif
 
+// `.fileStorage` in BOTH configs — deliberately NOT following the DEV NOTE's
+// `.inMemory`-in-DEBUG convention. That convention resets *primary in-progress
+// data* (currentTank / gallery / ordinal) so dev launches start clean. This
+// slice is different: it's a *cache of StoreKit's truth*, not primary progress.
+// The launch reconcile re-derives it from `Transaction.currentEntitlements`
+// every launch and keeps it honest (delete the StoreKit transaction → reconcile
+// drops back to free), so resetting it in DEBUG would buy no clean-state benefit
+// while reintroducing a free→premium flicker at launch. Persisting it makes
+// gating correct instantly and offline, matching Release.
+extension SharedReaderKey where Self == FileStorageKey<Entitlement>.Default {
+
+    /// The app-wide premium entitlement, written ONLY by `SubscriptionService`
+    /// implementations (purchase / restore / refresh / renewal updates).
+    /// Features read it to gate premium surfaces; none of them write it.
+    /// File-backed (not appStorage) because `Entitlement` is a Codable struct,
+    /// in the App Group container to match the other slices. StoreKit
+    /// reconciles it on every launch, so a lapsed/refunded subscription is
+    /// corrected as soon as the store is reachable — no CloudKit mirroring
+    /// (StoreKit restores purchases across devices on its own).
+    public static var iapEntitlements: Self {
+        Self[
+            .fileStorage(AppGroup.containerURL.appending(path: "iapEntitlements.json")),
+            default: .notSubscribed
+        ]
+    }
+}
+
 #if DEBUG
 extension SharedReaderKey where Self == InMemoryKey<[HydrationEntry]>.Default {
 

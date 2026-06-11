@@ -75,8 +75,10 @@ public struct GalleryListNavigationStackFeature {
             case .path:
                 return .none
 
-            case let .paywall(.presented(.delegate(.subscribed(entitlement)))):
-                state.gallery.entitlement = entitlement
+            case .paywall(.presented(.delegate(.subscribed))):
+                // The service already published the fresh entitlement to the
+                // shared slice the gallery cap + encyclopedia gate on — just
+                // dismiss the sheet.
                 state.paywall = nil
                 return .none
 

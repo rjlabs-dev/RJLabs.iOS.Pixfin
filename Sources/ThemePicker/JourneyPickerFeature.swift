@@ -30,7 +30,12 @@ public struct JourneyPickerFeature {
         public let theme: SpeciesTheme
         var availableJourneys: [Journey]
         var selectedJourney: Journey?
-        var entitlement: Entitlement
+        /// App-wide premium entitlement — written only by
+        /// `SubscriptionService` implementations (purchase / restore /
+        /// launch reconcile / renewal updates). Reading the shared slice
+        /// means a paywall purchase unlocks this picker in place, with no
+        /// parent plumbing and no per-screen StoreKit read.
+        @Shared(.iapEntitlements) var entitlement: Entitlement
 
         public init(
             theme: SpeciesTheme,
@@ -39,24 +44,24 @@ public struct JourneyPickerFeature {
             self.theme = theme
             self.availableJourneys = []
             self.selectedJourney = selectedJourney
-            self.entitlement = .notSubscribed
         }
 
         var canContinue: Bool { selectedJourney != nil }
 
-        /// Public surface for the parent (TankNavigationStack) to push a
-        /// fresh entitlement down after a successful paywall purchase, so
-        /// previously-locked journeys immediately render unlocked without
-        /// the user having to leave and re-enter the picker.
-        public mutating func reduce(entitlement: Entitlement) {
-            self.entitlement = entitlement
+        // `@Shared` isn't `Hashable`, so the compiler can't synthesize
+        // `Hashable` through the wrapper. Hash the wrapped entitlement value
+        // (what the synthesized `==` already compares) with the rest.
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(theme)
+            hasher.combine(availableJourneys)
+            hasher.combine(selectedJourney)
+            hasher.combine(entitlement)
         }
     }
 
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
-        case dataResolved(journeys: [Journey], entitlement: Entitlement)
         case journeyTapped(Journey)
         case continueTapped
         case delegate(Delegate)
@@ -68,8 +73,7 @@ public struct JourneyPickerFeature {
         case subscribePromptTapped(journey: Journey)
     }
 
-    @Dependency(\.journeyRepository)   var journeyRepository
-    @Dependency(\.subscriptionService) var subscriptionService
+    @Dependency(\.journeyRepository) var journeyRepository
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -80,21 +84,10 @@ public struct JourneyPickerFeature {
                 return .none
 
             case .onLoad:
-                // Repository lookup is synchronous (pure read-only catalog),
-                // entitlement is async. Resolve journeys eagerly and let the
-                // entitlement call run inside `.run`.
-                let journeys = journeyRepository.journeys(in: state.theme)
-                return .run { [subscriptionService] send in
-                    let entitlement = await subscriptionService.currentEntitlement()
-                    await send(.dataResolved(
-                        journeys: journeys,
-                        entitlement: entitlement
-                    ))
-                }
-
-            case let .dataResolved(journeys, entitlement):
-                state.availableJourneys = journeys
-                state.entitlement = entitlement
+                // Repository lookup is synchronous (pure read-only catalog);
+                // entitlement gating reads the app-wide @Shared slice, so
+                // there's nothing async left to resolve.
+                state.availableJourneys = journeyRepository.journeys(in: state.theme)
                 return .none
 
             case let .journeyTapped(journey):

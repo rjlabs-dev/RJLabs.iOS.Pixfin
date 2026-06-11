@@ -59,16 +59,16 @@ struct GalleryListFeatureSnapshotTests {
             state.stats = MockGalleryStatsRepository.stats
             switch self {
             case .empty:
-                state.entitlement = .notSubscribed
+                state.$entitlement.withLock { $0 = .notSubscribed }
                 state.records = []
             case .threeRecordsFree:
-                state.entitlement = .notSubscribed
+                state.$entitlement.withLock { $0 = .notSubscribed }
                 state.records = Array(MockGalleryRepository.seed.prefix(3))
             case .fullSeedSubscribed:
-                state.entitlement = .lifetime
+                state.$entitlement.withLock { $0 = .lifetime }
                 state.records = MockGalleryRepository.seed
             case .fullSeedFree:
-                state.entitlement = .notSubscribed
+                state.$entitlement.withLock { $0 = .notSubscribed }
                 state.records = MockGalleryRepository.seed
             }
             return state

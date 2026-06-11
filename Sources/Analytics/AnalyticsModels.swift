@@ -41,6 +41,7 @@ public enum AnalyticsEventId: String, Sendable {
     case paywallPurchaseSucceeded          = "paywall_purchase_succeeded"
     case paywallPurchaseCancelled          = "paywall_purchase_cancelled"
     case paywallPurchaseFailed             = "paywall_purchase_failed"
+    case paywallPurchasePending            = "paywall_purchase_pending"
     case paywallRestoreTapped              = "paywall_restore_tapped"
     case paywallRestoreSucceeded           = "paywall_restore_succeeded"
     case paywallRestoreEmpty               = "paywall_restore_empty"

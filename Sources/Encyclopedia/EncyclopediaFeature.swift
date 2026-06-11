@@ -14,20 +14,31 @@ public struct EncyclopediaFeature {
     @ObservableState
     public struct State: Hashable {
         var sectionsByTheme: [SpeciesTheme: [Species]]
-        var entitlement: Entitlement
+        /// App-wide premium entitlement — written only by
+        /// `SubscriptionService` implementations (purchase / restore /
+        /// launch reconcile / renewal updates); locked-section gating reads
+        /// the same slice every other premium surface does.
+        @Shared(.iapEntitlements) var entitlement: Entitlement
         var selectedSpecies: Species?
 
         public init() {
             self.sectionsByTheme = [:]
-            self.entitlement = .notSubscribed
             self.selectedSpecies = nil
+        }
+
+        // `@Shared` isn't `Hashable`, so the compiler can't synthesize
+        // `Hashable` through the wrapper. Hash the wrapped entitlement value
+        // (what the synthesized `==` already compares) with the rest.
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(sectionsByTheme)
+            hasher.combine(entitlement)
+            hasher.combine(selectedSpecies)
         }
     }
 
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
-        case catalogResolved(sections: [SpeciesTheme: [Species]], entitlement: Entitlement)
         case speciesTapped(Species)
         case lockedSectionTapped(SpeciesTheme)
         case closeTapped
@@ -41,7 +52,6 @@ public struct EncyclopediaFeature {
     }
 
     @Dependency(\.speciesRepository) var speciesRepository
-    @Dependency(\.subscriptionService) var subscriptionService
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -53,18 +63,13 @@ public struct EncyclopediaFeature {
                 return .none
 
             case .onLoad:
-                return .run { [speciesRepository, subscriptionService] send in
-                    let sections = Dictionary(
-                        grouping: speciesRepository.allSpecies(),
-                        by: \.theme
-                    )
-                    let entitlement = await subscriptionService.currentEntitlement()
-                    await send(.catalogResolved(sections: sections, entitlement: entitlement))
-                }
-
-            case let .catalogResolved(sections, entitlement):
-                state.sectionsByTheme = sections
-                state.entitlement = entitlement
+                // Catalog lookup is synchronous (pure read-only repository);
+                // entitlement gating reads the app-wide @Shared slice, so
+                // there's nothing async left to resolve.
+                state.sectionsByTheme = Dictionary(
+                    grouping: speciesRepository.allSpecies(),
+                    by: \.theme
+                )
                 return .none
 
             case let .speciesTapped(species):

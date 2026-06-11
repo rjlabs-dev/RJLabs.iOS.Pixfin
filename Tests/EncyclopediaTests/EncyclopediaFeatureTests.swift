@@ -50,21 +50,18 @@ struct EncyclopediaFeatureTests {
 
     // MARK: - onLoad
 
-    @Test("onLoad → free user: catalog populated, entitlement notSubscribed; tracks screen + catalog_viewed")
+    @Test("onLoad → free user: catalog populated synchronously; tracks screen + catalog_viewed with isPremium=false")
     func onLoadFreeUser() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: EncyclopediaFeature.State()) {
             EncyclopediaFeature()
         } withDependencies: {
             $0.speciesRepository = StubSpeciesRepository(catalog: Self.catalog)
-            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.onLoad)
-        await store.receive(\.catalogResolved) {
+        await store.send(.onLoad) {
             $0.sectionsByTheme = Self.expectedSections
-            $0.entitlement = .notSubscribed
         }
 
         await store.finish()
@@ -78,34 +75,31 @@ struct EncyclopediaFeatureTests {
         ])
     }
 
-    @Test("onLoad → premium user: catalog populated, entitlement lifetime; catalog_viewed reflects pre-fetch is_premium=false")
+    @Test("onLoad → premium user (seeded shared slice): catalog populated; catalog_viewed records isPremium=true")
     func onLoadPremiumUser() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: EncyclopediaFeature.State()) {
+        var initial = EncyclopediaFeature.State()
+        initial.$entitlement.withLock { $0 = .lifetime }
+        let store = TestStore(initialState: initial) {
             EncyclopediaFeature()
         } withDependencies: {
             $0.speciesRepository = StubSpeciesRepository(catalog: Self.catalog)
-            $0.subscriptionService = StubSubscriptionService(current: .lifetime)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.onLoad)
-        await store.receive(\.catalogResolved) {
+        await store.send(.onLoad) {
             $0.sectionsByTheme = Self.expectedSections
-            $0.entitlement = .lifetime
         }
 
         await store.finish()
         let recorded = await recorder.commands
-        // catalog_viewed fires from .onLoad with pre-base state — entitlement is still
-        // the initial .notSubscribed at fire-time. The premium upgrade arrives via
-        // .catalogResolved on the next reducer pass; catalog_viewed represents
-        // entitlement-at-screen-open, not post-fetch.
+        // Entitlement gating reads the @Shared slice directly, so the viewed
+        // event reflects premium immediately — no resolve round-trip.
         #expect(recorded == [
             .screen(.encyclopedia),
             .track(.init(
                 id: .encyclopediaCatalogViewed,
-                properties: [.isPremium: .bool(false)]
+                properties: [.isPremium: .bool(true)]
             )),
         ])
     }
@@ -119,7 +113,6 @@ struct EncyclopediaFeatureTests {
             EncyclopediaFeature()
         } withDependencies: {
             $0.speciesRepository = UnimplementedSpeciesRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -144,12 +137,11 @@ struct EncyclopediaFeatureTests {
     func speciesTappedWorksForLockedSpeciesWhenFree() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = EncyclopediaFeature.State()
-        initial.entitlement = .notSubscribed
+        initial.$entitlement.withLock { $0 = .notSubscribed }
         let store = TestStore(initialState: initial) {
             EncyclopediaFeature()
         } withDependencies: {
             $0.speciesRepository = UnimplementedSpeciesRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -179,7 +171,6 @@ struct EncyclopediaFeatureTests {
             EncyclopediaFeature()
         } withDependencies: {
             $0.speciesRepository = UnimplementedSpeciesRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -201,7 +192,6 @@ struct EncyclopediaFeatureTests {
             EncyclopediaFeature()
         } withDependencies: {
             $0.speciesRepository = UnimplementedSpeciesRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -225,7 +215,6 @@ struct EncyclopediaFeatureTests {
             EncyclopediaFeature()
         } withDependencies: {
             $0.speciesRepository = UnimplementedSpeciesRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -249,7 +238,6 @@ struct EncyclopediaFeatureTests {
             EncyclopediaFeature()
         } withDependencies: {
             $0.speciesRepository = UnimplementedSpeciesRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -269,7 +257,6 @@ struct EncyclopediaFeatureTests {
             EncyclopediaFeature()
         } withDependencies: {
             $0.speciesRepository = UnimplementedSpeciesRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -295,17 +282,4 @@ private struct StubSpeciesRepository: SpeciesRepository {
     func species(id: Species.ID) -> Species? {
         catalog.first { $0.id == id }
     }
-}
-
-private struct StubSubscriptionService: SubscriptionService {
-
-    var current: Entitlement = .notSubscribed
-
-    func currentEntitlement() async -> Entitlement { current }
-
-    func refreshEntitlements() async throws -> Entitlement { current }
-
-    func purchase(plan: SubscriptionPlan) async throws -> Entitlement { current }
-
-    func restorePurchases() async throws -> Entitlement { current }
 }

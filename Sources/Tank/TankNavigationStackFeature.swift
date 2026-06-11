@@ -98,32 +98,9 @@ public struct TankNavigationStackFeature {
                 state.tank.presentPaywall()
                 return .none
 
-            // Successful paywall purchase → propagate the fresh entitlement
-            // down to any pushed picker on the stack so previously-locked
-            // states refresh in place. Tank's own reducer also handles this
-            // delegate (sets `state.tank.entitlement`, dismisses the sheet);
-            // this case fans the same value into the path's cached copies.
-            case let .tank(.paywall(.presented(.delegate(.subscribed(entitlement))))):
-                for id in state.path.ids {
-                    // Only the picker that's actually at this id is touched —
-                    // writing through a case key-path subscript for a case the
-                    // element isn't in trips CasePaths' "modify unrelated
-                    // case" runtime issue, so switch on the real case first.
-                    guard let element = state.path[id: id] else { continue }
-                    switch element {
-                    case let .themePicker(picker):
-                        var updated = picker
-                        updated.reduce(entitlement: entitlement)
-                        state.path[id: id] = .themePicker(updated)
-                    case let .journeyPicker(picker):
-                        var updated = picker
-                        updated.reduce(entitlement: entitlement)
-                        state.path[id: id] = .journeyPicker(updated)
-                    default:
-                        break
-                    }
-                }
-                return .none
+            // (A successful paywall purchase needs no fan-out here: the
+            // pickers gate on @Shared(.iapEntitlements), which the
+            // subscription service publishes — they unlock in place.)
 
             // Species step Continue → push the naming step.
             case let .path(.element(_, action: .speciesPicker(.delegate(.speciesSelected(theme, journey, species))))):

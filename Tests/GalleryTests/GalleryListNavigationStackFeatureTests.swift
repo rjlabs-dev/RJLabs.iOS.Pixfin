@@ -92,8 +92,8 @@ struct GalleryListNavigationStackFeatureTests {
         }
     }
 
-    @Test("paywall delegate(.subscribed(.lifetime)) → updates entitlement, dismisses sheet")
-    func paywallSubscribedUpdatesEntitlement() async {
+    @Test("paywall delegate(.subscribed(.lifetime)) → dismisses sheet (entitlement arrives via the shared slice)")
+    func paywallSubscribedDismissesSheet() async {
         var initial = GalleryListNavigationStackFeature.State()
         initial.paywall = PaywallFeature.State()
         let store = TestStore(initialState: initial) {
@@ -108,7 +108,6 @@ struct GalleryListNavigationStackFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.paywall(.presented(.delegate(.subscribed(.lifetime))))) {
-            $0.gallery.entitlement = .lifetime
             $0.paywall = nil
         }
     }

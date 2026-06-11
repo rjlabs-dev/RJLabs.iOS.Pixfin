@@ -15,18 +15,16 @@ struct ThemePickerFeatureTests {
 
     // MARK: - onLoad
 
-    @Test("onLoad → free user resolves to .notSubscribed; tracks screen + viewed with isPremium=false")
+    @Test("onLoad as free user → no effect; tracks screen + viewed with isPremium=false")
     func onLoadFreeUser() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: ThemePickerFeature.State()) {
             ThemePickerFeature()
         } withDependencies: {
-            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.onLoad)
-        await store.receive(\.entitlementResolved, .notSubscribed)
 
         await store.finish()
         let recorded = await recorder.commands
@@ -39,31 +37,28 @@ struct ThemePickerFeatureTests {
         ])
     }
 
-    @Test("onLoad → premium user resolves to .lifetime; viewed event still records pre-base isPremium=false")
+    @Test("onLoad as premium user (seeded shared slice) tracks viewed with isPremium=true")
     func onLoadPremiumUser() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: ThemePickerFeature.State()) {
+        var initial = ThemePickerFeature.State()
+        initial.$entitlement.withLock { $0 = .lifetime }
+        let store = TestStore(initialState: initial) {
             ThemePickerFeature()
         } withDependencies: {
-            $0.subscriptionService = StubSubscriptionService(current: .lifetime)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.onLoad)
-        await store.receive(\.entitlementResolved, .lifetime) {
-            $0.entitlement = .lifetime
-        }
 
         await store.finish()
         let recorded = await recorder.commands
-        // viewed fires from .onLoad reading pre-base state — entitlement is still
-        // the initial .notSubscribed at fire time. The premium upgrade arrives
-        // via .entitlementResolved on the next reducer pass.
+        // Entitlement gating reads the @Shared slice directly, so the viewed
+        // event reflects premium immediately — no resolve round-trip.
         #expect(recorded == [
             .screen(.themePicker),
             .track(.init(
                 id: .themePickerViewed,
-                properties: [.isPremium: .bool(false)]
+                properties: [.isPremium: .bool(true)]
             )),
         ])
     }
@@ -75,9 +70,7 @@ struct ThemePickerFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: ThemePickerFeature.State()) {
             ThemePickerFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        } withDependencies: {            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.themeTapped(.freshwater)) {
@@ -104,9 +97,7 @@ struct ThemePickerFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: ThemePickerFeature.State()) {
             ThemePickerFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        } withDependencies: {            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.themeTapped(.tropicalReef))
@@ -127,9 +118,7 @@ struct ThemePickerFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: ThemePickerFeature.State()) {
             ThemePickerFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        } withDependencies: {            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.themeTapped(.deepSea))
@@ -151,12 +140,10 @@ struct ThemePickerFeatureTests {
     func themeTappedTropicalReefWhenPremiumSelects() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = ThemePickerFeature.State()
-        initial.entitlement = .lifetime
+        initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             ThemePickerFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        } withDependencies: {            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.themeTapped(.tropicalReef)) {
@@ -180,12 +167,10 @@ struct ThemePickerFeatureTests {
     func themeTappedDeepSeaWhenPremiumSelects() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = ThemePickerFeature.State()
-        initial.entitlement = .lifetime
+        initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             ThemePickerFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        } withDependencies: {            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.themeTapped(.deepSea)) {
@@ -212,12 +197,10 @@ struct ThemePickerFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         var initial = ThemePickerFeature.State()
         initial.selectedTheme = .freshwater
-        initial.entitlement = .lifetime
+        initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             ThemePickerFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        } withDependencies: {            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.themeTapped(.deepSea)) {
@@ -246,9 +229,7 @@ struct ThemePickerFeatureTests {
         initial.selectedTheme = .freshwater
         let store = TestStore(initialState: initial) {
             ThemePickerFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        } withDependencies: {            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.continueTapped)
@@ -269,9 +250,7 @@ struct ThemePickerFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: ThemePickerFeature.State()) {
             ThemePickerFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        } withDependencies: {            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.continueTapped)
@@ -290,9 +269,7 @@ struct ThemePickerFeatureTests {
         initial.selectedTheme = .freshwater
         let store = TestStore(initialState: initial) {
             ThemePickerFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        } withDependencies: {            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.binding(.set(\.selectedTheme, nil))) {
@@ -303,19 +280,4 @@ struct ThemePickerFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [])
     }
-}
-
-// MARK: - Stubs
-
-private struct StubSubscriptionService: SubscriptionService {
-
-    var current: Entitlement = .notSubscribed
-
-    func currentEntitlement() async -> Entitlement { current }
-
-    func refreshEntitlements() async throws -> Entitlement { current }
-
-    func purchase(plan: SubscriptionPlan) async throws -> Entitlement { current }
-
-    func restorePurchases() async throws -> Entitlement { current }
 }

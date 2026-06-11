@@ -183,6 +183,38 @@ struct PaywallFeatureTests {
         ])
     }
 
+    @Test("subscribeTapped → pending (Ask to Buy / deferred): shows the pending message, NOT an error; tracks pending, NOT failed, no delegate")
+    func subscribePendingShowsPendingMessage() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(
+                purchase: .failure(SubscriptionError.pending)
+            )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.subscribeTapped) {
+            $0.isLoading = true
+        }
+        // Deferred ≠ failed: the informational `pendingMessage` is set and
+        // `errorMessage` stays nil, so the view shows the calm secondary copy
+        // rather than the red error treatment. No `.subscribed` delegate —
+        // the approval lands later through the service's updates listener.
+        await store.receive(\.purchaseComplete.failure) {
+            $0.isLoading = false
+            $0.pendingMessage = PaywallFeature.purchasePendingMessage
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallSubscribeTapped, properties: [.plan: .string("yearly")])),
+            .track(.init(id: .paywallPurchasePending, properties: [.plan: .string("yearly")])),
+        ])
+    }
+
     @Test("subscribeTapped is a no-op while another request is in flight")
     func subscribeIgnoredWhileLoading() async {
         let recorder = RecordingAnalyticsProvider()
@@ -407,12 +439,13 @@ struct PaywallFeatureTests {
 
     // MARK: - Feedback hygiene — error/restore messages clear on a new attempt
 
-    @Test("subscribeTapped clears prior error and restore messages")
+    @Test("subscribeTapped clears prior error, restore, and pending messages")
     func subscribeClearsPriorMessages() async {
         let recorder = RecordingAnalyticsProvider()
         var state = PaywallFeature.State()
         state.errorMessage = "old error"
         state.restoreMessage = "old restore"
+        state.pendingMessage = "old pending"
         let store = TestStore(initialState: state) {
             PaywallFeature()
         } withDependencies: {
@@ -426,6 +459,7 @@ struct PaywallFeatureTests {
             $0.isLoading = true
             $0.errorMessage = nil
             $0.restoreMessage = nil
+            $0.pendingMessage = nil
         }
         await store.receive(\.purchaseComplete.success) {
             $0.isLoading = false

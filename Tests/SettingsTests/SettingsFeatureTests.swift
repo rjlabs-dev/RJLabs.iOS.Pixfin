@@ -20,13 +20,15 @@ struct SettingsFeatureTests {
 
     // MARK: - onLoad
 
-    @Test("onLoad → free user, both perms off resolves status; tracks screen + viewed with isPremium=false")
+    @Test("onLoad → free user, both perms off resolves status without touching StoreKit; tracks viewed with isPremium=false")
     func onLoadFreeUserNoPerms() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: SettingsFeature.State()) {
             SettingsFeature()
         } withDependencies: {
-            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
+            // onLoad must NOT read the subscription service — the entitlement
+            // row reads the @Shared slice the service maintains elsewhere.
+            $0.subscriptionService = UnimplementedSubscriptionService()
             $0.healthKitService = StubHealthKitService(authorized: false)
             $0.notificationsService = StubNotificationsService(authorized: false)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -46,13 +48,15 @@ struct SettingsFeatureTests {
         ])
     }
 
-    @Test("onLoad → premium user, both perms on resolves status; viewed records pre-base isPremium=false")
+    @Test("onLoad → premium user (seeded shared slice), both perms on; viewed records isPremium=true")
     func onLoadPremiumUserAllPerms() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: SettingsFeature.State()) {
+        var initial = SettingsFeature.State()
+        initial.$entitlement.withLock { $0 = .lifetime }
+        let store = TestStore(initialState: initial) {
             SettingsFeature()
         } withDependencies: {
-            $0.subscriptionService = StubSubscriptionService(current: .lifetime)
+            $0.subscriptionService = UnimplementedSubscriptionService()
             $0.healthKitService = StubHealthKitService(authorized: true)
             $0.notificationsService = StubNotificationsService(authorized: true)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -60,21 +64,19 @@ struct SettingsFeatureTests {
 
         await store.send(.onLoad)
         await store.receive(\.statusResolved) {
-            $0.entitlement = .lifetime
             $0.healthKitAuthorized = true
             $0.notificationsAuthorized = true
         }
 
         await store.finish()
         let recorded = await recorder.commands
-        // viewed fires from .onLoad reading pre-base state — entitlement is still
-        // .notSubscribed at fire time. The premium status arrives via .statusResolved
-        // on the next reducer pass.
+        // Entitlement gating reads the @Shared slice directly, so the viewed
+        // event reflects premium immediately — no resolve round-trip.
         #expect(recorded == [
             .screen(.settings),
             .track(.init(
                 id: .settingsViewed,
-                properties: [.isPremium: .bool(false)]
+                properties: [.isPremium: .bool(true)]
             )),
         ])
     }
@@ -107,7 +109,9 @@ struct SettingsFeatureTests {
     func subscriptionRowTappedOpensManageSheetForSubscribed() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = SettingsFeature.State()
-        initial.entitlement = Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_800_000_000)))
+        initial.$entitlement.withLock {
+            $0 = Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_800_000_000)))
+        }
         let store = TestStore(initialState: initial) {
             SettingsFeature()
         } withDependencies: {
@@ -135,7 +139,9 @@ struct SettingsFeatureTests {
     func subscriptionRowTappedOpensManageSheetForTrial() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = SettingsFeature.State()
-        initial.entitlement = Entitlement(status: .trialActive(until: Date(timeIntervalSince1970: 1_800_000_000)))
+        initial.$entitlement.withLock {
+            $0 = Entitlement(status: .trialActive(until: Date(timeIntervalSince1970: 1_800_000_000)))
+        }
         let store = TestStore(initialState: initial) {
             SettingsFeature()
         } withDependencies: {
@@ -165,7 +171,9 @@ struct SettingsFeatureTests {
         // post-cancel state. Row text updates without requiring a re-enter
         // of the Settings tab.
         var initial = SettingsFeature.State()
-        initial.entitlement = Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_800_000_000)))
+        initial.$entitlement.withLock {
+            $0 = Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_800_000_000)))
+        }
         initial.isPresentingManageSubscriptions = true
         let store = TestStore(initialState: initial) {
             SettingsFeature()
@@ -180,8 +188,10 @@ struct SettingsFeatureTests {
         await store.send(.manageSubscriptionsDismissed) {
             $0.isPresentingManageSubscriptions = false
         }
+        // The re-read publishes the post-cancel entitlement to the shared
+        // slice (the stub mirrors the production publishing contract).
         await store.receive(\.statusResolved) {
-            $0.entitlement = .notSubscribed
+            $0.$entitlement.withLock { $0 = .notSubscribed }
         }
     }
 
@@ -189,7 +199,7 @@ struct SettingsFeatureTests {
     func subscriptionRowTappedIsNoOpForLifetime() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = SettingsFeature.State()
-        initial.entitlement = .lifetime
+        initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             SettingsFeature()
         } withDependencies: {
@@ -213,8 +223,8 @@ struct SettingsFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("paywall delegate(.subscribed) updates entitlement and dismisses sheet")
-    func paywallSubscribedUpdatesEntitlement() async {
+    @Test("paywall delegate(.subscribed) dismisses the sheet (entitlement arrives via the shared slice, not this reducer)")
+    func paywallSubscribedDismissesSheet() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = SettingsFeature.State()
         initial.paywall = PaywallFeature.State()
@@ -229,7 +239,6 @@ struct SettingsFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.paywall(.presented(.delegate(.subscribed(.lifetime))))) {
-            $0.entitlement = .lifetime
             $0.paywall = nil
         }
 
@@ -272,9 +281,12 @@ struct SettingsFeatureTests {
         await store.send(.restoreTapped) {
             $0.isRestoring = true
         }
+        // The service (stubbed with the same publishing contract as the live
+        // impl) writes the shared slice during the effect; the reducer only
+        // clears its own flag.
         await store.receive(\.restoreComplete) {
             $0.isRestoring = false
-            $0.entitlement = .lifetime
+            $0.$entitlement.withLock { $0 = .lifetime }
         }
 
         await store.finish()
@@ -647,13 +659,22 @@ private struct StubSubscriptionService: SubscriptionService {
 
     var current: Entitlement = .notSubscribed
 
-    func currentEntitlement() async -> Entitlement { current }
+    func currentEntitlement() async -> Entitlement { publish(current) }
 
-    func refreshEntitlements() async throws -> Entitlement { current }
+    func refreshEntitlements() async throws -> Entitlement { publish(current) }
 
-    func purchase(plan: SubscriptionPlan) async throws -> Entitlement { current }
+    func purchase(plan: SubscriptionPlan) async throws -> Entitlement { publish(current) }
 
-    func restorePurchases() async throws -> Entitlement { current }
+    func restorePurchases() async throws -> Entitlement { publish(current) }
+
+    /// Mirrors the production contract: every `SubscriptionService`
+    /// implementation publishes the entitlement it hands back to the
+    /// app-wide `@Shared(.iapEntitlements)` slice.
+    private func publish(_ entitlement: Entitlement) -> Entitlement {
+        @Shared(.iapEntitlements) var shared: Entitlement
+        $shared.withLock { $0 = entitlement }
+        return entitlement
+    }
 }
 
 private struct ThrowingRestoreSubscriptionService: SubscriptionService {

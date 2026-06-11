@@ -57,9 +57,9 @@ struct EncyclopediaFeatureSnapshotTests {
             )
             switch self {
             case .freeUser:
-                state.entitlement = .notSubscribed
+                state.$entitlement.withLock { $0 = .notSubscribed }
             case .premiumUser:
-                state.entitlement = .lifetime
+                state.$entitlement.withLock { $0 = .lifetime }
             }
             return state
         }

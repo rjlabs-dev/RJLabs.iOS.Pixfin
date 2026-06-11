@@ -52,7 +52,8 @@ public struct AppFeature {
 
     public init() {}
 
-    @Dependency(\.widgetInfoService) var widgetInfoService
+    @Dependency(\.subscriptionService) var subscriptionService
+    @Dependency(\.widgetInfoService)   var widgetInfoService
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -70,6 +71,15 @@ public struct AppFeature {
                     .send(.watchSync(.start)),
                     .run { [widgetInfoService] send in
                         await send(.widgetConfigsLoaded(widgetInfoService.installedFamilies()))
+                    },
+                    // Reconcile @Shared(.iapEntitlements) with StoreKit once
+                    // per launch — the service publishes the slice every
+                    // feature gates on, and this first touch also starts its
+                    // lifetime transaction-updates listener (renewals /
+                    // refunds re-publish live). A failure is fine: the
+                    // persisted slice keeps gating until the next reconcile.
+                    .run { [subscriptionService] _ in
+                        _ = try? await subscriptionService.refreshEntitlements()
                     }
                 )
 

@@ -61,19 +61,19 @@ struct SettingsFeatureSnapshotTests {
             var state = SettingsFeature.State()
             switch self {
             case .freeNoPermissions:
-                state.entitlement = .notSubscribed
+                state.$entitlement.withLock { $0 = .notSubscribed }
                 state.healthKitAuthorized = false
                 state.notificationsAuthorized = false
             case .freeAllPermissions:
-                state.entitlement = .notSubscribed
+                state.$entitlement.withLock { $0 = .notSubscribed }
                 state.healthKitAuthorized = true
                 state.notificationsAuthorized = true
             case .lifetimeAllPermissions:
-                state.entitlement = .lifetime
+                state.$entitlement.withLock { $0 = .lifetime }
                 state.healthKitAuthorized = true
                 state.notificationsAuthorized = true
             case .trialActive:
-                state.entitlement = Entitlement(status: .trialActive(until: Date(timeIntervalSince1970: 0)))
+                state.$entitlement.withLock { $0 = Entitlement(status: .trialActive(until: Date(timeIntervalSince1970: 0))) }
                 state.healthKitAuthorized = true
                 state.notificationsAuthorized = true
             }

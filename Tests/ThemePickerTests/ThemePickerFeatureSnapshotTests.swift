@@ -54,14 +54,14 @@ struct ThemePickerFeatureSnapshotTests {
             var state = ThemePickerFeature.State()
             switch self {
             case .freeNoSelection:
-                state.entitlement = .notSubscribed
+                state.$entitlement.withLock { $0 = .notSubscribed }
             case .freeWithFreshwaterSelected:
-                state.entitlement = .notSubscribed
+                state.$entitlement.withLock { $0 = .notSubscribed }
                 state.selectedTheme = .freshwater
             case .premiumNoSelection:
-                state.entitlement = .lifetime
+                state.$entitlement.withLock { $0 = .lifetime }
             case .premiumWithDeepSeaSelected:
-                state.entitlement = .lifetime
+                state.$entitlement.withLock { $0 = .lifetime }
                 state.selectedTheme = .deepSea
             }
             return state

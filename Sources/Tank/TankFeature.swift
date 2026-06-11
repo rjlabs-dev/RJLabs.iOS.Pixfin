@@ -64,7 +64,11 @@ public struct TankFeature {
 
         public var progression: ProgressionFeature.State
         public var simulation: CreatureSimulationFeature.State
-        public var entitlement: Entitlement
+        /// App-wide premium entitlement — written only by
+        /// `SubscriptionService` implementations (purchase / restore /
+        /// launch reconcile / renewal updates); Tank just reads it and owns
+        /// the paywall sheet's presentation slot.
+        @Shared public var entitlement: Entitlement
         public var errorAlert: ErrorAlert.State
 
         /// Latest reduce-motion env value observed by the view. Pushed down
@@ -101,7 +105,7 @@ public struct TankFeature {
             galleryRecords: Shared<[GalleryRecord]> = Shared(wrappedValue: [], .galleryRecords),
             daysActive: Shared<Set<DayKey>> = Shared(wrappedValue: [], .daysActive),
             soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled),
-            entitlement: Entitlement = .notSubscribed
+            entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements)
         ) {
             self._currentTank = currentTank
             self._lifetimeSteps = lifetimeSteps
@@ -114,7 +118,7 @@ public struct TankFeature {
                 lifetimeSteps: lifetimeSteps
             )
             self.simulation = CreatureSimulationFeature.State()
-            self.entitlement = entitlement
+            self._entitlement = entitlement
             self.errorAlert = ErrorAlert.State()
             self.reduceMotion = false
             self.isSceneVisible = false
@@ -154,7 +158,6 @@ public struct TankFeature {
 
         // Lifecycle
         case onLoad
-        case entitlementResolved(Entitlement)
         /// The completed-tank scene became visible (initial completion, tab
         /// return, pop-back from the celebration screen, or relaunch onto a
         /// completed tank). Replays the in-scene bloom so the moment lands
@@ -256,7 +259,6 @@ public struct TankFeature {
 
     // MARK: Dependencies
 
-    @Dependency(\.subscriptionService)   var subscriptionService
     @Dependency(\.hydrationRepository)   var hydrationRepository
     @Dependency(\.notificationsService)  var notificationsService
     @Dependency(\.reviewPromptService)   var reviewPromptService
@@ -338,17 +340,9 @@ extension TankFeature {
             return .none
 
         case .onLoad:
-            let warmup: Effect<Action> = .run { [subscriptionService] send in
-                let entitlement = await subscriptionService.currentEntitlement()
-                await send(.entitlementResolved(entitlement))
-            }
             if state.currentTank != nil {
-                return .merge(warmup, .send(.progression(.start)))
+                return .send(.progression(.start))
             }
-            return warmup
-
-        case let .entitlementResolved(entitlement):
-            state.entitlement = entitlement
             return .none
 
         case .completedSceneAppeared:
@@ -530,8 +524,10 @@ extension TankFeature {
 
         // MARK: Paywall
 
-        case let .paywall(.presented(.delegate(.subscribed(entitlement)))):
-            state.entitlement = entitlement
+        // The service already published the fresh entitlement to the shared
+        // slice every gating read observes — Tank's only job is dismissing
+        // the sheet.
+        case .paywall(.presented(.delegate(.subscribed))):
             state.paywall = nil
             return .none
 
