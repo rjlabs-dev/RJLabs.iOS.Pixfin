@@ -241,18 +241,6 @@
         }
       }
     },
-    "Paywall.Purchase.Pending" : {
-      "comment" : "Shown when a purchase is deferred awaiting approval (Ask to Buy / SCA) rather than failing — informational, not an error",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your purchase is pending approval. You'll get access once it's approved."
-          }
-        }
-      }
-    },
     "Paywall.Gallery.Header" : {
       "comment" : "Section header above the horizontal preview gallery",
       "extractionState" : "manual",

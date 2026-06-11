@@ -18,11 +18,6 @@ public struct PaywallFeature {
         var isRestoring: Bool
         var errorMessage: String?
         var restoreMessage: String?
-        /// Informational (non-error) message shown when a purchase is deferred
-        /// awaiting approval (Ask to Buy / SCA) — distinct from `errorMessage`,
-        /// which is for actual failures. The transaction lands later through
-        /// the subscription service's `Transaction.updates` listener.
-        var pendingMessage: String?
         var entitlement: Entitlement
         /// The legal screen pushed on the paywall's own navigation stack, or
         /// `nil`. The footer Terms / Privacy buttons push the same native
@@ -37,7 +32,6 @@ public struct PaywallFeature {
             self.isRestoring = false
             self.errorMessage = nil
             self.restoreMessage = nil
-            self.pendingMessage = nil
             self.entitlement = .notSubscribed
             self.legalDocument = nil
         }
@@ -94,7 +88,6 @@ public struct PaywallFeature {
                 state.isLoading = true
                 state.errorMessage = nil
                 state.restoreMessage = nil
-                state.pendingMessage = nil
                 let plan = state.selectedPlan
                 return .run { [subscriptionService] send in
                     await send(.purchaseComplete(Result {
@@ -107,7 +100,6 @@ public struct PaywallFeature {
                 state.isRestoring = true
                 state.errorMessage = nil
                 state.restoreMessage = nil
-                state.pendingMessage = nil
                 return .run { [subscriptionService] send in
                     await send(.restoreComplete(Result {
                         try await subscriptionService.restorePurchases()
@@ -135,15 +127,18 @@ public struct PaywallFeature {
 
             case .purchaseComplete(.failure(let error)):
                 state.isLoading = false
-                // A deferred purchase (Ask to Buy / SCA) is not a failure —
-                // surface it as an informational pending message; the
-                // transaction lands later via the service's updates listener,
-                // which publishes the entitlement when it's approved.
+                // A deferred purchase (Ask to Buy / SCA) isn't a failure and
+                // isn't actionable on the paywall — the request is in flight
+                // and resolves later through the service's `Transaction.updates`
+                // listener (which publishes premium app-wide on approval).
+                // Approval is asynchronous (a parent may approve minutes or
+                // days later), so close the paywall rather than stranding the
+                // user on it; the system Ask-to-Buy sheet already confirmed the
+                // request was sent.
                 if (error as? SubscriptionError) == .pending {
-                    state.pendingMessage = Self.purchasePendingMessage
-                } else {
-                    state.errorMessage = Self.errorMessage(for: error, isRestore: false)
+                    return .send(.delegate(.dismissed))
                 }
+                state.errorMessage = Self.errorMessage(for: error, isRestore: false)
                 return .none
 
             case .restoreComplete(.success(let entitlement)):
@@ -249,10 +244,6 @@ extension PaywallFeature {
     )
     static let restoreNothingToRestoreMessage = String(
         localized: "Paywall.Restore.NothingToRestore",
-        bundle: .module
-    )
-    static let purchasePendingMessage = String(
-        localized: "Paywall.Purchase.Pending",
         bundle: .module
     )
 
@@ -434,15 +425,6 @@ struct PaywallScreenContent: View {
         }
         if let restoreMessage = store.restoreMessage {
             Text(restoreMessage)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-        }
-        // Pending (deferred-approval) message — informational, styled like the
-        // restore message, never the red error treatment.
-        if let pendingMessage = store.pendingMessage {
-            Text(pendingMessage)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

@@ -51,7 +51,6 @@ struct PaywallFeatureSnapshotTests {
         case lifetimeSelected
         case withError
         case withRestoreMessage
-        case withPendingMessage
 
         var state: PaywallFeature.State {
             var state = PaywallFeature.State()
@@ -68,10 +67,6 @@ struct PaywallFeatureSnapshotTests {
                 state.errorMessage = PaywallFeature.purchaseFailedMessage
             case .withRestoreMessage:
                 state.restoreMessage = PaywallFeature.restoreNothingToRestoreMessage
-            case .withPendingMessage:
-                // Deferred-approval (Ask to Buy) state — locks in the calm
-                // secondary styling, distinct from the red `withError`.
-                state.pendingMessage = PaywallFeature.purchasePendingMessage
             }
             return state
         }
