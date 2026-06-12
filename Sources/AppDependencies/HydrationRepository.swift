@@ -155,16 +155,8 @@ extension DependencyValues {
     }
 
     public enum HydrationRepositoryKey: DependencyKey {
-        #if DEBUG
-        // Dev: fully in-memory water log, no persistence — mirrors the other
-        // mock-backed dev dependencies so the water flow runs without storage,
-        // and dev runs start clean each launch (matching the `.inMemory`
-        // SharedKeys).
-        public static let liveValue: any HydrationRepository & Sendable = MockHydrationRepository.shared
-        #else
-        // Release: durable `@Shared(.hydrationLog)`-backed store (App Group
-        // fileStorage today, CloudKit-mirrored when sync lands).
+        // Durable `@Shared(.hydrationLog)`-backed store (App Group fileStorage
+        // today, CloudKit-mirrored when sync lands) in every configuration.
         public static let liveValue: any HydrationRepository & Sendable = HydrationRepositoryImpl.shared
-        #endif
     }
 }

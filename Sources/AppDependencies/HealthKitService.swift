@@ -190,11 +190,12 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
 // MARK: - Mock (memory-based, no HealthKit / no storage)
 
 /// In-memory `HealthKitService` for development and tests. Holds a mutable
-/// cumulative step count behind a `Mutex` (no `HKHealthStore`, no
-/// persistence) and never presents a system permission sheet —
-/// `requestAuthorization()` simply returns `true`. Mirrors
-/// `MockHydrationRepository`'s shape so both metric sources run fully
-/// in-memory. Seed the steps bar in dev via `setSteps(_:)`.
+/// cumulative step count behind a `Mutex` (no `HKHealthStore`) and never
+/// presents a system permission sheet — `requestAuthorization()` simply
+/// returns `true`. The steps it generates are still written through
+/// `@Shared(.currentLifetimeSteps)`, so in a DEBUG build they persist across
+/// relaunch like in any other build. Seed the steps bar in dev via
+/// `setSteps(_:)`.
 public final class MockHealthKitService: HealthKitService, Sendable {
 
     public static let shared = MockHealthKitService()
@@ -271,10 +272,11 @@ extension DependencyValues {
 
     public enum HealthKitServiceKey: DependencyKey {
         #if DEBUG
-        // Dev: fully in-memory, no HealthKit, no system sheet — mirrors
-        // `MockHydrationRepository` being the live value for the water-log
-        // side. The Tank screen's DEBUG "+5,000 steps" control drives this
-        // mock. Release builds compile the real HealthKit-backed impl.
+        // Dev: fully in-memory, no HealthKit, no system sheet. The Tank
+        // screen's DEBUG "+5,000 steps" control drives this mock; the steps it
+        // generates persist through `@Shared(.currentLifetimeSteps)` like in
+        // any other build. Release builds compile the real HealthKit-backed
+        // impl.
         public static let liveValue: any HealthKitService & Sendable = MockHealthKitService.shared
         #else
         public static let liveValue: any HealthKitService & Sendable = HealthKitServiceImpl()

@@ -3,6 +3,7 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
+import Sharing
 import Testing
 
 @testable import AppRoot
@@ -22,7 +23,7 @@ struct WatchSyncFeatureTests {
     func reachabilityChangedRepushesCurrentState() async {
         let now = Date(timeIntervalSince1970: 1000)
         let sync = RecordingWatchSyncService()
-        let store = TestStore(initialState: WatchSyncFeature.State()) {
+        let store = TestStore(initialState: WatchSyncFeature.State(currentLifetimeSteps: Shared(value: 0))) {
             WatchSyncFeature()
         } withDependencies: {
             $0.watchSyncService = sync
@@ -47,7 +48,7 @@ struct WatchSyncFeatureTests {
     @Test("snapshotReceived does not push anything back")
     func snapshotReceivedIsInert() async {
         let sync = RecordingWatchSyncService()
-        let store = TestStore(initialState: WatchSyncFeature.State()) {
+        let store = TestStore(initialState: WatchSyncFeature.State(currentLifetimeSteps: Shared(value: 0))) {
             WatchSyncFeature()
         } withDependencies: {
             $0.watchSyncService = sync
@@ -65,7 +66,7 @@ struct WatchSyncFeatureTests {
     @Test("logWaterRequested forwards as a delegate")
     func logWaterRequestedForwardsDelegate() async {
         let sync = RecordingWatchSyncService()
-        let store = TestStore(initialState: WatchSyncFeature.State()) {
+        let store = TestStore(initialState: WatchSyncFeature.State(currentLifetimeSteps: Shared(value: 0))) {
             WatchSyncFeature()
         } withDependencies: {
             $0.watchSyncService = sync

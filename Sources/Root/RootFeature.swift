@@ -24,14 +24,7 @@ public struct RootFeature {
 
     @ObservableState
     public struct State: Equatable {
-        #if DEBUG
-        // Dev: in-memory so it never persists across launches, consistent
-        // with the other dev-state keys. Functionally inert in DEBUG anyway
-        // — `init()` below forces `.app`, skipping onboarding entirely.
-        @Shared(.inMemory("hasSeenOnboarding")) public var hasSeenOnboarding: Bool = true
-        #else
         @Shared(.appStorage("hasSeenOnboarding")) public var hasSeenOnboarding: Bool = false
-        #endif
         public var screen: Screen.State
 
         public init() {

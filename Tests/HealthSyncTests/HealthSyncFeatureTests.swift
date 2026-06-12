@@ -20,7 +20,7 @@ struct HealthSyncFeatureTests {
     func startGrantedBeginsObservation() async {
         let recorder = RecordingAnalyticsProvider()
         let stream = AsyncStream<Int>.makeStream()
-        let store = TestStore(initialState: HealthSyncFeature.State()) {
+        let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0))) {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(
@@ -58,7 +58,7 @@ struct HealthSyncFeatureTests {
     @Test("start: denied -> hasFunctionalAccess stays false, no observation")
     func startDeniedNoObservation() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: HealthSyncFeature.State()) {
+        let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0))) {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(authorize: .success(false))
@@ -78,7 +78,7 @@ struct HealthSyncFeatureTests {
     @Test("start: thrown error -> treated as denied, no crash")
     func startThrowingTreatedAsDenied() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: HealthSyncFeature.State()) {
+        let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0))) {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(authorize: .failure(.boom))
@@ -98,7 +98,7 @@ struct HealthSyncFeatureTests {
     func startWhenAlreadyAuthorizedNoDuplicateDelegate() async {
         let recorder = RecordingAnalyticsProvider()
         let stream = AsyncStream<Int>.makeStream()
-        var initialState = HealthSyncFeature.State()
+        var initialState = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0))
         initialState.hasFunctionalAccess = true
         let store = TestStore(initialState: initialState) {
             HealthSyncFeature()
@@ -135,7 +135,7 @@ struct HealthSyncFeatureTests {
     @Test("stepCountReceived: writes to shared lifetimeSteps, emits delegate")
     func stepCountReceivedUpdatesShared() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: HealthSyncFeature.State()) {
+        let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0))) {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
@@ -156,7 +156,7 @@ struct HealthSyncFeatureTests {
     @Test("stepCountReceived with same value: state writes but no duplicate delegate")
     func stepCountReceivedDeduplicatesDelegate() async {
         let recorder = RecordingAnalyticsProvider()
-        let initialState = HealthSyncFeature.State()
+        let initialState = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0))
         initialState.$lifetimeSteps.withLock { $0 = 500 }
         let store = TestStore(initialState: initialState) {
             HealthSyncFeature()
@@ -180,7 +180,7 @@ struct HealthSyncFeatureTests {
     func waterLoggedWritesToHealthKit() async {
         let recorder = RecordingAnalyticsProvider()
         let entry = HydrationEntry(id: Self.id1, loggedAt: Self.morning)
-        var initialState = HealthSyncFeature.State()
+        var initialState = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0))
         initialState.hasFunctionalAccess = true
         let store = TestStore(initialState: initialState) {
             HealthSyncFeature()
@@ -201,7 +201,7 @@ struct HealthSyncFeatureTests {
     func waterLoggedWithoutAccessNoOp() async {
         let recorder = RecordingAnalyticsProvider()
         let entry = HydrationEntry(id: Self.id1, loggedAt: Self.morning)
-        let store = TestStore(initialState: HealthSyncFeature.State()) {
+        let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0))) {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
@@ -222,7 +222,7 @@ struct HealthSyncFeatureTests {
     func waterLoggedFailureSwallowed() async {
         let recorder = RecordingAnalyticsProvider()
         let entry = HydrationEntry(id: Self.id1, loggedAt: Self.morning)
-        var initialState = HealthSyncFeature.State()
+        var initialState = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0))
         initialState.hasFunctionalAccess = true
         let store = TestStore(initialState: initialState) {
             HealthSyncFeature()

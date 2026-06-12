@@ -19,10 +19,11 @@ public struct TankWidgetEntry: TimelineEntry, Sendable {
 /// change — the *same* `WatchTankSnapshot` the watch receives, so the surfaces
 /// can't drift).
 ///
-/// **Why a file and not the `@Shared` slices:** the widget is a separate
-/// process. In DEBUG the gameplay slices are `.inMemory`, which doesn't cross
-/// the process boundary, so reading them directly would always show an empty
-/// store. A plain App Group file crosses processes in DEBUG and Release alike.
+/// **Why a file and not the `@Shared` slices:** the snapshot is a fully-computed
+/// `WatchTankSnapshot` (bars, stage, day, today's count) shared verbatim with
+/// the watch, so the widget renders without re-deriving anything and the two
+/// glance surfaces can't drift. The app writes it to the App Group container on
+/// every change; the widget process reads it.
 ///
 /// The timeline is two entries — now and the next local midnight — so the day
 /// counter and today's count roll over without a push; the app reloads on every

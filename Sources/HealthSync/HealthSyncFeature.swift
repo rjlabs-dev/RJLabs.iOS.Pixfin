@@ -28,15 +28,17 @@ public struct HealthSyncFeature {
     @ObservableState
     public struct State: Equatable {
 
-        @Shared(.currentLifetimeSteps) public var lifetimeSteps: Int
+        @Shared public var lifetimeSteps: Int
 
         public var hasFunctionalAccess: Bool
         public var isObserving: Bool
 
         public init(
+            lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
             hasFunctionalAccess: Bool = false,
             isObserving: Bool = false
         ) {
+            self._lifetimeSteps = lifetimeSteps
             self.hasFunctionalAccess = hasFunctionalAccess
             self.isObserving = isObserving
         }
@@ -69,11 +71,9 @@ public struct HealthSyncFeature {
             switch action {
 
             case .start:
-                // Dev/test gate via `FeatureFlag`.
-                // When HealthKit is disabled, skip the
-                // authorization request so the system Health permission
-                // sheet never presents — no access, no step observation.
-                guard FeatureFlag.isHealthKitEnabled else { return .none }
+                // Idempotent silent-retry on every launch: iOS won't re-show
+                // the system sheet for already-decided types, and in DEBUG the
+                // mock service answers without presenting one at all.
                 return .run { [healthKitService] send in
                     let granted = (try? await healthKitService.requestAuthorization()) ?? false
                     await send(.authorizationResult(granted))

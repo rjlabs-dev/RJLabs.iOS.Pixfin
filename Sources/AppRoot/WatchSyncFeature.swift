@@ -37,9 +37,13 @@ public struct WatchSyncFeature {
         @Shared(.currentTank) var currentTank: Tank?
         @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
         @Shared(.daysActive) var daysActive: Set<DayKey>
-        @Shared(.currentLifetimeSteps) var currentLifetimeSteps: Int
+        @Shared var currentLifetimeSteps: Int
 
-        public init() {}
+        public init(
+            currentLifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps)
+        ) {
+            self._currentLifetimeSteps = currentLifetimeSteps
+        }
     }
 
     public enum Action: Sendable {

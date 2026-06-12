@@ -12,10 +12,11 @@ import SwiftUI
 /// Read-only against `galleryRepository` for v1.0: writes happen in Tank's
 /// archive flow (it'll mutate `@Shared(.galleryRecords)` directly), never
 /// here. State holds the snapshot returned by the repo on `.onLoad` rather
-/// than tracking the `@Shared` slice in real time — this lets the dev-time
-/// `MockGalleryRepository` swap in inline data via
-/// `GalleryRepositoryKey.liveValue` without seeding the App Group container
-/// by hand. The free-tier 3-record cap is enforced visually (cells past the
+/// than tracking the `@Shared` slice in real time — going through the
+/// `galleryRepository` abstraction keeps the feature decoupled from the
+/// storage strategy and lets tests inject a fixed roster (e.g.
+/// `MockGalleryRepository.seed`) without seeding the App Group container by
+/// hand. The free-tier 3-record cap is enforced visually (cells past the
 /// cap get a translucent overlay that routes to the paywall) but doesn't
 /// filter records out — every matured creature stays in the list, the cap
 /// only gates interaction.

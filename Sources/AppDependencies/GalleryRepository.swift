@@ -37,14 +37,9 @@ extension DependencyValues {
     }
 
     public enum GalleryRepositoryKey: DependencyKey {
-        #if DEBUG
-        // Dev: one fixed record per v1 species (all 14) so the gallery has a
-        // stable, varied set to render against. Release reads the real
-        // archived-tank list from the `@Shared(.galleryRecords)` slice.
-        public static let liveValue: any GalleryRepository & Sendable = MockGalleryRepository()
-        #else
+        // Reads the real archived-tank list from the `@Shared(.galleryRecords)`
+        // slice in every configuration.
         public static let liveValue: any GalleryRepository & Sendable = GalleryRepositoryImpl()
-        #endif
     }
 }
 

@@ -16,19 +16,33 @@ struct AppFeatureTests {
     init() { uncheckedUseMainSerialExecutor = true }
 
     private static func makeStore(
-        _ initialState: AppFeature.State = .init(),
-        recorder: RecordingAnalyticsProvider
+        recorder: RecordingAnalyticsProvider,
+        configure: (inout AppFeature.State) -> Void = { _ in }
     ) -> TestStoreOf<AppFeature> {
-        let store = TestStore(initialState: initialState) {
-            AppFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-            // The widget query only runs from `.onLoad`, which these tests don't
-            // exercise — flag it loudly if a path reaches it unexpectedly.
-            $0.widgetInfoService = UnimplementedWidgetInfoService()
+        // `AppFeature.State` binds the persisted gameplay slices (currentTank,
+        // currentLifetimeSteps, …). `.appStorage` isn't auto-isolated in tests
+        // the way `.inMemory` was, so build the state + store inside a unique
+        // UserDefaults suite to keep these cases hermetic across runs.
+        withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: uniqueSuite())!
+        } operation: {
+            var state = AppFeature.State()
+            configure(&state)
+            let store = TestStore(initialState: state) {
+                AppFeature()
+            } withDependencies: {
+                $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+                // The widget query only runs from `.onLoad`, which these tests
+                // don't exercise — flag it loudly if a path reaches it.
+                $0.widgetInfoService = UnimplementedWidgetInfoService()
+            }
+            store.exhaustivity = .off(showSkippedAssertions: false)
+            return store
         }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-        return store
+    }
+
+    private static func uniqueSuite() -> String {
+        "AppFeatureTests.\(UUID().uuidString)"
     }
 
     // MARK: - Adoption (#1)
@@ -68,9 +82,9 @@ struct AppFeatureTests {
     @Test("widgetOpened surfaces the tank tab and tracks widget_opened with the family")
     func widgetOpenedSelectsTankAndTracks() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = AppFeature.State()
-        initial.selectedTab = .gallery   // start elsewhere to prove the switch
-        let store = Self.makeStore(initial, recorder: recorder)
+        let store = Self.makeStore(recorder: recorder) {
+            $0.selectedTab = .gallery   // start elsewhere to prove the switch
+        }
 
         await store.send(.widgetOpened(.systemSmall)) {
             $0.selectedTab = .tank
