@@ -62,7 +62,6 @@ public struct HealthSyncFeature {
     }
 
     @Dependency(\.healthKitService) var healthKitService
-    @Dependency(\.date.now) var now
 
     private enum CancelID { case observation }
 
@@ -93,7 +92,7 @@ public struct HealthSyncFeature {
                         : .none
                 }
                 state.isObserving = true
-                let startDate = state.observationStartDate(now: now)
+                let startDate = state.observationStartDate
                 let accessDelegate: Effect<Action> = changed
                     ? .send(.delegate(.healthAccessChanged(true)))
                     : .none
@@ -166,10 +165,12 @@ public struct HealthSyncFeature {
 
 extension HealthSyncFeature.State {
 
-    /// Date the step-observer query covers. Today's start when there's no
-    /// active tank yet; the active tank's `startedAt` once one exists. The
-    /// caller passes in `now` so the reducer stays deterministic in tests.
-    fileprivate func observationStartDate(now: Date) -> Date {
-        Calendar.current.startOfDay(for: now)
-    }
+    /// Fixed anchor for the step-observer query: all of HealthKit's history,
+    /// so `currentLifetimeSteps` is a true monotonic cumulative (it never
+    /// un-counts). The per-tank steps bar renders
+    /// `currentLifetimeSteps - tankStartStepsSnapshot`, which then stays valid
+    /// across day boundaries — and across reinstall, since HealthKit history
+    /// persists. Anchoring at `startOfDay` made the counter reset every
+    /// midnight, collapsing the next day's per-tank delta to 0.
+    fileprivate var observationStartDate: Date { .distantPast }
 }

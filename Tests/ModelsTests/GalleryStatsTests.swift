@@ -3,12 +3,11 @@ import Testing
 
 @testable import Models
 
-/// Covers `GalleryStats.contributed(...)` — the pure aggregation behind the
-/// Gallery header's lifetime Steps / Water-logs pills. It sums each archived
-/// tank's recorded totals plus the active tank's in-progress amount; the
-/// active step contribution is the home-bar delta
-/// (`currentLifetimeSteps - tankStartStepsSnapshot`), clamped at 0 so the raw
-/// device counter never leaks in.
+/// Covers `GalleryStats.contributed(...)` — the steps aggregation behind the
+/// Gallery header's lifetime "Steps" pill. It sums each archived tank's
+/// recorded `totalSteps` plus the active tank's in-progress delta
+/// (`currentLifetimeSteps - tankStartStepsSnapshot`), clamped at 0. Water logs
+/// are passed in (the hydration-log count) and flow straight through.
 struct GalleryStatsTests {
 
     private static let species = Species(
@@ -20,7 +19,7 @@ struct GalleryStatsTests {
         symbolPlaceholder: "fish"
     )
 
-    private static func record(steps: Int, waterLogs: Int) -> GalleryRecord {
+    private static func record(steps: Int) -> GalleryRecord {
         GalleryRecord(
             tankID: UUID(),
             tankOrdinal: 1,
@@ -31,23 +30,17 @@ struct GalleryStatsTests {
             completedAt: Date(timeIntervalSince1970: 86_400),
             daysToComplete: 1,
             totalSteps: steps,
-            totalWaterLogs: waterLogs,
+            totalWaterLogs: 0,
             seed: 1
         )
     }
 
-    private static func tank(snapshot: Int, waterLogCount: Int) -> Tank {
+    private static func tank(snapshot: Int) -> Tank {
         Tank(
             startedAt: Date(timeIntervalSince1970: 0),
             tankStartStepsSnapshot: snapshot,
             tankOrdinal: 1,
-            companionSpecies: species,
-            waterLogs: (0..<waterLogCount).map { index in
-                HydrationEntry(
-                    id: UUID(uuidString: "00000000-0000-0000-0000-\(String(format: "%012X", index))")!,
-                    loggedAt: Date(timeIntervalSince1970: TimeInterval(index))
-                )
-            }
+            companionSpecies: species
         )
     }
 
@@ -56,7 +49,8 @@ struct GalleryStatsTests {
         let stats = GalleryStats.contributed(
             records: [],
             currentTank: nil,
-            currentLifetimeSteps: 16_431,
+            currentLifetimeSteps: 2_500_000,   // device-lifetime counter must NOT leak in
+            lifetimeWaterLogs: 0,
             daysActive: 0
         )
         #expect(stats.lifetimeSteps == 0)
@@ -68,11 +62,12 @@ struct GalleryStatsTests {
     func activeTankDelta() {
         let stats = GalleryStats.contributed(
             records: [],
-            currentTank: Self.tank(snapshot: 16_401, waterLogCount: 2),
-            currentLifetimeSteps: 16_431,
+            currentTank: Self.tank(snapshot: 2_499_970),
+            currentLifetimeSteps: 2_500_000,
+            lifetimeWaterLogs: 2,
             daysActive: 1
         )
-        #expect(stats.lifetimeSteps == 30)        // 16_431 − 16_401
+        #expect(stats.lifetimeSteps == 30)        // 2_500_000 − 2_499_970
         #expect(stats.lifetimeWaterLogs == 2)
         #expect(stats.daysActiveCount == 1)
     }
@@ -81,26 +76,25 @@ struct GalleryStatsTests {
     func activeStepDeltaClampedAtZero() {
         let stats = GalleryStats.contributed(
             records: [],
-            currentTank: Self.tank(snapshot: 16_401, waterLogCount: 0),
-            currentLifetimeSteps: 500,            // e.g. after a midnight HealthKit reset
+            currentTank: Self.tank(snapshot: 2_499_970),
+            currentLifetimeSteps: 1_000,         // e.g. a stale snapshot from a pre-fix tank
+            lifetimeWaterLogs: 0,
             daysActive: 1
         )
         #expect(stats.lifetimeSteps == 0)
     }
 
-    @Test("archived records sum, plus the active tank's contribution")
+    @Test("archived records sum, plus the active tank's contribution; water passes through")
     func archivedPlusActive() {
         let stats = GalleryStats.contributed(
-            records: [
-                Self.record(steps: 50_000, waterLogs: 15),
-                Self.record(steps: 75_000, waterLogs: 23),
-            ],
-            currentTank: Self.tank(snapshot: 1_000, waterLogCount: 5),
+            records: [Self.record(steps: 50_000), Self.record(steps: 75_000)],
+            currentTank: Self.tank(snapshot: 1_000),
             currentLifetimeSteps: 1_300,
+            lifetimeWaterLogs: 43,
             daysActive: 12
         )
         #expect(stats.lifetimeSteps == 125_300)   // 50_000 + 75_000 + 300
-        #expect(stats.lifetimeWaterLogs == 43)    // 15 + 23 + 5
+        #expect(stats.lifetimeWaterLogs == 43)    // straight passthrough
         #expect(stats.daysActiveCount == 12)
     }
 }

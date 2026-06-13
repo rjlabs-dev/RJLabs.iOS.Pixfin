@@ -9,24 +9,26 @@ public protocol GalleryStatsRepository: Sendable {
 }
 
 /// Live `GalleryStatsRepository` reading aggregates from the `@Shared` slices
-/// owned across the rest of the app. Every figure is a *contribution* total —
-/// summed across the user's tanks, not a raw device counter:
+/// owned across the rest of the app:
 ///
 ///  - `lifetimeSteps` ← Σ each archived tank's `totalSteps` + the active
 ///    tank's in-progress delta (`currentLifetimeSteps - tankStartStepsSnapshot`).
-///  - `lifetimeWaterLogs` ← Σ each archived tank's `totalWaterLogs` + the
-///    active tank's `waterLogs.count`.
+///    `currentLifetimeSteps` is anchored at a fixed lifetime date (HealthSync),
+///    so it's monotonic and the delta holds across days.
+///  - `lifetimeWaterLogs` ← `hydrationLog.count` (the forever-accumulating
+///    union of every water log across every tank).
 ///  - `daysActiveCount` ← `@Shared(.daysActive).count`.
 ///
-/// The aggregation lives in `GalleryStats.contributed(...)` (pure, unit-tested
-/// in `Models`); this type just feeds it the live slices. Mock implementations
-/// override it for development + snapshot tests.
+/// The steps aggregation lives in `GalleryStats.contributed(...)` (pure,
+/// unit-tested in `Models`); this type just feeds it the live slices. Mock
+/// implementations override it for development + snapshot tests.
 public struct GalleryStatsRepositoryImpl: GalleryStatsRepository, Sendable {
 
     @Shared(.currentLifetimeSteps) private var currentLifetimeSteps: Int
     @Shared(.daysActive) private var daysActive: Set<DayKey>
     @Shared(.galleryRecords) private var records: [GalleryRecord]
     @Shared(.currentTank) private var currentTank: Tank?
+    @Shared(.hydrationLog) private var hydrationLog: [HydrationEntry]
 
     public init() {}
 
@@ -35,6 +37,7 @@ public struct GalleryStatsRepositoryImpl: GalleryStatsRepository, Sendable {
             records: records,
             currentTank: currentTank,
             currentLifetimeSteps: currentLifetimeSteps,
+            lifetimeWaterLogs: hydrationLog.count,
             daysActive: daysActive.count
         )
     }
