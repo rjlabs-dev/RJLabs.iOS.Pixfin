@@ -32,10 +32,5 @@
 	     Sentry. -->
 	<key>SentryDSN</key>
 	<string>$(SENTRY_DSN)</string>
-	<!-- Export compliance: the app uses only HTTPS/TLS via the OS (no proprietary
-	     or bundled encryption), so it's exempt. Declaring it here bypasses the
-	     App Store Connect export-compliance prompt on every upload. -->
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
 </dict>
 </plist>
