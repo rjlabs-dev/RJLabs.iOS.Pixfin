@@ -24,11 +24,29 @@ public struct CloudSyncFeature {
 
     @ObservableState
     public struct State: Equatable {
-        @Shared(.currentTank) var currentTank: Tank?
-        @Shared(.hydrationLog) var hydrationLog: [HydrationEntry]
-        @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
-        @Shared(.daysActive) var daysActive: Set<DayKey>
-        public init() {}
+        @Shared var currentTank: Tank?
+        @Shared var hydrationLog: [HydrationEntry]
+        @Shared var galleryRecords: [GalleryRecord]
+        @Shared var daysActive: Set<DayKey>
+        @Shared var lifetimeTanksStarted: Int
+
+        // Injected so tests can pass `Shared(value:)` and assert restore writes
+        // exhaustively (a keyed `@Shared` is a reference to its persisted store,
+        // which TestStore can't snapshot for before/after diffing). Production
+        // uses the keyed defaults — the real slices.
+        public init(
+            currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
+            hydrationLog: Shared<[HydrationEntry]> = Shared(wrappedValue: [], .hydrationLog),
+            galleryRecords: Shared<[GalleryRecord]> = Shared(wrappedValue: [], .galleryRecords),
+            daysActive: Shared<Set<DayKey>> = Shared(wrappedValue: [], .daysActive),
+            lifetimeTanksStarted: Shared<Int> = Shared(wrappedValue: 0, .lifetimeTanksStarted)
+        ) {
+            self._currentTank = currentTank
+            self._hydrationLog = hydrationLog
+            self._galleryRecords = galleryRecords
+            self._daysActive = daysActive
+            self._lifetimeTanksStarted = lifetimeTanksStarted
+        }
     }
 
     public enum Action: Sendable {
@@ -37,6 +55,7 @@ public struct CloudSyncFeature {
         case restoredHydrationLog([HydrationEntry])
         case restoredGalleryRecords([GalleryRecord])
         case restoredDaysActive(Set<DayKey>)
+        case restoredLifetimeTanksStarted(Int)
     }
 
     @Dependency(\.cloudSyncService) var cloudSyncService
@@ -53,6 +72,7 @@ public struct CloudSyncFeature {
                 let restoreHydration = state.hydrationLog.isEmpty
                 let restoreGallery = state.galleryRecords.isEmpty
                 let restoreDays = state.daysActive.isEmpty
+                let restoreTanksStarted = state.lifetimeTanksStarted == 0
                 return .run { [cloudSyncService] send in
                     guard await cloudSyncService.accountStatus() == .available else { return }
                     if restoreTank,
@@ -70,6 +90,10 @@ public struct CloudSyncFeature {
                     if restoreDays,
                        let value: Set<DayKey> = await Self.fetch(cloudSyncService, "daysActive") {
                         await send(.restoredDaysActive(value))
+                    }
+                    if restoreTanksStarted,
+                       let value: Int = await Self.fetch(cloudSyncService, "lifetimeTanksStarted") {
+                        await send(.restoredLifetimeTanksStarted(value))
                     }
                 }
 
@@ -94,6 +118,11 @@ public struct CloudSyncFeature {
             case let .restoredDaysActive(days):
                 guard state.daysActive.isEmpty else { return .none }
                 state.$daysActive.withLock { $0 = days }
+                return .none
+
+            case let .restoredLifetimeTanksStarted(count):
+                guard state.lifetimeTanksStarted == 0 else { return .none }
+                state.$lifetimeTanksStarted.withLock { $0 = count }
                 return .none
             }
         }

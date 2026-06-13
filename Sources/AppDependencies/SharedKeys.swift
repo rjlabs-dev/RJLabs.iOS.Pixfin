@@ -16,11 +16,11 @@ import Sharing
 //     `galleryRecords` is in-memory in DEBUG (seeded with a 14-creature dev
 //     roster, resets each launch) so the gallery always opens onto a full set.
 //   • RELEASE — the irreplaceable slices (`currentTank`, `hydrationLog`,
-//     `galleryRecords`, `daysActive`) use `.cloudKitMirroredFileStorage`: local
-//     App Group persistence PLUS a mirror to the user's private CloudKit DB, so
-//     a delete + reinstall recovers them. `currentLifetimeSteps` re-derives
-//     from HealthKit and `iapEntitlements` from StoreKit, so those stay local.
-//     `lifetimeTanksStarted` is still local appStorage (CloudKit follow-up).
+//     `galleryRecords`, `daysActive`, `lifetimeTanksStarted`) use
+//     `.cloudKitMirroredFileStorage`: local App Group persistence PLUS a mirror
+//     to the user's private CloudKit DB, so a delete + reinstall recovers them.
+//     `currentLifetimeSteps` re-derives from HealthKit and `iapEntitlements`
+//     from StoreKit, so those stay local.
 //
 // The split keeps the DEBUG path purely on-device (never the network) while
 // RELEASE syncs. Key identifiers and data shapes match across branches, so
@@ -63,10 +63,18 @@ extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
     public static var currentLifetimeSteps: Self {
         Self[.appStorage("currentLifetimeSteps"), default: 0]
     }
+}
 
-    /// DEBUG — local App Group persistence; never CloudKit.
+extension SharedReaderKey where Self == FileStorageKey<Int>.Default {
+
+    /// DEBUG — local App Group file; never CloudKit. File-backed (not
+    /// appStorage) so the key type matches the RELEASE CloudKit variant and the
+    /// `CloudSyncFeature` binding auto-isolates in tests.
     public static var lifetimeTanksStarted: Self {
-        Self[.appStorage("lifetimeTanksStarted"), default: 0]
+        Self[
+            .fileStorage(AppGroup.containerURL.appending(path: "lifetimeTanksStarted.json")),
+            default: 0
+        ]
     }
 }
 #else
@@ -80,6 +88,9 @@ extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
     public static var currentLifetimeSteps: Self {
         Self[.appStorage("currentLifetimeSteps"), default: 0]
     }
+}
+
+extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<Int>.Default {
 
     /// Lifetime count of tanks the user has started. Incremented at
     /// tank-creation time (not tank-completion) so abandoning the app
@@ -87,10 +98,17 @@ extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
     /// 1st tank = 50k steps / 15 water logs, 2nd = 75k / 23, 3rd-and-onward =
     /// 100k / 30. ProgressionFeature does NOT read this directly — it reads
     /// `tank.tankOrdinal` (snapshot copy on the active Tank). Only the
-    /// tank-creation flow writes this counter. Flips to a CloudKit-mirrored
-    /// strategy when sync lands so the difficulty ramp survives reinstall.
+    /// tank-creation flow writes this counter. File-backed locally and mirrored
+    /// to the user's private CloudKit DB so the difficulty ramp survives a
+    /// delete + reinstall.
     public static var lifetimeTanksStarted: Self {
-        Self[.appStorage("lifetimeTanksStarted"), default: 0]
+        Self[
+            .cloudKitMirroredFileStorage(
+                AppGroup.containerURL.appending(path: "lifetimeTanksStarted.json"),
+                recordName: "lifetimeTanksStarted"
+            ),
+            default: 0
+        ]
     }
 }
 #endif
