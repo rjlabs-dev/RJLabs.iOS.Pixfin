@@ -169,14 +169,26 @@
         }
       }
     },
-    "Gallery.Stats.CompositeScore" : {
-      "comment" : "Caption under the composite-score stat in the gallery header (lifetime steps + water logs)",
+    "Gallery.Stats.Steps" : {
+      "comment" : "Caption under the lifetime-steps stat in the gallery header (steps contributed across all tanks)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Composite score"
+            "value" : "Steps"
+          }
+        }
+      }
+    },
+    "Gallery.Stats.WaterLogs" : {
+      "comment" : "Caption under the lifetime-water-logs stat in the gallery header (water logs contributed across all tanks)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water logs"
           }
         }
       }

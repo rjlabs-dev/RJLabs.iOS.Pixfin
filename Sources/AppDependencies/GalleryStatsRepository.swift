@@ -9,28 +9,33 @@ public protocol GalleryStatsRepository: Sendable {
 }
 
 /// Live `GalleryStatsRepository` reading aggregates from the `@Shared` slices
-/// owned across the rest of the app:
+/// owned across the rest of the app. Every figure is a *contribution* total —
+/// summed across the user's tanks, not a raw device counter:
 ///
-///  - `lifetimeSteps` ← `@Shared(.currentLifetimeSteps)` (HealthSync writer)
-///  - `daysActiveCount` ← `@Shared(.daysActive).count` (HealthSync + WaterLog
-///    writer-side extensions land later; until then this stays 0)
-///  - `lifetimeWaterLogs` is hardcoded `0` here until WaterLog ships its
-///    writer-side extension that increments a lifetime counter on every log.
-///    The displayed composite score is therefore lifetime-steps-only in the
-///    live path until that wiring lands. Mock implementations override this
-///    for development + snapshot tests.
+///  - `lifetimeSteps` ← Σ each archived tank's `totalSteps` + the active
+///    tank's in-progress delta (`currentLifetimeSteps - tankStartStepsSnapshot`).
+///  - `lifetimeWaterLogs` ← Σ each archived tank's `totalWaterLogs` + the
+///    active tank's `waterLogs.count`.
+///  - `daysActiveCount` ← `@Shared(.daysActive).count`.
+///
+/// The aggregation lives in `GalleryStats.contributed(...)` (pure, unit-tested
+/// in `Models`); this type just feeds it the live slices. Mock implementations
+/// override it for development + snapshot tests.
 public struct GalleryStatsRepositoryImpl: GalleryStatsRepository, Sendable {
 
-    @Shared(.currentLifetimeSteps) private var lifetimeSteps: Int
+    @Shared(.currentLifetimeSteps) private var currentLifetimeSteps: Int
     @Shared(.daysActive) private var daysActive: Set<DayKey>
+    @Shared(.galleryRecords) private var records: [GalleryRecord]
+    @Shared(.currentTank) private var currentTank: Tank?
 
     public init() {}
 
     public func loadStats() async -> GalleryStats {
-        GalleryStats(
-            lifetimeSteps: lifetimeSteps,
-            lifetimeWaterLogs: 0,
-            daysActiveCount: daysActive.count
+        .contributed(
+            records: records,
+            currentTank: currentTank,
+            currentLifetimeSteps: currentLifetimeSteps,
+            daysActive: daysActive.count
         )
     }
 }
