@@ -1,4 +1,5 @@
 import AppDependencies
+import Models
 import Sharing
 
 /// Launch-time bootstrap invoked once from the iOS `UIApplicationDelegate`.
@@ -11,9 +12,25 @@ public enum AppLaunch {
 
     public static func bootstrap() {
         CrashReporter.start()
+        normalizeCurrentTankStepsSnapshot()
         #if DEBUG
         seedGalleryIfEmpty()
         #endif
+    }
+
+    /// One-time normalization now that steps are counted per-tank. Older tanks
+    /// captured a non-zero `tankStartStepsSnapshot` (a since-`startOfDay`
+    /// baseline, or on one broken build the device-lifetime total). HealthSync
+    /// now anchors the step observer at the tank's `startedAt`, so
+    /// `currentLifetimeSteps` already means "steps since this tank" and the
+    /// snapshot must be 0 — otherwise the per-tank steps bar subtracts a stale
+    /// baseline and reads 0. Zero it for any in-flight tank. Idempotent (no-op
+    /// once the snapshot is 0, which is what new tanks write).
+    private static func normalizeCurrentTankStepsSnapshot() {
+        let tank = Shared<Tank?>(wrappedValue: nil, .currentTank)
+        guard var value = tank.wrappedValue, value.tankStartStepsSnapshot != 0 else { return }
+        value.tankStartStepsSnapshot = 0
+        tank.withLock { $0 = value }
     }
 
     #if DEBUG

@@ -29,16 +29,21 @@ public struct HealthSyncFeature {
     public struct State: Equatable {
 
         @Shared public var lifetimeSteps: Int
+        /// The active tank, read only to anchor the step observer at its
+        /// `startedAt` so `lifetimeSteps` counts steps since this tank began.
+        @Shared public var currentTank: Tank?
 
         public var hasFunctionalAccess: Bool
         public var isObserving: Bool
 
         public init(
             lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
+            currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
             hasFunctionalAccess: Bool = false,
             isObserving: Bool = false
         ) {
             self._lifetimeSteps = lifetimeSteps
+            self._currentTank = currentTank
             self.hasFunctionalAccess = hasFunctionalAccess
             self.isObserving = isObserving
         }
@@ -46,6 +51,7 @@ public struct HealthSyncFeature {
 
     public enum Action: Sendable {
         case start
+        case reanchor
         case authorizationResult(Bool)
         case stepObservationStarted
         case stepCountReceived(Int)
@@ -65,6 +71,19 @@ public struct HealthSyncFeature {
 
     private enum CancelID { case observation }
 
+    /// Long-running step observer anchored at `startDate`. Cancellable so a
+    /// re-anchor (new tank) cancels the previous window in flight.
+    private func observeEffect(since startDate: Date) -> Effect<Action> {
+        .run { [healthKitService] send in
+            await send(.stepObservationStarted)
+            for await count in healthKitService.stepUpdates(since: startDate) {
+                await send(.stepCountReceived(count))
+            }
+            await send(.observationFinished)
+        }
+        .cancellable(id: CancelID.observation, cancelInFlight: true)
+    }
+
     public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
@@ -77,6 +96,15 @@ public struct HealthSyncFeature {
                     let granted = (try? await healthKitService.requestAuthorization()) ?? false
                     await send(.authorizationResult(granted))
                 }
+
+            case .reanchor:
+                // A new tank started → restart the step observer against the
+                // new tank's `startedAt`, so `lifetimeSteps` counts steps since
+                // this tank instead of continuing the previous tank's window.
+                // No-op until HealthKit access is functional.
+                guard state.hasFunctionalAccess else { return .none }
+                state.isObserving = true
+                return observeEffect(since: state.observationStartDate)
 
             case .authorizationResult(let granted):
                 let changed = state.hasFunctionalAccess != granted
@@ -92,19 +120,10 @@ public struct HealthSyncFeature {
                         : .none
                 }
                 state.isObserving = true
-                let startDate = state.observationStartDate
                 let accessDelegate: Effect<Action> = changed
                     ? .send(.delegate(.healthAccessChanged(true)))
                     : .none
-                let observe: Effect<Action> = .run { [healthKitService] send in
-                    await send(.stepObservationStarted)
-                    for await count in healthKitService.stepUpdates(since: startDate) {
-                        await send(.stepCountReceived(count))
-                    }
-                    await send(.observationFinished)
-                }
-                .cancellable(id: CancelID.observation, cancelInFlight: true)
-                return .merge(accessDelegate, observe)
+                return .merge(accessDelegate, observeEffect(since: state.observationStartDate))
 
             case .stepObservationStarted:
                 return .none
@@ -165,12 +184,13 @@ public struct HealthSyncFeature {
 
 extension HealthSyncFeature.State {
 
-    /// Fixed anchor for the step-observer query: all of HealthKit's history,
-    /// so `currentLifetimeSteps` is a true monotonic cumulative (it never
-    /// un-counts). The per-tank steps bar renders
-    /// `currentLifetimeSteps - tankStartStepsSnapshot`, which then stays valid
-    /// across day boundaries — and across reinstall, since HealthKit history
-    /// persists. Anchoring at `startOfDay` made the counter reset every
-    /// midnight, collapsing the next day's per-tank delta to 0.
-    fileprivate var observationStartDate: Date { .distantPast }
+    /// Anchor for the step-observer query: the active tank's `startedAt`, so
+    /// `lifetimeSteps` counts steps walked *since this tank began*. The anchor
+    /// is fixed for the tank's life (re-anchored on `.reanchor` when a new tank
+    /// starts), which keeps the bar valid across day boundaries — the old
+    /// `startOfDay` anchor reset it every midnight. Falls back to `.distantPast`
+    /// only before the first tank exists, when the value is unused.
+    fileprivate var observationStartDate: Date {
+        currentTank?.startedAt ?? .distantPast
+    }
 }

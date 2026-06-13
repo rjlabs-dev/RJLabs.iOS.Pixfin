@@ -4,11 +4,16 @@ import Foundation
 ///
 /// Snapshot fields captured at tank-creation time and immutable for the
 /// tank's life:
-///  - `tankStartStepsSnapshot` records the user's lifetime HealthKit step count
-///    so the per-tank steps bar can render `(currentLifetimeSteps - snapshot)`.
-///    HealthKit owns the lifetime counter and can't be reset; the snapshot lets
-///    us render the per-tank delta. From the user's perspective the bar reads 0
-///    on tank start regardless of their lifetime walking history.
+///  - `tankStartStepsSnapshot` is always 0 going forward. Steps are counted
+///    per-tank now: HealthSync anchors the step observer at this tank's
+///    `startedAt`, so `currentLifetimeSteps` already means "steps since this
+///    tank began." New tanks set the snapshot to 0, and a launch migration
+///    (`AppLaunch.normalizeCurrentTankStepsSnapshot`) zeros any older tank that
+///    captured a non-zero baseline (a since-`startOfDay` or device-lifetime
+///    value from an earlier build). Most read sites still subtract it as
+///    `currentLifetimeSteps - snapshot` (a harmless no-op at 0); the gallery and
+///    Tank stats read `currentLifetimeSteps` directly. Either way it's correct.
+///    Retained for schema stability.
 ///  - `tankOrdinal` is the user's lifetime tank number (1st-ever / 2nd-ever /
 ///    3rd-and-onward), captured from `lifetimeTanksStarted` at creation time.
 ///    Drives the ordinal-based progression budgets (50k/75k/100k steps,
@@ -59,7 +64,7 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
 
     public let id: UUID
     public let startedAt: Date
-    public let tankStartStepsSnapshot: Int
+    public var tankStartStepsSnapshot: Int
     public let tankOrdinal: Int
     public let companionSpecies: Species
     public let journeyID: String

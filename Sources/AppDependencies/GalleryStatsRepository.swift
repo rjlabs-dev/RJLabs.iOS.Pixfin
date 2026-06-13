@@ -12,9 +12,9 @@ public protocol GalleryStatsRepository: Sendable {
 /// owned across the rest of the app:
 ///
 ///  - `lifetimeSteps` ← Σ each archived tank's `totalSteps` + the active
-///    tank's in-progress delta (`currentLifetimeSteps - tankStartStepsSnapshot`).
-///    `currentLifetimeSteps` is anchored at a fixed lifetime date (HealthSync),
-///    so it's monotonic and the delta holds across days.
+///    tank's steps (`currentLifetimeSteps`, read directly). HealthSync anchors
+///    the observer at the active tank's `startedAt`, so the counter is already
+///    "steps since this tank" and holds across days.
 ///  - `lifetimeWaterLogs` ← `hydrationLog.count` (the forever-accumulating
 ///    union of every water log across every tank).
 ///  - `daysActiveCount` ← `@Shared(.daysActive).count`.

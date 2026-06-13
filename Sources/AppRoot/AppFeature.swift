@@ -122,6 +122,12 @@ public struct AppFeature {
                 state.selectedTab = .gallery
                 return .none
 
+            // New tank created → re-anchor HealthSync's step observer at the
+            // new tank's startedAt so steps count per-tank (not the previous
+            // tank's window).
+            case .tank(.tank(.delegate(.tankStarted))):
+                return .send(.healthSync(.reanchor))
+
             // Watch → phone: a wrist water-log request runs the canonical
             // quick-add path (persist → progression → stage / completion →
             // HealthKit mirror), exactly like tapping "Log" on the phone —

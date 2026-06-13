@@ -236,6 +236,10 @@ public struct TankFeature {
         /// empty-state "create first tank" CTA and the completed-scene
         /// "Start a new tank" CTA.
         case openNewTankFlow
+        /// A fresh tank was just created (`newTankConfirmed`). AppRoot forwards
+        /// this to HealthSync's `.reanchor` so the step observer re-anchors at
+        /// the new tank's `startedAt` (per-tank step counting).
+        case tankStarted
     }
 
     // MARK: Localized constants (exposed for tests per the bundle-resolution rule)
@@ -384,7 +388,12 @@ extension TankFeature {
                 tankID: uuid()
             )
             if let newTank = state.currentTank {
-                return .send(.progression(.tankStarted(newTank)))
+                return .merge(
+                    .send(.progression(.tankStarted(newTank))),
+                    // Re-anchor HealthSync's step observer at this tank's
+                    // startedAt so steps count per-tank.
+                    .send(.delegate(.tankStarted))
+                )
             }
             return .none
 
@@ -565,7 +574,7 @@ extension TankFeature {
                 startedAt: archived.startedAt,
                 completedAt: completionDate,
                 daysToComplete: daysToComplete,
-                totalSteps: max(0, state.lifetimeSteps - archived.tankStartStepsSnapshot),
+                totalSteps: max(0, state.lifetimeSteps),
                 totalWaterLogs: archived.waterLogs.count,
                 decorPlacements: archived.decorPlacements,
                 seed: UInt64(truncatingIfNeeded: archived.id.uuidString.hashValue)
@@ -852,7 +861,11 @@ extension TankFeature.State {
         let tank = Tank(
             id: tankID,
             startedAt: now,
-            tankStartStepsSnapshot: lifetimeSteps,
+            // Steps are counted per-tank now: HealthSync re-anchors its observer
+            // at this tank's `startedAt` (via the `.tankStarted` delegate), so
+            // `lifetimeSteps` resets to 0 below and the bar reads it directly.
+            // Snapshot stays 0 (kept for schema stability).
+            tankStartStepsSnapshot: 0,
             tankOrdinal: nextOrdinal,
             companionSpecies: species,
             journeyID: journeyID,
@@ -865,6 +878,9 @@ extension TankFeature.State {
         )
         $lifetimeTanksStarted.withLock { $0 = nextOrdinal }
         $currentTank.withLock { $0 = tank }
+        // Reset the per-tank step counter so the bar shows 0 immediately, until
+        // the re-anchored observer reports steps since this tank's startedAt.
+        $lifetimeSteps.withLock { $0 = 0 }
         recordActivityToday(now: now, calendar: calendar)
     }
 }
@@ -1242,7 +1258,11 @@ struct CompletedTankContent: View {
         } ?? 0
         return (
             days,
-            max(0, store.lifetimeSteps - tank.tankStartStepsSnapshot),
+            // `lifetimeSteps` is already this tank's own count (HealthSync
+            // anchors the observer at the tank's startedAt), so read it directly
+            // — no snapshot subtraction (the snapshot is vestigial / may carry a
+            // stale baseline from an older build).
+            max(0, store.lifetimeSteps),
             tank.waterLogs.count
         )
     }

@@ -36,11 +36,12 @@ public struct GalleryStats: Hashable, Codable, Sendable {
     )
 
     /// Lifetime steps contributed across every tank: each archived record's
-    /// `totalSteps` plus the active tank's in-progress delta. The active delta
-    /// is the value the home steps bar shows —
-    /// `currentLifetimeSteps - tankStartStepsSnapshot`, clamped at 0. With the
-    /// observer anchored at a fixed lifetime date, `currentLifetimeSteps` is
-    /// monotonic, so this delta is correct across day boundaries.
+    /// `totalSteps` plus the active tank's steps. The active value is
+    /// `currentLifetimeSteps` read directly — HealthSync anchors the step
+    /// observer at the active tank's `startedAt`, so the counter already means
+    /// "steps since this tank" and holds across day boundaries. (The legacy
+    /// `tankStartStepsSnapshot` is ignored — subtracting it double-counted a
+    /// stale baseline.) Contributes 0 when no tank is active.
     ///
     /// `lifetimeWaterLogs` is passed in (the hydration-log count — every log
     /// across every tank), not re-derived here.
@@ -52,8 +53,10 @@ public struct GalleryStats: Hashable, Codable, Sendable {
         daysActive: Int
     ) -> GalleryStats {
         let archivedSteps = records.reduce(0) { $0 + $1.totalSteps }
-        let activeSteps = currentTank
-            .map { max(0, currentLifetimeSteps - $0.tankStartStepsSnapshot) } ?? 0
+        // `currentLifetimeSteps` is the active tank's own count (HealthSync
+        // anchors the observer at the tank's `startedAt`), added directly — 0
+        // when no tank is active, so the raw device counter never leaks in.
+        let activeSteps = currentTank == nil ? 0 : max(0, currentLifetimeSteps)
         return GalleryStats(
             lifetimeSteps: archivedSteps + activeSteps,
             lifetimeWaterLogs: lifetimeWaterLogs,
