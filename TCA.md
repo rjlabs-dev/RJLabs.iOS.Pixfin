@@ -918,45 +918,47 @@ public struct RootFeature {
 
 `RootFeature` decides `onboarding (if !hasSeenOnboarding) → app`. Onboarding completion flips the flag and swaps the screen in one reducer step. `AppFeature` owns the 3-tab `TabView` (or `NavigationSplitView` on iPad) per FEATURES.md §3.0.
 
-> The `@Shared(.appStorage("hasSeenOnboarding"))` form above is the **Release** shape. In DEBUG it's wrapped per §8.1 so dev builds skip onboarding and start from a clean state every launch.
+> `hasSeenOnboarding` is `.appStorage` (default `false`) in **both** configurations: onboarding shows once on a clean install, then is skipped on every later launch. There is no DEBUG skip-onboarding shortcut — see §8.1 for the dev-state persistence convention.
 
-### 8.1 Dev-state convention: `#if DEBUG` in-memory SharedKeys
+### 8.1 Dev-state convention: local in DEBUG, CloudKit in RELEASE
 
-**Every persisted `@Shared` slice is `#if DEBUG → .inMemory` / `#else → real strategy`.** This covers the `SharedKeys.swift` keys (`currentTank`, `galleryRecords`, `daysActive`, `currentLifetimeSteps`, `lifetimeTanksStarted`) and inline feature flags like `RootFeature`'s `hasSeenOnboarding`. Zero raw `.appStorage` / `.fileStorage` exists outside an `#else` branch.
+**Every persisted `@Shared` slice is `#if DEBUG → local` / `#else → CloudKit-mirrored (or local)`.** Both branches *persist* — a dev build survives relaunch — but DEBUG stays purely on-device while RELEASE adds a CloudKit mirror to the irreplaceable slices. This covers the `SharedKeys.swift` keys (`currentTank`, `hydrationLog`, `galleryRecords`, `daysActive`, `currentLifetimeSteps`, `lifetimeTanksStarted`, `soundEnabled`, `iapEntitlements`) and `RootFeature`'s inline `hasSeenOnboarding`.
 
-A named `SharedKeys.swift` key wraps the whole extension (the key-type constraint differs between strategies, so the branch must be compile-time):
+The key-type constraint differs between strategies (`FileStorageKey` / `CloudKitMirroredFileStorageKey` / `AppStorageKey`), so the branch is compile-time:
 
 ```swift
 #if DEBUG
-extension SharedReaderKey where Self == InMemoryKey<Tank?>.Default {
-    public static var currentTank: Self { Self[.inMemory("currentTank"), default: nil] }
-}
-#else
 extension SharedReaderKey where Self == FileStorageKey<Tank?>.Default {
+    /// DEBUG — local App Group file (`.dev` container); never the network.
     public static var currentTank: Self {
         Self[.fileStorage(AppGroup.containerURL.appending(path: "currentTank.json")), default: nil]
+    }
+}
+#else
+extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<Tank?>.Default {
+    /// RELEASE — local file PLUS a mirror to the user's private CloudKit DB.
+    public static var currentTank: Self {
+        Self[
+            .cloudKitMirroredFileStorage(
+                AppGroup.containerURL.appending(path: "currentTank.json"),
+                recordName: "currentTank"
+            ),
+            default: nil
+        ]
     }
 }
 #endif
 ```
 
-An inline `@Shared` property in a feature's `State` (e.g. `RootFeature`) wraps the declaration itself:
+**DEBUG persists, on-device only.** Dev builds survive relaunch (file / appStorage in the `.dev` App Group container) but never round-trip through a real iCloud account: `cloudSyncService`'s DEBUG `liveValue` is a `Noop`, and the launch restore (`CloudSyncFeature`) short-circuits at the account check. RELEASE is the only configuration that touches CloudKit (STACK.md §5.2).
 
-```swift
-#if DEBUG
-@Shared(.inMemory("hasSeenOnboarding")) public var hasSeenOnboarding: Bool = true
-#else
-@Shared(.appStorage("hasSeenOnboarding")) public var hasSeenOnboarding: Bool = false
-#endif
-```
+**The one exception — `galleryRecords` is `.inMemory` in DEBUG, seeded at launch.** It resets each launch and `AppLaunch.bootstrap()` seeds it with the 14-creature dev roster (`MockGalleryRepository.seed`), so the gallery always opens onto a full set of sprites; completed tanks show in-session but don't survive relaunch. (RELEASE `galleryRecords` is CloudKit-mirrored like the others.)
 
-**Why.** A DEBUG launch must be a clean first run: no stale in-progress tank, no inherited `lifetimeTanksStarted` (a high persisted ordinal snapshots a wrong `tankOrdinal` → wrong budgets — e.g. 30 logs / 100k steps instead of first-tank 15 / 50k), and onboarding skipped. `.inMemory` resets every launch; **Release keeps the real `.fileStorage` / `.appStorage` strategy** because `currentTank` / gallery / etc. are irreplaceable user data that must survive restart and reinstall (STACK.md §5.2).
+**Invariant — strategy swap only.** Key identifiers and persisted data shapes are identical across branches (STACK.md §5.2.3), so reducers, views, call sites, and tests are untouched. `@Shared(.currentTank)` resolves to whichever `SharedReaderKey` extension the active build configuration compiled.
 
-**Invariant — strategy swap only.** Key identifiers and persisted data shapes are identical across both branches (STACK.md §5.2.3), so reducers, views, call sites, and tests are untouched. `@Shared(.currentTank)` resolves to whichever `SharedReaderKey` extension the active build configuration compiled.
+**Onboarding shows once.** `hasSeenOnboarding` is `.appStorage` (default `false`) in both configs — onboarding appears on a clean install, then is skipped on every later launch. There is no DEBUG inMemory-skip; `RootFeature.State.init()` reads the persisted flag the same way in both configurations.
 
-**Onboarding skip is the in-memory default, not an `init()` branch.** Because the DEBUG `hasSeenOnboarding` is `.inMemory` defaulting to `true`, `RootFeature.State.init()` stays single-path: `self.screen = _hasSeenOnboarding.wrappedValue ? .app(...) : .onboarding(...)` reads `true` in DEBUG (skips onboarding), `false` from real `.appStorage` in Release. No `#if DEBUG` inside `init()`.
-
-**Release safeguard.** The `#else` branches are the only thing keeping shipped builds persistent — never delete them. The entire `#if DEBUG` half is `// TODO: Remove before release` dev tooling; stripping it restores real persistence unconditionally.
+**`lifetimeTanksStarted` is file-backed** (DEBUG `.fileStorage`, RELEASE `.cloudKitMirroredFileStorage`), not appStorage, so it reuses the same custom key as the other mirrored slices and its difficulty-ramp ordinal survives reinstall.
 
 ---
 

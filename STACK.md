@@ -65,6 +65,8 @@ These slices live in `@Shared` and are read directly by the iOS app and its widg
 
 App Group identifier: `group.app.rjlabs.pixfin` — shared by the iOS app and its widget. **The watch cannot read this container** (App Groups don't cross the phone⇄watch boundary); it gets its data via `WatchConnectivity` (§2.5). The watch app and *its own* complication share a separate App Group on the watch.
 
+**Per-build-config strategy.** The table shows the *conceptual* persistence; the concrete `SharedKey` differs by build configuration (TCA.md §8.1). DEBUG persists locally (App Group `.dev` container; `galleryRecords` is in-memory + launch-seeded), RELEASE adds a CloudKit mirror to the irreplaceable slices (§5.2). Key ids and data shapes are identical across configs, so call sites are agnostic.
+
 ### 2.4 Dependencies (`@DependencyClient`)
 
 Every side effect is a `@DependencyClient` so it can be swapped in tests.
@@ -180,7 +182,7 @@ Each journey plays a quiet, looping **ambient soundscape** on the Home tank scen
 - **Session.** `.ambient` + `.mixWithOthers` — obeys the hardware ring/silent switch and layers over other apps' audio without interrupting it.
 - **Assets — by id, in the bundle.** One `<journeyID>.m4a` per journey under `Sources/AppDependencies/Resources/Audio/`, resolved by id (`Bundle.module.url(forResource: journeyID, …)`) just like the sprite convention (§5.3.1). A journey with no file resolves to silence (no crash). Loops are AAC 256k, ~0.9 MB each; the shipped asset is the **merged** loop (raw layer files / WAV masters are working files, never bundled).
 - **Loudness standard.** Every loop is normalized to **≈−29 LUFS** (K-weighted, ITU-R BS.1770) with a **−1 dBFS true-peak ceiling** — *not* peak-normalized — so journeys match *perceived* loudness, not just peak. `freshwater-drift` is the reference level.
-- **Off by default + gated.** A `@Shared(.appStorage("soundEnabled"))` flag (off by default; the §8.1 DEBUG `.inMemory` wrapper applies) gates playback alongside scene-visibility + foreground. Flipped from the in-scene speaker button and a Settings row (both write the one key). The live service plays at a fixed `ambientVolume` (−6 dB) for a comfortable in-app *absolute* level — separate from the cross-journey loudness match.
+- **Off by default + gated.** A `@Shared(.appStorage("soundEnabled"))` flag (off by default; local appStorage, persists in both configs per §8.1) gates playback alongside scene-visibility + foreground. Flipped from the in-scene speaker button and a Settings row (both write the one key). The live service plays at a fixed `ambientVolume` (−6 dB) for a comfortable in-app *absolute* level — separate from the cross-journey loudness match.
 - **iOS-only surface.** Only the iOS app plays audio (the widget + watch never call the service); `AVAudioSession` config is `#if os(iOS)`-guarded.
 
 ---
@@ -331,21 +333,23 @@ All persistent state goes through Point-Free's [`swift-sharing`](https://github.
 - **No schema migration ceremony** for simple model changes — `Codable` round-trips handle it
 - **Lighter** — no `ModelContainer` lifecycle, no SQLite layer for the data volumes Pixfin needs
 
-### 5.2 Sync strategy — required for v1, lands before TestFlight
+### 5.2 Sync strategy — IMPLEMENTED (RELEASE only)
 
-CloudKit sync ships in v1 — it is **not** deferable polish. The hard requirement: a user who deletes the app and reinstalls on the same Apple ID must recover their tank state, water history, and (once it ships) gallery roster. Anything less is a silent data-loss event we cannot ship. (Decor unlocks were in this list but decor is deferred from v1.0 — see FEATURES.md §3.13.)
+CloudKit sync is built and verified on device. The hard requirement it meets: a user who deletes the app and reinstalls on the same Apple ID recovers their tank state, hydration history, gallery roster, days-active set, and difficulty-ramp ordinal. It runs in **RELEASE only** — DEBUG persists the same slices locally (App Group `.dev` container) and never touches the network (TCA.md §8.1). The `MirroredValue` schema is deployed to Production. Still open: continuous account-state observation (§5.2.4) and a sync-status UI surface — both optional polish; the sync itself works without them.
 
 #### 5.2.1 What needs CloudKit (irreplaceable user data)
 
-These slices live in `@Shared(.fileStorage)` / `@Shared(.appStorage)` and don't re-derive from anywhere — losing them on reinstall is real data loss. Each one needs CloudKit mirroring:
+These slices don't re-derive from anywhere — losing them on reinstall is real data loss. All five below are **mirrored** (RELEASE) via `.cloudKitMirroredFileStorage`:
 
-| `@Shared` key | Backing | Why irreplaceable |
+| `@Shared` key | Status | Why irreplaceable |
 |---|---|---|
-| `currentTank` | App Group fileStorage | In-progress tank state — water logs, creature name + species, day counter; cannot be reconstructed (carries an always-empty `decorPlacements` slot — decor deferred per FEATURES.md §3.13) |
-| `hydrationLog` (lifetime, when it lands) | App Group fileStorage | Complete hydration history; written at log time, never derived |
-| Gallery records (when `GalleryFeature` lands) | App Group fileStorage | Lifetime creature roster, names, per-tank stats — the user's emotional payload |
-| `lifetimeTanksStarted` | App Group AppStorage | Tank-ordinal counter; loss would reset the §3.7.1 difficulty ramp |
-| `userSettings` (quiet hours, units, notification toggles) | App Group AppStorage | User preferences |
+| `currentTank` | mirrored | In-progress tank state — water logs, creature name + species, day counter; cannot be reconstructed |
+| `hydrationLog` | mirrored | Complete hydration history; written at log time, never derived |
+| `galleryRecords` | mirrored | Lifetime creature roster, names, per-tank stats — the user's emotional payload |
+| `daysActive` | mirrored | Set of calendar days with tracked activity; drives the "Days active" stat |
+| `lifetimeTanksStarted` | mirrored (moved appStorage → file) | Tank-ordinal counter; loss would reset the §3.7.1 difficulty ramp |
+
+`userSettings` (quiet hours, units, notification toggles) and `soundEnabled` are user *preferences* that are **not yet mirrored** (a follow-up). They're local appStorage today; losing them on reinstall just resets preferences, not progress.
 
 #### 5.2.2 What does NOT need CloudKit (Apple-owned sources of truth)
 
@@ -356,33 +360,27 @@ These re-derive automatically from sources Apple already ties to the user's Appl
 | `currentLifetimeSteps` | HealthKit | Reads from HealthKit on first auth-grant after reinstall — cumulative count is accurate |
 | `iapEntitlements` | StoreKit | Restored via `Transaction.currentEntitlements` and the always-visible "Restore Purchases" button (FEATURES.md §3.16, §3.17) |
 
-#### 5.2.3 Mechanism: custom `SharedKey` strategy mirroring fileStorage to private DB
+#### 5.2.3 Mechanism: `CloudKitMirroredFileStorageKey` (wraps fileStorage, mirrors to the private DB)
 
-The strategy is a custom `SharedKey` conformance that wraps `.fileStorage(...)` and mirrors writes to a `CKRecord` in the user's CloudKit private database. Every retrofitted key is a one-line swap:
+`CloudKitMirroredFileStorageKey<Value>` (`AppDependencies`) is a custom `SharedKey` that **wraps a `FileStorageKey`** for all local read/write/subscribe and fire-and-forgets a mirror on each `save` through `CloudSyncService`. The RELEASE retrofit is the one-line swap the design promised:
 
 ```swift
-// Before:
-public static var currentTank: Self {
-    Self[.fileStorage(...), default: nil]
-}
-
-// After:
-public static var currentTank: Self {
-    Self[.cloudKitMirroredFileStorage(...), default: nil]
-}
+// DEBUG:   .fileStorage(url)
+// RELEASE: .cloudKitMirroredFileStorage(url, recordName: "currentTank")
 ```
 
-The key identifiers and the data shapes do not change; the storage strategy underneath does. Reducers, views, and tests are untouched. The retrofit cost is the reason CloudKit can land third (after `ProgressionFeature` and `GalleryFeature`) without rework — see §5.2.6.
+Key identifiers and data shapes are unchanged, so reducers, views, and tests are untouched. **Storage shape:** one CloudKit record type `MirroredValue`, one record per slice (recordName = the slice name), a single `data` field holding the slice's JSON blob (~1 KB — far under the 1 MB record limit; no per-model field mapping). The local file is always the source of truth for reads, so the app stays fast and fully offline-capable; the mirror is best-effort (a dropped push retries on the next write or the next launch restore).
 
-#### 5.2.4 `CloudSyncService` responsibilities
+#### 5.2.4 `CloudSyncService` + `CloudSyncFeature`
 
-Wraps the CloudKit private DB. Registered as a `@Dependency` per §2.4. Exposes:
+`CloudSyncService` (`@Dependency` per §2.4) wraps the CloudKit private DB with a deliberately tiny surface — `accountStatus()`, `upsert(recordName:data:)`, `fetch(recordName:)`. Its DEBUG `liveValue` is a `Noop` so dev never hits the network. `CloudSyncFeature` (`AppRoot`, no UI, mounted by `AppFeature` like HealthSync/WatchSync) drives the read side. What's built:
 
-- **First-launch restore.** On app launch, check whether local fileStorage is empty AND the cloud has a record — if so, restore the cloud copy locally before any reducer reads.
-- **Mirror writes.** Every fileStorage write triggers a `CKModifyRecordsOperation` against the matching `CKRecord`. Failures retry on a backoff; the UI is never blocked on the network.
-- **Sync status surface.** `idle / syncing / offline / error` published to the UI for an offline indicator (Settings row at minimum; possibly a transient toast on first failed write).
-- **Account-state observation.** Listens for `CKAccountChanged` notifications. iCloud signed-out → graceful degradation (continue working locally, surface a one-line banner explaining sync is paused).
-- **Conflict resolution.** Last-write-wins for v1. The single-user / one-device-active-at-a-time profile makes this safe; revisit only if multi-device concurrent editing emerges as a real pattern.
+- **First-launch restore** ✅ — on launch, if iCloud is `.available`, each locally-*empty* slice (`currentTank == nil`, `.isEmpty`, `== 0`) is fetched and seated. A non-empty local slice is the freshest copy and is **never overwritten**, so a partial restore or a re-login can't clobber progress.
+- **Mirror writes** ✅ — the `CloudKitMirroredFileStorageKey` fire-and-forgets an `upsert` on every save; best-effort, UI never blocked on the network.
+- **Account gate** ✅ — a one-shot `accountStatus()` check gates the launch restore.
+- **Conflict resolution** ✅ — last-write-wins (`serverRecordChanged` → overwrite the server record); safe for the single-user / one-device-active profile.
+
+**Not yet built (optional polish):** *continuous* account observation (`CKAccountChanged` mid-session) — today it's the one-shot launch check; and a **sync-status UI surface** (Settings row / offline banner) — sync is silent today. The app works fully locally without either. Real-time cross-device push (CKSubscription) is intentionally out of v1 scope — it's mirror-on-write + restore-on-launch.
 
 #### 5.2.5 CloudKit constraints we accept
 
@@ -397,25 +395,17 @@ Wraps the CloudKit private DB. Registered as a `@Dependency` per §2.4. Exposes:
 CloudKit capability requires a **paid Apple Developer Program membership** ($99/year) — it is **not** available on Personal Team / free signing. The App Group capability (`group.app.rjlabs.pixfin`, used today by HealthSync's widget-targeted shared storage) already gates on paid membership, so anyone running this codebase past initial compilation is already enrolled.
 
 For CloudKit specifically:
-- The App ID has the iCloud capability enabled in the developer portal.
-- A CloudKit container (e.g. `iCloud.app.rjlabs.pixfin`) is provisioned alongside the App Group.
-- The iOS app, widget extension, and watch app entitlement files all reference the container ID.
+- The App ID has the iCloud capability enabled, and the CloudKit container `iCloud.app.rjlabs.pixfin` is provisioned alongside the App Group. One container — CloudKit's built-in Development/Production environments handle dev vs prod, so there's no `.dev` suffix like the App Group has.
+- The CloudKit entitlement lives on the **iOS app target only** (`App/Configs/Pixfin.entitlements` — container identifier + the `CloudKit` service). The widget and watch read the App Group snapshot file / WatchConnectivity, not CloudKit, so they don't need it.
 - Test devices and simulators must have an iCloud account signed in for the sync paths to exercise.
 
 Code that imports `CloudKit` and references the schema compiles without enrollment. Signing the build with the entitlement and running it against the live container does not — both simulator and device require the entitlement to be valid.
 
 Either Individual or Organization enrollment unlocks CloudKit. Organization is preferred for the App Store seller line ("RJLabs" rather than a personal name) but takes 2+ weeks (D-U-N-S Number prerequisite). Individual is ~1–2 days; account transfer to an organization later is possible but messy. Either path gates the same capability.
 
-#### 5.2.7 Sequencing — when CloudKit lands relative to other features
+#### 5.2.7 Sequencing — DONE
 
-CloudKit is a real subproject (entitlement + container setup, custom `SharedKey` strategy, account-state observation, retry/backoff, conflict resolution, sync-status UI, mocked-CK tests) — call it 1–2 focused weeks. The order:
-
-1. **`ProgressionFeature`** (~1 day) — the rules layer for tank progress. Pure logic, no platform deps.
-2. **`GalleryFeature`** — visible UI surface, validates the §5.3 metadata-only storage rule with real records. The gallery record shape is the highest-stakes schema decision; making it second-to-last lets it stay informed by what the rest of the app actually needs.
-3. **`CloudSyncService` + custom `SharedKey` strategy** — schema is now informed by real data shapes; one-line swaps retrofit every existing `@Shared(.fileStorage)` key.
-4. **TestFlight beta** — first time real users produce data. CloudKit is in the binary from day one of TestFlight, so no real-user data is ever at risk.
-
-The retrofit cost of doing CloudKit third rather than first is low: keys are one-line swaps and models are already `Codable`-clean. The benefit is informed schema design — the gallery record schema is the one we most need to get right the first time, since CloudKit doesn't take kindly to record-type removals once shipped.
+CloudKit landed after `ProgressionFeature` + `GalleryFeature`, as planned, so the gallery record shape was settled first and the schema was informed by real data. The build was additive — the engine + custom key first (changing nothing), then the RELEASE key retrofit + the `CloudSyncFeature` restore — so DEBUG behavior never changed and most of it is DEBUG-compile-checked; only the RELEASE `#else` key branches are RELEASE-only-compiled (verify with a Release build). Verified on a real device (writes mirror — visible as ~28 KB in iOS Settings → iCloud → pixfin; restore wired), and the `MirroredValue` schema is deployed to Production. Commits: `Add CloudKit sync for the RELEASE persistence slices`, `Mirror lifetimeTanksStarted to CloudKit`.
 
 ### 5.3 Creature gallery rule: metadata only, sprite-atlas re-render, no thumbnail cache
 
@@ -511,7 +501,7 @@ The home-screen widget is the **`Widgets` package target** (`TankWidget` + `Tank
 
 **Six families:** system small / medium / large plus the three lock-screen accessory families (circular / rectangular / inline), all from one `Widget` switching on `widgetFamily`.
 
-**Data — a cached snapshot file, not `@Shared` directly.** The widget is a separate process, and the gameplay `@Shared` slices are `.inMemory` in DEBUG (which doesn't cross the process boundary), so reading them directly would show an empty store. Instead the app writes the **same `WatchTankSnapshot` it pushes to the watch** to an App Group file, and the widget reads that — an App Group file is cross-process in DEBUG and Release alike, and it leaves the `.inMemory` dev-reset convention untouched (a launch writes the reset/empty snapshot, so dev still starts clean):
+**Data — a cached snapshot file, not `@Shared` directly.** The widget is a separate process. Rather than re-read and re-derive the gameplay `@Shared` slices, the app writes the **same fully-computed `WatchTankSnapshot` it pushes to the watch** to an App Group file (`widget-snapshot.json`), and the widget just renders it — one projection feeds both glance surfaces, so they can't drift, and the widget never duplicates the progression math. An App Group file is cross-process in DEBUG and Release alike:
 
 ```
 WatchSyncFeature  (app — on every @Shared change, §2.5's `distribute`)
@@ -677,7 +667,7 @@ Pinned in the root `Package.swift` and made available to internal targets that d
 
 - [x] **In-app review prompt timing** (RESOLVED): fire `SKStoreReviewController.requestReview()` after the user's first tank completion AND ≥3 active days since install. Debounce to play after the gallery save animation completes — don't interrupt the celebration moment. Subsequent prompts: at the 5th tank completion (≥30 active days since install), then on the 1-year install anniversary. Apple rate-limits to 3 prompts per 365-day window automatically.
 
-- [x] **CloudKit sync timing** (RESOLVED 2026-05-08): ships in v1 before TestFlight, lands as the third workstream after `ProgressionFeature` and `GalleryFeature`. Hard requirement — a delete + reinstall must recover the user's tank, hydration, and gallery state. See §5.2 for the strategy, data classification, Apple Developer Program prerequisite, and sequencing rationale. Earlier wording ("may be deferred to v1.0.1") is superseded.
+- [x] **CloudKit sync** (DONE): implemented, verified on a real device, and the `MirroredValue` schema is deployed to Production. The five irreplaceable slices (`currentTank`, `hydrationLog`, `galleryRecords`, `daysActive`, `lifetimeTanksStarted`) mirror to the user's private DB in RELEASE and restore on launch; DEBUG persists the same slices locally. See §5.2 for the implementation. Open follow-ups: continuous account observation + a sync-status UI (both optional polish), and mirroring `userSettings` / `soundEnabled`.
 
 ---
 
