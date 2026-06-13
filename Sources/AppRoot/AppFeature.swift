@@ -32,6 +32,7 @@ public struct AppFeature {
         var settings: SettingsFeature.State = .init()
         var healthSync: HealthSyncFeature.State = .init()
         var watchSync: WatchSyncFeature.State = .init()
+        var cloudSync: CloudSyncFeature.State = .init()
         var selectedTab: Tab = .tank
 
         public init() {}
@@ -45,6 +46,7 @@ public struct AppFeature {
         case settings(SettingsFeature.Action)
         case healthSync(HealthSyncFeature.Action)
         case watchSync(WatchSyncFeature.Action)
+        case cloudSync(CloudSyncFeature.Action)
         case widgetConfigsLoaded([WidgetFamilyKind])
         case openURL(URL)
         case widgetOpened(WidgetFamilyKind)
@@ -62,6 +64,7 @@ public struct AppFeature {
         Scope(state: \.settings, action: \.settings, child: SettingsFeature.init)
         Scope(state: \.healthSync, action: \.healthSync, child: HealthSyncFeature.init)
         Scope(state: \.watchSync, action: \.watchSync, child: WatchSyncFeature.init)
+        Scope(state: \.cloudSync, action: \.cloudSync, child: CloudSyncFeature.init)
         Reduce { state, action in
             switch action {
 
@@ -69,6 +72,7 @@ public struct AppFeature {
                 return .merge(
                     .send(.healthSync(.start)),
                     .send(.watchSync(.start)),
+                    .send(.cloudSync(.start)),
                     .run { [widgetInfoService] send in
                         await send(.widgetConfigsLoaded(widgetInfoService.installedFamilies()))
                     },

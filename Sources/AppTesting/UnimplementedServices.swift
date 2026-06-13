@@ -39,6 +39,21 @@ public struct UnimplementedHealthKitService: HealthKitService {
     }
 }
 
+public struct UnimplementedCloudSyncService: CloudSyncService {
+    public init() {}
+    public func accountStatus() async -> CloudAccountStatus {
+        Issue.record("CloudSyncService.accountStatus should not be called in this test")
+        return .noAccount
+    }
+    public func upsert(recordName: String, data: Data) async {
+        Issue.record("CloudSyncService.upsert should not be called in this test")
+    }
+    public func fetch(recordName: String) async -> Data? {
+        Issue.record("CloudSyncService.fetch should not be called in this test")
+        return nil
+    }
+}
+
 public struct UnimplementedNotificationsService: NotificationsService {
     public init() {}
     public func requestAuthorization() async throws -> Bool {

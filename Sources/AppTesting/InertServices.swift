@@ -33,6 +33,19 @@ public struct InertHealthKitService: HealthKitService {
     }
 }
 
+public struct InertCloudSyncService: CloudSyncService {
+    public init() {}
+    public func accountStatus() async -> CloudAccountStatus {
+        await withCheckedContinuation { (_: CheckedContinuation<CloudAccountStatus, Never>) in }
+    }
+    public func upsert(recordName: String, data: Data) async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+    public func fetch(recordName: String) async -> Data? {
+        await withCheckedContinuation { (_: CheckedContinuation<Data?, Never>) in }
+    }
+}
+
 public struct InertNotificationsService: NotificationsService {
     public init() {}
     public func requestAuthorization() async throws -> Bool {

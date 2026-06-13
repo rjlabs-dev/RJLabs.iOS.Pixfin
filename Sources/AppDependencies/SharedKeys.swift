@@ -15,16 +15,16 @@ import Sharing
 //     never round-trip through a real iCloud account. One exception:
 //     `galleryRecords` is in-memory in DEBUG (seeded with a 14-creature dev
 //     roster, resets each launch) so the gallery always opens onto a full set.
-//   • RELEASE — local App Group persistence today as well; this `#else` branch
-//     is where CloudKit mirroring lands later. Each fileStorage slice that
-//     needs cross-device recovery flips to `.cloudKitMirroredFileStorage` in
-//     one line (NOT implemented yet). `currentLifetimeSteps` re-derives from
-//     HealthKit and `iapEntitlements` from StoreKit, so those never need it.
+//   • RELEASE — the irreplaceable slices (`currentTank`, `hydrationLog`,
+//     `galleryRecords`, `daysActive`) use `.cloudKitMirroredFileStorage`: local
+//     App Group persistence PLUS a mirror to the user's private CloudKit DB, so
+//     a delete + reinstall recovers them. `currentLifetimeSteps` re-derives
+//     from HealthKit and `iapEntitlements` from StoreKit, so those stay local.
+//     `lifetimeTanksStarted` is still local appStorage (CloudKit follow-up).
 //
-// The two branches are otherwise identical for now; keeping the split means
-// the eventual RELEASE → CloudKit change touches only the `#else` side and the
-// DEBUG path is never dragged onto the network. Key identifiers and data shapes
-// match across branches, so reducers, views, and tests are agnostic to it.
+// The split keeps the DEBUG path purely on-device (never the network) while
+// RELEASE syncs. Key identifiers and data shapes match across branches, so
+// reducers, views, and tests are agnostic to the strategy.
 
 #if DEBUG
 extension SharedReaderKey where Self == FileStorageKey<Tank?>.Default {
@@ -38,14 +38,18 @@ extension SharedReaderKey where Self == FileStorageKey<Tank?>.Default {
     }
 }
 #else
-extension SharedReaderKey where Self == FileStorageKey<Tank?>.Default {
+extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<Tank?>.Default {
 
     /// The active in-progress tank. `nil` until the user starts their first
-    /// tank. File-backed in the App Group container so widget + watch can read.
-    /// Flips to `.cloudKitMirroredFileStorage` when sync lands.
+    /// tank. File-backed in the App Group container (so widget + watch can
+    /// read) and mirrored to the user's private CloudKit DB, so a delete +
+    /// reinstall recovers it.
     public static var currentTank: Self {
         Self[
-            .fileStorage(AppGroup.containerURL.appending(path: "currentTank.json")),
+            .cloudKitMirroredFileStorage(
+                AppGroup.containerURL.appending(path: "currentTank.json"),
+                recordName: "currentTank"
+            ),
             default: nil
         ]
     }
@@ -115,33 +119,38 @@ extension SharedReaderKey where Self == FileStorageKey<Set<DayKey>>.Default {
     }
 }
 #else
-extension SharedReaderKey where Self == FileStorageKey<[GalleryRecord]>.Default {
+extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<[GalleryRecord]>.Default {
 
     /// Lifetime gallery — every matured creature the user has raised, in
     /// archive order. Appended to when the active tank reaches its terminal
     /// segments on both bars (AND-gated; Tank's archive flow ships
-    /// separately). File-backed in the App Group container so widget +
-    /// watch can mirror the roster. Flips to `.cloudKitMirroredFileStorage`
-    /// when sync lands.
+    /// separately). File-backed in the App Group container (so widget + watch
+    /// can mirror the roster) and synced to the user's private CloudKit DB.
     public static var galleryRecords: Self {
         Self[
-            .fileStorage(AppGroup.containerURL.appending(path: "galleryRecords.json")),
+            .cloudKitMirroredFileStorage(
+                AppGroup.containerURL.appending(path: "galleryRecords.json"),
+                recordName: "galleryRecords"
+            ),
             default: []
         ]
     }
 }
 
-extension SharedReaderKey where Self == FileStorageKey<Set<DayKey>>.Default {
+extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<Set<DayKey>>.Default {
 
     /// Set of calendar days on which the user produced any tracked activity
     /// (a water log, or a HealthKit step delta). Drives the "Days active"
     /// pill in the Gallery lifetime-stats header. Writers (HealthSync +
     /// WaterLog) extend later — until then this stays empty in the live
-    /// path, and the gallery shows `0` for the days-active count. Flips to
-    /// `.cloudKitMirroredFileStorage` when sync lands.
+    /// path, and the gallery shows `0` for the days-active count. Synced to
+    /// the user's private CloudKit DB.
     public static var daysActive: Self {
         Self[
-            .fileStorage(AppGroup.containerURL.appending(path: "daysActive.json")),
+            .cloudKitMirroredFileStorage(
+                AppGroup.containerURL.appending(path: "daysActive.json"),
+                recordName: "daysActive"
+            ),
             default: []
         ]
     }
@@ -202,7 +211,7 @@ extension SharedReaderKey where Self == FileStorageKey<[HydrationEntry]>.Default
     }
 }
 #else
-extension SharedReaderKey where Self == FileStorageKey<[HydrationEntry]>.Default {
+extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<[HydrationEntry]>.Default {
 
     /// Lifetime hydration log — the union of every water log across all tanks
     /// (the per-tank slice lives on `Tank.waterLogs`). Written at log time,
@@ -210,12 +219,14 @@ extension SharedReaderKey where Self == FileStorageKey<[HydrationEntry]>.Default
     /// callers go through that repository, not this key directly.
     ///
     /// File-backed in the App Group container (so the widget can read it) and
-    /// on the CloudKit-mirroring path: when sync lands it flips to
-    /// `.cloudKitMirroredFileStorage` in one line and the repository is
-    /// untouched, so hydration history survives a delete + reinstall.
+    /// mirrored to the user's private CloudKit DB, so hydration history
+    /// survives a delete + reinstall.
     public static var hydrationLog: Self {
         Self[
-            .fileStorage(AppGroup.containerURL.appending(path: "hydration-log.json")),
+            .cloudKitMirroredFileStorage(
+                AppGroup.containerURL.appending(path: "hydration-log.json"),
+                recordName: "hydrationLog"
+            ),
             default: []
         ]
     }
