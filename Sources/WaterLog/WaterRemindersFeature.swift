@@ -69,6 +69,7 @@ public struct WaterRemindersFeature {
 
     @Dependency(\.notificationsService) var notificationsService
     @Dependency(\.uuid) var uuid
+    @Dependency(\.date.now) var now
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -118,10 +119,13 @@ public struct WaterRemindersFeature {
 
             case .addReminderTapped:
                 guard state.isAuthorized else { return .none }
+                // Default a new reminder to the current time, not a fixed 09:00 — the user
+                // adjusts from "now" far more often. `now` is the testable date dependency.
+                let components = Calendar.current.dateComponents([.hour, .minute], from: now)
                 let next = HydrationReminder(
                     id: uuid(),
-                    hour: 9,
-                    minute: 0,
+                    hour: components.hour ?? 9,
+                    minute: components.minute ?? 0,
                     isEnabled: true
                 )
                 state.$reminders.withLock { $0.append(next) }

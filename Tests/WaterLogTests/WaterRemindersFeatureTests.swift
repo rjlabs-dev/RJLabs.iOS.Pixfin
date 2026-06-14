@@ -190,12 +190,13 @@ struct WaterRemindersFeatureTests {
         } withDependencies: {
             $0.notificationsService = service
             $0.uuid = UUIDGenerator { Fixtures.id1 }
+            $0.date = .constant(Fixtures.now)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.addReminderTapped) {
             $0.$reminders.withLock {
-                $0 = [HydrationReminder(id: Fixtures.id1, hour: 9, minute: 0, isEnabled: true)]
+                $0 = [HydrationReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
             }
         }
         await store.receive(\.scheduleSucceeded)
@@ -311,12 +312,13 @@ struct WaterRemindersFeatureTests {
                 scheduleResult: .failure(.boom)
             )
             $0.uuid = UUIDGenerator { Fixtures.id1 }
+            $0.date = .constant(Fixtures.now)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.addReminderTapped) {
             $0.$reminders.withLock {
-                $0 = [HydrationReminder(id: Fixtures.id1, hour: 9, minute: 0, isEnabled: true)]
+                $0 = [HydrationReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
             }
         }
         await store.receive(\.scheduleFailed)
@@ -362,6 +364,11 @@ private enum Fixtures {
 
     static let id1 = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
     static let id2 = UUID(uuidString: "00000000-0000-0000-0000-000000000002")!
+
+    /// Fixed "now" for the date dependency — a newly added reminder defaults to this time.
+    static let now = Calendar.current.date(
+        from: DateComponents(year: 2026, month: 6, day: 15, hour: 14, minute: 30)
+    )!
 
     static let reminder1 = HydrationReminder(
         id: id1, hour: 9, minute: 0, isEnabled: true
