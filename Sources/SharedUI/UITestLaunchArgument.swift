@@ -25,6 +25,10 @@ public enum UITestLaunchArgument: String {
     /// without a real purchase.
     case premiumEntitlement = "uitest-premium-entitlement"
 
+    /// Start on the free tier with the in-process subscription mock, so the paywall purchase
+    /// flow completes deterministically (no system StoreKit sheet).
+    case freeTierSubscriptionMock = "uitest-free-tier-subscription-mock"
+
     /// The `-<key> YES` pair to append to `XCUIApplication.launchArguments` (test side).
     public var launchArguments: [String] { ["-\(rawValue)", "YES"] }
 

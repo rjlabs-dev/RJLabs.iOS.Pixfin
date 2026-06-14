@@ -56,6 +56,32 @@ final class CreateTankUITests: PixfinUITestCase {
                        "Should not have advanced past the theme step")
     }
 
+    /// Full paywall purchase flow: free tier → premium theme opens the paywall → Subscribe
+    /// completes the purchase (in-process mock) → the paywall dismisses → the premium theme is
+    /// now selectable and the flow advances. (The theme is not auto-selected post-purchase, so
+    /// it's tapped again.)
+    func testPaywallPurchaseUnlocksPremiumTheme() {
+        launch(onboardingSeen: true, resetTankState: true, freeTierSubscription: true)
+        tapButton(AccessibilityID.CreateTank.entry)
+        tapButton(AccessibilityID.CreateTank.theme(.tropicalReef))  // free tier → paywall
+
+        let paywall = app.descendants(matching: .any)
+            .matching(identifier: AccessibilityID.Paywall.root).firstMatch
+        XCTAssertTrue(paywall.waitForExistence(timeout: 5), "Paywall did not open")
+
+        // Purchase the default (yearly) plan — the mock completes it in-process and publishes a
+        // premium entitlement, so TankFeature dismisses the sheet.
+        tapButton(AccessibilityID.Paywall.subscribe)
+        XCTAssertTrue(paywall.waitForNonExistence(timeout: 10),
+                      "Paywall did not dismiss after a successful purchase")
+
+        // Premium is unlocked: the theme now selects (no paywall) and the flow advances.
+        tapButton(AccessibilityID.CreateTank.theme(.tropicalReef))
+        tapButton(AccessibilityID.CreateTank.themeContinue)
+        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.journeyContinue].waitForExistence(timeout: 5),
+                      "Premium theme not unlocked after purchase — did not reach the journey step")
+    }
+
     // MARK: - Helpers
 
     /// Walks entry → theme → journey → species (selecting `journeyID` + `speciesID`), leaving the

@@ -444,6 +444,7 @@ struct PaywallScreenContent: View {
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
         .disabled(store.isLoading || store.isRestoring)
+        .accessibilityIdentifier(AccessibilityID.Paywall.subscribe)
     }
 
     private var primaryCTAKey: LocalizedStringKey {

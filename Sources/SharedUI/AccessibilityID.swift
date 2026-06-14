@@ -64,5 +64,7 @@ public enum AccessibilityID {
     public enum Paywall {
         /// Root anchor: assert visible to confirm the paywall is presented.
         public static let root = "paywall"
+        /// The primary purchase CTA (subscribes to the selected plan).
+        public static let subscribe = "paywall.subscribe"
     }
 }

@@ -45,8 +45,13 @@ public enum AppLaunch {
     /// mock so AppFeature's async StoreKit reconcile re-derives `.lifetime`; the real service
     /// would re-derive the simulator's empty `currentEntitlements` and overwrite the seed below.
     private static func prepareUITestDependencies() {
-        guard UITestLaunchArgument.premiumEntitlement.isEnabled else { return }
-        prepareDependencies { $0.subscriptionService = MockSubscriptionServicePaidLifetimeTier.shared }
+        if UITestLaunchArgument.premiumEntitlement.isEnabled {
+            prepareDependencies { $0.subscriptionService = MockSubscriptionServicePaidLifetimeTier.shared }
+        } else if UITestLaunchArgument.freeTierSubscriptionMock.isEnabled {
+            // Free-tier mock whose `purchase` completes in-process (no StoreKit sheet), so the
+            // paywall purchase flow is deterministic.
+            prepareDependencies { $0.subscriptionService = MockSubscriptionServiceFreeTier.shared }
+        }
     }
 
     /// XCUITest state overrides — the `@Shared` writes the argument domain can't reach.
@@ -64,6 +69,11 @@ public enum AppLaunch {
         }
         if UITestLaunchArgument.premiumEntitlement.isEnabled {
             Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .lifetime }
+        }
+        if UITestLaunchArgument.freeTierSubscriptionMock.isEnabled {
+            // Reset to the free tier so the purchase flow starts un-entitled, regardless of any
+            // entitlement a previous run persisted.
+            Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .notSubscribed }
         }
     }
 

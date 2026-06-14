@@ -18,10 +18,12 @@ class PixfinUITestCase: XCTestCase {
 
     /// Launches with deterministic state. `onboardingSeen` forces `hasSeenOnboarding` for the
     /// run (omit to leave it persisted); `resetTankState` clears the persisted tank slices so
-    /// create-tank starts from the empty Tank; `premium` seeds a `.lifetime` entitlement so
-    /// premium themes/journeys are unlocked. All via the DEBUG launch hooks.
+    /// create-tank starts from the empty Tank; `premium` seeds a `.lifetime` entitlement; and
+    /// `freeTierSubscription` starts free with the in-process subscription mock (so a paywall
+    /// purchase completes without a StoreKit sheet). All via the DEBUG launch hooks.
     @discardableResult
-    func launch(onboardingSeen: Bool? = nil, resetTankState: Bool = false, premium: Bool = false) -> XCUIApplication {
+    func launch(onboardingSeen: Bool? = nil, resetTankState: Bool = false,
+                premium: Bool = false, freeTierSubscription: Bool = false) -> XCUIApplication {
         var arguments: [String] = []
         if let onboardingSeen {
             // `true` is forced app-side (the argument domain won't coerce a Bool true through
@@ -36,6 +38,9 @@ class PixfinUITestCase: XCTestCase {
         }
         if premium {
             arguments += UITestLaunchArgument.premiumEntitlement.launchArguments
+        }
+        if freeTierSubscription {
+            arguments += UITestLaunchArgument.freeTierSubscriptionMock.launchArguments
         }
         app.launchArguments = arguments
         app.launch()
