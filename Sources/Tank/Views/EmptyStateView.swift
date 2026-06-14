@@ -17,6 +17,7 @@ struct EmptyStateView: View {
                 Text("Tank.EmptyState.Hero", bundle: .module)
                     .font(.title2.bold())
                     .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
                 Text("Tank.EmptyState.Subtitle", bundle: .module)
                     .font(.body)
                     .foregroundStyle(.secondary)
@@ -38,6 +39,7 @@ struct EmptyStateView: View {
             .background {
                 Circle().fill(.tertiary)
             }
+            .accessibilityHidden(true)
     }
 
     private var cta: some View {

@@ -228,6 +228,7 @@ private struct ThemeCell: View {
                             .foregroundStyle(.primary)
                         Spacer()
                         trailingIndicator
+                            .accessibilityHidden(true)
                     }
                     Text(subtitleKey, bundle: .module)
                         .font(.subheadline)
@@ -254,6 +255,7 @@ private struct ThemeCell: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(AccessibilityID.CreateTank.theme(theme))
     }
 
@@ -263,6 +265,7 @@ private struct ThemeCell: View {
             .foregroundStyle(.tint)
             .symbolRenderingMode(.hierarchical)
             .opacity(isLocked ? 0.6 : 1.0)
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder

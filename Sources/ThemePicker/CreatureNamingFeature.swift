@@ -189,6 +189,7 @@ struct CreatureNamingScreenContent: View {
         .background {
             Circle().fill(.tertiary)
         }
+        .accessibilityHidden(true)
     }
 
     private var nameField: some View {

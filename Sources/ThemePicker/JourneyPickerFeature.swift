@@ -256,6 +256,7 @@ private struct JourneyCell: View {
                             .foregroundStyle(.primary)
                         Spacer()
                         trailingIndicator
+                            .accessibilityHidden(true)
                     }
                     Text(LocalizedStringKey(journey.descriptionKey), bundle: .module)
                         .font(.subheadline)
@@ -282,6 +283,7 @@ private struct JourneyCell: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(AccessibilityID.CreateTank.journey(journey.id))
     }
 
@@ -291,6 +293,7 @@ private struct JourneyCell: View {
             .foregroundStyle(.tint)
             .symbolRenderingMode(.hierarchical)
             .opacity(isLocked ? 0.6 : 1.0)
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder

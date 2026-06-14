@@ -205,6 +205,7 @@ private struct SpeciesCell: View {
         Button(action: onTap) {
             HStack(spacing: 16) {
                 creatureThumbnail
+                    .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
@@ -215,6 +216,7 @@ private struct SpeciesCell: View {
                         Image(systemName: isSelected ? "circle.inset.filled" : "circle")
                             .font(.title2)
                             .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                            .accessibilityHidden(true)
                     }
                     Text(species.scientificName)
                         .font(.subheadline.italic())
@@ -238,6 +240,7 @@ private struct SpeciesCell: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(AccessibilityID.CreateTank.species(species.id))
     }
 
