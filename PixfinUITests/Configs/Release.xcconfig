@@ -1,0 +1,7 @@
+#include "../../App/Configs/Shared.xcconfig"
+
+// PixfinUITests — Release UI test bundle.
+
+// MARK: Identity
+
+PRODUCT_BUNDLE_IDENTIFIER = $(BASE_BUNDLE_ID).uitests

@@ -11,8 +11,13 @@
 		D9510BDB2FA4324F00A84B5E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D9510BD92FA4324F00A84B5E /* InfoPlist.xcstrings */; };
 		D9510BDE2FA4325900A84B5E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D9510BDC2FA4325900A84B5E /* InfoPlist.xcstrings */; };
 		D95EDF392FA4293C00F3B2D8 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D95EDF372FA4293C00F3B2D8 /* InfoPlist.xcstrings */; };
+		D96999422FDE404400BF3BF3 /* PixfinUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D96999412FDE404400BF3BF3 /* PixfinUITests.swift */; };
+		D96999442FDE404400BF3BF3 /* PixfinUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D96999432FDE404400BF3BF3 /* PixfinUITestsLaunchTests.swift */; };
+		D969994C2FDE420900BF3BF3 /* SharedUI in Frameworks */ = {isa = PBXBuildFile; productRef = D969994B2FDE420900BF3BF3 /* SharedUI */; };
 		D98604C12FCA589A007A4837 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = D98604BF2FCA589A007A4837 /* AppIcon.icon */; };
 		D98604C52FCA5CDD007A4837 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = D98604BF2FCA589A007A4837 /* AppIcon.icon */; };
+		D993A3562FDE452E00B65822 /* Debug.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = D993A3532FDE452E00B65822 /* Debug.xcconfig */; };
+		D993A3572FDE452E00B65822 /* Release.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = D993A3542FDE452E00B65822 /* Release.xcconfig */; };
 		D9B2448F2F9EC6FC00EF0B3F /* Root in Frameworks */ = {isa = PBXBuildFile; productRef = D9B2448E2F9EC6FC00EF0B3F /* Root */; };
 		D9C2B4302FD4F0D600967216 /* WatchComplications in Frameworks */ = {isa = PBXBuildFile; productRef = D9C2B42F2FD4F0D600967216 /* WatchComplications */; };
 		D9C2B4502FD4F0D600967216 /* Widgets in Frameworks */ = {isa = PBXBuildFile; productRef = D9C2B4512FD4F0D600967216 /* Widgets */; };
@@ -30,6 +35,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		D96999452FDE404400BF3BF3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D962717E2F9CFC1A00CD962C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D96FA4592F9D725900F132C1;
+			remoteInfo = Pixfin;
+		};
 		D9D4248F2F9D754000AA6E97 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = D962717E2F9CFC1A00CD962C /* Project object */;
@@ -98,8 +110,13 @@
 		D9510BD92FA4324F00A84B5E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		D9510BDC2FA4325900A84B5E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		D95EDF372FA4293C00F3B2D8 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		D969993F2FDE404400BF3BF3 /* PixfinUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PixfinUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D96999412FDE404400BF3BF3 /* PixfinUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixfinUITests.swift; sourceTree = "<group>"; };
+		D96999432FDE404400BF3BF3 /* PixfinUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixfinUITestsLaunchTests.swift; sourceTree = "<group>"; };
 		D96FA46D2F9D725900F132C1 /* Pixfin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pixfin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D98604BF2FCA589A007A4837 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		D993A3532FDE452E00B65822 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		D993A3542FDE452E00B65822 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
 		D9D424812F9D753F00AA6E97 /* PixfinWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PixfinWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9D424832F9D753F00AA6E97 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		D9D424852F9D753F00AA6E97 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
@@ -124,6 +141,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		D969993C2FDE404400BF3BF3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D969994C2FDE420900BF3BF3 /* SharedUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		D96FA4662F9D725900F132C1 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -190,6 +215,7 @@
 		D962717D2F9CFC1A00CD962C = {
 			isa = PBXGroup;
 			children = (
+				D969994A2FDE408900BF3BF3 /* PixfinUITests */,
 				D9F6DAC42F9D6A87004E9E13 /* Package.swift */,
 				D9FA40012FD4EDCF00BB1C6F /* WatchWidget */,
 				D9F6DAE02F9D6DB6004E9E13 /* App */,
@@ -207,8 +233,19 @@
 				D9D424812F9D753F00AA6E97 /* PixfinWidget.appex */,
 				D9D4249C2F9D775A00AA6E97 /* PixfinWatch.app */,
 				D9FA3FE82FD4EBD600BB1C6F /* PixfinWatchWidgetExtension.appex */,
+				D969993F2FDE404400BF3BF3 /* PixfinUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		D969994A2FDE408900BF3BF3 /* PixfinUITests */ = {
+			isa = PBXGroup;
+			children = (
+				D993A3552FDE452E00B65822 /* Configs */,
+				D96999412FDE404400BF3BF3 /* PixfinUITests.swift */,
+				D96999432FDE404400BF3BF3 /* PixfinUITestsLaunchTests.swift */,
+			);
+			path = PixfinUITests;
 			sourceTree = "<group>";
 		};
 		D98604C02FCA589A007A4837 /* Resources */ = {
@@ -217,6 +254,15 @@
 				D98604BF2FCA589A007A4837 /* AppIcon.icon */,
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		D993A3552FDE452E00B65822 /* Configs */ = {
+			isa = PBXGroup;
+			children = (
+				D993A3532FDE452E00B65822 /* Debug.xcconfig */,
+				D993A3542FDE452E00B65822 /* Release.xcconfig */,
+			);
+			path = Configs;
 			sourceTree = "<group>";
 		};
 		D9D424822F9D753F00AA6E97 /* Frameworks */ = {
@@ -315,6 +361,27 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		D969993E2FDE404400BF3BF3 /* PixfinUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D96999472FDE404400BF3BF3 /* Build configuration list for PBXNativeTarget "PixfinUITests" */;
+			buildPhases = (
+				D969993B2FDE404400BF3BF3 /* Sources */,
+				D969993C2FDE404400BF3BF3 /* Frameworks */,
+				D969993D2FDE404400BF3BF3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D96999462FDE404400BF3BF3 /* PBXTargetDependency */,
+			);
+			name = PixfinUITests;
+			packageProductDependencies = (
+				D969994B2FDE420900BF3BF3 /* SharedUI */,
+			);
+			productName = PixfinUITests;
+			productReference = D969993F2FDE404400BF3BF3 /* PixfinUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		D96FA4592F9D725900F132C1 /* Pixfin */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = D96FA46A2F9D725900F132C1 /* Build configuration list for PBXNativeTarget "Pixfin" */;
@@ -414,6 +481,10 @@
 				LastSwiftUpdateCheck = 2650;
 				LastUpgradeCheck = 2640;
 				TargetAttributes = {
+					D969993E2FDE404400BF3BF3 = {
+						CreatedOnToolsVersion = 26.5;
+						TestTargetID = D96FA4592F9D725900F132C1;
+					};
 					D9D424802F9D753F00AA6E97 = {
 						CreatedOnToolsVersion = 26.4.1;
 					};
@@ -446,11 +517,21 @@
 				D9D424802F9D753F00AA6E97 /* PixfinWidget */,
 				D9D4249B2F9D775A00AA6E97 /* PixfinWatch */,
 				D9FA3FE72FD4EBD600BB1C6F /* PixfinWatchWidgetExtension */,
+				D969993E2FDE404400BF3BF3 /* PixfinUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		D969993D2FDE404400BF3BF3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D993A3562FDE452E00B65822 /* Debug.xcconfig in Resources */,
+				D993A3572FDE452E00B65822 /* Release.xcconfig in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		D96FA4682F9D725900F132C1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -547,6 +628,15 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		D969993B2FDE404400BF3BF3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D96999442FDE404400BF3BF3 /* PixfinUITestsLaunchTests.swift in Sources */,
+				D96999422FDE404400BF3BF3 /* PixfinUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		D96FA45B2F9D725900F132C1 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -582,6 +672,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		D96999462FDE404400BF3BF3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D96FA4592F9D725900F132C1 /* Pixfin */;
+			targetProxy = D96999452FDE404400BF3BF3 /* PBXContainerItemProxy */;
+		};
 		D9D424902F9D754000AA6E97 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = D9D424802F9D753F00AA6E97 /* PixfinWidget */;
@@ -711,6 +806,59 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		D96999482FDE404400BF3BF3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = D993A3532FDE452E00B65822 /* Debug.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = X7M6HT33YR;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Pixfin;
+			};
+			name = Debug;
+		};
+		D96999492FDE404400BF3BF3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = D993A3542FDE452E00B65822 /* Release.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = X7M6HT33YR;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Pixfin;
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
@@ -1035,6 +1183,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		D96999472FDE404400BF3BF3 /* Build configuration list for PBXNativeTarget "PixfinUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D96999482FDE404400BF3BF3 /* Debug */,
+				D96999492FDE404400BF3BF3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		D96FA46A2F9D725900F132C1 /* Build configuration list for PBXNativeTarget "Pixfin" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1081,6 +1238,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		D969994B2FDE420900BF3BF3 /* SharedUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SharedUI;
+		};
 		D9B2448E2F9EC6FC00EF0B3F /* Root */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D9F6DAE12F9D6EB7004E9E13 /* XCLocalSwiftPackageReference "../RJLabs.iOS.Pixfin" */;

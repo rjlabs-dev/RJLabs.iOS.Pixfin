@@ -1,0 +1,12 @@
+#include "../../App/Configs/Shared.xcconfig"
+
+// PixfinUITests — Debug UI test bundle.
+
+// MARK: Identity
+//
+// No `.dev` suffix (UI tests run Debug-only and are never installed
+// side-by-side with a Release build the way the app is) and not nested under
+// the app's id (test bundles are independent targets, not extensions). Driven
+// off the shared BASE_BUNDLE_ID so it can't drift from the rest of the project.
+
+PRODUCT_BUNDLE_IDENTIFIER = $(BASE_BUNDLE_ID).uitests
