@@ -108,9 +108,32 @@ public enum AccessibilityID {
         public static let creatureScene = "tank.creature-scene"
     }
 
-    /// `WaterLogFeature` — root anchor only, so a Tank test can assert the sheet opened.
+    /// `WaterLogFeature` — the hydration sheet opened from the Tank's "Today's hydration" button.
     public enum WaterLog {
         public static let root = "water-log"
+        /// Primary "Log water" button.
+        public static let logButton = "water-log.log"
+        /// Each hydration history row (a combined a11y element). The row id does NOT reach the
+        /// List cell, and the section header is itself a cell, so a test counts these instead of
+        /// `app.cells`.
+        public static let entryRow = "water-log.entry-row"
+        /// Swipe-to-delete button on a history row.
+        public static let deleteEntry = "water-log.delete-entry"
+        /// Toolbar bell button — opens the reminders sheet.
+        public static let reminders = "water-log.reminders"
+        /// Toolbar close button.
+        public static let close = "water-log.close"
+    }
+
+    /// `WaterRemindersFeature` — the reminders sheet opened from the WaterLog bell.
+    public enum WaterReminders {
+        public static let root = "water-reminders"
+        /// Toolbar add (+) button.
+        public static let add = "water-reminders.add"
+        /// Swipe-to-delete button on a reminder row.
+        public static let deleteReminder = "water-reminders.delete"
+        /// Toolbar close button.
+        public static let close = "water-reminders.close"
     }
 
     /// `StatsFeature` — root anchor + toolbar buttons, so a Tank test can drive the sheet.

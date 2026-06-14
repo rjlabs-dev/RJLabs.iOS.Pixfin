@@ -1,5 +1,6 @@
 import AppDependencies
 import Dependencies
+import Foundation
 import Models
 import SharedUI
 import Sharing
@@ -83,6 +84,18 @@ public enum AppLaunch {
             // Ambient sound is off by default — reset it so a persisted ON (from a prior run
             // or a manual toggle) doesn't leak into the seeded test tank.
             Shared(wrappedValue: false, .soundEnabled).withLock { $0 = false }
+        }
+        // Mock the WaterLog history: 3 entries dated now, replacing any persisted log; and clear
+        // persisted reminders so the Reminders list starts empty (otherwise they accumulate across
+        // runs and scroll, and on-screen `app.switches` counts go stale).
+        if UITestLaunchArgument.seedWaterLog.isEnabled {
+            let now = Date()
+            let entries = (0..<3).map { _ in HydrationEntry(loggedAt: now) }
+            Shared(wrappedValue: [], .hydrationLog).withLock { $0 = entries }
+            // This path must match WaterRemindersFeature's `URL.waterReminders` (that constant
+            // lives in the WaterLog target, not reachable from here — keep the two in sync).
+            let remindersURL = AppGroup.containerURL.appending(component: "water-reminders.json")
+            Shared<[HydrationReminder]>(wrappedValue: [], .fileStorage(remindersURL)).withLock { $0 = [] }
         }
         if UITestLaunchArgument.premiumEntitlement.isEnabled {
             Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .lifetime }

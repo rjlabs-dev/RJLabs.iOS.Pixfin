@@ -28,7 +28,8 @@ class PixfinUITestCase: XCTestCase {
     func launch(onboardingSeen: Bool? = nil, resetTankState: Bool = false,
                 premium: Bool = false, freeTierSubscription: Bool = false,
                 restorePremium: Bool = false, failingPurchase: Bool = false,
-                seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false) -> XCUIApplication {
+                seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false,
+                seedWaterLog: Bool = false) -> XCUIApplication {
         var arguments: [String] = []
         if let onboardingSeen {
             // `true` is forced app-side (the argument domain won't coerce a Bool true through
@@ -58,6 +59,9 @@ class PixfinUITestCase: XCTestCase {
         }
         if creatureLongPressAnywhere {
             arguments += UITestLaunchArgument.creatureLongPressAnywhere.launchArguments
+        }
+        if seedWaterLog {
+            arguments += UITestLaunchArgument.seedWaterLog.launchArguments
         }
         app.launchArguments = arguments
         app.launch()
@@ -118,5 +122,16 @@ class PixfinUITestCase: XCTestCase {
         let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)],
                                       timeout: timeout)
         XCTAssertEqual(result, .completed, "label never changed from \"\(old)\"", file: file, line: line)
+    }
+
+    /// Waits until `query` matches exactly `count` elements — for List-row assertions where the
+    /// rows load (or change) asynchronously.
+    func assertCount(_ query: XCUIElementQuery, equals count: Int, timeout: TimeInterval = 5,
+                     file: StaticString = #filePath, line: UInt = #line) {
+        let predicate = NSPredicate(format: "count == %d", count)
+        let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: query)],
+                                      timeout: timeout)
+        XCTAssertEqual(result, .completed, "expected \(count) elements, got \(query.count)",
+                       file: file, line: line)
     }
 }

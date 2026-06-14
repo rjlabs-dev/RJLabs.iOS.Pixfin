@@ -245,7 +245,6 @@ struct WaterLogContent: View {
                 historyList
             }
             .background(.background)
-            .accessibilityIdentifier(AccessibilityID.WaterLog.root)
             .navigationTitle(Text("WaterLog.Title", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -256,11 +255,13 @@ struct WaterLogContent: View {
                         Image(systemName: "bell")
                     }
                     .accessibilityLabel(Text("WaterLog.Reminders", bundle: .module))
+                    .accessibilityIdentifier(AccessibilityID.WaterLog.reminders)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .close) {
                         store.send(.closeTapped)
                     }
+                    .accessibilityIdentifier(AccessibilityID.WaterLog.close)
                 }
             }
             .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
@@ -285,18 +286,24 @@ struct WaterLogContent: View {
             Button {
                 store.send(.logTapped)
             } label: {
-                if store.isLoading {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                } else {
-                    Text("WaterLog.LogButton", bundle: .module)
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                }
+                // Keep a stable Text label (hidden, not removed, while loading) with the spinner
+                // overlaid on top. A conditional ProgressView/Text label exposes no id-bearing
+                // button element to XCUITest and goes nameless for VoiceOver mid-load; an
+                // always-present label avoids both.
+                Text("WaterLog.LogButton", bundle: .module)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .opacity(store.isLoading ? 0 : 1)
+                    .overlay {
+                        if store.isLoading {
+                            ProgressView()
+                        }
+                    }
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .disabled(store.isLoading)
+            .accessibilityIdentifier(AccessibilityID.WaterLog.logButton)
             .padding(.horizontal, 24)
         }
         .padding(.vertical, 28)
@@ -331,6 +338,7 @@ struct WaterLogContent: View {
                                         Image(systemName: "trash")
                                     }
                                 }
+                                .accessibilityIdentifier(AccessibilityID.WaterLog.deleteEntry)
                             }
                     }
                 }
@@ -340,6 +348,11 @@ struct WaterLogContent: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
+        // Root anchor goes on the List (a CollectionView element), NOT the content VStack: an
+        // `.accessibilityIdentifier` on a non-element container propagates to and clobbers
+        // descendant ids (the Log button, count text, hero icon all became "water-log"). The
+        // List consumes the id without reaching into its cells.
+        .accessibilityIdentifier(AccessibilityID.WaterLog.root)
     }
 }
 
@@ -359,6 +372,11 @@ private struct HydrationEntryRow: View {
 
             Spacer()
         }
+        // One combined element per row (reads the time) + a stable id so the e2e suite can count
+        // and target rows: the id doesn't reach the List cell, and the section header is itself a
+        // cell, so `app.cells` can't isolate entries.
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(AccessibilityID.WaterLog.entryRow)
     }
 }
 

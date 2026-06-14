@@ -31,6 +31,10 @@ public enum UITestLaunchArgument: String {
     /// fixed-coordinate UI-test press can't reliably hit; this flag relaxes it for the test.
     case creatureLongPressAnywhere = "uitest-creature-long-press-anywhere"
 
+    /// Seed the lifetime hydration log with 3 entries dated today, so the WaterLog sheet's
+    /// history shows mocked entries deterministically (clears any persisted log first).
+    case seedWaterLog = "uitest-seed-water-log"
+
     /// Seed a premium entitlement (`.lifetime`) so premium themes/journeys are unlocked
     /// without a real purchase.
     case premiumEntitlement = "uitest-premium-entitlement"

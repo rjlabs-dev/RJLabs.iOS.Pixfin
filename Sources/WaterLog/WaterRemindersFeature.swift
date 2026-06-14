@@ -332,6 +332,7 @@ struct WaterRemindersContent: View {
         NavigationStack {
             list
                 .background(.background)
+                .accessibilityIdentifier(AccessibilityID.WaterReminders.root)
                 .navigationTitle(Text("WaterReminders.Title", bundle: .module))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -339,6 +340,7 @@ struct WaterRemindersContent: View {
                         Button(role: .close) {
                             store.send(.closeTapped)
                         }
+                        .accessibilityIdentifier(AccessibilityID.WaterReminders.close)
                     }
                     ToolbarItem(placement: .topBarLeading) {
                         Button {
@@ -347,6 +349,7 @@ struct WaterRemindersContent: View {
                             Image(systemName: "plus")
                         }
                         .accessibilityLabel(Text("WaterReminders.Add", bundle: .module))
+                        .accessibilityIdentifier(AccessibilityID.WaterReminders.add)
                         .disabled(!store.isAuthorized)
                     }
                 }
@@ -392,6 +395,7 @@ struct WaterRemindersContent: View {
                                     Image(systemName: "trash")
                                 }
                             }
+                            .accessibilityIdentifier(AccessibilityID.WaterReminders.deleteReminder)
                         }
                     }
                 }
