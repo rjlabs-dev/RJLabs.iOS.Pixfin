@@ -120,6 +120,40 @@ public struct NotificationsServiceImpl: NotificationsService {
     }
 }
 
+// MARK: - Mock (in-memory, no UNUserNotificationCenter / no system prompt)
+
+/// In-memory `NotificationsService` for development and UI tests. Never touches
+/// `UNUserNotificationCenter`, so `requestAuthorization()` returns `true`
+/// immediately with no system permission dialog, and scheduling is a no-op.
+/// Used as the DEBUG `liveValue` (mirroring `MockHealthKitService`) so the
+/// onboarding permission flow is deterministic in dev + UI tests — the real
+/// dialog's outcome otherwise depends on system TCC state that `clearState`
+/// can't reset. Release compiles the real `UNUserNotificationCenter`-backed impl.
+public struct MockNotificationsService: NotificationsService {
+
+    public static let shared = MockNotificationsService()
+
+    public init() {}
+
+    public func requestAuthorization() async throws -> Bool { true }
+
+    public func isAuthorized() async -> Bool { true }
+
+    public func scheduleReminders(
+        _ reminders: [HydrationReminder],
+        title: String,
+        body: String
+    ) async throws {}
+
+    public func cancelAllReminders() async {}
+
+    public func scheduleMilestone(
+        title: String,
+        body: String,
+        after delay: TimeInterval
+    ) async throws {}
+}
+
 extension DependencyValues {
 
     public var notificationsService: any NotificationsService & Sendable {
@@ -128,6 +162,13 @@ extension DependencyValues {
     }
 
     public enum NotificationsServiceKey: DependencyKey {
+        #if DEBUG
+        // Dev: fully in-memory, no UNUserNotificationCenter, no system permission
+        // dialog. Mirrors the HealthKit mock so the onboarding permission flow is
+        // deterministic in dev + UI tests. Release builds compile the real impl.
+        public static let liveValue: any NotificationsService & Sendable = MockNotificationsService.shared
+        #else
         public static let liveValue: any NotificationsService & Sendable = NotificationsServiceImpl()
+        #endif
     }
 }

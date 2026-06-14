@@ -564,6 +564,7 @@ TankWidgetView  → creature sprite (bundled SharedUI atlas, §5.3.1) + bars ove
 | Integration | `XCTest` + ephemeral `ModelContainer` |
 | HealthKit flows | Mocked `HealthKitClient.test` impl with scripted samples |
 | StoreKit flows | StoreKit Configuration files (`.storekit`) for local IAP testing |
+| End-to-end (full app UI) | **Maestro** flows on the iOS Simulator (`.maestro/`) — drives the real built app through the accessibility tree (§10.1) |
 
 **Coverage targets:**
 - Every reducer has 80%+ branch coverage
@@ -572,6 +573,17 @@ TankWidgetView  → creature sprite (bundled SharedUI atlas, §5.3.1) + bars ove
 - Snapshot tests run across **iPhone + iPad size classes** AND **light + dark color schemes** (per FEATURES.md §3.18 and STACK.md §3.4) — full device-mode matrix per view
 
 **No real network in tests.** Everything is local + mocked.
+
+### 10.1 End-to-end UI tests — Maestro
+
+Full-app UI tests run on the **iOS Simulator** via [Maestro](https://maestro.dev) — YAML flows in `.maestro/`, with run + install details in [`.maestro/README.md`](.maestro/README.md). This is the third testing layer: `TestStore` covers reducer *logic*, snapshot tests cover *rendered* views in isolation, and Maestro drives the **real, fully-composed app** end-to-end through the iOS **accessibility tree**. The per-feature *authoring* conventions (the `AccessibilityID` registry, what to tag, scenario coverage) live in [TCA.md](TCA.md) §13.5.
+
+- **No build step.** Maestro launches an already-installed app — it never compiles. Build the Debug app in Xcode onto a booted simulator first; flows target the Debug bundle id `app.rjlabs.pixfin.dev`.
+- **SpriteKit is invisible to Maestro.** The `TankScene` is custom-drawn (not in the accessibility tree), so the creature / water / steps bars can't be asserted directly — capture them with `takeScreenshot` (output goes to the gitignored `.maestro/screenshots/`) or expose the SwiftUI controls *overlaying* the scene with identifiers. The scene also animates forever, so `waitForAnimationToEnd` never settles on a live tank — always cap its timeout.
+- **Determinism — two mechanisms:**
+  - **`clearState: true`** on `launchApp` resets the app's *`.appStorage`* slices (e.g. `hasSeenOnboarding`) for a clean first run. The file-backed `@Shared` slices in the **App Group container** (`currentTank`, `galleryRecords`, …) may *survive* it, so stateful flows (create-tank, gallery) may need a stronger reset — a DEBUG launch-argument reset hook is the planned fix.
+  - **DEBUG mocks the system-permission services.** `MockHealthKitService` + `MockNotificationsService` (the `#if DEBUG` `liveValue`s, §2.4) return `true` from `requestAuthorization()` with **no OS dialog**. The live dialogs are non-deterministic across runs — their outcome lives in system TCC state `clearState` can't reset — so any flow tapping a real permission CTA depends on the mock. (HealthKit was always mocked in DEBUG; Notifications was retrofitted to match.)
+- **MCP server (optional).** `maestro mcp` exposes device-inspection + flow tools over MCP (wired via a gitignored project `.mcp.json`), so flows can be authored against the live view hierarchy rather than by guessing selectors.
 
 ---
 

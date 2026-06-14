@@ -1707,6 +1707,36 @@ The entry shape:
 
 **PR-review heuristic:** every `.testTarget(name: "FooTests", ...)` line in `Package.swift` must appear in `Tests/AllTests.xctestplan`. Treat a missing entry as a build failure — it's the equivalent of code that compiles but isn't reachable from `main`. The same rule applies to *renaming* a test target: update both files in lockstep.
 
+### 13.5 End-to-end UI tests (Maestro) — accessibility identifiers
+
+The third testing layer is **Maestro**, driving the real built app on the simulator. The e2e *infrastructure* — how to run it, determinism, the SpriteKit caveat, the DEBUG permission mocks — lives in [STACK.md](STACK.md) §10.1. This section is the *authoring* contract: making a feature's views drivable.
+
+**Every interactive control a flow needs gets a stable `accessibilityIdentifier`.** Maestro can select by visible text, but text is brittle — it breaks on copy edits and won't survive localization. `accessibilityIdentifier` (Maestro's `id:` selector) is the gold standard.
+
+**Identifiers live in one central registry, namespaced per feature** — `Sources/SharedUI/AccessibilityID.swift`, a `public enum AccessibilityID` with a nested enum per feature. This mirrors the central analytics-id registry (§10.6 / `AnalyticsModels.swift`): never declare identifier strings ad-hoc in feature targets. Every feature already depends on `SharedUI`, so the registry is reachable everywhere.
+
+```swift
+public enum AccessibilityID {
+    public enum Onboarding {
+        public static let root = "onboarding"
+        public static let healthKitConnect = "onboarding.health-kit.connect"
+        // …
+    }
+}
+
+// In the view:
+Button { store.send(.connectHealthTapped) } label: { /* … */ }
+    .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitConnect)
+```
+
+**Rules:**
+
+- **The string *values* are a frozen contract with the flow YAML.** Flows reference the literal strings, so changing a shipped value breaks the flow that uses it — freeze them once a flow ships (same rule as analytics ids and `Species.id`).
+- **What to tag:** every interactive control a flow drives (buttons, text fields, toggles, tab items) plus a per-feature root anchor for "is this screen shown" checks. **Icon-only controls are the priority** — an `Image(systemName:)` button has no text, so text selectors *can't* reach it. Decorative images stay `.accessibilityHidden(true)`.
+- **Adding an identifier needs no Swift test.** It renders nothing, so snapshot baselines are unchanged and reducer behavior is identical — a genuine "needs no test" case (flag it explicitly per §13). The **Maestro flow is the verification**, run after the app is rebuilt in Xcode.
+- **Cover scenarios, not just the happy path.** Each screen gets a flow per meaningful path — e.g. onboarding has a *grant* flow (taps the real Connect/Allow CTAs) and a *skip* flow ("Not Now"). The permission CTAs are deterministic only because their services are mocked in DEBUG (STACK.md §10.1).
+- **Branches the UI can't reach belong in `TestStore`, not Maestro.** With the DEBUG permission mocks always granting, the *denied* and *error-alert* paths aren't flow-reachable — cover them in reducer tests with a denying/throwing stub (§13.1). The two layers are complementary, never redundant.
+
 ---
 
 ## 14. Localization
@@ -1830,6 +1860,7 @@ Each catalog is added to *its own target's* resources — they don't collide bec
 - [ ] If the feature is presentable from anywhere (paywall, encyclopedia), it depends on **zero other feature targets**.
 - [ ] Unit tests are **exhaustive** (no `exhaustivity = .off`): every `Action` case that mutates state has a `TestStore.send { $0.foo = ... }` covering it; every effect has `TestStore.receive` for both success and failure paths (per §13.1).
 - [ ] Snapshot tests in both light and dark, both iPhone and iPad size classes (per STACK.md §10 and §13.2).
+- [ ] Interactive controls (buttons, fields, toggles, tab items — especially icon-only ones) carry an `accessibilityIdentifier` from the central `AccessibilityID` registry so Maestro e2e flows can drive them; cover the meaningful scenarios per screen, not just the happy path (per §13.5).
 - [ ] If the feature has motion/animation, `accessibilityReduceMotion` is observed in the view and threaded through `State` (never read from `UIAccessibility`/`traitCollection` in a reducer or scene); vection-inducing motion is suppressed under it with an equivalent non-motion cue preserved; the RM path has a reducer test, or the change explicitly flags it as render-side manual-verify (per §6.8).
 - [ ] If the feature has user-facing strings, the catalog is at `Sources/<Feature>/Resources/Localizable.xcstrings` and every `Text` / `Label` call passes `bundle: .module` (per §14.1). Strings used by the reducer (e.g. `state.errorMessage`) are exposed as `static let` constants on the feature for tests to reference (per §14.2).
 - [ ] If the feature emits analytics events, you appended `.analytics { state, action in ... }` to the reducer body, added new cases (with explicit `snake_case` raw values) to `Sources/Analytics/AnalyticsModels.swift`, and added `"Analytics"` to the feature target's dependencies in `Package.swift` (per §10.6).

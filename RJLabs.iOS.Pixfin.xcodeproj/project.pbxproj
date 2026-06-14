@@ -852,7 +852,6 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Pixfin;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Pixfin reads your daily step count to grow your aquarium.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Pixfin saves your water intake to Apple Health.";
@@ -902,7 +901,6 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Pixfin;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Pixfin reads your daily step count to grow your aquarium.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Pixfin saves your water intake to Apple Health.";

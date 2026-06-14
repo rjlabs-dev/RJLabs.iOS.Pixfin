@@ -276,6 +276,7 @@ public struct OnboardingView: View {
                 titleKey: "Onboarding.Concept.Title",
                 subtitleKey: "Onboarding.Concept.Subtitle",
                 primaryKey: "Onboarding.Common.Next",
+                primaryID: AccessibilityID.Onboarding.conceptNext,
                 primaryAction: { store.send(.nextTapped) }
             )
             .tag(OnboardingFeature.Step.concept)
@@ -285,6 +286,7 @@ public struct OnboardingView: View {
                 titleKey: "Onboarding.Surface.Title",
                 subtitleKey: "Onboarding.Surface.Subtitle",
                 primaryKey: "Onboarding.Common.Next",
+                primaryID: AccessibilityID.Onboarding.surfaceNext,
                 primaryAction: { store.send(.nextTapped) }
             )
             .tag(OnboardingFeature.Step.surface)
@@ -294,6 +296,7 @@ public struct OnboardingView: View {
                 titleKey: "Onboarding.Depth.Title",
                 subtitleKey: "Onboarding.Depth.Subtitle",
                 primaryKey: "Onboarding.Common.Next",
+                primaryID: AccessibilityID.Onboarding.depthNext,
                 primaryAction: { store.send(.nextTapped) }
             )
             .tag(OnboardingFeature.Step.depth)
@@ -307,6 +310,7 @@ public struct OnboardingView: View {
         .tabViewStyle(.page(indexDisplayMode: .always))
         .indexViewStyle(.page(backgroundDisplayMode: .always))
         .background(.background)
+        .accessibilityIdentifier(AccessibilityID.Onboarding.root)
         .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
         .onLoad { store.send(.onLoad) }
     }
@@ -320,6 +324,7 @@ private struct OnboardingPitchScreen: View {
     let titleKey: LocalizedStringKey
     let subtitleKey: LocalizedStringKey
     let primaryKey: LocalizedStringKey
+    let primaryID: String
     let primaryAction: () -> Void
 
     var body: some View {
@@ -353,6 +358,7 @@ private struct OnboardingPitchScreen: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
+            .accessibilityIdentifier(primaryID)
             .padding(.horizontal, 24)
             .padding(.bottom, 56)
         }
@@ -402,6 +408,7 @@ private struct OnboardingHealthKitScreen: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(store.isRequestingPermission)
+                .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitConnect)
 
                 Button {
                     store.send(.skipTapped)
@@ -411,6 +418,7 @@ private struct OnboardingHealthKitScreen: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
+                .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitSkip)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 56)
@@ -461,6 +469,7 @@ private struct OnboardingNotificationsScreen: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(store.isRequestingPermission)
+                .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsAllow)
 
                 Button {
                     store.send(.skipTapped)
@@ -470,6 +479,7 @@ private struct OnboardingNotificationsScreen: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
+                .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsSkip)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 56)

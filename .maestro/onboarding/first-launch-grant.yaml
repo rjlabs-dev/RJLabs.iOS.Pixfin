@@ -1,0 +1,40 @@
+# Onboarding first-launch — GRANT path. The complementary scenario to first-launch.yaml:
+# here we tap the ACTUAL permission buttons (Connect / Allow), not "Not Now".
+#
+# In DEBUG both permission services are mocked (HealthKitService + NotificationsService),
+# so requestAuthorization() returns true with NO system dialog and the flow advances
+# deterministically — independent of the simulator's TCC state. (Release uses the real
+# services; first-launch flows there would face the live OS dialogs, which is why we keep
+# the DEBUG mocks.)
+#
+# Run:  maestro test .maestro/onboarding/first-launch-grant.yaml
+#
+appId: app.rjlabs.pixfin.dev
+---
+- launchApp:
+    clearState: true
+
+- assertVisible:
+    id: "onboarding.concept.next"
+- tapOn:
+    id: "onboarding.concept.next"
+- tapOn:
+    id: "onboarding.surface.next"
+- tapOn:
+    id: "onboarding.depth.next"
+
+# Permission screens — tap the real CTAs (the grant path), not "Not Now".
+- assertVisible:
+    id: "onboarding.health-kit.connect"
+- tapOn:
+    id: "onboarding.health-kit.connect"
+- assertVisible:
+    id: "onboarding.notifications.allow"
+- tapOn:
+    id: "onboarding.notifications.allow"
+
+# Completion → onboarding gone, main app shown (empty Tank on fresh install)
+- assertNotVisible:
+    id: "onboarding"
+- assertVisible: "Create your first tank"
+- takeScreenshot: .maestro/screenshots/onboarding-first-launch-grant

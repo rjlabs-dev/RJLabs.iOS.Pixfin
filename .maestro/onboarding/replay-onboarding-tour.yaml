@@ -1,0 +1,59 @@
+# Onboarding — driven via Settings → Help → "Replay onboarding tour", which presents the
+# same OnboardingView as a sheet WITHOUT touching `hasSeenOnboarding`. That makes it
+# non-destructive and repeatable (first-launch onboarding would need a state reset, since
+# this sim already has hasSeenOnboarding = true). Tapping the "Not Now" buttons skips the
+# two OS permission dialogs (HealthKit / Notifications), which are system-rendered.
+#
+# Exercises every onboarding accessibility identifier (AccessibilityID.Onboarding.*) — the
+# end-to-end validation that the ids resolve in Maestro.
+#
+# Run:  maestro test .maestro/onboarding/replay-onboarding-tour.yaml
+#
+appId: app.rjlabs.pixfin.dev
+---
+- launchApp
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      text: "Replay onboarding tour"
+    direction: DOWN
+- tapOn: "Replay onboarding tour"
+
+# --- Onboarding sheet now presented; walk the 5 screens by accessibility id ---
+# Assert a button first (proves the id selectors resolve), then the pager root anchor.
+- assertVisible:
+    id: "onboarding.concept.next"
+- assertVisible:
+    id: "onboarding"
+- tapOn:
+    id: "onboarding.concept.next"
+
+- assertVisible:
+    id: "onboarding.surface.next"
+- tapOn:
+    id: "onboarding.surface.next"
+
+- assertVisible:
+    id: "onboarding.depth.next"
+- tapOn:
+    id: "onboarding.depth.next"
+
+# HealthKit screen — both buttons present; tap "Not Now" (avoids the system Health sheet)
+- assertVisible:
+    id: "onboarding.health-kit.connect"
+- assertVisible:
+    id: "onboarding.health-kit.skip"
+- tapOn:
+    id: "onboarding.health-kit.skip"
+
+# Notifications screen — tap "Not Now" (avoids the system prompt) → onboarding completes
+- assertVisible:
+    id: "onboarding.notifications.allow"
+- assertVisible:
+    id: "onboarding.notifications.skip"
+- tapOn:
+    id: "onboarding.notifications.skip"
+
+# Completion dismisses the sheet → back on the Settings list
+- assertVisible: "Replay onboarding tour"
+- takeScreenshot: .maestro/screenshots/onboarding-validated
