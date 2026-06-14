@@ -359,6 +359,7 @@ struct ChartCard: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(titleKey, bundle: .module)
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             // Explicit division line ("Total 25,000 ÷ 7 = Avg 3,571")
             // makes the calculation literal — no ambiguity about where
             // the average comes from. ÷ and = render the same in every
@@ -422,11 +423,18 @@ struct ChartCard: View {
                 y: .value("Count", dayCount.count)
             )
             .foregroundStyle(.tint)
+            // VoiceOver reads each bar as "Tuesday, May 14: 1,234"; the card's
+            // header supplies the metric (Steps / Water).
+            .accessibilityLabel(Text(date(for: dayCount.day), format: .dateTime.weekday(.wide).month(.wide).day()))
+            .accessibilityValue(Text(verbatim: dayCount.count.formatted()))
             .annotation(position: .top, alignment: .center) {
                 if dayCount.count > 0 {
                     Text(dayCount.count.formatted())
                         .font(.caption2)
                         .foregroundStyle(.secondary)
+                        // Count is already in the bar's accessibilityValue —
+                        // hide the visual annotation so VoiceOver doesn't repeat it.
+                        .accessibilityHidden(true)
                 }
             }
         }
@@ -471,6 +479,7 @@ struct ConnectAppleHealthPrompt: View {
                 .accessibilityHidden(true)
             Text("Stats.ConnectHealth.Title", bundle: .module)
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             Text("Stats.ConnectHealth.Message", bundle: .module)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
