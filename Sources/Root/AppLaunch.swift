@@ -74,6 +74,13 @@ public enum AppLaunch {
             Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = nil }
             Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 0 }
         }
+        // Seat a fresh active tank so Tank e2e tests land straight on the active-tank layout.
+        // Runs after the reset above so it wins if both flags are set.
+        if UITestLaunchArgument.seedActiveTank.isEnabled, let tank = seededActiveTank() {
+            Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
+            Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = tank.tankOrdinal }
+            Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 0 }
+        }
         if UITestLaunchArgument.premiumEntitlement.isEnabled {
             Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .lifetime }
         }
@@ -97,6 +104,26 @@ public enum AppLaunch {
         let gallery = Shared(wrappedValue: [], .galleryRecords)
         guard gallery.wrappedValue.isEmpty else { return }
         gallery.withLock { $0 = MockGalleryRepository.seed }
+    }
+
+    /// A fresh, active (un-completed) tank for the `seedActiveTank` UI-test hook —
+    /// freshwater betta, day 1, no logs. Mirrors `TankFeature.beginNewTank`'s
+    /// construction (ordinal 1, water segments = stageCount − 1, steps segments =
+    /// the journey's). Returns nil only if the betta species isn't in the bundled
+    /// catalog (never in practice — defensive).
+    private static func seededActiveTank() -> Tank? {
+        guard let species = BundledSpeciesRepository.shared.species(id: "betta") else { return nil }
+        let journey = BundledJourneyRepository.shared.defaultJourney(for: .freshwater)
+        return Tank(
+            startedAt: .init(),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: species,
+            journeyID: journey.id,
+            waterSegmentsPerBar: max(1, species.stageCount - 1),
+            stepsSegmentsPerBar: journey.segmentsPerBar,
+            companionName: "Goldie"
+        )
     }
     #endif
 }

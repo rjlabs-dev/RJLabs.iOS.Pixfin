@@ -245,6 +245,7 @@ struct WaterLogContent: View {
                 historyList
             }
             .background(.background)
+            .accessibilityIdentifier(AccessibilityID.WaterLog.root)
             .navigationTitle(Text("WaterLog.Title", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -1,3 +1,4 @@
+import SharedUI
 import SwiftUI
 
 /// Two quick-stat pills surfaced in the top-right of the home tab. Each
@@ -19,6 +20,7 @@ struct QuickStatPillsView: View {
             pill(
                 count: creaturesRaised.formatted(),
                 accessibilityKey: "Tank.Pill.CreaturesRaised",
+                accessibilityID: AccessibilityID.Tank.creaturesPill,
                 icon: "fish.fill",
                 tint: .accentColor,
                 onTap: onCreaturesTap
@@ -26,6 +28,7 @@ struct QuickStatPillsView: View {
             pill(
                 count: daysActive.formatted(),
                 accessibilityKey: "Tank.Pill.DaysActive",
+                accessibilityID: AccessibilityID.Tank.daysPill,
                 icon: "calendar",
                 tint: .orange,
                 onTap: onDaysTap
@@ -36,6 +39,7 @@ struct QuickStatPillsView: View {
     private func pill(
         count: String,
         accessibilityKey: LocalizedStringKey,
+        accessibilityID: String,
         icon: String,
         tint: Color,
         onTap: @escaping () -> Void
@@ -65,5 +69,6 @@ struct QuickStatPillsView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(accessibilityKey, bundle: .module))
         .accessibilityValue(Text(verbatim: count))
+        .accessibilityIdentifier(accessibilityID)
     }
 }

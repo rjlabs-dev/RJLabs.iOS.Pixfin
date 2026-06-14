@@ -84,4 +84,37 @@ public enum AccessibilityID {
             }
         }
     }
+
+    /// `TankFeature` — the Home tab's active-tank layout (scene + bars + actions).
+    /// The empty-state CTA lives under `CreateTank.entry`; these cover the active tank.
+    public enum Tank {
+        /// Active-tank scroll container; assert visible to confirm a tank is shown.
+        public static let root = "tank.active"
+        /// Primary "Log water" CTA (quick-add, count-based).
+        public static let quickAddWater = "tank.quick-add-water"
+        /// Secondary "View logs" button — opens the WaterLog sheet.
+        public static let viewLogs = "tank.view-logs"
+        /// The water / steps progress bars. Each is a combined element whose label
+        /// carries the "N / M" count, so a test reads `.label` to assert progress moved.
+        public static let waterBar = "tank.bar.water"
+        public static let stepsBar = "tank.bar.steps"
+        /// In-scene speaker toggle (ambient sound on/off).
+        public static let soundToggle = "tank.sound-toggle"
+        /// Top-right quick-stat pills.
+        public static let creaturesPill = "tank.pill.creatures"
+        public static let daysPill = "tank.pill.days"
+        /// DEBUG-only "+5,000 steps" dev button (the only way to advance the steps
+        /// bar in a simulator with no HealthKit data).
+        public static let debugAddSteps = "tank.debug.add-steps"
+    }
+
+    /// `WaterLogFeature` — root anchor only, so a Tank test can assert the sheet opened.
+    public enum WaterLog {
+        public static let root = "water-log"
+    }
+
+    /// `StatsFeature` — root anchor only, so a Tank test can assert the sheet opened.
+    public enum Stats {
+        public static let root = "stats"
+    }
 }

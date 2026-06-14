@@ -981,6 +981,7 @@ private struct TankSoundToggle: View {
         .accessibilityLabel(
             Text(store.soundEnabled ? "Mute ambient sound" : "Play ambient sound", bundle: .module)
         )
+        .accessibilityIdentifier(AccessibilityID.Tank.soundToggle)
     }
 }
 
@@ -1012,6 +1013,7 @@ struct ActiveTankContent: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
         }
+        .accessibilityIdentifier(AccessibilityID.Tank.root)
     }
 
     // Pills sit on their own row right-aligned above the mood label so the
@@ -1065,10 +1067,12 @@ struct ActiveTankContent: View {
             QuickAddWaterButton {
                 store.send(.quickAddWaterTapped(.phone))
             }
+            .accessibilityIdentifier(AccessibilityID.Tank.quickAddWater)
             #if DEBUG
             DebugAddStepsButton {
                 store.send(.debugAddStepsTapped)
             }
+            .accessibilityIdentifier(AccessibilityID.Tank.debugAddSteps)
             DebugRemoveStepsButton {
                 store.send(.debugRemoveStepsTapped)
             }
@@ -1076,6 +1080,7 @@ struct ActiveTankContent: View {
             ViewLogsButton {
                 store.send(.viewWaterLogsTapped)
             }
+            .accessibilityIdentifier(AccessibilityID.Tank.viewLogs)
         }
     }
 }
@@ -1139,6 +1144,7 @@ struct CompletedTankContent: View {
                         theme: tank.companionSpecies.theme,
                         reduceMotion: store.reduceMotion
                     )
+                    .accessibilityHidden(true)
                 }
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 240, idealHeight: 280)
@@ -1227,6 +1233,7 @@ struct CompletedTankContent: View {
             Text("Tank.Completion.Hero", bundle: .module)
                 .font(.title.bold())
                 .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
             Text(verbatim: tank.companionName)
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(.tint)
@@ -1335,5 +1342,7 @@ private struct CompletionStatCell: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        // One element ("5, Days") instead of value + label as two VoiceOver stops.
+        .accessibilityElement(children: .combine)
     }
 }

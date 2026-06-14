@@ -275,6 +275,7 @@ struct StatsContent: View {
                 .padding(16)
             }
             .background(.background)
+            .accessibilityIdentifier(AccessibilityID.Stats.root)
             .navigationTitle(Text("Stats.Title", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

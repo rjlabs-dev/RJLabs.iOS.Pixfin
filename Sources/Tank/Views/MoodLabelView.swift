@@ -28,6 +28,9 @@ struct MoodLabelView: View {
         )
         .font(.subheadline)
         .foregroundStyle(.secondary)
+        // The "Day N · Stage" caption is the active tank's top textual anchor —
+        // expose it as a heading so VoiceOver users can orient via the rotor.
+        .accessibilityAddTraits(.isHeader)
     }
 
     /// Localized current growth-stage name. Stage names live in SharedUI's

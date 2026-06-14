@@ -21,6 +21,11 @@ public enum UITestLaunchArgument: String {
     /// flows start from the empty Tank with a fresh difficulty ramp.
     case resetTankState = "uitest-reset-tank-state"
 
+    /// Seed a fresh ACTIVE tank (freshwater betta, day 1, 0 logs, ordinal 1) into `currentTank`
+    /// so the Home tab opens straight onto the active-tank layout — lets Tank e2e tests exercise
+    /// the "tank exists" state directly, without walking the create flow first.
+    case seedActiveTank = "uitest-seed-active-tank"
+
     /// Seed a premium entitlement (`.lifetime`) so premium themes/journeys are unlocked
     /// without a real purchase.
     case premiumEntitlement = "uitest-premium-entitlement"

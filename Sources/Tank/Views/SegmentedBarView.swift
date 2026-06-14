@@ -1,3 +1,4 @@
+import SharedUI
 import SwiftUI
 
 /// Variable-width segmented progress bar shared by both the water and steps
@@ -64,6 +65,7 @@ struct WaterBarView: View {
                 .font(.title3)
                 .foregroundStyle(Color.blue)
                 .symbolRenderingMode(.hierarchical)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text("Tank.Bar.Water.Label", bundle: .module)
@@ -80,6 +82,11 @@ struct WaterBarView: View {
                 )
             }
         }
+        // One VoiceOver element — "Water, 7 / 15" — with the icon hidden above.
+        // The combined label also carries the count, so e2e reads `.label` to
+        // confirm a log advanced the bar.
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(AccessibilityID.Tank.waterBar)
     }
 }
 
@@ -101,6 +108,7 @@ struct StepsBarView: View {
                 .font(.title3)
                 .foregroundStyle(Color.green)
                 .symbolRenderingMode(.hierarchical)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text("Tank.Bar.Steps.Label", bundle: .module)
@@ -117,5 +125,7 @@ struct StepsBarView: View {
                 )
             }
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(AccessibilityID.Tank.stepsBar)
     }
 }

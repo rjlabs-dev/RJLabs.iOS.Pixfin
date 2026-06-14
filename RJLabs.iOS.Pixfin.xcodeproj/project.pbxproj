@@ -10,7 +10,6 @@
 		D9052D572F9EBADB00772B1C /* EntryPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9052D562F9EBAD900772B1C /* EntryPoint.swift */; };
 		D915DCB72FDE5B6E0098EC94 /* OnboardingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D915DCB62FDE5B6E0098EC94 /* OnboardingUITests.swift */; };
 		D926D4FF2FDF0B3500D70AD8 /* Models in Frameworks */ = {isa = PBXBuildFile; productRef = D926D4FE2FDF0B3500D70AD8 /* Models */; };
-		D926D5022FDF0B4C00D70AD8 /* PixfinUITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = D926D5012FDF0B4C00D70AD8 /* PixfinUITestCase.swift */; };
 		D926D5032FDF0B4C00D70AD8 /* CreateTankUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D926D5002FDF0B4C00D70AD8 /* CreateTankUITests.swift */; };
 		D9510BDB2FA4324F00A84B5E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D9510BD92FA4324F00A84B5E /* InfoPlist.xcstrings */; };
 		D9510BDE2FA4325900A84B5E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D9510BDC2FA4325900A84B5E /* InfoPlist.xcstrings */; };
@@ -30,6 +29,8 @@
 		D9D4249F2F9D775A00AA6E97 /* PixfinWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D4249E2F9D775A00AA6E97 /* PixfinWatchApp.swift */; };
 		D9D424A62F9D775B00AA6E97 /* PixfinWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = D9D4249C2F9D775A00AA6E97 /* PixfinWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D9D5193F2FDF34E700B0F727 /* PaywallUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D5193E2FDF34E700B0F727 /* PaywallUITests.swift */; };
+		D9D519412FDF3E4A00B0F727 /* PixfinUITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D519402FDF3E4A00B0F727 /* PixfinUITestCase.swift */; };
+		D9D519432FDF3E5600B0F727 /* TankUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9D519422FDF3E5600B0F727 /* TankUITests.swift */; };
 		D9FA3FE92FD4EBD600BB1C6F /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D9D424832F9D753F00AA6E97 /* WidgetKit.framework */; };
 		D9FA3FEA2FD4EBD600BB1C6F /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D9D424852F9D753F00AA6E97 /* SwiftUI.framework */; };
 		D9FA3FF52FD4EBD700BB1C6F /* PixfinWatchWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D9FA3FE82FD4EBD600BB1C6F /* PixfinWatchWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -109,7 +110,6 @@
 		D9052D562F9EBAD900772B1C /* EntryPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryPoint.swift; sourceTree = "<group>"; };
 		D915DCB62FDE5B6E0098EC94 /* OnboardingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingUITests.swift; sourceTree = "<group>"; };
 		D926D5002FDF0B4C00D70AD8 /* CreateTankUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateTankUITests.swift; sourceTree = "<group>"; };
-		D926D5012FDF0B4C00D70AD8 /* PixfinUITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixfinUITestCase.swift; sourceTree = "<group>"; };
 		D9436DF82F9D86FF0089792A /* Pixfin.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pixfin.entitlements; sourceTree = "<group>"; };
 		D9436DF92F9D87A70089792A /* PixfinWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWidget.entitlements; sourceTree = "<group>"; };
 		D9436DFA2F9D87C50089792A /* PixfinWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWatch.entitlements; sourceTree = "<group>"; };
@@ -136,6 +136,8 @@
 		D9D424B82F9D7D7F00AA6E97 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		D9D424B92F9D7D7F00AA6E97 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
 		D9D5193E2FDF34E700B0F727 /* PaywallUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallUITests.swift; sourceTree = "<group>"; };
+		D9D519402FDF3E4A00B0F727 /* PixfinUITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixfinUITestCase.swift; sourceTree = "<group>"; };
+		D9D519422FDF3E5600B0F727 /* TankUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TankUITests.swift; sourceTree = "<group>"; };
 		D9F6DAC42F9D6A87004E9E13 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
 		D9FA3FE82FD4EBD600BB1C6F /* PixfinWatchWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PixfinWatchWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9FA3FFB2FD4EDCF00BB1C6F /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
@@ -251,7 +253,8 @@
 				D926D5002FDF0B4C00D70AD8 /* CreateTankUITests.swift */,
 				D915DCB62FDE5B6E0098EC94 /* OnboardingUITests.swift */,
 				D9D5193E2FDF34E700B0F727 /* PaywallUITests.swift */,
-				D926D5012FDF0B4C00D70AD8 /* PixfinUITestCase.swift */,
+				D9D519402FDF3E4A00B0F727 /* PixfinUITestCase.swift */,
+				D9D519422FDF3E5600B0F727 /* TankUITests.swift */,
 			);
 			path = PixfinUITests;
 			sourceTree = "<group>";
@@ -642,7 +645,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D926D5022FDF0B4C00D70AD8 /* PixfinUITestCase.swift in Sources */,
+				D9D519412FDF3E4A00B0F727 /* PixfinUITestCase.swift in Sources */,
+				D9D519432FDF3E5600B0F727 /* TankUITests.swift in Sources */,
 				D926D5032FDF0B4C00D70AD8 /* CreateTankUITests.swift in Sources */,
 				D9D5193F2FDF34E700B0F727 /* PaywallUITests.swift in Sources */,
 				D915DCB72FDE5B6E0098EC94 /* OnboardingUITests.swift in Sources */,

@@ -27,7 +27,8 @@ class PixfinUITestCase: XCTestCase {
     @discardableResult
     func launch(onboardingSeen: Bool? = nil, resetTankState: Bool = false,
                 premium: Bool = false, freeTierSubscription: Bool = false,
-                restorePremium: Bool = false, failingPurchase: Bool = false) -> XCUIApplication {
+                restorePremium: Bool = false, failingPurchase: Bool = false,
+                seedActiveTank: Bool = false) -> XCUIApplication {
         var arguments: [String] = []
         if let onboardingSeen {
             // `true` is forced app-side (the argument domain won't coerce a Bool true through
@@ -51,6 +52,9 @@ class PixfinUITestCase: XCTestCase {
         }
         if failingPurchase {
             arguments += UITestLaunchArgument.failingPurchaseSubscriptionMock.launchArguments
+        }
+        if seedActiveTank {
+            arguments += UITestLaunchArgument.seedActiveTank.launchArguments
         }
         app.launchArguments = arguments
         app.launch()
