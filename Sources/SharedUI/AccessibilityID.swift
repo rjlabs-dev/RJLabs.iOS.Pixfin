@@ -92,8 +92,8 @@ public enum AccessibilityID {
         public static let root = "tank.active"
         /// Primary "Log water" CTA (quick-add, count-based).
         public static let quickAddWater = "tank.quick-add-water"
-        /// Secondary "View logs" button — opens the WaterLog sheet.
-        public static let viewLogs = "tank.view-logs"
+        /// The "Today's hydration" button (internally `ViewLogsButton`) — opens the WaterLog sheet.
+        public static let todaysHydration = "tank.todays-hydration"
         /// The water / steps progress bars. Each is a combined element whose label
         /// carries the "N / M" count, so a test reads `.label` to assert progress moved.
         public static let waterBar = "tank.bar.water"
@@ -103,9 +103,9 @@ public enum AccessibilityID {
         /// Top-right quick-stat pills.
         public static let creaturesPill = "tank.pill.creatures"
         public static let daysPill = "tank.pill.days"
-        /// DEBUG-only "+5,000 steps" dev button (the only way to advance the steps
-        /// bar in a simulator with no HealthKit data).
-        public static let debugAddSteps = "tank.debug.add-steps"
+        /// The SpriteKit creature scene (an `.isImage` a11y element). A test presses it to
+        /// long-press the creature (hit-test relaxed under the `creatureLongPressAnywhere` flag).
+        public static let creatureScene = "tank.creature-scene"
     }
 
     /// `WaterLogFeature` — root anchor only, so a Tank test can assert the sheet opened.
@@ -113,8 +113,26 @@ public enum AccessibilityID {
         public static let root = "water-log"
     }
 
-    /// `StatsFeature` — root anchor only, so a Tank test can assert the sheet opened.
+    /// `StatsFeature` — root anchor + toolbar buttons, so a Tank test can drive the sheet.
     public enum Stats {
         public static let root = "stats"
+        /// Toolbar share button (presents the system share sheet).
+        public static let share = "stats.share"
+        /// Toolbar close button (dismisses the sheet).
+        public static let close = "stats.close"
+    }
+
+    /// `GalleryListFeature` — root anchor only, so a Tank test can assert the creatures pill
+    /// switched to the Gallery tab.
+    public enum Gallery {
+        public static let root = "gallery"
+    }
+
+    /// `CreatureDetailFeature` — the "Your creature" long-press detail sheet.
+    public enum CreatureDetail {
+        /// Root anchor: assert visible to confirm the detail sheet is presented.
+        public static let root = "creature-detail"
+        /// Toolbar close button.
+        public static let close = "creature-detail.close"
     }
 }

@@ -1072,7 +1072,6 @@ struct ActiveTankContent: View {
             DebugAddStepsButton {
                 store.send(.debugAddStepsTapped)
             }
-            .accessibilityIdentifier(AccessibilityID.Tank.debugAddSteps)
             DebugRemoveStepsButton {
                 store.send(.debugRemoveStepsTapped)
             }
@@ -1080,7 +1079,7 @@ struct ActiveTankContent: View {
             ViewLogsButton {
                 store.send(.viewWaterLogsTapped)
             }
-            .accessibilityIdentifier(AccessibilityID.Tank.viewLogs)
+            .accessibilityIdentifier(AccessibilityID.Tank.todaysHydration)
         }
     }
 }

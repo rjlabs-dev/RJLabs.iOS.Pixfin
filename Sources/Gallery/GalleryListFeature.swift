@@ -200,6 +200,7 @@ public struct GalleryListView: View {
                 .padding(.vertical, 24)
         }
         .background(.background)
+        .accessibilityIdentifier(AccessibilityID.Gallery.root)
         .navigationTitle(Text("Gallery.Title", bundle: .module))
         .onLoad { store.send(.onLoad) }
     }

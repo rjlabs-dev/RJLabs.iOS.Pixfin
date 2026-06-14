@@ -80,6 +80,9 @@ public enum AppLaunch {
             Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
             Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = tank.tankOrdinal }
             Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 0 }
+            // Ambient sound is off by default — reset it so a persisted ON (from a prior run
+            // or a manual toggle) doesn't leak into the seeded test tank.
+            Shared(wrappedValue: false, .soundEnabled).withLock { $0 = false }
         }
         if UITestLaunchArgument.premiumEntitlement.isEnabled {
             Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .lifetime }

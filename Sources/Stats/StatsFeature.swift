@@ -283,6 +283,7 @@ struct StatsContent: View {
                     Button(role: .close) {
                         store.send(.closeTapped)
                     }
+                    .accessibilityIdentifier(AccessibilityID.Stats.close)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -291,6 +292,7 @@ struct StatsContent: View {
                         Image(systemName: "square.and.arrow.up")
                     }
                     .accessibilityLabel(Text("Stats.Share", bundle: .module))
+                    .accessibilityIdentifier(AccessibilityID.Stats.share)
                 }
             }
             .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))

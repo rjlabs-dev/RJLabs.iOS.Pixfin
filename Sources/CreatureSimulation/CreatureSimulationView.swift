@@ -62,6 +62,7 @@ public struct CreatureSimulationView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(creatureAccessibilityLabel)
         .accessibilityAddTraits(.isImage)
+        .accessibilityIdentifier(AccessibilityID.Tank.creatureScene)
         .sheet(
             item: $store.scope(
                 state: \.creatureDetail,

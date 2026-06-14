@@ -508,6 +508,7 @@ public struct SpeciesInfoSections: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Encyclopedia.Detail.DidYouKnow", bundle: .module)
                 .font(.title3.bold())
+                .accessibilityAddTraits(.isHeader)
 
             Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Description"))
                 .font(.body)
@@ -562,6 +563,7 @@ public struct SpeciesInfoSections: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(titleKey, bundle: .module)
                 .font(.title3.bold())
+                .accessibilityAddTraits(.isHeader)
 
             Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).\(field)"))
                 .font(.body)
@@ -576,6 +578,7 @@ public struct SpeciesInfoSections: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Encyclopedia.Detail.Stages", bundle: .module)
                 .font(.title3.bold())
+                .accessibilityAddTraits(.isHeader)
 
             VStack(alignment: .leading, spacing: 8) {
                 // Iterates the species's own stage list (variable per
@@ -619,6 +622,7 @@ private struct FactBullet: View {
             Image(systemName: "sparkle")
                 .font(.footnote)
                 .foregroundStyle(.tint)
+                .accessibilityHidden(true)
             Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(speciesID).Fact\(index)"))
                 .font(.body)
                 .foregroundStyle(.secondary)

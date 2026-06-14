@@ -705,7 +705,16 @@ final class TankScene: SKScene {
     }
 
     @objc private func handleLongPress(_ gr: UILongPressGestureRecognizer) {
-        guard gr.state == .began, touchHitsCreature(gr) else { return }
+        guard gr.state == .began else { return }
+        #if DEBUG
+        // UI tests can't reliably land a press on the drifting creature node, so this flag lets a
+        // long-press anywhere on the scene stand in for hitting the creature.
+        if UITestLaunchArgument.creatureLongPressAnywhere.isEnabled {
+            store?.send(.creatureLongPressed)
+            return
+        }
+        #endif
+        guard touchHitsCreature(gr) else { return }
         store?.send(.creatureLongPressed)
     }
 

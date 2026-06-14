@@ -26,6 +26,11 @@ public enum UITestLaunchArgument: String {
     /// the "tank exists" state directly, without walking the create flow first.
     case seedActiveTank = "uitest-seed-active-tank"
 
+    /// DEBUG: make a long-press *anywhere* on the creature scene present the creature-detail
+    /// sheet. The scene's normal hit-test requires landing on the drifting creature node, which a
+    /// fixed-coordinate UI-test press can't reliably hit; this flag relaxes it for the test.
+    case creatureLongPressAnywhere = "uitest-creature-long-press-anywhere"
+
     /// Seed a premium entitlement (`.lifetime`) so premium themes/journeys are unlocked
     /// without a real purchase.
     case premiumEntitlement = "uitest-premium-entitlement"

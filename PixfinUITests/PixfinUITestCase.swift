@@ -28,7 +28,7 @@ class PixfinUITestCase: XCTestCase {
     func launch(onboardingSeen: Bool? = nil, resetTankState: Bool = false,
                 premium: Bool = false, freeTierSubscription: Bool = false,
                 restorePremium: Bool = false, failingPurchase: Bool = false,
-                seedActiveTank: Bool = false) -> XCUIApplication {
+                seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false) -> XCUIApplication {
         var arguments: [String] = []
         if let onboardingSeen {
             // `true` is forced app-side (the argument domain won't coerce a Bool true through
@@ -55,6 +55,9 @@ class PixfinUITestCase: XCTestCase {
         }
         if seedActiveTank {
             arguments += UITestLaunchArgument.seedActiveTank.launchArguments
+        }
+        if creatureLongPressAnywhere {
+            arguments += UITestLaunchArgument.creatureLongPressAnywhere.launchArguments
         }
         app.launchArguments = arguments
         app.launch()
@@ -88,5 +91,32 @@ class PixfinUITestCase: XCTestCase {
             field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: existing.count))
         }
         field.typeText(text)
+    }
+
+    /// An element by identifier, type-agnostic — combined accessibility elements (a bar or pill
+    /// that merges its children) don't always surface as `.buttons`/`.staticTexts`, and root
+    /// anchors often sit on a `ScrollView`.
+    func element(_ id: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: id).firstMatch
+    }
+
+    /// Taps an element by id regardless of its type, scrolling it into view first. Use for
+    /// non-button targets (`tapButton` only resolves `.buttons`).
+    func tapAny(_ id: String, timeout: TimeInterval = 5,
+                file: StaticString = #filePath, line: UInt = #line) {
+        let el = element(id)
+        XCTAssertTrue(el.waitForExistence(timeout: timeout), "\(id) not found", file: file, line: line)
+        scrollIntoView(el)
+        el.tap()
+    }
+
+    /// Waits until `element`'s label differs from `old` — for controls that re-label
+    /// asynchronously after a tap (a progress readout, a toggle).
+    func assertLabelChanges(_ element: XCUIElement, from old: String, timeout: TimeInterval = 5,
+                            file: StaticString = #filePath, line: UInt = #line) {
+        let predicate = NSPredicate(format: "label != %@", old)
+        let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)],
+                                      timeout: timeout)
+        XCTAssertEqual(result, .completed, "label never changed from \"\(old)\"", file: file, line: line)
     }
 }

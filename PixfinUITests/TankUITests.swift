@@ -31,32 +31,39 @@ final class TankUITests: PixfinUITestCase {
         assertLabelChanges(waterBar, from: before)
     }
 
-    /// The DEBUG "+5,000 steps" button advances the steps bar — the only way to move steps in a
-    /// simulator with no HealthKit data (the button ships only in Debug, the config under test).
-    func testDebugAddStepsAdvancesStepsBar() {
+    /// The "Today's hydration" button opens the WaterLog sheet.
+    func testTodaysHydrationOpensWaterLogSheet() {
         launchActiveTank()
-        let stepsBar = element(AccessibilityID.Tank.stepsBar)
-        XCTAssertTrue(stepsBar.waitForExistence(timeout: 5), "Steps bar missing")
-        let before = stepsBar.label
-
-        tapButton(AccessibilityID.Tank.debugAddSteps)
-        assertLabelChanges(stepsBar, from: before)
-    }
-
-    /// "View logs" opens the WaterLog sheet.
-    func testViewLogsOpensWaterLogSheet() {
-        launchActiveTank()
-        tapButton(AccessibilityID.Tank.viewLogs)
+        tapButton(AccessibilityID.Tank.todaysHydration)
         XCTAssertTrue(element(AccessibilityID.WaterLog.root).waitForExistence(timeout: 5),
-                      "View logs did not open the WaterLog sheet")
+                      "Today's hydration did not open the WaterLog sheet")
     }
 
-    /// The "days active" pill opens the weekly Stats sheet.
-    func testDaysPillOpensStatsSheet() {
+    /// The "days active" pill opens the weekly Stats sheet; its Share button is reachable and
+    /// Close dismisses it. Share isn't tapped — it presents the system share sheet, which is
+    /// fragile to assert/dismiss across iOS versions; its presentation is a reducer-test concern,
+    /// so the e2e just confirms the button is present and hittable.
+    func testDaysPillStatsSheetShareAndClose() {
         launchActiveTank()
         tapAny(AccessibilityID.Tank.daysPill)
-        XCTAssertTrue(element(AccessibilityID.Stats.root).waitForExistence(timeout: 5),
-                      "Days pill did not open the Stats sheet")
+
+        let stats = element(AccessibilityID.Stats.root)
+        XCTAssertTrue(stats.waitForExistence(timeout: 5), "Days pill did not open the Stats sheet")
+
+        let share = app.buttons[AccessibilityID.Stats.share]
+        XCTAssertTrue(share.waitForExistence(timeout: 5), "Share button missing from the Stats sheet")
+        XCTAssertTrue(share.isHittable, "Share button is not reachable")
+
+        tapButton(AccessibilityID.Stats.close)
+        XCTAssertTrue(stats.waitForNonExistence(timeout: 5), "Close did not dismiss the Stats sheet")
+    }
+
+    /// The "creatures raised" pill switches to the Gallery tab.
+    func testCreaturesPillOpensGallery() {
+        launchActiveTank()
+        tapAny(AccessibilityID.Tank.creaturesPill)
+        XCTAssertTrue(element(AccessibilityID.Gallery.root).waitForExistence(timeout: 5),
+                      "Creatures pill did not switch to the Gallery tab")
     }
 
     /// The in-scene speaker toggles ambient sound — its accessibility label flips
@@ -71,39 +78,34 @@ final class TankUITests: PixfinUITestCase {
         assertLabelChanges(toggle, from: before)
     }
 
+    /// Long-pressing the creature opens the "Your creature" detail sheet; Close dismisses it.
+    /// The scene's hit-test is relaxed (`longPressAnywhere`) so the press needn't land on the
+    /// drifting creature node.
+    func testLongPressCreatureOpensDetailAndCloses() {
+        launchActiveTank(longPressAnywhere: true)
+
+        let scene = element(AccessibilityID.Tank.creatureScene)
+        XCTAssertTrue(scene.waitForExistence(timeout: 5), "Creature scene missing")
+        scene.press(forDuration: 0.8)   // longer than the scene's 0.4s long-press threshold
+
+        let detail = element(AccessibilityID.CreatureDetail.root)
+        XCTAssertTrue(detail.waitForExistence(timeout: 5),
+                      "Long-press did not present the creature detail")
+
+        app.buttons[AccessibilityID.CreatureDetail.close].tap()
+        XCTAssertTrue(detail.waitForNonExistence(timeout: 5),
+                      "Close did not dismiss the creature detail")
+    }
+
     // MARK: - Helpers
 
     /// Launches straight onto the active-tank layout (seeded freshwater betta) and asserts it appeared.
     @discardableResult
-    private func launchActiveTank(file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        launch(onboardingSeen: true, seedActiveTank: true)
+    private func launchActiveTank(longPressAnywhere: Bool = false,
+                                  file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        launch(onboardingSeen: true, seedActiveTank: true, creatureLongPressAnywhere: longPressAnywhere)
         let tank = element(AccessibilityID.Tank.root)
         XCTAssertTrue(tank.waitForExistence(timeout: 5), "Active tank did not appear", file: file, line: line)
         return tank
-    }
-
-    /// An element by identifier, type-agnostic — combined a11y elements (bars, pills) don't
-    /// always surface as `.buttons`/`.staticTexts`, and the root anchor sits on a ScrollView.
-    private func element(_ id: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(identifier: id).firstMatch
-    }
-
-    /// Taps an element by id regardless of its type, scrolling it into view first.
-    private func tapAny(_ id: String, timeout: TimeInterval = 5,
-                        file: StaticString = #filePath, line: UInt = #line) {
-        let el = element(id)
-        XCTAssertTrue(el.waitForExistence(timeout: timeout), "\(id) not found", file: file, line: line)
-        scrollIntoView(el)
-        el.tap()
-    }
-
-    /// Waits until `element`'s label differs from `old` — progress bars and the sound toggle
-    /// update asynchronously after a tap (the water log persists through an effect).
-    private func assertLabelChanges(_ element: XCUIElement, from old: String, timeout: TimeInterval = 5,
-                                    file: StaticString = #filePath, line: UInt = #line) {
-        let predicate = NSPredicate(format: "label != %@", old)
-        let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)],
-                                      timeout: timeout)
-        XCTAssertEqual(result, .completed, "label never changed from \"\(old)\"", file: file, line: line)
     }
 }

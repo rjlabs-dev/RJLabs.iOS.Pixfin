@@ -179,6 +179,7 @@ public struct CreatureDetailView: View {
                 .containerRelativeFrame(.horizontal)
             }
             .background(.background)
+            .accessibilityIdentifier(AccessibilityID.CreatureDetail.root)
             .navigationTitle(Text("CreatureDetail.Title", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -186,6 +187,7 @@ public struct CreatureDetailView: View {
                     Button(role: .close) {
                         store.send(.closeTapped)
                     }
+                    .accessibilityIdentifier(AccessibilityID.CreatureDetail.close)
                 }
             }
         }
@@ -231,6 +233,7 @@ struct CreatureDetailContent: View {
                 endPoint: .bottomTrailing
             )
             creatureArt
+                .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity)
         .frame(height: 240)
@@ -337,5 +340,7 @@ private struct StatCell: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        // One element ("5, Days") instead of value + label as two VoiceOver stops.
+        .accessibilityElement(children: .combine)
     }
 }
