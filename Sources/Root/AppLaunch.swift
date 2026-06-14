@@ -1,5 +1,7 @@
 import AppDependencies
+import Dependencies
 import Models
+import SharedUI
 import Sharing
 
 /// Launch-time bootstrap invoked once from the iOS `UIApplicationDelegate`.
@@ -11,9 +13,13 @@ import Sharing
 public enum AppLaunch {
 
     public static func bootstrap() {
+        #if DEBUG
+        prepareUITestDependencies()
+        #endif
         CrashReporter.start()
         normalizeCurrentTankStepsSnapshot()
         #if DEBUG
+        applyUITestOverrides()
         seedGalleryIfEmpty()
         #endif
     }
@@ -34,6 +40,33 @@ public enum AppLaunch {
     }
 
     #if DEBUG
+    /// XCUITest dependency overrides — MUST run before any `@Dependency` is resolved (hence
+    /// first in `bootstrap`). With `premiumEntitlement` set, swap in the lifetime subscription
+    /// mock so AppFeature's async StoreKit reconcile re-derives `.lifetime`; the real service
+    /// would re-derive the simulator's empty `currentEntitlements` and overwrite the seed below.
+    private static func prepareUITestDependencies() {
+        guard UITestLaunchArgument.premiumEntitlement.isEnabled else { return }
+        prepareDependencies { $0.subscriptionService = MockSubscriptionServicePaidLifetimeTier.shared }
+    }
+
+    /// XCUITest state overrides — the `@Shared` writes the argument domain can't reach.
+    /// `completeOnboarding` forces `hasSeenOnboarding` (a Bool the argument domain won't coerce
+    /// *true* through `@Shared(.appStorage)`); `resetTankState` clears the App-Group tank slices;
+    /// `premiumEntitlement` seeds `.lifetime` immediately so there's no "not premium" frame
+    /// before the reconcile lands on the same value.
+    private static func applyUITestOverrides() {
+        if UITestLaunchArgument.completeOnboarding.isEnabled {
+            Shared(wrappedValue: false, .appStorage("hasSeenOnboarding")).withLock { $0 = true }
+        }
+        if UITestLaunchArgument.resetTankState.isEnabled {
+            Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = nil }
+            Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 0 }
+        }
+        if UITestLaunchArgument.premiumEntitlement.isEnabled {
+            Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .lifetime }
+        }
+    }
+
     /// Dev only: the gallery slice is in-memory in DEBUG (resets each launch),
     /// so seed it with the 14-creature roster at launch so the gallery always
     /// opens onto a full set of sprites. Writing the value (rather than baking

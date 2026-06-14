@@ -4,24 +4,12 @@ import XCTest
 /// End-to-end onboarding tests (XCUITest): the first-launch scene, the skip and grant
 /// completion paths, and the Settings → Replay entry.
 ///
-/// First-launch state is **deterministic without an app-side hook**: passing
-/// `-hasSeenOnboarding NO` lands in the argument domain (the highest-precedence
-/// `UserDefaults` domain, which `@Shared(.appStorage(...))` reads), so onboarding is the
-/// initial scene regardless of persisted state. `-hasSeenOnboarding YES` starts the replay
-/// test at the main app (with a skip-through fallback in case the override doesn't take).
-/// The HealthKit/Notifications services are mocked in DEBUG, so the grant path advances
-/// without OS dialogs.
-///
-/// (The argument-domain trick only covers standard-`UserDefaults` flags. Stateful flows like
-/// create-tank live in the App-Group container and still need the planned `UITEST_*` hook.)
-final class OnboardingUITests: XCTestCase {
-
-    private var app: XCUIApplication!
-
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        app = XCUIApplication()
-    }
+/// Launch + element plumbing come from `PixfinUITestCase`. Determinism is via the argument
+/// domain — `launch(onboardingSeen:)` forces `hasSeenOnboarding` for the run (the
+/// highest-precedence `UserDefaults` domain that `@Shared(.appStorage)` reads), pinning the
+/// entry state regardless of persisted value. The HealthKit/Notifications services are mocked
+/// in DEBUG, so the grant path advances without OS dialogs.
+final class OnboardingUITests: PixfinUITestCase {
 
     // MARK: - Tests
 
@@ -62,15 +50,6 @@ final class OnboardingUITests: XCTestCase {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Settings → Replay did not open onboarding")
     }
 
-    // MARK: - Launch
-
-    /// Launches the app, forcing `hasSeenOnboarding` for this run via the argument domain
-    /// (highest-precedence `UserDefaults` domain) — deterministic, no app-side test hook.
-    private func launch(onboardingSeen: Bool) {
-        app.launchArguments = ["-hasSeenOnboarding", onboardingSeen ? "YES" : "NO"]
-        app.launch()
-    }
-
     // MARK: - Element shortcuts
 
     private var conceptNext: XCUIElement { app.buttons[AccessibilityID.Onboarding.conceptNext] }
@@ -83,8 +62,8 @@ final class OnboardingUITests: XCTestCase {
     private func walkPitchScreens() {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
-        tapNext(AccessibilityID.Onboarding.surfaceNext)
-        tapNext(AccessibilityID.Onboarding.depthNext)
+        tapButton(AccessibilityID.Onboarding.surfaceNext)
+        tapButton(AccessibilityID.Onboarding.depthNext)
     }
 
     /// From the first onboarding screen, completes onboarding by skipping both permissions.
@@ -115,26 +94,12 @@ final class OnboardingUITests: XCTestCase {
         replay.tap()
     }
 
-    // MARK: - Assertions / utilities
+    // MARK: - Assertions
 
     private func assertOnboardingDismissed(file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(
             conceptNext.waitForNonExistence(timeout: 5),
             "Onboarding did not dismiss after completion", file: file, line: line
         )
-    }
-
-    private func tapNext(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
-        let button = app.buttons[id]
-        XCTAssertTrue(button.waitForExistence(timeout: 5), "\(id) not visible", file: file, line: line)
-        button.tap()
-    }
-
-    private func scrollIntoView(_ element: XCUIElement, maxSwipes: Int = 6) {
-        var swipes = 0
-        while !element.isHittable && swipes < maxSwipes {
-            app.swipeUp()
-            swipes += 1
-        }
     }
 }

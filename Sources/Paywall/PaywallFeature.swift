@@ -271,6 +271,7 @@ public struct PaywallView: View {
                 PaywallScreenContent(store: store)
             }
             .background(.background)
+            .accessibilityIdentifier(AccessibilityID.Paywall.root)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) {

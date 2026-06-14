@@ -59,4 +59,10 @@ public enum AccessibilityID {
         public static let nameField = "create-tank.name.field"
         public static let nameConfirm = "create-tank.name.confirm"
     }
+
+    /// `Paywall` target — the premium subscription sheet.
+    public enum Paywall {
+        /// Root anchor: assert visible to confirm the paywall is presented.
+        public static let root = "paywall"
+    }
 }

@@ -1,0 +1,33 @@
+import Foundation
+
+/// Launch-argument flags that **DEBUG** builds honour to make XCUITest runs deterministic.
+///
+/// Shared between the app — which reads them in `AppLaunch.bootstrap()` under `#if DEBUG` —
+/// and the `PixfinUITests` target, which sets them via `XCUIApplication.launchArguments`, so
+/// the contract can't drift. Each flag is a `UserDefaults` key passed as `-<key> YES`, so it
+/// lands in `NSArgumentDomain` (highest-precedence, per-launch) — the same mechanism the
+/// onboarding suite uses for `hasSeenOnboarding`.
+///
+/// This covers the state the argument domain *can't* reach on its own: the App-Group file
+/// slices (`currentTank`, `lifetimeTanksStarted`, …) that survive a plain relaunch.
+public enum UITestLaunchArgument: String {
+
+    /// Force `hasSeenOnboarding = true` so the app lands on the main Tank screen, bypassing the
+    /// first-run pager. A reliable app-side write — the argument domain can't coerce a Bool
+    /// *true* through `@Shared(.appStorage)` (a string `YES` doesn't round-trip into a Bool).
+    case completeOnboarding = "uitest-complete-onboarding"
+
+    /// Clear the persisted tank slices (`currentTank`, `lifetimeTanksStarted`) so create-tank
+    /// flows start from the empty Tank with a fresh difficulty ramp.
+    case resetTankState = "uitest-reset-tank-state"
+
+    /// Seed a premium entitlement (`.lifetime`) so premium themes/journeys are unlocked
+    /// without a real purchase.
+    case premiumEntitlement = "uitest-premium-entitlement"
+
+    /// The `-<key> YES` pair to append to `XCUIApplication.launchArguments` (test side).
+    public var launchArguments: [String] { ["-\(rawValue)", "YES"] }
+
+    /// Whether this flag was set for the current process (app side, DEBUG).
+    public var isEnabled: Bool { UserDefaults.standard.bool(forKey: rawValue) }
+}

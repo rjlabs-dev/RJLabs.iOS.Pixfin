@@ -9,6 +9,9 @@
 /* Begin PBXBuildFile section */
 		D9052D572F9EBADB00772B1C /* EntryPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9052D562F9EBAD900772B1C /* EntryPoint.swift */; };
 		D915DCB72FDE5B6E0098EC94 /* OnboardingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D915DCB62FDE5B6E0098EC94 /* OnboardingUITests.swift */; };
+		D926D4FF2FDF0B3500D70AD8 /* Models in Frameworks */ = {isa = PBXBuildFile; productRef = D926D4FE2FDF0B3500D70AD8 /* Models */; };
+		D926D5022FDF0B4C00D70AD8 /* PixfinUITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = D926D5012FDF0B4C00D70AD8 /* PixfinUITestCase.swift */; };
+		D926D5032FDF0B4C00D70AD8 /* CreateTankUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D926D5002FDF0B4C00D70AD8 /* CreateTankUITests.swift */; };
 		D9510BDB2FA4324F00A84B5E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D9510BD92FA4324F00A84B5E /* InfoPlist.xcstrings */; };
 		D9510BDE2FA4325900A84B5E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D9510BDC2FA4325900A84B5E /* InfoPlist.xcstrings */; };
 		D95EDF392FA4293C00F3B2D8 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D95EDF372FA4293C00F3B2D8 /* InfoPlist.xcstrings */; };
@@ -104,6 +107,8 @@
 		D90071482FDA1B76009EF5CA /* Pixfin.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Pixfin.storekit; sourceTree = "<group>"; };
 		D9052D562F9EBAD900772B1C /* EntryPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryPoint.swift; sourceTree = "<group>"; };
 		D915DCB62FDE5B6E0098EC94 /* OnboardingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingUITests.swift; sourceTree = "<group>"; };
+		D926D5002FDF0B4C00D70AD8 /* CreateTankUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateTankUITests.swift; sourceTree = "<group>"; };
+		D926D5012FDF0B4C00D70AD8 /* PixfinUITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixfinUITestCase.swift; sourceTree = "<group>"; };
 		D9436DF82F9D86FF0089792A /* Pixfin.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pixfin.entitlements; sourceTree = "<group>"; };
 		D9436DF92F9D87A70089792A /* PixfinWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWidget.entitlements; sourceTree = "<group>"; };
 		D9436DFA2F9D87C50089792A /* PixfinWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWatch.entitlements; sourceTree = "<group>"; };
@@ -143,6 +148,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D926D4FF2FDF0B3500D70AD8 /* Models in Frameworks */,
 				D969994C2FDE420900BF3BF3 /* SharedUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -240,7 +246,9 @@
 			isa = PBXGroup;
 			children = (
 				D993A3552FDE452E00B65822 /* Configs */,
+				D926D5002FDF0B4C00D70AD8 /* CreateTankUITests.swift */,
 				D915DCB62FDE5B6E0098EC94 /* OnboardingUITests.swift */,
+				D926D5012FDF0B4C00D70AD8 /* PixfinUITestCase.swift */,
 			);
 			path = PixfinUITests;
 			sourceTree = "<group>";
@@ -374,6 +382,7 @@
 			name = PixfinUITests;
 			packageProductDependencies = (
 				D969994B2FDE420900BF3BF3 /* SharedUI */,
+				D926D4FE2FDF0B3500D70AD8 /* Models */,
 			);
 			productName = PixfinUITests;
 			productReference = D969993F2FDE404400BF3BF3 /* PixfinUITests.xctest */;
@@ -630,6 +639,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D926D5022FDF0B4C00D70AD8 /* PixfinUITestCase.swift in Sources */,
+				D926D5032FDF0B4C00D70AD8 /* CreateTankUITests.swift in Sources */,
 				D915DCB72FDE5B6E0098EC94 /* OnboardingUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1238,6 +1249,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		D926D4FE2FDF0B3500D70AD8 /* Models */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Models;
+		};
 		D969994B2FDE420900BF3BF3 /* SharedUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SharedUI;
