@@ -1,3 +1,4 @@
+import SharedUI
 import SwiftUI
 
 /// First-launch empty state. The user sees this until they tap the CTA which
@@ -48,6 +49,7 @@ struct EmptyStateView: View {
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
+        .accessibilityIdentifier(AccessibilityID.CreateTank.entry)
         .padding(.horizontal, 12)
     }
 }

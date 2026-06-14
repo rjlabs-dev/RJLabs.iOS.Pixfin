@@ -198,6 +198,7 @@ struct ThemePickerScreenContent: View {
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
         .disabled(!store.canContinue)
+        .accessibilityIdentifier(AccessibilityID.CreateTank.themeContinue)
     }
 }
 
@@ -253,6 +254,7 @@ private struct ThemeCell: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier(AccessibilityID.CreateTank.theme(theme))
     }
 
     private var themeIcon: some View {

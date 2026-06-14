@@ -1,0 +1,54 @@
+# Create-tank — happy path (Freshwater, free tier). Walks the full new-tank flow by id:
+# empty-state entry → theme → journey → species → naming → confirm, and asserts the tank
+# was created (the empty-state entry is gone afterward).
+#
+# STATE NOTE: this is a *stateful* flow. Confirming writes `currentTank` (an App-Group
+# file), so it is NOT idempotent on its own — a second run launches into the created tank
+# with no entry button. It assumes the app starts at the empty Tank (no current tank).
+# A DEBUG reset hook (clearing the App-Group slices) is what makes it repeatable; until
+# that lands, reset by reinstalling the Debug build or completing the tank.
+#
+# Uses plain `launchApp` (NOT clearState) so onboarding stays done and we land on the Tank.
+#
+# Run:  maestro test .maestro/create-tank/happy-path.yaml
+#
+appId: app.rjlabs.pixfin.dev
+---
+- launchApp
+
+# Empty-state entry → opens the new-tank flow
+- assertVisible:
+    id: "create-tank.entry"
+- tapOn:
+    id: "create-tank.entry"
+
+# Theme step — Freshwater is the free tier (no paywall)
+- assertVisible:
+    id: "create-tank.theme.freshwater"
+- tapOn:
+    id: "create-tank.theme.freshwater"
+- tapOn:
+    id: "create-tank.theme.continue"
+
+# Journey step — a Freshwater journey
+- tapOn:
+    id: "create-tank.journey.freshwater-drift"
+- tapOn:
+    id: "create-tank.journey.continue"
+
+# Species step — a Freshwater species
+- tapOn:
+    id: "create-tank.species.goldfish"
+- tapOn:
+    id: "create-tank.species.continue"
+
+# Naming step — confirm with the prefilled name (custom-name scenario is a separate flow)
+- assertVisible:
+    id: "create-tank.name.field"
+- tapOn:
+    id: "create-tank.name.confirm"
+
+# Tank created → the empty-state entry is gone
+- assertNotVisible:
+    id: "create-tank.entry"
+- takeScreenshot: .maestro/screenshots/create-tank-done

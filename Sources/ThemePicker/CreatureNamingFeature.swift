@@ -189,6 +189,7 @@ struct CreatureNamingScreenContent: View {
         .font(.title3)
         .multilineTextAlignment(.center)
         .submitLabel(.done)
+        .accessibilityIdentifier(AccessibilityID.CreateTank.nameField)
     }
 
     private var confirmButton: some View {
@@ -202,5 +203,6 @@ struct CreatureNamingScreenContent: View {
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
         .disabled(!store.canConfirm)
+        .accessibilityIdentifier(AccessibilityID.CreateTank.nameConfirm)
     }
 }

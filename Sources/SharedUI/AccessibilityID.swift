@@ -1,3 +1,5 @@
+import Models
+
 /// Stable accessibility identifiers consumed by the Maestro e2e UI tests in `.maestro/`.
 ///
 /// This registry mirrors the central analytics-id pattern: identifiers live in one place,
@@ -30,5 +32,31 @@ public enum AccessibilityID {
         /// Notifications permission screen.
         public static let notificationsAllow = "onboarding.notifications.allow"
         public static let notificationsSkip = "onboarding.notifications.skip"
+    }
+
+    /// `ThemePicker` target — the new-tank flow: theme → journey → species → naming.
+    /// Cell selectors are functions (the journey/species lists are catalog-driven, so
+    /// they're keyed by the item's stable `.id`); the fixed themes map centrally here.
+    public enum CreateTank {
+        /// The empty-state "Create your first tank" CTA on the Tank screen that opens the flow.
+        public static let entry = "create-tank.entry"
+
+        public static func theme(_ theme: SpeciesTheme) -> String {
+            switch theme {
+            case .freshwater:   "create-tank.theme.freshwater"
+            case .tropicalReef: "create-tank.theme.tropical-reef"
+            case .deepSea:      "create-tank.theme.deep-sea"
+            }
+        }
+        public static let themeContinue = "create-tank.theme.continue"
+
+        public static func journey(_ id: String) -> String { "create-tank.journey.\(id)" }
+        public static let journeyContinue = "create-tank.journey.continue"
+
+        public static func species(_ id: String) -> String { "create-tank.species.\(id)" }
+        public static let speciesContinue = "create-tank.species.continue"
+
+        public static let nameField = "create-tank.name.field"
+        public static let nameConfirm = "create-tank.name.confirm"
     }
 }

@@ -226,6 +226,7 @@ struct JourneyPickerScreenContent: View {
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
         .disabled(!store.canContinue)
+        .accessibilityIdentifier(AccessibilityID.CreateTank.journeyContinue)
     }
 }
 
@@ -281,6 +282,7 @@ private struct JourneyCell: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier(AccessibilityID.CreateTank.journey(journey.id))
     }
 
     private var journeyIcon: some View {

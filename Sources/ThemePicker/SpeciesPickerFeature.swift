@@ -189,6 +189,7 @@ struct SpeciesPickerScreenContent: View {
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
         .disabled(!store.canContinue)
+        .accessibilityIdentifier(AccessibilityID.CreateTank.speciesContinue)
     }
 }
 
@@ -237,6 +238,7 @@ private struct SpeciesCell: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier(AccessibilityID.CreateTank.species(species.id))
     }
 
     @ViewBuilder
