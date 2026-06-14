@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		D9052D572F9EBADB00772B1C /* EntryPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9052D562F9EBAD900772B1C /* EntryPoint.swift */; };
+		D9478EA72FDE4A6700248C56 /* OnboardingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9478EA62FDE4A6700248C56 /* OnboardingUITests.swift */; };
 		D9510BDB2FA4324F00A84B5E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D9510BD92FA4324F00A84B5E /* InfoPlist.xcstrings */; };
 		D9510BDE2FA4325900A84B5E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D9510BDC2FA4325900A84B5E /* InfoPlist.xcstrings */; };
 		D95EDF392FA4293C00F3B2D8 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D95EDF372FA4293C00F3B2D8 /* InfoPlist.xcstrings */; };
@@ -107,6 +108,7 @@
 		D9436DF82F9D86FF0089792A /* Pixfin.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pixfin.entitlements; sourceTree = "<group>"; };
 		D9436DF92F9D87A70089792A /* PixfinWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWidget.entitlements; sourceTree = "<group>"; };
 		D9436DFA2F9D87C50089792A /* PixfinWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWatch.entitlements; sourceTree = "<group>"; };
+		D9478EA62FDE4A6700248C56 /* OnboardingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingUITests.swift; sourceTree = "<group>"; };
 		D9510BD92FA4324F00A84B5E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		D9510BDC2FA4325900A84B5E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		D95EDF372FA4293C00F3B2D8 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
@@ -215,12 +217,12 @@
 		D962717D2F9CFC1A00CD962C = {
 			isa = PBXGroup;
 			children = (
-				D969994A2FDE408900BF3BF3 /* PixfinUITests */,
 				D9F6DAC42F9D6A87004E9E13 /* Package.swift */,
-				D9FA40012FD4EDCF00BB1C6F /* WatchWidget */,
 				D9F6DAE02F9D6DB6004E9E13 /* App */,
 				D9D424AB2F9D791100AA6E97 /* Watch */,
+				D9FA40012FD4EDCF00BB1C6F /* WatchWidget */,
 				D9D424972F9D764600AA6E97 /* Widget */,
+				D969994A2FDE408900BF3BF3 /* PixfinUITests */,
 				D9D424822F9D753F00AA6E97 /* Frameworks */,
 				D96271872F9CFC1A00CD962C /* Products */,
 			);
@@ -242,6 +244,7 @@
 			isa = PBXGroup;
 			children = (
 				D993A3552FDE452E00B65822 /* Configs */,
+				D9478EA62FDE4A6700248C56 /* OnboardingUITests.swift */,
 				D96999412FDE404400BF3BF3 /* PixfinUITests.swift */,
 				D96999432FDE404400BF3BF3 /* PixfinUITestsLaunchTests.swift */,
 			);
@@ -632,6 +635,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D9478EA72FDE4A6700248C56 /* OnboardingUITests.swift in Sources */,
 				D96999442FDE404400BF3BF3 /* PixfinUITestsLaunchTests.swift in Sources */,
 				D96999422FDE404400BF3BF3 /* PixfinUITests.swift in Sources */,
 			);

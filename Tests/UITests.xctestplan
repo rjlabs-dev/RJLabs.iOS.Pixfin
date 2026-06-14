@@ -1,0 +1,24 @@
+{
+  "configurations" : [
+    {
+      "id" : "9F8E7D6C-5B4A-4039-8271-605F4E3D2C1B",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:RJLabs.iOS.Pixfin.xcodeproj",
+        "identifier" : "D969993E2FDE404400BF3BF3",
+        "name" : "PixfinUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

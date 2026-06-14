@@ -33,20 +33,10 @@
             reference = "container:Tests/AllTests.xctestplan"
             default = "YES">
          </TestPlanReference>
+         <TestPlanReference
+            reference = "container:Tests/UITests.xctestplan">
+         </TestPlanReference>
       </TestPlans>
-      <Testables>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "D969993E2FDE404400BF3BF3"
-               BuildableName = "PixfinUITests.xctest"
-               BlueprintName = "PixfinUITests"
-               ReferencedContainer = "container:RJLabs.iOS.Pixfin.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-      </Testables>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"
