@@ -292,6 +292,30 @@
         }
       }
     },
+    "WaterReminders.Row.Time" : {
+      "comment" : "VoiceOver label for the time picker on a reminder row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder time"
+          }
+        }
+      }
+    },
+    "WaterReminders.Row.Toggle" : {
+      "comment" : "VoiceOver label for the on/off toggle on a reminder row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder enabled"
+          }
+        }
+      }
+    },
     "WaterReminders.SoftCap.Footer" : {
       "comment" : "Footer text shown when the user is approaching the iOS 64-pending-notifications limit",
       "extractionState" : "manual",

@@ -425,6 +425,7 @@ struct WaterRemindersContent: View {
                 Text("WaterReminders.AuthRequired.Title", bundle: .module)
                     .font(.headline)
                     .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
 
                 Text("WaterReminders.AuthRequired.Subtitle", bundle: .module)
                     .font(.subheadline)
@@ -435,14 +436,18 @@ struct WaterRemindersContent: View {
             Button {
                 store.send(.requestAuthTapped)
             } label: {
-                if store.isRequestingAuth {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                } else {
-                    Text("WaterReminders.AuthRequired.CTA", bundle: .module)
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                }
+                // Keep the label present (hidden, not removed) while requesting, with the spinner
+                // overlaid — a conditional ProgressView/Text label goes nameless for VoiceOver
+                // mid-request. Mirrors the WaterLog Log button.
+                Text("WaterReminders.AuthRequired.CTA", bundle: .module)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .opacity(store.isRequestingAuth ? 0 : 1)
+                    .overlay {
+                        if store.isRequestingAuth {
+                            ProgressView()
+                        }
+                    }
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
@@ -489,6 +494,9 @@ private struct ReminderRow: View {
                 displayedComponents: .hourAndMinute
             )
             .labelsHidden()
+            // .labelsHidden() strips the accessibility name too; restore one so VoiceOver
+            // doesn't read a bare "Time Picker".
+            .accessibilityLabel(Text("WaterReminders.Row.Time", bundle: .module))
             .disabled(!isEnabled || !reminder.isEnabled)
 
             Spacer()
@@ -501,6 +509,9 @@ private struct ReminderRow: View {
                 )
             )
             .labelsHidden()
+            // Without a label the toggle is an unnamed switch to VoiceOver ("on"/"off" with no
+            // context); name what it controls so its state reads as "Reminder enabled, on".
+            .accessibilityLabel(Text("WaterReminders.Row.Toggle", bundle: .module))
             .disabled(!isEnabled)
         }
     }
