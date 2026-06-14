@@ -457,7 +457,7 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 ### 3.11 — Accessibility baseline
 - **Source:** DWA "with declining eyesight I'd love for the numbers to be darker" (5★ user)
 - Dynamic Type support
-- VoiceOver labels for tank state ("Coral 60% complete, 3 rare fish present")
+- **VoiceOver** — every screen reads correctly: decorative art `.accessibilityHidden`, all controls labeled (including transient loading states), screen titles exposed as headings, and focus follows in-place navigation. Tank state is surfaced through the SwiftUI chrome layered over the VoiceOver-opaque SpriteKit scene ("Coral 60% complete, 3 rare fish present"). Authoring conventions in TCA.md §6.9.
 - High-contrast mode
 
 ### 3.12 — Creature naming

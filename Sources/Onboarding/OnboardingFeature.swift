@@ -265,6 +265,10 @@ public struct OnboardingView: View {
 
     @Bindable var store: StoreOf<OnboardingFeature>
 
+    /// Moves VoiceOver focus to the current page's title when the step changes, so
+    /// advancing the pager announces the new screen instead of leaving focus behind.
+    @AccessibilityFocusState private var focusedStep: OnboardingFeature.Step?
+
     public init(store: StoreOf<OnboardingFeature>) {
         self.store = store
     }
@@ -277,6 +281,8 @@ public struct OnboardingView: View {
                 subtitleKey: "Onboarding.Concept.Subtitle",
                 primaryKey: "Onboarding.Common.Next",
                 primaryID: AccessibilityID.Onboarding.conceptNext,
+                step: .concept,
+                focusedStep: $focusedStep,
                 primaryAction: { store.send(.nextTapped) }
             )
             .tag(OnboardingFeature.Step.concept)
@@ -287,6 +293,8 @@ public struct OnboardingView: View {
                 subtitleKey: "Onboarding.Surface.Subtitle",
                 primaryKey: "Onboarding.Common.Next",
                 primaryID: AccessibilityID.Onboarding.surfaceNext,
+                step: .surface,
+                focusedStep: $focusedStep,
                 primaryAction: { store.send(.nextTapped) }
             )
             .tag(OnboardingFeature.Step.surface)
@@ -297,20 +305,26 @@ public struct OnboardingView: View {
                 subtitleKey: "Onboarding.Depth.Subtitle",
                 primaryKey: "Onboarding.Common.Next",
                 primaryID: AccessibilityID.Onboarding.depthNext,
+                step: .depth,
+                focusedStep: $focusedStep,
                 primaryAction: { store.send(.nextTapped) }
             )
             .tag(OnboardingFeature.Step.depth)
 
-            OnboardingHealthKitScreen(store: store)
+            OnboardingHealthKitScreen(store: store, focusedStep: $focusedStep)
                 .tag(OnboardingFeature.Step.healthKit)
 
-            OnboardingNotificationsScreen(store: store)
+            OnboardingNotificationsScreen(store: store, focusedStep: $focusedStep)
                 .tag(OnboardingFeature.Step.notifications)
         }
         .tabViewStyle(.page(indexDisplayMode: .always))
         .indexViewStyle(.page(backgroundDisplayMode: .always))
         .background(.background)
         .accessibilityIdentifier(AccessibilityID.Onboarding.root)
+        .onChange(of: store.step) { _, newStep in
+            // Move VoiceOver focus to the newly shown screen's title on page change.
+            focusedStep = newStep
+        }
         .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
         .onLoad { store.send(.onLoad) }
     }
@@ -325,6 +339,8 @@ private struct OnboardingPitchScreen: View {
     let subtitleKey: LocalizedStringKey
     let primaryKey: LocalizedStringKey
     let primaryID: String
+    let step: OnboardingFeature.Step
+    var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
     let primaryAction: () -> Void
 
     var body: some View {
@@ -341,6 +357,8 @@ private struct OnboardingPitchScreen: View {
                 Text(titleKey, bundle: .module)
                     .font(.largeTitle.bold())
                     .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused(focusedStep, equals: step)
 
                 Text(subtitleKey, bundle: .module)
                     .font(.body)
@@ -368,6 +386,7 @@ private struct OnboardingPitchScreen: View {
 private struct OnboardingHealthKitScreen: View {
 
     @Bindable var store: StoreOf<OnboardingFeature>
+    var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
 
     var body: some View {
         VStack(spacing: 24) {
@@ -383,6 +402,8 @@ private struct OnboardingHealthKitScreen: View {
                 Text("Onboarding.HealthKit.Title", bundle: .module)
                     .font(.largeTitle.bold())
                     .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused(focusedStep, equals: .healthKit)
 
                 Text("Onboarding.HealthKit.Subtitle", bundle: .module)
                     .font(.body)
@@ -408,6 +429,7 @@ private struct OnboardingHealthKitScreen: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(store.isRequestingPermission)
+                .accessibilityLabel(Text("Onboarding.HealthKit.Connect", bundle: .module))
                 .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitConnect)
 
                 Button {
@@ -429,6 +451,7 @@ private struct OnboardingHealthKitScreen: View {
 private struct OnboardingNotificationsScreen: View {
 
     @Bindable var store: StoreOf<OnboardingFeature>
+    var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
 
     var body: some View {
         VStack(spacing: 24) {
@@ -444,6 +467,8 @@ private struct OnboardingNotificationsScreen: View {
                 Text("Onboarding.Notifications.Title", bundle: .module)
                     .font(.largeTitle.bold())
                     .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused(focusedStep, equals: .notifications)
 
                 Text("Onboarding.Notifications.Subtitle", bundle: .module)
                     .font(.body)
@@ -469,6 +494,7 @@ private struct OnboardingNotificationsScreen: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(store.isRequestingPermission)
+                .accessibilityLabel(Text("Onboarding.Notifications.Allow", bundle: .module))
                 .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsAllow)
 
                 Button {
