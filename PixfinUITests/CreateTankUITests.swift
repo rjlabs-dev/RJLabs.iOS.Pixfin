@@ -5,7 +5,7 @@ import XCTest
 /// End-to-end create-tank flows (XCUITest): each starts from the empty Tank (DEBUG tank-state
 /// reset) and walks theme → journey → species → naming, asserting the tank is created. Premium
 /// themes (Tropical Reef, Deep Sea) require a seeded entitlement; on the free tier they open
-/// the paywall instead of advancing.
+/// the paywall instead of advancing. Each picker step selects a non-default option.
 final class CreateTankUITests: PixfinUITestCase {
 
     /// Freshwater is the free tier — no entitlement needed.
@@ -26,6 +26,22 @@ final class CreateTankUITests: PixfinUITestCase {
         createTank(theme: .deepSea, journeyID: "bioluminescent-drift", speciesID: "giant-squid")
     }
 
+    /// Naming step auto-focuses the field, so the keyboard is up on open with no tap; clear the
+    /// prefilled name, type a custom one, and confirm. The naming screen is a `ScrollView`, so
+    /// `tapButton`'s scroll-into-view reaches Confirm even though the keyboard covers it.
+    func testCreateTankWithCustomName() {
+        launch(onboardingSeen: true, resetTankState: true)
+        walkToNaming(theme: .freshwater, journeyID: "quiet-pond", speciesID: "betta")
+
+        // The step auto-focuses the field → keyboard is up without any tap.
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
+                      "Naming step did not auto-focus the field / raise the keyboard")
+        clearAndType(app.textFields[AccessibilityID.CreateTank.nameField], "Sir Bubbles")
+
+        tapButton(AccessibilityID.CreateTank.nameConfirm)
+        assertTankCreated()
+    }
+
     /// On the free tier, tapping a premium theme opens the paywall instead of advancing.
     func testPremiumThemeOpensPaywallOnFreeTier() {
         launch(onboardingSeen: true, resetTankState: true)  // free tier — no entitlement seeded
@@ -40,27 +56,33 @@ final class CreateTankUITests: PixfinUITestCase {
                        "Should not have advanced past the theme step")
     }
 
-    // MARK: - Helper
+    // MARK: - Helpers
 
-    /// Walks the full new-tank flow for `theme` (selecting `journeyID` + `speciesID`) and
-    /// asserts the tank was created — the empty-state entry CTA disappears.
-    private func createTank(theme: SpeciesTheme, journeyID: String, speciesID: String,
-                            file: StaticString = #filePath, line: UInt = #line) {
+    /// Walks entry → theme → journey → species (selecting `journeyID` + `speciesID`), leaving the
+    /// naming step showing.
+    private func walkToNaming(theme: SpeciesTheme, journeyID: String, speciesID: String,
+                              file: StaticString = #filePath, line: UInt = #line) {
         tapButton(AccessibilityID.CreateTank.entry)
-
         tapButton(AccessibilityID.CreateTank.theme(theme))
         tapButton(AccessibilityID.CreateTank.themeContinue)
-
         tapButton(AccessibilityID.CreateTank.journey(journeyID))
         tapButton(AccessibilityID.CreateTank.journeyContinue)
-
         tapButton(AccessibilityID.CreateTank.species(speciesID))
         tapButton(AccessibilityID.CreateTank.speciesContinue)
+        XCTAssertTrue(app.textFields[AccessibilityID.CreateTank.nameField].waitForExistence(timeout: 5),
+                      "Name field not shown", file: file, line: line)
+    }
 
-        let nameField = app.textFields[AccessibilityID.CreateTank.nameField]
-        XCTAssertTrue(nameField.waitForExistence(timeout: 5), "Name field not shown", file: file, line: line)
+    /// Walks the full flow and confirms with the prefilled name, then asserts creation.
+    private func createTank(theme: SpeciesTheme, journeyID: String, speciesID: String,
+                            file: StaticString = #filePath, line: UInt = #line) {
+        walkToNaming(theme: theme, journeyID: journeyID, speciesID: speciesID, file: file, line: line)
         tapButton(AccessibilityID.CreateTank.nameConfirm)
+        assertTankCreated(file: file, line: line)
+    }
 
+    /// The empty-state entry CTA disappears once a tank exists.
+    private func assertTankCreated(file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(
             app.buttons[AccessibilityID.CreateTank.entry].waitForNonExistence(timeout: 5),
             "Tank was not created — entry CTA still present", file: file, line: line

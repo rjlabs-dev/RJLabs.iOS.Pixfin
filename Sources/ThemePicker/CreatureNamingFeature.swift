@@ -134,6 +134,9 @@ struct CreatureNamingScreenContent: View {
 
     @Bindable var store: StoreOf<CreatureNamingFeature>
 
+    /// Auto-focuses the name field so the keyboard is up the moment the step opens.
+    @FocusState private var isNameFocused: Bool
+
     var body: some View {
         VStack(spacing: 28) {
             header
@@ -142,6 +145,14 @@ struct CreatureNamingScreenContent: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 24)
+        .onAppear {
+            // Focus a beat after the push so the keyboard reliably animates in — setting
+            // @FocusState mid-transition is dropped by SwiftUI on a freshly pushed screen.
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(350))
+                isNameFocused = true
+            }
+        }
     }
 
     private var header: some View {
@@ -189,6 +200,7 @@ struct CreatureNamingScreenContent: View {
         .font(.title3)
         .multilineTextAlignment(.center)
         .submitLabel(.done)
+        .focused($isNameFocused)
         .accessibilityIdentifier(AccessibilityID.CreateTank.nameField)
     }
 

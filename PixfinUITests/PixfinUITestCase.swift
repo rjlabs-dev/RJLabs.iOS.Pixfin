@@ -61,4 +61,13 @@ class PixfinUITestCase: XCTestCase {
             swipes += 1
         }
     }
+
+    /// Clears an already-focused text `field` and types `text`.
+    func clearAndType(_ field: XCUIElement, _ text: String) {
+        let existing = (field.value as? String) ?? ""
+        if !existing.isEmpty {
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: existing.count))
+        }
+        field.typeText(text)
+    }
 }
