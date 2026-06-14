@@ -1,12 +1,14 @@
 import Models
 
-/// Stable accessibility identifiers consumed by the Maestro e2e UI tests in `.maestro/`.
+/// Stable accessibility identifiers consumed by the e2e UI tests — the Maestro flows in
+/// `.maestro/` and the XCUITest suite in `PixfinUITests/`.
 ///
 /// This registry mirrors the central analytics-id pattern: identifiers live in one place,
 /// namespaced per feature, rather than being declared ad-hoc inside feature targets. The
-/// **raw string values are the contract with the Maestro flow YAML** — flows reference
-/// these exact strings, so changing a shipped value breaks the flow that depends on it
-/// (treat them as frozen, same rule as analytics ids and `Species.id`).
+/// **raw string values are a frozen contract**: the Maestro YAML hardcodes them (change a
+/// shipped value and you break the flow that depends on it — same rule as analytics ids
+/// and `Species.id`). The XCUITest suite references these constants directly, so it moves
+/// with renames automatically.
 ///
 /// Identifiers are invisible to users and to snapshot tests — an `accessibilityIdentifier`
 /// changes nothing visual; it only surfaces to the accessibility / automation layer.

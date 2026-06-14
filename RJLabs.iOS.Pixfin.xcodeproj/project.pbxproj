@@ -8,12 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		D9052D572F9EBADB00772B1C /* EntryPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9052D562F9EBAD900772B1C /* EntryPoint.swift */; };
-		D9478EA72FDE4A6700248C56 /* OnboardingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9478EA62FDE4A6700248C56 /* OnboardingUITests.swift */; };
+		D915DCB72FDE5B6E0098EC94 /* OnboardingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D915DCB62FDE5B6E0098EC94 /* OnboardingUITests.swift */; };
 		D9510BDB2FA4324F00A84B5E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D9510BD92FA4324F00A84B5E /* InfoPlist.xcstrings */; };
 		D9510BDE2FA4325900A84B5E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D9510BDC2FA4325900A84B5E /* InfoPlist.xcstrings */; };
 		D95EDF392FA4293C00F3B2D8 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D95EDF372FA4293C00F3B2D8 /* InfoPlist.xcstrings */; };
-		D96999422FDE404400BF3BF3 /* PixfinUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D96999412FDE404400BF3BF3 /* PixfinUITests.swift */; };
-		D96999442FDE404400BF3BF3 /* PixfinUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D96999432FDE404400BF3BF3 /* PixfinUITestsLaunchTests.swift */; };
 		D969994C2FDE420900BF3BF3 /* SharedUI in Frameworks */ = {isa = PBXBuildFile; productRef = D969994B2FDE420900BF3BF3 /* SharedUI */; };
 		D98604C12FCA589A007A4837 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = D98604BF2FCA589A007A4837 /* AppIcon.icon */; };
 		D98604C52FCA5CDD007A4837 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = D98604BF2FCA589A007A4837 /* AppIcon.icon */; };
@@ -105,16 +103,14 @@
 /* Begin PBXFileReference section */
 		D90071482FDA1B76009EF5CA /* Pixfin.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Pixfin.storekit; sourceTree = "<group>"; };
 		D9052D562F9EBAD900772B1C /* EntryPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryPoint.swift; sourceTree = "<group>"; };
+		D915DCB62FDE5B6E0098EC94 /* OnboardingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingUITests.swift; sourceTree = "<group>"; };
 		D9436DF82F9D86FF0089792A /* Pixfin.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pixfin.entitlements; sourceTree = "<group>"; };
 		D9436DF92F9D87A70089792A /* PixfinWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWidget.entitlements; sourceTree = "<group>"; };
 		D9436DFA2F9D87C50089792A /* PixfinWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PixfinWatch.entitlements; sourceTree = "<group>"; };
-		D9478EA62FDE4A6700248C56 /* OnboardingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingUITests.swift; sourceTree = "<group>"; };
 		D9510BD92FA4324F00A84B5E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		D9510BDC2FA4325900A84B5E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		D95EDF372FA4293C00F3B2D8 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		D969993F2FDE404400BF3BF3 /* PixfinUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PixfinUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		D96999412FDE404400BF3BF3 /* PixfinUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixfinUITests.swift; sourceTree = "<group>"; };
-		D96999432FDE404400BF3BF3 /* PixfinUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixfinUITestsLaunchTests.swift; sourceTree = "<group>"; };
 		D96FA46D2F9D725900F132C1 /* Pixfin.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pixfin.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D98604BF2FCA589A007A4837 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		D993A3532FDE452E00B65822 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
@@ -244,9 +240,7 @@
 			isa = PBXGroup;
 			children = (
 				D993A3552FDE452E00B65822 /* Configs */,
-				D9478EA62FDE4A6700248C56 /* OnboardingUITests.swift */,
-				D96999412FDE404400BF3BF3 /* PixfinUITests.swift */,
-				D96999432FDE404400BF3BF3 /* PixfinUITestsLaunchTests.swift */,
+				D915DCB62FDE5B6E0098EC94 /* OnboardingUITests.swift */,
 			);
 			path = PixfinUITests;
 			sourceTree = "<group>";
@@ -486,6 +480,7 @@
 				TargetAttributes = {
 					D969993E2FDE404400BF3BF3 = {
 						CreatedOnToolsVersion = 26.5;
+						LastSwiftMigration = 2650;
 						TestTargetID = D96FA4592F9D725900F132C1;
 					};
 					D9D424802F9D753F00AA6E97 = {
@@ -635,9 +630,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D9478EA72FDE4A6700248C56 /* OnboardingUITests.swift in Sources */,
-				D96999442FDE404400BF3BF3 /* PixfinUITestsLaunchTests.swift in Sources */,
-				D96999422FDE404400BF3BF3 /* PixfinUITests.swift in Sources */,
+				D915DCB72FDE5B6E0098EC94 /* OnboardingUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -817,6 +810,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = D993A3532FDE452E00B65822 /* Debug.xcconfig */;
 			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = X7M6HT33YR;
@@ -832,6 +826,7 @@
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -843,6 +838,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = D993A3542FDE452E00B65822 /* Release.xcconfig */;
 			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = X7M6HT33YR;
