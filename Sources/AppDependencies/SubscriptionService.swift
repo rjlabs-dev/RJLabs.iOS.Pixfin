@@ -380,3 +380,60 @@ public struct MockSubscriptionServicePaidMonthlyTier: SubscriptionService {
         }
     }
 }
+
+/// Starts free, but "Restore Purchases" recovers a premium (lifetime) entitlement in-process —
+/// models a prior purchase made on another device. Drives the paywall restore-success path
+/// (a premium restore publishes the entitlement → the paywall dismisses). `currentEntitlement`
+/// resolves to free so the run begins un-entitled. XCUITest-only (the `restorePremiumSubscriptionMock`
+/// launch flag); `purchase` also grants premium so the mock stays internally consistent.
+public struct MockSubscriptionServiceRestoreToPremium: SubscriptionService {
+
+    public static let shared = MockSubscriptionServiceRestoreToPremium()
+
+    public init() {}
+
+    public func currentEntitlement() async -> Entitlement { published(.notSubscribed) }
+
+    public func refreshEntitlements() async throws -> Entitlement { published(.notSubscribed) }
+
+    public func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
+        try await Task.sleep(for: .seconds(1))
+        switch plan {
+        case .lifetime:
+            return published(.lifetime)
+        case .monthly, .yearly:
+            let trialEnd = Date().addingTimeInterval(7 * 24 * 60 * 60)
+            return published(Entitlement(status: .trialActive(until: trialEnd)))
+        }
+    }
+
+    public func restorePurchases() async throws -> Entitlement {
+        try await Task.sleep(for: .seconds(1))
+        return published(.lifetime)
+    }
+}
+
+/// `purchase` and `restorePurchases` always throw a generic failure — drives the paywall
+/// purchase-failure path (the error message renders and the sheet stays presented). `.unknown`
+/// (not `.cancelled` / `.pending`) routes to the generic "purchase failed" copy and does NOT
+/// dismiss. XCUITest-only (the `failingPurchaseSubscriptionMock` launch flag).
+public struct MockSubscriptionServiceFailingPurchase: SubscriptionService {
+
+    public static let shared = MockSubscriptionServiceFailingPurchase()
+
+    public init() {}
+
+    public func currentEntitlement() async -> Entitlement { published(.notSubscribed) }
+
+    public func refreshEntitlements() async throws -> Entitlement { published(.notSubscribed) }
+
+    public func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
+        try await Task.sleep(for: .seconds(1))
+        throw SubscriptionError.unknown
+    }
+
+    public func restorePurchases() async throws -> Entitlement {
+        try await Task.sleep(for: .seconds(1))
+        throw SubscriptionError.unknown
+    }
+}

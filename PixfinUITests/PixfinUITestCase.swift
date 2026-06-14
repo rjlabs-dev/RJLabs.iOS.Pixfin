@@ -18,12 +18,16 @@ class PixfinUITestCase: XCTestCase {
 
     /// Launches with deterministic state. `onboardingSeen` forces `hasSeenOnboarding` for the
     /// run (omit to leave it persisted); `resetTankState` clears the persisted tank slices so
-    /// create-tank starts from the empty Tank; `premium` seeds a `.lifetime` entitlement; and
+    /// create-tank starts from the empty Tank; `premium` seeds a `.lifetime` entitlement;
     /// `freeTierSubscription` starts free with the in-process subscription mock (so a paywall
-    /// purchase completes without a StoreKit sheet). All via the DEBUG launch hooks.
+    /// purchase completes without a StoreKit sheet); `restorePremium` starts free but lets
+    /// "Restore Purchases" recover premium in-process; and `failingPurchase` starts free with a
+    /// mock whose purchase always throws (the paywall error path). All via the DEBUG launch hooks.
+    /// The subscription-mock flags are mutually exclusive — pass at most one.
     @discardableResult
     func launch(onboardingSeen: Bool? = nil, resetTankState: Bool = false,
-                premium: Bool = false, freeTierSubscription: Bool = false) -> XCUIApplication {
+                premium: Bool = false, freeTierSubscription: Bool = false,
+                restorePremium: Bool = false, failingPurchase: Bool = false) -> XCUIApplication {
         var arguments: [String] = []
         if let onboardingSeen {
             // `true` is forced app-side (the argument domain won't coerce a Bool true through
@@ -41,6 +45,12 @@ class PixfinUITestCase: XCTestCase {
         }
         if freeTierSubscription {
             arguments += UITestLaunchArgument.freeTierSubscriptionMock.launchArguments
+        }
+        if restorePremium {
+            arguments += UITestLaunchArgument.restorePremiumSubscriptionMock.launchArguments
+        }
+        if failingPurchase {
+            arguments += UITestLaunchArgument.failingPurchaseSubscriptionMock.launchArguments
         }
         app.launchArguments = arguments
         app.launch()

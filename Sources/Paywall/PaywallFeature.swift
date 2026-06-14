@@ -277,6 +277,7 @@ public struct PaywallView: View {
                     Button(role: .close) {
                         store.send(.closeTapped)
                     }
+                    .accessibilityIdentifier(AccessibilityID.Paywall.close)
                 }
             }
             .overlay {
@@ -328,6 +329,7 @@ struct PaywallScreenContent: View {
                 .font(.largeTitle.bold())
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
 
             Text("Paywall.Subtitle", bundle: .module)
                 .font(.body)
@@ -342,6 +344,7 @@ struct PaywallScreenContent: View {
             Text("Paywall.Comparison.Header", bundle: .module)
                 .font(.title3.bold())
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
 
             ComparisonCard(
                 titleKey: "Paywall.Comparison.Free.Title",
@@ -371,6 +374,7 @@ struct PaywallScreenContent: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Paywall.Gallery.Header", bundle: .module)
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
@@ -406,6 +410,7 @@ struct PaywallScreenContent: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Paywall.OneTime.Header", bundle: .module)
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
 
             PlanCard(
                 plan: .lifetime,
@@ -423,6 +428,7 @@ struct PaywallScreenContent: View {
                 .foregroundStyle(.red)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
+                .accessibilityIdentifier(AccessibilityID.Paywall.errorMessage)
         }
         if let restoreMessage = store.restoreMessage {
             Text(restoreMessage)
@@ -465,6 +471,7 @@ struct PaywallScreenContent: View {
         .buttonStyle(.plain)
         .foregroundStyle(.secondary)
         .disabled(store.isLoading || store.isRestoring)
+        .accessibilityIdentifier(AccessibilityID.Paywall.restore)
     }
 
     private var disclosure: some View {
@@ -527,6 +534,7 @@ private struct PaywallGalleryTile: View {
                 .font(.system(size: 48, weight: .light))
                 .foregroundStyle(.secondary)
                 .symbolRenderingMode(.hierarchical)
+                .accessibilityHidden(true)
             Spacer()
             Text(titleKey, bundle: .module)
                 .font(.subheadline.weight(.medium))
@@ -601,6 +609,7 @@ private struct PlanCard: View {
                 Image(systemName: isSelected ? "circle.inset.filled" : "circle")
                     .font(.title2)
                     .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                    .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
@@ -638,6 +647,10 @@ private struct PlanCard: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier(AccessibilityID.Paywall.plan(plan))
+        // Announce selection as a trait (VoiceOver: "…, selected") rather than reading the
+        // decorative circle glyph, which is hidden above.
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private var titleKey: LocalizedStringKey {

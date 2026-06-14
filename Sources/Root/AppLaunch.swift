@@ -51,6 +51,13 @@ public enum AppLaunch {
             // Free-tier mock whose `purchase` completes in-process (no StoreKit sheet), so the
             // paywall purchase flow is deterministic.
             prepareDependencies { $0.subscriptionService = MockSubscriptionServiceFreeTier.shared }
+        } else if UITestLaunchArgument.restorePremiumSubscriptionMock.isEnabled {
+            // Free-tier mock whose `restorePurchases` recovers premium in-process — the paywall
+            // restore-success path.
+            prepareDependencies { $0.subscriptionService = MockSubscriptionServiceRestoreToPremium.shared }
+        } else if UITestLaunchArgument.failingPurchaseSubscriptionMock.isEnabled {
+            // Mock whose `purchase` always throws — the paywall purchase-failure path.
+            prepareDependencies { $0.subscriptionService = MockSubscriptionServiceFailingPurchase.shared }
         }
     }
 
@@ -70,9 +77,11 @@ public enum AppLaunch {
         if UITestLaunchArgument.premiumEntitlement.isEnabled {
             Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .lifetime }
         }
-        if UITestLaunchArgument.freeTierSubscriptionMock.isEnabled {
-            // Reset to the free tier so the purchase flow starts un-entitled, regardless of any
-            // entitlement a previous run persisted.
+        if UITestLaunchArgument.freeTierSubscriptionMock.isEnabled
+            || UITestLaunchArgument.restorePremiumSubscriptionMock.isEnabled
+            || UITestLaunchArgument.failingPurchaseSubscriptionMock.isEnabled {
+            // Reset to the free tier so the purchase / restore flow starts un-entitled, regardless
+            // of any entitlement a previous run persisted.
             Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .notSubscribed }
         }
     }

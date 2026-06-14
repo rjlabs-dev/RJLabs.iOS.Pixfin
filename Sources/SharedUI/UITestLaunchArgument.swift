@@ -29,6 +29,14 @@ public enum UITestLaunchArgument: String {
     /// flow completes deterministically (no system StoreKit sheet).
     case freeTierSubscriptionMock = "uitest-free-tier-subscription-mock"
 
+    /// Start free, but the in-process subscription mock's "Restore Purchases" recovers a
+    /// premium (lifetime) entitlement — for the paywall restore-success path (no App Store sync).
+    case restorePremiumSubscriptionMock = "uitest-restore-premium-subscription-mock"
+
+    /// Start free with an in-process subscription mock whose `purchase` always throws — for the
+    /// paywall purchase-failure path (error message shown, sheet stays). No StoreKit sheet.
+    case failingPurchaseSubscriptionMock = "uitest-failing-purchase-subscription-mock"
+
     /// The `-<key> YES` pair to append to `XCUIApplication.launchArguments` (test side).
     public var launchArguments: [String] { ["-\(rawValue)", "YES"] }
 

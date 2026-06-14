@@ -66,5 +66,22 @@ public enum AccessibilityID {
         public static let root = "paywall"
         /// The primary purchase CTA (subscribes to the selected plan).
         public static let subscribe = "paywall.subscribe"
+        /// Toolbar close button — dismisses the sheet without purchasing.
+        public static let close = "paywall.close"
+        /// "Restore Purchases" button.
+        public static let restore = "paywall.restore"
+        /// The error text shown when a purchase / restore fails (paywall stays presented).
+        public static let errorMessage = "paywall.error-message"
+
+        /// The selectable plan cards (yearly / monthly / lifetime). Keyed by plan so a test
+        /// can tap a specific card and assert its selection trait (`.isSelected`) plus the
+        /// resulting Subscribe-CTA label change.
+        public static func plan(_ plan: SubscriptionPlan) -> String {
+            switch plan {
+            case .monthly:  "paywall.plan.monthly"
+            case .yearly:   "paywall.plan.yearly"
+            case .lifetime: "paywall.plan.lifetime"
+            }
+        }
     }
 }
