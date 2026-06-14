@@ -1,8 +1,8 @@
 import SharedUI
 import XCTest
 
-/// End-to-end onboarding tests (XCUITest), mirroring the Maestro onboarding suite plus a
-/// dedicated first-launch scene check.
+/// End-to-end onboarding tests (XCUITest): the first-launch scene, the skip and grant
+/// completion paths, and the Settings → Replay entry.
 ///
 /// First-launch state is **deterministic without an app-side hook**: passing
 /// `-hasSeenOnboarding NO` lands in the argument domain (the highest-precedence

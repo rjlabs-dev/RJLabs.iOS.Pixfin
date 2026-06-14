@@ -71,15 +71,5 @@ fastlane/test_output
 
 # Claude Code local settings
 .claude/settings.local.json
-# Maestro MCP server config — machine-specific absolute paths (maestro launcher + openjdk
-# + the Java-aware PATH); local-only, not portable, so kept out of git.
+# Project MCP server config — machine-specific absolute paths, local-only, not portable.
 .mcp.json
-
-# Ambient-audio working masters / previews — working files only.
-# Shipped loops live in Sources/AppDependencies/Resources/Audio/<journeyID>.m4a
-/audio/
-
-# Maestro e2e screenshots. Flows write takeScreenshot output to a dedicated folder,
-# .maestro/screenshots/ (kept in the repo via its .gitkeep) — never loose at the project
-# root. Ignore the rendered PNGs there; the .gitkeep keeps the folder present on clone.
-.maestro/screenshots/*.png

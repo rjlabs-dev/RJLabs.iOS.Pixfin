@@ -639,7 +639,7 @@ TabView(selection: $store.step) {
 
 - **Reading order follows layout** (top-to-bottom, leading-to-trailing) — keep title before subtitle. Only reach for `.accessibilityElement(children: .combine)` when two texts genuinely read as one phrase; usually leave them separate so users can skip.
 
-**Testing.** Accessibility modifiers are **view-only** — they render nothing, so snapshot baselines and reducer behaviour are unchanged and they need **no Swift test** (flag it explicitly, as with §13.5 identifiers). They're also invisible to Maestro, which runs with VoiceOver **off**. So VoiceOver is verified manually: the **Accessibility Inspector** (Xcode → Open Developer Tool) audits labels / traits / contrast / hit-targets against the booted sim, and **focus movement needs VoiceOver actually on** (no headless tool drives VoiceOver focus). Call it out as a manual-verify in the change, the same way render-side Reduce Motion is (§6.8).
+**Testing.** Accessibility modifiers are **view-only** — they render nothing, so snapshot baselines and reducer behaviour are unchanged and they need **no Swift test** (flag it explicitly, as with §13.5 identifiers). They're also invisible to the XCUITest suite, which runs with VoiceOver **off**. So VoiceOver is verified manually: the **Accessibility Inspector** (Xcode → Open Developer Tool) audits labels / traits / contrast / hit-targets against the booted sim, and **focus movement needs VoiceOver actually on** (no headless tool drives VoiceOver focus). Call it out as a manual-verify in the change, the same way render-side Reduce Motion is (§6.8).
 
 ---
 
@@ -1731,13 +1731,13 @@ The entry shape:
 
 **PR-review heuristic:** every `.testTarget(name: "FooTests", ...)` line in `Package.swift` must appear in `Tests/AllTests.xctestplan`. Treat a missing entry as a build failure — it's the equivalent of code that compiles but isn't reachable from `main`. The same rule applies to *renaming* a test target: update both files in lockstep.
 
-### 13.5 End-to-end UI tests (Maestro) — accessibility identifiers
+### 13.5 End-to-end UI tests (XCUITest) — accessibility identifiers
 
-The third testing layer is **Maestro**, driving the real built app on the simulator. The e2e *infrastructure* — how to run it, determinism, the SpriteKit caveat, the DEBUG permission mocks — lives in [STACK.md](STACK.md) §10.1. This section is the *authoring* contract: making a feature's views drivable.
+The third testing layer is **XCUITest** (`PixfinUITests/`), driving the real built app on the simulator. The e2e *infrastructure* — the target + test plan, determinism, the SpriteKit caveat, the DEBUG permission mocks — lives in [STACK.md](STACK.md) §10.1. This section is the *authoring* contract: making a feature's views drivable.
 
-**Every interactive control a flow needs gets a stable `accessibilityIdentifier`.** Maestro can select by visible text, but text is brittle — it breaks on copy edits and won't survive localization. `accessibilityIdentifier` (Maestro's `id:` selector) is the gold standard.
+**Every interactive control a test needs gets a stable `accessibilityIdentifier`.** XCUITest can select by visible text, but text is brittle — it breaks on copy edits and won't survive localization. `accessibilityIdentifier` is the gold standard.
 
-**Identifiers live in one central registry, namespaced per feature** — `Sources/SharedUI/AccessibilityID.swift`, a `public enum AccessibilityID` with a nested enum per feature. This mirrors the central analytics-id registry (§10.6 / `AnalyticsModels.swift`): never declare identifier strings ad-hoc in feature targets. Every feature already depends on `SharedUI`, so the registry is reachable everywhere.
+**Identifiers live in one central registry, namespaced per feature** — `Sources/SharedUI/AccessibilityID.swift`, a `public enum AccessibilityID` with a nested enum per feature. This mirrors the central analytics-id registry (§10.6 / `AnalyticsModels.swift`): never declare identifier strings ad-hoc in feature targets. Every feature already depends on `SharedUI` — and so does the `PixfinUITests` target, so tests reference the same constants type-safely.
 
 ```swift
 public enum AccessibilityID {
@@ -1755,11 +1755,11 @@ Button { store.send(.connectHealthTapped) } label: { /* … */ }
 
 **Rules:**
 
-- **The string *values* are a frozen contract with the flow YAML.** Flows reference the literal strings, so changing a shipped value breaks the flow that uses it — freeze them once a flow ships (same rule as analytics ids and `Species.id`).
-- **What to tag:** every interactive control a flow drives (buttons, text fields, toggles, tab items) plus a per-feature root anchor for "is this screen shown" checks. **Icon-only controls are the priority** — an `Image(systemName:)` button has no text, so text selectors *can't* reach it. Decorative images stay `.accessibilityHidden(true)`.
-- **Adding an identifier needs no Swift test.** It renders nothing, so snapshot baselines are unchanged and reducer behavior is identical — a genuine "needs no test" case (flag it explicitly per §13). The **Maestro flow is the verification**, run after the app is rebuilt in Xcode.
-- **Cover scenarios, not just the happy path.** Each screen gets a flow per meaningful path — e.g. onboarding has a *grant* flow (taps the real Connect/Allow CTAs) and a *skip* flow ("Not Now"). The permission CTAs are deterministic only because their services are mocked in DEBUG (STACK.md §10.1).
-- **Branches the UI can't reach belong in `TestStore`, not Maestro.** With the DEBUG permission mocks always granting, the *denied* and *error-alert* paths aren't flow-reachable — cover them in reducer tests with a denying/throwing stub (§13.1). The two layers are complementary, never redundant.
+- **Reference the constants, not the literals.** Tests link `SharedUI` and use `AccessibilityID.Onboarding.*`, so renaming a value updates app + test in lockstep. The string *values* still matter as the on-screen contract — freeze a shipped value the same way as analytics ids and `Species.id`.
+- **What to tag:** every interactive control a test drives (buttons, text fields, toggles, tab items) plus a per-feature root anchor for "is this screen shown" checks. **Icon-only controls are the priority** — an `Image(systemName:)` button has no text, so text selectors *can't* reach it. Decorative images stay `.accessibilityHidden(true)`.
+- **Adding an identifier needs no Swift unit test.** It renders nothing, so snapshot baselines are unchanged and reducer behavior is identical — a genuine "needs no test" case (flag it explicitly per §13). The **XCUITest is the verification**, run in Xcode after the app is rebuilt.
+- **Cover scenarios, not just the happy path.** Each screen gets a test per meaningful path — e.g. onboarding has a *grant* test (taps the real Connect/Allow CTAs), a *skip* test ("Not Now"), and a first-launch-scene check. The permission CTAs are deterministic only because their services are mocked in DEBUG (STACK.md §10.1).
+- **Branches the UI can't reach belong in `TestStore`, not XCUITest.** With the DEBUG permission mocks always granting, the *denied* and *error-alert* paths aren't reachable from the UI — cover them in reducer tests with a denying/throwing stub (§13.1). The two layers are complementary, never redundant.
 
 ---
 
@@ -1884,7 +1884,7 @@ Each catalog is added to *its own target's* resources — they don't collide bec
 - [ ] If the feature is presentable from anywhere (paywall, encyclopedia), it depends on **zero other feature targets**.
 - [ ] Unit tests are **exhaustive** (no `exhaustivity = .off`): every `Action` case that mutates state has a `TestStore.send { $0.foo = ... }` covering it; every effect has `TestStore.receive` for both success and failure paths (per §13.1).
 - [ ] Snapshot tests in both light and dark, both iPhone and iPad size classes (per STACK.md §10 and §13.2).
-- [ ] Interactive controls (buttons, fields, toggles, tab items — especially icon-only ones) carry an `accessibilityIdentifier` from the central `AccessibilityID` registry so Maestro e2e flows can drive them; cover the meaningful scenarios per screen, not just the happy path (per §13.5).
+- [ ] Interactive controls (buttons, fields, toggles, tab items — especially icon-only ones) carry an `accessibilityIdentifier` from the central `AccessibilityID` registry so XCUITest e2e tests can drive them; cover the meaningful scenarios per screen, not just the happy path (per §13.5).
 - [ ] If the feature has motion/animation, `accessibilityReduceMotion` is observed in the view and threaded through `State` (never read from `UIAccessibility`/`traitCollection` in a reducer or scene); vection-inducing motion is suppressed under it with an equivalent non-motion cue preserved; the RM path has a reducer test, or the change explicitly flags it as render-side manual-verify (per §6.8).
 - [ ] VoiceOver reads correctly (per §6.9): decorative imagery is `.accessibilityHidden(true)`, every actionable control stays labeled (including loading states), screen titles are `.isHeader`, and in-place navigation moves `@AccessibilityFocusState` to the new screen. View-only → no Swift test; flag it for manual Accessibility-Inspector / VoiceOver verification.
 - [ ] If the feature has user-facing strings, the catalog is at `Sources/<Feature>/Resources/Localizable.xcstrings` and every `Text` / `Label` call passes `bundle: .module` (per §14.1). Strings used by the reducer (e.g. `state.errorMessage`) are exposed as `static let` constants on the feature for tests to reference (per §14.2).

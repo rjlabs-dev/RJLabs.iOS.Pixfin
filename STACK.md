@@ -564,7 +564,7 @@ TankWidgetView  → creature sprite (bundled SharedUI atlas, §5.3.1) + bars ove
 | Integration | `XCTest` + ephemeral `ModelContainer` |
 | HealthKit flows | Mocked `HealthKitClient.test` impl with scripted samples |
 | StoreKit flows | StoreKit Configuration files (`.storekit`) for local IAP testing |
-| End-to-end (full app UI) | **Maestro** flows on the iOS Simulator (`.maestro/`) — drives the real built app through the accessibility tree (§10.1) |
+| End-to-end (full app UI) | **XCUITest** (`PixfinUITests/`) on the iOS Simulator — drives the real built app through the accessibility tree (§10.1) |
 
 **Coverage targets:**
 - Every reducer has 80%+ branch coverage
@@ -574,17 +574,20 @@ TankWidgetView  → creature sprite (bundled SharedUI atlas, §5.3.1) + bars ove
 
 **No real network in tests.** Everything is local + mocked.
 
-### 10.1 End-to-end UI tests — Maestro
+### 10.1 End-to-end UI tests — XCUITest
 
-Full-app UI tests run on the **iOS Simulator** via [Maestro](https://maestro.dev) — YAML flows in `.maestro/`, with run + install details in [`.maestro/README.md`](.maestro/README.md). This is the third testing layer: `TestStore` covers reducer *logic*, snapshot tests cover *rendered* views in isolation, and Maestro drives the **real, fully-composed app** end-to-end through the iOS **accessibility tree**. The per-feature *authoring* conventions (the `AccessibilityID` registry, what to tag, scenario coverage) live in [TCA.md](TCA.md) §13.5.
+Full-app UI tests run on the **iOS Simulator** via **XCUITest** — an Xcode UI Testing Bundle target, `PixfinUITests/`. This is the third testing layer: `TestStore` covers reducer *logic*, snapshot tests cover *rendered* views in isolation, and XCUITest drives the **real, fully-composed app** end-to-end through the iOS **accessibility tree**. The per-feature *authoring* conventions (the `AccessibilityID` registry, what to tag, scenario coverage) live in [TCA.md](TCA.md) §13.5.
 
-- **No build step.** Maestro launches an already-installed app — it never compiles. Build the Debug app in Xcode onto a booted simulator first; flows target the Debug bundle id `app.rjlabs.pixfin.dev`.
-- **SpriteKit is invisible to Maestro.** The `TankScene` is custom-drawn (not in the accessibility tree), so the creature / water / steps bars can't be asserted directly — capture them with `takeScreenshot` (output goes to the gitignored `.maestro/screenshots/`) or expose the SwiftUI controls *overlaying* the scene with identifiers. The scene also animates forever, so `waitForAnimationToEnd` never settles on a live tank — always cap its timeout.
-- **Determinism — two mechanisms:**
-  - **`clearState: true`** on `launchApp` resets the app's *`.appStorage`* slices (e.g. `hasSeenOnboarding`) for a clean first run. The file-backed `@Shared` slices in the **App Group container** (`currentTank`, `galleryRecords`, …) may *survive* it, so stateful flows (create-tank, gallery) may need a stronger reset — a DEBUG launch-argument reset hook is the planned fix.
-  - **DEBUG mocks the system-permission services.** `MockHealthKitService` + `MockNotificationsService` (the `#if DEBUG` `liveValue`s, §2.4) return `true` from `requestAuthorization()` with **no OS dialog**. The live dialogs are non-deterministic across runs — their outcome lives in system TCC state `clearState` can't reset — so any flow tapping a real permission CTA depends on the mock. (HealthKit was always mocked in DEBUG; Notifications was retrofitted to match.)
-- **MCP server (optional).** `maestro mcp` exposes device-inspection + flow tools over MCP (wired via a gitignored project `.mcp.json`), so flows can be authored against the live view hierarchy rather than by guessing selectors.
-- **VoiceOver is verified manually, not by Maestro.** Maestro reads the accessibility *tree* (so it confirms labels / identifiers exist and controls are reachable) but runs with VoiceOver **off** — it can't check the VoiceOver *experience* (heading navigation, focus movement on screen change, spoken order). Audit those with the **Accessibility Inspector** (Xcode → Open Developer Tool) and on-device VoiceOver; the authoring conventions are in [TCA.md](TCA.md) §6.9.
+- **Target + test plan.** `PixfinUITests` is an Xcode target (not an SPM `.testTarget`), bundle id `app.rjlabs.pixfin.uitests`, xcconfig-driven like every other target. It runs under its own plan, `Tests/UITests.xctestplan` — a *second* plan on the Pixfin scheme, with `AllTests` (the fast unit/snapshot plan) staying default. **Run via Product → Test Plan → UITests, then ⌘U.** Keeping UI tests in their own plan keeps the slow, simulator-bound suite out of the fast feedback loop.
+- **It builds the app.** XCUITest builds + launches the app under test itself (`TEST_TARGET_NAME = Pixfin`), so a run always reflects the current Debug source — no stale-install footgun.
+- **SpriteKit is invisible.** The `TankScene` is custom-drawn (not in the accessibility tree), so the creature / water / steps bars can't be asserted directly — expose the SwiftUI controls *overlaying* the scene with identifiers, or assert via a screenshot. The scene animates forever; never wait on it settling.
+- **Determinism:**
+  - **Standard-`UserDefaults` flags → the argument domain.** Pass `-someFlag NO` in `launchArguments`; it lands in `NSArgumentDomain` (the highest-precedence `UserDefaults` domain that `@Shared(.appStorage(...))` reads), overriding the persisted value for that launch only — no app-side hook needed. The onboarding suite pins first-launch vs. main-app with `-hasSeenOnboarding NO`/`YES`.
+  - **App-Group state → a hook.** The argument domain can't reach the file-backed `@Shared` slices in the App Group container (`currentTank`, `lifetimeTanksStarted`, `iapEntitlements`, …). A DEBUG `UITEST_*` launch-argument hook (reset those slices + hide debug-only chrome + seed subscription scenarios) is the planned mechanism for stateful flows like create-tank.
+  - **DEBUG mocks the system-permission services.** `MockHealthKitService` + `MockNotificationsService` (the `#if DEBUG` `liveValue`s, §2.4) return `true` from `requestAuthorization()` with **no OS dialog** — the live dialogs are non-deterministic (their outcome lives in system TCC state), so any test tapping a real permission CTA depends on the mock.
+- **Type-safe selectors.** The test target links `SharedUI`, so tests reference the `AccessibilityID` constants directly (`app.buttons[AccessibilityID.Onboarding.conceptNext]`) — a renamed value is a *build error*, not a silent mismatch.
+- **Accessibility audit available.** XCUITest can run `try app.performAccessibilityAudit()` per screen (contrast / hit-target / clipping / Dynamic Type) — a check no black-box runner offers. (Currently off on onboarding pending a contrast triage.)
+- **VoiceOver is verified manually.** XCUITest reads the accessibility *tree* (confirming labels / identifiers exist and controls are reachable) but runs with VoiceOver **off** — it can't check the VoiceOver *experience* (heading navigation, focus movement on screen change, spoken order). Audit those with the **Accessibility Inspector** (Xcode → Open Developer Tool) and on-device VoiceOver; the authoring conventions are in [TCA.md](TCA.md) §6.9.
 
 ---
 

@@ -1,2 +1,0 @@
-# Keeps the Maestro screenshots/ folder in git.
-# takeScreenshot PNGs written here are gitignored (see .gitignore: .maestro/screenshots/*.png).
