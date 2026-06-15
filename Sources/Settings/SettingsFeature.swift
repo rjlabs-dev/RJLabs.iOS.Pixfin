@@ -610,6 +610,7 @@ struct SettingsScreenContent: View {
                     .font(.title3)
                     .foregroundStyle(.tint)
                     .frame(width: 28)
+                    .accessibilityHidden(true)
                 Text("Settings.About.Version", bundle: .module)
                     .font(.body)
                     .foregroundStyle(.primary)
@@ -620,6 +621,8 @@ struct SettingsScreenContent: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
+            // Read "Version, 1.2.3" as one element rather than two stops.
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -641,6 +644,7 @@ struct SettingsSection<Content: View>: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .textCase(.uppercase)
+                .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, 16)
 
             VStack(spacing: 0) {
@@ -688,6 +692,7 @@ struct SettingsRow<Trailing: View>: View {
                     .font(.title3)
                     .foregroundStyle(.tint)
                     .frame(width: 28)
+                    .accessibilityHidden(true)
                 Text(titleKey, bundle: .module)
                     .font(.body)
                     .foregroundStyle(.primary)
@@ -697,6 +702,7 @@ struct SettingsRow<Trailing: View>: View {
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
                 }
             }
             .padding(.horizontal, 16)
@@ -745,6 +751,7 @@ struct SettingsToggleRow: View {
                     .font(.title3)
                     .foregroundStyle(.tint)
                     .frame(width: 28)
+                    .accessibilityHidden(true)
                 Text(titleKey, bundle: .module)
                     .font(.body)
                     .foregroundStyle(.primary)
@@ -827,6 +834,7 @@ private struct WidgetGuideStep: View {
                     .font(.title2)
                     .foregroundStyle(.tint)
                     .symbolRenderingMode(.hierarchical)
+                    .accessibilityHidden(true)
                 Text(textKey, bundle: .module)
                     .font(.body)
                     .foregroundStyle(.primary)
@@ -834,6 +842,8 @@ private struct WidgetGuideStep: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        // Read each step as one element ("1, <instruction>") rather than number + icon + text.
+        .accessibilityElement(children: .combine)
     }
 }
 
