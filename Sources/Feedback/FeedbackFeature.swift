@@ -298,6 +298,9 @@ struct FeedbackContent: View {
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
+        // The label swaps to a spinner while sending, which would leave the button nameless for
+        // VoiceOver — pin a stable name; the `.disabled` trait already conveys the busy state.
+        .accessibilityLabel(Text("Feedback.CTA.Send", bundle: .module))
         .disabled(!store.canSend)
         .accessibilityIdentifier(AccessibilityID.Feedback.sendButton)
     }
