@@ -135,6 +135,9 @@ struct LegalDocumentContent: View {
                         .font(.headline)
                         .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
+                        // Heading trait so VoiceOver users can jump section-to-section via the
+                        // rotor — essential in a ~12-section legal document.
+                        .accessibilityAddTraits(.isHeader)
                     Text(section.body, bundle: .module)
                         .font(.body)
                         .foregroundStyle(.secondary)
