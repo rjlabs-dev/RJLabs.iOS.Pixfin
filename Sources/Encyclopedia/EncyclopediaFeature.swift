@@ -191,6 +191,7 @@ struct EncyclopediaScreenContent: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(themeHeaderKey(for: theme), bundle: .module)
                 .font(.title3.bold())
+                .accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             if isUnlocked(theme) {
@@ -243,6 +244,7 @@ private struct SpeciesCell: View {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(.tertiary)
                 }
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Name"))
@@ -259,6 +261,7 @@ private struct SpeciesCell: View {
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -300,6 +303,7 @@ private struct LockedSectionCell: View {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(.tertiary)
                 }
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(titleKey, bundle: .module)
@@ -315,6 +319,7 @@ private struct LockedSectionCell: View {
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.tint)
+                .accessibilityHidden(true)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -456,6 +461,7 @@ struct SpeciesDetailContent: View {
     private var hero: some View {
         VStack(spacing: 16) {
             heroArt
+                .accessibilityHidden(true)
 
             VStack(spacing: 4) {
                 Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Name"))
@@ -466,6 +472,8 @@ struct SpeciesDetailContent: View {
                     .font(.body.italic())
                     .foregroundStyle(.secondary)
             }
+            // Name + scientific name read as one identity phrase.
+            .accessibilityElement(children: .combine)
         }
     }
 }
@@ -562,6 +570,8 @@ public struct SpeciesInfoSections: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 6)
+        // Label + value read as one fact ("Size, Up to 30 cm") rather than two stops.
+        .accessibilityElement(children: .combine)
     }
 
     private func infoSection(_ titleKey: LocalizedStringKey, field: String) -> some View {
@@ -602,6 +612,8 @@ public struct SpeciesInfoSections: View {
                             .font(.subheadline)
                             .foregroundStyle(.primary)
                     }
+                    // Ordinal + stage name read as one row ("1. Hatchling").
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
