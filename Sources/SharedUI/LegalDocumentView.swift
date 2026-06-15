@@ -101,6 +101,7 @@ public struct LegalDocumentView: View {
             LegalDocumentContent(document: document)
         }
         .background(.background)
+        .accessibilityIdentifier(AccessibilityID.Legal.root)
         .navigationTitle(Text(document.navigationTitleKey, bundle: .module))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)

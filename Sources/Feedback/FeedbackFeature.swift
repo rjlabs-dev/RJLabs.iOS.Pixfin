@@ -234,6 +234,7 @@ struct FeedbackContent: View {
                 .padding(.vertical, 24)
             }
             .background(.background)
+            .accessibilityIdentifier(AccessibilityID.Feedback.root)
             .navigationTitle(Text("Feedback.Title", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -241,6 +242,7 @@ struct FeedbackContent: View {
                     Button(role: .close) {
                         store.send(.closeTapped)
                     }
+                    .accessibilityIdentifier(AccessibilityID.Feedback.close)
                 }
             }
             .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))

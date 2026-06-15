@@ -1,8 +1,8 @@
 import SharedUI
 import XCTest
 
-/// End-to-end onboarding tests (XCUITest): the first-launch scene, the skip and grant
-/// completion paths, and the Settings → Replay entry.
+/// End-to-end onboarding tests (XCUITest): the first-launch scene and the skip and grant
+/// completion paths. (The Settings → Replay entry is covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism is via the argument
 /// domain — `launch(onboardingSeen:)` forces `hasSeenOnboarding` for the run (the
@@ -42,14 +42,6 @@ final class OnboardingUITests: PixfinUITestCase {
         assertOnboardingDismissed()
     }
 
-    /// With onboarding already completed, the Settings → Replay entry re-opens it.
-    func testReplayOnboardingTour() {
-        launch(onboardingSeen: true)
-        dismissOnboardingIfPresent()
-        openOnboardingViaSettings()
-        XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Settings → Replay did not open onboarding")
-    }
-
     // MARK: - Element shortcuts
 
     private var conceptNext: XCUIElement { app.buttons[AccessibilityID.Onboarding.conceptNext] }
@@ -73,25 +65,6 @@ final class OnboardingUITests: PixfinUITestCase {
         app.buttons[AccessibilityID.Onboarding.healthKitSkip].tap()
         XCTAssertTrue(notificationsAllow.waitForExistence(timeout: 5), "Notifications screen not shown")
         app.buttons[AccessibilityID.Onboarding.notificationsSkip].tap()
-    }
-
-    /// Fallback for the replay test: if the argument-domain override didn't take and the
-    /// first-run pager is up, skip through it to reach the main app.
-    private func dismissOnboardingIfPresent() {
-        guard conceptNext.waitForExistence(timeout: 2) else { return }
-        completeBySkipping()
-        _ = conceptNext.waitForNonExistence(timeout: 5)
-    }
-
-    private func openOnboardingViaSettings() {
-        // Settings rows have no AccessibilityID yet, so these match on visible label text.
-        let settingsTab = app.tabBars.buttons["Settings"]
-        XCTAssertTrue(settingsTab.waitForExistence(timeout: 5), "Settings tab not found")
-        settingsTab.tap()
-        let replay = app.staticTexts["Replay onboarding tour"]
-        XCTAssertTrue(replay.waitForExistence(timeout: 5), "Replay onboarding tour row not found")
-        scrollIntoView(replay)
-        replay.tap()
     }
 
     // MARK: - Assertions

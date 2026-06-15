@@ -389,6 +389,7 @@ public struct SettingsView: View {
                 SettingsScreenContent(store: store)
             }
             .background(.background)
+            .accessibilityIdentifier(AccessibilityID.Settings.root)
             .navigationTitle(Text("Settings.Title", bundle: .module))
             // Privacy Policy / Terms of Service are native pushed screens, not
             // a web view — Pixfin hosts no legal URLs. The system back chevron
@@ -463,6 +464,7 @@ struct SettingsScreenContent: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+            .accessibilityIdentifier(AccessibilityID.Settings.subscriptionRow)
 
             SettingsRow(
                 icon: "arrow.clockwise",
@@ -474,6 +476,7 @@ struct SettingsScreenContent: View {
                         .controlSize(.small)
                 }
             }
+            .accessibilityIdentifier(AccessibilityID.Settings.restoreRow)
 
             if let restoreMessage = store.restoreMessage {
                 Text(restoreMessage)
@@ -483,6 +486,7 @@ struct SettingsScreenContent: View {
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier(AccessibilityID.Settings.restoreMessage)
             }
         }
     }
@@ -551,6 +555,7 @@ struct SettingsScreenContent: View {
                 isOn: store.soundEnabled,
                 onToggle: { store.send(.soundToggled) }
             )
+            .accessibilityIdentifier(AccessibilityID.Settings.soundToggle)
         }
     }
 
@@ -563,16 +568,19 @@ struct SettingsScreenContent: View {
                 titleKey: "Settings.Help.WidgetGuide.Row",
                 onTap: { store.send(.widgetGuideRowTapped) }
             )
+            .accessibilityIdentifier(AccessibilityID.Settings.widgetGuideRow)
             SettingsRow(
                 icon: "play.circle.fill",
                 titleKey: "Settings.Help.Onboarding.Row",
                 onTap: { store.send(.replayOnboardingRowTapped) }
             )
+            .accessibilityIdentifier(AccessibilityID.Settings.replayOnboardingRow)
             SettingsRow(
                 icon: "envelope.fill",
                 titleKey: "Settings.Help.Feedback.Row",
                 onTap: { store.send(.feedbackRowTapped) }
             )
+            .accessibilityIdentifier(AccessibilityID.Settings.feedbackRow)
         }
     }
 
@@ -585,11 +593,13 @@ struct SettingsScreenContent: View {
                 titleKey: "Settings.About.Privacy",
                 onTap: { store.send(.privacyTapped) }
             )
+            .accessibilityIdentifier(AccessibilityID.Settings.privacyRow)
             SettingsRow(
                 icon: "doc.text.fill",
                 titleKey: "Settings.About.Terms",
                 onTap: { store.send(.termsTapped) }
             )
+            .accessibilityIdentifier(AccessibilityID.Settings.termsRow)
             HStack(spacing: 16) {
                 Image(systemName: "info.circle.fill")
                     .font(.title3)
@@ -775,6 +785,7 @@ struct WidgetGuideSheet: View {
                 .padding(20)
             }
             .background(.background)
+            .accessibilityIdentifier(AccessibilityID.Settings.widgetGuideSheet)
             .navigationTitle(Text("Settings.WidgetGuide.Title", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -782,6 +793,7 @@ struct WidgetGuideSheet: View {
                     Button(role: .close) {
                         dismiss()
                     }
+                    .accessibilityIdentifier(AccessibilityID.Settings.widgetGuideClose)
                 }
             }
         }

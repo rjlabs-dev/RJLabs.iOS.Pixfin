@@ -217,4 +217,40 @@ public enum AccessibilityID {
         /// Toolbar close button.
         public static let close = "creature-detail.close"
     }
+
+    /// `SettingsFeature` — the Settings tab. Each row is a `Button`; sheets/pushes fan out from
+    /// them. Rows are tagged so a suite can drive each without matching localized titles.
+    public enum Settings {
+        /// Root anchor (on the list `ScrollView`); assert visible to confirm the Settings tab.
+        public static let root = "settings"
+        /// "Current Plan" row — opens the paywall on the free tier (manage sheet for subscribers).
+        public static let subscriptionRow = "settings.subscription"
+        /// "Restore Purchases" row, and the inline result message it shows afterwards.
+        public static let restoreRow = "settings.restore"
+        public static let restoreMessage = "settings.restore-message"
+        /// The ambient-sound toggle row (whole row is the button; it wraps a read-only switch).
+        public static let soundToggle = "settings.sound-toggle"
+        /// Help-section rows.
+        public static let widgetGuideRow = "settings.widget-guide"
+        public static let replayOnboardingRow = "settings.replay-onboarding"
+        public static let feedbackRow = "settings.feedback"
+        /// About-section legal rows (each pushes `LegalDocumentView`, anchored as `Legal.root`).
+        public static let privacyRow = "settings.privacy"
+        public static let termsRow = "settings.terms"
+        /// The "How to add widget" instructional sheet (root) and its close button.
+        public static let widgetGuideSheet = "settings.widget-guide-sheet"
+        public static let widgetGuideClose = "settings.widget-guide-sheet.close"
+    }
+
+    /// `FeedbackFeature` — the feedback sheet reached from Settings → Send feedback.
+    public enum Feedback {
+        public static let root = "feedback"
+        public static let close = "feedback.close"
+    }
+
+    /// `LegalDocumentView` (`SharedUI`) — the pushed Privacy / Terms screen, shared by Settings
+    /// and the Paywall footer. One anchor covers both documents (a test asserts the push landed).
+    public enum Legal {
+        public static let root = "legal"
+    }
 }
