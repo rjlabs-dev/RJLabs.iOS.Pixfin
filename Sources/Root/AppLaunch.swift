@@ -84,6 +84,16 @@ public enum AppLaunch {
             Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
             Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = tank.tankOrdinal }
         }
+        // Seat a tank one water log short of completion (steps already terminal), so a single
+        // quick-add water trips the AND-gate — exercises the completion-payoff e2e.
+        if UITestLaunchArgument.seedNearCompleteTank.isEnabled, let tank = seededNearCompleteTank() {
+            Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
+            Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = tank.tankOrdinal }
+            // Steps at the tank-#1 terminal (5/5). Set the shared counter AND the mock so
+            // HealthSync's observer re-derives the same value rather than overwriting it toward 0.
+            Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 50_000 }
+            MockHealthKitService.shared.setSteps(50_000)
+        }
         // Mock the WaterLog history with 3 entries dated now (reminders already start empty from
         // the reset above, so the Reminders list is deterministic).
         if UITestLaunchArgument.seedWaterLog.isEnabled {
@@ -149,6 +159,28 @@ public enum AppLaunch {
             waterSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: journey.segmentsPerBar,
             companionName: "Goldie"
+        )
+    }
+
+    /// A tank-#1 freshwater betta with 14 of its 15-log water budget already logged — the water
+    /// bar sits at segment 3, so one more quick-add reaches the terminal segment. Paired with
+    /// seeded 50k steps (terminal steps segment), that final log trips the AND-gate and completes
+    /// the tank. Returns nil only if the betta species isn't bundled (never in practice).
+    private static func seededNearCompleteTank() -> Tank? {
+        guard let species = BundledSpeciesRepository.shared.species(id: "betta") else { return nil }
+        let journey = BundledJourneyRepository.shared.defaultJourney(for: .freshwater)
+        let now = Date()
+        let logs = (0..<14).map { _ in HydrationEntry(loggedAt: now) }
+        return Tank(
+            startedAt: now,
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: species,
+            journeyID: journey.id,
+            waterSegmentsPerBar: max(1, species.stageCount - 1),
+            stepsSegmentsPerBar: journey.segmentsPerBar,
+            companionName: "Goldie",
+            waterLogs: logs
         )
     }
     #endif

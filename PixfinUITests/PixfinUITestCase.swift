@@ -34,7 +34,8 @@ class PixfinUITestCase: XCTestCase {
                 premium: Bool = false, freeTierSubscription: Bool = false,
                 restorePremium: Bool = false, failingPurchase: Bool = false,
                 seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false,
-                seedWaterLog: Bool = false, emptyGallery: Bool = false) -> XCUIApplication {
+                seedWaterLog: Bool = false, emptyGallery: Bool = false,
+                seedNearCompleteTank: Bool = false) -> XCUIApplication {
         // Always on: marks the run so the app resets every persisted @Shared slice to its default
         // before applying the seeds below — no e2e test depends on a prior run's state.
         var arguments: [String] = UITestLaunchArgument.uiTestRun.launchArguments
@@ -69,6 +70,9 @@ class PixfinUITestCase: XCTestCase {
         }
         if emptyGallery {
             arguments += UITestLaunchArgument.emptyGallery.launchArguments
+        }
+        if seedNearCompleteTank {
+            arguments += UITestLaunchArgument.seedNearCompleteTank.launchArguments
         }
         app.launchArguments = arguments
         app.launch()

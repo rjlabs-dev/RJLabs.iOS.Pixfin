@@ -120,6 +120,13 @@ public enum AccessibilityID {
         /// The SpriteKit creature scene (an `.isImage` a11y element). A test presses it to
         /// long-press the creature (hit-test relaxed under the `creatureLongPressAnywhere` flag).
         public static let creatureScene = "tank.creature-scene"
+
+        /// The completed-tank celebration scene (root anchor), its "Start a new tank" CTA, and the
+        /// Share button (presents the system share sheet) — all shown once both bars fill and the
+        /// tank archives.
+        public static let completedRoot = "tank.completed"
+        public static let startNewTank = "tank.start-new-tank"
+        public static let shareCompletion = "tank.share-completion"
     }
 
     /// `WaterLogFeature` — the hydration sheet opened from the Tank's "Today's hydration" button.

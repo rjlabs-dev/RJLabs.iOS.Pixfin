@@ -1199,6 +1199,7 @@ struct CompletedTankContent: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
         }
+        .accessibilityIdentifier(AccessibilityID.Tank.completedRoot)
         .onAppear {
             store.send(.completedSceneAppeared)
             guard !store.reduceMotion else { return }
@@ -1303,6 +1304,7 @@ struct CompletedTankContent: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
+            .accessibilityIdentifier(AccessibilityID.Tank.startNewTank)
 
             Button {
                 store.send(.shareCompletionTapped)
@@ -1315,6 +1317,7 @@ struct CompletedTankContent: View {
             }
             .buttonStyle(.bordered)
             .controlSize(.regular)
+            .accessibilityIdentifier(AccessibilityID.Tank.shareCompletion)
         }
     }
 }

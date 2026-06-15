@@ -28,6 +28,11 @@ public enum UITestLaunchArgument: String {
     /// the "tank exists" state directly, without walking the create flow first.
     case seedActiveTank = "uitest-seed-active-tank"
 
+    /// Seed an active tank one water log short of completion, with steps already at the tank-#1
+    /// terminal (50,000), so a single quick-add water trips the AND-gate and completes the tank —
+    /// for the tank-completion-flow e2e.
+    case seedNearCompleteTank = "uitest-seed-near-complete-tank"
+
     /// DEBUG: make a long-press *anywhere* on the creature scene present the creature-detail
     /// sheet. The scene's normal hit-test requires landing on the drifting creature node, which a
     /// fixed-coordinate UI-test press can't reliably hit; this flag relaxes it for the test.
