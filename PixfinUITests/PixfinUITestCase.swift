@@ -39,13 +39,12 @@ class PixfinUITestCase: XCTestCase {
         // Always on: marks the run so the app resets every persisted @Shared slice to its default
         // before applying the seeds below — no e2e test depends on a prior run's state.
         var arguments: [String] = UITestLaunchArgument.uiTestRun.launchArguments
-        if let onboardingSeen {
-            // `true` is forced app-side (the argument domain won't coerce a Bool true through
-            // @Shared(.appStorage)); `false` rides the argument domain, which resolves to the
-            // `false` default reliably.
-            arguments += onboardingSeen
-                ? UITestLaunchArgument.completeOnboarding.launchArguments
-                : ["-hasSeenOnboarding", "NO"]
+        // `onboardingSeen: true` forces `hasSeenOnboarding = true` app-side; `false`/omitted shows
+        // onboarding via the wiped UITest appStorage suite (which defaults `hasSeenOnboarding` to
+        // `false`) plus the launch reset. The old `-hasSeenOnboarding NO` argument-domain override
+        // is gone — appStorage is now an isolated suite, not `.standard`, so it wouldn't reach it.
+        if onboardingSeen == true {
+            arguments += UITestLaunchArgument.completeOnboarding.launchArguments
         }
         if premium {
             arguments += UITestLaunchArgument.premiumEntitlement.launchArguments

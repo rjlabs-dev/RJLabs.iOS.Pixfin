@@ -46,19 +46,34 @@ public enum AppLaunch {
     /// mock so AppFeature's async StoreKit reconcile re-derives `.lifetime`; the real service
     /// would re-derive the simulator's empty `currentEntitlements` and overwrite the seed below.
     private static func prepareUITestDependencies() {
-        if UITestLaunchArgument.premiumEntitlement.isEnabled {
-            prepareDependencies { $0.subscriptionService = MockSubscriptionServicePaidLifetimeTier.shared }
-        } else if UITestLaunchArgument.freeTierSubscriptionMock.isEnabled {
-            // Free-tier mock whose `purchase` completes in-process (no StoreKit sheet), so the
-            // paywall purchase flow is deterministic.
-            prepareDependencies { $0.subscriptionService = MockSubscriptionServiceFreeTier.shared }
-        } else if UITestLaunchArgument.restorePremiumSubscriptionMock.isEnabled {
-            // Free-tier mock whose `restorePurchases` recovers premium in-process — the paywall
-            // restore-success path.
-            prepareDependencies { $0.subscriptionService = MockSubscriptionServiceRestoreToPremium.shared }
-        } else if UITestLaunchArgument.failingPurchaseSubscriptionMock.isEnabled {
-            // Mock whose `purchase` always throws — the paywall purchase-failure path.
-            prepareDependencies { $0.subscriptionService = MockSubscriptionServiceFailingPurchase.shared }
+        guard UITestLaunchArgument.uiTestRun.isEnabled else { return }
+        prepareDependencies {
+            // Isolate appStorage to an ephemeral, wiped-each-run suite so preference writes
+            // (`hasSeenOnboarding`, `soundEnabled`, the lifetime-steps cache) never leak into a
+            // normal dev launch, which reads `UserDefaults.standard`. Mirrors the file-container
+            // isolation in `AppGroup`. The wiped suite also means `hasSeenOnboarding` defaults to
+            // `false`, so onboarding shows without the old `-hasSeenOnboarding NO` argument-domain
+            // override (which targeted `.standard` and no longer applies here).
+            let suiteName = "pixfin-uitest"
+            if let defaults = UserDefaults(suiteName: suiteName) {
+                defaults.removePersistentDomain(forName: suiteName)
+                $0.defaultAppStorage = defaults
+            }
+            // Swap in the subscription mock for the active paywall/entitlement flag — the real
+            // service would re-derive the simulator's empty `currentEntitlements`, clobbering the
+            // seeded entitlement.
+            if UITestLaunchArgument.premiumEntitlement.isEnabled {
+                $0.subscriptionService = MockSubscriptionServicePaidLifetimeTier.shared
+            } else if UITestLaunchArgument.freeTierSubscriptionMock.isEnabled {
+                // Free-tier mock whose `purchase` completes in-process (no StoreKit sheet).
+                $0.subscriptionService = MockSubscriptionServiceFreeTier.shared
+            } else if UITestLaunchArgument.restorePremiumSubscriptionMock.isEnabled {
+                // Free-tier mock whose `restorePurchases` recovers premium in-process.
+                $0.subscriptionService = MockSubscriptionServiceRestoreToPremium.shared
+            } else if UITestLaunchArgument.failingPurchaseSubscriptionMock.isEnabled {
+                // Mock whose `purchase` always throws — the paywall purchase-failure path.
+                $0.subscriptionService = MockSubscriptionServiceFailingPurchase.shared
+            }
         }
     }
 

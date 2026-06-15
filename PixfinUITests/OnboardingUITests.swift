@@ -4,11 +4,11 @@ import XCTest
 /// End-to-end onboarding tests (XCUITest): the first-launch scene and the skip and grant
 /// completion paths. (The Settings → Replay entry is covered by `SettingsUITests`.)
 ///
-/// Launch + element plumbing come from `PixfinUITestCase`. Determinism is via the argument
-/// domain — `launch(onboardingSeen:)` forces `hasSeenOnboarding` for the run (the
-/// highest-precedence `UserDefaults` domain that `@Shared(.appStorage)` reads), pinning the
-/// entry state regardless of persisted value. The HealthKit/Notifications services are mocked
-/// in DEBUG, so the grant path advances without OS dialogs.
+/// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
+/// appStorage to a wiped, UITest-only `UserDefaults` suite, so `hasSeenOnboarding` starts `false`
+/// and onboarding shows; `launch(onboardingSeen: true)` flips it via the app-side
+/// `completeOnboarding` hook. The HealthKit/Notifications services are mocked in DEBUG, so the
+/// grant path advances without OS dialogs.
 final class OnboardingUITests: PixfinUITestCase {
 
     // MARK: - Tests
