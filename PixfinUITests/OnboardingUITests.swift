@@ -19,6 +19,10 @@ final class OnboardingUITests: PixfinUITestCase {
         launch(onboardingSeen: false)
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding was not the first scene")
         XCTAssertFalse(app.tabBars.firstMatch.exists, "A tab bar should not be present during first-run onboarding")
+        // The close button is replay-only — first-launch onboarding gates app entry, so it must
+        // not offer an escape hatch.
+        XCTAssertFalse(element(AccessibilityID.Onboarding.close).exists,
+                       "First-launch onboarding must not show a close button")
     }
 
     /// First-launch onboarding completed by skipping both permission prompts.

@@ -362,6 +362,31 @@ struct OnboardingFeatureTests {
             )),
         ])
     }
+
+    // MARK: - Close (replay-only)
+
+    @Test("showsCloseButton defaults to false (first-launch gate); opt-in for the Settings replay")
+    func showsCloseButtonDefaultsOff() {
+        #expect(OnboardingFeature.State().showsCloseButton == false)
+        #expect(OnboardingFeature.State(showsCloseButton: true).showsCloseButton == true)
+    }
+
+    @Test("closeTapped → delegate(.dismissed); not tracked")
+    func closeTappedEmitsDismissed() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State(showsCloseButton: true)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.closeTapped)
+        await store.receive(\.delegate.dismissed)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
 }
 
 // MARK: - Stub services

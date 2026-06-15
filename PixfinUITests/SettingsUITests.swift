@@ -63,10 +63,9 @@ final class SettingsUITests: PixfinUITestCase {
         XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "Close did not dismiss the widget guide")
     }
 
-    /// "Replay onboarding tour" re-presents the first-run onboarding pager. The replayed pager
-    /// has no close button (first-launch onboarding must be completed to enter the app), so
-    /// skipping through the pitch + permission screens completes it and dismisses the sheet back
-    /// to Settings.
+    /// "Replay onboarding tour" re-presents the first-run onboarding pager. Replayed from Settings
+    /// it carries a close button (first-launch onboarding has none, by design) — tapping it
+    /// dismisses the sheet back to Settings without walking the flow.
     func testReplayOnboardingShowsOnboarding() {
         let settings = openSettings()
 
@@ -75,16 +74,9 @@ final class SettingsUITests: PixfinUITestCase {
         XCTAssertTrue(onboarding.waitForExistence(timeout: 5),
                       "Replay onboarding did not present the onboarding pager")
 
-        // No close button by design — skip through to completion, which dismisses the sheet.
-        // (Skip taps don't request permissions, so they're deterministic without the DEBUG mocks.)
-        tapButton(AccessibilityID.Onboarding.conceptNext)
-        tapButton(AccessibilityID.Onboarding.surfaceNext)
-        tapButton(AccessibilityID.Onboarding.depthNext)
-        tapButton(AccessibilityID.Onboarding.healthKitSkip)
-        tapButton(AccessibilityID.Onboarding.notificationsSkip)
-
+        tapButton(AccessibilityID.Onboarding.close)
         XCTAssertTrue(onboarding.waitForNonExistence(timeout: 5),
-                      "Skipping through did not dismiss the replayed onboarding")
+                      "Close did not dismiss the replayed onboarding")
         XCTAssertTrue(settings.waitForExistence(timeout: 5), "Did not return to Settings")
     }
 

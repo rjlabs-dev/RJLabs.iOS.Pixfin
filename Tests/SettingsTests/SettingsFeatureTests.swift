@@ -464,7 +464,7 @@ struct SettingsFeatureTests {
 
     // MARK: - Replay onboarding
 
-    @Test("replayOnboardingRowTapped presents Onboarding sheet; tracks tap")
+    @Test("replayOnboardingRowTapped presents the Onboarding sheet with a close button; tracks tap")
     func replayOnboardingRowTappedPresentsOnboarding() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: SettingsFeature.State()) {
@@ -478,7 +478,8 @@ struct SettingsFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.replayOnboardingRowTapped) {
-            $0.onboarding = OnboardingFeature.State()
+            // Replayed from Settings → carries a close button (first-launch onboarding has none).
+            $0.onboarding = OnboardingFeature.State(showsCloseButton: true)
         }
 
         await store.finish()
@@ -489,7 +490,7 @@ struct SettingsFeatureTests {
     @Test("onboarding delegate(.completed) dismisses the sheet (does not flip hasSeenOnboarding)")
     func onboardingCompletedDismissesSheet() async {
         var initial = SettingsFeature.State()
-        initial.onboarding = OnboardingFeature.State()
+        initial.onboarding = OnboardingFeature.State(showsCloseButton: true)
         let store = TestStore(initialState: initial) {
             SettingsFeature()
         } withDependencies: {
@@ -505,6 +506,25 @@ struct SettingsFeatureTests {
             notificationsGranted: false
         )
         await store.send(.onboarding(.presented(.delegate(.completed(result))))) {
+            $0.onboarding = nil
+        }
+    }
+
+    @Test("onboarding delegate(.dismissed) dismisses the replay sheet")
+    func onboardingDismissedDismissesSheet() async {
+        var initial = SettingsFeature.State()
+        initial.onboarding = OnboardingFeature.State(showsCloseButton: true)
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = InertAnalyticsService()
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onboarding(.presented(.delegate(.dismissed)))) {
             $0.onboarding = nil
         }
     }

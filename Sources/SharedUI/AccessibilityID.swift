@@ -42,6 +42,10 @@ public enum AccessibilityID {
         /// Notifications permission screen.
         public static let notificationsAllow = "onboarding.notifications.allow"
         public static let notificationsSkip = "onboarding.notifications.skip"
+
+        /// Close button — present only when the tour is replayed from Settings; first-launch
+        /// onboarding gates app entry and shows no close.
+        public static let close = "onboarding.close"
     }
 
     /// `ThemePicker` target — the new-tank flow: theme → journey → species → naming.

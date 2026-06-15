@@ -222,7 +222,9 @@ public struct SettingsFeature {
                 return .none
 
             case .replayOnboardingRowTapped:
-                state.onboarding = OnboardingFeature.State()
+                // Replayed from Settings → carries a close button so the user can bail; the
+                // first-launch presentation (RootFeature) constructs it without one.
+                state.onboarding = OnboardingFeature.State(showsCloseButton: true)
                 return .none
 
             case .feedbackRowTapped:
@@ -254,7 +256,10 @@ public struct SettingsFeature {
             case .paywall:
                 return .none
 
-            case .onboarding(.presented(.delegate(.completed))):
+            case .onboarding(.presented(.delegate(.completed))),
+                 .onboarding(.presented(.delegate(.dismissed))):
+                // Completed or closed early — either way the replay sheet is done. (Replay never
+                // flips `hasSeenOnboarding`; that's RootFeature's first-launch concern.)
                 state.onboarding = nil
                 return .none
 

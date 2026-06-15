@@ -31,13 +31,18 @@ public struct OnboardingFeature {
         var notificationsAllowed: Bool
         var isRequestingPermission: Bool
         var errorAlert: ErrorAlert.State
+        /// Shows a close button so the user can dismiss the tour without completing it. True only
+        /// in the Settings → Replay context; false on first launch, where onboarding gates app
+        /// entry and must be run through (there's deliberately no escape hatch).
+        let showsCloseButton: Bool
 
-        public init() {
+        public init(showsCloseButton: Bool = false) {
             self.step = .concept
             self.healthKitConnected = false
             self.notificationsAllowed = false
             self.isRequestingPermission = false
             self.errorAlert = ErrorAlert.State()
+            self.showsCloseButton = showsCloseButton
         }
     }
 
@@ -46,6 +51,7 @@ public struct OnboardingFeature {
         case onLoad
         case nextTapped
         case skipTapped
+        case closeTapped
         case connectHealthTapped
         case healthAuthResponse(Result<Bool, Error>)
         case allowNotificationsTapped
@@ -57,6 +63,9 @@ public struct OnboardingFeature {
     @CasePathable
     public enum Delegate: Equatable, Sendable {
         case completed(OnboardingResult)
+        /// The user closed a replayed tour without completing it (only reachable when
+        /// `showsCloseButton` is true). The parent dismisses; no result is produced.
+        case dismissed
     }
 
     @Dependency(\.healthKitService)     var healthKitService
@@ -94,6 +103,9 @@ public struct OnboardingFeature {
                 default:
                     return .none
                 }
+
+            case .closeTapped:
+                return .send(.delegate(.dismissed))
 
             case .connectHealthTapped:
                 guard !state.isRequestingPermission else { return .none }
@@ -274,6 +286,27 @@ public struct OnboardingView: View {
     }
 
     public var body: some View {
+        // Replayed from Settings → wrap in a NavigationStack so the standard toolbar close (X)
+        // renders. First-launch onboarding gates app entry, so it stays a plain full-screen pager
+        // with no escape hatch.
+        if store.showsCloseButton {
+            NavigationStack {
+                pager
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) {
+                                store.send(.closeTapped)
+                            }
+                            .accessibilityIdentifier(AccessibilityID.Onboarding.close)
+                        }
+                    }
+            }
+        } else {
+            pager
+        }
+    }
+
+    private var pager: some View {
         TabView(selection: $store.step) {
             OnboardingPitchScreen(
                 symbol: "drop.halffull",
