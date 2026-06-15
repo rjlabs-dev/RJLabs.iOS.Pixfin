@@ -250,6 +250,10 @@ public enum AccessibilityID {
     public enum Feedback {
         public static let root = "feedback"
         public static let close = "feedback.close"
+        /// The free-text message field and the Send button (disabled until the message has
+        /// non-whitespace text). Send itself opens the system mail composer — not driven in e2e.
+        public static let messageField = "feedback.message-field"
+        public static let sendButton = "feedback.send"
     }
 
     /// `LegalDocumentView` (`SharedUI`) — the pushed Privacy / Terms screen, shared by Settings

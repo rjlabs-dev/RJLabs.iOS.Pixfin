@@ -280,6 +280,7 @@ struct FeedbackContent: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(.regularMaterial)
         }
+        .accessibilityIdentifier(AccessibilityID.Feedback.messageField)
     }
 
     private var sendButton: some View {
@@ -298,6 +299,7 @@ struct FeedbackContent: View {
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
         .disabled(!store.canSend)
+        .accessibilityIdentifier(AccessibilityID.Feedback.sendButton)
     }
 }
 
