@@ -62,5 +62,8 @@ private struct StatPill: View {
         .padding(.vertical, 16)
         .padding(.horizontal, 8)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        // Merge the number and its label so VoiceOver reads "1,234, Days active" as one element —
+        // the bare value is meaningless read on its own.
+        .accessibilityElement(children: .combine)
     }
 }

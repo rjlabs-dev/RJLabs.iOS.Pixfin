@@ -14,6 +14,7 @@ struct BrowseAllSpeciesRow: View {
                     .font(.title3)
                     .foregroundStyle(.secondary)
                     .frame(width: 32)
+                    .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Gallery.BrowseAllSpecies.Title", bundle: .module)
@@ -30,6 +31,7 @@ struct BrowseAllSpeciesRow: View {
                 Image(systemName: "chevron.right")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)

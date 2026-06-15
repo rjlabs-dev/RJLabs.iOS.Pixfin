@@ -66,6 +66,13 @@ struct GalleryCell: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabelText)
+        // The cell activates via `.onTapGesture` (the locked overlay intercepts), which carries
+        // no button semantics — announce it as a button and route VoiceOver activation to the
+        // same handler the gesture uses, so the roster is operable without a tap landing on it.
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction {
+            if isLocked { onCapOverlayTap() } else { onTap() }
+        }
         // Distinct ids by lock state so the e2e suite can target each path: an unlocked cell
         // opens the detail, a locked one routes to the paywall.
         .accessibilityIdentifier(isLocked ? AccessibilityID.Gallery.lockedCell : AccessibilityID.Gallery.cell)

@@ -200,6 +200,7 @@ struct GalleryEntryContent: View {
                 endPoint: .bottomTrailing
             )
             creatureArt
+                .accessibilityHidden(true)
         }
         // Width clamp before the height frame so the gradient + sprite
         // can't drift wider than the column. `scaledToFit()` on a
@@ -220,6 +221,8 @@ struct GalleryEntryContent: View {
                     .shadow(radius: 2)
             }
             .padding(20)
+            // Name + scientific name read as one identity phrase ("Goldie, Carassius auratus").
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -297,10 +300,18 @@ struct GalleryEntryContent: View {
             } minimumValueLabel: {
                 Image(systemName: "circle.dotted")
                     .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
             } maximumValueLabel: {
                 Image(systemName: "circle.fill")
                     .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
             }
+            // Without this, VoiceOver announces the slider as a bare percentage while scrubbing;
+            // speak the stage instead ("Polyp · Stage 1 of 6"), matching the caption above.
+            .accessibilityValue(Text(
+                "Gallery.Entry.Stages.Caption \(stageName) \(stageIndex + 1) \(stages.count)",
+                bundle: .module
+            ))
         }
         .padding(.horizontal, 4)
     }
@@ -341,5 +352,8 @@ private struct StatCell: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        // Merge the value and its label into one element ("5, Days") — the number alone has no
+        // meaning when read in isolation.
+        .accessibilityElement(children: .combine)
     }
 }

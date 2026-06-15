@@ -16,6 +16,7 @@ struct GalleryFreeCapOverlay: View {
             VStack(spacing: 8) {
                 Image(systemName: "lock.fill")
                     .font(.title2.weight(.semibold))
+                    .accessibilityHidden(true)
                 Text("Gallery.FreeCap.Subscribe.Title", bundle: .module)
                     .font(.subheadline.weight(.semibold))
                     .multilineTextAlignment(.center)
