@@ -1311,6 +1311,7 @@ struct CompletedTankContent: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "square.and.arrow.up")
+                        .accessibilityHidden(true)
                     Text("Tank.Completion.CTA.Share", bundle: .module)
                 }
                 .frame(maxWidth: .infinity)
