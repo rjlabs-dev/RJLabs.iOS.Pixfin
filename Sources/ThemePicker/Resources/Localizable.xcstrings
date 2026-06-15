@@ -380,7 +380,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bioluminescent oddities — anglerfish, jellyfish, giant squid"
+            "value" : "Bioluminescent oddities — anglerfish, jellyfish, giant squid and more"
           }
         }
       }
@@ -428,7 +428,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Coral, clownfish, octopus, seahorse"
+            "value" : "Coral, clownfish, octopus, seahorse and more"
           }
         }
       }
