@@ -290,6 +290,7 @@ struct GalleryEntryContent: View {
             .font(.subheadline.weight(.medium))
             .foregroundStyle(.secondary)
             .monospacedDigit()
+            .accessibilityIdentifier(AccessibilityID.GalleryEntry.stageCaption)
 
             Slider(
                 value: doubleBinding,
@@ -312,6 +313,7 @@ struct GalleryEntryContent: View {
                 "Gallery.Entry.Stages.Caption \(stageName) \(stageIndex + 1) \(stages.count)",
                 bundle: .module
             ))
+            .accessibilityIdentifier(AccessibilityID.GalleryEntry.stageSlider)
         }
         .padding(.horizontal, 4)
     }

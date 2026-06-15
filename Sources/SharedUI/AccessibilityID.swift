@@ -181,13 +181,33 @@ public enum AccessibilityID {
         public static let root = "gallery-entry"
         /// Toolbar share button (presents the system share sheet).
         public static let share = "gallery-entry.share"
+        /// The growth-stage scrubber slider (multi-stage species only) and the caption beneath it
+        /// ("Polyp · Stage 1 of 6"), which updates as the slider moves. A test drives the slider
+        /// and asserts the caption changed.
+        public static let stageSlider = "gallery-entry.stage-slider"
+        public static let stageCaption = "gallery-entry.stage-caption"
     }
 
     /// `EncyclopediaFeature` — the browsable species reference, pushed from Gallery's
-    /// "Browse all species" row.
+    /// "Browse all species" row. Themed sections; premium sections are locked on the free tier.
     public enum Encyclopedia {
         /// Root anchor (on the list `ScrollView`); assert visible to confirm the push landed.
         public static let root = "encyclopedia"
+        /// A species row in an unlocked section — tapping it presents the species detail sheet.
+        /// Keyed by the stable `Species.id` (kebab-case, frozen post-ship).
+        public static func speciesCell(_ id: String) -> String { "encyclopedia.species.\(id)" }
+        /// The locked-section cell a free user sees for a premium theme — tapping it opens the
+        /// paywall. Keyed by theme.
+        public static func lockedSection(_ theme: SpeciesTheme) -> String {
+            switch theme {
+            case .freshwater:   "encyclopedia.locked.freshwater"
+            case .tropicalReef: "encyclopedia.locked.tropical-reef"
+            case .deepSea:      "encyclopedia.locked.deep-sea"
+            }
+        }
+        /// The species detail sheet (root anchor on its `ScrollView`) and its toolbar close button.
+        public static let speciesDetail = "encyclopedia.species-detail"
+        public static let speciesDetailClose = "encyclopedia.species-detail.close"
     }
 
     /// `CreatureDetailFeature` — the "Your creature" long-press detail sheet.

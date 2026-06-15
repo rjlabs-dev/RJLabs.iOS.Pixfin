@@ -43,6 +43,30 @@ final class GalleryUITests: PixfinUITestCase {
         XCTAssertTrue(gallery.waitForExistence(timeout: 5), "Back did not return to the gallery roster")
     }
 
+    /// The detail's growth-stage scrubber moves through the species's lifecycle. The screen opens
+    /// on the mature (last) stage; dragging the slider to the first stage updates the stage caption
+    /// ("Mature · Stage 5 of 5" → "Hatchling · Stage 1 of 5"). Every seeded creature is multi-stage,
+    /// so the scrubber is always present.
+    func testStageSliderScrubsStages() {
+        openGallery()
+        tapAny(AccessibilityID.Gallery.cell)   // first unlocked creature
+
+        XCTAssertTrue(element(AccessibilityID.GalleryEntry.root).waitForExistence(timeout: 5),
+                      "Creature detail did not open")
+
+        let caption = element(AccessibilityID.GalleryEntry.stageCaption)
+        XCTAssertTrue(caption.waitForExistence(timeout: 5), "Stage caption missing")
+        let matureCaption = caption.label
+
+        // Opens on the mature (rightmost) stage — drag to the first stage and confirm the caption
+        // tracked the move.
+        let slider = app.sliders[AccessibilityID.GalleryEntry.stageSlider]
+        XCTAssertTrue(slider.waitForExistence(timeout: 5), "Stage slider missing")
+        slider.adjust(toNormalizedSliderPosition: 0)
+
+        assertLabelChanges(caption, from: matureCaption)
+    }
+
     /// Free tier: only the first three creatures are interactive; the rest carry a locked cap
     /// overlay whose tap opens the paywall (not the detail). Closing it returns to the roster.
     func testFreeCapLockedCellOpensPaywall() {

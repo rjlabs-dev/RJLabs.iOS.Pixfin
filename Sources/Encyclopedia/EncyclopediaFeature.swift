@@ -202,6 +202,7 @@ struct EncyclopediaScreenContent: View {
                         SpeciesCell(species: item)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier(AccessibilityID.Encyclopedia.speciesCell(item.id))
                 }
             } else {
                 Button {
@@ -210,6 +211,7 @@ struct EncyclopediaScreenContent: View {
                     LockedSectionCell(theme: theme)
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier(AccessibilityID.Encyclopedia.lockedSection(theme))
             }
         }
     }
@@ -400,6 +402,7 @@ struct SpeciesDetailScreen: View {
                     .containerRelativeFrame(.horizontal)
             }
             .background(.background)
+            .accessibilityIdentifier(AccessibilityID.Encyclopedia.speciesDetail)
             .navigationTitle(Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Name")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -407,6 +410,7 @@ struct SpeciesDetailScreen: View {
                     Button(role: .close) {
                         dismiss()
                     }
+                    .accessibilityIdentifier(AccessibilityID.Encyclopedia.speciesDetailClose)
                 }
             }
         }
