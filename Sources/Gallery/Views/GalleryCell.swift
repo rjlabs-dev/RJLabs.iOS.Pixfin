@@ -66,6 +66,9 @@ struct GalleryCell: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabelText)
+        // Distinct ids by lock state so the e2e suite can target each path: an unlocked cell
+        // opens the detail, a locked one routes to the paywall.
+        .accessibilityIdentifier(isLocked ? AccessibilityID.Gallery.lockedCell : AccessibilityID.Gallery.cell)
     }
 
     private var cellArtwork: some View {

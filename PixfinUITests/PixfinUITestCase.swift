@@ -25,14 +25,16 @@ class PixfinUITestCase: XCTestCase {
     /// purchase completes without a StoreKit sheet); `restorePremium` starts free but lets
     /// "Restore Purchases" recover premium in-process; `failingPurchase` starts free with a mock
     /// whose purchase always throws (the paywall error path); `seedActiveTank` seats a fresh active
-    /// tank; `seedWaterLog` mocks the hydration history. All via the DEBUG launch hooks. The
-    /// subscription-mock flags are mutually exclusive — pass at most one.
+    /// tank; `seedWaterLog` mocks the hydration history; `emptyGallery` skips the dev gallery seed
+    /// so the roster opens empty (it's otherwise seeded with 14 creatures on every DEBUG launch).
+    /// All via the DEBUG launch hooks. The subscription-mock flags are mutually exclusive — pass at
+    /// most one.
     @discardableResult
     func launch(onboardingSeen: Bool? = nil,
                 premium: Bool = false, freeTierSubscription: Bool = false,
                 restorePremium: Bool = false, failingPurchase: Bool = false,
                 seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false,
-                seedWaterLog: Bool = false) -> XCUIApplication {
+                seedWaterLog: Bool = false, emptyGallery: Bool = false) -> XCUIApplication {
         // Always on: marks the run so the app resets every persisted @Shared slice to its default
         // before applying the seeds below — no e2e test depends on a prior run's state.
         var arguments: [String] = UITestLaunchArgument.uiTestRun.launchArguments
@@ -64,6 +66,9 @@ class PixfinUITestCase: XCTestCase {
         }
         if seedWaterLog {
             arguments += UITestLaunchArgument.seedWaterLog.launchArguments
+        }
+        if emptyGallery {
+            arguments += UITestLaunchArgument.emptyGallery.launchArguments
         }
         app.launchArguments = arguments
         app.launch()
@@ -99,11 +104,17 @@ class PixfinUITestCase: XCTestCase {
         field.typeText(text)
     }
 
-    /// An element by identifier, type-agnostic — combined accessibility elements (a bar or pill
-    /// that merges its children) don't always surface as `.buttons`/`.staticTexts`, and root
+    /// All elements carrying `id`, type-agnostic — for ids shared across many views (e.g. every
+    /// gallery cell) where a suite counts them or targets one via `boundBy:`.
+    func elements(_ id: String) -> XCUIElementQuery {
+        app.descendants(matching: .any).matching(identifier: id)
+    }
+
+    /// The first element by identifier, type-agnostic — combined accessibility elements (a bar or
+    /// pill that merges its children) don't always surface as `.buttons`/`.staticTexts`, and root
     /// anchors often sit on a `ScrollView`.
     func element(_ id: String) -> XCUIElement {
-        app.descendants(matching: .any).matching(identifier: id).firstMatch
+        elements(id).firstMatch
     }
 
     /// Taps an element by id regardless of its type, scrolling it into view first. Use for
@@ -114,6 +125,34 @@ class PixfinUITestCase: XCTestCase {
         XCTAssertTrue(el.waitForExistence(timeout: timeout), "\(id) not found", file: file, line: line)
         scrollIntoView(el)
         el.tap()
+    }
+
+    /// Switches `TabView` tabs. Prefers the type-safe `id` (`AccessibilityID.Tab.*`) tagged on the
+    /// `.tabItem`, but SwiftUI doesn't reliably propagate a tab item's `accessibilityIdentifier`
+    /// onto the underlying tab-bar button across iOS versions — so this falls back to the tab's
+    /// visible `label` (en-US, the only launch localization) when the id doesn't surface. This is
+    /// the one chokepoint for that uncertainty.
+    func openTab(_ id: String, label: String, timeout: TimeInterval = 5,
+                 file: StaticString = #filePath, line: UInt = #line) {
+        let byId = element(id)
+        if byId.waitForExistence(timeout: 2) {
+            scrollIntoView(byId)
+            byId.tap()
+            return
+        }
+        let byLabel = app.tabBars.buttons[label]
+        XCTAssertTrue(byLabel.waitForExistence(timeout: timeout),
+                      "tab '\(id)' / '\(label)' not found", file: file, line: line)
+        byLabel.tap()
+    }
+
+    /// Taps the leading navigation-bar button — the system back chevron on a pushed screen —
+    /// to pop the current destination off the stack.
+    func tapBackButton(timeout: TimeInterval = 5,
+                       file: StaticString = #filePath, line: UInt = #line) {
+        let back = app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: timeout), "back button not found", file: file, line: line)
+        back.tap()
     }
 
     /// Waits until `element`'s label differs from `old` — for controls that re-label

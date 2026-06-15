@@ -162,6 +162,7 @@ public struct EncyclopediaView: View {
                 .containerRelativeFrame(.horizontal)
         }
         .background(.background)
+        .accessibilityIdentifier(AccessibilityID.Encyclopedia.root)
         .navigationTitle(Text("Encyclopedia.Title", bundle: .module))
         .navigationBarTitleDisplayMode(.large)
         .sheet(item: $store.selectedSpecies) { species in

@@ -13,6 +13,16 @@ import Models
 /// Apply them in views via `.accessibilityIdentifier(_:)` on the target control.
 public enum AccessibilityID {
 
+    /// The root `TabView` tab items (`AppFeature`). Tagged on each `.tabItem` label so a suite
+    /// can switch tabs type-safely instead of matching the localized tab title. Queried with a
+    /// type-agnostic descendants lookup (`tapAny`) since SwiftUI surfaces a `.tabItem`'s id on
+    /// the tab-bar button on some OS versions and on its inner label on others.
+    public enum Tab {
+        public static let tank = "tab.tank"
+        public static let gallery = "tab.gallery"
+        public static let settings = "tab.settings"
+    }
+
     /// `OnboardingFeature` — the five-screen first-run pager.
     public enum Onboarding {
         /// Root pager container; assert visible to confirm onboarding is showing.
@@ -145,10 +155,39 @@ public enum AccessibilityID {
         public static let close = "stats.close"
     }
 
-    /// `GalleryListFeature` — root anchor only, so a Tank test can assert the creatures pill
-    /// switched to the Gallery tab.
+    /// `GalleryListFeature` — the matured-creature roster, lifetime-stats header, free-tier
+    /// cap overlay, and the "Browse all species" link.
     public enum Gallery {
+        /// Root anchor (on the list `ScrollView`); assert visible to confirm the Gallery tab is
+        /// shown — a Tank test also uses it to check the creatures pill switched tabs.
         public static let root = "gallery"
+        /// An interactive (unlocked) creature cell — tapping it opens the entry detail. Every
+        /// unlocked cell carries this id, so a suite counts them or taps one via `boundBy:`. For
+        /// a free user only the first three are unlocked; for premium, all are.
+        public static let cell = "gallery.cell"
+        /// A free-cap-locked cell (free tier, position past the 3-creature cap). Tapping its
+        /// overlay routes to the paywall instead of the detail. Premium users have none.
+        public static let lockedCell = "gallery.locked-cell"
+        /// The "Browse all species" row beneath the grid — pushes the encyclopedia.
+        public static let browseAllSpecies = "gallery.browse-all-species"
+        /// The empty-roster state (shown only when there are no archived creatures).
+        public static let emptyState = "gallery.empty-state"
+    }
+
+    /// `GalleryEntryFeature` — the archived-creature detail pushed when a gallery cell is tapped.
+    /// (Distinct from `CreatureDetail`, the Tank long-press sheet for the *active* creature.)
+    public enum GalleryEntry {
+        /// Root anchor (on the detail `ScrollView`); assert visible to confirm the push landed.
+        public static let root = "gallery-entry"
+        /// Toolbar share button (presents the system share sheet).
+        public static let share = "gallery-entry.share"
+    }
+
+    /// `EncyclopediaFeature` — the browsable species reference, pushed from Gallery's
+    /// "Browse all species" row.
+    public enum Encyclopedia {
+        /// Root anchor (on the list `ScrollView`); assert visible to confirm the push landed.
+        public static let root = "encyclopedia"
     }
 
     /// `CreatureDetailFeature` — the "Your creature" long-press detail sheet.

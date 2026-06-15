@@ -37,6 +37,11 @@ public enum UITestLaunchArgument: String {
     /// history shows mocked entries deterministically (clears any persisted log first).
     case seedWaterLog = "uitest-seed-water-log"
 
+    /// Skip the DEBUG gallery seed so the Gallery tab opens onto its empty-roster state. The
+    /// dev roster (`MockGalleryRepository.seed`) is otherwise written on every DEBUG launch;
+    /// this lets a UI test exercise the "no archived creatures" branch deterministically.
+    case emptyGallery = "uitest-empty-gallery"
+
     /// Seed a premium entitlement (`.lifetime`) so premium themes/journeys are unlocked
     /// without a real purchase.
     case premiumEntitlement = "uitest-premium-entitlement"

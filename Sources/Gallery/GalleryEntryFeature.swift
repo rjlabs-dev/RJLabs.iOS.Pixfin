@@ -142,6 +142,7 @@ public struct GalleryEntryView: View {
             .containerRelativeFrame(.horizontal)
         }
         .background(.background)
+        .accessibilityIdentifier(AccessibilityID.GalleryEntry.root)
         .navigationTitle(Text(verbatim: store.record.creatureName))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -155,6 +156,7 @@ public struct GalleryEntryView: View {
                         Image(systemName: "square.and.arrow.up")
                     }
                 }
+                .accessibilityIdentifier(AccessibilityID.GalleryEntry.share)
             }
         }
         .onLoad { store.send(.onLoad) }

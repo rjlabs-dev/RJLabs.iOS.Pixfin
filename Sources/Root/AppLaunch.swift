@@ -124,6 +124,9 @@ public enum AppLaunch {
     /// completing a tank extends the roster instead of replacing it — and keeps
     /// reducer tests (which never call `bootstrap`) on the empty default.
     private static func seedGalleryIfEmpty() {
+        // A UI test exercising the empty-roster state opts out of the dev seed; the in-memory
+        // slice then stays at its `[]` default for the run.
+        if UITestLaunchArgument.emptyGallery.isEnabled { return }
         let gallery = Shared(wrappedValue: [], .galleryRecords)
         guard gallery.wrappedValue.isEmpty else { return }
         gallery.withLock { $0 = MockGalleryRepository.seed }

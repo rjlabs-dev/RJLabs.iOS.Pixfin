@@ -228,6 +228,7 @@ struct GalleryListContent: View {
 
             if store.sortedRecords.isEmpty {
                 GalleryEmptyStateView()
+                    .accessibilityIdentifier(AccessibilityID.Gallery.emptyState)
             } else {
                 LazyVGrid(columns: columns, spacing: 12) {
                     ForEach(Array(store.sortedRecords.enumerated()), id: \.element.id) { index, record in
@@ -245,6 +246,7 @@ struct GalleryListContent: View {
             BrowseAllSpeciesRow {
                 store.send(.browseSpeciesTapped)
             }
+            .accessibilityIdentifier(AccessibilityID.Gallery.browseAllSpecies)
         }
     }
 }

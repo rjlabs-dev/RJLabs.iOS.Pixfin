@@ -186,6 +186,7 @@ public struct AppView: View {
                 } icon: {
                     Image(systemName: "fish")
                 }
+                .accessibilityIdentifier(AccessibilityID.Tab.tank)
             }
             .tag(AppFeature.Tab.tank)
 
@@ -198,6 +199,7 @@ public struct AppView: View {
                 } icon: {
                     Image(systemName: "square.grid.2x2")
                 }
+                .accessibilityIdentifier(AccessibilityID.Tab.gallery)
             }
             .tag(AppFeature.Tab.gallery)
 
@@ -210,6 +212,7 @@ public struct AppView: View {
                 } icon: {
                     Image(systemName: "gearshape")
                 }
+                .accessibilityIdentifier(AccessibilityID.Tab.settings)
             }
             .tag(AppFeature.Tab.settings)
         }
