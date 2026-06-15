@@ -12,14 +12,16 @@ import Foundation
 /// slices (`currentTank`, `lifetimeTanksStarted`, …) that survive a plain relaunch.
 public enum UITestLaunchArgument: String {
 
+    /// Marks the process as an XCUITest run. `PixfinUITestCase` sets it on *every* launch, and
+    /// `AppLaunch` keys its clean-slate reset off it: all persisted `@Shared` slices are wiped to
+    /// their defaults before any seed flag below is applied, so no state leaks between runs. A
+    /// normal dev launch (no flag) is left untouched.
+    case uiTestRun = "uitest-run"
+
     /// Force `hasSeenOnboarding = true` so the app lands on the main Tank screen, bypassing the
     /// first-run pager. A reliable app-side write — the argument domain can't coerce a Bool
     /// *true* through `@Shared(.appStorage)` (a string `YES` doesn't round-trip into a Bool).
     case completeOnboarding = "uitest-complete-onboarding"
-
-    /// Clear the persisted tank slices (`currentTank`, `lifetimeTanksStarted`) so create-tank
-    /// flows start from the empty Tank with a fresh difficulty ramp.
-    case resetTankState = "uitest-reset-tank-state"
 
     /// Seed a fresh ACTIVE tank (freshwater betta, day 1, 0 logs, ordinal 1) into `currentTank`
     /// so the Home tab opens straight onto the active-tank layout — lets Tank e2e tests exercise

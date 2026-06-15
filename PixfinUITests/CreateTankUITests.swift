@@ -2,27 +2,28 @@ import Models
 import SharedUI
 import XCTest
 
-/// End-to-end create-tank flows (XCUITest): each starts from the empty Tank (DEBUG tank-state
-/// reset) and walks theme → journey → species → naming, asserting the tank is created. Premium
+/// End-to-end create-tank flows (XCUITest): each starts from the empty Tank (every UI-test launch
+/// resets to a clean slate) and walks theme → journey → species → naming, asserting the tank is
+/// created. Premium
 /// themes (Tropical Reef, Deep Sea) require a seeded entitlement; on the free tier they open
 /// the paywall instead of advancing. Each picker step selects a non-default option.
 final class CreateTankUITests: PixfinUITestCase {
 
     /// Freshwater is the free tier — no entitlement needed.
     func testCreateFreshwaterTank() {
-        launch(onboardingSeen: true, resetTankState: true)
+        launch(onboardingSeen: true)
         createTank(theme: .freshwater, journeyID: "quiet-pond", speciesID: "betta")
     }
 
     /// Tropical Reef is premium — seed an entitlement so it's unlocked.
     func testCreateTropicalReefTank() {
-        launch(onboardingSeen: true, resetTankState: true, premium: true)
+        launch(onboardingSeen: true, premium: true)
         createTank(theme: .tropicalReef, journeyID: "sunset-reef", speciesID: "blue-tang")
     }
 
     /// Deep Sea is premium — seed an entitlement so it's unlocked.
     func testCreateDeepSeaTank() {
-        launch(onboardingSeen: true, resetTankState: true, premium: true)
+        launch(onboardingSeen: true, premium: true)
         createTank(theme: .deepSea, journeyID: "bioluminescent-drift", speciesID: "giant-squid")
     }
 
@@ -30,7 +31,7 @@ final class CreateTankUITests: PixfinUITestCase {
     /// prefilled name, type a custom one, and confirm. The naming screen is a `ScrollView`, so
     /// `tapButton`'s scroll-into-view reaches Confirm even though the keyboard covers it.
     func testCreateTankWithCustomName() {
-        launch(onboardingSeen: true, resetTankState: true)
+        launch(onboardingSeen: true)
         walkToNaming(theme: .freshwater, journeyID: "quiet-pond", speciesID: "betta")
 
         // The step auto-focuses the field → keyboard is up without any tap.
@@ -44,7 +45,7 @@ final class CreateTankUITests: PixfinUITestCase {
 
     /// On the free tier, tapping a premium theme opens the paywall instead of advancing.
     func testPremiumThemeOpensPaywallOnFreeTier() {
-        launch(onboardingSeen: true, resetTankState: true)  // free tier — no entitlement seeded
+        launch(onboardingSeen: true)  // free tier — no entitlement seeded
         tapButton(AccessibilityID.CreateTank.entry)
         tapButton(AccessibilityID.CreateTank.theme(.tropicalReef))
 
@@ -61,7 +62,7 @@ final class CreateTankUITests: PixfinUITestCase {
     /// now selectable and the flow advances. (The theme is not auto-selected post-purchase, so
     /// it's tapped again.)
     func testPaywallPurchaseUnlocksPremiumTheme() {
-        launch(onboardingSeen: true, resetTankState: true, freeTierSubscription: true)
+        launch(onboardingSeen: true, freeTierSubscription: true)
         tapButton(AccessibilityID.CreateTank.entry)
         tapButton(AccessibilityID.CreateTank.theme(.tropicalReef))  // free tier → paywall
 

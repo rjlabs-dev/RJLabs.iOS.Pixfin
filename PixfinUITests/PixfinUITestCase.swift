@@ -16,21 +16,26 @@ class PixfinUITestCase: XCTestCase {
         app = XCUIApplication()
     }
 
-    /// Launches with deterministic state. `onboardingSeen` forces `hasSeenOnboarding` for the
-    /// run (omit to leave it persisted); `resetTankState` clears the persisted tank slices so
-    /// create-tank starts from the empty Tank; `premium` seeds a `.lifetime` entitlement;
+    /// Launches with deterministic state. EVERY launch first wipes all persisted `@Shared` slices
+    /// to their defaults (app-side, via the always-on `uiTestRun` flag) so nothing leaks between
+    /// runs — create-tank therefore always starts from the empty Tank without an explicit reset.
+    /// The parameters then layer positive state on top: `onboardingSeen` forces `hasSeenOnboarding`
+    /// (omit → false, onboarding shows); `premium` seeds a `.lifetime` entitlement;
     /// `freeTierSubscription` starts free with the in-process subscription mock (so a paywall
     /// purchase completes without a StoreKit sheet); `restorePremium` starts free but lets
-    /// "Restore Purchases" recover premium in-process; and `failingPurchase` starts free with a
-    /// mock whose purchase always throws (the paywall error path). All via the DEBUG launch hooks.
-    /// The subscription-mock flags are mutually exclusive — pass at most one.
+    /// "Restore Purchases" recover premium in-process; `failingPurchase` starts free with a mock
+    /// whose purchase always throws (the paywall error path); `seedActiveTank` seats a fresh active
+    /// tank; `seedWaterLog` mocks the hydration history. All via the DEBUG launch hooks. The
+    /// subscription-mock flags are mutually exclusive — pass at most one.
     @discardableResult
-    func launch(onboardingSeen: Bool? = nil, resetTankState: Bool = false,
+    func launch(onboardingSeen: Bool? = nil,
                 premium: Bool = false, freeTierSubscription: Bool = false,
                 restorePremium: Bool = false, failingPurchase: Bool = false,
                 seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false,
                 seedWaterLog: Bool = false) -> XCUIApplication {
-        var arguments: [String] = []
+        // Always on: marks the run so the app resets every persisted @Shared slice to its default
+        // before applying the seeds below — no e2e test depends on a prior run's state.
+        var arguments: [String] = UITestLaunchArgument.uiTestRun.launchArguments
         if let onboardingSeen {
             // `true` is forced app-side (the argument domain won't coerce a Bool true through
             // @Shared(.appStorage)); `false` rides the argument domain, which resolves to the
@@ -38,9 +43,6 @@ class PixfinUITestCase: XCTestCase {
             arguments += onboardingSeen
                 ? UITestLaunchArgument.completeOnboarding.launchArguments
                 : ["-hasSeenOnboarding", "NO"]
-        }
-        if resetTankState {
-            arguments += UITestLaunchArgument.resetTankState.launchArguments
         }
         if premium {
             arguments += UITestLaunchArgument.premiumEntitlement.launchArguments

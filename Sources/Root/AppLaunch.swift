@@ -62,51 +62,58 @@ public enum AppLaunch {
         }
     }
 
-    /// XCUITest state overrides — the `@Shared` writes the argument domain can't reach.
-    /// `completeOnboarding` forces `hasSeenOnboarding` (a Bool the argument domain won't coerce
-    /// *true* through `@Shared(.appStorage)`); `resetTankState` clears the App-Group tank slices;
-    /// `premiumEntitlement` seeds `.lifetime` immediately so there's no "not premium" frame
-    /// before the reconcile lands on the same value.
+    /// XCUITest state overrides. Every UI-test launch starts from a clean slate: all persisted
+    /// `@Shared` slices are wiped to their defaults (`resetPersistedSharedState`) so nothing leaks
+    /// between runs — the simulator keeps the App-Group container + UserDefaults across launches,
+    /// so an e2e test must never depend on what a prior run left behind. The seed branches then
+    /// layer deterministic positive state on top: `completeOnboarding` forces `hasSeenOnboarding`
+    /// (a Bool the argument domain won't coerce *true* through `@Shared(.appStorage)`);
+    /// `seedActiveTank` seats a tank; `seedWaterLog` mocks the hydration log; `premiumEntitlement`
+    /// seeds `.lifetime` immediately so there's no "not premium" frame before the StoreKit
+    /// reconcile lands on the same value. Gated on `uiTestRun` (always set by `PixfinUITestCase`)
+    /// so a normal dev launch is untouched.
     private static func applyUITestOverrides() {
+        guard UITestLaunchArgument.uiTestRun.isEnabled else { return }
+        resetPersistedSharedState()
+
         if UITestLaunchArgument.completeOnboarding.isEnabled {
             Shared(wrappedValue: false, .appStorage("hasSeenOnboarding")).withLock { $0 = true }
         }
-        if UITestLaunchArgument.resetTankState.isEnabled {
-            Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = nil }
-            Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 0 }
-        }
         // Seat a fresh active tank so Tank e2e tests land straight on the active-tank layout.
-        // Runs after the reset above so it wins if both flags are set.
         if UITestLaunchArgument.seedActiveTank.isEnabled, let tank = seededActiveTank() {
             Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
             Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = tank.tankOrdinal }
-            Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 0 }
-            // Ambient sound is off by default — reset it so a persisted ON (from a prior run
-            // or a manual toggle) doesn't leak into the seeded test tank.
-            Shared(wrappedValue: false, .soundEnabled).withLock { $0 = false }
         }
-        // Mock the WaterLog history: 3 entries dated now, replacing any persisted log; and clear
-        // persisted reminders so the Reminders list starts empty (otherwise they accumulate across
-        // runs and scroll, and on-screen `app.switches` counts go stale).
+        // Mock the WaterLog history with 3 entries dated now (reminders already start empty from
+        // the reset above, so the Reminders list is deterministic).
         if UITestLaunchArgument.seedWaterLog.isEnabled {
             let now = Date()
             let entries = (0..<3).map { _ in HydrationEntry(loggedAt: now) }
             Shared(wrappedValue: [], .hydrationLog).withLock { $0 = entries }
-            // This path must match WaterRemindersFeature's `URL.waterReminders` (that constant
-            // lives in the WaterLog target, not reachable from here — keep the two in sync).
-            let remindersURL = AppGroup.containerURL.appending(component: "water-reminders.json")
-            Shared<[HydrationReminder]>(wrappedValue: [], .fileStorage(remindersURL)).withLock { $0 = [] }
         }
         if UITestLaunchArgument.premiumEntitlement.isEnabled {
             Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .lifetime }
         }
-        if UITestLaunchArgument.freeTierSubscriptionMock.isEnabled
-            || UITestLaunchArgument.restorePremiumSubscriptionMock.isEnabled
-            || UITestLaunchArgument.failingPurchaseSubscriptionMock.isEnabled {
-            // Reset to the free tier so the purchase / restore flow starts un-entitled, regardless
-            // of any entitlement a previous run persisted.
-            Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .notSubscribed }
-        }
+    }
+
+    /// Wipe every persisted `@Shared` slice back to its DEBUG default so no state survives from a
+    /// prior XCUITest run. Mirrors the `default:` of each key in `SharedKeys.swift`. The in-memory
+    /// `galleryRecords` slice resets itself each launch (re-seeded by `seedGalleryIfEmpty`), so it
+    /// is intentionally absent. **Keep this list in step with `SharedKeys.swift`** — a newly added
+    /// persisted slice must be reset here too, or it can leak across e2e runs.
+    private static func resetPersistedSharedState() {
+        Shared(wrappedValue: false, .appStorage("hasSeenOnboarding")).withLock { $0 = false }
+        Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = nil }
+        Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 0 }
+        Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 0 }
+        Shared<Set<DayKey>>(wrappedValue: [], .daysActive).withLock { $0 = [] }
+        Shared(wrappedValue: false, .soundEnabled).withLock { $0 = false }
+        Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .notSubscribed }
+        Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog).withLock { $0 = [] }
+        // Reminders aren't in `SharedKeys.swift` — the key is defined inline in
+        // `WaterRemindersFeature` as `.fileStorage(URL.waterReminders)`. Keep this path in sync.
+        let remindersURL = AppGroup.containerURL.appending(component: "water-reminders.json")
+        Shared<[HydrationReminder]>(wrappedValue: [], .fileStorage(remindersURL)).withLock { $0 = [] }
     }
 
     /// Dev only: the gallery slice is in-memory in DEBUG (resets each launch),

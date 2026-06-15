@@ -98,7 +98,7 @@ final class PaywallUITests: PixfinUITestCase {
                               restorePremium: Bool = false,
                               failingPurchase: Bool = false,
                               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        launch(onboardingSeen: true, resetTankState: true,
+        launch(onboardingSeen: true,
                freeTierSubscription: freeTierSubscription,
                restorePremium: restorePremium,
                failingPurchase: failingPurchase)
