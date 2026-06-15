@@ -302,6 +302,7 @@ struct CreatureDetailContent: View {
         .padding(.vertical, 14)
         .padding(.horizontal, 16)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .accessibilityIdentifier(AccessibilityID.CreatureDetail.nameField)
     }
 
     private var statsGrid: some View {

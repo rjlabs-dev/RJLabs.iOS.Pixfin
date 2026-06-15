@@ -227,6 +227,9 @@ public enum AccessibilityID {
         public static let root = "creature-detail"
         /// Toolbar close button.
         public static let close = "creature-detail.close"
+        /// The inline rename field. The edit commits to `currentTank.companionName` on close
+        /// (the X), not on swipe-down.
+        public static let nameField = "creature-detail.name-field"
     }
 
     /// `SettingsFeature` — the Settings tab. Each row is a `Button`; sheets/pushes fan out from

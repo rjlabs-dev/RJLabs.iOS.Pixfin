@@ -97,6 +97,38 @@ final class TankUITests: PixfinUITestCase {
                       "Close did not dismiss the creature detail")
     }
 
+    /// Renaming the creature in the detail sheet persists. The seeded creature is "Goldie";
+    /// renaming it and tapping the X (which commits the edit to `currentTank.companionName` —
+    /// swipe-down would discard it) then reopening shows the new name in the field.
+    func testRenameCreaturePersists() {
+        launchActiveTank(longPressAnywhere: true)
+        let scene = element(AccessibilityID.Tank.creatureScene)
+        XCTAssertTrue(scene.waitForExistence(timeout: 5), "Creature scene missing")
+
+        scene.press(forDuration: 0.8)
+        let field = app.textFields[AccessibilityID.CreatureDetail.nameField]
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "Name field missing in the detail sheet")
+        // Double-tap selects the current single-word name ("Goldie"); typing replaces it — robust
+        // against where a plain tap would drop the cursor in a centered field.
+        field.doubleTap()
+        field.typeText("Bubbles")
+
+        // The rename commits on close (the X), not on swipe-down.
+        tapButton(AccessibilityID.CreatureDetail.close)
+        XCTAssertTrue(element(AccessibilityID.CreatureDetail.root).waitForNonExistence(timeout: 5),
+                      "Close did not dismiss the detail")
+
+        // Reopen — the committed name should be reflected in the field.
+        scene.press(forDuration: 0.8)
+        let renamed = app.textFields[AccessibilityID.CreatureDetail.nameField]
+        XCTAssertTrue(renamed.waitForExistence(timeout: 5), "Name field missing on reopen")
+        let showsNewName = NSPredicate(format: "value == %@", "Bubbles")
+        let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: showsNewName, object: renamed)],
+                                      timeout: 5)
+        XCTAssertEqual(result, .completed,
+                       "Rename did not persist — the reopened detail should show the new name")
+    }
+
     // MARK: - Helpers
 
     /// Launches straight onto the active-tank layout (seeded freshwater betta) and asserts it appeared.
