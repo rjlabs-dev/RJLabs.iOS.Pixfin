@@ -117,14 +117,30 @@ final class SettingsUITests: PixfinUITestCase {
         XCTAssertTrue(feedback.waitForNonExistence(timeout: 5), "Close did not dismiss the feedback sheet")
     }
 
+    /// With both permissions denied, the Permissions section reflects it: the HealthKit row reads
+    /// "Not connected" and the Notifications row "Disabled". Each status is part of its row button's
+    /// accessibility label (a `Button` composing title + trailing status text).
+    func testPermissionRowsReflectDeniedState() {
+        openSettings(denyPermissions: true)
+
+        let healthKit = app.buttons[AccessibilityID.Settings.healthKitRow]
+        XCTAssertTrue(healthKit.waitForExistence(timeout: 5), "HealthKit permission row missing")
+        assertLabel(healthKit, contains: "Not connected")
+
+        let notifications = app.buttons[AccessibilityID.Settings.notificationsRow]
+        XCTAssertTrue(notifications.waitForExistence(timeout: 5), "Notifications permission row missing")
+        assertLabel(notifications, contains: "Disabled")
+    }
+
     // MARK: - Helpers
 
     /// Launches past onboarding, switches to the Settings tab, and asserts it appeared.
-    /// `restorePremium` swaps in the mock whose "Restore Purchases" recovers a premium entitlement.
+    /// `restorePremium` swaps in the mock whose "Restore Purchases" recovers a premium entitlement;
+    /// `denyPermissions` makes the HealthKit + Notifications mocks report unauthorized.
     @discardableResult
-    private func openSettings(restorePremium: Bool = false,
+    private func openSettings(restorePremium: Bool = false, denyPermissions: Bool = false,
                               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        launch(onboardingSeen: true, restorePremium: restorePremium)
+        launch(onboardingSeen: true, restorePremium: restorePremium, denyPermissions: denyPermissions)
         openTab(AccessibilityID.Tab.settings, label: "Settings", file: file, line: line)
         let settings = element(AccessibilityID.Settings.root)
         XCTAssertTrue(settings.waitForExistence(timeout: 5), "Settings tab did not appear", file: file, line: line)

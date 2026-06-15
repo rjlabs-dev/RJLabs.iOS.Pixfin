@@ -63,6 +63,12 @@ public enum UITestLaunchArgument: String {
     /// paywall purchase-failure path (error message shown, sheet stays). No StoreKit sheet.
     case failingPurchaseSubscriptionMock = "uitest-failing-purchase-subscription-mock"
 
+    /// Make the DEBUG permission mocks report `isAuthorized() == false`, surfacing the
+    /// denied-permission UI: Stats' "Connect Apple Health" prompt and Settings' "Not connected" /
+    /// "Disabled" rows. The mocks read this flag's raw key from `UserDefaults.standard` (the launch
+    /// arg's NSArgumentDomain) since `AppDependencies` can't import this enum — keep the key in sync.
+    case denyPermissions = "uitest-deny-permissions"
+
     /// The `-<key> YES` pair to append to `XCUIApplication.launchArguments` (test side).
     public var launchArguments: [String] { ["-\(rawValue)", "YES"] }
 

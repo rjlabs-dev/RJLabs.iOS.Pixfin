@@ -532,6 +532,7 @@ struct SettingsScreenContent: View {
                 .font(.subheadline)
                 .foregroundStyle(store.healthKitAuthorized ? .green : .secondary)
             }
+            .accessibilityIdentifier(AccessibilityID.Settings.healthKitRow)
 
             SettingsRow(
                 icon: "bell.fill",
@@ -547,6 +548,7 @@ struct SettingsScreenContent: View {
                 .font(.subheadline)
                 .foregroundStyle(store.notificationsAuthorized ? .green : .secondary)
             }
+            .accessibilityIdentifier(AccessibilityID.Settings.notificationsRow)
         }
     }
 

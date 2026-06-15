@@ -137,7 +137,12 @@ public struct MockNotificationsService: NotificationsService {
 
     public func requestAuthorization() async throws -> Bool { true }
 
-    public func isAuthorized() async -> Bool { true }
+    /// `true` unless the UI-test `denyPermissions` flag is set, which flips this to `false` so the
+    /// Settings "Disabled" row is reachable. Raw key mirrors `UITestLaunchArgument.denyPermissions`
+    /// (this target can't import `SharedUI`), so keep the string in sync.
+    public func isAuthorized() async -> Bool {
+        !UserDefaults.standard.bool(forKey: "uitest-deny-permissions")
+    }
 
     public func scheduleReminders(
         _ reminders: [HydrationReminder],

@@ -219,7 +219,13 @@ public final class MockHealthKitService: HealthKitService, Sendable {
 
     public func requestAuthorization() async throws -> Bool { true }
 
-    public func isAuthorized() async -> Bool { true }
+    /// `true` unless the UI-test `denyPermissions` flag is set, which flips this to `false` so the
+    /// denied-permission UI becomes reachable (Stats' "Connect Apple Health" prompt, the Settings
+    /// "Not connected" row). The raw key mirrors `UITestLaunchArgument.denyPermissions` — this
+    /// target can't import `SharedUI`, so keep the string in sync.
+    public func isAuthorized() async -> Bool {
+        !UserDefaults.standard.bool(forKey: "uitest-deny-permissions")
+    }
 
     public func cumulativeSteps(since startDate: Date) async throws -> Int {
         steps.withLock { $0 }

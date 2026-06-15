@@ -58,6 +58,19 @@ final class TankUITests: PixfinUITestCase {
         XCTAssertTrue(stats.waitForNonExistence(timeout: 5), "Close did not dismiss the Stats sheet")
     }
 
+    /// With HealthKit authorization denied, the Stats sheet's steps half shows the "Connect Apple
+    /// Health" empty-state CTA in place of the chart. (`denyPermissions` makes the in-process
+    /// HealthKit mock report unauthorized, so `stepsAccess` resolves to `.denied`.)
+    func testStatsShowsConnectHealthPromptWhenHealthKitDenied() {
+        launchActiveTank(denyPermissions: true)
+        tapAny(AccessibilityID.Tank.daysPill)
+
+        XCTAssertTrue(element(AccessibilityID.Stats.root).waitForExistence(timeout: 5),
+                      "Days pill did not open the Stats sheet")
+        XCTAssertTrue(app.buttons[AccessibilityID.Stats.connectHealth].waitForExistence(timeout: 5),
+                      "Stats did not show the Connect Apple Health prompt with HealthKit denied")
+    }
+
     /// The "creatures raised" pill switches to the Gallery tab.
     func testCreaturesPillOpensGallery() {
         launchActiveTank()
@@ -133,9 +146,10 @@ final class TankUITests: PixfinUITestCase {
 
     /// Launches straight onto the active-tank layout (seeded freshwater betta) and asserts it appeared.
     @discardableResult
-    private func launchActiveTank(longPressAnywhere: Bool = false,
+    private func launchActiveTank(longPressAnywhere: Bool = false, denyPermissions: Bool = false,
                                   file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        launch(onboardingSeen: true, seedActiveTank: true, creatureLongPressAnywhere: longPressAnywhere)
+        launch(onboardingSeen: true, seedActiveTank: true,
+               creatureLongPressAnywhere: longPressAnywhere, denyPermissions: denyPermissions)
         let tank = element(AccessibilityID.Tank.root)
         XCTAssertTrue(tank.waitForExistence(timeout: 5), "Active tank did not appear", file: file, line: line)
         return tank

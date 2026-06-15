@@ -493,6 +493,7 @@ struct ConnectAppleHealthPrompt: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.regular)
             .padding(.top, 4)
+            .accessibilityIdentifier(AccessibilityID.Stats.connectHealth)
         }
         .padding(20)
         .frame(maxWidth: .infinity)

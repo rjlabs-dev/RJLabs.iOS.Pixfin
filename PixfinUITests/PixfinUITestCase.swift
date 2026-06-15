@@ -26,7 +26,9 @@ class PixfinUITestCase: XCTestCase {
     /// "Restore Purchases" recover premium in-process; `failingPurchase` starts free with a mock
     /// whose purchase always throws (the paywall error path); `seedActiveTank` seats a fresh active
     /// tank; `seedWaterLog` mocks the hydration history; `emptyGallery` skips the dev gallery seed
-    /// so the roster opens empty (it's otherwise seeded with 14 creatures on every DEBUG launch).
+    /// so the roster opens empty (it's otherwise seeded with 14 creatures on every DEBUG launch);
+    /// `denyPermissions` makes the HealthKit + Notifications mocks report unauthorized, surfacing the
+    /// denied-permission UI (Stats' "Connect Apple Health" prompt, Settings' "Not connected" rows).
     /// All via the DEBUG launch hooks. The subscription-mock flags are mutually exclusive — pass at
     /// most one.
     @discardableResult
@@ -35,7 +37,7 @@ class PixfinUITestCase: XCTestCase {
                 restorePremium: Bool = false, failingPurchase: Bool = false,
                 seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false,
                 seedWaterLog: Bool = false, emptyGallery: Bool = false,
-                seedNearCompleteTank: Bool = false) -> XCUIApplication {
+                seedNearCompleteTank: Bool = false, denyPermissions: Bool = false) -> XCUIApplication {
         // Always on: marks the run so the app resets every persisted @Shared slice to its default
         // before applying the seeds below — no e2e test depends on a prior run's state.
         var arguments: [String] = UITestLaunchArgument.uiTestRun.launchArguments
@@ -72,6 +74,9 @@ class PixfinUITestCase: XCTestCase {
         }
         if seedNearCompleteTank {
             arguments += UITestLaunchArgument.seedNearCompleteTank.launchArguments
+        }
+        if denyPermissions {
+            arguments += UITestLaunchArgument.denyPermissions.launchArguments
         }
         app.launchArguments = arguments
         app.launch()
@@ -156,6 +161,17 @@ class PixfinUITestCase: XCTestCase {
         let back = app.navigationBars.buttons.element(boundBy: 0)
         XCTAssertTrue(back.waitForExistence(timeout: timeout), "back button not found", file: file, line: line)
         back.tap()
+    }
+
+    /// Waits until `element`'s label contains `substring` — for status text that resolves
+    /// asynchronously (e.g. a permission row settling on "Not connected" once `isAuthorized()` lands).
+    func assertLabel(_ element: XCUIElement, contains substring: String, timeout: TimeInterval = 5,
+                     file: StaticString = #filePath, line: UInt = #line) {
+        let predicate = NSPredicate(format: "label CONTAINS %@", substring)
+        let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)],
+                                      timeout: timeout)
+        XCTAssertEqual(result, .completed,
+                       "label \"\(element.label)\" never contained \"\(substring)\"", file: file, line: line)
     }
 
     /// Waits until `element`'s label differs from `old` — for controls that re-label

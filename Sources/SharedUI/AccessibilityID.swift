@@ -164,6 +164,9 @@ public enum AccessibilityID {
         public static let share = "stats.share"
         /// Toolbar close button (dismisses the sheet).
         public static let close = "stats.close"
+        /// The "Connect Apple Health" CTA button, shown (in place of the steps chart) only when
+        /// HealthKit authorization is denied — assert it visible to confirm the denied-steps state.
+        public static let connectHealth = "stats.connect-health"
     }
 
     /// `GalleryListFeature` — the matured-creature roster, lifetime-stats header, free-tier
@@ -242,6 +245,12 @@ public enum AccessibilityID {
         /// "Restore Purchases" row, and the inline result message it shows afterwards.
         public static let restoreRow = "settings.restore"
         public static let restoreMessage = "settings.restore-message"
+        /// Permissions-section rows showing connection status. Each is a `Button` whose accessibility
+        /// label combines its title with the status text ("Apple Health, Not connected" /
+        /// "Notifications, Disabled") — a denied-permission test asserts that suffix. Tapping
+        /// deep-links to the system Settings app.
+        public static let healthKitRow = "settings.healthkit"
+        public static let notificationsRow = "settings.notifications"
         /// The ambient-sound toggle row (whole row is the button; it wraps a read-only switch).
         public static let soundToggle = "settings.sound-toggle"
         /// Help-section rows.
