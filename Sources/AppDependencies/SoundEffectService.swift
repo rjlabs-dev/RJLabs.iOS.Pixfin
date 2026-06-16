@@ -66,6 +66,19 @@ public actor SoundEffectServiceImpl: SoundEffectService {
         connect(format: buffer.format)
         guard startIfNeeded() else { return }
 
+        scheduleAndPlay(buffer)
+    }
+
+    /// Schedules `buffer` on the next round-robin voice and starts it.
+    ///
+    /// Synchronous on purpose. The completion-handler `scheduleBuffer` is the
+    /// fire-and-forget overload we want; calling it from an `async` context makes
+    /// the compiler suggest the `await` overload instead — but that one suspends
+    /// until the one-shot *finishes playing*, which would stall this voice and
+    /// break `play(_:)`'s never-wait contract (and here `play()` runs after
+    /// scheduling, so awaiting would mean the cue never sounds). A non-async
+    /// method keeps the right overload without the suggestion.
+    private func scheduleAndPlay(_ buffer: AVAudioPCMBuffer) {
         let voice = voices[nextVoice]
         nextVoice = (nextVoice + 1) % voices.count
         voice.stop()                       // reset this voice's queue + render clock
