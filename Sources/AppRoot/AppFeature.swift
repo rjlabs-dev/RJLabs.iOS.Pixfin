@@ -128,6 +128,14 @@ public struct AppFeature {
             case .tank(.tank(.delegate(.tankStarted))):
                 return .send(.healthSync(.reanchor))
 
+            // CloudKit restored the active tank on a fresh install / new device.
+            // It's seated *after* HealthSync's launch auth ran (when there was no
+            // tank, so the observer stayed unarmed) — re-anchor now at the
+            // restored tank's startedAt so steps count per-tank instead of
+            // leaking the whole device-lifetime total.
+            case .cloudSync(.restoredCurrentTank):
+                return .send(.healthSync(.reanchor))
+
             // Watch → phone: a wrist water-log request runs the canonical
             // quick-add path (persist → progression → stage / completion →
             // HealthKit mirror), exactly like tapping "Log" on the phone —

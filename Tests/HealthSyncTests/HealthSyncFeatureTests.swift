@@ -20,7 +20,7 @@ struct HealthSyncFeatureTests {
     func startGrantedBeginsObservation() async {
         let recorder = RecordingAnalyticsProvider()
         let stream = AsyncStream<Int>.makeStream()
-        let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: nil))) {
+        let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: Self.tank))) {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(
@@ -59,7 +59,7 @@ struct HealthSyncFeatureTests {
     func reanchorRestartsObservation() async {
         let recorder = RecordingAnalyticsProvider()
         let stream = AsyncStream<Int>.makeStream()
-        var initial = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: nil))
+        var initial = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: Self.tank))
         initial.hasFunctionalAccess = true
         let store = TestStore(initialState: initial) {
             HealthSyncFeature()
@@ -101,6 +101,59 @@ struct HealthSyncFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [])
+    }
+
+    @Test("reanchor: access granted but no active tank -> no-op (never observe tankless)")
+    func reanchorWithAccessButNoTankNoOp() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: nil))
+        initial.hasFunctionalAccess = true
+        let store = TestStore(initialState: initial) {
+            HealthSyncFeature()
+        } withDependencies: {
+            // Unimplemented fails the test if `stepUpdates` is ever called —
+            // proving a tankless reanchor never arms the observer (which would
+            // anchor at `.distantPast` and read the device-lifetime step total).
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.reanchor)   // access true but currentTank == nil → guarded no-op
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("start: granted but no active tank -> access set + delegate, but no observation")
+    func startGrantedButNoTankDoesNotObserve() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: nil))) {
+            HealthSyncFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(authorize: .success(true))
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.start)
+        await store.receive(\.authorizationResult, true) {
+            $0.hasFunctionalAccess = true
+            // No `isObserving = true` — tankless, the observer stays unarmed.
+        }
+        await store.receive(\.delegate.healthAccessChanged, true)
+        // No `.stepObservationStarted`: the exhaustive store would fail if the
+        // observer armed. On a fresh install the tank lands later (user-created
+        // or CloudKit restore), which drives `.reanchor` to arm it correctly.
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .healthSyncAuthorizationChanged,
+                properties: [.granted: .bool(true)]
+            )),
+        ])
     }
 
     @Test("start: denied -> hasFunctionalAccess stays false, no observation")
@@ -146,7 +199,7 @@ struct HealthSyncFeatureTests {
     func startWhenAlreadyAuthorizedNoDuplicateDelegate() async {
         let recorder = RecordingAnalyticsProvider()
         let stream = AsyncStream<Int>.makeStream()
-        var initialState = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: nil))
+        var initialState = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: Self.tank))
         initialState.hasFunctionalAccess = true
         let store = TestStore(initialState: initialState) {
             HealthSyncFeature()
@@ -310,6 +363,23 @@ extension HealthSyncFeatureTests {
         c.hour = 8;    c.minute = 30
         return Calendar(identifier: .gregorian).date(from: c) ?? Date(timeIntervalSinceReferenceDate: 0)
     }()
+
+    /// Minimal active tank. HealthSync only reads `currentTank?.startedAt` (the
+    /// observer anchor) and whether a tank exists, so the species/stages are
+    /// immaterial — a single-stage species keeps the fixture trivial.
+    fileprivate static let tank = Tank(
+        startedAt: morning,
+        tankStartStepsSnapshot: 0,
+        tankOrdinal: 1,
+        companionSpecies: Species(
+            id: "goldfish",
+            theme: .freshwater,
+            scientificName: "Carassius auratus",
+            conservationStatus: .leastConcern,
+            growthStages: [GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling")],
+            symbolPlaceholder: "fish"
+        )
+    )
 }
 
 // MARK: - Stub service

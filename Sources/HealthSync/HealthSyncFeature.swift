@@ -98,11 +98,14 @@ public struct HealthSyncFeature {
                 }
 
             case .reanchor:
-                // A new tank started → restart the step observer against the
-                // new tank's `startedAt`, so `lifetimeSteps` counts steps since
-                // this tank instead of continuing the previous tank's window.
-                // No-op until HealthKit access is functional.
-                guard state.hasFunctionalAccess else { return .none }
+                // (Re)anchor the step observer at the active tank's `startedAt`
+                // so `lifetimeSteps` counts steps since this tank, not the prior
+                // window. Fires for a user-created tank (`.tankStarted`) and for
+                // a tank restored from CloudKit after launch. No-op without
+                // functional access OR without a tank: a tankless observer
+                // anchors at `.distantPast` and pulls the whole device-lifetime
+                // step total into `lifetimeSteps`.
+                guard state.hasFunctionalAccess, state.currentTank != nil else { return .none }
                 state.isObserving = true
                 return observeEffect(since: state.observationStartDate)
 
@@ -114,7 +117,13 @@ public struct HealthSyncFeature {
                         ? .send(.delegate(.healthAccessChanged(false)))
                         : .none
                 }
-                guard !state.isObserving else {
+                // Only observe once a tank exists — its `startedAt` is the
+                // observer's anchor. Arming while tankless queries from
+                // `.distantPast` and pulls the whole device-lifetime step total
+                // into `lifetimeSteps`. The tank arriving later (user creates
+                // one, or CloudKit restore seats one) drives `.reanchor`, which
+                // arms the observer at the right anchor then.
+                guard state.currentTank != nil, !state.isObserving else {
                     return changed
                         ? .send(.delegate(.healthAccessChanged(true)))
                         : .none
