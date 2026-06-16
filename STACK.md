@@ -15,7 +15,7 @@
 | **Swift** | 6+ (strict concurrency on by default) |
 | **Xcode** | 26+ |
 | **Dependency manager** | Swift Package Manager only |
-| **Build config** | Two `xcconfig` files: `Debug` (dev bundle ID, `.dev` App Group, side-by-side installable, StoreKit Sandbox) and `Release` (used unchanged for TestFlight and App Store). No staging config — there is no backend, no CloudKit Public DB, and no sharing/social surface ever planned, so nothing to stage. |
+| **Build config** | Two `xcconfig` files: `Debug` (dev bundle ID, `.dev` App Group, side-by-side installable, StoreKit Sandbox) and `Release` (used unchanged for TestFlight and App Store). No staging config — there is no backend, no CloudKit Public DB, and no sharing/social surface ever planned, so nothing to stage. Release archiving, the build-number bump, and TestFlight upload are automated via a fastlane lane (§16). |
 
 We accept the audience trade-off of an iOS 26 floor in exchange for design fidelity. Liquid Glass is a non-negotiable requirement — the entire UI assumes it. No fallback chrome for older iOS versions, no `if #available` branches around glass surfaces.
 
@@ -688,7 +688,55 @@ Pinned in the root `Package.swift` and made available to internal targets that d
 
 ---
 
-## 16. Source
+## 16. Release automation (fastlane)
+
+TestFlight builds are cut by a single **fastlane** lane — `bundle exec fastlane beta` — that bumps the build number, commits it, archives a Release build, and uploads to App Store Connect. It is **local and on-demand**: there is no CI server, so the solo-dev workflow runs it from the project root when a build is ready. fastlane is pinned through **Bundler** (`Gemfile`) and isn't installed globally, so every invocation is `bundle exec fastlane …`.
+
+### 16.1 The `beta` lane
+
+Four steps, in order (`fastlane/Fastfile`):
+
+1. **Bump** `CURRENT_PROJECT_VERSION` in `App/Configs/Shared.xcconfig` by 1.
+2. **Commit** only that file, message `Bump build number to <N>`.
+3. **Build** a Release archive — `build_app` with `export_method: "app-store"`, `clean: true`, scheme `Pixfin`, workspace `RJLabs.iOS.Pixfin.xcworkspace`.
+4. **Upload** to TestFlight — `upload_to_testflight`, `skip_waiting_for_build_processing: true` (uploads and returns; App Store Connect finishes processing in the background).
+
+The lane is **release-only — it does not run the test suite** (TestStore / snapshot / XCUITest stay in Xcode per the dev workflow, §10). The order is bump→commit→build→upload by design: the commit records exactly what shipped. A build or upload failure *after* the commit just means the next run bumps again — build-number gaps are harmless to TestFlight.
+
+> **Directory gotcha (encoded in the Fastfile).** fastlane runs lanes with the working directory set to the `fastlane/` folder, *not* the repo root. Raw `File` / `git` paths — the xcconfig edit and `git_commit` — are resolved against the project root (the `fastlane/` parent) via a `project_root` helper; only gym's auto-detected workspace is repo-root-relative for free.
+
+### 16.2 Build number lives in the xcconfig — every Apple target inherits it
+
+The build number is **`CURRENT_PROJECT_VERSION` in `App/Configs/Shared.xcconfig`**, not the pbxproj or an `Info.plist` — so the stock `increment_build_number` / agvtool actions don't apply, and the lane edits the xcconfig text directly. Every Apple target (**App, Widget, Watch, WatchWidget**) declares `CURRENT_PROJECT_VERSION = $(CURRENT_PROJECT_VERSION)` in its pbxproj build settings, inheriting that one shared value, so all four `CFBundleVersion`s move together on every bump.
+
+**This is load-bearing for upload.** App Store Connect rejects a build whose app-extension `CFBundleVersion` differs from its parent app's — *"The CFBundleVersion of an app extension ('1') must match that of its containing parent app ('9')."* A target left at Xcode's hardcoded default (`CURRENT_PROJECT_VERSION = 1`) breaks this, because a pbxproj value overrides the xcconfig. (`WatchWidget` shipped with that default and had to be pointed back at `$(CURRENT_PROJECT_VERSION)`.) The `PixfinUITests` target intentionally stays at `1` — a test bundle is never embedded or uploaded, so it can't trip the check.
+
+### 16.3 Auth — App Store Connect API key, no secrets in the repo
+
+Upload authenticates with an **App Store Connect API key** — a *team* key with the **App Manager** role (least privilege that still covers build upload + TestFlight management). The lane (`app_store_connect_api_key`) reads three values from the environment:
+
+| Env var | Value |
+|---|---|
+| `ASC_KEY_ID` | key id (also the `.p8` filename suffix) |
+| `ASC_ISSUER_ID` | issuer id (top of the API Keys page) |
+| `ASC_KEY_FILEPATH` | absolute path to `AuthKey_<id>.p8` |
+
+They're supplied through a **gitignored `fastlane/.env`**, which fastlane auto-loads every run — no `export` needed. The `.p8` itself lives **outside the repo** (`~/.appstoreconnect/`); `.gitignore` additionally covers `*.p8` and `.env` as a backstop. No credential is ever committed, consistent with §14's secrets posture. (Apple-ID auth is the documented fallback in the Fastfile header.)
+
+### 16.4 Files + environment
+
+| File | Role |
+|---|---|
+| `fastlane/Fastfile` | the `beta` lane + the `bump_build_number!` / `project_root` helpers |
+| `fastlane/Appfile` | `app_identifier` = `app.rjlabs.pixfin` (the Release bundle id) |
+| `fastlane/.env` | gitignored credentials (Key ID + key path pre-filled; Issuer ID pasted in) |
+| `Gemfile` | pins fastlane through Bundler |
+
+**Ruby note:** the machine's system Ruby is 2.6, which holds fastlane at the 2.230.x line (the last releases supporting Ruby < 3.0). `bundle update fastlane` would pull a Ruby-3.0-minimum release and fail until Ruby is upgraded.
+
+---
+
+## 17. Source
 
 This stack reflects:
 - TCA architecture mandate (user requirement, 2026-04-25)

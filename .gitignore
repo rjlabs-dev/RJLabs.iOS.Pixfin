@@ -45,6 +45,7 @@ secrets.json
 *.p12
 *.cer
 *.mobileprovision
+*.p8
 
 # Tooling output
 *.log

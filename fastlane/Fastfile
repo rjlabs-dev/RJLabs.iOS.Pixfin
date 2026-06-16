@@ -1,0 +1,93 @@
+# Pixfin — fastlane
+#
+#   bundle exec fastlane beta
+#
+# Bumps CURRENT_PROJECT_VERSION in App/Configs/Shared.xcconfig, commits the bump,
+# builds a Release archive, and uploads it to TestFlight (App Store Connect).
+#
+# Auth — App Store Connect API key (recommended; no 2FA, CI-friendly). Create one
+# at App Store Connect → Users and Access → Integrations → App Store Connect API.
+# The three values below are read from the environment; the simplest place to put
+# them is a gitignored `fastlane/.env` (auto-loaded by fastlane), so no `export`
+# is needed:
+#
+#   ASC_KEY_ID=XXXXXXXXXX
+#   ASC_ISSUER_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+#   ASC_KEY_FILEPATH=/Users/you/.appstoreconnect/AuthKey_XXXXXXXXXX.p8
+#
+# (Prefer Apple-ID auth? Drop the api_key block and pass
+#  username: "you@example.com" to upload_to_testflight, with
+#  FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD set in the environment.)
+
+default_platform(:ios)
+
+WORKSPACE = "RJLabs.iOS.Pixfin.xcworkspace"
+SCHEME = "Pixfin"
+# Build number lives here (read by every target at build time), so the stock
+# increment_build_number/agvtool actions — which edit the pbxproj/Info.plist —
+# don't apply; we bump the xcconfig directly (see bump_build_number! below).
+BUILD_NUMBER_XCCONFIG = "App/Configs/Shared.xcconfig"
+
+platform :ios do
+  desc "Bump build number, commit, build a Release archive, and upload to TestFlight"
+  lane :beta do
+    # fastlane runs lanes from inside the `fastlane/` folder, so resolve the
+    # xcconfig against the project root (its parent). Raw File/git paths are
+    # relative to that CWD — unlike gym's auto-detected workspace below.
+    xcconfig = File.join(project_root(BUILD_NUMBER_XCCONFIG), BUILD_NUMBER_XCCONFIG)
+    build_number = bump_build_number!(xcconfig)
+
+    git_commit(
+      path: xcconfig,
+      message: "Bump build number to #{build_number}"
+    )
+
+    build_app(
+      workspace: WORKSPACE,
+      scheme: SCHEME,
+      configuration: "Release",
+      export_method: "app-store",
+      clean: true,
+      output_directory: "build"
+      # Uses the project's signing settings (team X7M6HT33YR). If gym can't find a
+      # distribution profile under automatic signing, add an export_options:
+      # block here or adopt `match`.
+    )
+
+    upload_to_testflight(
+      api_key: app_store_connect_api_key(
+        key_id: ENV.fetch("ASC_KEY_ID"),
+        issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+        key_filepath: ENV.fetch("ASC_KEY_FILEPATH")
+      ),
+      # Upload only; let App Store Connect finish processing in the background.
+      # Flip to false to have fastlane wait — needed to set a changelog or push
+      # to external test groups in the same run.
+      skip_waiting_for_build_processing: true
+    )
+  end
+end
+
+# Absolute path to the project root. fastlane executes lanes with the working
+# directory set to the `fastlane/` folder, so the root is its parent; fall back
+# to the CWD if the layout ever differs.
+def project_root(probe_file)
+  parent = File.expand_path("..", Dir.pwd)
+  File.exist?(File.join(parent, probe_file)) ? parent : Dir.pwd
+end
+
+# Increment CURRENT_PROJECT_VERSION in the xcconfig at `path` and return the new
+# value.
+def bump_build_number!(path)
+  contents = File.read(path)
+
+  match = contents.match(/^CURRENT_PROJECT_VERSION\s*=\s*(\d+)/)
+  UI.user_error!("CURRENT_PROJECT_VERSION not found in #{path}") unless match
+
+  bumped = match[1].to_i + 1
+  contents = contents.sub(/^(CURRENT_PROJECT_VERSION\s*=\s*)\d+/, "\\1#{bumped}")
+  File.write(path, contents)
+
+  UI.success("Bumped build number #{match[1]} → #{bumped}")
+  bumped
+end

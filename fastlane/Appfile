@@ -1,0 +1,8 @@
+# Pixfin — fastlane Appfile
+# https://docs.fastlane.tools/advanced/#appfile
+
+app_identifier("app.rjlabs.pixfin") # Release bundle id (Debug ships as .dev, never uploaded)
+
+# The App Store Connect + developer team are resolved from the API key (see the
+# auth notes in Fastfile), so apple_id / itc_team_id / team_id are intentionally
+# omitted. Add them only if you switch to Apple-ID authentication.
