@@ -16,12 +16,10 @@ import UIKit
 /// State changes flow one-way: TCA → SpriteKit. Touches flow up:
 /// SpriteKit → store action.
 ///
-/// **What's intentionally not rendered yet (gated as no-op TODOs):**
-/// - `Keyframe.parallaxLayerIDs` — v1 catalog populates none.
-/// - `Keyframe.sceneryAssetIDs` — v1 catalog populates none.
-/// - `Keyframe.lightingHint` — v1 ignores; future SKLightNode pass.
-/// - `Tank.decorPlacements` — always empty in v1; decor deferred to a future release.
-/// - Real per-species sprite atlases — placeholder uses SF Symbol textures.
+/// The journey `Keyframe`'s `parallaxLayerIDs`, `sceneryAssetIDs`, and
+/// `lightingHint`, plus `Tank.decorPlacements`, are read into scene state but
+/// produce no nodes in v1 — carried-but-unrendered until later releases ship
+/// the content that uses them.
 final class TankScene: SKScene {
 
     /// Weak so the scene doesn't keep the store alive past the SwiftUI
@@ -220,15 +218,6 @@ final class TankScene: SKScene {
         applyCreature(state, time: elapsed)
         applyReaction(state.activeReaction)
 
-        // TODO: v1.1+ render parallax layers from
-        //   `state.activeKeyframe?.parallaxLayerIDs` once journey content
-        //   populates them (Titanic descent, kelp forest, etc.).
-        // TODO: v1.1+ render scenery sprites from
-        //   `state.activeKeyframe?.sceneryAssetIDs` for the same reason.
-        // TODO: v1.1+ apply `state.activeKeyframe?.lightingHint` via an
-        //   SKLightNode and per-node lit textures.
-        // TODO: render `state.currentTank?.decorPlacements` if decor returns
-        //   in a future release (always empty in v1).
         // The gradient backdrop is rendered by the SwiftUI wrapper view
         // in a ZStack underneath this SpriteView — see CreatureSimulationView.
     }

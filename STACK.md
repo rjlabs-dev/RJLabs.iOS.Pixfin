@@ -65,7 +65,7 @@ These slices live in `@Shared` and are read directly by the iOS app and its widg
 
 App Group identifier: `group.app.rjlabs.pixfin` — shared by the iOS app and its widget. **The watch cannot read this container** (App Groups don't cross the phone⇄watch boundary); it gets its data via `WatchConnectivity` (§2.5). The watch app and *its own* complication share a separate App Group on the watch.
 
-**Per-build-config strategy.** The table shows the *conceptual* persistence; the concrete `SharedKey` differs by build configuration (TCA.md §8.1). DEBUG persists locally (App Group `.dev` container; `galleryRecords` is in-memory + launch-seeded), RELEASE adds a CloudKit mirror to the irreplaceable slices (§5.2). Key ids and data shapes are identical across configs, so call sites are agnostic.
+**Per-build-config strategy.** The table shows the *conceptual* persistence; the concrete `SharedKey` differs by build configuration (CONVENTIONS.md §8.1). DEBUG persists locally (App Group `.dev` container; `galleryRecords` is in-memory + launch-seeded), RELEASE adds a CloudKit mirror to the irreplaceable slices (§5.2). Key ids and data shapes are identical across configs, so call sites are agnostic.
 
 ### 2.4 Dependencies (`@DependencyClient`)
 
@@ -335,7 +335,7 @@ All persistent state goes through Point-Free's [`swift-sharing`](https://github.
 
 ### 5.2 Sync strategy — IMPLEMENTED (RELEASE only)
 
-CloudKit sync is built and verified on device. The hard requirement it meets: a user who deletes the app and reinstalls on the same Apple ID recovers their tank state, hydration history, gallery roster, days-active set, and difficulty-ramp ordinal. It runs in **RELEASE only** — DEBUG persists the same slices locally (App Group `.dev` container) and never touches the network (TCA.md §8.1). The `MirroredValue` schema is deployed to Production. Still open: continuous account-state observation (§5.2.4) and a sync-status UI surface — both optional polish; the sync itself works without them.
+CloudKit sync is built and verified on device. The hard requirement it meets: a user who deletes the app and reinstalls on the same Apple ID recovers their tank state, hydration history, gallery roster, days-active set, and difficulty-ramp ordinal. It runs in **RELEASE only** — DEBUG persists the same slices locally (App Group `.dev` container) and never touches the network (CONVENTIONS.md §8.1). The `MirroredValue` schema is deployed to Production. Still open: continuous account-state observation (§5.2.4) and a sync-status UI surface — both optional polish; the sync itself works without them.
 
 #### 5.2.1 What needs CloudKit (irreplaceable user data)
 
@@ -576,7 +576,7 @@ TankWidgetView  → creature sprite (bundled SharedUI atlas, §5.3.1) + bars ove
 
 ### 10.1 End-to-end UI tests — XCUITest
 
-Full-app UI tests run on the **iOS Simulator** via **XCUITest** — an Xcode UI Testing Bundle target, `PixfinUITests/`. This is the third testing layer: `TestStore` covers reducer *logic*, snapshot tests cover *rendered* views in isolation, and XCUITest drives the **real, fully-composed app** end-to-end through the iOS **accessibility tree**. The per-feature *authoring* conventions (the `AccessibilityID` registry, what to tag, scenario coverage) live in [TCA.md](TCA.md) §13.5.
+Full-app UI tests run on the **iOS Simulator** via **XCUITest** — an Xcode UI Testing Bundle target, `PixfinUITests/`. This is the third testing layer: `TestStore` covers reducer *logic*, snapshot tests cover *rendered* views in isolation, and XCUITest drives the **real, fully-composed app** end-to-end through the iOS **accessibility tree**. The per-feature *authoring* conventions (the `AccessibilityID` registry, what to tag, scenario coverage) live in [CONVENTIONS.md](CONVENTIONS.md) §13.5.
 
 - **Target + test plan.** `PixfinUITests` is an Xcode target (not an SPM `.testTarget`), bundle id `app.rjlabs.pixfin.uitests`, xcconfig-driven like every other target. It runs under its own plan, `Tests/UITests.xctestplan` — a *second* plan on the Pixfin scheme, with `AllTests` (the fast unit/snapshot plan) staying default. **Run via Product → Test Plan → UITests, then ⌘U.** Keeping UI tests in their own plan keeps the slow, simulator-bound suite out of the fast feedback loop.
 - **It builds the app.** XCUITest builds + launches the app under test itself (`TEST_TARGET_NAME = Pixfin`), so a run always reflects the current Debug source — no stale-install footgun.
@@ -588,7 +588,7 @@ Full-app UI tests run on the **iOS Simulator** via **XCUITest** — an Xcode UI 
   - **DEBUG mocks the system-permission services.** `MockHealthKitService` + `MockNotificationsService` (the `#if DEBUG` `liveValue`s, §2.4) return `true` from `requestAuthorization()` with **no OS dialog** — the live dialogs are non-deterministic (their outcome lives in system TCC state), so any test tapping a real permission CTA depends on the mock.
 - **Target deps + shared helpers.** The target links only **`SharedUI`** (for `AccessibilityID` *and* `UITestLaunchArgument` — the app↔test contract) and **`Models`** (domain enums like `SpeciesTheme`) — nothing else from the app. Selectors are the type-safe constants (`app.buttons[AccessibilityID.Onboarding.conceptNext]`), so a renamed value is a *build error*, not a silent mismatch. Repetitive plumbing lives in a base **`PixfinUITestCase`** (owns the `XCUIApplication`, the deterministic `launch(...)`, `tapButton` that scrolls-into-view) — **not** `AppTesting`, which is in-process `withDependencies` support for unit/snapshot tests that a black-box UI target can't use.
 - **Accessibility audit available.** XCUITest can run `try app.performAccessibilityAudit()` per screen (contrast / hit-target / clipping / Dynamic Type) — a check no black-box runner offers. (Currently off on onboarding pending a contrast triage.)
-- **VoiceOver is verified manually.** XCUITest reads the accessibility *tree* (confirming labels / identifiers exist and controls are reachable) but runs with VoiceOver **off** — it can't check the VoiceOver *experience* (heading navigation, focus movement on screen change, spoken order). Audit those with the **Accessibility Inspector** (Xcode → Open Developer Tool) and on-device VoiceOver; the authoring conventions are in [TCA.md](TCA.md) §6.9.
+- **VoiceOver is verified manually.** XCUITest reads the accessibility *tree* (confirming labels / identifiers exist and controls are reachable) but runs with VoiceOver **off** — it can't check the VoiceOver *experience* (heading navigation, focus movement on screen change, spoken order). Audit those with the **Accessibility Inspector** (Xcode → Open Developer Tool) and on-device VoiceOver; the authoring conventions are in [CONVENTIONS.md](CONVENTIONS.md) §6.9.
 
 ---
 

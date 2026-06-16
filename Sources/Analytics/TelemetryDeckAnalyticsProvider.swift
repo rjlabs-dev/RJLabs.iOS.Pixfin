@@ -17,9 +17,7 @@ public struct TelemetryDeckAnalyticsProvider: AnalyticsProvider {
     static let screenParameterKey = "screen"
 
     public init(appID: String) {
-        var config = TelemetryManagerConfiguration(appID: appID)
-        config.testMode = true  // TODO: Remove when releasing
-        TelemetryDeck.initialize(config: config)
+        TelemetryDeck.initialize(config: .init(appID: appID))
     }
 
     public func handle(_ command: AnalyticsCommand) async {

@@ -1,4 +1,4 @@
-# Pixfin — TCA Feature Authoring Guide
+# Pixfin — Conventions
 
 > Conventions every feature in Pixfin must follow. Pair this with [STACK.md](STACK.md) §4 (per-feature SPM targets) and §12 (naming conventions).
 
@@ -1953,7 +1953,7 @@ What it provides:
 
 ## 17. Code comments and doc strings
 
-**Don't reference Markdown files from inside Swift code, comments, or doc strings.** No `// per FEATURES.md §3.7.1`, no `/// (see STACK.md §4)`, no `// TCA.md §10.5`.
+**Don't reference Markdown files from inside Swift code, comments, or doc strings.** No `// per FEATURES.md §3.7.1`, no `/// (see STACK.md §4)`, no `// CONVENTIONS.md §10.5`.
 
 The Markdown files (FEATURES.md, STACK.md, this file) are living planning documents — sections are renumbered as the spec evolves, files are renamed, and entire docs may eventually be deleted or merged. A code comment that points at `STACK.md §3.4` becomes a lie the moment that section moves to §3.5, and silently rots from there. The reader follows the citation, finds something unrelated or nothing at all, and trusts the code less.
 
