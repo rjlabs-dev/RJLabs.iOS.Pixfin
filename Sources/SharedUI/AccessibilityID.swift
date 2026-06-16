@@ -86,6 +86,10 @@ public enum AccessibilityID {
         public static let restore = "paywall.restore"
         /// The error text shown when a purchase / restore fails (paywall stays presented).
         public static let errorMessage = "paywall.error-message"
+        /// Footer legal links — each pushes the shared native `LegalDocumentView` (anchored
+        /// `Legal.root`) onto the paywall's own navigation stack.
+        public static let terms = "paywall.terms"
+        public static let privacy = "paywall.privacy"
 
         /// The selectable plan cards (yearly / monthly / lifetime). Keyed by plan so a test
         /// can tap a specific card and assert its selection trait (`.isSelected`) plus the

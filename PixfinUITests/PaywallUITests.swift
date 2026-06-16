@@ -61,6 +61,18 @@ final class PaywallUITests: PixfinUITestCase {
         XCTAssertTrue(paywall.exists, "Paywall should stay presented after a failed purchase")
     }
 
+    /// The footer "Terms of Use" link pushes the native legal screen; the nav-bar back button pops
+    /// it and the paywall stays presented.
+    func testTermsLinkOpensAndDismissesLegalScreen() {
+        assertLegalLinkOpensAndDismisses(AccessibilityID.Paywall.terms)
+    }
+
+    /// The footer "Privacy Policy" link pushes the native legal screen; the nav-bar back button pops
+    /// it and the paywall stays presented.
+    func testPrivacyLinkOpensAndDismissesLegalScreen() {
+        assertLegalLinkOpensAndDismisses(AccessibilityID.Paywall.privacy)
+    }
+
     // MARK: - Helpers
 
     /// Asserts that tapping `plan`'s card selects it (the `.isSelected` trait moves off the
@@ -89,6 +101,27 @@ final class PaywallUITests: PixfinUITestCase {
         XCTAssertFalse(yearly.isSelected, "Yearly should deselect when \(plan) is chosen", file: file, line: line)
         XCTAssertNotEqual(subscribe.label, yearlyCTA,
                           "Subscribe CTA label should change with the selected plan", file: file, line: line)
+    }
+
+    /// Reaches the paywall, scrolls the footer link `id` into view and taps it, asserts the shared
+    /// native legal screen (`Legal.root`) was pushed, then taps the nav-bar back button and asserts
+    /// the legal screen popped while the paywall stayed presented. The paywall is a modal sheet, so
+    /// the create-tank stack behind it is accessibility-hidden — the only navigation bar in the tree
+    /// is the pushed legal screen's, so `tapBackButton` resolves its back chevron unambiguously.
+    private func assertLegalLinkOpensAndDismisses(_ id: String,
+                                                  file: StaticString = #filePath, line: UInt = #line) {
+        let paywall = reachPaywall(freeTierSubscription: true, file: file, line: line)
+        tapButton(id, file: file, line: line)
+
+        let legal = element(AccessibilityID.Legal.root)
+        XCTAssertTrue(legal.waitForExistence(timeout: 5),
+                      "Footer legal link did not push the legal screen", file: file, line: line)
+
+        tapBackButton(file: file, line: line)
+        XCTAssertTrue(legal.waitForNonExistence(timeout: 5),
+                      "Back button did not dismiss the legal screen", file: file, line: line)
+        XCTAssertTrue(paywall.waitForExistence(timeout: 5),
+                      "Paywall should stay presented after the legal screen is dismissed", file: file, line: line)
     }
 
     /// Launches free (empty Tank) and walks entry → premium theme so the paywall is presented.

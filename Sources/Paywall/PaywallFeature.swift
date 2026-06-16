@@ -499,9 +499,11 @@ struct PaywallScreenContent: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(.tint)
+            .accessibilityIdentifier(AccessibilityID.Paywall.terms)
 
             Text(verbatim: "·")
                 .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
 
             Button {
                 store.send(.privacyTapped)
@@ -511,6 +513,7 @@ struct PaywallScreenContent: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(.tint)
+            .accessibilityIdentifier(AccessibilityID.Paywall.privacy)
         }
     }
 }
