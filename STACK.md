@@ -690,7 +690,7 @@ Pinned in the root `Package.swift` and made available to internal targets that d
 
 ## 16. Release automation (fastlane)
 
-TestFlight builds are cut by a single **fastlane** lane — `bundle exec fastlane beta` — that bumps the build number, commits it, archives a Release build, and uploads to App Store Connect. It is **local and on-demand**: there is no CI server, so the solo-dev workflow runs it from the project root when a build is ready. fastlane is pinned through **Bundler** (`Gemfile`) and isn't installed globally, so every invocation is `bundle exec fastlane …`.
+TestFlight builds are cut by a single **fastlane** lane — `fastlane beta` — that bumps the build number, commits it, archives a Release build, and uploads to App Store Connect. It is **local and on-demand**: there is no CI server, so the solo-dev workflow runs it from the project root when a build is ready. fastlane is installed via **Homebrew** (`brew install fastlane`), which bundles its own modern Ruby — independent of the deprecated macOS system Ruby — so it stays current and runs simply as `fastlane beta`.
 
 ### 16.1 The `beta` lane
 
@@ -730,9 +730,8 @@ They're supplied through a **gitignored `fastlane/.env`**, which fastlane auto-l
 | `fastlane/Fastfile` | the `beta` lane + the `bump_build_number!` / `project_root` helpers |
 | `fastlane/Appfile` | `app_identifier` = `app.rjlabs.pixfin` (the Release bundle id) |
 | `fastlane/.env` | gitignored credentials (Key ID + key path pre-filled; Issuer ID pasted in) |
-| `Gemfile` | pins fastlane through Bundler |
 
-**Ruby note:** the machine's system Ruby is 2.6, which holds fastlane at the 2.230.x line (the last releases supporting Ruby < 3.0). `bundle update fastlane` would pull a Ruby-3.0-minimum release and fail until Ruby is upgraded.
+**Install:** `brew install fastlane`. Homebrew's formula bundles its own Ruby 3.x, so fastlane stays on the latest release and is independent of the deprecated macOS system Ruby (2.6) — no Bundler, no Gemfile.
 
 ---
 
