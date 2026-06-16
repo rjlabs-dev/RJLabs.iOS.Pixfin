@@ -536,9 +536,9 @@ final class TankScene: SKScene {
             addChild(burst)
             let life = Double(burst.particleLifetime + burst.particleLifetimeRange) + 0.3
             burst.run(.sequence([.wait(forDuration: life), .removeFromParent()]))
-            // TODO: play the fart SFX here once the audio asset ships —
-            // group an `SKAction.playSoundFileNamed(...)` with the recoil
-            // below. Deferred per product (sound lands later).
+            // No SFX here: the fart cue plays from the Tank reducer's
+            // `simulation.activeReaction` onChange hook via SoundEffectService,
+            // keeping the scene free of audio / AppDependencies.
             // Small forward recoil as the gas expels rearward; position-
             // only (like leap/dart) so it composes with the per-frame swim
             // reassignment the same proven way.

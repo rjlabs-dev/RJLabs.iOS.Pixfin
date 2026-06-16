@@ -175,13 +175,6 @@ public struct TankFeature {
         case daysPillTapped
         case shareCompletionTapped
 
-        #if DEBUG
-        // DEBUG dev tools — simulate a ±5,000-step walk (see
-        // DebugAddStepsButton / DebugRemoveStepsButton).
-        case debugAddStepsTapped
-        case debugRemoveStepsTapped
-        #endif
-
         // SwiftUI environment changes propagated into the reducer
         case reduceMotionChanged(Bool)
 
@@ -510,26 +503,6 @@ extension TankFeature {
                 let matureIndex = max(0, record.species.growthStages.count - 1)
                 await sharingService.share(.creaturePortrait(record, stageIndex: matureIndex))
             }
-
-        #if DEBUG
-        case .debugAddStepsTapped, .debugRemoveStepsTapped:
-            // Simulate a ±5,000-step walk. Bump the canonical lifetime-steps
-            // shared (what the steps bar derives from), clamped at 0 since a
-            // lifetime counter is never negative, and keep the in-memory mock
-            // in lock-step so any later HealthKit read agrees. Forwarding
-            // `.stepsChanged` fires the steps-bar-filled / AND-gated
-            // tank-completion delegates exactly as a real step change would.
-            let delta: Int
-            if case .debugRemoveStepsTapped = action {
-                delta = -5_000
-            } else {
-                delta = 5_000
-            }
-            let updated = max(0, state.lifetimeSteps + delta)
-            state.$lifetimeSteps.withLock { $0 = updated }
-            MockHealthKitService.shared.setSteps(updated)
-            return .send(.progression(.stepsChanged))
-        #endif
 
         // MARK: Paywall
 
@@ -994,8 +967,7 @@ struct ActiveTankContent: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                topRow
+            ActiveTankScreenContent(store: store, tank: tank, now: now) {
                 // SpriteKit scene wrapper. Reads stage / keyframe / swim
                 // targets from the simulation reducer's state; tap +
                 // long-press are handled inside the SKScene and dispatch
@@ -1003,17 +975,47 @@ struct ActiveTankContent: View {
                 CreatureSimulationView(
                     store: store.scope(state: \.simulation, action: \.simulation)
                 )
+            }
+        }
+        .accessibilityIdentifier(AccessibilityID.Tank.root)
+    }
+}
+
+/// The active tank's full vertical layout — everything inside the
+/// `ScrollView`. Extracted from `ActiveTankContent` so snapshot tests can
+/// render it via `.image(layout: .sizeThatFits)` without fighting
+/// `ScrollView`'s missing intrinsic content size, and can pass a static
+/// stand-in for the live SpriteKit scene (Metal content doesn't render
+/// through the snapshot path). `internal` so `@testable import` reaches it;
+/// `now` is injected rather than read from `@Dependency(\.date.now)` so the
+/// mood-label day count is deterministic under test.
+struct ActiveTankScreenContent<Scene: View>: View {
+
+    let store: StoreOf<TankFeature>
+    let tank: Tank
+    let now: Date
+    let scene: Scene
+
+    init(store: StoreOf<TankFeature>, tank: Tank, now: Date, @ViewBuilder scene: () -> Scene) {
+        self.store = store
+        self.tank = tank
+        self.now = now
+        self.scene = scene()
+    }
+
+    var body: some View {
+        VStack(spacing: 20) {
+            topRow
+            scene
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 240, idealHeight: 280)
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .overlay(alignment: .bottomTrailing) { TankSoundToggle(store: store) }
-                bars
-                actions
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 16)
+            bars
+            actions
         }
-        .accessibilityIdentifier(AccessibilityID.Tank.root)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
     }
 
     // Pills sit on their own row right-aligned above the mood label so the
@@ -1068,14 +1070,6 @@ struct ActiveTankContent: View {
                 store.send(.quickAddWaterTapped(.phone))
             }
             .accessibilityIdentifier(AccessibilityID.Tank.quickAddWater)
-            #if DEBUG
-            DebugAddStepsButton {
-                store.send(.debugAddStepsTapped)
-            }
-            DebugRemoveStepsButton {
-                store.send(.debugRemoveStepsTapped)
-            }
-            #endif
             ViewLogsButton {
                 store.send(.viewWaterLogsTapped)
             }
@@ -1091,12 +1085,53 @@ struct CompletedTankContent: View {
     @Bindable var store: StoreOf<TankFeature>
     let tank: Tank
 
+    var body: some View {
+        ScrollView {
+            CompletedTankScreenContent(store: store, tank: tank) {
+                CreatureSimulationView(
+                    store: store.scope(state: \.simulation, action: \.simulation)
+                )
+            }
+        }
+        .accessibilityIdentifier(AccessibilityID.Tank.completedRoot)
+        // Replay the in-scene bloom each time the completed scene appears.
+        // Lives here (with the real scene) rather than inside the extracted
+        // content so a snapshot of that content triggers no store mutation
+        // and renders deterministically.
+        .onAppear { store.send(.completedSceneAppeared) }
+    }
+}
+
+/// The completed tank's full vertical layout — everything inside the
+/// `ScrollView`. Extracted from `CompletedTankContent` so snapshot tests can
+/// render it via `.image(layout: .sizeThatFits)` without fighting
+/// `ScrollView`'s missing intrinsic content size, and can pass a static
+/// stand-in for the live SpriteKit scene (Metal content doesn't render
+/// through the snapshot path). `internal` so `@testable import` reaches it.
+/// The entrance/gleam animations are render-only chrome that settle (no
+/// `@State` seeding) under Reduce Motion — how the snapshot tests drive it.
+struct CompletedTankScreenContent<Scene: View>: View {
+
+    let store: StoreOf<TankFeature>
+    let tank: Tank
+    let scene: Scene
+
     /// One-shot header entrance + the looping trophy-border gleam. Both are
     /// re-seeded on every appearance (see `.onAppear`) and suppressed under
     /// Reduce Motion (pure chrome polish — the header text + static border
     /// still carry all the information).
     @State private var headerIn = false
     @State private var sheenAngle: Double = 0
+
+    // Explicit init keeps the initializer `internal` (the private `@State`
+    // above would otherwise make the synthesized memberwise init private and
+    // unreachable from snapshot tests) and pins `scene` as the trailing
+    // closure regardless of the `@State` declarations that follow.
+    init(store: StoreOf<TankFeature>, tank: Tank, @ViewBuilder scene: () -> Scene) {
+        self.store = store
+        self.tank = tank
+        self.scene = scene()
+    }
 
     /// Theme flavor for the persistent completed-scene glow. The lightest
     /// gallery-gradient stop is an asset-catalog color (Light + Dark
@@ -1124,84 +1159,84 @@ struct CompletedTankContent: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 20) {
-                topRow
-                header
-                // The live scene stays mounted — the matured creature keeps
-                // swimming in the now-thriving tank — but a sustained
-                // aquatic celebration aura (radiant glow + rising bubbles,
-                // Reduce-Motion-safe) is held over it so the screen reads as
-                // a celebration, not a mid-game tank. The transient in-scene
-                // bloom (replayed on appearance via `.onAppear` below) layers
-                // on top of this; the halo + bright border frames the card.
-                ZStack {
-                    CreatureSimulationView(
-                        store: store.scope(state: \.simulation, action: \.simulation)
+        VStack(spacing: 20) {
+            topRow
+            header
+            // The live scene stays mounted — the matured creature keeps
+            // swimming in the now-thriving tank — but a sustained
+            // aquatic celebration aura (radiant glow + rising bubbles,
+            // Reduce-Motion-safe) is held over it so the screen reads as
+            // a celebration, not a mid-game tank. The transient in-scene
+            // bloom (replayed on appearance via `.onAppear` below) layers
+            // on top of this; the halo + bright border frames the card.
+            ZStack {
+                scene
+                CompletionAuraView(
+                    theme: tank.companionSpecies.theme,
+                    reduceMotion: store.reduceMotion
+                )
+                .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity)
+            .frame(minHeight: 240, idealHeight: 280)
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay(alignment: .bottomTrailing) { TankSoundToggle(store: store) }
+            .background {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(completedTint.opacity(0.55))
+                    .blur(radius: 18)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                .white.opacity(0.75),
+                                completedTint.opacity(0.65),
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 2
                     )
-                    CompletionAuraView(
-                        theme: tank.companionSpecies.theme,
-                        reduceMotion: store.reduceMotion
-                    )
-                    .accessibilityHidden(true)
-                }
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: 240, idealHeight: 280)
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .overlay(alignment: .bottomTrailing) { TankSoundToggle(store: store) }
-                .background {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(completedTint.opacity(0.55))
-                        .blur(radius: 18)
-                }
-                .overlay {
+            }
+            .overlay {
+                // Trophy-frame gleam: a narrow bright sector that orbits
+                // the border as `sheenAngle` sweeps 0→360. Pure chrome
+                // flourish — absent under Reduce Motion (the static
+                // gradient border above remains the frame).
+                if !store.reduceMotion {
                     RoundedRectangle(cornerRadius: 24, style: .continuous)
                         .strokeBorder(
-                            LinearGradient(
-                                colors: [
-                                    .white.opacity(0.75),
-                                    completedTint.opacity(0.65),
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
+                            AngularGradient(
+                                gradient: Gradient(stops: [
+                                    .init(color: .clear, location: 0.00),
+                                    .init(color: .clear, location: 0.42),
+                                    .init(color: .white.opacity(0.85), location: 0.50),
+                                    .init(color: .clear, location: 0.58),
+                                    .init(color: .clear, location: 1.00),
+                                ]),
+                                center: .center,
+                                angle: .degrees(sheenAngle)
                             ),
                             lineWidth: 2
                         )
+                        .blendMode(.screen)
+                        .allowsHitTesting(false)
                 }
-                .overlay {
-                    // Trophy-frame gleam: a narrow bright sector that orbits
-                    // the border as `sheenAngle` sweeps 0→360. Pure chrome
-                    // flourish — absent under Reduce Motion (the static
-                    // gradient border above remains the frame).
-                    if !store.reduceMotion {
-                        RoundedRectangle(cornerRadius: 24, style: .continuous)
-                            .strokeBorder(
-                                AngularGradient(
-                                    gradient: Gradient(stops: [
-                                        .init(color: .clear, location: 0.00),
-                                        .init(color: .clear, location: 0.42),
-                                        .init(color: .white.opacity(0.85), location: 0.50),
-                                        .init(color: .clear, location: 0.58),
-                                        .init(color: .clear, location: 1.00),
-                                    ]),
-                                    center: .center,
-                                    angle: .degrees(sheenAngle)
-                                ),
-                                lineWidth: 2
-                            )
-                            .blendMode(.screen)
-                            .allowsHitTesting(false)
-                    }
-                }
-                statsGrid
-                actions
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 16)
+            statsGrid
+            actions
         }
-        .accessibilityIdentifier(AccessibilityID.Tank.completedRoot)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
         .onAppear {
-            store.send(.completedSceneAppeared)
+            // Only the header + gleam animation seeding lives here — the
+            // scene-bloom `completedSceneAppeared` send is on the outer
+            // `CompletedTankContent` wrapper, so a snapshot of this extracted
+            // content mutates no store state. Skipped under Reduce Motion
+            // (how snapshots drive it): the layer renders settled, not
+            // animating, with nothing seeded.
             guard !store.reduceMotion else { return }
             // Re-seed then play so both replay on every appearance
             // (tab return, pop-back from Celebrate, relaunch).
