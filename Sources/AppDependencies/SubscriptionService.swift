@@ -10,6 +10,22 @@ public protocol SubscriptionService: Sendable {
     func refreshEntitlements() async throws -> Entitlement
     func purchase(plan: SubscriptionPlan) async throws -> Entitlement
     func restorePurchases() async throws -> Entitlement
+
+    /// Resolve and publish the launch-time entitlement, tolerating the
+    /// fresh-install / new-Apple-ID window where StoreKit hasn't synced the
+    /// account's purchases yet. Fire-and-forget — it publishes to the shared
+    /// slice rather than returning a value the caller must act on.
+    func reconcileAtLaunch() async
+}
+
+extension SubscriptionService {
+    /// Default: a single refresh. Mocks — and any service whose entitlement
+    /// source is synchronous and deterministic — have no sync lag to wait out;
+    /// `SubscriptionServiceImpl` overrides this with a re-reading backoff.
+    public func reconcileAtLaunch() async {
+        _ = try? await refreshEntitlements()
+        markEntitlementResolved()
+    }
 }
 
 /// Single write-point for the app-wide `@Shared(.iapEntitlements)` slice.
@@ -22,6 +38,15 @@ private func published(_ entitlement: Entitlement) -> Entitlement {
     @Shared(.iapEntitlements) var shared: Entitlement
     $shared.withLock { $0 = entitlement }
     return entitlement
+}
+
+/// Marks `@Shared(.entitlementResolved)` true — the launch reconcile now has a
+/// definitive answer for this install, so Settings stops showing the neutral
+/// "Checking…" placeholder. File-backed like the entitlement slice, so it writes
+/// the same way regardless of dependency context.
+private func markEntitlementResolved() {
+    @Shared(.entitlementResolved) var resolved: Bool
+    $resolved.withLock { $0 = true }
 }
 
 public final class SubscriptionServiceImpl: SubscriptionService {
@@ -80,11 +105,72 @@ public final class SubscriptionServiceImpl: SubscriptionService {
     }
 
     public func refreshEntitlements() async throws -> Entitlement {
-        // Same source as `currentEntitlement()`: StoreKit 2 keeps
-        // `Transaction.currentEntitlements` current on its own, so an
-        // explicit "refresh" is just a re-read. The throwing surface is kept
-        // for callers' semantics (and for test stubs that script failures).
+        // A single re-read of `Transaction.currentEntitlements`, published to
+        // the shared slice — enough once StoreKit holds the account's
+        // transactions (the steady state). The *launch* path uses
+        // `reconcileAtLaunch()` instead, which additionally waits out the
+        // fresh-install sync lag. The throwing surface is kept for callers'
+        // semantics (and for test stubs that script failures).
         await publishedEntitlement()
+    }
+
+    public func reconcileAtLaunch() async {
+        // Capture the lock (not `self`) so the read stays a small Sendable unit.
+        let lastVerified = lastVerifiedEntitlement
+        await Self.runLaunchReconcile(
+            derive: { await Self.deriveEntitlement(lastVerified: lastVerified) },
+            publish: { published($0) },
+            backoff: Self.launchReconcileBackoff,
+            sleep: { try? await Task.sleep(for: $0) }
+        )
+        // runLaunchReconcile returns at the resolution point (premium found, or
+        // backoff exhausted) — mark resolved so Settings drops "Checking…".
+        markEntitlementResolved()
+    }
+
+    // Re-read cadence after the first `Transaction.currentEntitlements` read,
+    // walked only while non-premium (the loop stops the instant a read is
+    // premium). There is no StoreKit "sync finished" event, and the APIs that
+    // force a sync — `AppStore.sync()`, `AppTransaction.shared` — can show a
+    // sign-in prompt, so we never force it on launch; we re-read on a schedule
+    // and let the background sync land.
+    #if DEBUG
+    // Debug resolves products through the local StoreKit Configuration — there is
+    // no network sync to wait out, so the first read is already authoritative.
+    // These two quick re-reads only cover the simulator's known post-purchase
+    // empty-`currentEntitlements` flakiness; a free dev build settles in ~1.5s
+    // instead of polling for premium that will never arrive.
+    static let launchReconcileBackoff: [Duration] = [.milliseconds(500), .seconds(1)]
+    #else
+    // Real StoreKit: a fresh install's purchases sync a beat after launch. Tight
+    // ~1s cadence so a lifetime owner resolves within ~1s of the sync landing;
+    // the ~12s bound only fully elapses for a genuinely free user (silent, and a
+    // returning install skips it entirely via the persisted resolved flag).
+    static let launchReconcileBackoff: [Duration] = [Duration](repeating: .seconds(1), count: 12)
+    #endif
+
+    /// Pure orchestration for `reconcileAtLaunch()`, split out so its retry
+    /// behaviour is unit-testable without a live StoreKit: reads via `derive`,
+    /// emits via `publish`, waits via `sleep`. Publishes premium the instant a
+    /// read finds it (fast path for an already-synced install); otherwise
+    /// re-reads across `backoff` and, only once the budget is spent, commits the
+    /// non-premium result (a genuinely free user, or a lapse discovered at
+    /// launch). It never publishes a non-premium read mid-backoff, so a synced
+    /// premium user is never briefly flashed down to Free.
+    static func runLaunchReconcile(
+        derive: @Sendable () async -> Entitlement,
+        publish: @Sendable (Entitlement) -> Void,
+        backoff: [Duration],
+        sleep: @Sendable (Duration) async -> Void
+    ) async {
+        var entitlement = await derive()
+        if entitlement.isPremium { publish(entitlement); return }
+        for step in backoff {
+            await sleep(step)
+            entitlement = await derive()
+            if entitlement.isPremium { publish(entitlement); return }
+        }
+        publish(entitlement)
     }
 
     public func purchase(plan: SubscriptionPlan) async throws -> Entitlement {

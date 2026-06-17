@@ -215,6 +215,23 @@ extension SharedReaderKey where Self == FileStorageKey<Entitlement>.Default {
     }
 }
 
+// Whether the launch entitlement reconcile has produced a definitive answer
+// *this install*. `false` until the first `reconcileAtLaunch` resolves; Settings
+// shows a neutral "Checking…" (instead of "Free") while it's false and the user
+// isn't premium, so a fresh-install lifetime owner is never labelled Free during
+// StoreKit's sync lag. Local in both configs and never CloudKit — like
+// `iapEntitlements`, it's re-derived each install (it clears on delete, which is
+// correct: a reinstall hasn't reconciled yet either).
+extension SharedReaderKey where Self == FileStorageKey<Bool>.Default {
+
+    public static var entitlementResolved: Self {
+        Self[
+            .fileStorage(AppGroup.containerURL.appending(path: "entitlementResolved.json")),
+            default: false
+        ]
+    }
+}
+
 #if DEBUG
 extension SharedReaderKey where Self == FileStorageKey<[HydrationEntry]>.Default {
 

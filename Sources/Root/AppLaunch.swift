@@ -134,6 +134,7 @@ public enum AppLaunch {
         Shared<Set<DayKey>>(wrappedValue: [], .daysActive).withLock { $0 = [] }
         Shared(wrappedValue: false, .soundEnabled).withLock { $0 = false }
         Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .notSubscribed }
+        Shared(wrappedValue: false, .entitlementResolved).withLock { $0 = false }
         Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog).withLock { $0 = [] }
         // Reminders aren't in `SharedKeys.swift` — the key is defined inline in
         // `WaterRemindersFeature` as `.fileStorage(URL.waterReminders)`. Keep this path in sync.

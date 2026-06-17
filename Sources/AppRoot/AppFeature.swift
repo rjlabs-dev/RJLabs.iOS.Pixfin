@@ -76,14 +76,17 @@ public struct AppFeature {
                     .run { [widgetInfoService] send in
                         await send(.widgetConfigsLoaded(widgetInfoService.installedFamilies()))
                     },
-                    // Reconcile @Shared(.iapEntitlements) with StoreKit once
-                    // per launch — the service publishes the slice every
-                    // feature gates on, and this first touch also starts its
-                    // lifetime transaction-updates listener (renewals /
-                    // refunds re-publish live). A failure is fine: the
-                    // persisted slice keeps gating until the next reconcile.
+                    // Reconcile @Shared(.iapEntitlements) with StoreKit on
+                    // launch — the service publishes the slice every feature
+                    // gates on, and this first touch also starts its lifetime
+                    // transaction-updates listener (renewals / refunds
+                    // re-publish live). `reconcileAtLaunch` tolerates the
+                    // fresh-install / new-Apple-ID window where StoreKit hasn't
+                    // synced the account's purchases yet: it re-reads on a short
+                    // backoff so a lifetime owner resolves here instead of only
+                    // after the paywall's later read.
                     .run { [subscriptionService] _ in
-                        _ = try? await subscriptionService.refreshEntitlements()
+                        await subscriptionService.reconcileAtLaunch()
                     }
                 )
 

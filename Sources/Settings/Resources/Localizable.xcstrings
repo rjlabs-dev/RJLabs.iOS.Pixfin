@@ -280,6 +280,18 @@
         }
       }
     },
+    "Settings.Subscription.Status.Checking" : {
+      "comment" : "Trailing label on the subscription row before the launch reconcile confirms the entitlement — covers StoreKit's sync lag on a fresh install so a lifetime owner is never briefly labelled Free",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        }
+      }
+    },
     "Settings.Subscription.Status.Free" : {
       "comment" : "Trailing label on the subscription row when the user is on the free tier",
       "extractionState" : "manual",

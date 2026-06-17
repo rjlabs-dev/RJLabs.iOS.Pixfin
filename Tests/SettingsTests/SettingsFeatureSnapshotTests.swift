@@ -56,9 +56,13 @@ struct SettingsFeatureSnapshotTests {
         case freeAllPermissions
         case lifetimeAllPermissions
         case trialActive
+        case checking
 
         var state: SettingsFeature.State {
             var state = SettingsFeature.State()
+            // Default: the launch reconcile has resolved, so the row shows the real
+            // plan. The `.checking` variant flips this to exercise the placeholder.
+            state.$entitlementResolved.withLock { $0 = true }
             switch self {
             case .freeNoPermissions:
                 state.$entitlement.withLock { $0 = .notSubscribed }
@@ -74,6 +78,12 @@ struct SettingsFeatureSnapshotTests {
                 state.notificationsAuthorized = true
             case .trialActive:
                 state.$entitlement.withLock { $0 = Entitlement(status: .trialActive(until: Date(timeIntervalSince1970: 0))) }
+                state.healthKitAuthorized = true
+                state.notificationsAuthorized = true
+            case .checking:
+                // Fresh install, StoreKit hasn't synced yet — unresolved + not premium.
+                state.$entitlement.withLock { $0 = .notSubscribed }
+                state.$entitlementResolved.withLock { $0 = false }
                 state.healthKitAuthorized = true
                 state.notificationsAuthorized = true
             }

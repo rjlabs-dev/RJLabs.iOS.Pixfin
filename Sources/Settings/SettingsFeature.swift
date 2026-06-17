@@ -25,6 +25,12 @@ public struct SettingsFeature {
         /// launch reconcile / renewal updates); Settings reads it for the
         /// plan row and the subscription-tap routing.
         @Shared(.iapEntitlements) var entitlement: Entitlement
+        /// Whether the launch entitlement reconcile has produced a definitive
+        /// answer this install (written by `SubscriptionService.reconcileAtLaunch`).
+        /// While `false` and the user isn't premium, the subscription row shows a
+        /// neutral "Checking…" rather than asserting "Free" — a fresh-install
+        /// lifetime owner shouldn't be labelled Free during StoreKit's sync lag.
+        @Shared(.entitlementResolved) var entitlementResolved: Bool
         var healthKitAuthorized: Bool
         var notificationsAuthorized: Bool
         /// Whether the ambient soundscape plays. Mirrors the in-scene tank
@@ -462,12 +468,24 @@ struct SettingsScreenContent: View {
                 // Lifetime is a non-consumable — nothing to subscribe to,
                 // no auto-renewal to manage. The row becomes a read-only
                 // status surface (no chevron, no paywall on tap).
-                isInteractive: !isLifetime,
+                // Read-only while still resolving — don't route a tap into the
+                // paywall before we know whether they already own premium.
+                isInteractive: !isLifetime && !isChecking,
                 onTap: { store.send(.subscriptionRowTapped) }
             ) {
-                Text(subscriptionStatusKey, bundle: .module)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                if isChecking {
+                    HStack(spacing: 6) {
+                        ProgressView()
+                            .controlSize(.small)
+                        Text(subscriptionStatusKey, bundle: .module)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                } else {
+                    Text(subscriptionStatusKey, bundle: .module)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
             }
             .accessibilityIdentifier(AccessibilityID.Settings.subscriptionRow)
 
@@ -497,12 +515,25 @@ struct SettingsScreenContent: View {
     }
 
     private var subscriptionStatusKey: LocalizedStringKey {
+        // Until the launch reconcile confirms a definitive answer, a non-premium
+        // slice might just be StoreKit's pre-sync empty read on a fresh install —
+        // show a neutral "Checking…" rather than asserting "Free" to a possible
+        // lifetime owner.
+        if isChecking { return "Settings.Subscription.Status.Checking" }
         switch store.entitlement.status {
         case .notSubscribed:    return "Settings.Subscription.Status.Free"
         case .trialActive:      return "Settings.Subscription.Status.Trial"
         case .subscribed:       return "Settings.Subscription.Status.Subscribed"
         case .lifetime:         return "Settings.Subscription.Status.Lifetime"
         }
+    }
+
+    /// The launch reconcile hasn't confirmed the entitlement yet and the user
+    /// isn't (yet) premium — the window where a fresh-install lifetime owner
+    /// would otherwise be mislabelled Free. Premium short-circuits it, so a
+    /// resolved (or already-premium) user never sees "Checking…".
+    private var isChecking: Bool {
+        !store.entitlementResolved && !store.entitlement.isPremium
     }
 
     /// True when the user owns the Lifetime non-consumable. Drives the
