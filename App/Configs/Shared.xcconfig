@@ -8,7 +8,7 @@
 PRODUCT_NAME = Pixfin
 APP_DISPLAY_NAME = Pixfin
 MARKETING_VERSION = 1.0.0
-CURRENT_PROJECT_VERSION = 12
+CURRENT_PROJECT_VERSION = 13
 
 // Bundle ID prefix — combined with role suffixes per target.
 BASE_BUNDLE_ID = app.rjlabs.pixfin
