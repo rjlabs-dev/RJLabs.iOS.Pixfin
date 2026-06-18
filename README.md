@@ -1,0 +1,3582 @@
+# Pixfin
+
+> The complete Pixfin specification in one document — the product, the technical stack, and the engineering conventions. (Previously three files: Features, Stack, and Conventions.)
+
+## Contents
+
+- **[Part I: Features](#part-i-features)** — the product: core mechanic, screens, monetization, roadmap.
+- **[Part II: Stack](#part-ii-stack)** — architecture (TCA), modules, persistence, widget/watch, observability, release tooling.
+- **[Part III: Conventions](#part-iii-conventions)** — how every feature is built: TCA patterns, navigation, dependencies, testing, localization.
+
+Cross-references name the part (Features / Stack / Conventions) plus a section number scoped to that part — e.g. "Stack §3.4" is §3.4 within Part II. Section numbering restarts in each part.
+
+---
+
+# Part I: Features
+
+> Multi-metric 2D cartoon aquarium iOS app. Daily habits grow the tank.
+> **v1 launch metrics:** steps + water (the two strongest aquarium-native inputs). Sleep ships in v1.1, mindful minutes in v1.2 — see §1 *Metric phasing* and §6 *Planned releases*.
+> **Available in:** worldwide via the App Store (excludes China mainland)
+> **Actively marketed in:** US + GB (English-speaking iOS users)
+> **Localized to:** English (en-US) — non-English users fall back to English at launch
+> **Monetization:** subscription-first ($29.99/yr or $4.99/mo with 7-day free trial) plus a one-time Lifetime tier ($79.99); **ad-free forever** — no banner ads, no interstitials, no tracking
+> **Launch channel:** organic TikTok/Instagram (per PixelPot's proven playbook).
+
+---
+
+## 1. Strategic context
+
+This product is a **copy-with-twist** synthesis of two independently-validated apps:
+
+| Reference | Mechanic | Proof point |
+|---|---|---|
+| **PixelPot: Step Tracker Garden** (2026, JP solo dev) | Steps → grow pixel garden, widget-driven | $173k MRR, 393k downloads in 60 days, organic SNS-driven growth |
+| **Drink Water Aquarium** (2017, DE solo dev, Andreas Budde) | Water intake → grow aquarium | $16.9k MRR, 867k downloads, 9-year retention |
+
+**The gap:** no app combines step tracking with the aquarium-as-gamification mechanic. Pixfin owns this lane.
+
+**The expansion:** Pixfin goes further than either reference by being **multi-metric** — steps, water intake, sleep, and mindful minutes all feed different parts of the tank ecosystem.
+
+### Metric phasing (the v1 cut)
+
+Multi-metric is the long-term vision but it's **unproven in this product category** — both reference apps succeeded with a single metric. To de-risk launch and preserve "Pixfin learned a new trick" re-engagement pushes for post-launch updates, the metric set ships in three phases:
+
+| Version | Metrics live | Marketing hook |
+|---|---|---|
+| **v1.0** (launch) | **Steps + Water** | *"Walk + drink water → grow your aquarium."* The two metrics with the strongest aquarium-native semantics: steps grow plants; water adds new fish. Independent loops, no metric-combination algorithm to calibrate. |
+| **v1.1** (~2 months post-launch) | + Sleep | *"Pixfin just learned to dream — your sleep now lights the tank."* Sleep duration drives day/night lighting cycles + nocturnal creatures. Re-engagement push for v1 cohort. |
+| **v1.2** (~4 months post-launch) | + Mindful | *"Calm minutes hatch rare jellyfish in your reef."* Mindful minutes spawn rare jellyfish + slow-bloom anemones. Second re-engagement push. |
+
+**Why this phasing instead of all-four-at-launch:**
+
+- **Reference-app proof points are single-metric.** PixelPot ($173k MRR) and DWA ($16.9k MRR) both ship single-metric. Multi-metric tank gamification has zero validated proof points in the wellness-app space.
+- **Marketing pitch stays tight.** Two metrics still fit in a 5-second TikTok demo (*"Walk + drink water → grow aquarium"*). Four metrics requires explanation, weakening organic-virality math.
+- **Engineering effort drops ~30%.** Two independent metric → element loops, no weighted-combination algorithm, no tail-behavior policy ("what if user does 200k steps but zero water?"), no 6-stage stage-name decision blocking `TankFeature`.
+- **Each new metric becomes a re-engagement event.** Adding sleep at v1.1 is a push notification + App Store update screenshot — better marketing than launching with everything at once and never having "what's new" copy.
+- **Onboarding shrinks.** v1 HealthKit screen requests 2 permissions (steps read + water write) instead of 4. Notifications screen unchanged. Sleep + mindful permissions deferred to in-app prompts when those features ship.
+
+**The differentiation argument still holds.** "Multi-metric vs single-metric" is the v1.2 framing. v1.0 differentiation lives in the rest of the stack — aquarium vs garden, fluid creature animation (fish + octopus + jellyfish + seahorse + giant squid), real-species educational layer, creature naming, Liquid Glass + light/dark + iPad-first chrome, ad-free + privacy-strong stance. That stack alone is substantially differentiated from PixelPot. Multi-metric is the icing, not the cake.
+
+**Validated demand (App Store keyword research, AppKittie):**
+- "virtual aquarium" — popularity 28 in both US + GB (cross-market signal)
+- "pixel aquarium" — popularity 17 GB / 18 US, low difficulty (~9) *[⚠ no longer applicable post-art-pivot — style is 2D cartoon, not pixel art; redo for cartoon-aquarium terms]*
+- "step tracker garden" — popularity 13 (PixelPot's category descriptor)
+
+---
+
+## 2. Core mechanic
+
+### The loop
+1. User connects HealthKit on first launch (v1: steps read + water write)
+2. Pixfin reads steps passively from HealthKit; water intake is logged manually with reminders
+3. Each metric grows a different element of the aquarium
+4. Home-screen widget shows the live tank state — updates throughout the day
+5. Milestones (rare fish appearing, plant blooming, tank completion) trigger push notifications
+6. The mature creature gets archived to the **creature gallery** as a named character (per §3.9); the tank itself is replaced when the user starts a new one
+7. User starts a new tank with a different theme/seed
+
+### Multi-metric input mapping
+
+| Metric | What it grows | Source | Ships in |
+|---|---|---|---|
+| **Steps** | Fills a per-tank steps bar that drives **creature motion + environment shift** — as the user walks, the central creature visibly swims across the tank toward a new "place," and the surrounding environment (backdrop tone, depth, subtle scenery cues) shifts to suggest the journey. Walking-is-motion: the most semantically tight mapping of the metric. Steps is also one of the two AND-gated requirements for tank completion (must reach 5/5). Lifetime steps feed the §3.15 quick-stat pills + §3.9 lifetime stats header. | HealthKit auto | **v1.0** |
+| **Water intake** | The tank's one creature advances from hatchling to mature through its species's growth stages; each water-bar segment crossing advances the creature one stage, and the bar has one segment per stage transition so it fills exactly when the creature matures. The creature does **not** change size between stages — progression is shown via the per-stage sprite (form / coloration / biological detail) at a constant on-screen size. Water is the other AND-gated requirement for tank completion (must fill alongside the steps bar). | Manual log (with reminders) | **v1.0** |
+| **Sleep duration** | Tank lighting cycles (day/night), rare nocturnal creatures | HealthKit auto | v1.1 (~2 months post-launch) |
+| **Mindful minutes** | Rare jellyfish, slow-bloom anemones | HealthKit auto (or manual) | v1.2 (~4 months post-launch) |
+
+The full multi-metric pitch — "unified habit dashboard disguised as a charming 2D cartoon aquarium" — is the v1.2 reality. v1.0 ships the **steps + water dual-metric** version: the aquarium responds to walking AND drinking water (the two most semantically-native inputs for an aquarium app), and sleep + mindful arrive as marketed re-engagement pushes per §1's phasing rationale.
+
+**One-creature-per-tank mechanic** — directly modeled on PixelPot's "one plant per pot" pattern: each tank stars exactly one marine creature (a fish OR a non-fish species — see §3.7.1's species roster), which begins at stage 1 and advances through its species's growth stages until reaching `mature`. **Water drives the creature's stage progression; steps drive the creature's motion + environmental shift (the fish visibly swims to a new place as the user walks); both bars must fill to archive the tank** (AND-gated completion — see §3.7.1 for the full semantics). Each metric maps to a distinct visible thing on the tank: drink water and the creature advances a stage (a sprite change at a constant size, never a size increase); walk and the creature swims further while the environment around it transitions toward a new state. Beyond the creature, the v1.0 tank is the theme backdrop + journey scenery only — user-placed decor is deferred (per §3.13). This mirrors PixelPot's proven viral mechanic with maximum fidelity (single focal entity per "pot/tank") while owning the aquarium category. The creature is nameable, gets a species roster from the tank's theme, and ultimately archives to the gallery as a distinct character — a roster of named creatures accumulates across tanks like PixelPot's flower collection.
+
+---
+
+## 3. v1 feature set
+
+Each feature is mapped to the research finding (PP = PixelPot review, DWA = Drink Water Aquarium review, X = cross-app pattern).
+
+### 3.0 — Navigation structure
+
+Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sidebar on iPad** (both shipping in v1) — the iOS HIG canonical pattern, kept deliberately minimal.
+
+| Tab | Icon | Backing feature | What it shows |
+|---|---|---|---|
+| **Home** | custom leaf / sprout | `TankFeature` | Active in-progress tank (tank scene + day counter + segmented progress + share) |
+| **Gallery** | `square.grid.2x2` | `GalleryFeature` | Creature-roster grid (each cell = one matured creature — fish or non-fish) + lifetime stats header + Encyclopedia entry |
+| **Settings** | `gearshape` | `SettingsFeature` | Subscription, permissions, help, about, legal, data |
+
+**Tab bar styling:** Liquid Glass material (per Stack §3.0); SF Symbol icons; HIG-stock layout. No custom rendering, no per-tab badges, no animated icons in v1.
+
+**Non-tab features surface contextually:**
+
+| Feature | How it appears |
+|---|---|
+| `WaterLogFeature` | Quick-add affordance + modal sheet on the Home tab |
+| `HealthSyncFeature` | Invisible — background coordinator, no UI surface |
+| `ThemePickerFeature` | Modal sheet from Home (when starting a new tank) — theme is chosen per tank, no persisted default |
+| `EncyclopediaFeature` | Long-press on a fish opens species detail (per §3.12); a **"Browse all species"** entry on the Gallery tab opens the full encyclopedia |
+| `OnboardingFeature` | Full-screen takeover before the tab bar exists; rerunnable from Settings → Help → Replay onboarding tour |
+| `PaywallFeature` | Modal sheet from multiple entry points (per §3.16) |
+
+**Why 3 tabs and not 4 (Encyclopedia as its own tab):** the educational layer (§3.14) is high-value content but a 4th tab would dilute the calm 3-tab feel. Discoverability is preserved via two entry paths (long-press on fish + the explicit Gallery → Browse all species entry). Revisit if post-launch analytics show low encyclopedia engagement.
+
+**iPad behavior (v1, first-class):**
+
+- SwiftUI's `TabView` adapts automatically to `NavigationSplitView` on iPad in iOS 26 — same destinations, sidebar layout, no separate code path.
+- The SpriteKit aquarium scene scales to use the available canvas (larger tank, more visible at once).
+- Gallery uses a multi-column grid on iPad (more completed tanks per row).
+- Settings uses the standard iPad two-column master-detail layout (sidebar list + detail pane).
+- Widgets use larger families where appropriate (lock-screen + iPad home-screen variants).
+- All snapshot tests run in both iPhone and iPad size classes (per Stack §10).
+
+### 3.1 — Real-time home-screen widget
+- **Source:** PP "I just glance at home screen and feel motivated" (most-cited 5★ theme)
+- Shows current tank state, animated where iOS allows (timeline reloads)
+- Multiple widget sizes: small (single fish), medium (tank slice), large (full tank)
+- Lock screen widget variant
+- **v1.0 status — shipped.** Built as the `Widgets` package target (`TankWidget`), mounted by the thin `Widget/` extension. Ships **six families**: system small / medium / large + the three lock-screen accessory families (circular / rectangular / inline). Renders a *static* snapshot — creature sprite + water/steps bars + "Day N · stage" caption — derived from the same `ProgressionBudgets` rules as the home tab (no live SpriteKit; see Stack §7). The app keeps it fresh by writing a `WatchTankSnapshot` to a shared App Group file on every change, which the widget reads (works in Debug + Release alike). **Tap-through:** tapping the widget deep-links into the app and surfaces the Tank tab. **Analytics:** `widget_active` (adoption — which families are installed, recorded on launch) + `widget_opened` (tap-through).
+
+### 3.2 — Fluid fish animation
+- **Source:** DWA "fish are cardboard cutouts," "robot fish," "no fin or tail movement" (cited 3+ times)
+- Real swim cycles using SpriteKit (sine-wave body curvature, fin oscillation, gill animation)
+- Idle behavior: drifting, schooling, occasional darting
+- Distinct movement patterns per species
+- **Tap reactions:** single tap on a fish triggers an in-place reaction (leap, dart, bubble blow) — small delight, no UI takeover. DWA: EvBunny (4★) "tap fish to leap into the air"; mink'smissing (5★) "fish do little flips."
+
+### 3.3 — Apple HealthKit integration
+- **Source:** DWA "subtracted a star because no Apple Health integration" (most-cited DWA pain)
+- **v1.0 surface:** read step count, write water intake. Sleep (v1.1) and mindful minutes (v1.2) extend the same `HealthKitService` protocol in-place per §1's metric phasing.
+- **Implemented as `HealthSyncFeature`** — a TCA reducer with no UI surface (per §3.0's non-tab table), mounted by the eventual `AppRoot` parent. Its three jobs:
+  1. **Silent-retry authorization on every launch.** `requestAuthorization` is idempotent — iOS won't re-show the system sheet for already-decided types — so the feature dispatches `.start` on each app launch. If the user previously declined, this is a no-op; if iOS has fresh state to hand back (e.g. user toggled the permission in Settings), the feature picks it up without a new prompt.
+  2. **Subscribe to `HKObserverQuery` step updates.** A long-running effect consumes `healthKitService.stepUpdates(since:)` — anchored at the **active tank's `startedAt`** (re-anchored via `.reanchor` when a new tank starts), so `currentLifetimeSteps` counts steps *since this tank began* and the bar stays valid across midnight (the old `startOfDay` anchor reset it daily; a fixed lifetime anchor instead leaked the whole device-lifetime total through the snapshot delta) — and writes the latest count into `@Shared(.appStorage) currentLifetimeSteps`. After every write the feature calls `WidgetCenter.shared.reloadAllTimelines()` so the home-screen widget reflects the walk on its next render. Background delivery is enabled at hourly frequency — high enough for "live-feeling" widget updates without burning battery.
+  3. **Mirror water logs to HealthKit.** The parent forwards `WaterLogFeature.delegate(.logged(entry))` into HealthSync's public `.waterLogged(entry)` action; HealthSync calls `healthKitService.writeWater(on:)`. Pixfin doesn't track per-log volume — logging is count-based (the user logs *that* they drank, not how much). Apple HealthKit's `dietaryWater` API requires a quantity for write samples, so `HealthKitServiceImpl` writes a fixed canonical 250 mL sample (~1 cup, ≈ a standard glass) on every log; the constant is a HealthKit-boundary detail, not a domain concept. Failures are swallowed silently — the user's hydration log lives in `HydrationRepository`, so a failed Apple Health write is a soft mirror miss, not data loss. HealthSync never imports `WaterLog`; the parent owns the wiring.
+- **Per-tank delta:** `Tank.tankStartStepsSnapshot` is captured at tank-creation; the steps bar renders `currentLifetimeSteps - tankStartStepsSnapshot` (per §3.7.1 ramp). HealthSync only owns the lifetime counter; the subtraction lives in `TankFeature`.
+- **Authorization signal:** Apple doesn't expose readable auth status for read-only types (privacy). HealthSync uses `authorizationStatus(for: dietaryWater)` (the *write* type) as a proxy — if the user granted water write access via the system sheet, they also decided steps read in the same prompt. Reads from a denied source return 0 silently.
+- **Delegate surface:** `Delegate.stepsUpdated(Int)` and `Delegate.healthAccessChanged(Bool)` — the parent reacts (e.g., schedule milestone notifications, surface a "reconnect Health" banner in Settings).
+- **Required Info.plist + entitlements:** `NSHealthShareUsageDescription` + `NSHealthUpdateUsageDescription` (localized in `App/Localization/InfoPlist.xcstrings` per Stack §3.3) and the `com.apple.developer.healthkit` entitlement on the iOS app target.
+
+### 3.4 — Apple Watch companion
+- **Source:** DWA "wonderful additions would be Apple Watch support" (multiple requests)
+- **One-tap water logging from the wrist** — optimistic count, reconciled when the phone's snapshot lands; falls back to a queued transfer when the phone is unreachable. Gated on an active, incomplete tank (mirrors the phone's quick-add guard), with a "start a tank on your iPhone" empty state otherwise.
+- **Tank glance** — the current creature, water + steps progress rings, and a "Day N · stage" caption, all derived from the synced snapshot via `ProgressionBudgets`.
+- **Complications showing tank state** — circular (water ring), rectangular (name · day + water/steps bars), and inline (today's count) accessory families. They read the last synced snapshot, so they render without the watch app running.
+- **Haptic milestone notifications** — a tap on growth-stage advances and a celebration buzz on tank completion, detected from snapshot transitions on the wrist.
+- **Sync:** the phone is the source of truth; state flows over `WatchConnectivity` because App Groups don't cross the device boundary (see Stack §2.5).
+
+### 3.5 — iCloud sync (free tier)
+- **Source:** PP "lost data on device migration," DWA "asks for info again on iPad" (X)
+- Free for all users — not behind paywall
+- CloudKit-based, automatic
+
+### 3.6 — Milestone push notifications
+- **Source:** PP "please notify me when my plant blooms!" (multiple feature requests)
+- Bloom events (rare creature appears, tank completion, streak milestones)
+- User-toggleable per category (don't be annoying)
+- **Quiet hours:** user-defined "do not disturb" window in Settings (e.g., 10pm–7am). Notifications scheduled inside the window are suppressed entirely, not queued for later. DWA: kdjsksjxjsiajshxoOa (5★) "custom time range for notifications."
+
+### 3.7 — Smooth visible progression
+- **Source:** PP "stages 3-6 look identical," "10k steps and plant barely changes" (most-cited PP pain)
+- **Per-species micro-stages — central creature only (water-driven):** the `Tank.companion` (which can be a fish OR a non-fish marine creature — see §3.7.1's species roster) progresses through its species's growth stages (3–7 depending on species per §3.8.1; most fish are 5: `hatchling → fry → juvenile → sub-adult → mature`). **The water bar carries `stageCount − 1` segments — one per stage transition — so each segment milestone advances the creature one stage and the bar fills exactly when it reaches the terminal stage** (no dead final segment). The creature's **on-screen size is constant across every stage** — progression is read entirely from the per-stage sprite (form, coloration, biological detail), never a size change. The steps bar fills as the user walks but **does not drive any in-tank growth** — the tank holds no other progressing elements, and user-placed decor is deferred (per §3.13). Tank progression is creature-only.
+- **Stage 5 is `mature` and triggers tank completion.** Per-species display names lookup-tabled in §3.7.1 (a fish goes *hatchling → fry → juvenile → sub-adult → mature*; a jellyfish goes *polyp → ephyra → young medusa → sub-adult → medusa*; an octopus goes *paralarva → juvenile → adult* (3 stages, semelparous — no distinct post-adult phase); etc.). The code stores generic stage indices; the UI looks up biology-correct names for the species detail sheet (§3.14).
+- **Why `stageCount − 1` water segments:** stage counts are biologically grounded per species (3–7 per §3.8.1; 5 is the common-fish default). The creature starts at stage 1, so reaching the terminal stage takes exactly `stageCount − 1` transitions — making the water bar `stageCount − 1` segments means **every segment crossing is a real stage advance and the bar fills precisely when the creature matures**. (An earlier model used `stageCount` segments, which left the creature mature one segment before the bar filled — a dead final segment / off-by-one this removes.) The tradeoff: the old "exactly one stage per day at target pace" rhythm no longer holds for 5-stage species (4 segments over a ~5-day first tank ≠ 1/day) — we trade clean daily cadence for exact mature⇔bar-full alignment. The steps bar keeps its own independent segment count (the journey's `segmentsPerBar`, 5 for every v1 journey).
+- Always-visible progress indicator (subtle bar or shimmer)
+- No "stuck plateaus" — every metric tick produces some visible response
+- **Day counter + mood descriptor** at the top of the home screen — e.g., "Day 1 · Sprouting nicely," "Day 3 · Reef forming," "Day 5 · Thriving," "Day 10 · Tank near completion." Mood text updates with each stage transition; gives a temporal anchor + emotional read in one glance. Pattern borrowed from PixelPot's "Day 1 · Sprouting nicely." The mood ladder copy stays universal but the *expected* day-to-completion is per-tank (5 days for tank #1, ~7.5 for #2, 10 for #3+ at target pace per §3.7.1's ramp table) — so the mood progression actually compresses for the first two tanks. Specific copy variants per ordinal are an optional polish in v1.1+; v1.0 ships one set of mood lines that read sensibly across all three pacings.
+- **Two progress bars in v1.0, BOTH gate tank completion:**
+  - **Water bar** — advances the central creature through its species's growth stages (one segment per stage transition, `stageCount − 1` segments). When the water bar fills, the creature is mature — by construction the bar's last segment *is* the final stage transition.
+  - **Steps bar** — fills as the user walks during this tank (per the §3.7.1 ramp). Filling it triggers a small motivational celebration; visually doesn't drive creature growth in v1.0 but **must reach 5/5 for the tank to archive**.
+  - **AND-gate completion:** the tank archives only when **both** bars are full — the steps bar at 5/5 (journey's 5 segments) AND the water bar at its terminal `stageCount − 1` segment. A user who drinks 15 logs but never walks ends up with a mature creature in a tank that's still "in progress" (creature is fully grown, but the walking part of the cycle isn't complete). A user who walks 50,000 steps but never drinks ends up with a fully-walked tank holding a stage-1 hatchling. Either path leaves the tank un-archived. Whichever bar fills second triggers the bloom + archival.
+  - This makes both metrics directly impactful inside the tank feature (no exporting walking's value to other surfaces). Pixfin's target user walks daily — at target pace (10k steps/day + 3 logs/day), both bars fill in lockstep at ~5 days for tank #1, so the AND gate is rarely a "wait for the slower bar" situation in practice. Off-target users have a more individualized completion timing — heavy walkers who skimp on water see "creature mature, walk done, drink up to finish" and vice versa.
+  - v1.1 + v1.2 (sleep + mindful) extend the same pattern: each new metric becomes another bar that must hit 5/5 for archival.
+- **Two-level metric display** on the home screen tank card:
+  - **Today's contribution** — today's steps + water logs (v1.0). v1.1 adds sleep hours, v1.2 adds mindful minutes.
+  - **Tank-cumulative** — total contribution from this tank's lifetime, with the denominator coming from the ordinal-based ramp in §3.7.1 (e.g. for a user's 1st-ever tank with a betta: *"16,052 / 50,000 steps · 7 / 15 water logs · juvenile betta"*; for a 3rd+ tank with an octopus: *"24,800 / 100,000 steps · 12 / 30 water logs · juvenile octopus"*). The stage label adapts to the species' biology per the §3.7.1 stage-name table.
+  - Both shown simultaneously; user sees daily effort AND long-term tank progress without one hiding the other
+
+### 3.7.1 — Tank completion semantics
+
+A tank is **completed** when **both bars are full** — the steps bar at its terminal segment (the journey's 5 segments) and the water bar at its terminal segment (the species's `stageCount − 1`). Water drives the creature's stage progression and the bar fills exactly when the creature reaches `mature` (the last segment *is* the final stage transition); the steps bar is the parallel walking gate that must also fill before the tank archives. Completion is **terminal and one-shot per tank** — the user can't push either bar past full, and surplus logs / steps to a completed tank are discarded (carryover-to-next-tank is a [Weak]-evidence v2 backlog item per §6).
+
+The order in which the two bars fill doesn't matter — whichever lands second triggers the bloom and archival. A user who drinks 15 logs in 3 days but only walks 30k steps sits with `creature mature, water bar full, steps 3/5, tank still active` until they walk the remaining ~20k steps; the day they cross 50k, the tank blooms. Mirror case for someone who walks 50k in 4 days but only drinks 9 logs — with a 5-stage goldfish (4-segment water bar) they sit with `juvenile creature, water 2/4, steps 5/5` until they finish the 6 remaining logs (to 15) to mature the creature and bloom.
+
+**Per version (every metric below must reach 5/5 for archival):**
+
+| Version | Required bars (all must hit 5/5) |
+|---|---|
+| **v1.0** | Water + Steps |
+| **v1.1** | Water + Steps + Sleep |
+| **v1.2** | Water + Steps + Sleep + Mindful |
+
+This keeps the gameplay loop simple: every visible bar matters, no decorative bars. Pixfin's target user walks daily as a baseline — at target pace (10k steps/day + 3 logs/day) both bars fill together at ~5 days for tank #1, so the AND gate is rarely felt as "waiting for the slower bar."
+
+**What happens at the moment of completion** (in this order):
+
+1. Whichever bar lands its **terminal segment second** triggers the **in-scene bloom celebration animation** (haptic + visual flourish) on the live tank scene, provided the other bar is already full. The creature is necessarily at `mature` by this point. If the water bar landed second, the bloom *is* the final stage transition (one segment per transition, `stageCount − 1` segments); if the steps bar landed second (creature already matured earlier), a one-shot completion bloom reusing the same glow + bubble vocabulary plays so completion always has its in-scene flourish.
+2. **Push notification** fires: *"Tank complete!"* — per §3.6 milestone notifications. Suppressed if the user is in their quiet-hours window per §3.6.
+3. The completed tank state is **archived to the gallery** with the per-tank stats (days to complete, cumulative metrics) per §3.9.
+4. The Home tab's **lifetime "Creatures raised" pill** (§3.15) increments by 1.
+5. The **live tank scene stays mounted** — the mature creature keeps swimming in the now-thriving tank (no flat summary swap). It's framed by a single completed-scene screen: a header ("Tank complete!" + creature name + a species-named subtitle, e.g. *"Your goldfish has fully matured."*), the sustained aquatic celebration aura over the scene, the **per-tank stats grid** (days to complete · total steps · water logs, read from the just-archived `GalleryRecord`), the share affordance from §3.9, and a primary **"Start a new tank"** CTA. Everything lives on this one screen — there is no separate pushed celebration screen. **No auto-advance.**
+6. **First-tank-completion review prompt:** if this is the user's first completed tank AND ≥3 active days have passed since install, fire `SKStoreReviewController.requestReview()` *after* the gallery save animation completes — don't interrupt the celebration moment. Per Stack §15.
+7. The user taps **"Start a new tank"** to begin the next-tank flow: the theme → journey → species → naming flow pushes onto the Home navigation stack (per §3.8.1 / Conventions §7.3). The `currentTank` stays in its completed form until the user advances; on app relaunch they land back on this completed-scene screen. Until then they can re-share, browse the gallery, or close the app and resume later.
+
+**Next-tank flow inside `ThemePickerFeature`:**
+
+| Step | Behavior |
+|---|---|
+| 1. Theme selection | Three theme cards: Freshwater (free) / Tropical Reef / Deep Sea. Subscriber-locked themes show a "Premium" badge — tapping opens `PaywallFeature` instead of advancing. **Same-theme repetition is allowed** — paid users can pick Tropical Reef twice in a row; no enforced rotation. |
+| 2. Species selection | Once a theme is chosen, the user **picks one species from that theme's roster** (not RNG). Rosters vary by theme: 3 species for Freshwater, 6 for Tropical Reef, 5 for Deep Sea. Each species card shows the sprite + name + a one-line "did you know?" hook from §3.14. **Same-species repetition is allowed.** |
+| 3. Creature naming | Inline rename affordance with the species name (lowercase) as the default, e.g. *"betta"*, *"octopus"*, *"seahorse"*. The user edits to their chosen name (e.g. *"Squirt"*, *"Hank"*, *"Patrick"*). The "Start tank" CTA is disabled until the name field is non-empty. |
+| 4. Tank initialization | On confirm: `currentTank` is replaced with a fresh record (theme, species, companionName, creature at stage 1, day counter = 1, **both bars reset to 0** for this tank, `decorPlacements` = `[]` — decor deferred per §3.13). The previous tank's record is appended to the gallery. ThemePicker dismisses; Home tab refreshes to the new tank scene. |
+
+**Bar-reset semantics (both bars):**
+
+- **Per-tank steps bar resets to 0 on each new tank.** Implemented by snapshotting the lifetime HealthKit steps counter into `Tank.tankStartStepsSnapshot` at tank-creation time; the visible bar shows `(currentLifetimeSteps − tankStartStepsSnapshot) / stepsBudget(forTankOrdinal:)`. The denominator comes from the §3.7.1 ramp (50,000 for tank #1, 75,000 for #2, 100,000 for #3+). The user sees the bar at 0 / *<their tank's budget>* on day 1 of every tank, regardless of how many lifetime steps they've taken. The bar fills across 5 segments. (We can't "reset" HealthKit — it owns the lifetime counter — but we can subtract the snapshot to render the per-tank delta. From the user's perspective the bar is just plainly 0 on tank start.)
+- **Per-tank water bar resets to 0 on each new tank.** Manual water logs against this tank are stored in `Tank.waterLogs: [HydrationEntry]`; the bar shows `Tank.waterLogs.count / 30`. The lifetime hydration log (`@Shared(.fileStorage) hydrationLog`) is the union of all per-tank water logs across all tanks — it accumulates forever and feeds into HealthKit (write back) + advanced-stats correlations.
+- **Lifetime counters never reset:** lifetime steps (HealthKit-owned), lifetime hydration log (forever-accumulating union), the "Days active" + "Creatures raised" home pills (§3.15), and the gallery header's lifetime "Steps" + "Water logs" contribution totals (§3.9). Those drive long-tail stats; the per-tank bars drive the current-tank's completion mechanic.
+
+**Numerical tuning:**
+
+| Question | v1.0 value | Notes |
+|---|---|---|
+| **Steps + water targets — ramped by tank ordinal** | **see ramp table below** *(locked in — same per ordinal across every theme + species; ordinal-based, not theme-based)* | First tank is intentionally easier so the user reaches their first "tank complete" celebration around day 5 (at target pace) — strong onboarding hook, faster fish-attachment loop, faster validation of the walk-and-log mechanic. Second tank steps up. Third+ settles into the steady-state 10-day pacing. The ramp is **never punitive** — it's pro-onboarding, makes the average-step user (~5k/day, not the 10k/day target hitter) reach their first tank completion in a reasonable timeframe. Themes/species do **not** affect the targets — Tropical Reef isn't harder than Freshwater; Deep Sea isn't easier. Variety is via visuals and species — never via grind. |
+| **Per-log volume** | **Not tracked — logs are count-based** *(locked in)* | Pixfin records the *act* of logging water as a habit, not the volume. Each log advances the water bar by 1/budget — the progression math is fundamentally count-based. Apple HealthKit's `dietaryWater` API requires a quantity for write samples, so `HealthKitServiceImpl` writes a fixed canonical 250 mL sample (~1 cup, ≈ a standard glass) on every log — but that constant is invisible to the rest of the app and is purely a HealthKit-boundary detail. Custom container sizes / per-log volumes were considered and intentionally rejected: log-the-act is simpler UX (one tap, no decision) and matches the user's mental model of *"I just drank water."* |
+
+**Ramp table (steps bar = journey's 5 segments; water bar = species `stageCount − 1` segments):**
+
+| Tank ordinal | Steps target | Water-log target | Days at target pace (10k steps/day + 3 logs/day) | Steps per-segment thresholds (5-segment journey bar) |
+|---|---|---|---|---|
+| **1st tank** | **50,000** | **15 logs** | **5 days** | 10k / 20k / 30k / 40k / 50k *(clean tens)* |
+| **2nd tank** | **75,000** | **23 logs** | **~7.5 days** | 15k / 30k / 45k / 60k / 75k *(clean fifteens)* |
+| **3rd+ tank** | **100,000** | **30 logs** | **10 days** | 20k / 40k / 60k / 80k / 100k *(clean twenties)* |
+
+**Steps thresholds** are `stepsTarget × (segment / 5)` (every v1 journey is a 5-segment bar). **Water thresholds** depend on the species: the water bar has `stageCount − 1` segments, so thresholds are `waterBudget × (segment / (stageCount − 1))` and the bar fills exactly when the creature reaches its terminal stage. Worked examples on **tank #1 (15-log budget)**:
+
+- **5-stage species** (goldfish/betta/most fish → 4 water segments): thresholds at logs **4 / 8 / 12 / 15** (`(logs × 4) / 15`, integer-log crossings).
+- **6-stage jellyfish** (5 segments): every **3 logs** (3 / 6 / 9 / 12 / 15).
+- **3-stage gulper eel / octopus** (2 segments): every **~7.5 logs** (8 / 15).
+- **7-stage moray** (6 segments): every **~2.5 logs** — the densest cadence in v1.
+
+Total water effort is the per-ordinal budget regardless of species — only the segment **granularity** differs. The 2nd-tank fractional thresholds are handled by interpolation; no special UI needed. The steps and water bars have independent segment counts: the old "1 stage/day at target pace" cadence no longer holds (a 5-stage species advances 4 times over a ~5-day first tank), traded for exact mature⇔bar-full alignment.
+
+**v1.0 species roster** (the user picks one species per tank per §3.7.1's next-tank flow):
+
+| Theme | Species (count) | Notes |
+|---|---|---|
+| **Freshwater** (free) | goldfish, betta, guppy *(3 species, all fish)* | Classic freshwater aquarium inhabitants. All five-stage progression is *hatchling → fry → juvenile → sub-adult → mature*. |
+| **Tropical Reef** (paid) | clownfish, blue tang, angelfish, seahorse, snowflake moray, octopus *(6 species — 5 fish + 1 invertebrate)* | The marine roster widens here. Octopus stages use creature-appropriate biology (see stage-name table below); seahorse, despite its unusual upright posture, follows the standard 5-stage fish ladder; snowflake moray is the longest-lived in the v1 catalog at 7 distinct visible stages. |
+| **Deep Sea** (paid) | anglerfish, viperfish, gulper eel, jellyfish, giant squid *(5 species — 3 fish + 2 invertebrates)* | Deep-sea wonder species; jellyfish and giant squid extend beyond fish biology. |
+
+**Total v1.0 species count:** 14 (3 free + 11 paid). Provides strong subscription value — paid users get **3.7× the species variety** of free users, plus access to two non-fish phyla (cnidarians = jellyfish; cephalopods = octopus + giant squid).
+
+**Per-species stage-name display (representative 5 stages shown; jellyfish has 6 and snowflake moray has 7 actual lifecycle stages per the per-species growth tables — see §3.8.1):**
+
+| Species | Stage 1 | Stage 2 | Stage 3 | Stage 4 | Stage 5 (mature) |
+|---|---|---|---|---|---|
+| **Fish** (goldfish, betta, guppy, clownfish, blue tang, angelfish, anglerfish, viperfish, gulper eel, seahorse) | hatchling | fry | juvenile | sub-adult | mature |
+| **Octopus** *(3-stage)* | paralarva | juvenile | adult | — | — |
+| **Jellyfish** | polyp | ephyra | young medusa | sub-adult medusa | medusa |
+| **Giant squid** | paralarva | juvenile | sub-adult | adult | mature |
+| **Snowflake moray** *(7-stage)* | leptocephalus | glass eel | elver | juvenile | mature |
+
+The code stores a per-species `growthStages: [GrowthStage]` array (stage ids are biological terms); the UI looks up the localized display name per stage when rendering the species detail sheet (§3.14) and the tank-cumulative caption.
+
+| **Companions per tank** | **1 marine creature** *(locked in)* | Direct transposition of PixelPot's "one plant per pot" mechanic — the central creature (fish OR non-fish marine inhabitant per the species roster above) is the tank's star. Large enough to read as a recognizable 2D cartoon character (~64–80px rendered on iPhone), nameable, distinct, becomes a pet-like character over the tank's lifecycle (5 days for tank #1, ~7.5 days for #2, 10 days for #3+ at target pace per the ramp). Each completed tank archives to the gallery as a named, recognizable creature — the gallery becomes a roster of characters across tanks (vs. an anonymous "Tank #4" list). |
+| **Log → creature-stage progression** | **N logs = 1 stage transition** *(N = waterBudget ÷ (stageCount − 1) — varies by ordinal AND species)* | For a **5-stage species** (4 water segments): Tank #1 ≈ **3.75 logs/stage** (15 / 4). Tank #2 ≈ **5.75** (23 / 4). Tank #3+ = **7.5** (30 / 4). A 6-stage jellyfish or 3-stage gulper eel spreads the same per-ordinal budget across more / fewer transitions. At each segment milestone the creature visibly advances a stage: **coloration deepens, biological detail develops** (fin/tentacle/limb development depending on species) — rendered as a per-stage **sprite swap at a constant on-screen size; the creature never changes size**. Logs *between* segment boundaries fire the drop-ripple animation only; the segment-boundary log triggers the visible stage-transition event. |
+| **Per-log feedback (every tap)** | **Drop-ripple animation** | Every water log fires a ripple on the water surface — per-tap visible reward independent of stage-advance events. |
+| **Per-step feedback (steady drift)** | **Creature motion + environment shift** | The tank's central creature is steps-driven for *position and surroundings*: as the steps bar fills, the creature visibly moves across the tank (e.g., from one side to the opposite by 5/5) and the surrounding environment (backdrop tone, depth, subtle scenery accents) shifts to suggest the fish has "swum to a new place." Walking is the metric users do passively in the background, so the visual reward also surfaces passively — open the app after a long walk and the creature is somewhere new with the scene visibly transformed, no explicit "tap to apply" moment. Pairs with the per-log ripple + creature-stage growth to give each metric its own distinct visible signature on the tank: water grows the creature, walking moves it. |
+| **Companion species selection** | **Theme-driven, user-picks-from-list** *(locked in)* | Each tank theme has a multi-species roster: 3 for Freshwater (free), 6 for Tropical Reef (paid), 5 for Deep Sea (paid). The user **explicitly picks one species** at tank creation (not RNG) per the next-tank flow above. Locked into `Tank.companionSpecies` on tank creation; cannot change mid-tank. Free repetition is allowed — picking the same species twice in a row is fine. |
+| **Steps bar role** | Drives creature motion + environment shift AND gates tank completion (AND-gated alongside water) | The steps bar has two effects: (1) it drives the **creature's motion and the surrounding environment** — as the bar fills, the creature visibly swims across the tank (its position shifts segment by segment) and the backdrop / scenery transitions toward a new state, conveying "the fish is on a journey to a new place." Walking-is-motion is the most semantically tight mapping of the metric. (2) It is one of the two required gates for archival — the tank only blooms when both bars are full (steps at its 5 segments, water at its `stageCount − 1` segments; whichever lands second triggers archival). Walking does not drive *creature stages* in v1 (water alone does that); the walking-grows-something concept is the motion-and-environment mechanic instead. This separation maps each metric to its own visible thing: **water grows the creature, walking moves it**. The tank visual at any point = theme backdrop (variant tied to steps progress) + (creature at its current water-driven stage, positioned by the steps progress). |
+| **Per-segment thresholds within each bar** | Linear (segment `k` = `k / segmentsPerBar` of that bar's budget — water `segmentsPerBar` = `stageCount − 1`, steps = journey's 5) | Could shift to ease-in or ease-out if early TestFlight users report a "stuck plateau" feeling around the mid-bar transition. |
+| **Sleep & mindful budgets (v1.1 / v1.2)** | TBD | Defer until those features are spec-frozen. |
+
+`ProgressionFeature` should expose budgets as ordinal-aware functions and the constants table:
+
+```swift
+enum ProgressionBudgets {
+    // Fallback only. Production tanks snapshot per-tank segment counts at
+    // creation (immutable for the tank's life):
+    //   waterSegmentsPerBar = max(1, species.stageCount - 1)  // 1 per stage transition
+    //   stepsSegmentsPerBar = journey.segmentsPerBar          // 5 for every v1 journey
+    static let defaultSegmentsPerBar = 5
+
+    static func stepsBudget(forTankOrdinal n: Int) -> Int {
+        switch n {
+        case 1:  return  50_000
+        case 2:  return  75_000
+        default: return 100_000
+        }
+    }
+
+    static func waterLogsBudget(forTankOrdinal n: Int) -> Int {
+        switch n {
+        case 1:  return 15
+        case 2:  return 23
+        default: return 30
+        }
+    }
+}
+```
+
+The "tank ordinal" is the user's lifetime tank number (their 1st-ever / 2nd-ever / 3rd-ever-and-onward tank), persisted in `@Shared(.appStorage("lifetimeTanksStarted"))` and incremented at tank-creation time — not at tank-completion, so abandoning the app mid-tank-1 doesn't reset the ramp. Once incremented past 2, every future tank uses the steady-state 100k / 30 budgets.
+
+**Edge cases:**
+
+- **Steps bar completes long before the water bar** — the steps-bar 5/5 celebration plays (small "steps challenge complete" animation) but doesn't archive the tank yet. The user sees `creature partial, water partial, steps 5/5` — they need to keep drinking to mature the creature and finish the tank. Active walkers get a mid-tank celebration plus the eventual bloom.
+- **Water bar completes long before the steps bar** — the water bar filling matures the creature (its terminal stage) and plays its own per-segment celebration, but tank archival is held back. The user sees `creature mature, water bar full, steps partial, tank still active` — they need to walk the rest to trigger the bloom. The mood line on the home screen reflects the missing piece ("Walk to complete this tank") so the held-back state isn't confusing.
+- **Steps bar never fills during the tank's lifecycle** — the tank does not complete. Pixfin targets walkers as a baseline assumption (Features §1) — steps is the activity backbone of the loop, so opting out of walking opts out of completing tanks. The creature can still mature visually (water-driven), but archival waits on walking. If reviews surface a meaningful low-mobility user cohort post-launch, an accessibility toggle in Settings ("Complete tanks via water alone") is a fast follow-up.
+- **User imports historical HealthKit data** that exceeds the steps budget on Day 1 — the steps bar instantly fills to 5/5 (terminal animation plays once), and the tank completes the moment the water bar also fills. This is fine — water is the manual side that paces the tank, and the historical-steps shortcut is just a nicer onboarding for active users.
+- **User changes theme mid-tank** — not allowed in v1.0; theme is locked at tank start. Reconsider in v1.1+ if reviews ask for it.
+- **Mid-tank abandonment** — **not allowed.** Once a tank is started, the user must run it to completion. There is no "delete this tank and start over" option in v1.0 — that path would invite users to gaming the species-picker (reroll until they get the species they want) and would conflict with §5 principle 1 (*never punish the user* — abandonment is a self-inflicted progress wipe). If a user genuinely picked a fish they regret, they can rename it any time per §3.12 to reframe the relationship. Reconsider in v1.1+ only if review evidence demands it.
+- **User uninstalls + reinstalls** — `currentTank` lives in `@Shared(.fileStorage)` inside the App Group container per Stack §2.3. Reinstall on the same Apple ID + iCloud restores it via CloudKit sync (§3.5). Reinstall on a fresh device with no iCloud restore = a new tank.
+
+### 3.7.2 — Stage-transition animation
+
+The visible per-stage transition event from §3.7 — fired when a water log crosses a segment boundary and advances `Tank.companion` to the next stage. ~1.5s in-place transformation moment, designed to satisfy §5's TikTok-shareability constraint at every stage advance (`stageCount − 1` events per tank — 2 for a 3-stage species up to 6 for the 7-stage moray, per §3.8.1's per-species growth tables), not only at tank completion. It is a sprite change, **not** a size change — the creature renders at a constant size throughout.
+
+**Animation sequence:**
+
+1. **Soft glow ring + bubble burst** around the creature. Theme-tinted glow (Freshwater = soft cyan; Tropical Reef = warm gold; Deep Sea = cool indigo). Bubbles drift upward and fade as they reach the surface.
+2. **Old sprite fades behind the glow**, holding for ~0.3s while the burst peaks. (A brief ~110% scale-pop is a pure animation flourish, not a stage size change — both stages share the same resting size.)
+3. **The next stage's sprite cross-fades in at the same on-screen size** (more saturated, more biologically-detailed — never larger) as the glow contracts and dissipates. The home-screen mood line (§3.7) updates at the start of this step.
+
+The "coloration deepens, biological detail develops" framing from §3.7.1 is satisfied by the per-stage sprite differences themselves (sprite-per-stage rather than runtime morphing), rendered at a constant on-screen size — the creature never changes size. The animation just sequences the swap.
+
+**Tank-completion bloom (§3.7.1 trigger sequence step 1) reuses this vocabulary at higher intensity** — longer bubble cascade (~3s), larger glow ring, broader theme-tint sweep across the full tank (not just around the creature), stronger haptic. One visual language, two intensities: the user learns "bubble + glow = something grew" and reads tank completion as the climactic version of the same event.
+
+**Open polish items (defer to implementation):**
+- Haptic intensity per stage event (likely a single soft tap, calibrated against the bloom haptic in-device).
+- Whether the creature's `steps`-driven swim motion (§3.7.1) freezes for the 1.5s or continues through the transformation. Recommend freezing — clearer share-clip framing.
+
+### 3.8 — Tank themes
+- **Source:** PP "Premium Gold seeds = different designs each time" (proven monetization mechanic)
+- Three themes at launch: Freshwater (free), Tropical Reef (subscription), Deep Sea (subscription)
+- Each theme has unique fish species, a lighting palette, and journeys (per §3.8.1).
+- Theme is picked at the start of each tank via `ThemePickerFeature` per §3.7.1's next-tank flow.
+- **Same-theme repetition is allowed** — paid users can pick Tropical Reef twice in a row, no enforced rotation. The species-picker reroll is the within-theme variety mechanism (paid user can also pick the same species twice in a row if they want).
+- More themes added post-launch as a subscriber benefit.
+
+### 3.8.1 — Journeys (Journey ≠ Theme)
+
+A **journey** is the scripted environmental story the user "swims through" while filling a tank. It is the **third axis** alongside `SpeciesTheme` (which biome family) and `Species` (which creature). Themes are the *family of biome* (Freshwater / Tropical Reef / Deep Sea); journeys are the *scripted experience inside* that biome — the per-segment scene shift the user sees as the steps bar fills.
+
+**Per-tank bar density.** The water bar's segment count is the **species's growth-stage count minus one** (one segment per stage transition — the creature starts at stage 1, so the bar fills exactly when it reaches its terminal stage, with no dead final segment), and the steps bar's segment count comes from the **journey's `segmentsPerBar`**. Both are snapshotted into the `Tank` at creation and immutable for the tank's life. There is no global "segments per bar" constant — a 5-stage goldfish on a 5-segment Quiet Pond renders a **4-segment water bar / 5-segment steps bar**; a future 6-stage jellyfish on an 8-segment Titanic Descent renders **5 / 8**. The total tank effort (50k/75k/100k steps and 15/23/30 logs by ordinal) does NOT change with segment count — only the *granularity* of feedback varies. More segments = more frequent visual ticks toward the same total. Tank completion still requires both bars at their respective terminal segments (AND-gate).
+
+**Why journey ≠ theme.** Earlier drafts pegged the per-segment environment shift to `SpeciesTheme` directly, but that conflates two things that should be independent:
+- A *theme* constrains the species roster and the high-level biome palette. There are three themes in v1.0 and they don't change post-launch.
+- A *journey* scripts what the user sees segment-by-segment as they walk. Multiple journeys can exist within a single theme (a quiet pond and a koi pond are both Freshwater), and each journey can have radically different scenery — a future "Titanic descent" journey under Deep Sea sweeps the user past a wreck's bow, hull, stern, debris field, and seafloor in distinct keyframes; a "Quiet pond" journey under Freshwater is just a calm static scene.
+
+**v1 scope.** Eight journeys ship with v1.0 — two for Freshwater, three each for Tropical Reef and Deep Sea — all at `segmentsPerBar: 5`. Within each theme one journey is the canonical default (used to seed the picker's initial selection and as the render-fallback for any tank whose journey id fails to resolve); the others are alternate scenes reachable only via the picker:
+
+| Theme | Journey | Tier | Authoring (gradient · hue ramp · particles) |
+|---|---|---|---|
+| Freshwater | `freshwater-drift` *(default)* | Free | Theme gradient · 0/8/16/24/32/40° · `.bubbles` 0.10 → 0.60 |
+| Freshwater | `quiet-pond` | Free | Theme gradient · -12/-8/-4/0/4/8° · `.pollen` 0.20 → 0.60, slower drift |
+| Tropical Reef | `tropical-reef-swim` *(default)* | Premium | **Dedicated turquoise palette** (`Journey.TropicalReefSwim.Stop1…4`) · 0/4/8/12/16/20° · calm `.bubbles` 0.50 → 0.75 (speed 0.5) — bright clear daytime |
+| Tropical Reef | `sunset-reef` | Premium | Theme gradient · 18/22/26/30/34/38° (warm gold) · `.pollen` 0.45 → 0.35, slow drift (speed 0.6) — golden dusk |
+| Tropical Reef | `moonlit-reef` | Premium | **Deep Sea** gradient (dark night water) · 0/−5/−10/−15/−20/−25° (cool) · `.bioluminescence` 0.15 → 0.60 (ambient night glow), slow pulse (speed 0.4) — night |
+| Deep Sea | `deep-sea-descent` *(default)* | Premium | Theme gradient · 0/8/16/24/32/40° · `.bubbles` 0.10 → 0.60 |
+| Deep Sea | `bioluminescent-drift` | Premium | Theme gradient · 0/-10/-20/-30/-40/-50° (cool/violet shift) · `.bioluminescence` 0.25 → 0.70 (visible from day 1, matches Marine Snow's ceiling), slow pulse |
+| Deep Sea | `marine-snow` | Premium | Theme gradient · 0/−3/−6/−9/−12/−15° (near-neutral) · `.marineSnow` 0.40 → 0.70 (visible from day 1), slow fall |
+
+Most journeys reuse the existing four-stop theme gradients (`Theme.<Biome>.Stop1…4`); the three Tropical Reef journeys are the exception that proves the journey-palette schema. `tropical-reef-swim` ships its **own** dedicated four-stop palette (`Journey.TropicalReefSwim.Stop1…4`, a vivid turquoise) so the flagship daytime scene is distinct from the theme's gallery/picker identity color and reads as clear bright water; `moonlit-reef` borrows the Deep Sea stops for a dark night-water backdrop; `sunset-reef` keeps the warm theme gradient. Visual differentiation comes from the gradient choice + hue ramp + `ParticleKind` + intensity/speed curve; the three Tropical Reef journeys deliberately use three different particle kinds (calm `.bubbles` / drifting `.pollen` / glowing `.bioluminescence`) so they read as distinct scenes rather than hue variants, and the three Deep Sea journeys do the same on the shared dark palette (`.bubbles` / `.bioluminescence` / `.marineSnow`). The only new color assets in v1 are Reef Swim's four turquoise stops (each with Light + Dark variants per the §3.4 audit); complex future journeys (Titanic, kelp forest, etc.) add further dedicated palettes plus the `Keyframe`'s already-optional `sceneryAssetIDs` / `parallaxLayerIDs` / `lightingHint` fields without breaking these eight.
+
+**v1 species ship with biologically-grounded stage counts (3–7).** Most reef and freshwater fish have 5 visible stages (hatchling → fry → juvenile → sub-adult → mature). Some species have simpler observable lifecycles — guppies are livebearers with no fry stage (4 stages), and gulper eels have a famously simple visible lifecycle (3 stages: leptocephalus → juvenile → adult). Other species are genuinely complex — moon jellyfish progress through polyp → strobila → ephyra → young medusa → sub-adult medusa → medusa (6 stages); and moray eels have the longest of any v1 species at 7 stages (yolk-sac larva → leptocephalus → glass eel → elver → juvenile → sub-adult → mature). Species with a distinct planktonic larval stage (blue tang, anglerfish, viperfish) get an extra "larva" segment between hatching and juvenile (5 stages but with `larva` in the middle). The tank's central creature is always a moving inhabitant (fish, octopus, jellyfish, seahorse, gulper eel, giant squid, etc.) — never a static organism.
+
+This means a tank #1 (15 logs) feels meaningfully different per species:
+- **Gulper eel / octopus** (3 stages → 2 water segments) → milestones every ~7.5 logs, two big punches
+- **Guppy / squid** (4 stages → 3 segments) → milestones every 5 logs
+- **Goldfish / clownfish / etc.** (5 stages → 4 segments) → milestones every ~3.75 logs (the v1 default rhythm)
+- **Jellyfish** (6 stages → 5 segments) → milestones every 3 logs, "lots of transformations"
+- **Moray eel** (7 stages → 6 segments) → milestones every ~2.5 logs, the densest feedback rhythm in v1
+
+Total tank effort is unchanged — only the *granularity* of feedback varies. The schema (per-species `growthStages: [GrowthStage]`, per-journey `segmentsPerBar: Int`) means future species or journeys with any segment count drop into the same code paths without changes.
+
+The new-tank flow **includes a "Pick a scene" step** in v1.0, slotted between theme and species. The step is its own pushed feature on `TankNavigationStackFeature.Path` (mirroring `ThemePickerFeature`'s structure: state · action · `.delegate(.journeySelected(theme:journey:))` · paywall fan-out on locked taps). The picker is seeded with `JourneyRepository.defaultJourney(for: theme)` so Continue is reachable in one tap; the user can swap to the alternate journey before continuing. Same-journey repetition is allowed across tanks (mirroring same-theme / same-species).
+
+**Future complex journeys.** The `Journey` / `Keyframe` schema is forward-compatible for visually rich content:
+- Each `Keyframe` carries its own gradient palette, hue shift, particle layer, scenery sprites, parallax background layers, and lighting hint. v1 default journeys author only the gradient + hue + particle fields; future journeys (Titanic, kelp forest, ancient ruins) author the full set.
+- **Scene rendering is phased to match the content.** The SpriteKit `TankScene` renders the creature, the gradient/hue backdrop, the procedural far-plane depth layer, and the active particle layer in v1. The remaining `Keyframe` fields are read into scene state but produce no nodes yet, deferred to v1.1+ alongside the journeys that populate them: `parallaxLayerIDs` and `sceneryAssetIDs` as depth/scenery sprite layers, and `lightingHint` via an `SKLightNode` + per-node lit textures. `Tank.decorPlacements` rendering returns only if decor ships (§3.13) — it stays `[]` and unrendered until then. So a richer journey is a content drop, not a rendering change.
+- `ParticleKind` enum already includes `.bubbles` (v1), `.rust` (Titanic-style), `.marineSnow`, `.bioluminescence`, `.pollen`, `.dust` — declared up front so adding a new journey doesn't require a `Codable` migration on the bundled catalog or on archived `GalleryRecord` data.
+- Journeys are **stored by id**, not by value. `Tank.journeyID` and `GalleryRecord.journeyID` are stable string references resolved at render time from the bundled catalog.
+- **Permanent registry rule:** once a journey ships and a tank references its id, that journey's catalog entry must remain in the bundle forever, even if we discontinue selling it. To retire a journey, flip its `isPremium` to `true` (or remove it from the picker) but keep the data — existing tanks and archived records keep rendering.
+- **Soft-revoke for entitlement changes.** Flipping a journey from free → premium does **not** strip it from existing tanks. Entitlement is checked at journey-pick time, not at render time.
+
+**Monetization opportunity.** Journeys are a natural fit for the subscriber catalog: each new journey is fresh content for paying users without expanding the species or theme catalog. v1.0 ships the eight baseline journeys (two for Freshwater, three each for Tropical Reef and Deep Sea); v1.1+ can add complex premium journeys (Titanic, kelp forest, etc.) as a subscriber benefit drop without disturbing existing tanks. The free tier retains both Freshwater journeys (`freshwater-drift` + `quiet-pond`) as a complete experience.
+
+### 3.8.2 — Journey ambient audio
+
+Each journey carries its own **ambient soundscape** — a quiet, looping audio bed that plays on the Home tank scene while the user fills that journey's tank. Like the visual keyframes, audio is a **per-journey** axis: the soundscape matches the journey's mood (gentle pond, bright reef, abyssal hush), not the theme or species.
+
+**One merged loop per journey.** Each soundscape is two layers — an **environmental SFX bed** (water, bubbles, current) plus a **subtle musical pad** sitting ~6 dB underneath — mixed and balanced at authoring time into a **single seamless, gapless loop** (`<journeyID>.m4a`). The app plays one file; there is no runtime layer mixing. (Shipping the two layers separately for runtime rebalancing or a "music off, water on" split was considered and rejected for v1 simplicity.)
+
+**Opt-in, off by default.** Audio **never auto-plays.** This extends §5 principle 5 (*notifications must earn attention*) to sound: a habit tracker opened briefly and often, in quiet or public settings, must not surprise the user with audio. The soundscape is silent until the user turns it on.
+
+**Two controls, one switch.** A small **speaker toggle in the bottom-right corner of the tank scene** is the primary, discoverable control — sound flips on/off right where you hear it. A **Sound row in Settings** (§3.17) mirrors it. Both read/write a single `soundEnabled` preference, so flipping either updates the other.
+
+**Respectful playback.** Audio uses the iOS `.ambient` category with `mixWithOthers`: it **obeys the hardware ring/silent switch** (a muted phone hears nothing even with the toggle on) and **mixes with other apps' audio** (never interrupts the user's music or podcast). It plays only while the tank scene is visible and the app is foregrounded; it stops on backgrounding or switching tabs.
+
+**Consistent loudness.** All journey loops are loudness-matched (≈−29 LUFS) so moving from one tank to the next never jumps in volume.
+
+**v1.0 status.** `freshwater-drift` and `quiet-pond` ship with audio; the remaining six journeys are silent until their loops land (a missing file degrades to silence, never a crash) — a natural content-drop cadence. Sound is **not paywalled** — it's available on every journey the user's tier can reach.
+
+### 3.9 — Creature gallery
+- **Source:** PP "collect fully bloomed plants in your digital gallery" (proven engagement loop), reframed for Pixfin as a **creature-roster collection** (each completed tank produces exactly one named creature — fish, octopus, jellyfish, seahorse, etc.; the gallery is the lifetime collection of those creatures, not a thumbnails-of-tanks archive).
+- **Why creature-only and not tank-scene thumbnails:** the named creature is the unique, recognizable artifact of each tank. Creature portraits are uniform, compact, and pack cleanly into a Pokedex-style grid that reinforces the "collect them all" loop — far better than composing variable full tank scenes into each row.
+- **Gallery cell layout (compact, uniform):**
+  - **Hero:** mature-stage creature sprite at ~80×80 px, rendered against a subtle theme-tinted backdrop (a 4-color gradient cued to the tank's theme: Freshwater = soft green/blue, Tropical Reef = turquoise/teal, Deep Sea = indigo/black). The backdrop hint communicates theme without rendering the full scene.
+  - **Caption (below the sprite):** creature's chosen name in semibold, secondary line is *"[Species] · [N] days"*.
+  - *(No personality / archetype badge — personality system is not in v1.)*
+- **Layout density:** iPhone shows a 2-column grid (2 creatures per row); iPad shows a 4-column grid per §3.0. Creatures are uniformly sized — tap any cell to open the full detail view.
+- **Tap → CreatureDetailView** — opens a full-screen detail view with the species's "did you know?" facts (§3.14), full per-tank stats (days, total steps, total water logs, completion date), the user-editable name, and the share affordance below. **Optionally**: a "Re-render this tank" toggle that re-composes the full tank scene (theme backdrop + the creature, plus any decor once §3.13 ships) using bundled sprite atlases per Stack §5.3 — for users who want to see the full aquarium they once built. Defaulted off in v1.0 (saves render cycles); revisit in v1.1+ if user feedback wants it.
+- **Completed-tank screen (the at-the-moment payoff)** — distinct from the gallery's `CreatureDetailView`. Archiving is **automatic** at the completion instant (per §3.7.1 step 3); the completed-tank screen is the immediate post-archive payoff, shown in place on the Home tab (no separate pushed screen). It keeps the live tank scene under the sustained aquatic aura and surfaces the per-tank stats grid (days to complete · total steps · water logs, read from the just-archived `GalleryRecord`) plus the **"Start a new tank"** CTA. `CreatureDetailView` is the *later, browsed* surface (reached from a gallery cell); the completed-tank screen is the *one-time, at-the-moment* surface. Both render from the same metadata-only record per Stack §5.3.
+- **Shareable as image (TikTok funnel)** — the share affordance lives in **three places**, each rendering at share-time (never persisted):
+  - **Home screen** for the current in-progress tank (borrowed from PixelPot's home-screen Share button placement; share at the moment of pride). Renders the **full live tank scene** since the user is looking at it.
+  - **Per-creature in the gallery cell** (long-press → context menu → Share). Renders a polished **creature portrait card** (large creature sprite + name + species + stats — TikTok-friendly aspect ratio).
+  - **Inside CreatureDetailView** — same creature portrait card render, plus an option to render the full tank scene composite for users who want the whole-aquarium share.
+- **Lifetime stats header** at the top of the Gallery tab — four quick numbers in a 2×2 grid:
+  - **Days active** (lead metric — softer than starting with "Creatures raised: 0" on Day 1)
+  - **Creatures raised** (== number of completed tanks; named "Creatures raised" rather than "Tanks completed" to match the creature-roster framing — works whether the matured creature is a fish, octopus, jellyfish, seahorse, etc.)
+  - **Steps** and **Water logs** — accumulative across every tank (past + current). **Steps** = each archived tank's recorded total plus the active tank's steps (`currentLifetimeSteps`, read directly — the observer counts it since the active tank's `startedAt`, so it holds across days; the legacy `tankStartStepsSnapshot` is ignored). **Water logs** = the lifetime hydration-log count (every log across every tank). Shown as two explicit numbers that climb from Day 1, rather than one combined "score": steps and water logs are different units, so summing them is meaningless (steps swamp the log count and the water vanishes). (Supersedes the earlier single "Composite score" — that sum surfaced the raw lifetime-steps counter and never counted water at all.)
+- **Friendly empty state** when no creatures have been raised: *"Your reef awaits"* + clear instruction *"Keep walking and hydrating — your first creature is growing."* (v1.1 widens the copy to *"…walking, sleeping, and hydrating…"*; v1.2 to *"…walking, sleeping, hydrating, and breathing…"* — phrasing tracks the active metric set per §1's phasing.) Avoid PixelPot's harsh "Plants Grown: 0" framing.
+- **Free tier cap: 3 raised creatures.** When a free user matures their 4th creature, the gallery shows the new creature but reveals a "Subscribe to keep your full roster" affordance over the oldest one — the older creatures remain visible but can't be added to without subscribing or replacing one in-place. The cap bites in **weeks 3–6** depending on the user's step pace, due to the §3.7.1 ramp:
+  - Daily-target hitter (10k steps/day + 3 logs/day): tank #4 starts at day ~22 (5 + 7.5 + 10) → cap pressure first appears around week 3
+  - Average user (~5k steps/day + 2 logs/day): tank #4 starts around day ~45 (10 + 15 + 20) → cap pressure around week 6–7
+  By the time the cap bites, the user has named 3 distinct creatures across 3 (theme-locked) Freshwater tanks and developed real emotional attachment — the conversion lever lands at the right moment without feeling rushed. Subscribers (any tier — Yearly, Monthly, or Lifetime) see unlimited gallery.
+
+### 3.10 — Onboarding (value-first, permissions after)
+
+**Source / inspiration:** PixelPot's onboarding — three explainer screens before the HealthKit prompt. By the time the system permission sheet appears, the user has invested attention and mentally committed.
+
+**Design language (every screen):** centered icon → bold headline → plain-language subhead (≤2 lines) → single primary CTA. Page indicator dots at the bottom show progress. Liquid Glass chrome (Stack §3.0 / §3.3). 2D cartoon art stays inside the SpriteKit scene only — onboarding is pure HIG-stock SwiftUI.
+
+**Sequence (v1.0 starting copy — refine during TestFlight):**
+
+| # | Screen | Headline | Subhead | CTA |
+|---|---|---|---|---|
+| 1 | Concept | **Your habits, your aquarium** | Drink water to grow the fish, octopus, jellyfish, or seahorse at the heart of your tank. Walking fills your daily steps progress. | Next |
+| 2 | Surface | **Right on your home screen** | Watch your aquarium come to life on your home screen widget. | Next |
+| 3 | Depth | **Real species, real stories** | Tap any marine creature to learn its species and the world it lives in. | Next |
+| 4 | HealthKit | **Connect Health** | We'll read your steps from Apple Health and write your water intake back. We never share this data. | Connect → opens Apple's system sheet (toggles: Steps read + Water Intake write) |
+| 5 | Notifications + quiet hours | **Stay in the loop** | Get a tap when something blooms. Set quiet hours so we never wake you. | Allow → notifications permission + inline quiet-hours time picker on the same screen |
+
+**Sleep and mindful permission asks ship with their respective releases** — v1.1 prompts in-app for sleep read access when the sleep-driven lighting feature first surfaces; v1.2 does the same for mindful minutes. Onboarding stays at five screens through the whole phasing roadmap (no "stuff a permission into onboarding when it ships" pattern — see §5 principle 1, *never punish the user*; we don't want to retrain users to expect new permission prompts on app updates).
+
+**Rules:**
+
+- **Value-first, permissions after.** Screens 1–3 are pure pitch — no permission asks, no commitments. The first system prompt happens on screen 4.
+- **Skip-friendly.** Every permission can be declined and the app remains usable. Declined HealthKit shows a "manual logging only" path in Settings.
+- **Water tracking is manually logged** — no system permission required. Explained briefly on screen 1.
+- **Localized from day one.** Every string above lives in `Localizable.xcstrings`; every `NS*UsageDescription` lives in `InfoPlist.xcstrings`. **Explicit anti-pattern from PixelPot to avoid:** their English UI ships with a Japanese `NSHealthShareUsageDescription`, so the system sheet shows mismatched languages. Pixfin localizes all permission strings via String Catalogs to prevent this exact bug.
+- **No ATT, no UMP, no ad-network SDK.** Pixfin is ad-free; there is no IDFA access, no third-party tracking, no AdMob initialization. Privacy nutrition label declares "Data Not Used to Track You." Saves 2 onboarding steps and removes a meaningful App Store review surface.
+- **Onboarding completion gate:** the user reaches the first-tank-creation flow only after step 5. Re-running onboarding from Settings is allowed for users who skipped permissions and want to revisit.
+
+### 3.11 — Accessibility baseline
+- **Source:** DWA "with declining eyesight I'd love for the numbers to be darker" (5★ user)
+- Dynamic Type support
+- **VoiceOver** — every screen reads correctly: decorative art `.accessibilityHidden`, all controls labeled (including transient loading states), screen titles exposed as headings, and focus follows in-place navigation. Tank state is surfaced through the SwiftUI chrome layered over the VoiceOver-opaque SpriteKit scene ("Tank 60% complete, 3 rare fish present"). Authoring conventions in Conventions §6.9.
+- High-contrast mode
+
+### 3.12 — Creature naming
+- **Source:** DWA "wish I could name my fish" (star patty + multiple others); PP: 1 reviewer wanted customization. **[Strong]** evidence — promoted from v2 backlog.
+- **One creature per tank** (per §3.7.1) means naming is the central, default behavior — every tank prompts the user to name their creature on creation, and the name follows the creature into the gallery on completion. Naming is no longer a discoverable advanced feature; it's a baseline expectation.
+- **Single tap** on the creature → in-place reaction animation (see §3.2) — small delight, no UI takeover
+- **Long-press** on the creature → opens detail sheet with editable name, species, and "did you know?" facts (links to §3.14 educational layer). The detail sheet is the principal way users browse encyclopedia content for the species in their current tank.
+- **Naming is free** — pet-style attachment is a baseline expectation, not a premium gate. Default name is the species in lowercase (*"betta," "guppy"*) with an inline rename affordance visible on tank creation.
+- **Rename window: active tank only.** The user can rename the active creature any time during its tank's life — the long-press detail sheet's `TextField` writes through to `currentTank.companionName`. This is also the regret-fix path §3.7.1 leans on (mid-tank abandonment is forbidden; rename reframes the relationship instead).
+- Names + species persist into the gallery — a completed tank's creature is permanently part of the user's named-creature roster.
+- **Gallery records are name-frozen at archive.** Once a tank is archived to the gallery, the creature's name is part of the historical record and cannot be edited. The gallery is a photo-album-style artifact ("this is what you called Goldie at the time"), not a live mutation surface — consistent with the broader *progress is permanent* rule (no destructive controls anywhere; no soft revisionism either). Typo-at-creation mitigation lives in the creation form (auto-trim, species-lowercase prefill) plus the active-tank-life rename window above.
+- **Personality archetypes are explicitly out of scope for v1.0** — the original spec proposed subscriber-only behavioral flavors (*Curious / Calm / Bold / Shy / Drifting*), but the system is dropped to keep the v1.0 surface tight. Naming alone carries the "pet-like attachment" loop. May return as a v2 backlog item if review evidence demands it.
+
+### 3.13 — Tank decor *(deferred — not in v1.0)*
+
+- **Source:** DWA "wish I could buy decorations" (allthecoolnicknameweretaken172), "little store from points earned" (Redvelvcake), detailed customization request (me-,-). **[Strong]** evidence.
+- **Cut from v1.0.** Decor was specced as a v1 feature but pulled to keep the launch surface tight: the home tank scene is small and creature-dominated, so per-item drag-to-place decor has little room to read well at that size. The feature is parked for a post-v1 release (see §6 backlog). v1.0 tanks render the theme backdrop + journey scenery + the central creature only — **no decor catalog, no decor UI, no starter decor**.
+- **Schema retained for a clean return.** So re-adding decor later needs no persistence/CloudKit migration, the storage slot ships now and stays empty: `Tank.decorPlacements` and `GalleryRecord.decorPlacements` remain `[DecorPlacement]` (always `[]` in v1.0), and the `DecorPlacement` model (`id` + `decorItemID` + normalized `x`/`y`, 0…1 top-left origin) ships with the data layer. There is no `DecorStoreFeature` target in v1.0.
+
+**Design preserved for when it returns** (condensed from the original spec — re-derive specifics fresh against the then-current art + scene size):
+
+- In-tank **static** cosmetics (rocks, plants, sand colors, anemones, kelp, geodes, shipwrecks, background variants) — everything visual besides the central creature; no growth states.
+- **Decor-vs-live disambiguation:** some species (anemones, jellyfish) could appear both as ambient static decor and as a tank's live, named central creature — visually distinct, non-conflicting layers.
+- **Hybrid catalog:** universal items (any theme) + themed items; a "Shared" tab plus a tab per unlocked theme.
+- **Two acquisition paths** (not separate IAPs): ~50% earned via gameplay milestones (free), ~50% gated behind an active subscription.
+- **Per-account-forever unlocks; soft-revoke on lapse** — a lapsed subscriber can't place *new* premium items, but already-placed items in the active tank and in archived gallery tanks are never rug-pulled (§5 principle 1).
+- **Placement Model C:** 2–3 theme-default starter items at tank creation + mid-tank drag-to-place / remove / rearrange against the live scene; per-tank state in `currentTank.decorPlacements`, archived with the gallery record (feeding the optional "re-render this tank" path in §3.9) but never shown in the gallery cell.
+
+### 3.14 — Educational layer
+- **Source:** PP 3★ critique (2bmm0): "tulips sprout from dicotyledons, 3 tulips bloom from one branch — doesn't match real plants, feels off." **[Strong]** evidence — promoted from v2 backlog.
+- Real, biologically/botanically accurate species — not procedurally generated. Each fish and plant in Pixfin maps to a real-world species.
+- **"Did you know?" facts** surface via long-press on a fish or via the species detail sheet
+- Content covers: fish behavior, habitat, feeding, conservation status; plants cover native habitat, growth pattern, real-world ecology
+- **Encyclopedia view** groups species by theme — three sections: Freshwater, Tropical Reef, Deep Sea
+- **Encyclopedia coverage tracks theme entitlement.** Free users see the **Freshwater encyclopedia** in full (every species in their accessible tank, complete "did you know" facts — a real, complete educational experience for the free tier's species). Subscribers see all three encyclopedias (Freshwater + Tropical Reef + Deep Sea). Locked sections show a "Subscribe to explore Tropical Reef" / "…Deep Sea" empty-state cell that opens `PaywallFeature` on tap. This pairs the encyclopedia and theme upsells naturally — a free user can't browse fish they'll never see in their tank.
+- **Marketing content stays sharable on free tier.** "Did you know clownfish change sex?" is a Tropical Reef fact, but a free user encountering that fact via a TikTok still gets the species detail sheet from the link — the gating only applies to *browsing* the full premium-tier encyclopedia, not to inbound deep links from marketing.
+- Quality leap over PixelPot's procedural-AI plant generation; turns "feels off" into "feels carefully made"
+
+### 3.15 — Top-bar quick-stat pills
+- **Source:** PixelPot home-screen pattern — three small pill-shaped counters in the top-right of the home screen (gallery / plants / premium currency). Quick-glance vanity numbers without taking layout space.
+- Two pills in the top-right of the home screen (the "Decor items unlocked" pill from the original three-pill design is dropped with decor — §3.13):
+  - **Creatures raised** (lifetime — primary vanity number; equals the number of completed tanks since each tank produces exactly one matured creature per §3.7.1, whether fish or non-fish)
+  - **Days active** (streak-adjacent without the streak-loss punishment that violates §5 principle 1)
+- **Liquid Glass material** for the pill backgrounds (per Stack §3.0); concentric corner radii match the surrounding tank card
+- Each pill is **tappable** to navigate to the corresponding detail surface: Creatures → Gallery, Days → `StatsFeature` (the v1 weekly stats screen, see §3.19)
+- *(A further subscriber-only pill showing "Days remaining in this seasonal pack" was considered alongside seasonal drops — both deferred to v2 backlog per §6. A decor-unlock pill returns if §3.13 ships.)*
+
+### 3.16 — Paywall presentation
+
+- **Source / inspiration:** PixelPot paywall structure (educational explainer, visual gallery, recommended-tier highlighting) — adapted to Pixfin's subscription-only model from §4.
+- **Screen architecture (top to bottom):**
+  1. **Hero** — bold headline + emotional subhead. Starting copy: *"Your aquarium, customized."* / *"Subscribe to unlock premium themes, journeys, and the full marine roster."*
+  2. **"What's Included?" comparison** — three side-by-side cards (Free / Monthly / Yearly). Each card lists feature inclusions with check / dash icons. Yearly is visually emphasized (gold accent, "Recommended" badge, "7-day free trial" callout).
+  3. **Visual gallery strip** — horizontally scrollable previews showing: premium theme samples (Tropical Reef, Deep Sea), **journey samples** (per-theme scripted scene-shift previews — see §3.8.1), and the expanded paid-tier species roster (octopus, jellyfish, seahorse, giant squid, moray, etc.). **Strongest selling element** — show, don't tell. Inspired by PixelPot's "Pots You Can Create with Gold" photo strip. Journey tiles double as a teaser for future complex-journey content drops (Titanic, kelp forest, etc.) — v1 already ships multiple journeys per theme (three each for Tropical Reef and Deep Sea), so the picker surface is real and the v1.1+ drops slot in without flow changes.
+  4. **Subscription tier cards** (the actual purchase surface):
+     - **Yearly $29.99 / yr** — gold-accented border, "Recommended" badge, 7-day free trial callout, primary CTA
+     - **Monthly $4.99 / mo** — plain card, secondary CTA
+  5. **"Prefer to pay once?" section** with the **Lifetime $79.99** card beneath the subscription tiers — visually separated from the recurring options so Yearly stays the default visual choice. Selecting Lifetime swaps the primary CTA label to "Buy Lifetime" and hides the auto-renewal disclaimer (replaced by a one-time-purchase disclosure).
+  6. **Restore Purchases** link, prominently visible
+  7. **Apple-required auto-renewal disclaimer** — verbatim Apple boilerplate; shown only when a recurring tier is selected. A separate one-time-purchase disclosure shows when Lifetime is selected.
+  8. **Terms of Use** | **Privacy Policy** links
+- **Visual treatment:** Liquid Glass material on tier cards (per Stack §3.0). Gold accent reserved for the Yearly / "Recommended" tier; Monthly stays neutral.
+- **No tank-pack IAPs in v1.** PixelPot offers Gold Seed (3,99 €) / Silver Seed (1,99 €) as a try-before-subscribe lever. We rejected separate themed-pack IAPs in §4 ("avoids the Plant Nanny got greedy trap"). The Lifetime tier ($79.99) is the only one-time purchase — it unlocks the full premium feature set, not a single tank or pack.
+- **Anti-pattern explicitly avoided:** PixelPot's Gold Plan and Silver Plan are both **5,99 €/month** in their screenshots — identical pricing across two tiers is a degenerate choice (no rational user picks Silver). Pixfin's $29.99/yr vs $4.99/mo spread is intentionally differentiated (~50% effective discount on yearly).
+- **Localization:** every string above lives in `Localizable.xcstrings`; the auto-renewal disclaimer lives there too — never hardcoded (per Stack §3.3).
+- **Entry points to the paywall** (in v1):
+  - Tapping a subscription-gated theme in `ThemePickerFeature`
+  - Tapping a subscription-gated journey in the "Pick a scene" picker (in v1, this is only reachable hypothetically — every premium journey lives under an already-premium theme, so a free user pre-paywall can't reach the journey step for a premium-only journey; the handler is wired for v1.1+ premium journeys under free themes)
+  - Tapping a "Pro" badge anywhere on a paid-only surface (premium species roster, advanced stats once it lands)
+  - Settings → "Pixfin Premium" row
+- **Dismissal:** always a clear ✕ button, top-right corner. Never trap the user. Never gate the core mechanic behind the paywall.
+
+### 3.17 — Settings screen
+
+- **Source:** PixelPot Settings layout (subscription card at top, "How to Add Widget" help modal, HealthKit status row) + cross-app patterns (restore purchases). Adapts to Pixfin's specific permission and monetization surfaces.
+- **Layout (top to bottom, grouped sections with HIG-stock List inset style):**
+
+```
+SUBSCRIPTION
+└── Current Plan card                       → routes to PaywallFeature (§3.16)
+                                              "Free Plan · Get themes, full species roster"
+                                              or "Yearly Premium · Renews [date]"
+
+PERMISSIONS & PRIVACY
+├── HealthKit                · Connected    → deep-link to Health app permissions
+├── Notifications            · 4 enabled    → per-category toggles screen
+└── Quiet Hours              · 22:00–07:00  → time-window picker (matches §3.6)
+
+APPEARANCE
+└── Theme                                   → routes to ThemePickerFeature (§3.8)
+
+SOUND
+└── Ambient sounds            · Off          → toggles the per-journey soundscape (§3.8.2); off by default, mirrors the in-scene speaker
+
+HELP
+├── How to Add Widget                       → modal with 4-step iOS widget instructions
+├── Send Feedback                           → in-app feedback sheet → support email (§3.20)
+├── Replay onboarding tour                  → re-runs §3.10 sequence from screen 1
+└── Restore Purchases                       → triggers StoreKit transaction restore
+
+ABOUT
+├── Version
+├── Contact Support                         → routes to Send Feedback (§3.20); the planned mailto is realized as a structured in-app flow
+├── Store Page                              → opens App Store listing
+└── Write a Review                          → SKStoreReviewController.requestReview()
+
+LEGAL
+├── Terms of Service                        → in-app SafariView
+└── Privacy Policy                          → in-app SafariView
+```
+
+- **"How to Add Widget" modal** — directly borrowed from PixelPot. Critical because the home-screen widget is the killer feature (§3.1) and most iOS users don't know the long-press → Edit → search → add flow. Four-step instruction list, "Got it" CTA, ✕ to dismiss. Surface in Settings (always accessible) AND show once as a soft prompt after first tank starts (skippable).
+- **HealthKit status row** — green "Connected" when permissions are granted; red "Not Connected" if user revoked. Tap deep-links to Apple Health → Sources → Pixfin so the user can fix it without leaving the app context.
+- **No "Tracking & Ads" row** — Pixfin is ad-free with no third-party tracking, so there's nothing for users to re-prompt or reconfigure here. One less Settings entry and one less compliance surface.
+- **Replay onboarding tour** — re-runs the 5-step §3.10 sequence from the start. Useful for users who skipped permissions and want to revisit, OR for users who want to re-see the value-establishing screens.
+- **Restore Purchases** — must be visible here in addition to the paywall (Apple guideline). Triggers `Transaction.currentEntitlements` and updates `iapEntitlements` shared state.
+- **No destructive data actions** — Pixfin does not expose Reset / Delete / Clear-progress controls. Progress is permanent: completed creatures stay in the gallery forever, and in-progress tanks must run to completion (per §3.7.1's "mid-tank abandonment — not allowed" rule). This aligns with §5 principle 1 (*never punish the user* — a self-inflicted progress wipe is still a progress wipe). Right-to-deletion requests are handled out-of-band via Contact Support.
+- **Localized via String Catalog** (per Stack §3.3) — every section header and row label lives in `Localizable.xcstrings`.
+- **Liquid Glass treatment** on grouped list backgrounds (per Stack §3.0).
+
+### 3.19 — Weekly stats screen (v1)
+
+- **Source / inspiration:** PixelPot's weekly stats card — single screen with a 7-day bar chart and the period average above. Pixfin adapts the shape by stacking **two** charts (steps + water log counts), each with its own 7-day average.
+- **Surface:** `StatsFeature` lives in `Sources/Stats/` as its own SPM target. **Presented as a sheet** from `TankFeature` when the user taps the §3.15 "Days active" pill; dismissed via a `Button(role: .close)` in the toolbar (the sheet wraps content in a `NavigationStack` so the close button has a place to land). `.large` detent only — no draggable medium variant.
+- **Data window:** **rolling last 7 days** (not Mon–Sun current week). Every day shows a fully-populated bar regardless of when in the week the user opens the screen. Date range header reads e.g. *"May 13 – May 19"*; bars are labelled by their day-of-week abbreviation underneath.
+- **Metrics:** **steps + water log counts in v1.0** — two stacked bar charts. Steps half is gated on HealthKit authorization (see Empty state); water half is always read from the local `HydrationRepository`. Each chart shows that day's count as an annotation above its bar, plus a summary row below the title that prints the calculation literally: `Total 25,000 ÷ 7 days = Avg 3,571`. The whole template is one localized key (`Stats.SummaryLine %@ %@ %@` → `Total %@ ÷ %@ days = Avg %@`) so translators get the formula as a unit and can reorder words / adjust spacing for different syntactic conventions. The average uses round-to-nearest (not truncation), so a single 6-log water day in 7 reads `Total 6 ÷ 7 days = Avg 1`, not `Avg 0`. The summary row is suppressed when `data.isEmpty` so we never render a degenerate `0 ÷ 0 days = 0`.
+- **Rendering:** SwiftUI's built-in `Charts` framework — no third-party dependency. One `BarMark` per day per chart. The default appearance animation is gated under `accessibilityReduceMotion` (observed in the view, threaded into `State.reduceMotion`, read by the chart's `.animation(value:)` modifier).
+- **Data sources:**
+  - **Steps:** extends `HealthKitService` with `dailySteps(from: Date, to: Date) async throws -> [DayCount]`, backed by `HKStatisticsCollectionQuery` at `.day` interval granularity with `from` as the anchor (caller MUST pass a `startOfDay`-aligned date so buckets don't straddle midnight). Existing `cumulativeSteps(since:)` is unchanged — that drives the home-tab steps-bar; the new method drives the chart.
+  - **Water:** extends `HydrationRepository` with `dailyCounts(from: Date, to: Date) async throws -> [DayCount]`. Walks the calendar in 1-day strides and counts entries per day, zero-filling days inside the window so the result length is always `(to - from) / 1 day`. Existing `entries(on:)` / `add(on:)` / `delete(id:)` unchanged.
+- **`DayCount` type:** new `public struct DayCount: Hashable, Codable, Sendable, Identifiable` in `Sources/Models/` — pairs a `DayKey` with a non-negative count. Identified by `day` so a `[DayCount]` plots directly via SwiftUI Charts.
+- **Share button:** visible toolbar button (top-trailing) — **implemented.** Tapping it renders the weekly-stats summary as a share card and presents the system share sheet via `SharingService` (`shareTapped` → `sharingService.share(.statsSummary(...))`), and tracks a share analytics event.
+- **Subscription gating:** **none.** Free-tier surface; the subscriber-only `InsightsView` (§6 v2 backlog item 8) extends this with day-of-week heatmaps, per-tank breakdowns, personal records, and a 30-day window option as a paid lever. v1 stays free-and-simple.
+- **Empty state:** the water chart **always renders** from the local hydration log (no gating). The steps half shows an inline "Connect Apple Health" prompt when `HealthKitService.isAuthorized()` returns `false` or `dailySteps` throws — a failed read looks like denied access from the user's POV, so the Connect surface is friendlier than an error alert. Water-side failures get the normal error alert because there's no authorization layer to blame. The Connect prompt's CTA deep-links to Settings via `UIApplication.openSettingsURLString`.
+
+### 3.18 — Light + dark mode support
+
+- **Source:** standard iOS HIG expectation; system-wide Appearance preference users expect every well-built app to honor.
+- **Default behavior:** Pixfin follows the user's **system Appearance setting** (Light / Dark / Auto). No in-app override toggle in v1 — respecting the system setting is the HIG-compliant baseline.
+- **Every surface verified in both modes:**
+  - Chrome (tab bar, toolbars, sheets, buttons, lists, alerts) — automatic via SwiftUI semantic colors
+  - Liquid Glass material adapts automatically (Apple system behavior on iOS 26)
+  - The SpriteKit aquarium scene adapts: water tone, light caustics, and ambient color shift to feel right against both backgrounds. Sprite atlases stay shared (line art and base shading read the same in both modes), but the scene's tonal / lighting layer changes.
+  - Widget and watch complications render correctly in both modes
+  - Onboarding, paywall, encyclopedia, settings — all tested in both modes
+- **No hex literals anywhere in code** (per Stack §3.4). All colors come from SwiftUI semantic tokens or named asset-catalog entries with both Light and Dark variants defined.
+- **Snapshot tests capture every screen in both modes** (per Stack §10) — regressions caught at PR time, never in TestFlight.
+- **Marketing assets:** App Store screenshots ship in both light and dark variants per locale; TikTok demo recordings cover both modes.
+
+### 3.20 — In-app feedback
+
+- **Realizes the §3.17 "Contact Support" intent** as a structured in-app flow rather than a raw `mailto:`.
+- **Reachable from Settings → Help → "Send feedback."** `FeedbackFeature` is its own SPM target (Stack §4.1), presented as a sheet — the same `@Presents` + `.ifLet` wiring Settings uses for the paywall and onboarding.
+- **One free-text message + Send.** No category picker — the user types a bug or idea in a single growable field; Send stays disabled until the message has non-whitespace text.
+- **Delivery rides the user's own mail.** Pixfin has no backend (§1, Stack §5), so Send opens Apple's mail composer (`MFMailComposeViewController` behind `MailComposeService`, Stack §2.4) pre-filled to **support@rjlabs.app**, subject "Pixfin Feedback." With no Mail account configured it falls back to a `mailto:` link, then to an error alert surfacing the support address.
+- **Always-appended diagnostics footer** — app version + build, iOS version, device model, and locale. The device model maps the `hw.machine` identifier (e.g. `iPhone18,2`) to a friendly name ("iPhone 17 Pro Max"), falling back to the raw code for unrecognized hardware. No user-facing toggle.
+- **Privacy:** the footer is environment-only and non-PII (no `UIDevice.current.name` — that's PII, and generic since iOS 16). Consistent with §5 principle 6 and the "Data Not Used to Track You" nutrition label (Stack §14).
+- **Analytics:** a `feedback` screen plus `feedback_send_tapped` / `feedback_sent` / `feedback_cancelled` / `feedback_failed` / `feedback_dismissed`, and `settings_feedback_tapped` on the Settings row.
+- **v1.0 status — shipped.**
+
+---
+
+## 4. Monetization
+
+### Subscription-first hybrid model with Lifetime escape hatch
+
+| Tier | Price | Trial | Type |
+|---|---|---|---|
+| **Yearly** (default offer) | $29.99 / yr | 7-day free trial | Auto-renewing subscription |
+| **Monthly** | $4.99 / mo | None | Auto-renewing subscription |
+| **Lifetime** | $79.99 | None | Non-consumable one-time purchase |
+
+**Pricing rationale:**
+- **Yearly $29.99** undercuts DWA's $35/yr while staying competitive (positions Pixfin as premium-but-fair)
+- **Monthly $4.99** matches DWA's $4/mo within psychological rounding
+- ~50% effective discount on yearly vs 12 monthly = standard anchor
+- 7-day free trial on yearly reduces commitment friction
+- Below Calm / Headspace ($69.99/yr) — Pixfin is a habit tracker, not therapeutic
+- **Lifetime $79.99** ≈ 2.67× yearly — cheap enough that anti-subscription users still convert, expensive enough that committed users still find yearly the better short-term offer. Sub-$80 stays inside impulse-purchase territory for a habit app.
+
+**Apple fee math:** with the Small Business Program (under $1M/yr revenue → 15% fee):
+- Yearly subscribers net **~$25.49** per year
+- Monthly subscribers net **~$4.24**/month
+- Lifetime buyers net **~$67.99** as a one-time payment
+
+Switches to standard 30% only if/when annual revenue exceeds $1M.
+
+### What premium unlocks (v1) — same set across Yearly / Monthly / Lifetime
+
+- Premium themes: Tropical Reef + Deep Sea (free has Freshwater)
+- Premium journeys: each premium theme includes its base journey (`tropical-reef-swim`, `deep-sea-descent`); future content drops add more journeys per theme as a paid-tier benefit without expanding the species catalog (per §3.8.1)
+- Expanded species roster: paid-tier species across Tropical Reef and Deep Sea themes including moray eel with the longest lifecycle (7 stages), versus 3 freshwater species in the free tier
+- Unlimited gallery (free capped at 3 completed tanks)
+- All three encyclopedias (Freshwater + Tropical Reef + Deep Sea)
+
+*(Premium decor was part of this set but is deferred with the decor feature — see §3.13 / §6 backlog.)*
+
+*(The full advanced `InsightsView` — day-of-week heatmaps, per-fish tank breakdowns, personal records, tank-growth correlation — was considered as a subscriber-only paid lever for v1.0 but deferred to the §6 v2 backlog. A basic weekly stats screen ships in v1 as a free-tier surface (§3.19); the v2 InsightsView extends it with the heatmap / per-tank / records layers as a paid upsell. The other paid levers above are strong enough on their own for v1; advanced insights is post-launch polish.)*
+
+### Free tier (always usable)
+
+- Full multi-metric mechanic (steps, water, sleep, mindfulness)
+- Default Freshwater theme
+- Real-time home-screen widget
+- HealthKit + Apple Watch integration
+- iCloud sync — **never paywalled** (universal principle from §5)
+- Up to 3 completed tanks in gallery — the cap bites in **weeks 3–6** depending on user pace (§3.9 has the ramp-aware breakdown). With the §3.7.1 onboarding ramp (50k / 75k / 100k steps for tanks #1 / #2 / #3+), a daily-target user reaches the cap around week 3, an average user around week 6 — both well within the post-attachment window. Conversion lever, not a punishment.
+- Creature naming (full naming UI — no premium gates on naming)
+- **Freshwater encyclopedia** — full "did you know" facts for every species accessible to the free tier. Tropical Reef and Deep Sea encyclopedia sections are subscriber-only (paired with the themes that contain those species; per §3.14)
+- **No ads** — ever (the app is ad-free for free and paid users alike)
+
+### Why subscription-first AND a Lifetime tier
+
+The two recurring tiers (Yearly + Monthly) carry the bulk of monetization — that's the canon for wellness apps and the model with the best LTV per user. The Lifetime tier exists alongside them as an explicit escape hatch for the meaningful slice of users who reflexively reject subscriptions. Including it in v1 (rather than waiting for post-launch churn data, as we originally planned) trades a bit of MRR purity for a wider conversion funnel: anti-subscription users would otherwise simply not pay at all, so Lifetime captures revenue that the recurring tiers don't reach.
+
+**Risks accepted by adding Lifetime in v1:**
+
+- **Some yearly cannibalization.** Users who would have picked Yearly may instead pick Lifetime. Mitigated by pricing Lifetime at ~2.67× yearly so the short-term math still favors yearly.
+- **Lifetime users expect free updates forever.** Mitigated by Pixfin shipping a finite, well-scoped feature set in v1; major v2 expansions (multiplayer, AR, etc. — see §8) can carry their own purchase if needed.
+- **Smaller compounding LTV.** Mitigated by routing the Lifetime card to a separate "Prefer to pay once?" section beneath the recurring tiers, so the default visual hierarchy still leads with Yearly.
+
+The single DWA review advocating for lifetime ("strictlyninja") was one data point but echoes a pattern visible across App Store reviews of subscription-only wellness apps: a non-trivial cohort who explicitly say they'd buy once but won't subscribe. Lifetime in v1 lets us earn from that cohort instead of losing them.
+
+### What we DON'T do
+- ❌ Paywall the core mechanic — free tier must be genuinely usable
+- ❌ Show ads of any kind, ever — no banners, no interstitials, no rewarded video, no "watch ad to unlock" mechanics. Pixfin is permanently ad-free for free and paid users.
+- ❌ Embed third-party tracking SDKs (no AdMob, no IDFA access, no UMP, no ATT prompt)
+- ❌ Auto-renewing without a one-tap cancellation path in Settings
+- ❌ Themed tank packs as separate IAPs — themes are included in every paid tier (Yearly, Monthly, or Lifetime), simpler messaging, avoids the "Plant Nanny got greedy" trap
+
+### Lifetime tier — included in v1
+
+The Lifetime tier ships in v1 (decision overrides the original "post-launch only" plan). Implementation notes:
+
+- **Visible on the paywall**, but in a separate "Prefer to pay once?" section below the Yearly + Monthly cards — keeps Yearly as the default visual choice.
+- **Same premium feature set** as the subscription tiers; no Lifetime-only perks.
+- **Non-consumable App Store product** (`pixfin.lifetime`). Restored automatically via Restore Purchases on a new device.
+- **Disclosure** when the Lifetime card is selected explains it is a one-time purchase; the Apple auto-renewal disclosure is hidden for that selection.
+- **Re-evaluate** after 90 days of post-launch data: if Lifetime cannibalizes Yearly more than it captures new conversions, consider hiding it behind a secondary entry point. Tracked via the analytics events listed in §6 of Stack.
+
+---
+
+## 5. Universal design principles (cross-app pattern)
+
+These are the **non-negotiable** principles distilled from 80 reviews across PixelPot + DWA:
+
+1. **Never punish the user.** Missed days lose nothing. No "your plant died" guilt loops. (DWA: "no repercussions when you don't meet your goal" was a top 5★ theme.)
+2. **Free tier must work.** All metrics, all sync, all core features. Premium unlocks aesthetic choice, not function.
+3. **Widget is the product.** Most engagement happens passively. Optimize for "glanceable joy."
+4. **Animation quality is differentiation.** PixelPot and DWA both fail here — modern animation easily beats them.
+5. **Notifications must earn attention.** Bloom events only. No streak nags, no shame messaging.
+6. **Family-safe by default.** No ads ever, no third-party tracking, content rating 4+, no dark patterns.
+7. **Multi-device is table stakes.** iCloud sync free tier.
+8. **TikTok-shareability is a design constraint.** Every milestone moment must look good in a 5-second screen recording.
+
+---
+
+## 6. Roadmap (v1.0 → v1.1 → v1.2 → v2 backlog)
+
+### Planned releases (already specced — phased per §1)
+
+| Release | Headline feature | Marketing hook |
+|---|---|---|
+| **v1.0** (launch) | Steps + water dual-metric tank | *"Walk + drink water → grow your aquarium"* |
+| **v1.1** (~2 months post-launch) | Sleep duration → tank lighting cycles + nocturnal creatures | *"Pixfin just learned to dream — your sleep now lights the tank"* |
+| **v1.2** (~4 months post-launch) | Mindful minutes → rare jellyfish + slow-bloom anemones | *"Calm minutes hatch rare jellyfish in your reef"* |
+
+Each post-launch release pairs the new metric with:
+- An in-app permission prompt for the new HealthKit data type (sleep / mindful) on the first launch after update.
+- A push notification to existing users announcing the new metric ("Pixfin learned a new trick").
+- An App Store update screenshot + version notes showing the new growth element.
+- A TikTok/Instagram demo clip showing the new mechanic in action.
+
+**Why the phasing is the marketing plan**, not just the engineering plan: each metric ship becomes a re-engagement event for the v1.0 cohort and a fresh App Store discovery moment. Launching with all four at once burns the "what's new" lever in a single shot. See §1 *Metric phasing* for the full rationale.
+
+### Deferred from v1.0 (specced, pulled, schema retained)
+
+- **[Strong] Tank decor** — the full decor feature (catalog, drag-to-place, premium/earnable items, soft-revoke) was specced for v1.0 but **cut to keep the launch surface tight**: the home tank scene is small and creature-dominated, leaving little room for per-item decor to read well. The persisted slot is retained empty so re-adding it needs no migration — `Tank.decorPlacements` / `GalleryRecord.decorPlacements` stay as `[DecorPlacement]` (always `[]`), and the `DecorPlacement` model ships now. There is no `DecorStoreFeature` in v1.0. Full preserved design + rationale live in §3.13; the related surfaces this removed (the decor quick-stat pill in §3.15, the paywall decor tile + copy in §3.16, premium/free decor unlock bullets in §4) all note the deferral. Reconsider once the tank scene gets a larger surface (e.g. a tap-to-expand full-screen tank) where drag-to-place has room.
+
+### v2 backlog (unplanned, evidence-tagged)
+
+Features deferred from v1.x, labeled by **evidence strength** from the research:
+
+- **[Strong]** — multiple direct review requests, or one explicit detailed request
+- **[Medium]** — single explicit review request
+- **[Weak]** — vague single mention
+- **[Inference]** — no review evidence; synthesis from adjacent themes or iOS best practice
+
+Ordered by evidence strength, then estimated value:
+
+1. **[Medium] Auto-calculated hydration goals from weight + activity** — DWA: 1 explicit detailed request (CecretHdz): "When you update your weight it should tell you an update on the oz of water you drink." HealthKit makes this trivial to implement.
+
+2. **[Weak] Friend gardens / shared tanks** — PP: 1 vague review (Miiiiiiiiiiiiiiiiiiiis): "If I had to ask, I'd want to share with friends." DWA had zero social requests in 50 reviews. Would also require a remote DB (see Stack §5 — CloudKit Public DB or Supabase). **Defer until demand signal strengthens via TestFlight or post-launch review mining.**
+
+3. **[Weak] Carryover / overflow progression** — surplus metrics from a completed tank roll into the first plant of the next tank instead of being lost. PP 5★ (音子ちゃんフレンズ): "Plant grow over goal carries to next plant — appreciation." Single explicit "this is appreciated" mention; small retention lift, low engineering effort, candidate for a fast post-launch update.
+
+4. **[Weak] Toggle ambient effects** — Settings switch to hide background sparkles and light effects so the plant/fish stands alone for purist users. PP 5★ (E D A): "Wish to hide environmental effects so I can see the plant alone." Aesthetic preference, low impact.
+
+5. **[Weak] Water-bottle measurement hint** — onboarding tip explaining how to figure out a custom container's volume (e.g., fill, pour into measuring cup, save preset). DWA 4★ (_Student_111): "Hard to know water bottle volume — instructions for measuring would help." Edge case for users with non-standard bottles.
+
+6. **[Inference] Streak insurance** (no shame, freeze streaks during sick days) — no reviewer requested this directly. Inferred from DWA "no punishment when you miss a day" being a recurring 5★ positive theme; extends the principle to streaks.
+
+7. **[Inference] Apple Health "trends" widget** (weekly habit pattern overlaid on tank growth) — no review evidence. My synthesis; could be a strong engagement loop, but unvalidated.
+
+8. **[Inference] Advanced `InsightsView`** (subscriber-only, v2 extension of v1 stats) — extends the v1 weekly stats screen (§3.19) with day-of-week habit heatmap, per-tank breakdowns (days to complete, peak day, daily-effort distribution per archived tank), personal records (fastest tank, longest active streak, max steps/water in a day), tank-growth correlation chart (fish growth-stage line overlaid on step + water bars across a tank's lifecycle), and a 30-day window option alongside the v1 rolling 7-day chart. Adds water bars to the same chart surface alongside the v1 steps-only view. Surface via a 4th subscriber-only "Insights" pill on the Home top-bar (§3.15) + a Settings entry, both pushing the same expanded-insights screen. **Deferred from v1.0** — the v1 weekly stats screen is the free-tier baseline; the v2 `InsightsView` is the paid-tier upsell layered on top. UI surface and data sources are already covered by HealthKit + the per-tank gallery records, so the implementation is mostly chart engineering, not data engineering.
+
+9. **[Inference] Personality archetype system** — originally proposed as a subscriber-only behavioral flavor system (Curious / Calm / Bold / Shy / Drifting) with subtle effects on creature movement and reaction animations, plus a personality picker in the next-tank flow and a corner badge in the gallery. **Deferred from v1.0** — adds engineering surface (per-archetype animation tuning, picker UI, gallery badge layout) and content surface (per-species archetype availability table) for marginal value over the naming + species-roster levers already shipping in §3.12 + §3.7.1. Reconsider only if post-launch reviews ask for it. The original §3.7.1 archetype availability table is intentionally not preserved here — should the system return, re-derive availability from biology fresh.
+
+10. **[Inference] Monthly seasonal decor drops + early-access tiering** — premium decor catalog refreshes each month with new themed packs (e.g., October haunted shipwreck, December winter ice geode, summer kelp forest). Yearly subscribers see new drops first (e.g., 14 days before Monthly subscribers); the §3.15 "Days remaining in this seasonal pack" pill becomes a gentle scarcity nudge while a drop is in its limited-time window. **Deferred from v1.0** because (a) it requires either monthly App Store releases or a date-gated bundled catalog (~12 months of art shipped at launch), (b) it requires sustained content production cadence we haven't committed to, and (c) the "Monthly subscriber feels demoted" risk if Yearly users get new content first conflicts with §5 principle 1. Reconsider in v1.1+ once content production cadence is proven and we can decide whether early-access tiering is worth the Monthly-tier UX cost. **Depends on the base decor feature shipping first** — decor itself is deferred from v1.0 (see "Deferred from v1.0" above).
+
+**Stewardship rule:** before promoting any [Weak] or [Inference] item to an actual sprint, validate with TestFlight beta users or run fresh review mining (`mcp__appkittie__get_app_reviews` on Pixfin's own reviews once launched). Don't build features on assumed demand.
+
+---
+
+## 7. Launch strategy
+
+### Markets
+
+| Dimension | Decision |
+|---|---|
+| **App Store availability** | Worldwide — all countries except **China mainland** (deliberately excluded to avoid stricter content review, ICP filing, and PIPL compliance burden) |
+| **Active marketing markets** | US (primary) + GB (secondary) — both validated for "virtual aquarium" demand at popularity ~28 |
+| **UI / content localization** | English (en-US) only at launch. Non-English users fall back to English without a rating penalty (no advertising in their markets) |
+| **App Store metadata language** | English (en-US) only — keyword research is already done for US + GB |
+| **Privacy compliance** | Worldwide-ready via UMP consent (EEA / UK), CCPA (US), and a globally-applicable privacy policy. No additional legal work needed to accept installs from other regions. |
+| **Future localization triggers** | Add Spanish if US Hispanic + LatAm organic installs cross 10% of the base; Portuguese if Brazil >5%; Japanese if Japan >5% (PixelPot's home market — likely strong organic). Decide post-launch with real data. |
+
+US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syria — App Store Connect handles this, no manual config required.
+
+**Why worldwide instead of US/GB-only:** distribution scope is independent of marketing scope. The marginal cost of accepting installs from other regions is zero (CloudKit, HealthKit, StoreKit all work globally; the privacy policy covers the legal surface; with no ad-network SDKs in the stack there is no UMP / GDPR consent flow to maintain). PixelPot launched in JP with English-only UI and reached global organic virality — same playbook applies here.
+
+### Distribution channel
+- **Organic TikTok/Instagram** — PixelPot's proven channel ($0 ad spend → $173k MRR)
+- 5-second loop content: tank growth time-lapses, milestone moments, widget reveal videos
+- Position as "Tamagotchi for adults" / "your aquarium grows when you're healthy"
+
+### ASO metadata
+- **App name:** Pixfin
+- **Subtitle:** *TBD pending fresh ASO research for 2D cartoon aquarium terms* (was "Pixel Aquarium Habit Tracker" — old framing no longer applies post-art-pivot)
+- **Keywords:** virtual aquarium, step tracker, water tracker, sleep tracker, fish tank, habit tracker, health, fitness, hydration *[+ 1–2 cartoon-aquarium terms TBD pending fresh ASO research; "pixel art" dropped post-art-pivot]*
+- **Categories:** Health & Fitness (primary), Lifestyle (secondary)
+
+### Pre-launch checklist
+- [ ] Trademark search (USPTO + UK IPO + EUIPO)
+- [ ] Domain acquisition (pixfin.com / pixfin.app / getpixfin.com)
+- [ ] Social handle reservation (@pixfin on TikTok, IG, X, YouTube)
+- [ ] App Store Connect setup
+- [ ] TestFlight beta with 20-50 users (iOS dev community)
+- [ ] First TikTok content batch ready (5 videos pre-launch)
+
+---
+
+## 8. Out-of-scope for v1
+
+To keep scope honest, these are explicit non-goals:
+
+- Android version — iOS-first, not iOS-only forever, but not v1
+- Multiplayer / real-time features
+- AR tank viewing
+- Custom fish design (users drawing their own creature art)
+- Integration with non-Apple wearables (Garmin, Fitbit, etc.)
+- Gym/workout tracking beyond what HealthKit gives us natively
+
+---
+
+## 9. Source attribution
+
+Every feature in this spec traces back to one of:
+
+- **PixelPot review mining** — 30 JP reviews via AppKittie `get_app_reviews` (2026-04-25 session)
+- **Drink Water Aquarium review mining** — 50 US reviews via AppKittie `get_app_reviews` (2026-04-25 session)
+- **AppKittie keyword difficulty research** — US + GB markets, 10 keywords each (2026-04-25 session)
+- **AppKittie category exploration** — Health & Fitness, Lifestyle, Productivity, Sports, Utilities (2026-04-25 session)
+
+This document should be updated as new research lands or assumptions get tested in TestFlight beta.
+
+
+---
+
+# Part II: Stack
+
+> Architecture: **The Composable Architecture (TCA)** by Point-Free.
+> All feature decisions in `Features` are implemented through this stack.
+
+---
+
+## 1. Platform baseline
+
+| | |
+|---|---|
+| **Minimum iOS** | 26.0 (strictly enforced — required for Liquid Glass) |
+| **Minimum watchOS** | 26.0 (aligned with iOS) |
+| **Devices** | Universal — iPhone + iPad both shipping in v1 |
+| **Swift** | 6+ (strict concurrency on by default) |
+| **Xcode** | 26+ |
+| **Dependency manager** | Swift Package Manager only |
+| **Build config** | Two `xcconfig` files: `Debug` (dev bundle ID, `.dev` App Group, side-by-side installable, StoreKit Sandbox) and `Release` (used unchanged for TestFlight and App Store). No staging config — there is no backend, no CloudKit Public DB, and no sharing/social surface ever planned, so nothing to stage. Release archiving, the build-number bump, and TestFlight upload are automated via a fastlane lane (§16). |
+
+We accept the audience trade-off of an iOS 26 floor in exchange for design fidelity. Liquid Glass is a non-negotiable requirement — the entire UI assumes it. No fallback chrome for older iOS versions, no `if #available` branches around glass surfaces.
+
+---
+
+## 2. Architecture — TCA
+
+The entire app is organized as a tree of TCA reducers. No MVVM, no controllers — every feature is a `Reducer`, `State`, `Action` triple.
+
+### 2.1 Why TCA for Pixfin
+- **Testability** — `TestStore` covers reducer logic deterministically without UI. Critical for HealthKit + IAP flows where manual testing is painful.
+- **Composition** — phone, watch, and widget targets all consume the same feature reducers. Write once, mount in three contexts.
+- **Effect management** — HealthKit background delivery, StoreKit transactions, push notifications all flow through `Effect` and `@Dependency`, so they're swappable in tests.
+- **Shared state** — `@Shared` property wrapper makes user data (tank state, hydration log, settings) trivially synchronized between the iOS app and its widget (a shared App Group container on the same device). The **watch is a separate device** — App Group containers don't reach it — so it syncs over `WatchConnectivity` instead (§2.5).
+
+### 2.2 Feature tree (planned)
+
+```
+AppFeature (root)
+├── TankFeature                  // main aquarium scene
+│   ├── CreatureSimulationFeature  // SpriteKit bridge state for the central creature (fish, octopus, jellyfish, seahorse, etc.)
+│   ├── ProgressionFeature         // metric → growth rules (v1.0: steps + water; v1.1: + sleep; v1.2: + mindful)
+│   └── CreatureDetailFeature      // tap-the-creature sheet: name, species, "did you know?"
+├── WaterLogFeature              // manual water entry + reminders
+├── HealthSyncFeature            // HealthKit read/write coordinator
+├── GalleryFeature               // creature-roster collection (one matured creature — fish or non-fish — per archived tank)
+├── ThemePickerFeature           // tank theme picker (subscriber-gated for premium themes); also `SpeciesPickerFeature` + `CreatureNamingFeature` for the new-tank flow's later steps
+├── EncyclopediaFeature          // browsable species reference (educational layer)
+├── StatsFeature                 // v1 weekly stats screen — rolling 7-day step bar chart (PixelPot-style); pushed from Tank's days pill
+├── SettingsFeature              // permissions, units, notifications
+├── OnboardingFeature            // permission sequence
+└── PaywallFeature               // subscription purchase + restore
+```
+
+Each top-level reducer is its own SPM target under `Sources/` (see §4). The reducer type keeps the `*Feature` suffix (e.g. `TankFeature`); the folder and SPM target it lives in drop the suffix (e.g. `Sources/Tank/`, target name `Tank`). Sub-features (`CreatureSimulationFeature`, `ProgressionFeature`, `CreatureDetailFeature`) live inside their parent feature's folder.
+
+### 2.3 Shared state (`@Shared`)
+
+These slices live in `@Shared` and are read directly by the iOS app and its widget (same-device App Group). The watch can't reach them across the device boundary — it receives a projection over `WatchConnectivity` instead (§2.5):
+
+| Key | Type | Persistence |
+|---|---|---|
+| `currentTank` | `Tank` | `.fileStorage` (App Group) |
+| `hydrationLog` | `[HydrationEntry]` | `.fileStorage` (App Group) |
+| `userSettings` | `UserSettings` | `.appStorage` |
+| `iapEntitlements` | `Entitlement` | `.fileStorage` (App Group) — `Entitlement` is a Codable struct, so appStorage doesn't fit. Written **only** by `SubscriptionService` implementations (purchase / restore / launch reconcile / `Transaction.updates`); every premium-gating feature reads this one slice. |
+
+App Group identifier: `group.app.rjlabs.pixfin` — shared by the iOS app and its widget. **The watch cannot read this container** (App Groups don't cross the phone⇄watch boundary); it gets its data via `WatchConnectivity` (§2.5). The watch app and *its own* complication share a separate App Group on the watch.
+
+**Per-build-config strategy.** The table shows the *conceptual* persistence; the concrete `SharedKey` differs by build configuration (Conventions §8.1). DEBUG persists locally (App Group `.dev` container; `galleryRecords` is in-memory + launch-seeded), RELEASE adds a CloudKit mirror to the irreplaceable slices (§5.2). Key ids and data shapes are identical across configs, so call sites are agnostic.
+
+### 2.4 Dependencies (`@DependencyClient`)
+
+Every side effect is a `@DependencyClient` so it can be swapped in tests.
+
+```
+HealthKitClient        // v1.0: reads steps; writes water. v1.1: + reads sleep. v1.2: + reads mindful minutes.
+NotificationsClient    // schedules milestone alerts
+StoreKitClient         // subscription transactions, entitlement checks
+CloudSyncService        // CloudKit sync coordinator
+HapticsClient          // milestone celebrations
+AmbientAudioService    // per-journey ambient soundscape (AVAudioEngine, gapless loop)
+AnalyticsClient        // privacy-respecting events
+WidgetInfoService      // reads WidgetCenter.getCurrentConfigurations for widget-adoption analytics (§7)
+MailComposeService     // wraps MFMailComposeViewController for in-app feedback (Features §3.20); falls back to a mailto: link
+```
+
+`WatchSyncService` (§2.5) and the by-id snapshot stores `WatchSnapshotStore` / `WidgetSnapshotStore` (§7) round out the App-Group/WCSession surface; the latter two are plain static stores, not `@Dependency` clients. Not every `@Dependency` is a side-effect client: `AppInfo` is a pure value provider — app version + OS + a friendly-mapped device model + locale — feeding the in-app feedback diagnostics footer (Features §3.20).
+
+The `HealthKitClient` protocol surface stays stable across the phasing — v1.0 ships it with `requestAuthorization(for: [Steps, WaterIntake])`, and v1.1 / v1.2 extend the requested types in-place. Sleep + mindful permission requests fire from `HealthSyncFeature` on first launch after the relevant update lands, not from onboarding (which stays at the v1.0 two-permission shape per Features §3.10).
+
+All live under `AppDependencies/` with `Live`, `Preview`, and `Test` implementations colocated per file.
+
+### 2.5 Watch ↔ phone connectivity (`WatchConnectivity`)
+
+App Group containers do **not** cross the phone⇄watch device boundary, so the watch can't read the `@Shared` slices above — it mirrors them over a live link. The watch is therefore a **remote control + glance**, and the **phone is the source of truth**.
+
+- **`WatchSyncService`** (`AppDependencies`, both devices) wraps `WCSession`. Phone→watch is `updateApplicationContext` (latest-wins, battery-friendly, survives backgrounding). Watch→phone is `sendMessage` when reachable, falling back to `transferUserInfo` (a queued, guaranteed-delivery transfer) when not. It exposes an `events()` `AsyncStream` and is `#if canImport(WatchConnectivity)`-guarded so non-watch builds still compile.
+- **`WatchTankSnapshot`** (`Models`) is the phone→watch contract — and the iOS widget's view-model too (§7). It **embeds the `Tank`**, so both surfaces derive water/steps bars, growth stage, and mood through the same pure `ProgressionBudgets` rules the phone uses — no duplicated progression logic — plus phone-computed fields (`todayWaterCount`, `dayNumber`, `currentLifetimeSteps`, gallery/days counts). Built once via the shared `WatchTankSnapshot.make` factory.
+- **`WatchSyncFeature`** (`AppRoot`, phone-only, no UI — mounted by `AppFeature` like `HealthSyncFeature`) observes every synced `@Shared` slice and, on any change, **fans a fresh snapshot to both glance surfaces** from one place (`distribute`): the watch (over `WCSession`) and the iOS home-screen widget (cache to the App Group file `WidgetSnapshotStore`, then `WidgetCenter.reloadAllTimelines()`, §7). It **re-pushes on `reachabilityChanged`** (which fires when the session activates): the launch push can otherwise race `WCSession` activation and be dropped, and that re-push is what lets a relaunched phone resync the wrist instead of stranding it on a stale tank. Inbound "log water" requests are routed to Tank's canonical `quickAddWaterTapped` (tagged `.watch` for analytics attribution), so a watch log behaves exactly like a phone log (persist → progression → stage/completion → HealthKit mirror → analytics).
+- **`WatchAppFeature`** (`WatchUI`) drives the watch app: optimistic logging (a tap bumps a local `pendingLogs`, reconciled to 0 when a fresher snapshot lands), milestone haptics derived from snapshot stage/completion transitions, and a `canLogWater` gate mirroring the phone's quick-add guard (no tankless no-op logs).
+- **Complication reads.** `WatchSnapshotStore` persists each received snapshot to the watch's own App Group file, so the WidgetKit complication (`WatchComplications`) renders the latest state even when the watch app isn't running; `WidgetCenter.reloadAllTimelines()` is kicked on each delivery.
+
+> **Testing caveat.** `WCSession` only fully exercises on **real paired devices**. DEBUG builds use in-memory mocks + the `.dev` App Group, so cross-device sync isn't observable in the simulator.
+
+---
+
+## 3. UI layer
+
+| Use case | Framework |
+|---|---|
+| App chrome (lists, settings, forms) | SwiftUI with Liquid Glass materials |
+| Tank scene (animated marine creature, water) | SpriteKit, embedded via `SpriteView` under Liquid Glass chrome |
+| Ambient soundscape (per-journey audio loop) | AVFoundation — `AVAudioEngine` + `AVAudioPlayerNode` (gapless looping), `.ambient` session |
+| Widget | SwiftUI + WidgetKit (iOS 26) |
+| Lock screen widget | SwiftUI accessory family |
+| Watch app | SwiftUI on watchOS 26 |
+| Watch complications | WidgetKit on watchOS 26 |
+| Watch ↔ phone sync | WatchConnectivity (`WCSession`) — App Groups don't cross the device boundary (§2.5) |
+
+### 3.0 Design principles (non-negotiable)
+
+- **Strict Human Interface Guidelines compliance.** Native components first; custom UI only when Apple has no equivalent. No reskinned navigation bars, no custom tab bars, no fighting the OS conventions.
+- **Liquid Glass throughout.** All chrome surfaces use Apple's translucent material from iOS 26 — sheets, toolbars, tab bars, popovers, alerts. Concentric corner radii respected everywhere. Don't fight the glass aesthetic with hard-edged custom panels.
+- **No design system reinvention.** SwiftUI's built-in `Material`, `Shape`, type ramp, color tokens, and animation curves. Pixfin's identity lives inside the SpriteKit aquarium scene; everything around it is stock iOS that users immediately recognize.
+- **HIG over personal taste.** When a design choice conflicts with the HIG, the HIG wins. Enforced in code review (even solo) and on TestFlight via the "does this look like a stock Apple app with a custom scene?" smoke test.
+- **No competing visual languages.** The aquarium scene uses 2D cartoon art (Flash-cartoon aesthetic — bold outlines, smooth shading, flat-shaded color; naturally-proportioned marine creatures with realistic anatomy, not anthropomorphic mascots); the chrome uses Liquid Glass. They coexist by living in clearly separate visual zones — cartoon art never bleeds into navigation, glass never bleeds into the tank.
+
+### 3.1 Tank rendering pipeline
+
+```
+TankFeature.State
+    ↓ (TCA observation via @ObservableState)
+TankSceneView (SwiftUI wrapper)
+    ↓ (SKScene update at 60fps tick)
+TankScene (SpriteKit)
+    ↓ (renders the central creature node, water shader)
+GPU
+```
+
+The SKScene reads the latest TCA state via a `WeakStoreReference` and updates node positions/animations on each `update(_:)` tick. State changes flow one-way: TCA → SpriteKit. Touch events flow up: SpriteKit → store action.
+
+### 3.2 Animation discipline
+- Marine creatures: sine-wave body curvature for fish; tentacle-undulation for octopus/squid; bell-pulse for jellyfish; upright drift with dorsal-fin flutter for seahorse. ~10-12fps simulation tick (lower than render rate, smoother visually)
+- Plants: keyframe stages with interpolated transitions
+- Water: shader-based ripple via `SKShader`
+- Avoid `CADisplayLink` — let SpriteKit own the render loop
+
+### 3.3 Localization
+
+- **Format:** String Catalog files (`.xcstrings`) — Xcode 15+ format. iOS 26 minimum means no legacy `.strings` / `.stringsdict` fallback is needed; we use String Catalogs exclusively.
+- **Global catalogs at the iOS app target** (under `App/Localization/`):
+  - `Localizable.xcstrings` — chrome, navigation, error messages, and any string used by more than one feature
+  - `InfoPlist.xcstrings` — Info.plist permission descriptions, app display name, all `NS*UsageDescription` strings (HealthKit + Notifications)
+- **Per-feature catalogs live inside their feature target as `Sources/<Feature>/Resources/Localizable.xcstrings`** (every feature target owns a file with the same name — they don't conflict because each is namespaced by its target's `Bundle.module`). Each feature target declares its catalog as a `.process` resource in `Package.swift`. Default to the global catalog at the app target level until a feature's strings clearly belong to it alone. Naming the file `Localizable.xcstrings` matches SwiftUI's default `tableName: nil` lookup, so call sites can stay terse: `Text("Some.Key", bundle: .module)` works without a `tableName:` argument.
+- All user-facing strings flow through `String(localized:)` (Swift) or `LocalizedStringKey` (SwiftUI) — Xcode auto-extracts keys into the catalog on each build
+- **Pluralization handled natively** by String Catalog plural variations (e.g., "1 creature" vs "2 creatures"). No `.stringsdict` files.
+- **Default + only language at launch:** English (en-US). Other languages fall back automatically with no rating penalty (per Features §7).
+- **Future locale additions** (Spanish / Portuguese / Japanese — triggers in Features §7) ship via standard Xcode `.xliff` export → human translator → `.xliff` import. No third-party translation SDK in v1.
+- **Strict rule (enforced from day one):** zero hardcoded user-facing strings in code. Every string runs through the catalog even while only English is supported. SwiftLint custom rule flags any literal `String` passed to `Text(_:)`, `Label(_:)`, alert titles, etc. that's not a `LocalizedStringKey`. Prevents painful retrofitting when locales are added.
+
+### 3.4 Light + dark mode
+
+- Pixfin follows the user's **system Appearance** — no in-app override toggle in v1. Per Features §3.18.
+- **Color sourcing rules (enforced in code review):**
+  - SwiftUI semantic colors only: `.primary`, `.secondary`, `.tertiary`, `.accentColor`, `.background`, `Color(.systemBackground)`, etc.
+  - Custom colors live as named entries in `Assets.xcassets/*.colorset` with both *Any Appearance* and *Dark* variants set
+  - **No hex literals in Swift code.** SwiftLint custom rule flags `Color(red:green:blue:)`, `UIColor(red:...)`, and any `init(hex:)` extension call outside the asset-catalog wrapper layer.
+- **Liquid Glass material** adapts automatically — no per-mode tuning needed for the chrome.
+- **SpriteKit tank scene:**
+  - Sprite atlases (creatures) are shared across modes — line art and base shading are mode-invariant.
+  - The scene's **tonal / lighting layer** swaps based on `traitCollection.userInterfaceStyle`: water gradient, light-caustic shader uniforms, and ambient overlay color shift between Light and Dark.
+  - `TankScene.didChangeColorScheme(_:)` is invoked from the SwiftUI wrapper via `onChange(of: colorScheme)` to update uniforms without rebuilding the scene tree.
+- **Widget timeline** invalidates and rebuilds entries when system appearance changes — `WidgetCenter.shared.reloadAllTimelines()` triggered from `traitCollectionDidChange`.
+- **Testing:** `swift-snapshot-testing` captures every reducer's view in both `.light` and `.dark` color schemes. Snapshot diff failures block merge.
+- **Pre-launch asset audit:** every `*.colorset` and `*.imageset` in `Assets.xcassets` validated to have both Light and Dark appearance variants. CI script greps for missing entries. **Exception:** creature growth-stage sprites in `SharedUI/Resources/Assets.xcassets` are mode-invariant by design (line-art + base shading don't change between Light/Dark — see §3.4 sprite bullet); they ship a single *universal* image and are excluded from the Light/Dark requirement. The audit script must skip the per-species sprite folders.
+
+### 3.5 Audio (ambient soundscapes)
+
+Each journey plays a quiet, looping **ambient soundscape** on the Home tank scene (per Features §3.8.2). One merged loop per journey; the app never mixes layers at runtime.
+
+- **`AmbientAudioService`** — a `@Dependency`-registered `actor` in `AppDependencies` wrapping `AVAudioEngine`. `play(journeyID:)` / `stop()` are its whole surface; the Tank reducer drives them through effects (never inline), and tests swap in `Inert` / `Unimplemented` / `Recording` stubs.
+- **Gapless looping.** An `AVAudioPlayerNode` schedules a pre-decoded `AVAudioPCMBuffer` with `.loops` — sample-accurate, so the authored crossfade seam survives. (`AVAudioPlayer.numberOfLoops` can drop a frame at the wrap; the async `scheduleBuffer(...)` overload must be avoided — it suspends until the buffer finishes, which for a loop is never.)
+- **Session.** `.ambient` + `.mixWithOthers` — obeys the hardware ring/silent switch and layers over other apps' audio without interrupting it.
+- **Assets — by id, in the bundle.** One `<journeyID>.m4a` per journey under `Sources/AppDependencies/Resources/Audio/`, resolved by id (`Bundle.module.url(forResource: journeyID, …)`) just like the sprite convention (§5.3.1). A journey with no file resolves to silence (no crash). Loops are AAC 256k, ~0.9 MB each; the shipped asset is the **merged** loop (raw layer files / WAV masters are working files, never bundled).
+- **Loudness standard.** Every loop is normalized to **≈−29 LUFS** (K-weighted, ITU-R BS.1770) with a **−1 dBFS true-peak ceiling** — *not* peak-normalized — so journeys match *perceived* loudness, not just peak. `freshwater-drift` is the reference level.
+- **Off by default + gated.** A `@Shared(.appStorage("soundEnabled"))` flag (off by default; local appStorage, persists in both configs per §8.1) gates playback alongside scene-visibility + foreground. Flipped from the in-scene speaker button and a Settings row (both write the one key). The live service plays at a fixed `ambientVolume` (−6 dB) for a comfortable in-app *absolute* level — separate from the cross-journey loudness match.
+- **iOS-only surface.** Only the iOS app plays audio (the widget + watch never call the service); `AVAudioSession` config is `#if os(iOS)`-guarded.
+
+---
+
+## 4. Module structure
+
+**Per-feature SPM targets, one `Package.swift` at repo root.** The Pixfin codebase is a single Swift package with many internal targets — one per feature, plus shared `Models`, `SharedUI`, and `AppDependencies` targets. The iOS app, widget extension, and watch app are thin Xcode targets that depend on the package products they actually need.
+
+This shape is chosen specifically because Pixfin ships **three Apple targets in v1** (iOS app, Widget, Watch — per Features §3.1, §3.4). With three targets, the per-file Target Membership matrix becomes a maintenance burden almost immediately. SPM products replace that matrix with a declared dependency graph the compiler enforces.
+
+### 4.1 Repository layout
+
+```
+Pixfin/
+├── Package.swift                    // single package, ~15 internal targets
+├── Sources/
+│   ├── Models/                      // Tank, Companion (marine creature), Journey + Keyframe + ParticleConfig, Entitlements, @Shared keys — zero internal deps
+│   ├── SharedUI/                    // DesignTokens, reusable components — depends on Models
+│   ├── AppDependencies/             // HealthKitClient, StoreKitClient, SpeciesRepository, JourneyRepository, etc. — depends on Models
+│   ├── AppTesting/                  // shared test helpers (Theme, DeviceConfig, Inert*/Unimplemented* stubs, SnapshotAlertOverlay) — only test targets depend on it
+│   │
+│   ├── Paywall/                     // leaf — depends on Models, SharedUI, AppDependencies
+│   ├── Encyclopedia/                // leaf
+│   ├── CreatureSimulation/          // leaf (SpriteKit bridge state)
+│   ├── Progression/                 // leaf (metric → growth rules)
+│   ├── WaterLog/                    // leaf
+│   ├── HealthSync/                  // leaf (background coordinator, no UI surface)
+│   ├── Stats/                       // leaf — weekly stats screen, reads HealthKit via AppDependencies (uses SwiftUI Charts for the bar chart)
+│   ├── Onboarding/                  // leaf — built
+│   ├── Feedback/                    // leaf — bug/idea form → support email via MailComposeService (Features §3.20)
+│   │
+│   ├── ThemePicker/                 // → Paywall   (also hosts `SpeciesPickerFeature` + `CreatureNamingFeature` for the new-tank flow's later steps)
+│   ├── CreatureDetail/              // → Encyclopedia
+│   │
+│   ├── Tank/                        // → CreatureSimulation, Progression, CreatureDetail, WaterLog, ThemePicker, Stats
+│   ├── Gallery/                     // → Encyclopedia
+│   ├── Settings/                    // → Paywall, ThemePicker, Feedback
+│   │
+│   ├── AppRoot/                     // → Tank, Gallery, Settings, HealthSync   (planned name; avoids clash with the App/ Xcode target folder)
+│   ├── Root/                        // → AppRoot, Onboarding
+│   ├── Widgets/                     // iOS home-screen widget (TankWidget + provider + views) — mounted by Widget/; → Models, SharedUI, AppDependencies, Progression
+│   ├── WatchUI/                     // watchOS app feature layer — mounted by Watch/
+│   └── WatchComplications/          // watchOS complication (WidgetKit) — mounted by WatchWidget/
+│
+├── Tests/
+│   ├── ModelsTests/
+│   ├── SharedUITests/
+│   ├── AppDependenciesTests/
+│   ├── OnboardingTests/
+│   ├── RootTests/
+│   │   └── __Snapshots__/
+│   └── ... (one test target per Sources/ target that has logic worth testing)
+│
+├── App/                             // iOS app Xcode target
+│   ├── EntryPoint.swift             // @main App + UIApplicationDelegateAdaptor — mounts RootView
+│   ├── Resources/
+│   │   └── Assets.xcassets          // app icon, launch screen, global tokens
+│   ├── Localization/
+│   │   ├── Localizable.xcstrings    // shared user-facing strings
+│   │   └── InfoPlist.xcstrings      // permission prompts, app name
+│   ├── Scene/
+│   │   └── TankScene.swift          // SpriteKit — depends on TankFeature state
+│   ├── Info.plist                   // partial — CFBundleURLTypes registers the pixfin:// scheme (merged with INFOPLIST_KEY_* via GENERATE_INFOPLIST_FILE)
+│   └── xcconfig
+│
+├── Widget/                          // widget extension Xcode target
+│   ├── PixfinWidgetBundle.swift     // @main WidgetBundle — mounts TankWidget from the Widgets product
+│   ├── Configs/                     // Debug/Release xcconfig + PixfinWidget.entitlements (App Group)
+│   ├── Localization/InfoPlist.xcstrings
+│   └── Info.plist
+│
+├── Watch/                           // watchOS app Xcode target
+│   ├── PixfinWatchApp.swift         // @main App — mounts WatchAppView from the WatchUI product
+│   ├── Configs/                     // Debug/Release xcconfig + PixfinWatch.entitlements (own App Group)
+│   └── Localization/InfoPlist.xcstrings
+│
+└── WatchWidget/                     // watch complication extension Xcode target
+    ├── PixfinWatchWidgetBundle.swift  // @main WidgetBundle — mounts the Widget from WatchComplications
+    ├── Configs/                     // xcconfig + PixfinWatchWidget.entitlements
+    └── Info.plist
+```
+
+**`EntryPoint.swift` is the only file in each Apple-target folder that owns the `@main` attribute.** It is intentionally thin: declare the SwiftUI `App` (or `WidgetBundle`), wire any `UIApplicationDelegateAdaptor` (e.g., Sentry / TelemetryDeck init), and instantiate the root store from the package. All app logic lives behind that boundary in package targets — the `Root` package product for the iOS app, `Widgets` for the widget, etc. (Reducer types inside those packages keep the `*Feature` suffix — `RootFeature`, `TankFeature` — but the package targets / folders that contain them drop the suffix.) This matches the PhotoCRM pattern: `EntryPoint.swift` holds the `@main`, `RootFeature.swift` (inside the `Root` package target) holds the actual reducer + view.
+
+**Per-feature String Catalogs** live next to their feature target as `Sources/<Feature>/Resources/Localizable.xcstrings` (e.g. `Sources/Encyclopedia/Resources/Localizable.xcstrings`, `Sources/Settings/Resources/Localizable.xcstrings` — per §3.3). Each feature's catalog is namespaced by its target's `Bundle.module` so the identical filename across targets does not collide. Global strings (chrome, nav, errors) stay in `App/Localization/Localizable.xcstrings` under the iOS Xcode target folder (not the `App` package target).
+
+### 4.2 Xcode target → package product wiring
+
+Each Apple-required target depends only on the package products it actually uses:
+
+| Target | Package products it depends on |
+|---|---|
+| iOS app (`App/`) | `Root` (transitively pulls everything) |
+| Widget extension (`Widget/`) | `Widgets` (→ `Models`, `SharedUI`, `AppDependencies`, `Progression`) — renders a cached `WatchTankSnapshot` from the App Group (§7), not the live SpriteKit scene |
+| Watch app (`Watch/`) | `WatchUI` (→ `Models`, `SharedUI`, `AppDependencies`, `Analytics`, `WaterLog`, `HealthSync`, `Progression`) |
+| Watch complication (`WatchWidget/`) | `WatchComplications` (→ `Models`, `AppDependencies`, `Progression`) |
+
+Per-file Target Membership reduces to **zero**. If a file needs to be in a target, it lives in a package product that target imports.
+
+### 4.3 Why per-feature SPM targets (over single-target)
+
+- **Cross-target sharing without the matrix.** Widget + Watch each declare their package-product dependencies once. No per-file Target Membership checkboxes.
+- **Compile-time layering enforcement.** A feature target *cannot* import a sibling that isn't in its `dependencies:` list — the compiler blocks it. The "no cross-feature imports" rule from §4.4 stops being convention and becomes a build error.
+- **Testable in isolation.** Each feature target gets its own test target — no test-helper bleed between unrelated features.
+- **Better incremental builds at scale.** Touching `Encyclopedia` recompiles `Encyclopedia` + `CreatureDetail` + `Gallery` + `Root`, not the whole app.
+- **Forces clean delegation.** TCA's `delegate(.X)` actions become the contract between targets; child features stay leaves and never import parents.
+
+The trade is up-front Package.swift plumbing and a small Xcode/SPM overhead at ~15 targets. Acceptable price for solving the three-target sharing problem at v1.
+
+### 4.4 Dependency rules (compiler-enforced)
+
+The dependency graph is a strict DAG. Direction rules:
+
+- **Models** has zero internal deps — it is the bottom of the graph.
+- **SharedUI** and **AppDependencies** depend only on `Models`.
+- **Leaf features** (Paywall, Encyclopedia, CreatureSimulation, Progression, WaterLog, HealthSync, Onboarding, Feedback) depend on `Models`, `SharedUI`, `AppDependencies` — and nothing else feature-shaped.
+- **Mid-tier features** (ThemePicker, CreatureDetail, Gallery, Settings) may depend on leaf features they present. They never depend on each other.
+- **Tank** is the thick aggregator — depends on every sub-feature it composes (CreatureSimulation, Progression, CreatureDetail, WaterLog, ThemePicker).
+- **AppRoot** depends on the three tab features + HealthSync.
+- **Root** depends on `AppRoot` + `Onboarding`.
+
+(Bare names above refer to package targets / folders; the reducer types inside them keep the `*Feature` suffix per §12.1 — e.g. `Sources/Tank/` contains `TankFeature.swift`.)
+
+Convention layered on top of the compiler:
+
+- **Children expose `delegate` actions only; parents react.** The leaf rule `Paywall` → presentable from any feature only works because `Paywall` imports zero feature targets. Same for `Encyclopedia`.
+- **Entry-point context flows down via `State.init(entryPoint:)`; results flow up via `delegate(...)`.** The paywall doesn't need to know who triggered it — just that an enum case identifies the trigger for analytics and post-purchase routing the parent owns.
+- **`AppDependencies/` clients never import a feature.** Stateless leaves.
+
+If a planned dependency would create a cycle, lift the shared concern into `Models/` (via `@Shared` state) or into a new leaf feature. This rule is what prevents the navigation graph from collapsing back into a tangle.
+
+---
+
+## 5. Persistence
+
+All persistent state goes through Point-Free's [`swift-sharing`](https://github.com/pointfreeco/swift-sharing) library — the same `@Shared` system used for cross-target state in §2.3. **No SwiftData. No Core Data. No separate ORM.** The persistence strategy is whatever swift-sharing exposes.
+
+| Data | Strategy |
+|---|---|
+| User settings, IAP entitlements | `@Shared(.appStorage(...))` — UserDefaults (App Group suite) |
+| Tank state, hydration log, gallery | `@Shared(.fileStorage(...))` — file-based in App Group container |
+| Cached HealthKit aggregates | `@Shared(.inMemory(...))` for live values, `.fileStorage` for last-known-good snapshot |
+
+### 5.1 Why swift-sharing instead of SwiftData / Core Data
+- **TCA-native** — no two-source-of-truth problem between a database and reducer state
+- **App Group sharing is trivial** — the same `@Shared` key works across the iOS app and its widget (same-device App Group). The watch is a separate device and syncs over `WatchConnectivity` instead (§2.5), not by reading these keys.
+- **Testable** — strategies are swappable via `withDependencies` in `TestStore` tests
+- **No schema migration ceremony** for simple model changes — `Codable` round-trips handle it
+- **Lighter** — no `ModelContainer` lifecycle, no SQLite layer for the data volumes Pixfin needs
+
+### 5.2 Sync strategy — IMPLEMENTED (RELEASE only)
+
+CloudKit sync is built and verified on device. The hard requirement it meets: a user who deletes the app and reinstalls on the same Apple ID recovers their tank state, hydration history, gallery roster, days-active set, and difficulty-ramp ordinal. It runs in **RELEASE only** — DEBUG persists the same slices locally (App Group `.dev` container) and never touches the network (Conventions §8.1). The `MirroredValue` schema is deployed to Production. Still open: continuous account-state observation (§5.2.4) and a sync-status UI surface — both optional polish; the sync itself works without them.
+
+#### 5.2.1 What needs CloudKit (irreplaceable user data)
+
+These slices don't re-derive from anywhere — losing them on reinstall is real data loss. All five below are **mirrored** (RELEASE) via `.cloudKitMirroredFileStorage`:
+
+| `@Shared` key | Status | Why irreplaceable |
+|---|---|---|
+| `currentTank` | mirrored | In-progress tank state — water logs, creature name + species, day counter; cannot be reconstructed |
+| `hydrationLog` | mirrored | Complete hydration history; written at log time, never derived |
+| `galleryRecords` | mirrored | Lifetime creature roster, names, per-tank stats — the user's emotional payload |
+| `daysActive` | mirrored | Set of calendar days with tracked activity; drives the "Days active" stat |
+| `lifetimeTanksStarted` | mirrored (moved appStorage → file) | Tank-ordinal counter; loss would reset the §3.7.1 difficulty ramp |
+
+`userSettings` (quiet hours, units, notification toggles) and `soundEnabled` are user *preferences* that are **not yet mirrored** (a follow-up). They're local appStorage today; losing them on reinstall just resets preferences, not progress.
+
+#### 5.2.2 What does NOT need CloudKit (Apple-owned sources of truth)
+
+These re-derive automatically from sources Apple already ties to the user's Apple ID — no mirroring needed, redundant work if we did:
+
+| `@Shared` key | Source of truth | Behavior on reinstall |
+|---|---|---|
+| `currentLifetimeSteps` | HealthKit | Reads from HealthKit on first auth-grant after reinstall — cumulative count is accurate |
+| `iapEntitlements` | StoreKit | Restored via `Transaction.currentEntitlements` and the always-visible "Restore Purchases" button (Features §3.16, §3.17) |
+
+#### 5.2.3 Mechanism: `CloudKitMirroredFileStorageKey` (wraps fileStorage, mirrors to the private DB)
+
+`CloudKitMirroredFileStorageKey<Value>` (`AppDependencies`) is a custom `SharedKey` that **wraps a `FileStorageKey`** for all local read/write/subscribe and fire-and-forgets a mirror on each `save` through `CloudSyncService`. The RELEASE retrofit is the one-line swap the design promised:
+
+```swift
+// DEBUG:   .fileStorage(url)
+// RELEASE: .cloudKitMirroredFileStorage(url, recordName: "currentTank")
+```
+
+Key identifiers and data shapes are unchanged, so reducers, views, and tests are untouched. **Storage shape:** one CloudKit record type `MirroredValue`, one record per slice (recordName = the slice name), a single `data` field holding the slice's JSON blob (~1 KB — far under the 1 MB record limit; no per-model field mapping). The local file is always the source of truth for reads, so the app stays fast and fully offline-capable; the mirror is best-effort (a dropped push retries on the next write or the next launch restore).
+
+#### 5.2.4 `CloudSyncService` + `CloudSyncFeature`
+
+`CloudSyncService` (`@Dependency` per §2.4) wraps the CloudKit private DB with a deliberately tiny surface — `accountStatus()`, `upsert(recordName:data:)`, `fetch(recordName:)`. Its DEBUG `liveValue` is a `Noop` so dev never hits the network. `CloudSyncFeature` (`AppRoot`, no UI, mounted by `AppFeature` like HealthSync/WatchSync) drives the read side. What's built:
+
+- **First-launch restore** ✅ — on launch, if iCloud is `.available`, each locally-*empty* slice (`currentTank == nil`, `.isEmpty`, `== 0`) is fetched and seated. A non-empty local slice is the freshest copy and is **never overwritten**, so a partial restore or a re-login can't clobber progress.
+- **Mirror writes** ✅ — the `CloudKitMirroredFileStorageKey` fire-and-forgets an `upsert` on every save; best-effort, UI never blocked on the network.
+- **Account gate** ✅ — a one-shot `accountStatus()` check gates the launch restore.
+- **Conflict resolution** ✅ — last-write-wins (`serverRecordChanged` → overwrite the server record); safe for the single-user / one-device-active profile.
+
+**Not yet built (optional polish):** *continuous* account observation (`CKAccountChanged` mid-session) — today it's the one-shot launch check; and a **sync-status UI surface** (Settings row / offline banner) — sync is silent today. The app works fully locally without either. Real-time cross-device push (CKSubscription) is intentionally out of v1 scope — it's mirror-on-write + restore-on-launch.
+
+#### 5.2.5 CloudKit constraints we accept
+
+- **Free tier: 1 GB CloudKit private DB shared across all of the user's apps + photos.** The §5.3 metadata-only rule keeps a 30-year power-user gallery under ~4 MB — comfortably inside the tier even when shared with a heavy photo library.
+- **Per-record size limit: ~1 MB.** Well above our ~1 KB target per gallery record. Pixfin will not approach this limit by design.
+- **No public DB, no shared DB.** Pixfin has no social surface (Features §1) — only the user's private DB is touched.
+- **CloudKit is Apple-account-tied.** A user signed out of iCloud loses sync entirely; their local data still works but won't replicate. Surface this state honestly in the UI rather than failing silently.
+- **No CloudKit dashboard schema migrations once shipped.** The schema set in v1 is durable; field additions are safe, removals require a new record type. Plan accordingly when designing the gallery record (~5.2.6).
+
+#### 5.2.6 Apple Developer Program prerequisite
+
+CloudKit capability requires a **paid Apple Developer Program membership** ($99/year) — it is **not** available on Personal Team / free signing. The App Group capability (`group.app.rjlabs.pixfin`, used today by HealthSync's widget-targeted shared storage) already gates on paid membership, so anyone running this codebase past initial compilation is already enrolled.
+
+For CloudKit specifically:
+- The App ID has the iCloud capability enabled, and the CloudKit container `iCloud.app.rjlabs.pixfin` is provisioned alongside the App Group. One container — CloudKit's built-in Development/Production environments handle dev vs prod, so there's no `.dev` suffix like the App Group has.
+- The CloudKit entitlement lives on the **iOS app target only** (`App/Configs/Pixfin.entitlements` — container identifier + the `CloudKit` service). The widget and watch read the App Group snapshot file / WatchConnectivity, not CloudKit, so they don't need it.
+- Test devices and simulators must have an iCloud account signed in for the sync paths to exercise.
+
+Code that imports `CloudKit` and references the schema compiles without enrollment. Signing the build with the entitlement and running it against the live container does not — both simulator and device require the entitlement to be valid.
+
+Either Individual or Organization enrollment unlocks CloudKit. Organization is preferred for the App Store seller line ("RJLabs" rather than a personal name) but takes 2+ weeks (D-U-N-S Number prerequisite). Individual is ~1–2 days; account transfer to an organization later is possible but messy. Either path gates the same capability.
+
+#### 5.2.7 Sequencing — DONE
+
+CloudKit landed after `ProgressionFeature` + `GalleryFeature`, as planned, so the gallery record shape was settled first and the schema was informed by real data. The build was additive — the engine + custom key first (changing nothing), then the RELEASE key retrofit + the `CloudSyncFeature` restore — so DEBUG behavior never changed and most of it is DEBUG-compile-checked; only the RELEASE `#else` key branches are RELEASE-only-compiled (verify with a Release build). Verified on a real device (writes mirror — visible as ~28 KB in iOS Settings → iCloud → pixfin; restore wired), and the `MirroredValue` schema is deployed to Production. Commits: `Add CloudKit sync for the RELEASE persistence slices`, `Mirror lifetimeTanksStarted to CloudKit`.
+
+### 5.3 Creature gallery rule: metadata only, sprite-atlas re-render, no thumbnail cache
+
+**Each archived tank is a ~1 KB JSON record** (theme ID, journey ID, creature name + species, completion stats, randomization seed, plus an always-empty `decorPlacements` slot — decor deferred per Features §3.13). **The gallery cell renders only the matured creature sprite at ~80×80 px against a theme-tinted backdrop, drawn from the bundled sprite atlas — never persisted as an image asset.** Full tank scene composition happens only on demand inside `CreatureDetailView` (per Features §3.9), gated behind a tap.
+
+**Journeys follow the same by-id rule.** `Tank.journeyID` and `GalleryRecord.journeyID` are stable string references; the actual `Journey` / `Keyframe` / `ParticleConfig` data lives in `BundledJourneyRepository`'s in-app catalog (see Features §3.8.1). A "re-render this tank" path inside `CreatureDetailView` reads the journey at render time from the catalog, so a v1.2 visual upgrade to the same journey id automatically benefits older archived tanks without any user-storage churn. The tradeoff is the **permanent registry rule**: once a journey ships and a tank references it, the catalog entry must remain in the bundle forever (retire by flipping `isPremium`, never by deleting). Catalog entries are tiny — eight v1 journeys are ~2 KB total — so the bundle-size cost of permanence is negligible.
+
+**Per-tank bar density is snapshotted, not derived.** `Tank.waterSegmentsPerBar` (= the species's growth-stage count **minus one** — one segment per stage transition, so the bar fills exactly when the creature reaches its terminal stage) and `Tank.stepsSegmentsPerBar` (= the journey's segment count) are captured into the `Tank` at creation and immutable for the tank's life. The same fields live on `GalleryRecord`. The reason is the same as for `journeyID`: the bundled catalog can ship revisions (e.g., v1.2 ships a 6-stage jellyfish where v1.0 had 5), but the user's in-flight tank — and any archived gallery record — must keep rendering through the segment density it was created with. Recomputing `species.stageCount - 1` at render time would change the segment count of a tank mid-flight whenever the catalog ships a stage revision, breaking the user's bar UI. Snapshotting the count locks the contract.
+
+This is the architectural rule that keeps a paid user's lifetime gallery storage trivial:
+
+| Pace | 1 year | 10 years | 30 years |
+|---|---|---|---|
+| Standard pace (10-day tank, ~36/year) | 36 KB | 360 KB | 1.1 MB |
+| Power user (5-day tank, ~73/year) | 73 KB | 730 KB | 2.2 MB |
+| Extreme outlier (3-day tank, ~120/year) | 120 KB | 1.2 MB | 3.6 MB |
+
+A 30-year extreme power user fits in ~4 MB — smaller than a single phone photo, well within CloudKit private-DB and fileStorage limits.
+
+**The rule is non-negotiable.** Caching thumbnails (say 100 KB × 365 tanks/year) would put a 10-year paid user at ~360 MB — uncomfortable in the CloudKit free tier (1 GB shared with all of the user's apps + photos). When someone later asks "can we cache the gallery thumbnails to make the list scroll faster?" — the answer is **no**: re-render via SwiftUI Canvas + `Image(decorative:)` lookups against the bundled sprite atlas. Sprite atlases live in the app bundle (download size, not user storage), so per-user storage stays at the metadata-only floor. Use `.task(id:)` + an in-memory `LRUCache` if scroll performance becomes an issue — *in-memory*, never on-disk.
+
+Apply the same rule to the `currentTank` snapshot — the widget reads the metadata record from the App Group container and renders its preview via SwiftUI Canvas, not via a cached PNG (the watch renders the equivalent from its `WatchConnectivity` snapshot, §2.5).
+
+**Runtime memory rules (RAM-side companion to the storage rule):**
+
+The creature gallery is unbounded for paid users — no cap on how many creatures they can accumulate over years. Without discipline a 10,000-record gallery could blow past device RAM through any of the anti-patterns below. The rules:
+
+1. **Use `LazyVGrid` / `List` for the gallery grid.** SwiftUI only instantiates cells currently scrolled into view; off-screen cells deallocate. A 10,000-creature gallery has the same cells-in-memory cost as a 12-creature gallery (~12–20 visible at once). **Never** use `ScrollView { VStack { ForEach … } }` for the gallery — that's eager instantiation and would balloon RAM linearly with creature count.
+2. **Reference the bundled sprite atlas; don't copy.** Every cell does `Image(decorative: atlas.creatureSprite(.betta))` — a reference to the once-loaded atlas asset, not a per-cell `UIImage` allocation. The atlas is shared across the active tank scene + gallery + widget + watch. 10,000 visible creatures would still be one atlas in memory.
+3. **Don't cache rendered cells.** The gallery cell renders one sprite + a gradient backdrop + text — there's nothing complex enough to cache. If profiling later shows a real scroll-FPS issue, the answer is an in-memory `LRUCache` bounded to ~50 entries — *never* on-disk, and never per-record.
+4. **Lazy-load records from `@Shared(.fileStorage)`.** The gallery reads from disk only when the Gallery tab is opened, not eagerly at app launch. `swift-sharing` defers reads until the `@Shared` property is accessed; honor that by gating the gallery view behind tab activation.
+5. **Don't decode every record into `UIImage` upfront.** Records are ~1 KB JSON each; keep them as decoded `Codable` structs in memory (cheap), and let `Image(decorative:)` resolve sprites on demand at render time.
+
+Together with the storage rule, these keep a 30-year power user's gallery under **~12 MB total runtime RAM footprint** regardless of creature count: ~1 MB metadata + ~5–10 MB shared sprite atlas + ~1 MB visible cells.
+
+Anti-patterns to recognize and reject in code review:
+
+| Anti-pattern | RAM at 10k records | Why it's wrong |
+|---|---|---|
+| Cache rendered `UIImage` per creature thumbnail (80×80 @3x = 240×240 × 4 bytes ≈ 230 KB) | **~2.3 GB** | Cell render is trivial; atlas reference is enough |
+| Eager grid (`ScrollView { VStack { ForEach } }`) | ~50–500 MB depending on cell complexity | `LazyVGrid` is the only correct API here |
+| Composite full tank scenes per cell | Unbounded | Already rejected in the gallery reframe; creature-only cells avoid this |
+| `@State` holding all decoded records as `UIImage` | ~2.3 GB | Decode on demand via atlas, not at load time |
+
+### 5.3.1 Creature image asset-catalog convention
+
+Every creature image — growth-stage sprites, the hero card, and the (future) real-world photo — uses a strict, code-enforced name derived **purely from `Species.id`**. Get it wrong and the resolver silently falls back to an SF Symbol.
+
+- **Single source of truth — ids, verbatim.** `Species.id` and `GrowthStage.id` are both **kebab-case and used as-is** — no transform, no `imageAssetName` override (that field was removed). The id *is* the asset prefix, the folder name, the localization-key segment, and the analytics value, spelled identically everywhere: `goldfish`, `octopus`, `gulper-eel`, `blue-tang`, and stages `hatchling`, `sub-adult`, `young-medusa`, `glass-eel`.
+- **Three asset kinds**, one folder per species — `Sources/SharedUI/Resources/Assets.xcassets/<id>/`:
+  - `<id>-hero` — stylized "card" image (Encyclopedia cell + detail, species picker, gallery, share). One per species.
+  - `<id>-<GrowthStage.id>` — one growth-stage sprite per stage, for the SpriteKit tank scene.
+  - `<id>-photo` — real-world photograph for the Encyclopedia educational layer (§3.14). Shipped for all 14 species.
+  - `hero` and `photo` are **reserved tokens** — no growth-stage id uses them, so a stage sprite never collides with the card/photo. Example: `gulper-eel` + stage `sub-adult` → imageset `gulper-eel-sub-adult` in folder `gulper-eel/`. The betta is `betta` everywhere (`betta-hero`, `betta-hatchling`, …); the old `siamese-fighting-fish` prefix is gone.
+- **Location rationale — `SharedUI`, not a feature bundle.** Not the app target's `App/Resources/Assets.xcassets` (icon / launch / global tokens only, §4.1), not a feature bundle (a leaf like `Encyclopedia` is unreachable from `Tank` / `Gallery` / Widget / Watch). `SharedUI` sits just above `Models` in the DAG, so every consumer — `CreatureSimulation`'s scene, `Gallery`, Widget, Watch, and `Encyclopedia` (which depends on `SharedUI`) — resolves through `SharedUI`'s `Bundle.module`. The hero cards were consolidated out of `Encyclopedia`'s catalog into `SharedUI` for exactly this reason.
+- **Single *universal* idiom** image (no @1x/@2x/@3x buckets), transparent background, mode-invariant (per the §3.4 audit exception — excluded from the Light/Dark requirement).
+- **Resolver — `SharedUI`.** `Species.assetName(_ kind: CreatureImageKind)` (`CreatureImageKind` = `.hero | .photo | .stage(GrowthStage)`) is the single place that builds the name; `Species.image(_:) -> Image?` and `uiImage(_:) -> UIImage?` resolve it against `SharedUI`'s `Bundle.module`, returning `nil` when the imageset hasn't shipped so the caller falls back to `symbolPlaceholder`. `CreatureSpriteAtlas.spriteImage(for:stage:)` just delegates to `uiImage(.stage(_:))`. `SharedUITests` and `AppDependenciesTests/CreatureSpriteResolutionTests` assert every shipped species resolves every stage.
+- **Ids are frozen post-ship.** `Species.id` / `GrowthStage.id` are snapshotted by value into persisted `Tank` / `GalleryRecord`s and emitted as analytics parameter values, so they obey the same permanent-registry rule as `Journey.id` — never change an id once a species ships. The kebab spelling was finalized pre-launch so it never has to.
+- **v1.0 status:** all 14 species ship the complete asset set under `SharedUI/Resources/Assets.xcassets/<id>/` — each has its full growth-stage sprite set (3–7 stages, biology-grounded per species per Features §3.8.1), a `-hero` card, and a `-photo`. The `symbolPlaceholder` resolver fallback (§5.3.1 resolver bullet) is now a defensive path no shipped species hits.
+- **Generation pipeline:** stage sprites are produced via GPT Image 2 (see project memory `feedback_gpt_image_2_for_stage_sprites.md` — NOT the Flux/LoRA path), background-cleaned, and dropped into `…/Assets.xcassets/<id>/<id>-<token>.imageset/` under the exact contract name. No code change needed when assets land.
+
+### 5.4 If we outgrow file-based storage
+
+For collections that get genuinely large (multi-year hydration history, hundreds of completed tanks), the upgrade path is [`sharing-grdb`](https://github.com/pointfreeco/sharing-grdb) — Point-Free's SQLite-backed integration with `swift-sharing`. Same `@Shared` API, SQLite under the hood. **Not in v1.** Pixfin's data volumes don't justify it yet — per §5.3's metadata-only rule, even 30 years of paid-user tanks is < 5 MB, deep inside file-storage's comfort zone.
+
+---
+
+## 6. HealthKit integration pattern
+
+```
+iOS background delivery
+    ↓
+HealthKitClient.observerQuery (live in dependency)
+    ↓
+Effect.send(.healthDataDidUpdate(samples))
+    ↓
+HealthSyncFeature reducer
+    ↓
+Updates @Shared(.fileStorage) currentTank
+    ↓
+Widget timeline reload + push notification if milestone hit
+```
+
+**Permission strategy:** sequenced over onboarding, not bulk-requested. Each permission has its own value-justifying screen.
+
+**Background delivery:** uses `HKObserverQuery` + `enableBackgroundDelivery`. The observer fires an `Effect` that updates the shared state; that change fans out to the widget (via `WatchSyncFeature`, §7) and a milestone push if a threshold was crossed.
+
+---
+
+## 7. Widget pipeline
+
+The home-screen widget is the **`Widgets` package target** (`TankWidget` + `TankWidgetProvider` + `TankWidgetView`), mounted by the thin `Widget/` Xcode extension's `@main WidgetBundle`. It does **not** run the live SpriteKit scene or the `TankFeature` reducer — it renders a static snapshot, deriving bars / stage / day from `ProgressionBudgets` exactly as the home tab and watch complication do, so the surfaces can't drift.
+
+**Six families:** system small / medium / large plus the three lock-screen accessory families (circular / rectangular / inline), all from one `Widget` switching on `widgetFamily`.
+
+**Data — a cached snapshot file, not `@Shared` directly.** The widget is a separate process. Rather than re-read and re-derive the gameplay `@Shared` slices, the app writes the **same fully-computed `WatchTankSnapshot` it pushes to the watch** to an App Group file (`widget-snapshot.json`), and the widget just renders it — one projection feeds both glance surfaces, so they can't drift, and the widget never duplicates the progression math. An App Group file is cross-process in DEBUG and Release alike:
+
+```
+WatchSyncFeature  (app — on every @Shared change, §2.5's `distribute`)
+    ↓  WatchTankSnapshot.make(...)
+    ↓  WidgetSnapshotStore.save(...)  +  WidgetCenter.reloadAllTimelines()
+App Group file (widget-snapshot.json)
+    ↓
+TankWidgetProvider.getTimeline  (widget process)
+    ↓  re-derives day / today fields for the entry's date (now + next local midnight)
+TankWidgetView  → creature sprite (bundled SharedUI atlas, §5.3.1) + bars over the theme gradient
+```
+
+`WidgetSnapshotStore` (`AppDependencies`) is the iOS-widget analogue of `WatchSnapshotStore` (§2.5). Widget renders are static images, not live SpriteKit — same art, different render path.
+
+**Tap-through + adoption analytics.** Each family carries a `.widgetURL` (`pixfin://widget?family=…`, built by `WidgetDeepLink`; the `pixfin` scheme is registered in `App/Info.plist`). The app handles the tap via `RootView.onOpenURL` → `RootFeature` → `AppFeature`, which surfaces the Tank tab and records `widget_opened { family }`. Separately, `AppFeature` queries `WidgetInfoService` (`WidgetCenter.getCurrentConfigurations`, §2.4) on launch and records `widget_active { widget_count, widget_families }` when ≥1 widget is placed.
+
+---
+
+## 8. Monetization (subscriptions only)
+
+| | |
+|---|---|
+| Framework | StoreKit 2 |
+| Wrapper | `StoreKitClient` TCA dependency |
+| Products | `pixfin.subscription.yearly` (auto-renewing), `pixfin.subscription.monthly` (auto-renewing), `pixfin.lifetime` (non-consumable) |
+| Free trial | 7-day intro offer on the yearly subscription |
+| Receipt validation | On-device (StoreKit 2) — no server |
+| Restore purchases | Always-visible button in Settings + on the paywall |
+
+**Three products in v1** (per Features §4): two auto-renewing subscriptions and one non-consumable Lifetime tier ($79.99). Lifetime is registered as a non-consumable and never expires; entitlement state for lifetime buyers is `.lifetime` (no `renewsOn` date).
+
+**No advertising.** Pixfin is permanently ad-free for free and paid users alike (per Features §4 and §5 principle 6). This means:
+
+- **No AdMob, no ad-network SDK, no IDFA access.** Removes the entire `ASIdentifierManager` surface.
+- **No ATT prompt.** Apple requires ATT only when an app accesses IDFA or shares user/device data with third parties for advertising — Pixfin does neither.
+- **No UMP / Google consent SDK.** UMP exists to serve ad-network consent flows; without ads we don't need it.
+- **No `AdsClient` dependency.** Removed from §2.4.
+- **App Store Privacy Nutrition Label declares "Data Not Used to Track You"** — strongest possible privacy posture.
+- **One less Settings entry.** No "Tracking & Ads" row needed (per Features §3.17).
+
+**Consequences for the IAP funnel:** the "remove ads" lever doesn't exist, so subscription pitches lean on premium themes, all-encyclopedias access, expanded paid-tier species roster (11 marine creatures vs free's 3 fish), and unlimited gallery (per Features §4 "What subscription unlocks"). The full advanced `InsightsView` (per-tank breakdowns, day-of-week heatmap, personal records, water+steps cross-correlation) and the original personality archetype system were both considered as additional paid levers for v1.0 but deferred to v2 backlog (§6.8 / §6.9) — the basic weekly stats screen still ships in v1 as a free-tier surface, the v2 `InsightsView` is the layered-on paid upsell. The existing paid levers carry the v1 value proposition.
+
+---
+
+## 9. Push notifications
+
+- **Local only.** No server, no push certificates, no backend.
+- `NotificationsClient` schedules milestone notifications when reducers detect threshold crossings (e.g., "tank 100% complete").
+- All notifications user-toggleable per category (`milestones`, `dailyReminders`, `streakAlerts`).
+- Reducer schedules → `UNUserNotificationCenter` → fires when triggered.
+
+---
+
+## 10. Testing strategy
+
+| Layer | Tool |
+|---|---|
+| Reducer logic | `TestStore` (TCA built-in) |
+| UI snapshots | `swift-snapshot-testing` (pointfreeco) |
+| Integration | `XCTest` + ephemeral `ModelContainer` |
+| HealthKit flows | Mocked `HealthKitClient.test` impl with scripted samples |
+| StoreKit flows | StoreKit Configuration files (`.storekit`) for local IAP testing |
+| End-to-end (full app UI) | **XCUITest** (`PixfinUITests/`) on the iOS Simulator — drives the real built app through the accessibility tree (§10.1) |
+
+**Coverage targets:**
+- Every reducer has 80%+ branch coverage
+- Every dependency has a `Test` implementation that's deterministic
+- Critical user flows (onboarding, first tank, first IAP) get snapshot tests at every breakpoint
+- Snapshot tests run across **iPhone + iPad size classes** AND **light + dark color schemes** (per Features §3.18 and Stack §3.4) — full device-mode matrix per view
+
+**No real network in tests.** Everything is local + mocked.
+
+### 10.1 End-to-end UI tests — XCUITest
+
+Full-app UI tests run on the **iOS Simulator** via **XCUITest** — an Xcode UI Testing Bundle target, `PixfinUITests/`. This is the third testing layer: `TestStore` covers reducer *logic*, snapshot tests cover *rendered* views in isolation, and XCUITest drives the **real, fully-composed app** end-to-end through the iOS **accessibility tree**. The per-feature *authoring* conventions (the `AccessibilityID` registry, what to tag, scenario coverage) live in Conventions §13.5.
+
+- **Target + test plan.** `PixfinUITests` is an Xcode target (not an SPM `.testTarget`), bundle id `app.rjlabs.pixfin.uitests`, xcconfig-driven like every other target. It runs under its own plan, `Tests/UITests.xctestplan` — a *second* plan on the Pixfin scheme, with `AllTests` (the fast unit/snapshot plan) staying default. **Run via Product → Test Plan → UITests, then ⌘U.** Keeping UI tests in their own plan keeps the slow, simulator-bound suite out of the fast feedback loop.
+- **It builds the app.** XCUITest builds + launches the app under test itself (`TEST_TARGET_NAME = Pixfin`), so a run always reflects the current Debug source — no stale-install footgun.
+- **SpriteKit is invisible.** The `TankScene` is custom-drawn (not in the accessibility tree), so the creature / water / steps bars can't be asserted directly — expose the SwiftUI controls *overlaying* the scene with identifiers, or assert via a screenshot. The scene animates forever; never wait on it settling.
+- **Determinism — the DEBUG launch hooks.** Two complementary mechanisms:
+  - **`UserDefaults` flags → the argument domain, with one catch.** `-flag NO` in `launchArguments` lands in `NSArgumentDomain` (the highest-precedence `UserDefaults` domain `@Shared(.appStorage(...))` reads) and resolves to the flag's **`false` default** reliably — no app code. But it **can't coerce a Bool `true`** (the string `YES` doesn't round-trip back into a Bool), so forcing a flag *off* is argument-domain, forcing it *on* is app-side. Onboarding forces `hasSeenOnboarding=false` (first-launch) this way.
+  - **App-Group state + Bool-`true` → `UITestLaunchArgument`.** The argument domain can't reach the file-backed App-Group slices (`currentTank`, `lifetimeTanksStarted`, `iapEntitlements`). `UITestLaunchArgument` (in `SharedUI`, the contract both sides share) names the DEBUG flags; `AppLaunch.bootstrap()` applies them before `RootFeature` reads anything: `completeOnboarding` (direct `hasSeenOnboarding = true`), `resetTankState` (clear the tank slices → empty Tank), `premiumEntitlement` (unlock premium). More flags (e.g. hiding the DEBUG step buttons) slot in the same way. `PixfinUITestCase.launch(onboardingSeen:resetTankState:premium:)` wraps the flag-setting test-side.
+  - **Premium — seed *and* swap the mock.** `premiumEntitlement` seeds `@Shared(.iapEntitlements) = .lifetime` immediately (no "not premium" frame) **and** `prepareDependencies`-swaps `MockSubscriptionServicePaidLifetimeTier`, so `AppFeature`'s async StoreKit reconcile re-derives `.lifetime` rather than overwriting the seed with the simulator's empty `currentEntitlements`. (`prepareDependencies` must run *first* in `bootstrap`, before any `@Dependency` resolves.)
+  - **DEBUG mocks the system-permission services.** `MockHealthKitService` + `MockNotificationsService` (the `#if DEBUG` `liveValue`s, §2.4) return `true` from `requestAuthorization()` with **no OS dialog** — the live dialogs are non-deterministic (their outcome lives in system TCC state), so any test tapping a real permission CTA depends on the mock.
+- **Target deps + shared helpers.** The target links only **`SharedUI`** (for `AccessibilityID` *and* `UITestLaunchArgument` — the app↔test contract) and **`Models`** (domain enums like `SpeciesTheme`) — nothing else from the app. Selectors are the type-safe constants (`app.buttons[AccessibilityID.Onboarding.conceptNext]`), so a renamed value is a *build error*, not a silent mismatch. Repetitive plumbing lives in a base **`PixfinUITestCase`** (owns the `XCUIApplication`, the deterministic `launch(...)`, `tapButton` that scrolls-into-view) — **not** `AppTesting`, which is in-process `withDependencies` support for unit/snapshot tests that a black-box UI target can't use.
+- **Accessibility audit available.** XCUITest can run `try app.performAccessibilityAudit()` per screen (contrast / hit-target / clipping / Dynamic Type) — a check no black-box runner offers. (Currently off on onboarding pending a contrast triage.)
+- **VoiceOver is verified manually.** XCUITest reads the accessibility *tree* (confirming labels / identifiers exist and controls are reachable) but runs with VoiceOver **off** — it can't check the VoiceOver *experience* (heading navigation, focus movement on screen change, spoken order). Audit those with the **Accessibility Inspector** (Xcode → Open Developer Tool) and on-device VoiceOver; the authoring conventions are in Conventions §6.9.
+
+---
+
+## 11. Observability
+
+| | |
+|---|---|
+| Analytics | TelemetryDeck (privacy-respecting, GDPR-friendly, free tier) |
+| Crash reporting | Sentry (free tier) |
+| Logging | `OSLog` with subsystem `app.rjlabs.pixfin` |
+| Performance | Instruments + MetricKit for production telemetry |
+
+**TelemetryDeck setup:** the SDK is initialized by the live `AnalyticsService` (in the `Analytics` target) through a `TelemetryDeckAnalyticsProvider`, which forwards each `AnalyticsCommand` as a TelemetryDeck signal (events by id, screens funnelled through one `screen_view` signal). It runs on both the iOS app and the watch app (each builds `Analytics`; the watch fires a `watch` screen view and a `watch_log_delivered` event). The app id is defined once as `TELEMETRYDECK_APP_ID_PROD` in `Shared.xcconfig`; each target's `Release.xcconfig` sets `TELEMETRYDECK_APP_ID = $(TELEMETRYDECK_APP_ID_PROD)`, while `TELEMETRYDECK_APP_ID` is empty by default. It's bridged into each target's `Info.plist` as `TelemetryDeckAppID` and read at runtime. Debug builds register only the `ConsoleAnalyticsProvider` and never start TelemetryDeck; Release starts it only when the id is present. The app id is a public client identifier embedded in the binary, not a secret.
+
+**Sentry setup:** crash reporting is started at launch by `CrashReporter.start()` (in `AppDependencies`), invoked on iOS via `AppLaunch.bootstrap()` (the `Root` product, from the `UIApplicationDelegate`) and on watchOS via `WatchLaunch.bootstrap()` (the `WatchUI` product, from `PixfinWatchApp.init()`) — each app target links only its top package product, so the entry points never import the SDK directly. The production DSN is defined once as `SENTRY_DSN_PROD` in `Shared.xcconfig` (assembled with a `$(SENTRY_DSN_SLASH)` variable because xcconfig treats a literal `//` as the start of a comment); each target's `Release.xcconfig` sets `SENTRY_DSN = $(SENTRY_DSN_PROD)`, while `SENTRY_DSN` is empty by default so Debug builds never report. It's bridged into each target's `Info.plist` as `SentryDSN` (the app and watch each ship a partial Info.plist for the key) and read at runtime. `sendDefaultPii` is off and HealthKit data is never sent. The DSN is a public client ingestion key, not a secret.
+
+**Privacy stance:**
+- No PII collected. Ever.
+- Analytics events are anonymous and aggregated (`tank_completed`, `iap_purchased`, etc.).
+- App Tracking Transparency: not required (no IDFA usage).
+- Privacy nutrition label: "Data Not Collected" preferred. If we add anything, it's the bare minimum for crash reporting.
+
+---
+
+## 12. Conventions
+
+### 12.1 Naming conventions
+- Reducers: `*Feature` (e.g. `TankFeature`)
+- Views: `*View` for SwiftUI, `*Scene` for SpriteKit
+- Dependencies: `*Client` (e.g. `HealthKitClient`)
+- TCA actions: nested enum, namespaced (`.tank(.creatureTapped(id))`, `.alert(.dismissed)`)
+- Creature image assets: `<Species.id>-{hero | <GrowthStage.id> | photo}`, all kebab-case, `Species.id` / `GrowthStage.id` used verbatim (full contract in §5.3.1)
+
+### 12.2 File layout per feature
+
+Each feature is its own SPM target under `Sources/`. The folder and SPM target name drop the `Feature` suffix; the reducer type and Swift file names keep it (per §12.1):
+
+```
+Sources/Tank/
+├── TankFeature.swift          // reducer (State, Action, Reducer body) — internal types stay `internal`
+├── TankFeature+State.swift    // state extension if it gets large
+├── TankFeature+Action.swift   // action extension if it gets large
+├── TankFeature+Effects.swift  // effect helpers
+├── TankView.swift             // SwiftUI entry — `public` so the parent target can mount it
+├── Views/
+│   └── ...subviews
+└── Resources/                 // optional — only if the feature owns a String Catalog or asset
+    └── Tank.xcstrings
+```
+
+Public API surface is intentionally narrow: only the `Reducer` type and its top-level `View` are `public`. State / Action are `public` because parents need to compose them, but their stored properties stay `internal` (or `package` once that becomes ergonomic).
+
+Tests live in a sibling test target whose folder name also drops the suffix:
+
+```
+Tests/TankTests/
+├── TankFeatureTests.swift
+└── __Snapshots__/
+```
+
+---
+
+## 13. External Swift Packages
+
+Pinned in the root `Package.swift` and made available to internal targets that declare them as dependencies (e.g., every feature target depends on `ComposableArchitecture`; the `Analytics` target depends on TelemetryDeck via its live `AnalyticsProvider`; `AppDependencies` depends on Sentry (gated to iOS + watchOS via a platform condition)):
+
+| Package | Purpose |
+|---|---|
+| [pointfreeco/swift-composable-architecture](https://github.com/pointfreeco/swift-composable-architecture) | TCA framework |
+| [pointfreeco/swift-sharing](https://github.com/pointfreeco/swift-sharing) | Persistence + cross-target shared state (`@Shared`) |
+| [pointfreeco/swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) | Snapshot tests |
+| [pointfreeco/swift-dependencies](https://github.com/pointfreeco/swift-dependencies) | Dependency injection (TCA dep) |
+| [TelemetryDeck/SwiftSDK](https://github.com/TelemetryDeck/SwiftSDK) | Analytics |
+| [getsentry/sentry-cocoa](https://github.com/getsentry/sentry-cocoa) | Crash reporting |
+
+**No Firebase. No AdMob. No ad-network SDK of any kind.** Pixfin is permanently ad-free (per Features §4 and §5 principle 6), so the entire Google Mobile Ads + UMP + ATT surface is omitted from the dependency graph.
+
+---
+
+## 14. Security posture
+
+- **Keychain** for any sensitive data (none expected in v1; placeholder for future auth).
+- **App Transport Security**: enforced default (HTTPS only).
+- **Third-party SDKs are minimized:** TelemetryDeck (anonymous analytics) and Sentry (crash reporting). No advertising SDKs, no social SDKs, no Firebase, no third-party authentication.
+- **No advertising, no tracking, no IDFA access.** Pixfin is permanently ad-free (per Features §4). No AdMob, no UMP, no ATT prompt. App Store Privacy Nutrition Label declares "Data Not Used to Track You."
+- **No remote configuration.** All app behavior is hardcoded in the binary. No remote feature flags, no remote A/B tests, no remote kill switches. Eliminates network-dependent config-failure modes, reduces attack surface, and keeps the app fully functional offline. Behavior changes ship via App Store updates only.
+- **HealthKit data is never sent to analytics, crash reporting, or any other third party.** Stays on-device or in the user's own iCloud (CloudKit private database).
+- **IAP receipts**: validated on-device via StoreKit 2 — no receipt-validation server.
+
+---
+
+## 15. Open questions / decisions to revisit
+
+- [x] **In-app review prompt timing** (RESOLVED): fire `SKStoreReviewController.requestReview()` after the user's first tank completion AND ≥3 active days since install. Debounce to play after the gallery save animation completes — don't interrupt the celebration moment. Subsequent prompts: at the 5th tank completion (≥30 active days since install), then on the 1-year install anniversary. Apple rate-limits to 3 prompts per 365-day window automatically.
+
+- [x] **CloudKit sync** (DONE): implemented, verified on a real device, and the `MirroredValue` schema is deployed to Production. The five irreplaceable slices (`currentTank`, `hydrationLog`, `galleryRecords`, `daysActive`, `lifetimeTanksStarted`) mirror to the user's private DB in RELEASE and restore on launch; DEBUG persists the same slices locally. See §5.2 for the implementation. Open follow-ups: continuous account observation + a sync-status UI (both optional polish), and mirroring `userSettings` / `soundEnabled`.
+
+---
+
+## 16. Release automation (fastlane)
+
+TestFlight builds are cut by a single **fastlane** lane — `fastlane beta` — that bumps the build number, commits it, archives a Release build, and uploads to App Store Connect. It is **local and on-demand**: there is no CI server, so the solo-dev workflow runs it from the project root when a build is ready. fastlane is installed via **Homebrew** (`brew install fastlane`), which bundles its own modern Ruby — independent of the deprecated macOS system Ruby — so it stays current and runs simply as `fastlane beta`.
+
+### 16.1 The `beta` lane
+
+Four steps, in order (`fastlane/Fastfile`):
+
+1. **Bump** `CURRENT_PROJECT_VERSION` in `App/Configs/Shared.xcconfig` by 1.
+2. **Commit** only that file, message `Bump build number to <N>`.
+3. **Build** a Release archive — `build_app` with `export_method: "app-store"`, `clean: true`, scheme `Pixfin`, workspace `RJLabs.iOS.Pixfin.xcworkspace`.
+4. **Upload** to TestFlight — `upload_to_testflight`, `skip_waiting_for_build_processing: true` (uploads and returns; App Store Connect finishes processing in the background).
+
+The lane is **release-only — it does not run the test suite** (TestStore / snapshot / XCUITest stay in Xcode per the dev workflow, §10). The order is bump→commit→build→upload by design: the commit records exactly what shipped. A build or upload failure *after* the commit just means the next run bumps again — build-number gaps are harmless to TestFlight.
+
+> **Directory gotcha (encoded in the Fastfile).** fastlane runs lanes with the working directory set to the `fastlane/` folder, *not* the repo root. Raw `File` / `git` paths — the xcconfig edit and `git_commit` — are resolved against the project root (the `fastlane/` parent) via a `project_root` helper; only gym's auto-detected workspace is repo-root-relative for free.
+
+### 16.2 Build number lives in the xcconfig — every Apple target inherits it
+
+The build number is **`CURRENT_PROJECT_VERSION` in `App/Configs/Shared.xcconfig`**, not the pbxproj or an `Info.plist` — so the stock `increment_build_number` / agvtool actions don't apply, and the lane edits the xcconfig text directly. Every Apple target (**App, Widget, Watch, WatchWidget**) declares `CURRENT_PROJECT_VERSION = $(CURRENT_PROJECT_VERSION)` in its pbxproj build settings, inheriting that one shared value, so all four `CFBundleVersion`s move together on every bump.
+
+**This is load-bearing for upload.** App Store Connect rejects a build whose app-extension `CFBundleVersion` differs from its parent app's — *"The CFBundleVersion of an app extension ('1') must match that of its containing parent app ('9')."* A target left at Xcode's hardcoded default (`CURRENT_PROJECT_VERSION = 1`) breaks this, because a pbxproj value overrides the xcconfig. (`WatchWidget` shipped with that default and had to be pointed back at `$(CURRENT_PROJECT_VERSION)`.) The `PixfinUITests` target intentionally stays at `1` — a test bundle is never embedded or uploaded, so it can't trip the check.
+
+### 16.3 Auth — App Store Connect API key, no secrets in the repo
+
+Upload authenticates with an **App Store Connect API key** — a *team* key with the **App Manager** role (least privilege that still covers build upload + TestFlight management). The lane (`app_store_connect_api_key`) reads three values from the environment:
+
+| Env var | Value |
+|---|---|
+| `ASC_KEY_ID` | key id (also the `.p8` filename suffix) |
+| `ASC_ISSUER_ID` | issuer id (top of the API Keys page) |
+| `ASC_KEY_FILEPATH` | absolute path to `AuthKey_<id>.p8` |
+
+They're supplied through a **gitignored `fastlane/.env`**, which fastlane auto-loads every run — no `export` needed. The `.p8` itself lives **outside the repo** (`~/.appstoreconnect/`); `.gitignore` additionally covers `*.p8` and `.env` as a backstop. No credential is ever committed, consistent with §14's secrets posture. (Apple-ID auth is the documented fallback in the Fastfile header.)
+
+### 16.4 Files + environment
+
+| File | Role |
+|---|---|
+| `fastlane/Fastfile` | the `beta` lane + the `bump_build_number!` / `project_root` helpers |
+| `fastlane/Appfile` | `app_identifier` = `app.rjlabs.pixfin` (the Release bundle id) |
+| `fastlane/.env` | gitignored credentials (Key ID + key path pre-filled; Issuer ID pasted in) |
+
+**Install:** `brew install fastlane`. Homebrew's formula bundles its own Ruby 3.x, so fastlane stays on the latest release and is independent of the deprecated macOS system Ruby (2.6) — no Bundler, no Gemfile.
+
+---
+
+## 17. Source
+
+This stack reflects:
+- TCA architecture mandate (user requirement, 2026-04-25)
+- Feature requirements documented in `Features`
+- iOS dev experience profile (10 years Swift, senior level — per user memory)
+- Design principles in §5 of `Features`
+
+Update this document whenever an architectural decision changes — don't let it drift from the actual codebase.
+
+
+---
+
+# Part III: Conventions
+
+> Conventions every feature in Pixfin must follow. Pair this with Stack §4 (per-feature SPM targets) and §12 (naming conventions).
+
+---
+
+## 1. The five rules
+
+Every feature in Pixfin must obey these. The rest of the document explains how.
+
+1. **Stored properties in `State` are `internal` (default access).** Sibling features in the same package can read but only the reducer body inside the feature mutates them. Tests reach state directly via `@testable import`. No `fileprivate` wall — it broke `TestStore`'s exhaustive `send/receive { $0.foo = ... }` style without buying real encapsulation, since cross-feature isolation already comes from per-feature SPM targets (Stack §4).
+2. **A parent never writes to child state directly.** It calls a `mutating` reduce method the child exposes, or it presents/dismisses the child via `@Presents`. Convention, enforced in code review — the access modifier alone doesn't stop it.
+3. **A child talks to its parent only through `case delegate(Delegate)`.** Children never import or read parent state. Delegate cases name *what happened* in the child's vocabulary, not what the parent should do.
+4. **Navigation stacks are their own feature.** A `*NavigationStackFeature` owns a `Path` enum + the root feature's state, and is the only place that intercepts cross-screen delegate actions.
+5. **Side effects live in `@Dependency` clients** — `*Repository` for data, `*Mapper` for translation, `*Service` for orchestration of platform APIs. Reducers never call them inline; they always go through `.run`.
+
+---
+
+## 2. Anatomy of a feature
+
+Every feature is one Swift file: `<Name>Feature.swift`. It declares one `@Reducer` struct containing `State`, `Action`, optionally `Delegate`, the `@Dependency` declarations, and the `body`. The accompanying SwiftUI `View` lives in the same file (`<Name>View`). Split into `+State` / `+Action` extensions only when the file passes ~600 lines.
+
+```swift
+import ComposableArchitecture
+import SwiftUI
+
+@Reducer
+struct WaterLogFeature {
+
+    @ObservableState
+    struct State: Hashable {
+        // 1. Identity / configuration — let
+        let entryDate: Date
+
+        // 2. Loaded data — var
+        var todaysEntries: [HydrationEntry]
+        var isLoading: Bool
+
+        // 3. Editable form fields — var
+        var draftAmountML: Int
+        var isAmountValid: Bool
+
+        // 4. Presented children — @Presents var
+        @Presents var paywall: PaywallFeature.State?
+
+        // 5. Inline alerts — embedded reducers
+        var errorAlert = ErrorAlert.State()
+
+        // 6. Derived/computed
+        var canSave: Bool { isAmountValid && draftAmountML > 0 }
+
+        // 7. The init is the public surface for parent construction
+        init(entryDate: Date = Date()) {
+            self.entryDate = entryDate
+            self.todaysEntries = []
+            self.isLoading = false
+            self.draftAmountML = 0
+            self.isAmountValid = true
+        }
+
+        // 8. Validation lives on State, called from the reducer
+        mutating func validate() {
+            isAmountValid = draftAmountML > 0 && draftAmountML <= 5_000
+        }
+    }
+
+    enum Action: BindableAction, Sendable {
+        case binding(BindingAction<State>)
+        case errorAlert(ErrorAlert.Action)
+        case paywall(PresentationAction<PaywallFeature.Action>)
+
+        case onLoad
+        case load
+        case loadComplete(Result<[HydrationEntry], Error>)
+        case save
+        case saveComplete(Result<HydrationEntry, Error>)
+
+        case delegate(Delegate)
+    }
+
+    enum Delegate: Equatable {
+        case saved(HydrationEntry)
+        case dismissed
+    }
+
+    @Dependency(\.hydrationRepository) var hydrationRepository
+
+    var body: some ReducerOf<Self> {
+        BindingReducer()
+        Scope(state: \.errorAlert, action: \.errorAlert) { ErrorAlert() }
+
+        Reduce { state, action in
+            switch action {
+            case .onLoad, .load:
+                state.isLoading = true
+                return .run { [date = state.entryDate] send in
+                    await send(.loadComplete(
+                        Result { try await hydrationRepository.entries(on: date) }
+                    ))
+                }
+
+            case .loadComplete(.success(let entries)):
+                state.isLoading = false
+                state.todaysEntries = entries
+                return .none
+
+            case .loadComplete(.failure(let error)):
+                state.isLoading = false
+                return .send(.errorAlert(.show(
+                    title: L10n.Common.Error.failedToLoad,
+                    message: error.localizedDescription
+                )))
+
+            case .save:
+                state.validate()
+                guard state.canSave else { return .none }
+                state.isLoading = true
+                return .run { [date = state.entryDate] send in
+                    await send(.saveComplete(
+                        Result { try await hydrationRepository.add(on: date) }
+                    ))
+                }
+
+            case .saveComplete(.success(let entry)):
+                state.isLoading = false
+                return .send(.delegate(.saved(entry)))
+
+            case .saveComplete(.failure(let error)):
+                state.isLoading = false
+                return .send(.errorAlert(.show(
+                    title: L10n.Common.Error.saveFailed,
+                    message: error.localizedDescription
+                )))
+
+            default:
+                return .none
+            }
+        }
+        .ifLet(\.$paywall, action: \.paywall) { PaywallFeature() }
+    }
+}
+```
+
+The view goes immediately below the reducer in the same file. Keep it `internal` (or `public` for parents to mount it — see §11).
+
+---
+
+## 3. State: `internal` (default), with conventions instead of access walls
+
+> **Stored properties in `State` are unmarked (default `internal`).** Cross-feature isolation comes from per-feature SPM targets (Stack §4) — sibling features can't `import OnboardingFeature` unless it's in their `dependencies:` list. We rely on the package boundary, not on `fileprivate`, for isolation.
+
+Why default access (and not `fileprivate`):
+- **`TestStore` exhaustive testing works.** Closures like `await store.send(.foo) { $0.bar = 1 }` need write access to State stored properties. `fileprivate` silently breaks this; tests have to fall back to `exhaustivity = .off` + `#expect(store.state.x == ...)` spot-checks, which is strictly weaker.
+- **`@testable import` reaches state directly.** No need for a parallel layer of "test-only read accessors" duplicating every property under a different name.
+- **The package boundary is the real wall.** A feature target only exports `public` symbols, so anything `internal` (the State stored properties) is invisible to other targets regardless. Adding `fileprivate` on top is a second wall *inside* the same module, which only blocks the reducer's own tests and view layer — exactly the consumers that *should* see the state.
+- **Refactor safety still holds.** Renaming an `internal` property only ripples within the same target; cross-target uses are blocked by the target boundary.
+
+Example — a detail feature loads its model, exposes form fields, and presents a child sheet:
+
+```swift
+@ObservableState
+struct State: Hashable {
+    let tankId: UUID
+    var tank: Tank?
+    var mode: ScreenMode
+    var isCompleted: Bool
+    // ...
+    var name: String
+    var startedAt: Date
+    @Presents var paywall: PaywallFeature.State?
+}
+```
+
+**The conventional surface on `State`:**
+- `public init(...)` — used by the parent to construct child state from another target
+- `public mutating` methods (see §4) — used by the parent to apply small edits to the child without going through an action round-trip
+- `public func` methods that return `Effect<Action>` (see §4) — used by the parent to ask the child to do work
+- Stored properties stay `internal` (unmarked). They're reachable inside the feature target (reducer body, view, tests) but invisible from sibling features.
+
+**Convention layered on top of the compiler:**
+- The reducer body is the only place that mutates state. Don't write a `mutating` helper on `State` just because you can — actions are the contract.
+- Parents that need to push values into child state go through hand-picked `mutating reduce(...)` methods (§4), never raw property writes.
+- These are code-review rules, not compiler rules. The fileprivate wall used to enforce convention #1 mechanically, but it broke testing in exchange — net negative.
+
+---
+
+## 4. Parent → child mutation: `mutating` reduce methods, not direct writes
+
+When a parent needs to push a value into already-presented child state — for example, a navigation pop returning a `Theme` selection to a `TankFeature` form — the parent **does not** write to `state.path[id:].tankDetails.theme = theme` directly. The child's stored properties live in a different SPM target; cross-target writes aren't part of the public API surface. Even within a single target, raw property pokes from the navigation feature into a presented child's state are forbidden by convention.
+
+Instead, the child publishes a small `mutating func reduce(...)` on `State` for the specific edit the parent is allowed to make:
+
+```swift
+@ObservableState
+struct State: Hashable {
+    var theme: Theme?
+    // ...
+
+    public mutating func reduce(theme: Theme?) {
+        self.theme = theme
+    }
+}
+```
+
+The parent calls it from its own reducer:
+
+```swift
+// In TankNavigationStackFeature
+case .path(.element(let id, action: .themePicker(.delegate(.selected(let theme))))):
+    state.path.pop(from: id)
+    guard let lastId = state.path.ids.last else { return .none }
+    state.path[id: lastId, case: \.tankDetails]?.reduce(theme: theme)
+    return .none
+```
+
+Same shape for "ask the child to fetch":
+
+```swift
+@ObservableState
+struct State: Hashable {
+    // ...
+    func fetch() -> Effect<GalleryListFeature.Action> {
+        .merge(.send(.loadStats), .send(.fetch))
+    }
+    func refreshEntitlement() -> Effect<GalleryListFeature.Action> {
+        .send(.refreshEntitlement)
+    }
+}
+```
+
+Parent invocation:
+
+```swift
+case .settings(.path(.element(_, action: .subscription(.delegate(.subscribed))))):
+    state.gallery.path = .init()
+    return state.gallery.gallery.fetch().map { .gallery(.gallery($0)) }
+```
+
+**Rules of thumb:**
+- The reduce method takes only the values being applied — never the whole parent's state, never the action.
+- Name it after *what changes* (`reduce(address:)`, `reduce(contract:)`), not after the trigger.
+- Returning `Effect<Self.Action>` is fine; the parent maps it into its own action space.
+- Do **not** add a generic `mutating func reduce(_ apply: (inout Self) -> Void)`. That defeats the encapsulation.
+
+---
+
+## 5. Child → parent communication: the `Delegate` action
+
+> A child feature has exactly one channel to its parent: `case delegate(Delegate)`. Anything else couples the two and prevents per-feature SPM extraction.
+
+The pattern:
+
+```swift
+enum Action: BindableAction, Sendable {
+    case binding(BindingAction<State>)
+    // ... internal actions ...
+    case delegate(Delegate)
+}
+
+enum Delegate: Equatable {
+    case saved(HydrationEntry)
+    case dismissed
+    case deleted
+}
+```
+
+The reducer emits delegate cases from leaf success/failure paths and **never handles them itself** — only the parent does.
+
+```swift
+case .saveComplete(.success(let entry)):
+    state.isLoading = false
+    return .send(.delegate(.saved(entry)))
+
+case .deleteComplete(.success):
+    state.isLoading = false
+    return .send(.delegate(.deleted))
+```
+
+The parent listens at the presentation seam:
+
+```swift
+// In TankFeature, after presenting the paywall
+.ifLet(\.$paywall, action: \.paywall) { PaywallFeature() }
+
+// In the reduce body
+case .paywall(.presented(.delegate(.subscribed))):
+    state.paywall = nil
+    state.themePicker = .init()
+    return .merge(.send(.refreshEntitlement), .send(.loadGatedThemes))
+```
+
+**Naming `Delegate` cases — non-negotiable rules:**
+- **Past-tense or noun phrases that name an event.** ✅ `saved(Entry)`, `deleted`, `subscribed`, `themeChanged`. ❌ `closeAndRefreshList`, `tellParentToOpenPaywall`.
+- **Speak the child's vocabulary, not the parent's.** The child does not know which parent presents it; multiple parents may. `PaywallFeature.Delegate.subscribed` works for `ThemePickerFeature` and for `SettingsFeature` alike.
+- **Carry just enough payload to be useful.** Pass the saved entity if downstream consumers will use it; pass nothing if a re-fetch is cheaper than a stale snapshot.
+- **`Delegate: Equatable`**, never `Sendable`-only. Equatability lets `TestStore.receive(\.delegate.saved)` work cleanly.
+
+**Side rule — the `@Presents` dismiss-after-delegate dance.** When the parent reacts to a delegate, it usually also needs to dismiss the child. Do this explicitly and synchronously by setting the optional to `nil`:
+
+```swift
+case .paywall(.presented(.delegate(.subscribed))):
+    state.paywall = nil          // ← dismiss
+    state.themePicker = .init()  // ← present next
+    return .merge(...)
+```
+
+Don't rely on the child to dismiss itself by sending `.delegate(.dismissed)` and hoping the parent gets there. For navigation-stack flows (e.g. a pushed sheet emits `.delegate(.deleted)`), the parent both pops and applies the change in one place — see §7.
+
+---
+
+## 6. Bindings: `BindableAction` + `BindingReducer`, not manual `Binding(get:set:)`
+
+> When a SwiftUI view drives state — text fields, toggles, date pickers, sheets dismissed by setting an item to `nil`, alerts driven by a `String?` error message — wire it through TCA's binding pipeline. **Never** construct `Binding(get:set:)` by hand inside the view. The manual form bypasses the reducer's binding pipeline, makes tests asymmetric, and silently breaks under `@ObservableState`.
+
+### 6.1 The pattern
+
+Three pieces work together:
+
+1. **`Action: BindableAction`** with `case binding(BindingAction<State>)` at the top of the enum.
+2. **`BindingReducer()` at the start of `body`** — applies all binding writes to state automatically.
+3. **`@Bindable var store` in the view** — projects each `State` property into a `Binding<T>` via `$store.<property>`.
+
+```swift
+@Reducer
+struct WaterLogFeature {
+
+    @ObservableState
+    struct State: Hashable {
+        var draftAmountML: Int
+        var notes: String
+        var isReminderOn: Bool
+        var pickedDate: Date
+        // Optional fields drive sheet/alert presentation:
+        var errorMessage: String?
+        var selectedEntry: HydrationEntry?
+    }
+
+    enum Action: BindableAction, Sendable {
+        case binding(BindingAction<State>)
+        case save
+        // ...
+    }
+
+    var body: some ReducerOf<Self> {
+        BindingReducer()              // ← required for binding writes to mutate state
+
+        Reduce { state, action in
+            switch action {
+            case .binding:
+                return .none           // ← binding mutations already applied; usually no-op
+
+            case .save:
+                // ...
+            }
+        }
+    }
+}
+
+struct WaterLogView: View {
+
+    @Bindable var store: StoreOf<WaterLogFeature>
+
+    var body: some View {
+        Form {
+            TextField("Notes", text: $store.notes)
+            Toggle("Reminder", isOn: $store.isReminderOn)
+            DatePicker("When", selection: $store.pickedDate)
+        }
+    }
+}
+```
+
+Setting `$store.notes = "x"` from SwiftUI fires `.binding(.set(\.notes, "x"))`. `BindingReducer()` applies it to `state.notes`. No round-trip `case notesChanged(String)` action needed.
+
+### 6.2 Optional state for sheets — pass `$store.<optional>` to `.sheet(item:)`
+
+`@ObservableState var item: T?` plus `@Bindable var store` makes the optional binding presentation-ready. **Do not** wrap it in a manual `Binding(get:set:)` to convert to a Bool.
+
+```swift
+.sheet(item: $store.selectedSpecies) { species in
+    SpeciesDetailScreen(species: species)
+}
+```
+
+When the user dismisses the sheet, SwiftUI sets the binding to `nil` → fires `.binding(.set(\.selectedSpecies, nil))` → `BindingReducer()` applies → `state.selectedSpecies = nil`. No `.dismissed` action, no manual closure plumbing.
+
+### 6.3 Alerts — embed the `ErrorAlert` reducer from `SharedUI`
+
+For modal alerts (anything driven by a failure path), do **not** model the error as `var errorMessage: String?` and bridge it to `Binding<Bool>` via a hand-rolled `isPresent()` extension. That pattern relocates the manual `Binding(get:set:)` instead of removing it, and it doesn't compose.
+
+Instead, embed the reusable [`ErrorAlert`](../Sources/SharedUI/ErrorAlert.swift) reducer from `SharedUI`. It owns its own `@Presents var alert: AlertState<...>?` and exposes a single `.show(title:message:)` action — failure paths just send to it.
+
+**State + Action wiring:**
+
+```swift
+import SharedUI
+
+@Reducer
+struct WaterLogFeature {
+
+    @ObservableState
+    struct State: Hashable {
+        // ... feature fields ...
+        var errorAlert = ErrorAlert.State()
+    }
+
+    enum Action: BindableAction, Sendable {
+        case binding(BindingAction<State>)
+        case save
+        case saveComplete(Result<HydrationEntry, Error>)
+        case errorAlert(ErrorAlert.Action)
+        case delegate(Delegate)
+    }
+
+    var body: some ReducerOf<Self> {
+        BindingReducer()
+        Scope(state: \.errorAlert, action: \.errorAlert) { ErrorAlert() }
+
+        Reduce { state, action in
+            switch action {
+            case .saveComplete(.failure(let error)):
+                state.isLoading = false
+                return .send(.errorAlert(.show(
+                    title: String(localized: "WaterLog.Error.Title", bundle: .module),
+                    message: error.localizedDescription
+                )))
+
+            case .errorAlert:
+                return .none
+
+            // ...
+            }
+        }
+    }
+}
+```
+
+**View wiring** — single line, no manual binding:
+
+```swift
+.alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
+```
+
+`ErrorAlert` itself owns the OK button copy (localized in `SharedUI`'s `Localizable.xcstrings` as `Common.Alert.OK`), the `@Presents` plumbing, and the `.alert(.dismiss)` / `.alert(.presented(.ok))` paths that nil-out the alert state. Features just send `.errorAlert(.show(...))` and forget.
+
+**Confirmation- and delete-style alerts** follow the same pattern — when those primitives ship in `SharedUI` (mirroring [PhotoCRM's `ConfirmationAlert` / `DeleteAlert`](../../RJTech.iOS.PhotoCRM/App/Sources/Common/Alert/)), embed them the same way. Don't roll one-off `Binding(get:set:)` per feature.
+
+### 6.4 Observing specific bindings in the reducer
+
+When the reducer needs to react to a specific binding write — for example, validating a text field as the user types — pattern-match the keypath:
+
+```swift
+Reduce { state, action in
+    switch action {
+    case .binding(\.title):
+        // user mutated `title` — re-validate
+        if state.title.nonEmptyOrWhitespace != nil {
+            state.isTitleValid = true
+        }
+        return .none
+
+    case .binding:
+        return .none
+
+    case .save:
+        // ...
+    }
+}
+```
+
+`case .binding(\.title)` matches only when the binding action targets the `title` keypath. Other binding writes fall through to the catch-all `case .binding`. This keeps validation logic in the reducer rather than scattered across the view.
+
+### 6.5 Anti-patterns
+
+- ❌ **Manual `Binding(get: { store.foo }, set: { ... store.send(.fooChanged($0)) })`.** Use `$store.foo` plus `BindingReducer()`. The manual form bypasses the binding pipeline, makes tests asymmetric, and breaks under `@ObservableState`.
+- ❌ **Custom `case fooDismissed` action whose only job is `state.foo = nil`.** Drop the action; `BindingReducer()` already handles nil-out via `.binding(.set(\.foo, nil))`. The custom action is redundant noise.
+- ❌ **Hand-rolled `Binding<Wrapped?>.isPresent()` extension** to bridge optional state to a Bool binding for `.alert(isPresented:)`. Use the [`ErrorAlert`](../Sources/SharedUI/ErrorAlert.swift) reducer from `SharedUI` (§6.3) — it owns the binding plumbing once, in one place, and composes via `Scope` + `.alert($store.scope(...))`. The extension just relocates the manual `Binding(get:set:)` rather than removing it.
+- ❌ **Forgetting `BindingReducer()` in `body`.** Without it, binding writes never reach state — bindings appear "frozen" at runtime. `BindingReducer()` must be the first reducer in the body composition so binding mutations apply before custom logic runs.
+- ❌ **Using `@Bindable` without `BindableAction` on the action enum.** The `$store.foo` projection is unavailable; the compiler will error. Conform `Action` to `BindableAction` and add `case binding(BindingAction<State>)`.
+
+### 6.6 Testing bindings and embedded alerts
+
+Test binding mutations exhaustively, same as any other action — using `.binding(.set(\.<keypath>, value))`:
+
+```swift
+await store.send(.binding(.set(\.title, "Hello"))) {
+    $0.title = "Hello"
+    $0.isTitleValid = true        // include any side effects of `.binding(\.title)` keypath observers
+}
+
+// Sheet dismissal driven by setting `selectedSpecies` to nil:
+await store.send(.binding(.set(\.selectedSpecies, nil))) {
+    $0.selectedSpecies = nil
+}
+```
+
+Don't introduce a `.dismissed` action just to make the test "look clean." The binding-set form is the canonical assertion and matches what SwiftUI actually fires at runtime.
+
+**For embedded `ErrorAlert`**, assert both the `.show` action and the resulting `AlertState`:
+
+```swift
+await store.receive(\.saveComplete.failure) {
+    $0.isLoading = false
+}
+await store.receive(\.errorAlert.show) {
+    $0.errorAlert.alert = AlertState {
+        TextState(WaterLogFeature.errorTitle)
+    } actions: {
+        ButtonState(role: .cancel, action: .ok) {
+            TextState(ErrorAlert.okTitle)
+        }
+    } message: {
+        TextState(error.localizedDescription)
+    }
+}
+
+// OK on the alert dismisses it:
+await store.send(.errorAlert(.alert(.presented(.ok)))) {
+    $0.errorAlert.alert = nil
+}
+```
+
+`ErrorAlert.okTitle` is `public` on the reducer — tests reach it without `@testable import`. Use `expectedErrorAlert(title:message:)` from the **`AppTesting`** package target (see §16) to construct the matching `AlertState` — don't redefine it per-feature.
+
+### 6.7 Buttons: use `Button(role:)` for system-semantic actions
+
+> When a button has a system-recognized role (close, cancel, destructive), use the role-based `Button` initializer. The system supplies the glyph, the styling, and a localized accessibility label automatically. **Never** hand-roll an `Image(systemName: "xmark")` button + `.accessibilityLabel(...)` for a close action that SwiftUI already knows how to render.
+
+The pattern:
+
+```swift
+.toolbar {
+    ToolbarItem(placement: .cancellationAction) {
+        Button(role: .close) {
+            store.send(.closeTapped)
+        }
+    }
+}
+```
+
+That's the entire close-button. SwiftUI renders the X glyph at the platform-correct size (subtly different on iPhone vs iPad), supplies the localized "Close" accessibility label across every system locale, and applies the cancel-style toolbar treatment.
+
+**The roles to know:**
+
+| Role | When to use | What SwiftUI renders |
+|---|---|---|
+| `.close` | **Sheet root only.** Fires `closeTapped → delegate(.dismissed)` in the reducer. Pushed screens never need this — see the rule below. | X glyph + system "Close" accessibility label |
+| `.cancel` | Explicit "Cancel" button in a confirmation dialog or alert. | "Cancel" text label, secondary styling |
+| `.destructive` | Buttons whose action removes data. Pixfin has none in v1 (see [feedback_no_destructive_actions](feedback_no_destructive_actions.md)) — listed for completeness. | Red text, destructive prominence |
+
+**Drop the manual `.accessibilityLabel(...)` override and its xcstrings key.** The role's system label is already localized; piling a custom `<Feature>.CTA.Close` key on top is redundant work and an extra string to maintain. Use a custom label only when the button's role differs from its visible meaning (rare).
+
+**Pushed screens never get a close button.** When a feature is presented by being pushed onto a parent's `NavigationStack` (via `Path` element or `.navigationDestination(item:)`), `NavigationStack` already supplies a system back chevron in the leading toolbar position — that *is* the dismissal affordance. Adding `Button(role: .close)` to a pushed screen creates two competing exits in the same toolbar (the system chevron + the X), which looks broken. If a screen is presented in **both** sheet and push contexts, design the screen *without* the close button and let the sheet caller wrap it: `.sheet(item:) { childStore in NavigationStack { FeatureView(store: childStore) } }` so the sheet root inherits the same back-chevron-only affordance. Single source of truth for dismissal at the screen's root step.
+
+This also means a feature presented exclusively via push doesn't need a `closeTapped` action or a `.delegate(.dismissed)` case at all — system back clears the binding (`@Presents` optional → nil, or `StackState` element popped), which TCA's `.ifLet` / `.forEach` cleans up automatically with no reducer round-trip. Don't keep `closeTapped` as dead code "for future use"; remove it and re-add when a real close button comes back.
+
+**When NOT to use `Button(role:)`:**
+
+- Pushed screens (per the rule above) — system back chevron is the close affordance.
+- Primary CTAs (e.g., "Subscribe", "Continue", "Start tank") — these are app-specific, not system-semantic. Use the standard `Button { ... } label: { Text("Feature.CTA.Continue", bundle: .module) }` form.
+- Buttons with custom artwork (sprites, gradient backgrounds) — `Button { ... } label: { ... }` so you control the label.
+- Toolbar items that hand-pick a system symbol (e.g. `share`, `info.circle`) — those don't have a `ButtonRole`, so use the standard form.
+
+**Testing.** Role-based buttons fire the same action as any other button — there's nothing role-specific to assert in `TestStore` tests. Reducer tests assert `closeTapped → delegate(.dismissed)` exactly as before. Snapshot tests pick up the new glyph automatically; refresh reference images on first run after switching to `Button(role:)`.
+
+**Migration heuristic.** Anywhere code reads:
+
+```swift
+Button {
+    store.send(.closeTapped)
+} label: {
+    Image(systemName: "xmark")
+        .font(.body.weight(.semibold))
+}
+.accessibilityLabel(Text("<Feature>.CTA.Close", bundle: .module))
+```
+
+…replace with `Button(role: .close) { store.send(.closeTapped) }` and delete the `<Feature>.CTA.Close` xcstrings entry.
+
+### 6.8 Reduce Motion
+
+> **Any feature with motion or animation must honor `accessibilityReduceMotion`.** Observe it once in the view, thread it through `State`, and gate motion in the render layer from state — never read `UIAccessibility` / `UITraitCollection` / the environment from inside a reducer or an SKScene.
+
+The flow mirrors every other external input — one-way and testable:
+
+```swift
+// View: observe the environment, forward it into the reducer.
+@Environment(\.accessibilityReduceMotion) private var reduceMotion
+// ...
+.onChange(of: reduceMotion, initial: true) { _, new in
+    store.send(.reduceMotionChanged(new))
+}
+```
+
+```swift
+// Feature: store it on State; push it into children via reduce(...),
+// the same as any other input — children never read the environment.
+case let .reduceMotionChanged(value):
+    state.reduceMotion = value
+    return .none
+```
+
+The render layer (SpriteKit scene, SwiftUI animation) reads `state.reduceMotion` and gates motion from it. The reference path is `TankView` → `TankFeature` → `CreatureSimulationFeature` → `TankScene`: the view observes the trait, the parent pushes it into the simulation child via `reduce(...)`, and the scene reads `state.reduceMotion` to suppress the step-driven parallax while the reducer-owned targets stay deterministic.
+
+**What to suppress vs. keep.** Reduce Motion targets *vection* — motion that simulates self-movement or can trigger vestibular discomfort, not animation in general:
+
+- **Suppress:** large translational moves, full-field or coherent-direction parallax / optical flow, big scale / slide / spring transitions — anything that reads as "the world is moving past you."
+- **Keep:** small, incoherent, ambient motion (subtle fades, gentle independent particles, a slow idle wiggle). The test is "could this read as self-motion," not "does this move at all."
+
+**Always preserve an equivalent non-motion representation of the same information.** If a motion conveys state or progress, suppressing it under Reduce Motion must not leave those users with *less information* — the same signal has to remain through a non-motion channel (a color / gradient / opacity shift, a bar, a label, a count). Example: the journey-progress cue is a coherent particle flow (suppressed under RM), but the keyframe-driven backdrop hue/gradient still advances with progress and the steps bar is unchanged, so RM users still perceive progress — just without the optical flow.
+
+**Testing.** Because `reduceMotion` lives on `State`, reducer tests assert the RM path deterministically (e.g. derived motion targets are identical / clamped when `reduceMotion: true`) — do this for any feature whose state derives motion. When the motion is purely render-side (an SKScene transform with no reducer-observable effect) there is no unit/snapshot surface: say so explicitly in the change and verify manually with Reduce Motion toggled both ways (Settings → Accessibility → Motion → Reduce Motion, or Xcode's Environment Overrides).
+
+**Anti-patterns:**
+
+- ❌ Reading `UIAccessibility.isReduceMotionEnabled` / `traitCollection` inside a reducer or SKScene. Thread it through `State` so it stays one-way and testable.
+- ❌ Suppressing a motion cue under Reduce Motion and leaving nothing in its place — that's an information regression, not an accessibility win.
+- ❌ Treating Reduce Motion as "disable all animation." Gentle ambient / idle motion is fine; only vection-inducing motion is in scope.
+
+### 6.9 VoiceOver / accessibility
+
+> **Every screen must read correctly under VoiceOver.** VoiceOver behaviour is determined almost entirely by the view code, so it's a per-feature authoring concern — like Reduce Motion (§6.8). The product baseline is in Features §3.11; this is the *how*.
+
+**The rules (every feature):**
+
+- **Hide decorative imagery.** A purely visual `Image(systemName:)` or piece of artwork carries nothing VoiceOver should read — mark it `.accessibilityHidden(true)`. (The animated SpriteKit scene is opaque to VoiceOver anyway; surface its *state* through the SwiftUI controls overlaying it, not the scene.)
+- **Every actionable control stays labeled — including transient states.** A native `Button` / `Toggle` with a `Text` label announces itself correctly. **Watch dynamic labels:** a button that swaps its label for a spinner while loading (`if isLoading { ProgressView() } else { Text(…) }`) goes *nameless* in that state — pin a stable name with `.accessibilityLabel(Text("…", bundle: .module))` on the **Button** (outside the label closure) so it stays announced through every state. The `.disabled` trait already conveys "busy."
+- **Selectable cells convey selection as a *trait*, not a glyph.** A picker row (theme / journey / species) marks the selected item with a visual indicator (filled circle, checkmark) — that glyph is decorative, so hide it (`.accessibilityHidden(true)`) and announce the state on the row's control with `.accessibilityAddTraits(isSelected ? .isSelected : [])`. VoiceOver then says "…, selected" instead of reading the indicator aloud as "circle." (Same for a lock glyph on a premium-gated row — hide the icon; the row's *text* carries the "Premium" meaning.)
+- **Screen titles are headers.** Add `.accessibilityAddTraits(.isHeader)` to each screen's title `Text` so VoiceOver users can jump to it via the heading rotor and perceive structure.
+- **Move focus when content swaps in place.** When navigation changes the screen *without* a push/pop (a paged `TabView`, an in-place step flow), VoiceOver focus is left behind on the old position. Drive it with `@AccessibilityFocusState` on the container, thread the projected binding into each screen, bind each title with `.accessibilityFocused(_:equals:)`, and move it on the state change:
+
+```swift
+@AccessibilityFocusState private var focusedStep: Step?
+
+TabView(selection: $store.step) {
+    // each screen's title: .accessibilityFocused($focusedStep, equals: <that step>)
+}
+.onChange(of: store.step) { _, newStep in focusedStep = newStep }   // announce the new screen
+```
+
+- **Reading order follows layout** (top-to-bottom, leading-to-trailing) — keep title before subtitle. Only reach for `.accessibilityElement(children: .combine)` when two texts genuinely read as one phrase; usually leave them separate so users can skip.
+
+**Testing.** Accessibility modifiers are **view-only** — they render nothing, so snapshot baselines and reducer behaviour are unchanged and they need **no Swift test** (flag it explicitly, as with §13.5 identifiers). They're also invisible to the XCUITest suite, which runs with VoiceOver **off**. So VoiceOver is verified manually: the **Accessibility Inspector** (Xcode → Open Developer Tool) audits labels / traits / contrast / hit-targets against the booted sim, and **focus movement needs VoiceOver actually on** (no headless tool drives VoiceOver focus). Call it out as a manual-verify in the change, the same way render-side Reduce Motion is (§6.8).
+
+---
+
+## 7. The `*NavigationStackFeature` pattern
+
+### 7.1 Sheets for one-shots, push for linear multi-step flows
+
+> **Multi-step *linear* flows belong on a `NavigationStack`, not stacked sheets.** A sequential progression where each step advances toward a single end goal (theme → species → naming → confirm; list → detail → edit) wants the system back chevron at every level, slide transitions, and a stable "I'm N steps deep" mental model. Don't fake that with modals on top of modals — push the whole flow onto a parent stack.
+
+**Sheets compose fine when each layer is a leaf.** Sheet-from-sheet is *not* universally banned — it's the natural shape when the inner sheet is a one-shot configuration / secondary screen related to the outer sheet, not a step in a linear progression. Example: `WaterLogFeature` (manage today's logs) presents `WaterRemindersFeature` (set reminder times) as a second sheet. Both are self-contained, both dismiss with swipe-down, the relationship is "configure an aspect of the parent" rather than "step N of N." iOS handles this correctly and Apple's own apps do it routinely.
+
+**Use push when:**
+
+- The flow has clear sequential steps the user advances through (theme → species → naming → confirm).
+- Each step needs its own back-button-to-previous-step navigation.
+- The list-detail pattern applies (the `*NavigationStackFeature` triple in §7.2).
+- A reused feature needs to land in a stack from one parent and a sheet from another — design it push-only and let the sheet caller wrap: `.sheet(item:) { NavigationStack { FeatureView(store:) } }`.
+
+**Use a sheet (or sheet-from-sheet) when:**
+
+- The presented screen is a leaf — a one-shot the user finishes and dismisses.
+- The relationship is "configure / look at / do this thing once," not "step N of N."
+- The screen is unrelated to the surrounding flow (a paywall presented over any context, an onboarding replay).
+
+**Don't:**
+
+- Stack sheets to fake a linear flow. If you find yourself presenting sheet → sheet → sheet for theme → species → naming, that's the anti-pattern this section exists to prevent — push the flow instead.
+- Present a *push that escapes the sheet's `NavigationStack`*. Inner pushes inside a sheet's own `NavigationStack` are the right tool; pushes that punch out to a parent stack from inside a sheet are confusing for both the framework and the user.
+- **Show two back buttons in the toolbar.** When a multi-step flow lives inside a *single* pushed destination with internal step state (the way `ThemePickerFeature` switches between theme / species / naming inside one Path element), the parent `NavigationStack` is still drawing its system back chevron — and any custom step-back button you add in `.navigation` placement renders *next to* it, not in place of it. The user sees two `<` glyphs side by side: the system one pops the whole flow, yours steps inward by one substep. Fix it by hiding the system chevron at non-root substeps so only the inner step-back is visible:
+
+  ```swift
+  .navigationBarBackButtonHidden(store.step != .root)   // .theme in our case
+  .toolbar {
+      if store.step != .root {
+          ToolbarItem(placement: .navigation) {
+              Button { store.send(.backTapped) } label: {
+                  Image(systemName: "chevron.left")
+              }
+          }
+      }
+  }
+  ```
+
+  At the root substep the system back chevron pops the entire pushed destination off the parent stack (the user's "abandon the flow" affordance). At deeper substeps the custom button steps the inner state back by one. Same back-glyph affordance, never two of them.
+
+**Delegate consequence:**
+
+- **Sheet-presented features** emit `.dismissed` (close button → `.delegate(.dismissed)` → parent clears the optional).
+- **Push-presented features** don't emit `.dismissed` — system back chevron clears the binding (`@Presents` optional → nil, or `StackState` element popped) directly via `.ifLet` / `.forEach`. No `closeTapped` action, no `.dismissed` delegate case (per §6.7).
+
+### 7.2 List-detail flow: the `*NavigationStackFeature` triple
+
+A list-detail flow always lives in three features:
+- `<Name>ListFeature` — the root screen of the stack (e.g. `GalleryListFeature`)
+- `<Name>Feature` — a detail or editor screen pushed onto the stack (e.g. `GalleryEntryFeature`)
+- `<Name>ListNavigationStackFeature` — owns the `StackState` + `Path` enum, scopes to the root feature, and is the **only** place that intercepts delegate actions from pushed children
+
+```swift
+@Reducer
+struct GalleryListNavigationStackFeature {
+
+    @Reducer
+    enum Path {
+        case entryDetails(GalleryEntryFeature)
+        case filteredEntries(FilteredEntriesFeature)
+        case themePicker(ThemePickerFeature)
+    }
+
+    @ObservableState
+    struct State: Hashable {
+        var path = StackState<Path.State>()
+        var gallery = GalleryListFeature.State()
+    }
+
+    enum Action {
+        case path(StackAction<Path.State, Path.Action>)
+        case gallery(GalleryListFeature.Action)
+    }
+
+    var body: some ReducerOf<Self> {
+        Scope(state: \.gallery, action: \.gallery, child: GalleryListFeature.init)
+        Reduce { state, action in
+            switch action {
+
+            // Theme picker pushed deep in the stack selected → pop, push value into previous screen
+            case .path(.element(let id, action: .themePicker(.delegate(.selected(let theme))))):
+                state.path.pop(from: id)
+                guard let lastId = state.path.ids.last else { return .none }
+                state.path[id: lastId, case: \.entryDetails]?.reduce(theme: theme)
+                return .none
+
+            case .path(.element(let id, action: .themePicker(.delegate(.cleared)))):
+                state.path.pop(from: id)
+                guard let lastId = state.path.ids.last else { return .none }
+                state.path[id: lastId, case: \.entryDetails]?.reduce(theme: nil)
+                return .none
+
+            // Detail screen deleted → pop + refresh root list
+            case .path(.element(let id, action: .entryDetails(.delegate(.deleted)))):
+                state.path.pop(from: id)
+                return state.gallery.fetch().map(Action.gallery)
+
+            // Detail screen edited a stat → refresh root list (no pop)
+            case .path(.element(_, action: .entryDetails(.delegate(.statsUpdated)))):
+                return state.gallery.fetch().map(Action.gallery)
+
+            default:
+                return .none
+            }
+        }
+        .forEach(\.path, action: \.path)
+    }
+}
+
+extension GalleryListNavigationStackFeature.Path.State: Hashable {}
+```
+
+**Five rules for navigation-stack features:**
+
+1. **`Path` is a `@Reducer enum`.** Each case is `case <name>(<Feature>)`. The compiler synthesises `Path.State` and `Path.Action`.
+2. **State holds `var path = StackState<Path.State>()` plus the root feature's state.** Both are unmarked (`internal`) — the SwiftUI `NavigationStack(path:)` binding needs them, as does the navigation reducer that intercepts delegate edges.
+3. **Three kinds of delegate handlers, in order:**
+   - **Pop + apply value:** child saved/deleted, parent pops it and pushes the value into the previous screen via that screen's `mutating reduce(...)`.
+   - **Pop + refresh root:** terminal action (e.g. `deleted`) that invalidates the list — pop and call `state.sessions.fetch()`.
+   - **No-pop + refresh root:** child stayed visible but root's data changed (e.g. `paidUpdated` from inside detail) — just call `fetch()`.
+4. **Do not put business logic in the navigation feature.** Its only job is wiring delegate edges. If the body grows beyond ~50 lines of switch cases, you're solving the wrong problem in the wrong place.
+5. **The NavigationView wrapper is a sibling struct in the same file**, not buried elsewhere:
+
+```swift
+struct GalleryListNavigationStack: View {
+
+    @Bindable var store: StoreOf<GalleryListNavigationStackFeature>
+
+    var body: some View {
+        NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
+            GalleryListView(store: store.scope(state: \.gallery, action: \.gallery))
+        } destination: { store in
+            switch store.case {
+            case .entryDetails(let store): GalleryEntryView(store: store)
+            case .filteredEntries(let store): FilteredEntriesView(store: store)
+            case .themePicker(let store): ThemePickerView(store: store)
+            }
+        }
+    }
+}
+```
+
+**Cross-tab coordination** lives one level up, in `AppFeature`. For example: when a tank is completed inside the Home tab and that completion needs to invalidate the Gallery tab's stats:
+
+```swift
+// In AppFeature.body
+case .tank(.path(.element(_, action: .tankDetails(.delegate(.completed))))):
+    state.gallery.path = .init()
+    return state.gallery.gallery.fetch().map { .gallery(.gallery($0)) }
+```
+
+`AppFeature` reaches into its child navigation features the same way: clear the path, then call the root feature's `fetch()` mutating-reduce-style helper.
+
+### 7.3 Linear multi-step flows: one feature per step
+
+> **Each substep of a linear push flow is its own feature, pushed as its own `Path` element. Don't build a single feature with internal `step:` state and try to swap content per substep.**
+
+The new-tank flow on the Home tab is the canonical example — three pushed destinations, not one:
+
+```swift
+@Reducer
+public enum Path {
+    case themePicker(ThemePickerFeature)        // step 1: pick theme
+    case speciesPicker(SpeciesPickerFeature)    // step 2: pick species (init takes theme)
+    case creatureNaming(CreatureNamingFeature)  // step 3: name creature (init takes theme + species)
+}
+```
+
+**Why per-step features, not a single feature with `step` state:**
+
+- `NavigationStack` provides the system back chevron at the boundary between path elements, not between substeps inside a single destination. A single destination with internal `step` state has *one* system back chevron per push — popping the whole destination — for every substep. To navigate intra-step you'd add a custom `chevron.left` toolbar item, which renders *next to* the system one and produces the "two back buttons" anti-pattern from §7.1.
+- Per-step features mean per-step pushes. System back at species pops to theme; at naming pops to species; at theme pops the entire flow off the parent stack. No custom back UI required, no `.navigationBarBackButtonHidden`, no `backTapped` action.
+- State stays focused. ThemePicker has `selectedTheme` only. SpeciesPicker has `theme: SpeciesTheme` (let, passed in) plus its own `availableSpecies` / `selectedSpecies`. CreatureNaming has `theme` + `species` (both `let`) + `creatureName`. Nothing leaks between steps; no `if step == .X` branches anywhere.
+
+**State threading — encode the precondition in the type.** Each downstream step's `init` takes the upstream selections as `let` parameters. The species picker can't exist without a theme; the naming step can't exist without a theme + species:
+
+```swift
+public struct State: Hashable {
+    public let theme: SpeciesTheme
+    public let species: Species
+    var creatureName: String
+    public init(theme: SpeciesTheme, species: Species) { ... }
+}
+```
+
+No optionals to guard against, no "what if the theme isn't set" code paths.
+
+**Delegate threading — carry the upstream context forward** so the navigation feature doesn't walk the path back to find values from earlier steps:
+
+```swift
+// SpeciesPickerFeature.Delegate
+case speciesSelected(theme: SpeciesTheme, species: Species)
+```
+
+The navigation reducer reads the delegate and pushes the next step with both values in hand:
+
+```swift
+case let .path(.element(_, action: .speciesPicker(.delegate(.speciesSelected(theme, species))))):
+    state.path.append(.creatureNaming(CreatureNamingFeature.State(theme: theme, species: species)))
+    return .none
+```
+
+**Terminal step → collapse the entire flow.** The last step's confirm delegate carries a fully-formed result tuple. The navigation feature clears the whole path and forwards the result to the root feature via a public effect-returning helper:
+
+```swift
+case let .path(.element(_, action: .creatureNaming(.delegate(.confirmed(theme, species, name))))):
+    state.path = StackState()                                          // collapse the entire flow
+    return state.tank
+        .confirmNewTank(theme: theme, species: species, name: name)    // → Effect<TankFeature.Action>
+        .map(Action.tank)
+```
+
+(`state.path = StackState()` is the canonical "pop everything"; `state.path.removeAll()` works equivalently. Either collapses N elements at once — don't iterate `pop(from:)` per element.)
+
+**Branch handlers (locked theme tap, etc.) pop just the triggering element.** When a step's delegate signals an exit branch — paywall prompt, abandon-and-return — pop that one element and call a `mutating` helper on the root feature:
+
+```swift
+case .path(.element(let id, action: .themePicker(.delegate(.subscribePromptTapped)))):
+    state.path.pop(from: id)
+    state.tank.presentPaywall()
+    return .none
+```
+
+**Re-popping a step destroys its state.** When the user backs from species → theme and re-pushes species, a *new* `SpeciesPickerFeature.State(theme:)` is constructed and the previous selection is gone. That's intentional: species selection only makes sense relative to the chosen theme, so a theme change should reset the species pick. If you find yourself wanting to preserve cross-pop state, the flow probably wants different shape.
+
+---
+
+## 8. The `RootFeature` pattern (gating, not tabs)
+
+Above `AppFeature` sits a `RootFeature` whose only job is to decide which screen the app is showing right now — `onboarding` or `app`. There is no login screen because Pixfin has no auth (per Features §8).
+
+State is a **struct holding a `@Shared` gate flag plus a `screen: Screen` case-pathable enum**. The flag (`hasSeenOnboarding`) lives in `State` rather than at the reducer level so the persistence-derived value stays in the place TCA's tools (`TestStore`, observation, snapshots) already track. The screen enum holds the live child state for whichever flow is mounted.
+
+```swift
+@Reducer
+public struct RootFeature {
+
+    public init() {}
+
+    @ObservableState
+    public struct State: Hashable {
+
+        @Shared(.appStorage("hasSeenOnboarding")) public var hasSeenOnboarding: Bool = false
+        public var screen: Screen
+
+        @CasePathable
+        public enum Screen: Hashable {
+            case onboarding(OnboardingFeature.State)
+            case app(AppFeature.State)
+        }
+
+        public init() {
+            self.screen = hasSeenOnboarding ? .app(.init()) : .onboarding(.init())
+        }
+    }
+
+    public enum Action {
+        case onboarding(OnboardingFeature.Action)
+        case app(AppFeature.Action)
+    }
+
+    public var body: some Reducer<State, Action> {
+        Reduce { state, action in
+            switch action {
+            case .onboarding(.delegate(.completed)):
+                state.$hasSeenOnboarding.withLock { $0 = true }
+                state.screen = .app(.init())
+                return .none
+
+            default:
+                return .none
+            }
+        }
+        .ifCaseLet(\.screen.onboarding, action: \.onboarding) {
+            OnboardingFeature()
+        }
+        .ifCaseLet(\.screen.app, action: \.app) {
+            AppFeature()
+        }
+    }
+}
+```
+
+**Why struct-with-screen-enum, not state-as-enum directly:**
+
+- **`@Shared` slices live in state.** The persistence flag belongs in `State` alongside any other persisted-yet-observed value (per Stack §2.3). A state-as-enum can't carry a `@Shared` property without per-case duplication; struct-with-screen-enum carries the flag once.
+- **No `loading` case needed.** `@Shared(.appStorage(...))` reads synchronously from `UserDefaults`, so `State.init()` can compute the initial screen on the spot. No `.checkOnboarding` bootstrap action, no flicker, no first-frame loading view.
+- **Restoration is deterministic.** The flag's value at `State.init()` time picks the screen. A `TestStore` constructed from `State()` gets the same routing the live app would for that flag value.
+
+**Mechanics worth pinning:**
+
+- **`Screen` is `@CasePathable`** — gives `.ifCaseLet(\.screen.<case>, ...)` and `store.scope(state: \.screen.<case>, ...)` chained through the struct's `screen` property.
+- **`@Shared` mutation goes through `state.$flag.withLock { ... }`** — same `withLock` discipline as a reducer-level `@Shared`, just prefixed with `state.` because the projected value is on `State`, not the reducer.
+- **`State.init()` reads `hasSeenOnboarding` directly** — Swift initializes the property wrapper from the declaration's default (`= false`) before `init()` runs, so the wrapped value is readable. No need for an explicit `_hasSeenOnboarding = Shared(...)` unless a parent needs to inject the `Shared` (not needed for this app).
+
+`RootFeature` decides `onboarding (if !hasSeenOnboarding) → app`. Onboarding completion flips the flag and swaps the screen in one reducer step. `AppFeature` owns the 3-tab `TabView` (or `NavigationSplitView` on iPad) per Features §3.0.
+
+> `hasSeenOnboarding` is `.appStorage` (default `false`) in **both** configurations: onboarding shows once on a clean install, then is skipped on every later launch. There is no DEBUG skip-onboarding shortcut — see §8.1 for the dev-state persistence convention.
+
+### 8.1 Dev-state convention: local in DEBUG, CloudKit in RELEASE
+
+**Every persisted `@Shared` slice is `#if DEBUG → local` / `#else → CloudKit-mirrored (or local)`.** Both branches *persist* — a dev build survives relaunch — but DEBUG stays purely on-device while RELEASE adds a CloudKit mirror to the irreplaceable slices. This covers the `SharedKeys.swift` keys (`currentTank`, `hydrationLog`, `galleryRecords`, `daysActive`, `currentLifetimeSteps`, `lifetimeTanksStarted`, `soundEnabled`, `iapEntitlements`) and `RootFeature`'s inline `hasSeenOnboarding`.
+
+The key-type constraint differs between strategies (`FileStorageKey` / `CloudKitMirroredFileStorageKey` / `AppStorageKey`), so the branch is compile-time:
+
+```swift
+#if DEBUG
+extension SharedReaderKey where Self == FileStorageKey<Tank?>.Default {
+    /// DEBUG — local App Group file (`.dev` container); never the network.
+    public static var currentTank: Self {
+        Self[.fileStorage(AppGroup.containerURL.appending(path: "currentTank.json")), default: nil]
+    }
+}
+#else
+extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<Tank?>.Default {
+    /// RELEASE — local file PLUS a mirror to the user's private CloudKit DB.
+    public static var currentTank: Self {
+        Self[
+            .cloudKitMirroredFileStorage(
+                AppGroup.containerURL.appending(path: "currentTank.json"),
+                recordName: "currentTank"
+            ),
+            default: nil
+        ]
+    }
+}
+#endif
+```
+
+**DEBUG persists, on-device only.** Dev builds survive relaunch (file / appStorage in the `.dev` App Group container) but never round-trip through a real iCloud account: `cloudSyncService`'s DEBUG `liveValue` is a `Noop`, and the launch restore (`CloudSyncFeature`) short-circuits at the account check. RELEASE is the only configuration that touches CloudKit (Stack §5.2).
+
+**The one exception — `galleryRecords` is `.inMemory` in DEBUG, seeded at launch.** It resets each launch and `AppLaunch.bootstrap()` seeds it with the 14-creature dev roster (`MockGalleryRepository.seed`), so the gallery always opens onto a full set of sprites; completed tanks show in-session but don't survive relaunch. (RELEASE `galleryRecords` is CloudKit-mirrored like the others.)
+
+**Invariant — strategy swap only.** Key identifiers and persisted data shapes are identical across branches (Stack §5.2.3), so reducers, views, call sites, and tests are untouched. `@Shared(.currentTank)` resolves to whichever `SharedReaderKey` extension the active build configuration compiled.
+
+**Onboarding shows once.** `hasSeenOnboarding` is `.appStorage` (default `false`) in both configs — onboarding appears on a clean install, then is skipped on every later launch. There is no DEBUG inMemory-skip; `RootFeature.State.init()` reads the persisted flag the same way in both configurations.
+
+**`lifetimeTanksStarted` is file-backed** (DEBUG `.fileStorage`, RELEASE `.cloudKitMirroredFileStorage`), not appStorage, so it reuses the same custom key as the other mirrored slices and its difficulty-ramp ordinal survives reinstall.
+
+---
+
+## 9. The `EntryPoint.swift` boundary
+
+Each Apple-required Xcode target holds exactly one file with the `@main` attribute and nothing else. There are four: `App/EntryPoint.swift` (iOS app) and `Widget/EntryPoint.swift` (widget) keep that name; the two watch targets keep Xcode's template-generated names — `Watch/PixfinWatchApp.swift` (watch app) and `WatchWidget/PixfinWatchWidgetBundle.swift` (watch complication extension) — but follow the same thin-boundary rule: build the root store and mount a view from a package product, nothing more. The iOS app target's looks like:
+
+```swift
+import ComposableArchitecture
+import Root
+import SwiftUI
+
+class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: ...) -> Bool {
+        AppLaunch.bootstrap()   // launch-time setup (crash reporting); the app target imports no SDKs
+        return true
+    }
+}
+
+@main
+struct EntryPoint: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
+
+    var body: some Scene {
+        WindowGroup {
+            RootView(store: .init(initialState: .init(), reducer: { RootFeature() }))
+        }
+    }
+}
+```
+
+No `.preferredColorScheme(...)` — Pixfin honors system Appearance per Stack §3.4. The entry point owns the global store. SDK bootstrapping stays out of it: crash reporting (Sentry) is started from each app's entry point — `AppLaunch.bootstrap()` (iOS) and `WatchLaunch.bootstrap()` (watch), both forwarding to `CrashReporter` in package targets — and analytics (TelemetryDeck) initializes lazily inside the live `AnalyticsService` provider, so neither app target imports an SDK directly. Everything below it is declared in package targets. The watch app's `PixfinWatchApp.swift` is the same shape — its `init()` calls `WatchLaunch.bootstrap()`, then it mounts `WatchAppView` from the `WatchUI` product; the complication's `PixfinWatchWidgetBundle.swift` mounts the `Widget` from `WatchComplications`.
+
+---
+
+## 10. Dependencies — three layers, three names
+
+Side effects are organised into three role-named layers. Each is a `@Dependency`-registered protocol. **Reducers never call `URLSession`, `HKHealthStore`, `Transaction.currentEntitlements`, etc. directly** — they always go through one of these.
+
+| Layer | Suffix | Owns | Imports |
+|---|---|---|---|
+| **Repository** | `*Repository` | A single domain entity's CRUD: `entries(on:)`, `add(on:)`, `delete(id:)` | `Models` only |
+| **Mapper** | `*Mapper` | Pure translation between layers: `Response → Domain`, `Domain → Request` | `Models` only |
+| **Service** | `*Service` | Cross-cutting orchestration of platform APIs (StoreKit, HealthKit, CloudKit, notifications) | `Models`, plus the relevant Apple framework |
+
+### 10.1 Repository
+
+```swift
+import Dependencies
+import Foundation
+
+// MARK: - Interface
+protocol HydrationRepository: Sendable {
+    func entries(on date: Date) async throws -> [HydrationEntry]
+    func add(on date: Date) async throws -> HydrationEntry
+    func delete(id: UUID) async throws
+}
+
+// MARK: - Implementation
+final class HydrationRepositoryImpl: HydrationRepository, @unchecked Sendable {
+    static let shared = HydrationRepositoryImpl()
+    // ... in-memory or @Shared-backed storage
+}
+
+// MARK: - DependencyValues
+extension DependencyValues {
+    var hydrationRepository: any HydrationRepository {
+        get { self[HydrationRepositoryKey.self] }
+        set { self[HydrationRepositoryKey.self] = newValue }
+    }
+    enum HydrationRepositoryKey: DependencyKey {
+        static let liveValue: any HydrationRepository = HydrationRepositoryImpl.shared
+    }
+}
+```
+
+**Conventions:**
+- One file per repository: `HydrationRepository.swift` contains the protocol, the impl, and the `DependencyValues` extension. Mock data lives in a same-file `extension HydrationRepositoryImpl { static var mockEntries: [...] }`.
+- The `liveValue` is a singleton `.shared`. Use `final class … @unchecked Sendable` while the backing store is an in-memory mock holding mutable state; flip to a `struct` once it is backed by `@Shared` / file storage / CloudKit.
+- Methods take **plain Swift types** (`Date`, `Int`, `UUID`), never `Response`/`Request` types — those are mapper concerns.
+
+### 10.2 Mapper
+
+Translation between transport types and domain types is its own dependency, so reducers and repositories don't both depend on the shape of the wire format:
+
+```swift
+protocol ClientMapper: Sendable {
+    func map(response: ClientResponse) -> Client
+}
+
+struct ClientMapperImpl: ClientMapper {
+    static let shared = ClientMapperImpl()
+    func map(response: ClientResponse) -> Client { ... }
+}
+
+extension DependencyValues {
+    var clientMapper: any ClientMapper {
+        get { self[ClientMapperKey.self] }
+        set { self[ClientMapperKey.self] = newValue }
+    }
+    enum ClientMapperKey: DependencyKey {
+        static let liveValue: any ClientMapper = ClientMapperImpl.shared
+    }
+}
+```
+
+**When to introduce a mapper:**
+- Network/CloudKit responses where the wire shape diverges from the domain model
+- A bundled JSON catalog (e.g. a sprite-atlas manifest) whose on-disk shape diverges from its in-app domain model
+- Skip it for trivial 1:1 mappings — premature mapping is just boilerplate
+
+### 10.3 Service
+
+Services wrap platform APIs that don't fit a CRUD shape:
+
+```swift
+protocol SubscriptionService: Sendable {
+    func currentEntitlement() async -> Entitlement
+    func refreshEntitlements() async throws -> Entitlement
+    func purchase(plan: SubscriptionPlan) async throws -> Entitlement
+    func restorePurchases() async throws -> Entitlement
+}
+
+// Real impl
+struct StoreKitSubscriptionService: SubscriptionService { ... }
+
+// Mock impl (used as liveValue during development)
+struct MockSubscriptionService: SubscriptionService {
+    static let shared = MockSubscriptionService()
+    // ...
+}
+
+extension DependencyValues {
+    var subscriptionService: any SubscriptionService {
+        get { self[SubscriptionServiceKey.self] }
+        set { self[SubscriptionServiceKey.self] = newValue }
+    }
+    enum SubscriptionServiceKey: DependencyKey {
+        static let liveValue: any SubscriptionService = MockSubscriptionService.shared
+    }
+}
+```
+
+**Pixfin services to expect** (per Stack §2.4):
+
+| Service | Wraps |
+|---|---|
+| `HealthKitClient` | `HKHealthStore`, observer queries, background delivery |
+| `NotificationsClient` | `UNUserNotificationCenter` |
+| `StoreKitClient` / `SubscriptionService` | StoreKit 2 |
+| `CloudSyncService` | CloudKit private DB |
+| `HapticsClient` | `UINotificationFeedbackGenerator` |
+| `AmbientAudioService` | `AVAudioEngine` + `AVAudioPlayerNode` — per-journey ambient loop (gapless, `.ambient` session) |
+| `MailComposeService` | `MFMailComposeViewController` — presents the system mail composer for in-app feedback and returns a result (same "service drives a system sheet" shape as `SubscriptionService.purchase()`) |
+
+(Stack §2.4 uses `*Client` for platform-API wrappers and this guide follows that — `*Service` and `*Client` are interchangeable in TCA literature, but pick one and apply consistently.)
+
+**Analytics is a peer dependency in its own SPM target (`Sources/Analytics/`), not part of `AppDependencies`** — see §10.6 for wiring conventions and the `.analytics` reducer modifier.
+
+### 10.4 Calling dependencies from a reducer
+
+Inside the reducer, depend on the protocol and call it from `.run`:
+
+```swift
+@Dependency(\.hydrationRepository) var hydrationRepository
+@Dependency(\.subscriptionService) var subscriptionService
+
+case .save:
+    state.isLoading = true
+    return .run { [date = state.entryDate] send in
+        await send(.saveComplete(
+            Result { try await hydrationRepository.add(on: date) }
+        ))
+    }
+```
+
+**Rules:**
+- **Capture state values into the closure** with `[amount = state.draftAmountML]` — never reference `state` inside `.run` (Swift 6 strict concurrency forbids it anyway).
+- **Wrap the throwing call in `Result { ... }`** and dispatch `.completion(.success/.failure(...))` — never let an effect silently swallow errors.
+- **Live values may default to mocks during development** and switch to real implementations near launch (e.g. `SubscriptionClientKey.liveValue = MockSubscriptionClient.shared` until you're ready to test against StoreKit Sandbox, then flip to `StoreKitSubscriptionClient()`).
+
+### 10.5 Test overrides
+
+In tests, swap implementations via `withDependencies`:
+
+```swift
+@Test
+func saveSuccess() async {
+    let store = await TestStore(initialState: WaterLogFeature.State()) {
+        WaterLogFeature()
+    } withDependencies: {
+        $0.hydrationRepository = .testValue  // or a hand-rolled mock
+    }
+    await store.send(.save)
+    await store.receive(\.saveComplete.success)
+    await store.receive(\.delegate.saved)
+}
+```
+
+If you need a fixture-builder mock more sophisticated than `unimplemented`, define a `.testValue` static on the protocol's `DependencyKey` next to `.liveValue`.
+
+### 10.6 Analytics — the `.analytics` reducer modifier
+
+Analytics lives in its own SPM target (`Sources/Analytics/`), separate from `AppDependencies`. It needs `ComposableArchitecture` for the reducer modifier, and keeping it standalone keeps `AppDependencies` free of the TCA dependency.
+
+Three pieces:
+
+| Type | Role |
+|---|---|
+| `AnalyticsService` | `@Dependency`-registered protocol with `track(_:)`, `screen(_:)`, `identify(userId:traits:)`, `reset()`. |
+| `AnalyticsServiceImpl(providers: [...])` | Multiplexer — fans every command out to each registered `AnalyticsProvider` in order. The live value registers `[ConsoleAnalyticsProvider()]` in Debug and `[TelemetryDeckAnalyticsProvider]` in Release (when a TelemetryDeck app id is present in `Info.plist`). Add further providers (Sentry, etc.) by conforming to `AnalyticsProvider` and appending to the array. |
+| `.analytics { state, action in ... }` | Reducer modifier that maps actions to `[AnalyticsCommand]` (`.track`, `.screen`, `.identify`, `.reset`). |
+
+**Wiring a feature for tracking — three steps:**
+
+1. Add `"Analytics"` to the feature target's dependencies in `Package.swift`.
+2. `import Analytics` in the feature file.
+3. Append `.analytics { state, action in ... }` to the reducer body, switching on the actions you want to track:
+
+```swift
+public var body: some ReducerOf<Self> {
+    BindingReducer()
+    Reduce { state, action in
+        // ... feature logic ...
+    }
+    .analytics { state, action in
+        switch action {
+        case .onLoad:
+            return [.screen(.onboarding)]
+
+        case .nextTapped:
+            return [.track(.init(
+                id: .onboardingNextTapped,
+                properties: [.step: .string(state.step.analyticsName)]
+            ))]
+
+        case let .delegate(.completed(result)):
+            return [.track(.init(
+                id: .onboardingCompleted,
+                properties: [
+                    .healthKitGranted:     .bool(result.healthKitGranted),
+                    .notificationsGranted: .bool(result.notificationsGranted),
+                ]
+            ))]
+
+        default:
+            return []
+        }
+    }
+}
+```
+
+**Two non-obvious mechanics:**
+
+- **State in the closure is pre-base.** When the inner `Reduce` advances `state.step`, the analytics closure has already run with the *prior* step. That's the right value to record for "user tapped Skip *on* the HealthKit screen" — `state.step == .healthKit` at the moment of the tap.
+- **`.delegate(...)` actions re-enter the reducer chain.** When a `.run` effect dispatches `.send(.delegate(.completed(...)))`, the new action runs through the chain again — so the `.analytics` modifier observes it on the second pass. Track completion from `.delegate(.completed(let result))` directly: both grant-flow and skip-flow paths funnel through the same delegate, so the event fires exactly once per completion regardless of how the user got there.
+
+**Central event registry.** Add new cases to `Sources/Analytics/AnalyticsModels.swift` — never declare per-feature extensions on `AnalyticsEventId` / `AnalyticsParameterId` / `AnalyticsScreen`. The first two are `: String, Sendable` raw-value enums; give every case an explicit `snake_case` raw value so providers get stable identifiers across releases:
+
+```swift
+public enum AnalyticsEventId: String, Sendable {
+    case onboardingNextTapped         = "onboarding_next_tapped"
+    case onboardingHealthKitPrompted  = "onboarding_health_kit_prompted"
+    case onboardingCompleted          = "onboarding_completed"
+    // ...
+}
+
+public enum AnalyticsParameterId: String, Sendable {
+    case step                  = "step"
+    case granted               = "granted"
+    case healthKitGranted      = "health_kit_granted"
+    case notificationsGranted  = "notifications_granted"
+}
+
+public enum AnalyticsScreen: String, Sendable {
+    case onboarding
+}
+```
+
+`AnalyticsScreen` stays empty until a feature fires its first `.screen(...)`. When that happens, give it `: String, Sendable` and add the case alongside the event/parameter ids.
+
+**View hook: `.onLoad`, not raw `.task`.** Features that fire `.screen(...)` (or any one-shot "load on appear" action) add `case onLoad` to their `Action`, dispatch it from the view with the `.onLoad { store.send(.onLoad) }` modifier, and map it to `[.screen(...)]` (or whatever) in the analytics closure. `.onLoad` is the convenience modifier from `SharedUI/View+Convenience.swift` — backed by an `@State` flag so the action fires exactly once per view identity, even if SwiftUI's underlying `.task` re-fires after backgrounding or a navigation pop+push. Use `.onLoad`, not raw `.task` or `.onAppear`, for any "load on appear" pattern (analytics or otherwise).
+
+**Testing tracked events — fold them into the per-action tests, not a separate suite.** Wire `RecordingAnalyticsProvider` (from `AppTesting`, §16) through a real `AnalyticsServiceImpl` in *every* reducer test, including tests for actions you don't track. Recorded commands are part of an action's contract; asserting them inline with state mutations means a renamed, dropped, or accidentally-added event surfaces in the test that already exercises that action.
+
+**For an action that emits events**, list the expected commands:
+
+```swift
+@Test("connectHealthTapped → granted: marks connected, advances to notifications, tracks prompted + resolved")
+func connectHealthGrantedAdvancesAndTracks() async {
+    let recorder = RecordingAnalyticsProvider()
+    let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
+        OnboardingFeature()
+    } withDependencies: {
+        $0.healthKitService = StubHealthKitService(result: .success(true))
+        $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+    }
+
+    await store.send(.connectHealthTapped) { $0.isRequestingPermission = true }
+    await store.receive(\.healthAuthResponse.success) {
+        $0.isRequestingPermission = false
+        $0.healthKitConnected = true
+        $0.step = .notifications
+    }
+
+    await store.finish()                                  // flush the analytics .run effect
+    let recorded = await recorder.commands
+    #expect(recorded == [
+        .track(.init(id: .onboardingHealthKitPrompted)),
+        .track(.init(
+            id: .onboardingHealthKitResolved,
+            properties: [.granted: .bool(true)]
+        )),
+    ])
+}
+```
+
+**For an action that's intentionally not tracked**, still wire the recorder and assert `recorded == []`. The empty list locks in the "not tracked" decision so a future contributor adding a stray event fails the test that should catch it:
+
+```swift
+@Test("setting selectedSpecies binding to nil clears it (sheet dismissal); does not track")
+func bindingClearsSelected() async {
+    let recorder = RecordingAnalyticsProvider()
+    var initial = EncyclopediaFeature.State()
+    initial.selectedSpecies = goldfish
+    let store = TestStore(initialState: initial) {
+        EncyclopediaFeature()
+    } withDependencies: {
+        $0.speciesRepository = UnimplementedSpeciesRepository()
+        $0.subscriptionService = UnimplementedSubscriptionService()
+        $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+    }
+
+    await store.send(.binding(.set(\.selectedSpecies, nil))) {
+        $0.selectedSpecies = nil
+    }
+
+    await store.finish()
+    let recorded = await recorder.commands
+    #expect(recorded == [])
+}
+```
+
+`await store.finish()` is mandatory before reading `recorder.commands` — the `.analytics` modifier dispatches a fire-and-forget `.run { await analyticsService.send(...) }` for non-empty command lists, and `finish()` is what waits for it. It is a no-op when no analytics effect was dispatched, so call it in untracked-action tests too for symmetry.
+
+**Pre-base state and assertions.** The `.analytics { state, action in ... }` closure observes state *before* the inner `Reduce` mutates it. A test asserting on a state-derived analytics property records the pre-base value — for example, `.onLoad` running with an initial entitlement of `.notSubscribed` records `is_premium=false` even when the stubbed subscription service will resolve to `.lifetime` on the next reducer pass. Pin this in the test; don't expect post-fetch values.
+
+---
+
+## 11. SPM target visibility cheat sheet
+
+Per Stack §4.1, every feature is its own SPM target. That makes Swift `internal`-by-default actually do work for you — but you have to mark the small public API surface explicitly:
+
+| Symbol | Visibility |
+|---|---|
+| The `@Reducer` struct (`WaterLogFeature`) | `public` |
+| `State` and `Action` types | `public` |
+| `Delegate` enum | `public` |
+| **Stored properties of `State`** | **unmarked (`internal`)** — reachable inside the feature target (reducer body, view, tests via `@testable import`); invisible to sibling targets |
+| `init(...)` on `State` | `public` |
+| Hand-picked `mutating reduce(...)` methods | `public` |
+| Hand-picked `func ... -> Effect<Action>` helpers | `public` |
+| Action cases | `public` (enum cases follow the enum's visibility) |
+| Reducer body | `public` |
+| The SwiftUI `View` (`WaterLogView`) | `public` |
+| Subviews, helpers, formatters | `internal` or `fileprivate` |
+
+The `public init() {}` on the reducer struct is required so other targets can instantiate it. The `body` being `public` is required so other targets can compose with `Scope`, `ifLet`, `ifCaseLet`.
+
+---
+
+## 12. File layout per feature target
+
+```
+Sources/WaterLogFeature/
+├── WaterLogFeature.swift           // @Reducer + State + Action + Delegate + body + WaterLogView
+├── WaterLogFeature+Effects.swift   // optional — extract long .run blocks once they grow
+└── Resources/                      // optional — only if this feature owns a .xcstrings
+    └── WaterLog.xcstrings
+
+Tests/WaterLogFeatureTests/
+├── WaterLogFeatureTests.swift      // TestStore tests
+└── __Snapshots__/                  // swift-snapshot-testing
+```
+
+A repository / mapper / service that this feature owns goes in the same target if no other feature uses it; otherwise it lives in `Sources/AppDependencies/`.
+
+---
+
+## 13. Testing
+
+Two test layers per feature: **reducer logic** via TCA's `TestStore`, and **rendered UI** via `swift-snapshot-testing`. Both use Swift Testing (`@Test`, no `@Suite` label needed — the struct name groups the suite).
+
+> **Every code change carries its test change in the same commit.** This is non-negotiable:
+> - **Bug fix →** add a regression test that *fails before the fix and passes after*. It proves the bug existed and locks it closed. A fix without a failing-then-passing test is not done.
+> - **Behavior or API change →** update every affected reducer/snapshot test in the same change. Never leave a test red, never delete a test to make the suite green, and never leave a test *stale-green* (still passing only because it asserts the old behavior — e.g. an action that used to return `.none` now dispatches an effect; the old `.none` assertion must change).
+> - **New action / `case` / `delegate` →** a test per branch, including guards and no-op paths (the exhaustive ethos of §13.1 applies to *coverage*, not just inline assertions).
+>
+> A commit that edits a reducer without touching its `*FeatureTests` is incomplete by default — call it out explicitly if a change genuinely needs no test (rare). When in doubt, the failing-test-first discipline from the bug-fix rule is the tiebreaker.
+
+### 13.1 Reducer tests with `TestStore` (exhaustive)
+
+> **Default to exhaustive testing.** `store.exhaustivity = .off` is an escape hatch, not a starting point.
+
+The exhaustive pattern asserts state mutations inline in the trailing closure of every `send`/`receive`. The `TestStore` diffs the closure's resulting state against the actual reducer output — drift in either direction fails the test.
+
+```swift
+import AppDependencies
+import ComposableArchitecture
+import Foundation
+import Models
+import Testing
+
+@testable import Onboarding
+
+@MainActor
+struct OnboardingFeatureTests {
+
+    init() { uncheckedUseMainSerialExecutor = true }
+
+    @Test("connectHealthTapped → granted: marks connected, advances to notifications")
+    func connectHealthGrantedAdvances() async {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(result: .success(true))
+        }
+
+        await store.send(.connectHealthTapped) {
+            $0.isRequestingPermission = true
+        }
+        await store.receive(\.healthAuthResponse.success) {
+            $0.isRequestingPermission = false
+            $0.healthKitConnected = true
+            $0.step = .notifications
+        }
+    }
+}
+```
+
+**Required setup:**
+
+- **`@MainActor` on the struct** — `TestStore` is main-actor-bound when the reducer touches main-actor state (most reducers do, transitively via `@ObservableState`).
+- **`init() { uncheckedUseMainSerialExecutor = true }`** — forces all async work onto the main serial executor for the duration of the test. Eliminates non-deterministic action ordering when an effect dispatches multiple actions. Provided by `swift-concurrency-extras` via `ComposableArchitecture`'s re-export — no extra import.
+- **Hand-rolled stub services** for `withDependencies:` overrides. Define `private struct StubHealthKitService: HealthKitService { ... }` at the bottom of the test file. Keep them simple — one `Result<Bool, StubError>` field is enough for happy/sad path coverage. `StubError` and the canonical `Unimplemented<Service>`/`Inert<Service>` stubs for every `AppDependencies` protocol live in the **`AppTesting`** package target (see §16) — don't redeclare them inline.
+- **Same-file `@testable import <Feature>`** — exposes `internal` State stored properties so the trailing closure can write `$0.foo = bar` directly.
+
+**Action-case keypath chains:**
+
+- `await store.receive(\.delegate.completed)` requires `Delegate` to be `@CasePathable` (the `@Reducer` macro covers `Action`, but nested enums like `Delegate` need it explicitly).
+- For `Result<Bool, Error>` action payloads, write `Result<Bool, Error>` — **not `Result<Bool, any Error>`**. The `any` form prevents CasePaths from inferring `\.healthAuthResponse.success` and produces a "Generic parameter 'Value' could not be inferred" error.
+- To assert payload equality on a delegate action: `await store.receive(\.delegate.completed, expectedPayload)`. The two-argument form takes the expected value (must be `Equatable`) — note that this form does *not* take a state-mutation closure. The closure form (`receive(\.foo) { state in ... }`) is for state mutations only; the second-arg form is for payload equality.
+
+**When to drop exhaustivity:**
+
+Setting `store.exhaustivity = .off` is acceptable only when:
+- The reducer fans out to many small state changes you genuinely don't care about (rare).
+- Cross-feature integration tests where the parent doesn't own all the children's state.
+
+In every other case, exhaustive is the contract — the test is a complete spec of "what this action does to state, plus what effects fire."
+
+### 13.2 Snapshot tests
+
+Suite-level traits and parameterized tests (per `swift-snapshot-testing`'s own Swift Testing examples):
+
+```swift
+#if os(iOS)
+import ComposableArchitecture
+import SnapshotTesting
+import SwiftUI
+import Testing
+import UIKit
+
+@testable import Onboarding
+
+@MainActor
+@Suite(.serialized, .snapshots(record: .missing))
+struct OnboardingFeatureSnapshotTests {
+
+    @Test(arguments: OnboardingFeature.Step.allCases, Theme.allCases)
+    func snapshot(step: OnboardingFeature.Step, theme: Theme) {
+        for device in DeviceConfig.allCases {
+            let store = Store(
+                initialState: OnboardingFeature.State(startingOn: step),
+                reducer: { OnboardingFeature() }
+            )
+            let host = UIHostingController(
+                rootView: OnboardingView(store: store)
+                    .preferredColorScheme(theme.colorScheme)
+            )
+            host.overrideUserInterfaceStyle = theme.uiStyle
+
+            assertSnapshot(
+                of: host,
+                as: .image(
+                    on: device.config,
+                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                ),
+                named: "\(step.label)-\(theme.label)-\(device.label)"
+            )
+        }
+    }
+}
+#endif
+```
+
+**Required setup:**
+
+- **`#if os(iOS)`** — snapshot tests use `UIHostingController` and `UIKit`, both iOS-only. The guard lets the file compile in any cross-platform toolchain run while skipping at runtime where UIKit isn't available.
+- **`@Suite(.serialized, .snapshots(record: .missing))`**:
+  - `.serialized` — runs tests in declaration order, one at a time. `UIHostingController`-driven rendering touches main actor + offscreen window state in ways that don't parallelize cleanly.
+  - `.snapshots(record: .missing)` — sets recording strategy at suite level: record any snapshot that's missing on disk; diff existing references. This is the modern API; replaces per-call `record:` flags. To re-record after intentional UI changes, switch one run to `.snapshots(record: .all)`, regenerate, then revert.
+- **Parameterized `@Test(arguments:)`** — Cartesian product produces one test case per `(step, theme)` combination. Each appears separately in the test report and can be re-run individually. Swift Testing's `arguments:` overload tops out at 2 collections; for a 3rd dimension (device), use an inner `for` loop with distinct `named:` parameters so each combination still gets its own reference image.
+- **`Sendable` conformance** on parameterized argument types — Swift Testing requires it. Simple enums with no associated values get this for free if you mark them `: Sendable` (or use raw-value enums which inherit it).
+
+**Coverage matrix (per Stack §3.4 / §10):**
+
+Every feature view × every meaningful state × {light, dark} × {iPhone, iPad}. The Onboarding suite produces 5 steps × 2 themes × 2 devices = 20 reference images.
+
+**Reference images** live in `Tests/<Feature>Tests/__Snapshots__/`. Commit them so CI diffs against the baseline. Inspect on first generation — the helper `.snapshots(record: .missing)` will silently capture whatever the first run produces, including unintentional layout bugs.
+
+#### 13.2.1 Full-height snapshots for scrollable screens
+
+Onboarding screens fit in a single device viewport, so `assertSnapshot(of: host, as: .image(on: device.config, ...))` works — the captured image equals the device's screen size and shows everything.
+
+**Scrollable screens (paywall, settings, encyclopedia, anywhere a `ScrollView` wraps the content) require a different shape.** `swift-snapshot-testing`'s three layout strategies all break against `ScrollView`:
+
+- `.image(on: device.config, ...)` clips to the device viewport — content below the fold is missing.
+- `.image(layout: .sizeThatFits, ...)` (SwiftUI overload) calls `host.sizeThatFits(in: CGSize.zero)` internally; `ScrollView` returns zero because it declines to declare an intrinsic size, and the test fails with *"No image could be generated for this view as its size was zero."*
+- `.image(layout: .fixed(width:height:), ...)` clips at the height you guess — and you don't know the right height.
+
+**Heuristics that don't work** (and we tried, so don't waste time on these):
+- Walking the view hierarchy to find the inner `UIScrollView` and reading `contentSize.height` — `NavigationStack` inserts its own scroll container with a `contentSize` that matches its bounds, so "largest contentSize" picks the wrong one and "deepest vertical" varies between iOS releases. SwiftUI's lazy rendering can also under-report `contentSize` when the host frame is clamped to the simulator screen.
+- Pre-measuring with `host.view.systemLayoutSizeFitting(.compressedSize, .required, .fittingSizeLevel)` — `ScrollView` accepts any vertical proposal, so the measurement is unstable.
+- `host.sizingOptions = [.intrinsicContentSize]` — propagates SwiftUI's intrinsic size, which `ScrollView` declines to define. Doesn't fix the root issue.
+
+**The reliable shape: extract the content into its own `View`, then snapshot that directly.**
+
+The runtime view wraps content in `NavigationStack { ScrollView { ... } }` for scrolling and toolbar chrome. The test target wants the inner `VStack` of sections, which has a definite intrinsic content size and snapshots cleanly via `.sizeThatFits`. Refactor the feature so that inner content lives in a separate `internal` view:
+
+```swift
+public struct PaywallView: View {
+
+    @Bindable var store: StoreOf<PaywallFeature>
+
+    public init(store: StoreOf<PaywallFeature>) { self.store = store }
+
+    public var body: some View {
+        NavigationStack {
+            ScrollView {
+                PaywallScreenContent(store: store)
+            }
+            .background(.background)
+            .toolbar { ... ✕ button ... }
+            .overlay { ... loading spinner ... }
+        }
+        .onLoad { store.send(.onLoad) }
+    }
+}
+
+/// The full vertical stack of sections — extracted from `PaywallView` so snapshot
+/// tests can render it via `.image(layout: .sizeThatFits)` without fighting
+/// `ScrollView`'s lack of intrinsic content size. `internal` so `@testable import`
+/// exposes it to the test target.
+struct PaywallScreenContent: View {
+
+    @Bindable var store: StoreOf<PaywallFeature>
+
+    var body: some View {
+        VStack(spacing: 28) {
+            hero
+            comparisonCards
+            galleryStrip
+            // ... every section ...
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 24)
+    }
+    // ... section helpers as private vars ...
+}
+```
+
+Then the snapshot test renders the SwiftUI `View` directly — not a `UIHostingController` — using the `.sizeThatFits` SwiftUI strategy with a width-pinning `.frame`:
+
+```swift
+@MainActor
+@Suite(.serialized, .snapshots(record: .missing))
+struct PaywallFeatureSnapshotTests {
+
+    @Test(arguments: Variant.allCases, Theme.allCases)
+    func snapshot(variant: Variant, theme: Theme) {
+        for device in DeviceConfig.allCases {
+            let store = withDependencies {
+                $0.subscriptionService = InertSubscriptionService()
+            } operation: {
+                Store(
+                    initialState: variant.state,
+                    reducer: { PaywallFeature() }
+                )
+            }
+            let view = PaywallScreenContent(store: store)
+                .frame(width: device.width)
+                .background(.background)
+                .preferredColorScheme(theme.colorScheme)
+                .environment(\.colorScheme, theme.colorScheme)
+
+            assertSnapshot(
+                of: view,
+                as: .image(
+                    precision: 0.99,
+                    perceptualPrecision: 0.98,
+                    layout: .sizeThatFits,
+                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                ),
+                named: "\(variant.label)-\(theme.label)-\(device.label)"
+            )
+        }
+    }
+
+    enum DeviceConfig: String, CaseIterable, Sendable {
+        case iPhone, iPad
+        var width: CGFloat {
+            switch self {
+            case .iPhone: return 390   // iPhone 13 Pro
+            case .iPad:   return 1024  // iPad Pro 12.9 portrait
+            }
+        }
+        var label: String { rawValue }
+    }
+    // ... Variant + Theme enums ...
+}
+```
+
+**Why each piece matters:**
+
+- **`PaywallScreenContent` (or `<Feature>ScreenContent`) is the snapshot unit.** A `VStack` of sections has a real intrinsic vertical size; `ScrollView` does not. Move scroll/toolbar/`.onLoad` chrome to the outer wrapper view.
+- **`.frame(width: device.width)`** pins the width so layout reflects the form factor; height is unconstrained so `.sizeThatFits` returns the natural content height for that width.
+- **`.background(.background)`** ensures the snapshot has a solid backdrop. Without it, `.sizeThatFits` may render a transparent canvas and the diff against the reference becomes flaky.
+- **`.environment(\.colorScheme, theme.colorScheme)` AND `.preferredColorScheme(theme.colorScheme)`** — both are needed. `.preferredColorScheme` only takes effect inside a `WindowGroup` chain; the `environment` override directly sets the color scheme for views rendered through `ImageRenderer` / `.sizeThatFits` paths.
+- **`traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)`** propagates the trait through to UIKit-bridged views (`Material`, asset-catalog colors) so they render the right variant.
+- **No `UIHostingController`, no `UIWindow`, no scroll-view hierarchy walking.** All three are sources of fragility — drop them.
+
+**Trade-off accepted:** the snapshot does not include the `NavigationStack` toolbar (the ✕ button, navigation title). That chrome is part of the outer `PaywallView` wrapper which is no longer in the snapshot. Visual regressions on toolbar items aren't caught by these tests — assert their presence in reducer tests via the action they emit (`closeTapped → delegate(.dismissed)`), not visually. For features where the toolbar contents *are* the regression surface (e.g., a navigation bar with custom title artwork), add a separate `<Feature>ToolbarSnapshotTests` suite that hosts just the toolbar in a fixed-size `.frame`.
+
+**Defensive dependency override.** When the wrapper's `.onLoad { store.send(.onLoad) }` is gone, the inner `PaywallScreenContent` doesn't trigger any async work — but if you ever add a `.task`, `.onAppear`, or `.onLoad` to the inner content, async state mutation can flake the snapshot. Override the relevant `@Dependency` clients with stubs whose async methods suspend forever via `await withCheckedContinuation { (_: CheckedContinuation<Entitlement, Never>) in }`. That guarantees no state mutation between the first frame and snapshot capture.
+
+**`@Shared(.appStorage(...))` requires a single `UserDefaults` instance per suite.** When a feature's `State` contains a `@Shared(.appStorage(...))` property, the snapshot test must override `$0.defaultAppStorage` inside `withDependencies`. The `UserDefaults` object **must be a `static let`** on the test struct — not a fresh `UserDefaults(suiteName:)` call per test invocation. The `@Shared` framework tracks store objects by suite name; if it sees a new object for an already-registered suite, it records an issue and fails the test. Use a UUID in the suite name to isolate from production state:
+
+```swift
+@MainActor
+@Suite(.serialized, .snapshots(record: .missing))
+struct SettingsFeatureSnapshotTests {
+
+    private static let snapshotDefaults = UserDefaults(
+        suiteName: "SettingsFeatureSnapshotTests.\(UUID().uuidString)"
+    )!
+
+    @Test(arguments: Variant.allCases, Theme.allCases)
+    func snapshot(variant: Variant, theme: Theme) {
+        for device in DeviceConfig.allCases {
+            let store = withDependencies {
+                $0.defaultAppStorage = Self.snapshotDefaults
+                // ...
+            } operation: {
+                Store(initialState: variant.state, reducer: { SettingsFeature() })
+            }
+            // ...
+        }
+    }
+}
+```
+
+Non-parameterized reducer tests (§13.1) that each run in their own `withDependencies` block can safely call `UserDefaults(suiteName: Self.uniqueSuite())!` inline because each test gets a unique suite name — no reuse means no "new store object for an existing suite" conflict.
+
+**Multi-line `Text` views need `.fixedSize(horizontal: false, vertical: true)`.** Under the `.sizeThatFits` strategy, `Text`'s parent often proposes an ambiguous height (zero or compressed). Without the fixed-size modifier, `Text` collapses to a single line and tail-truncates instead of wrapping — the symptom is *"Your aquarium, cust…"* in the snapshot where the runtime app shows the wrapped two-line title. Apply the modifier to every text that should wrap, including hero titles/subtitles, multi-line button labels, disclosure copy, and any subtitle inside a constrained `HStack` (e.g., a row's text next to an icon). The modifier means "use the natural multi-line height at the proposed width" — it doesn't break runtime layout because the runtime view inside `ScrollView` already gets a definite-width proposal. Card body copy that's already wrapped via `.fixedSize` at runtime (e.g., feature-list strings inside cards) doesn't need to be touched — only the texts that lived in flexible-height containers.
+
+**When the runtime view has no `ScrollView` or `NavigationStack`** (e.g., Onboarding's full-screen `TabView`), the original `UIHostingController` + `.image(on: device.config, ...)` shape from §13.2 is fine. The extraction-and-`.sizeThatFits` shape only applies when the content is taller than the viewport.
+
+#### 13.2.2 Snapshotting alert states
+
+`SwiftUI.alert(_:)` and `confirmationDialog(_:)` present via `UIAlertController` / `UIWindow` overlays — a separate window outside the host view's layer tree. `UIHostingController.snapshotView(afterScreenUpdates:)` (which `swift-snapshot-testing`'s `.image(on:)` uses) captures the host view's tree only, so **the system alert is invisible in the resulting image**. The reducer test asserts the right `AlertState` was constructed via `expectedErrorAlert(title:message:)` from `AppTesting` (per §13.1), but the visual baseline shows just the dimmed underlying screen with no alert card.
+
+**Heuristics that don't work** (and we tried, so don't waste time on these):
+
+- `.regularMaterial` / `.ultraThinMaterial` for the card background — relies on backdrop blur, which is spotty under `UIHostingController.snapshotView` and often renders as transparent.
+- `content.overlay { ... }` for the dimmer + card — `.overlay` sizes to the content frame, which under a `NavigationStack` competes with safe-area insets and can render at zero or clipped size. The card text shows but the dimmer and card chrome don't.
+
+**The reliable shape: the `SnapshotAlertOverlay` `ViewModifier` from `AppTesting`** — wraps content in a `ZStack` and draws an opaque alert card. See §16.
+
+The runtime view keeps `.alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))` per §6.3 — that's what users see. The snapshot test wraps the inner content view (e.g. `<Feature>Content` per §13.2.1) with `SnapshotAlertOverlay` parameterized for the feature's title / message:
+
+```swift
+// In <Feature>FeatureSnapshotTests.swift
+import AppTesting
+
+let host = UIHostingController(
+    rootView: WaterLogContent(store: store)
+        .modifier(SnapshotAlertOverlay(
+            showing: variant == .errorAlert,
+            title: WaterLogFeature.errorTitle,
+            message: WaterLogFeature.logFailedMessage
+        ))
+        .preferredColorScheme(theme.colorScheme)
+)
+```
+
+`okTitle` defaults to `ErrorAlert.okTitle` from `SharedUI`, so callers usually don't pass it.
+
+**Why each piece of the modifier matters** (lifted from [`Sources/AppTesting/SnapshotAlertOverlay.swift`](../Sources/AppTesting/SnapshotAlertOverlay.swift)):
+
+- **`ZStack { content; dimmer; alertCard }`** — wrapping at the modifier level (rather than `content.overlay { ... }`) gives the dimmer and card a sibling layout context with the content. Safe-area math from any enclosing `NavigationStack` doesn't shrink the dimmer to zero.
+- **`Color.black.opacity(0.4).ignoresSafeArea()`** — opaque enough to read as "modal blocker," ignores safe areas so it covers the entire device viewport including the navigation bar region.
+- **`Color(uiColor: .secondarySystemBackground)` for the card** — solid, light-grey-on-light / dark-grey-on-dark, no material blur dependency. Drops the `.regularMaterial` that doesn't render reliably under `snapshotView`.
+- **Hardcoded 270 pt width** — matches the iOS system alert width on iPhone. Cards stay the same width on iPad (iOS system alerts also stay narrow on iPad), so a single value works across the device matrix.
+- **`.shadow(color: .black.opacity(0.25), radius: 16, y: 6)`** — visual separation from the dimmer; without it, on dark backgrounds the card edge can disappear.
+- **Title / message come from the feature's `static let` localized constants** (`WaterLogFeature.errorTitle`, `WaterLogFeature.logFailedMessage` per §14.2) — not hardcoded English. The snapshot reflects the same localized copy the system alert would show.
+
+**Trade-off accepted:** the snapshot card is an approximation of the iOS system alert chrome, not a pixel-perfect match. Visual regressions on the actual `UIAlertController` rendering (e.g. an iOS 26 redesign) aren't caught by these tests. That's fine — the alert chrome is OS-controlled anyway; what we want to catch is regressions in the *content* (wrong title, wrong message, wrong OK label) and the test does that. For features where the alert content is critical, this is enough; for features where the visual fidelity of the system alert matters, manual TestFlight verification is the canonical check.
+
+**The errorAlert variant's pre-set `state.errorAlert.alert = AlertState { ... }`** stays in place — it ensures the reducer's view layer (which has the real `.alert(...)` modifier) would render at runtime. The system alert tries to present, fails to capture, and the synthetic overlay shows on top of nothing. No interaction; both paths coexist.
+
+### 13.3 Test-only access on `State`
+
+Test files use `@testable import <Feature>` to reach `internal` symbols. State stored properties are `internal` (per §3) so the trailing-closure form `{ $0.foo = ... }` works directly. Convenience inits like `init(startingOn step: Step)` are also `internal` — fine for tests, hidden from sibling features.
+
+**Don't expose stored properties as `public`** just to make tests easier. The package boundary is the encapsulation; `internal` + `@testable` is the canonical pairing.
+
+### 13.4 Every test target must be listed in `AllTests.xctestplan`
+
+When you add a new `.testTarget(...)` to `Package.swift`, add a matching entry to `Tests/AllTests.xctestplan` in the **same change**. The xctestplan is the canonical "all tests" run target — anything not listed there silently doesn't run when developers (or CI) hit ⌘U on the AllTests scheme. A test target that builds and passes its own `swift test` invocation but isn't in the xctestplan is invisible to the team's actual test workflow, which means it rots until someone notices a regression in production.
+
+The entry shape:
+
+```json
+{
+  "target" : {
+    "containerPath" : "container:",
+    "identifier" : "<Name>Tests",
+    "name" : "<Name>Tests"
+  }
+}
+```
+
+`containerPath` is always `"container:"` (the package itself); `identifier` and `name` both match the `name:` argument of the `.testTarget(...)` declaration in `Package.swift`. The two strings are duplicated by Xcode's tooling — keep them in sync.
+
+**PR-review heuristic:** every `.testTarget(name: "FooTests", ...)` line in `Package.swift` must appear in `Tests/AllTests.xctestplan`. Treat a missing entry as a build failure — it's the equivalent of code that compiles but isn't reachable from `main`. The same rule applies to *renaming* a test target: update both files in lockstep.
+
+### 13.5 End-to-end UI tests (XCUITest) — accessibility identifiers
+
+The third testing layer is **XCUITest** (`PixfinUITests/`), driving the real built app on the simulator. The e2e *infrastructure* — the target + test plan, determinism, the SpriteKit caveat, the DEBUG permission mocks — lives in Stack §10.1. This section is the *authoring* contract: making a feature's views drivable.
+
+**Every interactive control a test needs gets a stable `accessibilityIdentifier`.** XCUITest can select by visible text, but text is brittle — it breaks on copy edits and won't survive localization. `accessibilityIdentifier` is the gold standard.
+
+**Identifiers live in one central registry, namespaced per feature** — `Sources/SharedUI/AccessibilityID.swift`, a `public enum AccessibilityID` with a nested enum per feature. This mirrors the central analytics-id registry (§10.6 / `AnalyticsModels.swift`): never declare identifier strings ad-hoc in feature targets. Every feature already depends on `SharedUI` — and so does the `PixfinUITests` target, so tests reference the same constants type-safely.
+
+```swift
+public enum AccessibilityID {
+    public enum Onboarding {
+        public static let root = "onboarding"
+        public static let healthKitConnect = "onboarding.health-kit.connect"
+        // …
+    }
+}
+
+// In the view:
+Button { store.send(.connectHealthTapped) } label: { /* … */ }
+    .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitConnect)
+```
+
+**Rules:**
+
+- **Reference the constants, not the literals.** Tests link `SharedUI` and use `AccessibilityID.Onboarding.*`, so renaming a value updates app + test in lockstep. The string *values* still matter as the on-screen contract — freeze a shipped value the same way as analytics ids and `Species.id`.
+- **What to tag:** every interactive control a test drives (buttons, text fields, toggles, tab items) plus a per-feature root anchor for "is this screen shown" checks. **Icon-only controls are the priority** — an `Image(systemName:)` button has no text, so text selectors *can't* reach it. Decorative images stay `.accessibilityHidden(true)`.
+- **Adding an identifier needs no Swift unit test.** It renders nothing, so snapshot baselines are unchanged and reducer behavior is identical — a genuine "needs no test" case (flag it explicitly per §13). The **XCUITest is the verification**, run in Xcode after the app is rebuilt.
+- **Cover scenarios, not just the happy path.** Each screen gets a test per meaningful path — e.g. onboarding has a *grant* test (taps the real Connect/Allow CTAs), a *skip* test ("Not Now"), and a first-launch-scene check. The permission CTAs are deterministic only because their services are mocked in DEBUG (Stack §10.1).
+- **Branches the UI can't reach belong in `TestStore`, not XCUITest.** With the DEBUG permission mocks always granting, the *denied* and *error-alert* paths aren't reachable from the UI — cover them in reducer tests with a denying/throwing stub (§13.1). The two layers are complementary, never redundant.
+
+#### 13.5.1 SwiftUI → XCUITest element-query gotchas
+
+SwiftUI's accessibility tree doesn't map 1:1 to the XCUITest element types you'd expect — `.accessibilityIdentifier` doesn't always land where you think, and one SwiftUI control can surface as several elements (or none). Every trap below has actually bitten Pixfin's suite. **When an element "isn't found" or a count is wrong, dump `print(app.debugDescription)` from the test first** — it prints every element's type / id / label and makes the cause obvious in seconds (it's how each of these was diagnosed).
+
+- **Anchor a feature's root id on a real accessibility element, never a bare `VStack`/`HStack`.** `.accessibilityIdentifier` on a *non-element container* propagates down and **overrides every descendant leaf's id** — a root id on a sheet's content `VStack` silently rewrote the Log-button / count / hero-icon ids all to the container's value (and re-exposed an `.accessibilityHidden` image). Put root anchors on a `ScrollView` or `List`/`CollectionView` — an element that holds the id itself and doesn't leak it into children (Tank's root is on its `ScrollView`; WaterLog's is on its `List`).
+
+- **A row's `.accessibilityIdentifier` doesn't reach the `.cell`.** `app.cells.matching(identifier:)` returns 0. Make a *non-interactive* row queryable by collapsing it to one element — `.accessibilityElement(children: .combine)` + the id — then query `app.descendants(matching: .any).matching(identifier:)`. **Never combine an interactive row** (one containing a `DatePicker`/`Toggle`) — combining destroys the child controls; count a distinctive child instead (below).
+
+- **A `List` section header is itself a `.cell`.** So `app.cells` is offset (4 cells for 3 rows) and `app.cells.firstMatch` is the header (no swipe actions — a swipe there does nothing). Skip it: `…cells.element(boundBy: 1)`.
+
+- **A sheet presented over another sheet keeps *both* in the tree.** `app.cells` / `app.switches` / `app.datePickers` span the presenter underneath too — scope to the target list: `app.collectionViews[<rootId>].cells.element(boundBy:)`.
+
+- **A SwiftUI `Toggle` surfaces as two nested `Switch` elements** → `app.switches.count` is *double* the toggle count. Count a one-per-row control instead (Pixfin counts reminder rows via `app.datePickers`).
+
+- **XCUITest counts only on-screen elements.** A list that grows unbounded across runs (e.g. a persisted `@Shared` slice) scrolls past the viewport and the count goes stale — reset it to a known small state in the launch hook; never assert a count on a scrolling list.
+
+- **A button that swaps its label for a spinner** (`if isLoading { ProgressView() } else { Text(…) }`) goes nameless for VoiceOver *and* may expose no id-bearing element to XCUITest. Keep an always-present label with the spinner overlaid — `Text(…).opacity(isLoading ? 0 : 1).overlay { if isLoading { ProgressView() } }` — which fixes both the §6.9 nameless-while-loading issue and the query. (Pinning `.accessibilityLabel` per §6.9 covers the VoiceOver half alone.)
+
+**Shared helpers live on `PixfinUITestCase`** (don't re-roll them per suite): `element(_:)` / `tapAny(_:)` — type-agnostic id lookup via `descendants(matching: .any)`, for elements that aren't `.buttons`/`.cells` or whose type is uncertain; `assertCount(_:equals:)` / `assertLabelChanges(_:from:)` — `XCTNSPredicateExpectation` waits for an async count/label change (the UI lags the tap when a write goes through an effect). Drive deterministic state through DEBUG `UITestLaunchArgument` flags applied in `AppLaunch.bootstrap()`; never depend on state persisted from a prior run (§13.5.2, Stack §10.1).
+
+#### 13.5.2 Determinism: every persisted `@Shared` slice is reset at launch
+
+The simulator keeps the App-Group container and `UserDefaults` between launches, so a persisted `@Shared` slice written by one test survives into the next — silent cross-run contamination. A leftover hydration log skews a water-bar count; a persisted premium entitlement makes a "free tier" test pass spuriously; accumulated reminders scroll off-screen and throw off counts. **An e2e test must never depend on what a prior run left behind.**
+
+The rule: **every persisted slice is wiped to its default on every UI-test launch, before any seeding.** `PixfinUITestCase.launch()` sets an always-on `uiTestRun` flag, and `AppLaunch` keys a single `resetPersistedSharedState()` off it that resets *all* persisted slices — `currentTank`, `hydrationLog`, `iapEntitlements`, `soundEnabled`, `daysActive`, the lifetime counters, `hasSeenOnboarding`, the water-reminders file — to the DEBUG `default:` from `SharedKeys.swift`. The seed flags (`seedActiveTank`, `seedWaterLog`, `premiumEntitlement`, …) then layer *positive* state on top. Net effect: a test gets exactly what it seeds and nothing else.
+
+Authoring consequences:
+
+- **Seed flags only add — they never reset.** `seedWaterLog` seeds 3 entries and does *not* clear reminders (the baseline already did). Don't reintroduce per-flag resets; the reset belongs in one place, `resetPersistedSharedState()`.
+- **A new persisted `@Shared` key must be added to `resetPersistedSharedState()` in the same change**, or it can leak across runs. The lone exception is the in-memory `galleryRecords` slice — it resets itself each launch (and `AppLaunch` re-seeds it).
+- **There is no "reset" flag.** The clean slate is unconditional, so create-tank tests just `launch(onboardingSeen:)` — the empty Tank is the default, no `resetTankState` needed.
+
+---
+
+## 14. Localization
+
+Pixfin uses **per-feature String Catalogs** (Stack §3.3): each feature target owns `Sources/<Feature>/Resources/Localizable.xcstrings`. Every feature's catalog uses the same filename (`Localizable.xcstrings`) — there is no collision because each catalog is isolated inside its own target's `Bundle.module`. Naming the file `Localizable` matches SwiftUI's default `tableName: nil` lookup, so view code stays terse.
+
+### 14.1 The default-table convention
+
+SwiftUI's `Text(_ key:bundle:)` and Swift's `String(localized:bundle:)` both default to **`tableName: nil`** → the `Localizable` table. Because our per-feature file *is* `Localizable.xcstrings`, the defaults work. Call sites just pass `bundle: .module`:
+
+```swift
+Text("Onboarding.Concept.Title", bundle: .module)
+```
+
+```swift
+String(
+    localized: "Onboarding.Error.HealthKit",
+    bundle: .module
+)
+```
+
+No `tableName:` argument, no helper wrapper, no boilerplate.
+
+### 14.2 Exposing localized strings to tests
+
+Localized strings used in `state.errorMessage` (or any `String?` field tests need to assert on) must be exposed as static constants on the feature so tests can reference the same value the reducer set:
+
+```swift
+extension OnboardingFeature {
+    static let healthKitErrorMessage = String(
+        localized: "Onboarding.Error.HealthKit",
+        bundle: .module
+    )
+    static let notificationsErrorMessage = String(
+        localized: "Onboarding.Error.Notifications",
+        bundle: .module
+    )
+}
+```
+
+**Why this is mandatory for tests:** `Bundle.module` is resolved per-module by SPM. Inside `Onboarding`, `Bundle.module` points at Onboarding's resources bundle; inside `OnboardingTests`, `Bundle.module` points at the tests' own (empty) bundle. A test that tries to recreate the localized string with `String(localized: ..., bundle: .module)` will look up against the wrong bundle and get the raw key. Routing through the static constant inherits the correct bundle resolution from the feature target's compilation context.
+
+The reducer assigns from the constant:
+
+```swift
+case .healthAuthResponse(.failure):
+    state.errorMessage = OnboardingFeature.healthKitErrorMessage
+    return .none
+```
+
+The test asserts against the constant:
+
+```swift
+await store.receive(\.healthAuthResponse.failure) {
+    $0.isRequestingPermission = false
+    $0.errorMessage = OnboardingFeature.healthKitErrorMessage
+}
+```
+
+### 14.3 Localization checklist
+
+- [ ] Per-feature catalog file named `Sources/<Feature>/Resources/Localizable.xcstrings` (literally `Localizable`, regardless of feature name — each target has its own bundle so files don't collide).
+- [ ] Declared as `.process("Resources")` resource in `Package.swift`.
+- [ ] Every user-facing `Text` / `Label` / alert title uses `bundle: .module`, no hardcoded literals.
+- [ ] Localized strings assigned to State fields are exposed as `static let` constants on the feature for test reference (per §14.2).
+- [ ] Snapshot tests render translated strings, not keys.
+
+### 14.4 Anti-patterns
+
+- ❌ **`Text("key")` with no bundle.** Without `bundle: .module`, SwiftUI looks at the main app bundle, which doesn't have the feature's catalog. Always pass `bundle: .module`.
+- ❌ **Renaming the file to `<Feature>.xcstrings`.** Looks more "namespaced" but creates a custom table name (`<Feature>`) that every call site must thread through `tableName:`. Pure boilerplate cost; the per-target `Bundle.module` already namespaces strings cross-target. Stack §3.3 mandates `Localizable.xcstrings` per feature.
+- ❌ **Hardcoding English strings in tests.** `$0.errorMessage = "Couldn't connect to Apple Health…"` looks fine until you add Spanish — now the test fails on locale change, not on a real bug. Always reference the constant.
+
+### 14.5 Info.plist strings — `InfoPlist.xcstrings`, not bare xcconfig values
+
+User-facing values that surface through Info.plist (permission prompts, app display name, copyright, etc.) live in **`<Target>/Localization/InfoPlist.xcstrings`**, never as bare `INFOPLIST_KEY_*` values in xcconfig files or pbxproj build settings.
+
+**Per Apple target, one catalog at the target's source root:**
+
+```
+App/Localization/InfoPlist.xcstrings        // iOS app target
+Widget/Localization/InfoPlist.xcstrings     // widget extension target (when needed)
+Watch/Localization/InfoPlist.xcstrings      // watchOS target (when needed)
+```
+
+Each catalog is added to *its own target's* resources — they don't collide because the iOS app, widget, and watch each ship their own Info.plist.
+
+**Keys that belong in the catalog (any user-facing Info.plist value):**
+
+- All `NS*UsageDescription` strings — `NSHealthShareUsageDescription`, `NSHealthUpdateUsageDescription`, etc. These appear inside iOS system permission sheets and must localize per-locale.
+- `CFBundleDisplayName` — the home-screen / widget-picker / watch-app-list label. The value the user reads when they look for the app. Keep `CFBundleName` here too as a fallback (iOS reads `CFBundleDisplayName` first, then falls back to `CFBundleName`).
+- `NSHumanReadableCopyright` — if non-empty.
+
+**Keys that stay in xcconfig (non-localizable, structural):**
+
+- `UIApplicationSceneManifest_Generation`, `UIStatusBarStyle`, `UISupportedInterfaceOrientations`, `UILaunchScreen_Generation` — booleans / enums, not user-visible text.
+- `WKCompanionAppBundleIdentifier` — internal identifier wiring on the watch target.
+- `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` — derived build metadata.
+
+**Why xcconfig values can't be localized:** an `INFOPLIST_KEY_NSHealthShareUsageDescription = …` line in an xcconfig is the *literal* string baked into Info.plist at build time. iOS has no way to swap it per locale. The xcstrings catalog provides the per-locale lookup; iOS resolves the catalog entry first and only falls back to the xcconfig value if no catalog match exists.
+
+**Mixing both is fine.** A common safe pattern: keep an English fallback in xcconfig (so the build succeeds even before the catalog is wired into the target's resources) and put the canonical localized values in the catalog (which override at runtime when present). The xcconfig comment must say so explicitly so future contributors know the catalog is the source of truth.
+
+**Anti-patterns:**
+
+- ❌ **Bare `INFOPLIST_KEY_NSHealthShareUsageDescription` in xcconfig with no catalog entry.** Ships only English. Fails App Store review for localized markets the moment Pixfin adds a non-English locale.
+- ❌ **`CFBundleDisplayName = "PixfinWidget"` hardcoded in pbxproj.** The widget-picker label is user-facing, so it must localize. Move the value into a `Widget/Localization/InfoPlist.xcstrings` and let `INFOPLIST_KEY_CFBundleDisplayName` either reference it via the catalog or stay only as an English fallback.
+- ❌ **One shared catalog across all targets.** Each target has its own Info.plist, so each needs its own InfoPlist.xcstrings. Don't symlink, don't `#include`, don't try to share. Duplicate the small set of keys that genuinely repeat across targets.
+
+---
+
+## 15. Checklist for a new feature
+
+- [ ] One `*Feature.swift` file with `@Reducer struct`, `@ObservableState struct State`, `enum Action: BindableAction, Sendable`, and `enum Delegate: Equatable` (if it has any cross-feature events).
+- [ ] **Stored properties in `State` are unmarked (`internal`)** — never `public` (don't leak across targets), never `fileprivate` (don't break `TestStore` exhaustive testing or in-target consumption from views/tests).
+- [ ] All side effects go through `@Dependency` — no inline `URLSession`, `HKHealthStore`, `Transaction.currentEntitlements`.
+- [ ] The reducer never handles its own `delegate(...)` cases; only the parent does.
+- [ ] If a parent needs to push a value into this feature's already-mounted state, you exposed a `public mutating func reduce(...)` for it — not raw cross-target property writes.
+- [ ] Errors flow through a `Result.failure → ErrorAlert` path; no silent failures.
+- [ ] If the feature is a list-detail flow, you authored a `*NavigationStackFeature` to own the path and intercept child delegates.
+- [ ] If the feature is presentable from anywhere (paywall, encyclopedia), it depends on **zero other feature targets**.
+- [ ] Unit tests are **exhaustive** (no `exhaustivity = .off`): every `Action` case that mutates state has a `TestStore.send { $0.foo = ... }` covering it; every effect has `TestStore.receive` for both success and failure paths (per §13.1).
+- [ ] Snapshot tests in both light and dark, both iPhone and iPad size classes (per Stack §10 and §13.2).
+- [ ] Interactive controls (buttons, fields, toggles, tab items — especially icon-only ones) carry an `accessibilityIdentifier` from the central `AccessibilityID` registry so XCUITest e2e tests can drive them; cover the meaningful scenarios per screen, not just the happy path (per §13.5).
+- [ ] If the feature has motion/animation, `accessibilityReduceMotion` is observed in the view and threaded through `State` (never read from `UIAccessibility`/`traitCollection` in a reducer or scene); vection-inducing motion is suppressed under it with an equivalent non-motion cue preserved; the RM path has a reducer test, or the change explicitly flags it as render-side manual-verify (per §6.8).
+- [ ] VoiceOver reads correctly (per §6.9): decorative imagery is `.accessibilityHidden(true)`, every actionable control stays labeled (including loading states), screen titles are `.isHeader`, selectable cells announce selection via `.accessibilityAddTraits(.isSelected)`, and in-place navigation moves `@AccessibilityFocusState` to the new screen. View-only → no Swift test; flag it for manual Accessibility-Inspector / VoiceOver verification.
+- [ ] If the feature has user-facing strings, the catalog is at `Sources/<Feature>/Resources/Localizable.xcstrings` and every `Text` / `Label` call passes `bundle: .module` (per §14.1). Strings used by the reducer (e.g. `state.errorMessage`) are exposed as `static let` constants on the feature for tests to reference (per §14.2).
+- [ ] If the feature emits analytics events, you appended `.analytics { state, action in ... }` to the reducer body, added new cases (with explicit `snake_case` raw values) to `Sources/Analytics/AnalyticsModels.swift`, and added `"Analytics"` to the feature target's dependencies in `Package.swift` (per §10.6).
+- [ ] One-shot startup actions (analytics screen events, initial loads, etc.) are dispatched from the view via `.onLoad { store.send(.onLoad) }` from `SharedUI/View+Convenience.swift` — never raw `.task` or `.onAppear` (per §10.6).
+- [ ] Every reducer test wires `RecordingAnalyticsProvider` through a real `AnalyticsServiceImpl`. Tracked actions assert the expected `[AnalyticsCommand]`; untracked actions assert `recorded == []` to lock in the "not tracked" decision. No analytics-only test suite (per §10.6 / §16).
+
+---
+
+## 16. The `AppTesting` package target
+
+Shared testing helpers live in [`Sources/AppTesting/`](../Sources/AppTesting/) — its own SPM target, declared in `Package.swift` as a regular `.target` (not a `.testTarget`) so any test target can declare it as a dependency. Only test targets list it in their `dependencies:` array; production code never depends on it.
+
+What it provides:
+
+| Helper | Purpose |
+|---|---|
+| `Theme` (light/dark) | Snapshot test parameter axis — `colorScheme`, `uiStyle`, `label`. iOS-only. |
+| `DeviceConfig` (iPhone/iPad) | Snapshot test parameter axis — exposes both `config: ViewImageConfig` (for `.image(on:)` per §13.2) and `width: CGFloat` (for `.image(layout: .sizeThatFits)` per §13.2.1). iOS-only. |
+| `StubError` | A trivial `Error, Equatable, Sendable` enum (`case boom`) for failure-path stubs. |
+| `expectedErrorAlert(title:message:)` | Builds the `AlertState<ErrorAlert.Action.Alert>` that `ErrorAlert.show(title:message:)` produces. Use in reducer tests asserting on `state.errorAlert.alert` (§13.1). |
+| `SnapshotAlertOverlay` | The `ViewModifier` that draws a synthetic alert card for snapshot tests of `.alert(_:)` states (§13.2.2). |
+| `Inert<Service>` for every `AppDependencies` protocol and `Analytics.AnalyticsService` | Async methods suspend forever — defense-in-depth for snapshot tests so accidental `.task` / `.onAppear` / `.onLoad` work can't mutate state mid-render (§13.2.1). One per protocol: `InertHealthKitService`, `InertNotificationsService`, `InertSubscriptionService`, `InertHydrationRepository`, `InertAnalyticsService`. |
+| `Unimplemented<Service>` for every `AppDependencies` protocol and `Analytics.AnalyticsService` | Every method calls `Issue.record(_:)` to fail the active test. Use as a `withDependencies:` override when a code path should NOT touch a particular dependency (§10.5). One per protocol: `UnimplementedHealthKitService`, `UnimplementedNotificationsService`, `UnimplementedSubscriptionService`, `UnimplementedSpeciesRepository`, `UnimplementedHydrationRepository`, `UnimplementedAnalyticsService`. |
+| `RecordingAnalyticsProvider` | An `actor` that captures every `AnalyticsCommand` it handles, in arrival order. Wrap in a real `AnalyticsServiceImpl(providers: [recorder])` to assert exactly which events a feature emits — see §10.6 for the test pattern. |
+
+**Rules:**
+
+- **Test targets `import AppTesting`** alongside their `@testable import <Feature>`. The shared types resolve at the module level — no per-test redeclaration.
+- **Feature-specific stubs stay in their feature's test file.** `StubHealthKitService` (a scripted `Result<Bool, StubError>`) and `StubHydrationRepository` (with load/add/delete outcomes) are tied to a specific test's scenario and shouldn't be hoisted. `AppTesting` covers only the patterns that are duplicated verbatim across multiple targets.
+- **When you add a new `*Service` or `*Repository` protocol to `AppDependencies` (or any new dependency in `Analytics`),** add an `Inert<Name>` and an `Unimplemented<Name>` to `AppTesting` in the same PR. Keeps the test boilerplate consistent and prevents the "everyone re-rolls their own" problem from re-appearing.
+- **Don't add `.testValue` defaults to the dependency's `DependencyKey`** when a hand-rolled `AppTesting` stub already covers the use case — pick one source of truth.
+
+## 17. Code comments and doc strings
+
+**Don't reference Markdown files from inside Swift code, comments, or doc strings.** No `// per Features §3.7.1`, no `/// (see Stack §4)`, no `// Conventions §10.5`.
+
+The Markdown files (Features, Stack, this file) are living planning documents — sections are renumbered as the spec evolves, files are renamed, and entire docs may eventually be deleted or merged. A code comment that points at `Stack §3.4` becomes a lie the moment that section moves to §3.5, and silently rots from there. The reader follows the citation, finds something unrelated or nothing at all, and trusts the code less.
+
+**Apply this rule to:**
+- Source files in `Sources/**/*.swift`
+- Test files in `Tests/**/*.swift`
+- `xcconfig`, `entitlements`, JSON catalogs, and any other repo-checked-in artifact a future contributor might read
+
+**What to do instead:**
+- **Inline the *why* in plain prose.** If a comment needs to say *why* a line exists, write the reason directly. `// 250 mL — one cup; canonical sample because HealthKit's dietaryWater requires a quantity (Pixfin's domain is count-based)` beats `// per Features §3.7.1`.
+- **Cite the code, not the doc.** `// matches HealthKitServiceImpl.requestAuthorization` is durable; a section number is not.
+- **For long-form rationale, link a commit or PR.** Git history doesn't get renumbered. A comment can reference a specific commit hash or PR URL when the full story matters and inlining would bloat the file.
+
+**Where Markdown citations *are* fine:** other Markdown files. Stack can cross-reference Features; this file can reference both. Markdown is the planning layer — internal links between planning docs are expected. The rule is about *Swift* and *config* artifacts treating Markdown as load-bearing.
+
+If you find an existing Markdown citation in code, delete it or replace it with the actual rationale on your next pass through that file. Don't add new ones.
+
+---
+
+## 18. Maintenance
+
+This guide is the source of truth for TCA conventions in Pixfin. Update it whenever a convention changes — don't let the codebase drift from this document, or vice versa.

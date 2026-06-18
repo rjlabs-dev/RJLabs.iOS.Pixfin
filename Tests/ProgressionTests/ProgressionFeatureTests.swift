@@ -426,7 +426,7 @@ struct ProgressionFeatureTests {
         await store.send(.waterLogRemoved(removeID))
         // `!hasFiredTankCompleted` guard fails → returns before touching
         // logs/segments. A late delete can't un-complete an archived tank
-        // (FEATURES.md §3.7.1 terminal/one-shot rule).
+        // (tank completion is terminal and one-shot).
 
         await store.finish()
         let recorded = await recorder.commands
