@@ -145,7 +145,7 @@ public enum ProgressionMood: String, Hashable, Sendable, CaseIterable {
     case sprouting
     case settling
     case reefForming
-    case coralThriving
+    case thriving
     case nearCompletion
     case complete
 }

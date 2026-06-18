@@ -51,9 +51,17 @@ struct PaywallFeatureSnapshotTests {
         case lifetimeSelected
         case withError
         case withRestoreMessage
+        case pricesLoading
+        case pricesFailed
 
         var state: PaywallFeature.State {
             var state = PaywallFeature.State()
+            // Seed the StoreKit-localized prices the running app loads on
+            // `.onLoad` (the content view under test doesn't fire effects), so
+            // the plan cards render real price lines. The price-load variants
+            // below override this to exercise the skeleton + retry states.
+            state.productInfos = SubscriptionProductInfo.mocksByPlan
+            state.priceLoadState = .loaded
             switch self {
             case .default:
                 // Yearly is the default selectedPlan per PaywallFeature.State.init,
@@ -67,6 +75,14 @@ struct PaywallFeatureSnapshotTests {
                 state.errorMessage = PaywallFeature.purchaseFailedMessage
             case .withRestoreMessage:
                 state.restoreMessage = PaywallFeature.restoreNothingToRestoreMessage
+            case .pricesLoading:
+                // No prices yet → redacted skeleton on every plan card.
+                state.productInfos = [:]
+                state.priceLoadState = .loading
+            case .pricesFailed:
+                // Fetch failed → skeleton plus the tap-to-retry control.
+                state.productInfos = [:]
+                state.priceLoadState = .failed
             }
             return state
         }

@@ -58,7 +58,7 @@ struct MoodLabelView: View {
         case .sprouting:      key = "Tank.Mood.Sprouting"
         case .settling:       key = "Tank.Mood.Settling"
         case .reefForming:    key = "Tank.Mood.ReefForming"
-        case .coralThriving:  key = "Tank.Mood.CoralThriving"
+        case .thriving:       key = "Tank.Mood.Thriving"
         case .nearCompletion: key = "Tank.Mood.NearCompletion"
         case .complete:       key = "Tank.Mood.Complete"
         }

@@ -43,10 +43,10 @@ struct PaywallFeatureTests {
         ])
     }
 
-    // MARK: - onLoad → entitlement resolution
+    // MARK: - onLoad → products + entitlement resolution
 
-    @Test("onLoad resolves the current entitlement and stores it")
-    func onLoadResolvesEntitlement() async {
+    @Test("onLoad loads localized prices, then resolves the current entitlement")
+    func onLoadLoadsPricesAndResolvesEntitlement() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: PaywallFeature.State()) {
             PaywallFeature()
@@ -56,11 +56,137 @@ struct PaywallFeatureTests {
         }
 
         await store.send(.onLoad)
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = SubscriptionProductInfo.mocksByPlan
+            $0.priceLoadState = .loaded
+        }
         await store.receive(\.entitlementResolved, .notSubscribed)
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [.screen(.paywall)])
+    }
+
+    @Test("onLoad keys each plan's StoreKit-localized price into state (non-USD currency threads through verbatim)")
+    func onLoadThreadsLocalizedCurrency() async {
+        let euroPrices = [
+            SubscriptionProductInfo(plan: .monthly,  displayPrice: "5,99 €"),
+            SubscriptionProductInfo(plan: .yearly,   displayPrice: "34,99 €"),
+            SubscriptionProductInfo(plan: .lifetime, displayPrice: "89,99 €"),
+        ]
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productInfos: euroPrices)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad)
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = [
+                .monthly:  euroPrices[0],
+                .yearly:   euroPrices[1],
+                .lifetime: euroPrices[2],
+            ]
+            $0.priceLoadState = .loaded
+        }
+        await store.receive(\.entitlementResolved, .notSubscribed)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.screen(.paywall)])
+    }
+
+    @Test("onLoad with a products-load failure flags .failed (drives the retry control); entitlement still resolves")
+    func onLoadProductsFailureFlagsFailed() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productsError: StubError.boom)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad)
+        await store.receive(\.productsResponse.failure) {
+            $0.priceLoadState = .failed   // productInfos stays empty → skeleton + retry
+        }
+        await store.receive(\.entitlementResolved, .notSubscribed)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .screen(.paywall),
+            .track(.init(id: .paywallPricesLoadFailed)),
+        ])
+    }
+
+    @Test("an empty products result is treated as a soft failure (offers retry rather than stranding skeletons)")
+    func emptyProductsResultFlagsFailed() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productInfos: [])
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad)
+        await store.receive(\.productsResponse.success) {
+            $0.priceLoadState = .failed   // empty success → failed, productInfos stays empty
+        }
+        await store.receive(\.entitlementResolved, .notSubscribed)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .screen(.paywall),
+            .track(.init(id: .paywallPricesLoadFailed)),
+        ])
+    }
+
+    @Test("retryProductsTapped after a failure re-fetches and populates prices; tracks the retry")
+    func retryReloadsPricesAfterFailure() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = PaywallFeature.State()
+        initial.priceLoadState = .failed
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.retryProductsTapped) {
+            $0.priceLoadState = .loading
+        }
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = SubscriptionProductInfo.mocksByPlan
+            $0.priceLoadState = .loaded
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .paywallPricesRetryTapped))])
+    }
+
+    @Test("retryProductsTapped is a no-op unless prices are in the failed state")
+    func retryIgnoredWhenNotFailed() async {
+        let recorder = RecordingAnalyticsProvider()
+        // Default state is .loading, not .failed — retry should do nothing.
+        let store = TestStore(initialState: PaywallFeature.State()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.retryProductsTapped)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
     }
 
     // MARK: - Subscribe flow
@@ -485,6 +611,8 @@ private struct StubSubscriptionService: SubscriptionService {
     var refresh: Result<Entitlement, Error> = .success(.notSubscribed)
     var purchase: Result<Entitlement, Error> = .success(.notSubscribed)
     var restore: Result<Entitlement, Error> = .success(.notSubscribed)
+    var productInfos: [SubscriptionProductInfo] = SubscriptionProductInfo.mocks
+    var productsError: Error?
 
     func currentEntitlement() async -> Entitlement { current }
 
@@ -498,6 +626,11 @@ private struct StubSubscriptionService: SubscriptionService {
 
     func restorePurchases() async throws -> Entitlement {
         try restore.get()
+    }
+
+    func products() async throws -> [SubscriptionProductInfo] {
+        if let productsError { throw productsError }
+        return productInfos
     }
 }
 

@@ -107,7 +107,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             id: "44444444-4444-4444-4444-444444444444",
             tankID: "54444444-4444-4444-4444-444444444444",
             ordinal: 11,
-            name: "Coral",
+            name: "Sunny",
             speciesID: "clownfish",
             theme: .tropicalReef,
             completedDaysAgo: 28,

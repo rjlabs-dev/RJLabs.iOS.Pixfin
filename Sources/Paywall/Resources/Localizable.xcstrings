@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything in Free · Tropical Reef + Deep Sea themes · 12 marine species (vs Free's 3 freshwater) · Premium journeys · All 3 encyclopedias · Unlimited roster"
+            "value" : "Everything in Free · Tropical Reef + Deep Sea themes · All 14 species — octopus, jellyfish, seahorse & more · Premium journeys · All 3 encyclopedias · Unlimited roster"
           }
         }
       }
@@ -301,14 +301,14 @@
         }
       }
     },
-    "Paywall.Plan.Lifetime.Subtitle" : {
-      "comment" : "Price line for the lifetime one-time purchase",
+    "Paywall.Plan.Lifetime.Subtitle %@" : {
+      "comment" : "Price line for the lifetime one-time purchase; %@ is the StoreKit-localized price (e.g. \"$79.99\", \"89,99 €\")",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "$79.99 · One-time payment, yours forever"
+            "value" : "%@ · One-time payment, yours forever"
           }
         }
       }
@@ -325,14 +325,14 @@
         }
       }
     },
-    "Paywall.Plan.Monthly.Subtitle" : {
-      "comment" : "Price line for the monthly plan",
+    "Paywall.Plan.Monthly.Subtitle %@" : {
+      "comment" : "Price line for the monthly plan; %@ is the StoreKit-localized price (e.g. \"$4.99\", \"5,99 €\")",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "$4.99 / month"
+            "value" : "%@ / month"
           }
         }
       }
@@ -361,14 +361,14 @@
         }
       }
     },
-    "Paywall.Plan.Yearly.Subtitle" : {
-      "comment" : "Price line for the yearly plan",
+    "Paywall.Plan.Yearly.Subtitle %@" : {
+      "comment" : "Price line for the yearly plan; %@ is the StoreKit-localized price (e.g. \"$29.99\", \"34,99 €\"). The 7-day trial duration is storefront-invariant, so it stays in copy",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "$29.99 / year · 7-day free trial"
+            "value" : "%@ / year · 7-day free trial"
           }
         }
       }
@@ -381,6 +381,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yearly"
+          }
+        }
+      }
+    },
+    "Paywall.Price.LoadFailed" : {
+      "comment" : "Tap-to-retry control shown when the StoreKit price fetch fails",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load prices. Tap to retry"
+          }
+        }
+      }
+    },
+    "Paywall.Price.Loading" : {
+      "comment" : "VoiceOver label on a plan card's price line while it loads (the visual is a redacted skeleton)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading price"
           }
         }
       }

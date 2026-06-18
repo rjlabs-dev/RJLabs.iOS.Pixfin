@@ -104,6 +104,9 @@ public struct InertSubscriptionService: SubscriptionService {
     public func restorePurchases() async throws -> Entitlement {
         try await withCheckedThrowingContinuation { (_: CheckedContinuation<Entitlement, Error>) in }
     }
+    public func products() async throws -> [SubscriptionProductInfo] {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<[SubscriptionProductInfo], Error>) in }
+    }
 }
 
 public struct InertHydrationRepository: HydrationRepository {

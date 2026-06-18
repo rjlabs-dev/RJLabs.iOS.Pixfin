@@ -231,7 +231,7 @@
         }
       }
     },
-    "Tank.Mood.CoralThriving" : {
+    "Tank.Mood.Thriving" : {
       "comment" : "Mood warm-tag at water segment 3 (creature-agnostic); follows '{Stage}, ' in Tank.Mood.Line",
       "extractionState" : "manual",
       "localizations" : {

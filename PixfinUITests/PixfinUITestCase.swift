@@ -24,7 +24,8 @@ class PixfinUITestCase: XCTestCase {
     /// `freeTierSubscription` starts free with the in-process subscription mock (so a paywall
     /// purchase completes without a StoreKit sheet); `restorePremium` starts free but lets
     /// "Restore Purchases" recover premium in-process; `failingPurchase` starts free with a mock
-    /// whose purchase always throws (the paywall error path); `seedActiveTank` seats a fresh active
+    /// whose purchase always throws (the paywall error path); `failingProductLoad` starts free with
+    /// a mock whose price fetch fails once then recovers (the paywall retry path); `seedActiveTank` seats a fresh active
     /// tank; `seedWaterLog` mocks the hydration history; `emptyGallery` skips the dev gallery seed
     /// so the roster opens empty (it's otherwise seeded with 14 creatures on every DEBUG launch);
     /// `denyPermissions` makes the HealthKit + Notifications mocks report unauthorized, surfacing the
@@ -35,6 +36,7 @@ class PixfinUITestCase: XCTestCase {
     func launch(onboardingSeen: Bool? = nil,
                 premium: Bool = false, freeTierSubscription: Bool = false,
                 restorePremium: Bool = false, failingPurchase: Bool = false,
+                failingProductLoad: Bool = false,
                 seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false,
                 seedWaterLog: Bool = false, emptyGallery: Bool = false,
                 seedNearCompleteTank: Bool = false, denyPermissions: Bool = false) -> XCUIApplication {
@@ -59,6 +61,9 @@ class PixfinUITestCase: XCTestCase {
         }
         if failingPurchase {
             arguments += UITestLaunchArgument.failingPurchaseSubscriptionMock.launchArguments
+        }
+        if failingProductLoad {
+            arguments += UITestLaunchArgument.failingProductLoadSubscriptionMock.launchArguments
         }
         if seedActiveTank {
             arguments += UITestLaunchArgument.seedActiveTank.launchArguments

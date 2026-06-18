@@ -18,7 +18,7 @@ import Foundation
 ///   1. Keep the existing free freshwater visual exactly (it's just
 ///      `freshwater-drift`, the default journey for that theme).
 ///   2. Sell additional journeys per theme as premium content (e.g.
-///      `coral-reef-dive` for tropical reef, `titanic-descent` for deep sea).
+///      `reef-dive` for tropical reef, `titanic-descent` for deep sea).
 ///   3. Let a single keyframe carry distinct gradients, scenery, particle
 ///      layers, and lighting at each segment — not just a hue shift.
 ///
@@ -217,7 +217,7 @@ public struct Keyframe: Hashable, Codable, Sendable {
     public let particleConfig: ParticleConfig?
 
     /// Asset-catalog names for scenery sprites that should appear at this
-    /// segment (parallax-fixed mid-ground objects: a coral cluster, a
+    /// segment (parallax-fixed mid-ground objects: a rock cluster, a
     /// shipwreck bow, a kelp stalk). Empty in v1; future complex journeys
     /// (Titanic descent) populate this so the user sees distinct scenery
     /// sweep past as their steps bar fills.

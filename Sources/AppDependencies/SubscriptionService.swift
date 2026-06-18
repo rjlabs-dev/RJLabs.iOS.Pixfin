@@ -11,6 +11,11 @@ public protocol SubscriptionService: Sendable {
     func purchase(plan: SubscriptionPlan) async throws -> Entitlement
     func restorePurchases() async throws -> Entitlement
 
+    /// The purchasable plans with their StoreKit-resolved, storefront-localized
+    /// display prices. Drives the paywall's price lines so a buyer always sees
+    /// their real currency (e.g. "5,99 €") rather than a hardcoded figure.
+    func products() async throws -> [SubscriptionProductInfo]
+
     /// Resolve and publish the launch-time entitlement, tolerating the
     /// fresh-install / new-Apple-ID window where StoreKit hasn't synced the
     /// account's purchases yet. Fire-and-forget — it publishes to the shared
@@ -25,6 +30,14 @@ extension SubscriptionService {
     public func reconcileAtLaunch() async {
         _ = try? await refreshEntitlements()
         markEntitlementResolved()
+    }
+
+    /// Fixture prices for the mock / preview / test conformers, so they don't
+    /// each re-declare this. The live `SubscriptionServiceImpl` overrides it
+    /// with StoreKit's localized `Product.displayPrice`, so production never
+    /// reaches this default.
+    public func products() async throws -> [SubscriptionProductInfo] {
+        SubscriptionProductInfo.mocks
     }
 }
 
@@ -230,6 +243,19 @@ public final class SubscriptionServiceImpl: SubscriptionService {
             throw SubscriptionError.cancelled
         }
         return await publishedEntitlement()
+    }
+
+    public func products() async throws -> [SubscriptionProductInfo] {
+        // `Product.displayPrice` is already formatted for the buyer's
+        // storefront currency + locale — pass it straight through, never
+        // reconstruct it. compactMap tolerates a plan whose product hasn't
+        // loaded yet (e.g. not yet approved in App Store Connect): the paywall
+        // just shows a placeholder for that one row rather than failing.
+        let products = try await Product.products(for: SubscriptionPlan.allCases.map(\.productID))
+        return SubscriptionPlan.allCases.compactMap { plan in
+            guard let product = products.first(where: { $0.id == plan.productID }) else { return nil }
+            return SubscriptionProductInfo(plan: plan, displayPrice: product.displayPrice)
+        }
     }
 
     /// Derives the current entitlement and publishes it to the app-wide
@@ -521,5 +547,42 @@ public struct MockSubscriptionServiceFailingPurchase: SubscriptionService {
     public func restorePurchases() async throws -> Entitlement {
         try await Task.sleep(for: .seconds(1))
         throw SubscriptionError.unknown
+    }
+}
+
+/// Free-tier entitlement, but the StoreKit price fetch ALWAYS fails — drives the paywall
+/// price-load failure path: the tap-to-retry control surfaces, and a re-fetch keeps failing, so
+/// the control returns and the sheet is never dismissed by a price-load error. XCUITest-only (the
+/// `failingProductLoadSubscriptionMock` launch flag).
+///
+/// Deliberately ALWAYS fails rather than "fails once then succeeds": the paywall's load effect
+/// (`.onLoad` → `.task`) can run more than once during sheet presentation, so a one-shot mock can
+/// silently recover before the test observes the failure. Recovery on a succeeding re-fetch is
+/// covered deterministically by the `PaywallFeature` reducer test instead.
+public struct MockSubscriptionServiceFailingProductLoad: SubscriptionService {
+
+    public static let shared = MockSubscriptionServiceFailingProductLoad()
+
+    public init() {}
+
+    public func currentEntitlement() async -> Entitlement { published(.notSubscribed) }
+
+    public func refreshEntitlements() async throws -> Entitlement { published(.notSubscribed) }
+
+    public func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
+        try await Task.sleep(for: .seconds(1))
+        switch plan {
+        case .lifetime:
+            return published(.lifetime)
+        case .monthly, .yearly:
+            let trialEnd = Date().addingTimeInterval(7 * 24 * 60 * 60)
+            return published(Entitlement(status: .trialActive(until: trialEnd)))
+        }
+    }
+
+    public func restorePurchases() async throws -> Entitlement { published(.notSubscribed) }
+
+    public func products() async throws -> [SubscriptionProductInfo] {
+        throw SubscriptionError.productNotFound
     }
 }

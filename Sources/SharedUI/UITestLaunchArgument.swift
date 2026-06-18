@@ -63,6 +63,11 @@ public enum UITestLaunchArgument: String {
     /// paywall purchase-failure path (error message shown, sheet stays). No StoreKit sheet.
     case failingPurchaseSubscriptionMock = "uitest-failing-purchase-subscription-mock"
 
+    /// Start free with an in-process subscription mock whose price fetch fails on the first call
+    /// then succeeds — for the paywall price-load failure → retry → recovery path (the retry
+    /// control appears, the tap reloads the prices, the control disappears).
+    case failingProductLoadSubscriptionMock = "uitest-failing-product-load-subscription-mock"
+
     /// Make the DEBUG permission mocks report `isAuthorized() == false`, surfacing the
     /// denied-permission UI: Stats' "Connect Apple Health" prompt and Settings' "Not connected" /
     /// "Disabled" rows. The mocks read this flag's raw key from `UserDefaults.standard` (the launch

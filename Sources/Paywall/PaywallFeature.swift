@@ -11,6 +11,15 @@ public struct PaywallFeature {
 
     public init() {}
 
+    /// Tracks the StoreKit price fetch so the view can show a skeleton while
+    /// loading and a retry affordance if it fails (a fetch that never lands
+    /// would otherwise strand the cards on a placeholder until relaunch).
+    enum PriceLoadState: Hashable, Sendable {
+        case loading
+        case loaded
+        case failed
+    }
+
     @ObservableState
     public struct State: Hashable {
         var selectedPlan: SubscriptionPlan
@@ -19,6 +28,14 @@ public struct PaywallFeature {
         var errorMessage: String?
         var restoreMessage: String?
         var entitlement: Entitlement
+        /// StoreKit-resolved, storefront-localized prices keyed by plan, loaded
+        /// on `.onLoad`. Empty until the fetch lands (the plan cards show a
+        /// skeleton), so the displayed price always matches the buyer's currency
+        /// instead of a hardcoded figure.
+        var productInfos: [SubscriptionPlan: SubscriptionProductInfo]
+        /// Drives the price skeleton (`.loading`) and the retry affordance
+        /// (`.failed`); the prices themselves live in `productInfos`.
+        var priceLoadState: PriceLoadState
         /// The legal screen pushed on the paywall's own navigation stack, or
         /// `nil`. The footer Terms / Privacy buttons push the same native
         /// `LegalDocumentView` from `SharedUI` that Settings uses; the system
@@ -33,6 +50,8 @@ public struct PaywallFeature {
             self.errorMessage = nil
             self.restoreMessage = nil
             self.entitlement = .notSubscribed
+            self.productInfos = [:]
+            self.priceLoadState = .loading
             self.legalDocument = nil
         }
     }
@@ -41,6 +60,8 @@ public struct PaywallFeature {
         case binding(BindingAction<State>)
         case onLoad
         case entitlementResolved(Entitlement)
+        case productsResponse(Result<[SubscriptionProductInfo], Error>)
+        case retryProductsTapped
         case planSelected(SubscriptionPlan)
         case subscribeTapped
         case restoreTapped
@@ -70,14 +91,47 @@ public struct PaywallFeature {
                 return .none
 
             case .onLoad:
+                // Load the localized prices first (the visible thing), then the
+                // entitlement. One sequential effect keeps the action order
+                // deterministic; neither value gates the paywall from showing.
                 return .run { [subscriptionService] send in
-                    let entitlement = await subscriptionService.currentEntitlement()
-                    await send(.entitlementResolved(entitlement))
+                    await send(.productsResponse(Result {
+                        try await subscriptionService.products()
+                    }))
+                    await send(.entitlementResolved(
+                        await subscriptionService.currentEntitlement()
+                    ))
                 }
 
             case .entitlementResolved(let entitlement):
                 state.entitlement = entitlement
                 return .none
+
+            case .productsResponse(.success(let infos)):
+                state.productInfos = Dictionary(
+                    infos.map { ($0.plan, $0) },
+                    uniquingKeysWith: { first, _ in first }
+                )
+                // An empty result is a soft failure (StoreKit returned nothing) —
+                // surface retry rather than stranding the cards on skeletons.
+                state.priceLoadState = infos.isEmpty ? .failed : .loaded
+                return .none
+
+            case .productsResponse(.failure):
+                // Keep prices empty and flag the failure so the cards keep their
+                // skeleton and a retry control appears. Purchase still works (it
+                // re-fetches the product independently of this display fetch).
+                state.priceLoadState = .failed
+                return .none
+
+            case .retryProductsTapped:
+                guard state.priceLoadState == .failed else { return .none }
+                state.priceLoadState = .loading
+                return .run { [subscriptionService] send in
+                    await send(.productsResponse(Result {
+                        try await subscriptionService.products()
+                    }))
+                }
 
             case .planSelected(let plan):
                 state.selectedPlan = plan
@@ -163,6 +217,20 @@ public struct PaywallFeature {
             switch action {
             case .onLoad:
                 return [.screen(.paywall)]
+
+            case let .productsResponse(.success(infos)):
+                // An empty result is a soft failure (StoreKit returned nothing),
+                // so it counts toward the same price-load-failure signal.
+                return infos.isEmpty ? [.track(.init(id: .paywallPricesLoadFailed))] : []
+
+            case .productsResponse(.failure):
+                return [.track(.init(id: .paywallPricesLoadFailed))]
+
+            case .retryProductsTapped:
+                // Guarded on the pre-base state so a no-op retry (the control
+                // isn't shown unless prices failed) isn't tracked.
+                guard state.priceLoadState == .failed else { return [] }
+                return [.track(.init(id: .paywallPricesRetryTapped))]
 
             case let .planSelected(plan):
                 return [.track(.init(
@@ -313,6 +381,7 @@ struct PaywallScreenContent: View {
             galleryStrip
             subscriptionPlanCards
             oneTimePurchaseSection
+            priceLoadRetry
             feedbackArea
             primaryAction
             restoreButton
@@ -399,6 +468,7 @@ struct PaywallScreenContent: View {
             ForEach([SubscriptionPlan.yearly, .monthly], id: \.self) { plan in
                 PlanCard(
                     plan: plan,
+                    displayPrice: store.productInfos[plan]?.displayPrice,
                     isSelected: store.selectedPlan == plan,
                     onTap: { store.send(.planSelected(plan)) }
                 )
@@ -414,9 +484,31 @@ struct PaywallScreenContent: View {
 
             PlanCard(
                 plan: .lifetime,
+                displayPrice: store.productInfos[.lifetime]?.displayPrice,
                 isSelected: store.selectedPlan == .lifetime,
                 onTap: { store.send(.planSelected(.lifetime)) }
             )
+        }
+    }
+
+    @ViewBuilder
+    private var priceLoadRetry: some View {
+        if store.priceLoadState == .failed {
+            Button {
+                store.send(.retryProductsTapped)
+            } label: {
+                Label {
+                    Text("Paywall.Price.LoadFailed", bundle: .module)
+                } icon: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .font(.footnote)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .accessibilityIdentifier(AccessibilityID.Paywall.retryPrices)
         }
     }
 
@@ -603,6 +695,8 @@ private struct ComparisonCard: View {
 private struct PlanCard: View {
 
     let plan: SubscriptionPlan
+    /// StoreKit's localized price for this plan, or `nil` while it loads.
+    let displayPrice: String?
     let isSelected: Bool
     let onTap: () -> Void
 
@@ -629,10 +723,7 @@ private struct PlanCard: View {
                                 .foregroundStyle(.white)
                         }
                     }
-                    Text(subtitleKey, bundle: .module)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    priceLine
                 }
             }
             .padding(16)
@@ -664,11 +755,40 @@ private struct PlanCard: View {
         }
     }
 
-    private var subtitleKey: LocalizedStringKey {
+    /// The price line — the real StoreKit-localized price, or a redacted
+    /// skeleton of the same line while it loads (or awaits a retry). Never a
+    /// hardcoded currency.
+    @ViewBuilder
+    private var priceLine: some View {
+        if let displayPrice {
+            Text(subtitle(price: displayPrice))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            Text(subtitle(price: Self.skeletonPrice))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .redacted(reason: .placeholder)
+                .accessibilityLabel(Text("Paywall.Price.Loading", bundle: .module))
+        }
+    }
+
+    /// Width-representative filler for the redacted skeleton — masked by
+    /// redaction, so only its rendered width matters, not the characters.
+    private static let skeletonPrice = "$00.00"
+
+    /// Injects the StoreKit-localized price into the per-plan format string
+    /// (e.g. "%@ / month" → "5,99 € / month").
+    private func subtitle(price: String) -> String {
         switch plan {
-        case .monthly:  return "Paywall.Plan.Monthly.Subtitle"
-        case .yearly:   return "Paywall.Plan.Yearly.Subtitle"
-        case .lifetime: return "Paywall.Plan.Lifetime.Subtitle"
+        case .monthly:
+            return String(localized: "Paywall.Plan.Monthly.Subtitle \(price)", bundle: .module)
+        case .yearly:
+            return String(localized: "Paywall.Plan.Yearly.Subtitle \(price)", bundle: .module)
+        case .lifetime:
+            return String(localized: "Paywall.Plan.Lifetime.Subtitle \(price)", bundle: .module)
         }
     }
 

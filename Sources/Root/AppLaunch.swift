@@ -73,6 +73,10 @@ public enum AppLaunch {
             } else if UITestLaunchArgument.failingPurchaseSubscriptionMock.isEnabled {
                 // Mock whose `purchase` always throws — the paywall purchase-failure path.
                 $0.subscriptionService = MockSubscriptionServiceFailingPurchase.shared
+            } else if UITestLaunchArgument.failingProductLoadSubscriptionMock.isEnabled {
+                // Mock whose price fetch fails once then recovers — the paywall price-load
+                // failure → retry path.
+                $0.subscriptionService = MockSubscriptionServiceFailingProductLoad.shared
             }
         }
     }

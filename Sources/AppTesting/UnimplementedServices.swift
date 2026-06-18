@@ -118,6 +118,10 @@ public struct UnimplementedSubscriptionService: SubscriptionService {
         Issue.record("SubscriptionService.restorePurchases should not be called in this test")
         return .notSubscribed
     }
+    public func products() async throws -> [SubscriptionProductInfo] {
+        Issue.record("SubscriptionService.products should not be called in this test")
+        return []
+    }
 }
 
 public struct UnimplementedSpeciesRepository: SpeciesRepository {

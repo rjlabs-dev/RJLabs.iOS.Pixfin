@@ -140,7 +140,7 @@ The SKScene reads the latest TCA state via a `WeakStoreReference` and updates no
 
 ### 3.2 Animation discipline
 - Marine creatures: sine-wave body curvature for fish; tentacle-undulation for octopus/squid; bell-pulse for jellyfish; upright drift with dorsal-fin flutter for seahorse. ~10-12fps simulation tick (lower than render rate, smoother visually)
-- Plants/coral: keyframe stages with interpolated transitions
+- Plants: keyframe stages with interpolated transitions
 - Water: shader-based ripple via `SKShader`
 - Avoid `CADisplayLink` — let SpriteKit own the render loop
 
@@ -542,7 +542,7 @@ TankWidgetView  → creature sprite (bundled SharedUI atlas, §5.3.1) + bars ove
 - **App Store Privacy Nutrition Label declares "Data Not Used to Track You"** — strongest possible privacy posture.
 - **One less Settings entry.** No "Tracking & Ads" row needed (per FEATURES.md §3.17).
 
-**Consequences for the IAP funnel:** the "remove ads" lever doesn't exist, so subscription pitches lean on premium themes, all-encyclopedias access, expanded paid-tier species roster (10 marine creatures vs free's 3 fish), and unlimited gallery (per FEATURES.md §4 "What subscription unlocks"). The full advanced `InsightsView` (per-tank breakdowns, day-of-week heatmap, personal records, water+steps cross-correlation) and the original personality archetype system were both considered as additional paid levers for v1.0 but deferred to v2 backlog (§6.8 / §6.9) — the basic weekly stats screen still ships in v1 as a free-tier surface, the v2 `InsightsView` is the layered-on paid upsell. The existing paid levers carry the v1 value proposition.
+**Consequences for the IAP funnel:** the "remove ads" lever doesn't exist, so subscription pitches lean on premium themes, all-encyclopedias access, expanded paid-tier species roster (11 marine creatures vs free's 3 fish), and unlimited gallery (per FEATURES.md §4 "What subscription unlocks"). The full advanced `InsightsView` (per-tank breakdowns, day-of-week heatmap, personal records, water+steps cross-correlation) and the original personality archetype system were both considered as additional paid levers for v1.0 but deferred to v2 backlog (§6.8 / §6.9) — the basic weekly stats screen still ships in v1 as a free-tier surface, the v2 `InsightsView` is the layered-on paid upsell. The existing paid levers carry the v1 value proposition.
 
 ---
 

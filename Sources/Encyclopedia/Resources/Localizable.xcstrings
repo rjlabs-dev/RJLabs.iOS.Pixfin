@@ -378,7 +378,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paracanthurus hepatus — variously called the regal, palette, or hippo tang — is instantly recognizable for its deep royal-blue body, bold black 'palette' marking, and bright yellow tail. Its fame grew enormously after the character Dory brought the species to a wide audience.\n\nAs a reef herbivore it plays an important ecological role, keeping fast-growing algae in check so corals are not overgrown. The blue tang is notoriously hard to breed in captivity, so most aquarium fish are still collected from the wild — a pressure that has pushed hobbyists and scientists to develop the first captive-bred stock."
+            "value" : "Paracanthurus hepatus — variously called the regal, palette, or hippo tang — is instantly recognizable for its deep royal-blue body, bold black 'palette' marking, and bright yellow tail. Its fame grew enormously after the character Dory brought the species to a wide audience.\n\nAs a reef herbivore it plays an important ecological role, keeping fast-growing algae in check so the reef is not overgrown. The blue tang is notoriously hard to breed in captivity, so most aquarium fish are still collected from the wild — a pressure that has pushed hobbyists and scientists to develop the first captive-bred stock."
           }
         }
       }
@@ -400,7 +400,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They roam in schools across coral reefs from East Africa to Samoa, grazing on algae."
+            "value" : "They roam in schools across tropical reefs from East Africa to Samoa, grazing on algae."
           }
         }
       }
@@ -826,7 +826,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With around three hundred species, octopuses are the most celebrated of the cephalopods. Having no internal skeleton, an octopus can pour its entire soft body through any gap large enough for its parrot-like beak, the only hard part it owns.\n\nThey are also unrivaled quick-change artists: pigment-filled cells called chromatophores, layered over light-reflecting cells, let an octopus shift color and even skin texture in a fraction of a second to vanish against rock, sand, or coral. Most of an octopus's neurons sit in its arms rather than its brain, so each arm can taste, touch, and react with a degree of independence.\n\nMost species are short-lived, surviving only a year or two and dying soon after they reproduce."
+            "value" : "With around three hundred species, octopuses are the most celebrated of the cephalopods. Having no internal skeleton, an octopus can pour its entire soft body through any gap large enough for its parrot-like beak, the only hard part it owns.\n\nThey are also unrivaled quick-change artists: pigment-filled cells called chromatophores, layered over light-reflecting cells, let an octopus shift color and even skin texture in a fraction of a second to vanish against rock, sand, or reef. Most of an octopus's neurons sit in its arms rather than its brain, so each arm can taste, touch, and react with a degree of independence.\n\nMost species are short-lived, surviving only a year or two and dying soon after they reproduce."
           }
         }
       }
@@ -1302,7 +1302,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Warm, shallow coral reefs and lagoons, always tied to a host anemone."
+            "value" : "Warm, shallow tropical reefs and lagoons, always tied to a host anemone."
           }
         }
       }
@@ -1368,7 +1368,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clear, current-swept outer coral reefs, often hovering in open water above the coral."
+            "value" : "Clear, current-swept outer reefs, often hovering in open water above the reef."
           }
         }
       }
@@ -1390,7 +1390,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Roams the reef in loose schools and darts into coral crevices when alarmed."
+            "value" : "Roams the reef in loose schools and darts into reef crevices when alarmed."
           }
         }
       }

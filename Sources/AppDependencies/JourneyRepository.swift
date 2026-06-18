@@ -181,7 +181,7 @@ extension BundledJourneyRepository {
             theme: .tropicalReef,
             keyframes: Self.makeKeyframes(
                 // Reuses the Deep Sea gradient stops: a moonlit reef is dark
-                // night-blue water, not the bright daytime coral-teal, and
+                // night-blue water, not the bright daytime teal, and
                 // borrowing existing dark stops keeps the v1 "no new color
                 // assets" rule intact. Theme stays .tropicalReef so the reef
                 // species roster is what's offered.
@@ -260,7 +260,7 @@ extension BundledJourneyRepository {
     ]
 
     /// Reef Swim ships its own vivid turquoise palette instead of the shared
-    /// coral-teal theme stops, so the default tropical scene reads as clear,
+    /// teal theme stops, so the default tropical scene reads as clear,
     /// distinct daytime water and calm white bubbles stay visible against it.
     /// Sunset Reef keeps the warm theme gradient; Moonlit Reef borrows the
     /// Deep Sea stops. The `Theme.TropicalReef.*` stops stay the theme's

@@ -86,6 +86,8 @@ public enum AccessibilityID {
         public static let restore = "paywall.restore"
         /// The error text shown when a purchase / restore fails (paywall stays presented).
         public static let errorMessage = "paywall.error-message"
+        /// Tap-to-retry control shown when the StoreKit price fetch fails.
+        public static let retryPrices = "paywall.retry-prices"
         /// Footer legal links — each pushes the shared native `LegalDocumentView` (anchored
         /// `Legal.root`) onto the paywall's own navigation stack.
         public static let terms = "paywall.terms"

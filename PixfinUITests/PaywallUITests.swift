@@ -61,6 +61,25 @@ final class PaywallUITests: PixfinUITestCase {
         XCTAssertTrue(paywall.exists, "Paywall should stay presented after a failed purchase")
     }
 
+    /// A failed StoreKit price fetch surfaces the tap-to-retry control; tapping it re-fetches and
+    /// — because the mock keeps failing — the control returns, with the paywall never dismissed by
+    /// a price-load error. (Recovery on a *succeeding* re-fetch is covered by the reducer test;
+    /// an XCUITest can't reliably script "fail the load, succeed the retry" because the paywall's
+    /// load effect may run more than once.) Queried type-agnostically via `element`/`tapAny`: the
+    /// control is an icon+text `Label` button that doesn't reliably surface under `app.buttons`.
+    func testPriceLoadFailureSurfacesRetryControl() {
+        let paywall = reachPaywall(failingProductLoad: true)
+
+        let retry = element(AccessibilityID.Paywall.retryPrices)
+        XCTAssertTrue(retry.waitForExistence(timeout: 5),
+                      "A failed price fetch did not surface the retry control")
+
+        tapAny(AccessibilityID.Paywall.retryPrices)
+        XCTAssertTrue(retry.waitForExistence(timeout: 5),
+                      "Retry control should remain available after a still-failing retry")
+        XCTAssertTrue(paywall.exists, "Paywall should stay presented through a price-load failure")
+    }
+
     /// The footer "Terms of Use" link pushes the native legal screen; the nav-bar back button pops
     /// it and the paywall stays presented.
     func testTermsLinkOpensAndDismissesLegalScreen() {
@@ -125,16 +144,18 @@ final class PaywallUITests: PixfinUITestCase {
     }
 
     /// Launches free (empty Tank) and walks entry → premium theme so the paywall is presented.
-    /// Pass exactly one subscription-mock flag to script the purchase / restore outcome.
+    /// Pass exactly one subscription-mock flag to script the purchase / restore / price-load outcome.
     @discardableResult
     private func reachPaywall(freeTierSubscription: Bool = false,
                               restorePremium: Bool = false,
                               failingPurchase: Bool = false,
+                              failingProductLoad: Bool = false,
                               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         launch(onboardingSeen: true,
                freeTierSubscription: freeTierSubscription,
                restorePremium: restorePremium,
-               failingPurchase: failingPurchase)
+               failingPurchase: failingPurchase,
+               failingProductLoad: failingProductLoad)
         tapButton(AccessibilityID.CreateTank.entry, file: file, line: line)
         tapButton(AccessibilityID.CreateTank.theme(.tropicalReef), file: file, line: line)  // free → paywall
         let paywall = paywallRoot()
