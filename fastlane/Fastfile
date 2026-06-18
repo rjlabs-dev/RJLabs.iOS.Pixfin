@@ -1,6 +1,6 @@
 # Pixfin — fastlane
 #
-#   bundle exec fastlane beta
+#   fastlane beta
 #
 # Bumps CURRENT_PROJECT_VERSION in App/Configs/Shared.xcconfig, commits the bump,
 # builds a Release archive, and uploads it to TestFlight (App Store Connect).
@@ -14,10 +14,6 @@
 #   ASC_KEY_ID=XXXXXXXXXX
 #   ASC_ISSUER_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 #   ASC_KEY_FILEPATH=/Users/you/.appstoreconnect/AuthKey_XXXXXXXXXX.p8
-#
-# (Prefer Apple-ID auth? Drop the api_key block and pass
-#  username: "you@example.com" to upload_to_testflight, with
-#  FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD set in the environment.)
 
 default_platform(:ios)
 
