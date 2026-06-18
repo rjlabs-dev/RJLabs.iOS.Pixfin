@@ -8,8 +8,9 @@ import SharedUI
 import SwiftUI
 import UIKit
 
-/// Weekly stats — rolling-7-day daily steps + daily water-log counts, two
-/// stacked bar charts each with its own 7-day average. Presented as a sheet
+/// Weekly stats — rolling-7-day daily steps + daily water-log counts shown
+/// as two stacked bar charts inside a single card, each with its own 7-day
+/// average. Presented as a sheet
 /// from the Home tab's "Days active" pill. Single entry point; the share
 /// button renders a weekly-summary card through `SharingService`.
 ///
@@ -267,10 +268,9 @@ struct StatsContent: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    dateRangeHeader
-                    stepsHalf
-                    waterHalf
+                VStack(alignment: .leading, spacing: 10) {
+                    sectionTitle("Stats.Weekly.Title")
+                    weeklyCard
                 }
                 .padding(16)
             }
@@ -296,6 +296,35 @@ struct StatsContent: View {
                 }
             }
             .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
+        }
+    }
+
+    /// Section header above a stats card — bold, left-aligned, and an
+    /// accessibility header so VoiceOver can jump between sections. Reused
+    /// as more titled cards (monthly, calendar, …) stack below it.
+    private func sectionTitle(_ key: LocalizedStringKey) -> some View {
+        Text(key, bundle: .module)
+            .font(.title2.weight(.bold))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// The single weekly-stats card: the date-range header plus the steps
+    /// and water charts stacked inside one material panel, split by a
+    /// hairline divider. (Previously two separate cards with the header
+    /// floating above them.)
+    private var weeklyCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            dateRangeHeader
+            stepsHalf
+            Divider()
+            waterHalf
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(.regularMaterial)
         }
     }
 
@@ -327,7 +356,7 @@ struct StatsContent: View {
                 }
             }
         case .unknown, .granted:
-            ChartCard(
+            ChartSection(
                 titleKey: "Stats.Steps.Title",
                 data: store.dailySteps,
                 isLoading: store.isLoadingSteps,
@@ -337,7 +366,7 @@ struct StatsContent: View {
     }
 
     private var waterHalf: some View {
-        ChartCard(
+        ChartSection(
             titleKey: "Stats.Water.Title",
             data: store.dailyWater,
             isLoading: store.isLoadingWater,
@@ -348,7 +377,10 @@ struct StatsContent: View {
 
 // MARK: - Subviews
 
-struct ChartCard: View {
+/// A single metric's chart section — title, the literal "Total ÷ N = Avg"
+/// summary line, and the bar chart. No card chrome of its own; the parent
+/// `weeklyCard` supplies the one material panel that wraps both sections.
+struct ChartSection: View {
 
     let titleKey: LocalizedStringKey
     let data: [DayCount]
@@ -379,11 +411,7 @@ struct ChartCard: View {
                 chart
             }
         }
-        .padding(16)
-        .background {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(.regularMaterial)
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Single `Text` built via `LocalizedStringKey` string interpolation
@@ -495,11 +523,7 @@ struct ConnectAppleHealthPrompt: View {
             .padding(.top, 4)
             .accessibilityIdentifier(AccessibilityID.Stats.connectHealth)
         }
-        .padding(20)
         .frame(maxWidth: .infinity)
-        .background {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(.regularMaterial)
-        }
+        .padding(.vertical, 8)
     }
 }

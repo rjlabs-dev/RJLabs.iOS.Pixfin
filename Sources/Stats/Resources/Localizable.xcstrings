@@ -138,6 +138,18 @@
           }
         }
       }
+    },
+    "Stats.Weekly.Title" : {
+      "comment" : "Section header shown above the weekly steps + water card on the stats screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly activity"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
