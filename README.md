@@ -171,7 +171,6 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
 - **Source:** PP "please notify me when my plant blooms!" (multiple feature requests)
 - Bloom events (rare creature appears, tank completion, streak milestones)
 - User-toggleable per category (don't be annoying)
-- **Quiet hours:** user-defined "do not disturb" window in Settings (e.g., 10pm–7am). Notifications scheduled inside the window are suppressed entirely, not queued for later. DWA: kdjsksjxjsiajshxoOa (5★) "custom time range for notifications."
 
 ### 3.7 — Smooth visible progression
 - **Source:** PP "stages 3-6 look identical," "10k steps and plant barely changes" (most-cited PP pain)
@@ -211,7 +210,7 @@ This keeps the gameplay loop simple: every visible bar matters, no decorative ba
 **What happens at the moment of completion** (in this order):
 
 1. Whichever bar lands its **terminal segment second** triggers the **in-scene bloom celebration animation** (haptic + visual flourish) on the live tank scene, provided the other bar is already full. The creature is necessarily at `mature` by this point. If the water bar landed second, the bloom *is* the final stage transition (one segment per transition, `stageCount − 1` segments); if the steps bar landed second (creature already matured earlier), a one-shot completion bloom reusing the same glow + bubble vocabulary plays so completion always has its in-scene flourish.
-2. **Push notification** fires: *"Tank complete!"* — per §3.6 milestone notifications. Suppressed if the user is in their quiet-hours window per §3.6.
+2. **Push notification** fires: *"Tank complete!"* — per §3.6 milestone notifications.
 3. The completed tank state is **archived to the gallery** with the per-tank stats (days to complete, cumulative metrics) per §3.9.
 4. The Home tab's **lifetime "Creatures raised" pill** (§3.15) increments by 1.
 5. The **live tank scene stays mounted** — the mature creature keeps swimming in the now-thriving tank (no flat summary swap). It's framed by a single completed-scene screen: a header ("Tank complete!" + creature name + a species-named subtitle, e.g. *"Your goldfish has fully matured."*), the sustained aquatic celebration aura over the scene, the **per-tank stats grid** (days to complete · total steps · water logs, read from the just-archived `GalleryRecord`), the share affordance from §3.9, and a primary **"Start a new tank"** CTA. Everything lives on this one screen — there is no separate pushed celebration screen. **No auto-advance.**
@@ -456,7 +455,7 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 | 2 | Surface | **Right on your home screen** | Watch your aquarium come to life on your home screen widget. | Next |
 | 3 | Depth | **Real species, real stories** | Tap any marine creature to learn its species and the world it lives in. | Next |
 | 4 | HealthKit | **Connect Health** | We'll read your steps from Apple Health and write your water intake back. We never share this data. | Connect → opens Apple's system sheet (toggles: Steps read + Water Intake write) |
-| 5 | Notifications + quiet hours | **Stay in the loop** | Get a tap when something blooms. Set quiet hours so we never wake you. | Allow → notifications permission + inline quiet-hours time picker on the same screen |
+| 5 | Notifications | **Stay in the loop** | Get a tap when something blooms. | Allow → notifications permission |
 
 **Sleep and mindful permission asks ship with their respective releases** — v1.1 prompts in-app for sleep read access when the sleep-driven lighting feature first surfaces; v1.2 does the same for mindful minutes. Onboarding stays at five screens through the whole phasing roadmap (no "stuff a permission into onboarding when it ships" pattern — see §5 principle 1, *never punish the user*; we don't want to retrain users to expect new permission prompts on app updates).
 
@@ -558,8 +557,7 @@ SUBSCRIPTION
 
 PERMISSIONS & PRIVACY
 ├── HealthKit                · Connected    → deep-link to Health app permissions
-├── Notifications            · 4 enabled    → per-category toggles screen
-└── Quiet Hours              · 22:00–07:00  → time-window picker (matches §3.6)
+└── Notifications            · 4 enabled    → per-category toggles screen
 
 APPEARANCE
 └── Theme                                   → routes to ThemePickerFeature (§3.8)
@@ -1203,7 +1201,7 @@ These slices don't re-derive from anywhere — losing them on reinstall is real 
 | `daysActive` | mirrored | Set of calendar days with tracked activity; drives the "Days active" stat |
 | `lifetimeTanksStarted` | mirrored (moved appStorage → file) | Tank-ordinal counter; loss would reset the §3.7.1 difficulty ramp |
 
-`userSettings` (quiet hours, units, notification toggles) and `soundEnabled` are user *preferences* that are **not yet mirrored** (a follow-up). They're local appStorage today; losing them on reinstall just resets preferences, not progress.
+`userSettings` (units, notification toggles) and `soundEnabled` are user *preferences* that are **not yet mirrored** (a follow-up). They're local appStorage today; losing them on reinstall just resets preferences, not progress.
 
 #### 5.2.2 What does NOT need CloudKit (Apple-owned sources of truth)
 
