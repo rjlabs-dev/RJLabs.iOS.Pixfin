@@ -49,7 +49,7 @@ struct JourneyPickerFeatureTests {
     @Test("onLoad in Tropical Reef as premium user (seeded shared slice) loads three journeys; viewed records isPremium=true")
     func onLoadTropicalReefPremiumUser() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = JourneyPickerFeature.State(theme: .tropicalReef)
+        let initial = JourneyPickerFeature.State(theme: .tropicalReef)
         initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             JourneyPickerFeature()
@@ -151,7 +151,7 @@ struct JourneyPickerFeatureTests {
         let deepSeaJourneys = BundledJourneyRepository.shared.journeys(in: .deepSea)
         #expect(deepSeaJourneys.count == 3)
         #expect(deepSeaJourneys.contains { $0.id == BundledJourneyRepository.JourneyID.marineSnow })
-        var initial = JourneyPickerFeature.State(theme: .deepSea)
+        let initial = JourneyPickerFeature.State(theme: .deepSea)
         initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             JourneyPickerFeature()

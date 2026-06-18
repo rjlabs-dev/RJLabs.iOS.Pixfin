@@ -101,6 +101,7 @@ public struct SettingsFeature {
 
         case privacyTapped
         case termsTapped
+        case writeReviewRowTapped
 
         case soundToggled
 
@@ -245,6 +246,17 @@ public struct SettingsFeature {
                 state.legalDocument = .terms
                 return .none
 
+            case .writeReviewRowTapped:
+                // Deep-link straight to the App Store review composer (the
+                // `?action=write-review` page from a deliberate tap), NOT the
+                // in-app `SKStoreReviewController` prompt — that prompt is
+                // rate-limited and may silently no-op, which is wrong for a
+                // button the user explicitly tapped to leave a review.
+                return .run { [openURL] _ in
+                    guard let url = URL(string: Self.writeReviewURLString) else { return }
+                    _ = await openURL(url)
+                }
+
             case .soundToggled:
                 state.$soundEnabled.withLock { $0.toggle() }
                 return .none
@@ -341,6 +353,9 @@ public struct SettingsFeature {
             case .termsTapped:
                 return [.track(.init(id: .settingsTermsTapped))]
 
+            case .writeReviewRowTapped:
+                return [.track(.init(id: .settingsWriteReviewTapped))]
+
             default:
                 return []
             }
@@ -369,6 +384,19 @@ extension SettingsFeature {
         #else
         return "app-settings:"
         #endif
+    }
+
+    /// Pixfin's numeric App Store (Apple) ID, assigned in App Store Connect.
+    /// Used to build the "Write a Review" deep link. Update here if the app
+    /// record's ID ever changes.
+    static let appStoreID = "6778206531"
+
+    /// Deep link that opens Pixfin's App Store page directly on the review
+    /// composer (stars + Title/Review fields). `?action=write-review` is
+    /// Apple's documented query for jumping straight to the review sheet
+    /// rather than the listing's top.
+    static var writeReviewURLString: String {
+        "https://apps.apple.com/app/id\(appStoreID)?action=write-review"
     }
 }
 
@@ -638,6 +666,12 @@ struct SettingsScreenContent: View {
                 onTap: { store.send(.termsTapped) }
             )
             .accessibilityIdentifier(AccessibilityID.Settings.termsRow)
+            SettingsRow(
+                icon: "star.fill",
+                titleKey: "Settings.About.WriteReview",
+                onTap: { store.send(.writeReviewRowTapped) }
+            )
+            .accessibilityIdentifier(AccessibilityID.Settings.writeReviewRow)
             HStack(spacing: 16) {
                 Image(systemName: "info.circle.fill")
                     .font(.title3)

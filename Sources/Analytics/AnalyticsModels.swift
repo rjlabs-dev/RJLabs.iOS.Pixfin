@@ -76,6 +76,7 @@ public enum AnalyticsEventId: String, Sendable {
     case settingsPrivacyTapped             = "settings_privacy_tapped"
     case settingsTermsTapped               = "settings_terms_tapped"
     case settingsFeedbackTapped            = "settings_feedback_tapped"
+    case settingsWriteReviewTapped         = "settings_write_review_tapped"
 
     // MARK: Feedback
     case feedbackSendTapped                = "feedback_send_tapped"

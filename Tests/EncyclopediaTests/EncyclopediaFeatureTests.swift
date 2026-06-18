@@ -78,7 +78,7 @@ struct EncyclopediaFeatureTests {
     @Test("onLoad → premium user (seeded shared slice): catalog populated; catalog_viewed records isPremium=true")
     func onLoadPremiumUser() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = EncyclopediaFeature.State()
+        let initial = EncyclopediaFeature.State()
         initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             EncyclopediaFeature()
@@ -136,7 +136,7 @@ struct EncyclopediaFeatureTests {
     @Test("speciesTapped works for premium species even when user is free (marketing rule); tracks species_tapped")
     func speciesTappedWorksForLockedSpeciesWhenFree() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = EncyclopediaFeature.State()
+        let initial = EncyclopediaFeature.State()
         initial.$entitlement.withLock { $0 = .notSubscribed }
         let store = TestStore(initialState: initial) {
             EncyclopediaFeature()

@@ -28,6 +28,18 @@
         }
       }
     },
+    "Settings.About.WriteReview" : {
+      "comment" : "About-section row that opens the App Store review composer for Pixfin",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a Review"
+          }
+        }
+      }
+    },
     "Settings.About.Version" : {
       "comment" : "Read-only About-section row label preceding the app version number",
       "extractionState" : "manual",

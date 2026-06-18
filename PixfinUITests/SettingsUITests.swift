@@ -17,6 +17,9 @@ final class SettingsUITests: PixfinUITestCase {
         // it type-agnostically.
         XCTAssertTrue(element(AccessibilityID.Settings.soundToggle).exists, "Sound toggle missing")
         XCTAssertTrue(app.buttons[AccessibilityID.Settings.privacyRow].exists, "Privacy row missing")
+        // Presence only — tapping deep-links out to the App Store review composer, which can't be
+        // driven deterministically on the simulator.
+        XCTAssertTrue(app.buttons[AccessibilityID.Settings.writeReviewRow].exists, "Write a Review row missing")
     }
 
     /// Free tier: the Current Plan row opens the paywall; closing it returns to Settings.

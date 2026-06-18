@@ -572,16 +572,13 @@ HELP
 └── Restore Purchases                       → triggers StoreKit transaction restore
 
 ABOUT
-├── Version
-├── Contact Support                         → routes to Send Feedback (§3.20); the planned mailto is realized as a structured in-app flow
-├── Store Page                              → opens App Store listing
-└── Write a Review                          → SKStoreReviewController.requestReview()
-
-LEGAL
-├── Terms of Service                        → in-app SafariView
-└── Privacy Policy                          → in-app SafariView
+├── Privacy Policy                          → pushes a native Privacy Policy screen (`LegalDocumentView` in `SharedUI`); Pixfin hosts no website, so legal text is shown in-app as a pushed screen — not a SafariView/web view. System back chevron pops it (read-only leaf: no close button, no delegate).
+├── Terms of Service                        → pushes the same native `LegalDocumentView` (Terms variant)
+├── Write a Review                          → deep-links to the App Store review composer (`https://apps.apple.com/app/id<appStoreID>?action=write-review`) via `@Dependency(\.openURL)`. **Not** `SKStoreReviewController`: a deliberate Settings tap should always reach the full review sheet, whereas the in-app prompt is rate-limited (≤3/365 days) and may silently no-op. The in-app `requestReview()` prompt still owns the *automatic* rating moment at first-tank completion (§3.7.1 step 6 / Stack §15); this row is the *manual* path.
+└── Version                                 → read-only row showing the marketing version (`CFBundleShortVersionString`)
 ```
 
+- **About section — deltas from the earlier spec.** Legal docs live *inside* About (Privacy Policy + Terms of Service) as native pushed screens, so there's no separate LEGAL section and no SafariView (Pixfin hosts no website). The spec's old *Contact Support* row is realized as **Help → Send Feedback** (§3.20); *Store Page* (open the App Store listing) is **not shipped in v1.0** — only *Write a Review* deep-links to the store.
 - **"How to Add Widget" modal** — directly borrowed from PixelPot. Critical because the home-screen widget is the killer feature (§3.1) and most iOS users don't know the long-press → Edit → search → add flow. Four-step instruction list, "Got it" CTA, ✕ to dismiss. Surface in Settings (always accessible) AND show once as a soft prompt after first tank starts (skippable).
 - **HealthKit status row** — green "Connected" when permissions are granted; red "Not Connected" if user revoked. Tap deep-links to Apple Health → Sources → Pixfin so the user can fix it without leaving the app context.
 - **No "Tracking & Ads" row** — Pixfin is ad-free with no third-party tracking, so there's nothing for users to re-prompt or reconfigure here. One less Settings entry and one less compliance surface.

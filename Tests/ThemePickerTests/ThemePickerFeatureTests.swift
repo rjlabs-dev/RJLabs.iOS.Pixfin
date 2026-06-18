@@ -40,7 +40,7 @@ struct ThemePickerFeatureTests {
     @Test("onLoad as premium user (seeded shared slice) tracks viewed with isPremium=true")
     func onLoadPremiumUser() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = ThemePickerFeature.State()
+        let initial = ThemePickerFeature.State()
         initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             ThemePickerFeature()
@@ -139,7 +139,7 @@ struct ThemePickerFeatureTests {
     @Test("themeTapped(.tropicalReef) when premium selects; tracks selected with isPremium=true")
     func themeTappedTropicalReefWhenPremiumSelects() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = ThemePickerFeature.State()
+        let initial = ThemePickerFeature.State()
         initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             ThemePickerFeature()
@@ -166,7 +166,7 @@ struct ThemePickerFeatureTests {
     @Test("themeTapped(.deepSea) when premium selects; tracks selected with isPremium=true")
     func themeTappedDeepSeaWhenPremiumSelects() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = ThemePickerFeature.State()
+        let initial = ThemePickerFeature.State()
         initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             ThemePickerFeature()

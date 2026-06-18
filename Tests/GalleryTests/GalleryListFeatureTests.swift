@@ -102,7 +102,7 @@ struct GalleryListFeatureTests {
     func onLoadPremiumUserFullSeedNoCap() async {
         let recorder = RecordingAnalyticsProvider()
         let seed = MockGalleryRepository.seed
-        var initial = GalleryListFeature.State()
+        let initial = GalleryListFeature.State()
         initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             GalleryListFeature()
@@ -258,7 +258,7 @@ struct GalleryListFeatureTests {
 
     @Test("isLocked: free user — first 3 cells unlocked, 4th onward locked")
     func isLockedFreeUserCapAtThree() {
-        var state = GalleryListFeature.State()
+        let state = GalleryListFeature.State()
         state.$entitlement.withLock { $0 = .notSubscribed }
         #expect(state.isLocked(atIndex: 0) == false)
         #expect(state.isLocked(atIndex: 1) == false)
@@ -270,7 +270,7 @@ struct GalleryListFeatureTests {
 
     @Test("isLocked: premium user — every cell unlocked, regardless of index")
     func isLockedPremiumUserAlwaysFalse() {
-        var state = GalleryListFeature.State()
+        let state = GalleryListFeature.State()
         state.$entitlement.withLock { $0 = .lifetime }
         for index in 0..<10 {
             #expect(state.isLocked(atIndex: index) == false)

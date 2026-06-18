@@ -266,6 +266,9 @@ public enum AccessibilityID {
         /// About-section legal rows (each pushes `LegalDocumentView`, anchored as `Legal.root`).
         public static let privacyRow = "settings.privacy"
         public static let termsRow = "settings.terms"
+        /// "Write a Review" row — deep-links out to the App Store review composer (leaves the app),
+        /// so an e2e tap is not driven; tagged for presence assertions only.
+        public static let writeReviewRow = "settings.write-review"
         /// The "How to add widget" instructional sheet (root) and its close button.
         public static let widgetGuideSheet = "settings.widget-guide-sheet"
         public static let widgetGuideClose = "settings.widget-guide-sheet.close"

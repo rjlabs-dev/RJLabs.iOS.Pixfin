@@ -51,7 +51,7 @@ struct SettingsFeatureTests {
     @Test("onLoad → premium user (seeded shared slice), both perms on; viewed records isPremium=true")
     func onLoadPremiumUserAllPerms() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = SettingsFeature.State()
+        let initial = SettingsFeature.State()
         initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             SettingsFeature()
@@ -108,7 +108,7 @@ struct SettingsFeatureTests {
     @Test("subscriptionRowTapped with active subscription → opens Apple manage sheet (not the paywall); tracks tap")
     func subscriptionRowTappedOpensManageSheetForSubscribed() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = SettingsFeature.State()
+        let initial = SettingsFeature.State()
         initial.$entitlement.withLock {
             $0 = Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_800_000_000)))
         }
@@ -138,7 +138,7 @@ struct SettingsFeatureTests {
     @Test("subscriptionRowTapped during a free trial → also opens manage sheet (trial is an auto-renewing subscription)")
     func subscriptionRowTappedOpensManageSheetForTrial() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = SettingsFeature.State()
+        let initial = SettingsFeature.State()
         initial.$entitlement.withLock {
             $0 = Entitlement(status: .trialActive(until: Date(timeIntervalSince1970: 1_800_000_000)))
         }
@@ -198,7 +198,7 @@ struct SettingsFeatureTests {
     @Test("subscriptionRowTapped with lifetime entitlement → no paywall, no tracking (the row is read-only)")
     func subscriptionRowTappedIsNoOpForLifetime() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = SettingsFeature.State()
+        let initial = SettingsFeature.State()
         initial.$entitlement.withLock { $0 = .lifetime }
         let store = TestStore(initialState: initial) {
             SettingsFeature()
@@ -654,6 +654,46 @@ struct SettingsFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [])
+    }
+
+    // MARK: - Write a Review
+
+    @Test("writeReviewRowTapped opens the App Store write-review deep link; tracks tap")
+    func writeReviewRowTappedOpensAppStore() async {
+        let recorder = RecordingAnalyticsProvider()
+        let captured = LockIsolated<[URL]>([])
+        let store = TestStore(initialState: SettingsFeature.State()) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.openURL = OpenURLEffect { url in
+                captured.withValue { $0.append(url) }
+                return true
+            }
+        }
+
+        // A deliberate tap goes to the App Store review composer
+        // (`?action=write-review`), NOT the rate-limited in-app prompt.
+        await store.send(.writeReviewRowTapped)
+
+        await store.finish()
+        #expect(captured.value == [URL(string: SettingsFeature.writeReviewURLString)!])
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .settingsWriteReviewTapped))])
+    }
+
+    @Test("the write-review deep link targets the App Store review composer for Pixfin's app id")
+    func writeReviewURLIsAppStoreReviewComposer() {
+        // Lock the contract the live `openURL` relies on: the production App
+        // Store id plus Apple's `action=write-review` query (jumps straight to
+        // the star/Title/Review sheet rather than the listing's top).
+        #expect(
+            SettingsFeature.writeReviewURLString
+                == "https://apps.apple.com/app/id6778206531?action=write-review"
+        )
     }
 
     @Test("soundToggled flips the shared soundEnabled flag both directions")
