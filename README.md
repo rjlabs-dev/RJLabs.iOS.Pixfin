@@ -818,7 +818,7 @@ US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syr
 ### Pre-launch checklist
 - [ ] Trademark search (USPTO + UK IPO + EUIPO)
 - [ ] Domain acquisition (pixfin.com / pixfin.app / getpixfin.com)
-- [ ] Social handle reservation (@pixfin on TikTok, IG, X, YouTube)
+- [ ] Social handle reservation (`@pixfin` on TikTok, IG, X, YouTube)
 - [ ] App Store Connect setup
 - [ ] TestFlight beta with 20-50 users (iOS dev community)
 - [ ] First TikTok content batch ready (5 videos pre-launch)
