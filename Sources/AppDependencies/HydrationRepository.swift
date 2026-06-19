@@ -63,24 +63,24 @@ public struct HydrationRepositoryImpl: HydrationRepository {
         $log.withLock { $0.removeAll { $0.id == id } }
     }
 
-    /// Walks the calendar from `from` (exclusive of `to`) one day at a time
-    /// and counts entries in each bucket, zero-filling empty days — the
-    /// result length is always `(to - from) / 1 day`.
+    /// Counts water logs per calendar day across the half-open `[from, to)`
+    /// window, zero-filling empty days — the result length is always
+    /// `(to - from) / 1 day`. Buckets the whole log into per-day counts in a
+    /// single pass, then fills the window from that, so the cost is
+    /// `O(log + days)` rather than re-scanning the log for every day — which
+    /// matters for the 12-month monthly-stats window over a large lifetime log.
     public func dailyCounts(from: Date, to: Date) async throws -> [DayCount] {
         let calendar = Calendar.current
         let snapshot = log
+        var byDay: [DayKey: Int] = [:]
+        for entry in snapshot {
+            byDay[DayKey(entry.loggedAt, calendar: calendar), default: 0] += 1
+        }
         var counts: [DayCount] = []
         var cursor = from
         while cursor < to {
-            let bucketCount = snapshot.reduce(into: 0) { acc, entry in
-                if calendar.isDate(entry.loggedAt, inSameDayAs: cursor) {
-                    acc += 1
-                }
-            }
-            counts.append(DayCount(
-                day: DayKey(cursor, calendar: calendar),
-                count: bucketCount
-            ))
+            let key = DayKey(cursor, calendar: calendar)
+            counts.append(DayCount(day: key, count: byDay[key] ?? 0))
             guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
             cursor = next
         }
@@ -121,25 +121,22 @@ public final class MockHydrationRepository: HydrationRepository, Sendable {
         }
     }
 
-    /// Walks the calendar from `from` (exclusive of `to`) one day at a time
-    /// and counts entries that land in each bucket. Zero-fills missing days
-    /// — the result length is `(to - from) / 1 day` regardless of how many
-    /// entries the in-memory store holds.
+    /// Counts water logs per calendar day across the half-open `[from, to)`
+    /// window, zero-filling missing days — the result length is always
+    /// `(to - from) / 1 day`. Single-pass per-day bucketing then a windowed
+    /// fill, matching the live impl (`O(log + days)`).
     public func dailyCounts(from: Date, to: Date) async throws -> [DayCount] {
         let calendar = Calendar.current
         let snapshot = storage.withLock { $0 }
+        var byDay: [DayKey: Int] = [:]
+        for entry in snapshot {
+            byDay[DayKey(entry.loggedAt, calendar: calendar), default: 0] += 1
+        }
         var counts: [DayCount] = []
         var cursor = from
         while cursor < to {
-            let bucketCount = snapshot.reduce(into: 0) { acc, entry in
-                if calendar.isDate(entry.loggedAt, inSameDayAs: cursor) {
-                    acc += 1
-                }
-            }
-            counts.append(DayCount(
-                day: DayKey(cursor, calendar: calendar),
-                count: bucketCount
-            ))
+            let key = DayKey(cursor, calendar: calendar)
+            counts.append(DayCount(day: key, count: byDay[key] ?? 0))
             guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
             cursor = next
         }
