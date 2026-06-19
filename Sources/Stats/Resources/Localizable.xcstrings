@@ -1,10 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Count" : {
-
-    },
-    "Day" : {
+    "Period" : {
 
     },
     "Stats.ConnectHealth.CTA" : {
@@ -79,6 +76,78 @@
         }
       }
     },
+    "Stats.Monthly.Empty" : {
+      "comment" : "Shown in a premium Monthly average chart (steps or water) when there isn't enough history to chart",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough history yet."
+          }
+        }
+      }
+    },
+    "Stats.Monthly.Avg %@" : {
+      "comment" : "Average line below a monthly chart's title (Steps or Water). Placeholder is the rounded mean of the per-month daily-averages. Renders as \"avg 10,745\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avg %@"
+          }
+        }
+      }
+    },
+    "Stats.Monthly.Title" : {
+      "comment" : "Section header above the Monthly average card (daily-average steps and water per month, last 12 months)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly average"
+          }
+        }
+      }
+    },
+    "Stats.Premium.CTA" : {
+      "comment" : "Button label on a locked premium stats card; opens the paywall",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock"
+          }
+        }
+      }
+    },
+    "Stats.Premium.Message" : {
+      "comment" : "Body copy on the lock overlay of a premium-only stats card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock every graph with Pixfin Premium."
+          }
+        }
+      }
+    },
+    "Stats.Premium.Title" : {
+      "comment" : "Headline on the lock overlay of a premium-only stats card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium graphs"
+          }
+        }
+      }
+    },
     "Stats.Share" : {
       "comment" : "Accessibility label for the share button in the stats screen toolbar (shares a weekly-summary card)",
       "extractionState" : "manual",
@@ -103,18 +172,6 @@
         }
       }
     },
-    "Stats.Title" : {
-      "comment" : "Navigation title of the weekly stats sheet",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stats"
-          }
-        }
-      }
-    },
     "Stats.SummaryLine %@ %@ %@" : {
       "comment" : "Calculation row below each chart's title. Placeholders, in order: period total (locale-formatted), bar count (locale-formatted, always 7 in v1), and rounded daily average (locale-formatted). Renders as \"Total 25,000 ÷ 7 days = Avg 3,571\" in en-US. The ÷ and = render verbatim; translators can reorder the words and adjust spacing for languages where the formula reads differently.",
       "extractionState" : "manual",
@@ -123,6 +180,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Total %@ ÷ %@ days = Avg %@"
+          }
+        }
+      }
+    },
+    "Stats.Title" : {
+      "comment" : "Navigation title of the weekly stats sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stats"
           }
         }
       }
@@ -150,6 +219,9 @@
           }
         }
       }
+    },
+    "Value" : {
+
     }
   },
   "version" : "1.0"

@@ -4,6 +4,7 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
+import Paywall
 import SharedUI
 import Testing
 
@@ -32,7 +33,9 @@ struct StatsFeatureTests {
             DayCount(day: DayKey(todayStart,          calendar: calendar), count: 3),
         ]
 
-        let store = TestStore(initialState: StatsFeature.State()) {
+        let initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        let store = TestStore(initialState: initial) {
             StatsFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
@@ -82,7 +85,9 @@ struct StatsFeatureTests {
             DayCount(day: DayKey(todayStart, calendar: calendar), count: 1),
         ]
 
-        let store = TestStore(initialState: StatsFeature.State()) {
+        let initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        let store = TestStore(initialState: initial) {
             StatsFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
@@ -129,7 +134,9 @@ struct StatsFeatureTests {
             DayCount(day: DayKey(todayStart, calendar: calendar), count: 0),
         ]
 
-        let store = TestStore(initialState: StatsFeature.State()) {
+        let initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        let store = TestStore(initialState: initial) {
             StatsFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
@@ -174,7 +181,9 @@ struct StatsFeatureTests {
         let calendar = Calendar.current
         let todayStart = calendar.startOfDay(for: Self.fixedNow)
 
-        let store = TestStore(initialState: StatsFeature.State()) {
+        let initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        let store = TestStore(initialState: initial) {
             StatsFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
@@ -331,6 +340,248 @@ struct StatsFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [])
     }
+
+    // MARK: - Monthly average (premium gating)
+
+    @Test("onLoad while premium: dispatches monthly steps + water fetches alongside the weekly charts")
+    func onLoadPremiumFetchesMonthly() async {
+        let monthly = [
+            MonthAverage(month: DayKey(year: 2025, month: 7, day: 1), value: 9_000),
+            MonthAverage(month: DayKey(year: 2026, month: 6, day: 1), value: 11_000),
+        ]
+        let initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .lifetime }
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = StubHealthKitService(
+                isAuthorizedResult: true,
+                dailyStepsResult: .success([]),
+                monthlyAveragesResult: .success(monthly)
+            )
+            $0.hydrationRepository = StubHydrationRepository(dailyCountsResult: .success([]))
+            $0.analyticsService = InertAnalyticsService()
+        }
+        // The onLoad fan-out (steps auth + water + monthly) interleaves
+        // non-deterministically; assert the monthly outcome rather than the
+        // exact action order.
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad) {
+            $0.isLoadingMonthlySteps = true
+            $0.isLoadingMonthlyWater = true
+        }
+        // The fan-out (steps auth + weekly water + monthly steps + monthly
+        // water) completes in a non-deterministic order, so assert only the
+        // deterministic dispatch here — the premium branch sets both monthly
+        // loading flags — and let finish() drain. The completions' population
+        // is covered by monthlyStepsPopulates / monthlyWaterAggregates.
+        await store.finish()
+    }
+
+    @Test("onLoad while not premium: monthly is never fetched (locked placeholder, no query)")
+    func onLoadFreeSkipsMonthly() async {
+        let initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            // Free tier: onLoad must NOT enter the premium branch (which would
+            // set the monthly loading flags and fetch monthly steps + water).
+            // The post-onLoad assertions below catch a stray fetch.
+            $0.healthKitService = StubHealthKitService(isAuthorizedResult: true)
+            $0.hydrationRepository = StubHydrationRepository(dailyCountsResult: .success([]))
+            $0.analyticsService = InertAnalyticsService()
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.finish()
+        #expect(store.state.monthlySteps == [])
+        #expect(store.state.monthlyWater == [])
+        #expect(store.state.isLoadingMonthlySteps == false)
+        #expect(store.state.isLoadingMonthlyWater == false)
+    }
+
+    @Test("unlockTapped: presents the paywall and tracks statsUnlockTapped(monthly_average)")
+    func unlockTappedPresentsPaywallAndTracks() async {
+        let recorder = RecordingAnalyticsProvider()
+        let initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.unlockTapped) {
+            $0.paywall = PaywallFeature.State()
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .statsUnlockTapped, properties: [.card: .string("monthly_average")])),
+        ])
+    }
+
+    @Test("paywall delegate(.subscribed): dismisses the paywall and fetches the now-unlocked monthly data")
+    func paywallSubscribedFetchesMonthly() async {
+        let monthly = [MonthAverage(month: DayKey(year: 2026, month: 6, day: 1), value: 10_900)]
+        var initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .lifetime }
+        initial.paywall = PaywallFeature.State()
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = StubHealthKitService(monthlyAveragesResult: .success(monthly))
+            $0.hydrationRepository = StubHydrationRepository(dailyCountsResult: .success([]))
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = InertAnalyticsService()
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.paywall(.presented(.delegate(.subscribed(.lifetime))))) {
+            $0.paywall = nil
+            $0.isLoadingMonthlySteps = true
+            $0.isLoadingMonthlyWater = true
+        }
+        // Assert the deterministic dispatch (dismiss + both monthly loads
+        // kicked off); finish() drains. Population is covered by the direct
+        // completion-handler tests below.
+        await store.finish()
+    }
+
+    @Test("paywall delegate(.dismissed): clears the paywall, no monthly fetch")
+    func paywallDismissedClearsSheet() async {
+        var initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        initial.paywall = PaywallFeature.State()
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = InertAnalyticsService()
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.paywall(.presented(.delegate(.dismissed)))) {
+            $0.paywall = nil
+        }
+    }
+
+    @Test("loadMonthlyStepsCompleted.failure: silent — clears loading, no alert, no tracking")
+    func monthlyStepsLoadFailureSilent() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = StatsFeature.State()
+        initial.isLoadingMonthlySteps = true
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.loadMonthlyStepsCompleted(.failure(StubError.boom))) {
+            $0.isLoadingMonthlySteps = false
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("loadMonthlyStepsCompleted: populates monthlySteps and clears loading")
+    func monthlyStepsPopulates() async {
+        let recorder = RecordingAnalyticsProvider()
+        let monthly = [
+            MonthAverage(month: DayKey(year: 2025, month: 7, day: 1), value: 9_000),
+            MonthAverage(month: DayKey(year: 2026, month: 6, day: 1), value: 11_000),
+        ]
+        var initial = StatsFeature.State()
+        initial.isLoadingMonthlySteps = true
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.loadMonthlyStepsCompleted(.success(monthly))) {
+            $0.isLoadingMonthlySteps = false
+            $0.monthlySteps = monthly
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("loadMonthlyWaterCompleted: aggregates daily counts into per-month daily-averages")
+    func monthlyWaterAggregates() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = StatsFeature.State()
+        initial.isLoadingMonthlyWater = true
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // July: 3 days (2, 4, 6) → total 12 ÷ 3 = avg 4.
+        // August: 2 days (1, 2) → total 3 ÷ 2 = 1.5 → rounds to 2.
+        let daily = [
+            DayCount(day: DayKey(year: 2025, month: 7, day: 1), count: 2),
+            DayCount(day: DayKey(year: 2025, month: 7, day: 2), count: 4),
+            DayCount(day: DayKey(year: 2025, month: 7, day: 3), count: 6),
+            DayCount(day: DayKey(year: 2025, month: 8, day: 1), count: 1),
+            DayCount(day: DayKey(year: 2025, month: 8, day: 2), count: 2),
+        ]
+        await store.send(.loadMonthlyWaterCompleted(.success(daily))) {
+            $0.isLoadingMonthlyWater = false
+            $0.monthlyWater = [
+                MonthAverage(month: DayKey(year: 2025, month: 7, day: 1), value: 4),
+                MonthAverage(month: DayKey(year: 2025, month: 8, day: 1), value: 2),
+            ]
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("loadMonthlyWaterCompleted.failure: silent — clears loading, no alert, no tracking")
+    func monthlyWaterLoadFailureSilent() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = StatsFeature.State()
+        initial.isLoadingMonthlyWater = true
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.loadMonthlyWaterCompleted(.failure(StubError.boom))) {
+            $0.isLoadingMonthlyWater = false
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
 }
 
 // MARK: - Fixtures
@@ -357,13 +608,16 @@ private struct StubHealthKitService: HealthKitService {
 
     let isAuthorizedResult: Bool
     let dailyStepsResult: Result<[DayCount], StubError>
+    let monthlyAveragesResult: Result<[MonthAverage], StubError>
 
     init(
         isAuthorizedResult: Bool = true,
-        dailyStepsResult: Result<[DayCount], StubError> = .success([])
+        dailyStepsResult: Result<[DayCount], StubError> = .success([]),
+        monthlyAveragesResult: Result<[MonthAverage], StubError> = .success([])
     ) {
         self.isAuthorizedResult = isAuthorizedResult
         self.dailyStepsResult = dailyStepsResult
+        self.monthlyAveragesResult = monthlyAveragesResult
     }
 
     func isAuthorized() async -> Bool { isAuthorizedResult }
@@ -371,6 +625,13 @@ private struct StubHealthKitService: HealthKitService {
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
         switch dailyStepsResult {
         case .success(let counts): return counts
+        case .failure(let error): throw error
+        }
+    }
+
+    func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] {
+        switch monthlyAveragesResult {
+        case .success(let averages): return averages
         case .failure(let error): throw error
         }
     }

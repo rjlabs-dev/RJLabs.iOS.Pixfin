@@ -147,6 +147,57 @@ public final class MockHydrationRepository: HydrationRepository, Sendable {
     }
 }
 
+// MARK: - Sample-stats mock (populated water logs)
+
+/// A `HydrationRepository` that returns deterministic, realistic-looking water
+/// logs so the Stats screen's weekly water chart renders populated — the
+/// companion to `SampleStatsHealthKitService` for previews, snapshot fixtures,
+/// and dev builds. Stateless: each day's count is a pure hash of the date
+/// (2–5 logs, never zero so every bar shows), so previews/snapshots stay
+/// stable. Pair it with the steps mock where you wire that one, e.g.
+/// `withDependencies { $0.hydrationRepository = SampleStatsHydrationRepository() }`.
+public struct SampleStatsHydrationRepository: HydrationRepository, Sendable {
+
+    public init() {}
+
+    public func entries(on date: Date) async throws -> [HydrationEntry] {
+        let calendar = Calendar.current
+        let count = Self.sampleCount(DayKey(date, calendar: calendar))
+        let dayStart = calendar.startOfDay(for: date)
+        // Spread the day's logs across waking hours (from 08:00, ~2h apart).
+        return (0..<count).compactMap { index in
+            calendar.date(byAdding: .hour, value: 8 + index * 2, to: dayStart)
+                .map { HydrationEntry(loggedAt: $0) }
+        }
+    }
+
+    public func add(on date: Date) async throws -> HydrationEntry {
+        HydrationEntry(loggedAt: date)
+    }
+
+    public func delete(id: UUID) async throws {}
+
+    public func dailyCounts(from: Date, to: Date) async throws -> [DayCount] {
+        let calendar = Calendar.current
+        var counts: [DayCount] = []
+        var cursor = from
+        while cursor < to {
+            let key = DayKey(cursor, calendar: calendar)
+            counts.append(DayCount(day: key, count: Self.sampleCount(key)))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+            cursor = next
+        }
+        return counts
+    }
+
+    /// 2–5 logs for a day, deterministic per date — overflow-safe hash, no
+    /// randomness, never zero so every bar shows.
+    static func sampleCount(_ key: DayKey) -> Int {
+        let hash = (key.year &* 73_856_093) ^ (key.month &* 19_349_663) ^ (key.day &* 83_492_791)
+        return 2 + ((hash % 4) + 4) % 4 // 2...5
+    }
+}
+
 extension DependencyValues {
 
     public var hydrationRepository: any HydrationRepository & Sendable {

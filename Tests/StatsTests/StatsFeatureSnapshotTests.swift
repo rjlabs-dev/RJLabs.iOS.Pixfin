@@ -62,11 +62,15 @@ struct StatsFeatureSnapshotTests {
         case loading
         case errorAlert
         case reduceMotionOn
+        case monthlyUnlocked
 
         var state: StatsFeature.State {
             var state = StatsFeature.State()
             state.windowStart = Self.windowStart
             state.windowEnd = Self.windowEnd
+            // Default every variant to free, so the Monthly average card shows
+            // its locked placeholder; `monthlyUnlocked` overrides to premium.
+            state.$entitlement.withLock { $0 = .notSubscribed }
             switch self {
             case .bothLoaded:
                 state.stepsAccess = .granted
@@ -110,6 +114,15 @@ struct StatsFeatureSnapshotTests {
                 state.dailySteps = Self.sampleCounts(values: [3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300])
                 state.dailyWater = Self.sampleCounts(values: [2, 3, 1, 4, 3, 5, 2])
                 state.reduceMotion = true
+            case .monthlyUnlocked:
+                // Premium: the Monthly average card renders its live chart
+                // rather than the locked placeholder.
+                state.$entitlement.withLock { $0 = .lifetime }
+                state.stepsAccess = .granted
+                state.dailySteps = Self.sampleCounts(values: [3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300])
+                state.dailyWater = Self.sampleCounts(values: [2, 3, 1, 4, 3, 5, 2])
+                state.monthlySteps = Self.sampleMonths(values: [8_200, 9_100, 7_600, 10_400, 9_800, 8_700, 11_200, 10_600, 9_300, 12_100, 11_500, 10_900])
+                state.monthlyWater = Self.sampleMonths(values: [3, 4, 2, 5, 4, 3, 5, 4, 3, 5, 4, 4])
             }
             return state
         }
@@ -155,6 +168,24 @@ struct StatsFeatureSnapshotTests {
                 cursor = next
             }
             return counts
+        }
+
+        /// 12 months of per-month values (Jul 2025 – Jun 2026) for the premium
+        /// `monthlyUnlocked` variant — `values` are the daily-averages (steps
+        /// or water logs) in order.
+        static func sampleMonths(values: [Int]) -> [MonthAverage] {
+            var months: [MonthAverage] = []
+            var year = 2025
+            var month = 7
+            for value in values {
+                months.append(MonthAverage(
+                    month: DayKey(year: year, month: month, day: 1),
+                    value: value
+                ))
+                month += 1
+                if month > 12 { month = 1; year += 1 }
+            }
+            return months
         }
     }
 }

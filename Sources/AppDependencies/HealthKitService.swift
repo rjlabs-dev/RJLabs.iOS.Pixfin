@@ -34,6 +34,18 @@ public protocol HealthKitService: Sendable {
     /// unavailable on this device.
     func dailySteps(from: Date, to: Date) async throws -> [DayCount]
 
+    /// Daily-average step count for each calendar month overlapping the
+    /// half-open `[from, to)` window, oldest first — one `MonthAverage` per
+    /// month. Each month's `value` is its total steps divided by the
+    /// days elapsed within the window (full days for past months, days-so-far
+    /// for the current partial month), so the latest bar reflects the running
+    /// pace instead of being dragged down by days that haven't happened yet.
+    /// `from` MUST be the start of a month; the live impl anchors an
+    /// `HKStatisticsCollectionQuery` at `.month` granularity there. Returns an
+    /// empty array if HealthKit is unavailable. Drives the premium "Monthly
+    /// average" stats card — only fetched for subscribed users.
+    func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage]
+
     /// Writes a water sample to HealthKit. Pixfin tracks water by count,
     /// not volume — but Apple's `dietaryWater` API requires an
     /// `HKQuantitySample` with units, so the live impl writes a fixed
@@ -125,10 +137,11 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
         let store = self.store
         let stepsType = self.stepsType
         // `anchorDate: from` requires `from` to be `startOfDay`-aligned —
-        // see the protocol doc. `intervalComponents: .day` yields one
-        // bucket per calendar day. Statistics objects exist for every
-        // bucket in the window, zero-summed where no samples landed, so
-        // the returned array length matches the requested window exactly.
+        // see the protocol doc. `intervalComponents: .day` yields one bucket
+        // per calendar day, zero-summed where no samples landed. The `guard`
+        // in the enumeration below drops the bucket anchored at `to`, so the
+        // result is the half-open [from, to) window — one DayCount per day in
+        // range, matching HydrationRepository's water counts.
         return try await withCheckedThrowingContinuation { continuation in
             let query = HKStatisticsCollectionQuery(
                 quantityType: stepsType,
@@ -148,6 +161,11 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
                 }
                 var counts: [DayCount] = []
                 collection.enumerateStatistics(from: from, to: to) { statistics, _ in
+                    // `enumerateStatistics(from:to:)` is INCLUSIVE of `to`, so the
+                    // bucket anchored exactly at `to` (start of tomorrow, a day
+                    // boundary) is enumerated too — a spurious extra trailing day.
+                    // Skip it to honor the half-open [from, to) window.
+                    guard statistics.startDate < to else { return }
                     let sum = statistics.sumQuantity()?.doubleValue(for: .count()) ?? 0
                     counts.append(DayCount(
                         day: DayKey(statistics.startDate, calendar: calendar),
@@ -183,6 +201,54 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
             continuation.onTermination = { @Sendable _ in
                 store.stop(observer)
             }
+        }
+    }
+
+    public func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] {
+        guard HKHealthStore.isHealthDataAvailable() else { return [] }
+        let calendar = Calendar.current
+        let predicate = HKQuery.predicateForSamples(withStart: from, end: to)
+        let store = self.store
+        let stepsType = self.stepsType
+        return try await withCheckedThrowingContinuation { continuation in
+            let query = HKStatisticsCollectionQuery(
+                quantityType: stepsType,
+                quantitySamplePredicate: predicate,
+                options: .cumulativeSum,
+                anchorDate: from,
+                intervalComponents: DateComponents(month: 1)
+            )
+            query.initialResultsHandler = { _, collection, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                    return
+                }
+                guard let collection else {
+                    continuation.resume(returning: [])
+                    return
+                }
+                var averages: [MonthAverage] = []
+                collection.enumerateStatistics(from: from, to: to) { statistics, _ in
+                    // Half-open [from, to): drop the bucket anchored at `to`.
+                    // For months this only bites on a month's last day, when
+                    // tomorrow is the 1st and lands on a month boundary — same
+                    // inclusive-`to` quirk as dailySteps.
+                    guard statistics.startDate < to else { return }
+                    let total = statistics.sumQuantity()?.doubleValue(for: .count()) ?? 0
+                    // Divide by days *elapsed within the window*: full month for
+                    // a past month, days-so-far for the current one. Clamping the
+                    // bucket end to `to` stops the latest average from being
+                    // divided by days that haven't happened yet.
+                    let bucketEnd = min(statistics.endDate, to)
+                    let days = calendar.dateComponents([.day], from: statistics.startDate, to: bucketEnd).day ?? 0
+                    averages.append(MonthAverage(
+                        month: DayKey(statistics.startDate, calendar: calendar),
+                        value: Int((total / Double(max(1, days))).rounded())
+                    ))
+                }
+                continuation.resume(returning: averages)
+            }
+            store.execute(query)
         }
     }
 }
@@ -260,12 +326,150 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         return counts
     }
 
+    /// Mock semantics: the mock has no real monthly history, so it returns a
+    /// fixed, gently-varying daily-average per month (cycled if more than 12
+    /// months are requested) — enough for a premium dev build to render a
+    /// plausible-looking chart. Walks months from `from` so the result length
+    /// matches the requested window, mirroring the live impl's contract.
+    public func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] {
+        let calendar = Calendar.current
+        let template = [8_200, 9_100, 7_600, 10_400, 9_800, 8_700, 11_200, 10_600, 9_300, 12_100, 11_500, 10_900]
+        var averages: [MonthAverage] = []
+        var cursor = from
+        var index = 0
+        while cursor < to {
+            averages.append(MonthAverage(
+                month: DayKey(cursor, calendar: calendar),
+                value: template[index % template.count]
+            ))
+            guard let next = calendar.date(byAdding: .month, value: 1, to: cursor) else { break }
+            cursor = next
+            index += 1
+        }
+        return averages
+    }
+
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
         let current = steps.withLock { $0 }
         return AsyncStream { continuation in
             continuation.yield(current)
             continuation.finish()
         }
+    }
+}
+
+// MARK: - Sample-stats mock (populated weekly + monthly data)
+
+/// A `HealthKitService` that returns deterministic, realistic-looking step
+/// data so the Stats screen's weekly **and** monthly charts render fully
+/// populated — for SwiftUI previews, snapshot fixtures, and dev builds where
+/// the plain `MockHealthKitService` shows only a single "today" bar.
+///
+/// Stateless: every value is a pure function of the calendar date, so the same
+/// day always yields the same count (stable previews/snapshots) while the
+/// series still looks varied — a weekday baseline (weekends higher) plus a
+/// per-day jitter hashed from the date. No mutable state, no HealthKit, no
+/// system sheet. Swap it in per-screen via `withDependencies { $0.healthKitService = SampleStatsHealthKitService() }`.
+public struct SampleStatsHealthKitService: HealthKitService, Sendable {
+
+    public init() {}
+
+    public func requestAuthorization() async throws -> Bool { true }
+    public func isAuthorized() async -> Bool { true }
+
+    public func cumulativeSteps(since startDate: Date) async throws -> Int {
+        Self.cumulativeSampleSteps(since: startDate)
+    }
+
+    public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
+        let calendar = Calendar.current
+        var counts: [DayCount] = []
+        var cursor = from
+        while cursor < to {
+            let key = DayKey(cursor, calendar: calendar)
+            counts.append(DayCount(day: key, count: Self.sampleSteps(key)))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+            cursor = next
+        }
+        return counts
+    }
+
+    public func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] {
+        let calendar = Calendar.current
+        var averages: [MonthAverage] = []
+        var cursor = from
+        while cursor < to {
+            let key = DayKey(cursor, calendar: calendar)
+            averages.append(MonthAverage(month: key, value: Self.sampleMonthlyAverage(key)))
+            guard let next = calendar.date(byAdding: .month, value: 1, to: cursor) else { break }
+            cursor = next
+        }
+        return averages
+    }
+
+    public func writeWater(on date: Date) async throws {}
+
+    public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
+        let total = Self.cumulativeSampleSteps(since: startDate)
+        return AsyncStream { continuation in
+            continuation.yield(total)
+            continuation.finish()
+        }
+    }
+
+    // MARK: Deterministic sample generators
+
+    /// Daily step count for a day — a weekday baseline (weekends higher) plus a
+    /// stable per-day jitter. Ranges ~6,500–16,500, never zero, so every bar
+    /// is visible.
+    static func sampleSteps(_ key: DayKey) -> Int {
+        let base = isWeekend(key) ? 12_500 : 8_500
+        return base + jitter(key, span: 6_000, floor: -2_000, includeDay: true)
+    }
+
+    /// Daily-average step count for a month — a baseline plus a stable
+    /// per-month jitter. Ranges ~8,000–13,000.
+    static func sampleMonthlyAverage(_ key: DayKey) -> Int {
+        10_000 + jitter(key, span: 5_000, floor: -2_000, includeDay: false)
+    }
+
+    /// Sum of `sampleSteps` from `startDate` (clamped to at most ~1 year back,
+    /// to bound the loop) through today — backs `cumulativeSteps` + `stepUpdates`
+    /// so the Tank steps bar also reads a plausible total if this mock is used
+    /// app-wide.
+    static func cumulativeSampleSteps(since startDate: Date) -> Int {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let earliest = calendar.date(byAdding: .day, value: -366, to: today) ?? today
+        var cursor = max(calendar.startOfDay(for: startDate), earliest)
+        var total = 0
+        while cursor <= today {
+            total += sampleSteps(DayKey(cursor, calendar: calendar))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+            cursor = next
+        }
+        return total
+    }
+
+    /// Stable pseudo-random offset in `[floor, floor + span)` hashed from the
+    /// date components — overflow-safe (`&*`), no randomness, identical across
+    /// runs. `includeDay` mixes in the day for per-day variation (weekly) and
+    /// is dropped for months (whose `DayKey.day` is always 1).
+    private static func jitter(_ key: DayKey, span: Int, floor: Int, includeDay: Bool) -> Int {
+        var hash = (key.year &* 73_856_093) ^ (key.month &* 19_349_663)
+        if includeDay { hash ^= (key.day &* 83_492_791) }
+        let normalized = ((hash % span) + span) % span
+        return normalized + floor
+    }
+
+    private static func isWeekend(_ key: DayKey) -> Bool {
+        var components = DateComponents()
+        components.year = key.year
+        components.month = key.month
+        components.day = key.day
+        guard let date = Calendar.current.date(from: components) else { return false }
+        let weekday = Calendar.current.component(.weekday, from: date)
+        return weekday == 1 || weekday == 7 // Sunday or Saturday
     }
 }
 

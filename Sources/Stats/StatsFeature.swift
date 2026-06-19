@@ -4,6 +4,7 @@ import Charts
 import ComposableArchitecture
 import Foundation
 import Models
+import Paywall
 import SharedUI
 import SwiftUI
 import UIKit
@@ -37,6 +38,19 @@ public struct StatsFeature {
         var windowEnd: Date
         var errorAlert: ErrorAlert.State
         var reduceMotion: Bool
+        /// App-wide premium entitlement — written only by `SubscriptionService`;
+        /// Stats reads it to gate the premium cards (Monthly average, and the
+        /// locked cards to come).
+        @Shared(.iapEntitlements) var entitlement: Entitlement
+        /// Premium "Monthly average" data — daily-average steps and water logs
+        /// per month for the trailing 12 months. Only fetched for subscribers;
+        /// empty otherwise.
+        var monthlySteps: [MonthAverage]
+        var monthlyWater: [MonthAverage]
+        var isLoadingMonthlySteps: Bool
+        var isLoadingMonthlyWater: Bool
+        /// The subscription paywall, presented from a locked card's Unlock CTA.
+        @Presents var paywall: PaywallFeature.State?
 
         public init() {
             // Seed with Date() — the reducer recomputes from
@@ -55,6 +69,10 @@ public struct StatsFeature {
             self.stepsAccess    = .unknown
             self.errorAlert     = ErrorAlert.State()
             self.reduceMotion   = false
+            self.monthlySteps = []
+            self.monthlyWater = []
+            self.isLoadingMonthlySteps = false
+            self.isLoadingMonthlyWater = false
         }
     }
 
@@ -80,12 +98,16 @@ public struct StatsFeature {
         case stepsAuthChecked(Bool)
         case loadStepsCompleted(Result<[DayCount], Error>)
         case loadWaterCompleted(Result<[DayCount], Error>)
+        case loadMonthlyStepsCompleted(Result<[MonthAverage], Error>)
+        case loadMonthlyWaterCompleted(Result<[DayCount], Error>)
 
         case closeTapped
         case shareTapped
         case connectAppleHealthTapped
+        case unlockTapped
         case reduceMotionChanged(Bool)
 
+        case paywall(PresentationAction<PaywallFeature.Action>)
         case delegate(Delegate)
     }
 
@@ -122,7 +144,8 @@ public struct StatsFeature {
                 state.windowEnd     = windowEnd
                 state.isLoadingSteps = true
                 state.isLoadingWater = true
-                return .merge(
+
+                var effects: [Effect<Action>] = [
                     .run { [healthKitService] send in
                         let authorized = await healthKitService.isAuthorized()
                         await send(.stepsAuthChecked(authorized))
@@ -134,8 +157,18 @@ public struct StatsFeature {
                                 to: windowEnd
                             )
                         }))
-                    }
-                )
+                    },
+                ]
+                // Monthly average is a premium card — only the subscriber path
+                // fetches it; free users see a locked placeholder, so there's
+                // nothing to fetch. Steps + water are two parallel loads.
+                if state.entitlement.isPremium {
+                    state.isLoadingMonthlySteps = true
+                    state.isLoadingMonthlyWater = true
+                    effects.append(loadMonthlyStepsEffect())
+                    effects.append(loadMonthlyWaterEffect())
+                }
+                return .merge(effects)
 
             case let .stepsAuthChecked(authorized):
                 guard authorized else {
@@ -176,6 +209,28 @@ public struct StatsFeature {
                     message: StatsFeature.waterLoadFailedMessage
                 )))
 
+            case .loadMonthlyStepsCompleted(.success(let averages)):
+                state.isLoadingMonthlySteps = false
+                state.monthlySteps = averages
+                return .none
+
+            case .loadMonthlyStepsCompleted(.failure):
+                // Premium-only secondary chart; a failed read just leaves it
+                // empty (the card shows its empty state). No alert.
+                state.isLoadingMonthlySteps = false
+                return .none
+
+            case .loadMonthlyWaterCompleted(.success(let daily)):
+                // Aggregate the 12-month daily counts into one daily-average per
+                // month (mirrors the steps side's HealthKit aggregation).
+                state.isLoadingMonthlyWater = false
+                state.monthlyWater = Self.monthlyWaterAverages(fromDaily: daily)
+                return .none
+
+            case .loadMonthlyWaterCompleted(.failure):
+                state.isLoadingMonthlyWater = false
+                return .none
+
             case .closeTapped:
                 return .send(.delegate(.dismissed))
 
@@ -198,8 +253,29 @@ public struct StatsFeature {
                 // via @Environment(\.openURL).
                 return .none
 
+            case .unlockTapped:
+                state.paywall = PaywallFeature.State()
+                return .none
+
             case let .reduceMotionChanged(value):
                 state.reduceMotion = value
+                return .none
+
+            case .paywall(.presented(.delegate(.subscribed))):
+                // The new entitlement is already written to
+                // @Shared(.iapEntitlements) by SubscriptionService, so
+                // `entitlement.isPremium` is now true — dismiss the paywall and
+                // fetch the monthly data the user just unlocked.
+                state.paywall = nil
+                state.isLoadingMonthlySteps = true
+                state.isLoadingMonthlyWater = true
+                return .merge(loadMonthlyStepsEffect(), loadMonthlyWaterEffect())
+
+            case .paywall(.presented(.delegate(.dismissed))):
+                state.paywall = nil
+                return .none
+
+            case .paywall:
                 return .none
 
             case .errorAlert:
@@ -215,10 +291,72 @@ public struct StatsFeature {
                 return [.screen(.stats)]
             case .shareTapped:
                 return [.track(.init(id: .statsShareTapped))]
+            case .unlockTapped:
+                return [.track(.init(
+                    id: .statsUnlockTapped,
+                    properties: [.card: .string("monthly_average")]
+                ))]
             default:
                 return []
             }
         }
+        .ifLet(\.$paywall, action: \.paywall) { PaywallFeature() }
+    }
+
+    /// Premium "Monthly average" steps fetch for the trailing 12 months — an
+    /// `HKStatisticsCollectionQuery` at `.month` granularity.
+    private func loadMonthlyStepsEffect() -> Effect<Action> {
+        let (from, to) = Self.monthlyWindow(now: now)
+        return .run { [healthKitService] send in
+            await send(.loadMonthlyStepsCompleted(Result {
+                try await healthKitService.monthlyAverageSteps(from: from, to: to)
+            }))
+        }
+    }
+
+    /// Premium "Monthly average" water fetch for the trailing 12 months. The
+    /// repository has the raw log locally, so we reuse `dailyCounts` over the
+    /// window and aggregate per-month in `loadMonthlyWaterCompleted`.
+    private func loadMonthlyWaterEffect() -> Effect<Action> {
+        let (from, to) = Self.monthlyWindow(now: now)
+        return .run { [hydrationRepository] send in
+            await send(.loadMonthlyWaterCompleted(Result {
+                try await hydrationRepository.dailyCounts(from: from, to: to)
+            }))
+        }
+    }
+
+    /// Aggregates a window of daily water-log counts into one daily-average per
+    /// month: for each calendar month present, the month's total ÷ the number
+    /// of days present (full month for past months, days-so-far for the current
+    /// one — the window already excludes future days). Oldest month first.
+    static func monthlyWaterAverages(fromDaily daily: [DayCount]) -> [MonthAverage] {
+        var order: [DayKey] = []
+        var totals: [DayKey: Int] = [:]
+        var dayCounts: [DayKey: Int] = [:]
+        for entry in daily {
+            let monthKey = DayKey(year: entry.day.year, month: entry.day.month, day: 1)
+            if dayCounts[monthKey] == nil { order.append(monthKey) }
+            totals[monthKey, default: 0] += entry.count
+            dayCounts[monthKey, default: 0] += 1
+        }
+        return order.map { key in
+            let average = Int((Double(totals[key] ?? 0) / Double(max(1, dayCounts[key] ?? 1))).rounded())
+            return MonthAverage(month: key, value: average)
+        }
+    }
+
+    /// The trailing-12-months window: from the start of the month 11 months
+    /// before the current month, to the start of tomorrow — so the current
+    /// partial month's average divides by days-so-far, matching the live
+    /// query's bucket clamp.
+    static func monthlyWindow(now: Date) -> (from: Date, to: Date) {
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: now)
+        let to = calendar.date(byAdding: .day, value: 1, to: todayStart) ?? todayStart
+        let startOfThisMonth = calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
+        let from = calendar.date(byAdding: .month, value: -11, to: startOfThisMonth) ?? startOfThisMonth
+        return (from, to)
     }
 }
 
@@ -268,9 +406,9 @@ struct StatsContent: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    sectionTitle("Stats.Weekly.Title")
-                    weeklyCard
+                VStack(alignment: .leading, spacing: 24) {
+                    weeklySection
+                    monthlySection
                 }
                 .padding(16)
             }
@@ -297,6 +435,9 @@ struct StatsContent: View {
             }
             .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
         }
+        .sheet(item: $store.scope(state: \.paywall, action: \.paywall)) { childStore in
+            PaywallView(store: childStore)
+        }
     }
 
     /// Section header above a stats card — bold, left-aligned, and an
@@ -309,10 +450,25 @@ struct StatsContent: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// The single weekly-stats card: the date-range header plus the steps
-    /// and water charts stacked inside one material panel, split by a
-    /// hairline divider. (Previously two separate cards with the header
-    /// floating above them.)
+    private var weeklySection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle("Stats.Weekly.Title")
+            weeklyCard
+        }
+    }
+
+    /// The premium "Monthly average" section — daily-average steps and water
+    /// per month for the trailing 12 months. Locked behind a placeholder +
+    /// Unlock CTA for non-subscribers; the live charts for subscribers.
+    private var monthlySection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle("Stats.Monthly.Title")
+            monthlyCard
+        }
+    }
+
+    /// The weekly card: the date-range header plus the steps and water charts
+    /// stacked inside one material panel, split by a hairline divider.
     private var weeklyCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             dateRangeHeader
@@ -320,11 +476,58 @@ struct StatsContent: View {
             Divider()
             waterHalf
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(.regularMaterial)
+        .statCardSurface()
+    }
+
+    @ViewBuilder
+    private var monthlyCard: some View {
+        if store.entitlement.isPremium {
+            VStack(alignment: .leading, spacing: 16) {
+                monthRangeHeader
+                StatChartSection(
+                    title: "Stats.Steps.Title",
+                    summary: Self.monthlyAverageSummary(store.monthlySteps),
+                    bars: store.monthlySteps.map { StatBar(day: $0.month, value: $0.value) },
+                    xUnit: .month,
+                    axisFormat: .dateTime.month(.abbreviated),
+                    accessibilityFormat: .dateTime.month(.wide).year(),
+                    isLoading: store.isLoadingMonthlySteps,
+                    emptyMessage: "Stats.Monthly.Empty",
+                    reduceMotion: store.reduceMotion
+                )
+                Divider()
+                StatChartSection(
+                    title: "Stats.Water.Title",
+                    summary: Self.monthlyAverageSummary(store.monthlyWater),
+                    bars: store.monthlyWater.map { StatBar(day: $0.month, value: $0.value) },
+                    xUnit: .month,
+                    axisFormat: .dateTime.month(.abbreviated),
+                    accessibilityFormat: .dateTime.month(.wide).year(),
+                    isLoading: store.isLoadingMonthlyWater,
+                    emptyMessage: "Stats.Monthly.Empty",
+                    reduceMotion: store.reduceMotion
+                )
+            }
+            .statCardSurface()
+        } else {
+            LockedStatCard(unlockAccessibilityID: AccessibilityID.Stats.monthlyUnlock) {
+                store.send(.unlockTapped)
+            }
+            .statCardSurface()
+        }
+    }
+
+    /// "Jul 2025 – Jun 2026" above the monthly charts — the shared period
+    /// header (mirrors the weekly `dateRangeHeader`), derived from whichever
+    /// monthly series has loaded. Hidden until data arrives.
+    @ViewBuilder
+    private var monthRangeHeader: some View {
+        let months = store.monthlySteps.isEmpty ? store.monthlyWater : store.monthlySteps
+        if let first = months.first?.month, let last = months.last?.month {
+            Text("Stats.DateRange \(Self.monthLabel(first)) \(Self.monthLabel(last))", bundle: .module)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -356,56 +559,141 @@ struct StatsContent: View {
                 }
             }
         case .unknown, .granted:
-            ChartSection(
-                titleKey: "Stats.Steps.Title",
-                data: store.dailySteps,
+            StatChartSection(
+                title: "Stats.Steps.Title",
+                summary: Self.weeklySummary(store.dailySteps),
+                bars: store.dailySteps.map { StatBar(day: $0.day, value: $0.count) },
+                xUnit: .day,
+                axisFormat: .dateTime.weekday(.abbreviated),
+                accessibilityFormat: .dateTime.weekday(.wide).month(.wide).day(),
                 isLoading: store.isLoadingSteps,
+                emptyMessage: nil,
                 reduceMotion: store.reduceMotion
             )
         }
     }
 
     private var waterHalf: some View {
-        ChartSection(
-            titleKey: "Stats.Water.Title",
-            data: store.dailyWater,
+        StatChartSection(
+            title: "Stats.Water.Title",
+            summary: Self.weeklySummary(store.dailyWater),
+            bars: store.dailyWater.map { StatBar(day: $0.day, value: $0.count) },
+            xUnit: .day,
+            axisFormat: .dateTime.weekday(.abbreviated),
+            accessibilityFormat: .dateTime.weekday(.wide).month(.wide).day(),
             isLoading: store.isLoadingWater,
+            emptyMessage: nil,
             reduceMotion: store.reduceMotion
         )
     }
+
+    // MARK: Summary builders
+
+    /// "Total 25,000 ÷ 7 days = Avg 3,571" for a weekly metric, or nil when
+    /// there's no data yet (so the section hides the line rather than render a
+    /// degenerate "0 ÷ 0" formula). Round-to-nearest, not truncation: a single
+    /// 6-log water day in a 7-day window reads "Avg 1", not "Avg 0".
+    private static func weeklySummary(_ data: [DayCount]) -> Text? {
+        guard !data.isEmpty else { return nil }
+        let total = data.reduce(0) { $0 + $1.count }
+        let average = Int((Double(total) / Double(data.count)).rounded())
+        return Text(
+            "Stats.SummaryLine \(total.formatted()) \(data.count.formatted()) \(average.formatted())",
+            bundle: .module
+        )
+    }
+
+    /// "avg 10,745" — the mean of a monthly metric's per-month daily-averages,
+    /// or nil when there's no data. The period range is shown once in
+    /// `monthRangeHeader`, so each section's summary is just the average.
+    private static func monthlyAverageSummary(_ averages: [MonthAverage]) -> Text? {
+        guard !averages.isEmpty else { return nil }
+        let total = averages.reduce(0) { $0 + $1.value }
+        let average = Int((Double(total) / Double(averages.count)).rounded())
+        return Text("Stats.Monthly.Avg \(average.formatted())", bundle: .module)
+    }
+
+    private static func monthLabel(_ key: DayKey?) -> String {
+        guard let key, let date = StatBar.date(for: key) else { return "" }
+        return date.formatted(.dateTime.month(.abbreviated).year())
+    }
 }
 
-// MARK: - Subviews
+// MARK: - Shared stat chart
 
-/// A single metric's chart section — title, the literal "Total ÷ N = Avg"
-/// summary line, and the bar chart. No card chrome of its own; the parent
-/// `weeklyCard` supplies the one material panel that wraps both sections.
-struct ChartSection: View {
+/// One bar in a stats chart — a day or a month, the `Date` it plots at, and
+/// the value.
+struct StatBar: Identifiable, Equatable {
+    let id: DayKey
+    let date: Date
+    let value: Int
 
-    let titleKey: LocalizedStringKey
-    let data: [DayCount]
+    init(day: DayKey, value: Int) {
+        self.id = day
+        self.value = value
+        self.date = Self.date(for: day) ?? .distantPast
+    }
+
+    /// `DayKey` → `Date` (start of its day or month). View-layer helper;
+    /// `Calendar.current` is correct since the chart renders in the user's locale.
+    static func date(for key: DayKey) -> Date? {
+        var components = DateComponents()
+        components.year = key.year
+        components.month = key.month
+        components.day = key.day
+        return Calendar.current.date(from: components)
+    }
+}
+
+/// One metric's chart section — shared by the weekly card (steps + water) and
+/// the monthly card so both use the exact same layout: an optional title, a
+/// summary line, and a horizontally scrollable bar chart with a value
+/// annotation per bar and abbreviated period labels. The chart fills the card
+/// when the bars fit and scrolls (anchored to the latest bar) when there are
+/// more than fit — so 7 weekly bars and 12 monthly bars render identically.
+/// No card chrome of its own; the parent card supplies the material panel.
+struct StatChartSection: View {
+
+    let title: LocalizedStringKey?
+    let summary: Text?
+    let bars: [StatBar]
+    /// `.day` for weekly, `.month` for monthly — bins the bars and strides the
+    /// axis marks.
+    let xUnit: Calendar.Component
+    /// Abbreviated visual x-axis label ("Fri" / "Jul").
+    let axisFormat: Date.FormatStyle
+    /// Verbose VoiceOver label ("Friday, June 19" / "June 2026").
+    let accessibilityFormat: Date.FormatStyle
     let isLoading: Bool
+    /// Shown when `bars` is empty and this is non-nil (monthly's "not enough
+    /// history"). Weekly passes nil — its window is always zero-filled.
+    let emptyMessage: LocalizedStringKey?
     let reduceMotion: Bool
+
+    /// Minimum per-bar width while scrolling. Sized so 7 weekly bars fill a
+    /// phone card without scrolling while 12 monthly bars overflow into a scroll.
+    private static let minColumnWidth: CGFloat = 48
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(titleKey, bundle: .module)
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
-            // Explicit division line ("Total 25,000 ÷ 7 = Avg 3,571")
-            // makes the calculation literal — no ambiguity about where
-            // the average comes from. ÷ and = render the same in every
-            // locale; the localized parts are just the "Total" / "Avg"
-            // labels. Hidden when there's no data so we never render a
-            // degenerate "0 ÷ 0 = 0" formula.
-            if !data.isEmpty {
-                summaryLine
+            if let title {
+                Text(title, bundle: .module)
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            if let summary {
+                summary
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
                     .padding(.bottom, 6)
             }
             if isLoading {
                 ProgressView()
+                    .frame(maxWidth: .infinity, minHeight: 160, maxHeight: 160)
+            } else if bars.isEmpty, let emptyMessage {
+                Text(emptyMessage, bundle: .module)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 160, maxHeight: 160)
             } else {
                 chart
@@ -414,83 +702,60 @@ struct ChartSection: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Single `Text` built via `LocalizedStringKey` string interpolation
-    /// — the iOS 26 replacement for the deprecated `Text + Text`
-    /// concatenation. The three pre-formatted numbers come in as `%@`
-    /// placeholders in the catalog key; translators get the whole
-    /// template as one unit and can reorder words for different syntax.
-    /// Pre-formatting via `Int.formatted()` keeps locale-aware grouping
-    /// separators ("3,571" / "3 571" depending on locale) — `%lld`
-    /// printf-style placeholders don't apply grouping.
-    private var summaryLine: Text {
-        Text(
-            "Stats.SummaryLine \(totalCount.formatted()) \(data.count.formatted()) \(averageCount.formatted())",
-            bundle: .module
-        )
-    }
-
-    /// Period sum across every bar in the window.
-    private var totalCount: Int {
-        data.reduce(0) { $0 + $1.count }
-    }
-
-    /// 7-day mean, rounded to the nearest integer. Rounding matters for
-    /// water — a single 6-log day in a 7-day window has a truncated mean
-    /// of 0 ("Avg 0" feels like nothing logged) but rounds to 1, which
-    /// reads as "you did something this week." Steps numbers are large
-    /// enough that the rounding choice is invisible.
-    private var averageCount: Int {
-        guard !data.isEmpty else { return 0 }
-        return Int((Double(totalCount) / Double(data.count)).rounded())
-    }
-
+    /// Scrollable when the bars overflow the card, filling it otherwise:
+    /// `GeometryReader` reads the card width and the chart takes the larger of
+    /// that and `bars.count × minColumnWidth`.
     private var chart: some View {
-        Chart(data) { dayCount in
+        GeometryReader { geo in
+            ScrollView(.horizontal, showsIndicators: false) {
+                barChart
+                    .frame(
+                        width: max(geo.size.width, CGFloat(bars.count) * Self.minColumnWidth),
+                        height: 160
+                    )
+                    .animation(reduceMotion ? nil : .default, value: bars)
+            }
+            .defaultScrollAnchor(.trailing)
+        }
+        .frame(height: 160)
+    }
+
+    private var barChart: some View {
+        Chart(bars) { bar in
             BarMark(
-                x: .value("Day", date(for: dayCount.day), unit: .day),
-                y: .value("Count", dayCount.count)
+                x: .value("Period", bar.date, unit: xUnit),
+                y: .value("Value", bar.value)
             )
             .foregroundStyle(.tint)
-            // VoiceOver reads each bar as "Tuesday, May 14: 1,234"; the card's
-            // header supplies the metric (Steps / Water).
-            .accessibilityLabel(Text(date(for: dayCount.day), format: .dateTime.weekday(.wide).month(.wide).day()))
-            .accessibilityValue(Text(verbatim: dayCount.count.formatted()))
+            // VoiceOver reads each bar via the verbose label + value; the
+            // section title / card header supplies the metric.
+            .accessibilityLabel(Text(bar.date, format: accessibilityFormat))
+            .accessibilityValue(Text(verbatim: bar.value.formatted()))
             .annotation(position: .top, alignment: .center) {
-                if dayCount.count > 0 {
-                    Text(dayCount.count.formatted())
+                if bar.value > 0 {
+                    Text(bar.value.formatted())
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                        // Count is already in the bar's accessibilityValue —
-                        // hide the visual annotation so VoiceOver doesn't repeat it.
+                        // Already in the bar's accessibilityValue — hide so
+                        // VoiceOver doesn't repeat it.
                         .accessibilityHidden(true)
                 }
             }
         }
         .chartXAxis {
-            AxisMarks(values: .stride(by: .day)) { value in
+            AxisMarks(values: .stride(by: xUnit)) { value in
                 if let date = value.as(Date.self) {
-                    AxisValueLabel {
-                        Text(date, format: .dateTime.weekday(.abbreviated))
+                    // `centered: true` places the label at the middle of its
+                    // day/month interval — i.e. under the bar — instead of at
+                    // the interval's leading tick (the temporal-bar default).
+                    AxisValueLabel(centered: true) {
+                        Text(date, format: axisFormat)
                             .font(.caption2)
                     }
                 }
             }
         }
         .chartYAxis(.hidden)
-        .frame(height: 160)
-        .animation(reduceMotion ? nil : .default, value: data)
-    }
-
-    /// `DayKey` → `Date` (start-of-day) for the chart x-axis. View-layer
-    /// helper — `Calendar.current` is fine here since the chart renders
-    /// in the user's locale; reducer-side calendar use is the testable
-    /// path.
-    private func date(for day: DayKey) -> Date {
-        var components = DateComponents()
-        components.year = day.year
-        components.month = day.month
-        components.day = day.day
-        return Calendar.current.date(from: components) ?? .distantPast
     }
 }
 
@@ -525,5 +790,86 @@ struct ConnectAppleHealthPrompt: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
+    }
+}
+
+// MARK: - Locked premium card
+
+/// A premium-only stats card shown to non-subscribers: dimmed decorative bars
+/// behind a "Premium graphs" lock and an Unlock CTA that opens the paywall.
+/// Generic over which card it gates — reused as more premium cards land.
+struct LockedStatCard: View {
+
+    let unlockAccessibilityID: String
+    let onUnlock: () -> Void
+
+    var body: some View {
+        ZStack {
+            placeholderBars
+                .opacity(0.18)
+                .accessibilityHidden(true)
+            overlay
+        }
+    }
+
+    private var placeholderBars: some View {
+        HStack(alignment: .bottom, spacing: 6) {
+            ForEach(Array(Self.heights.enumerated()), id: \.offset) { _, height in
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(.tint)
+                    .frame(height: 160 * height)
+            }
+        }
+        .frame(height: 160, alignment: .bottom)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var overlay: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "lock.fill")
+                .font(.title2)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            Text("Stats.Premium.Title", bundle: .module)
+                .font(.headline)
+            Text("Stats.Premium.Message", bundle: .module)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action: onUnlock) {
+                Label {
+                    Text("Stats.Premium.CTA", bundle: .module)
+                } icon: {
+                    Image(systemName: "chart.bar.fill")
+                }
+                .font(.body.weight(.semibold))
+                .padding(.horizontal, 12)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.regular)
+            .padding(.top, 4)
+            .accessibilityIdentifier(unlockAccessibilityID)
+        }
+        .padding(.vertical, 8)
+    }
+
+    private static let heights: [CGFloat] = [
+        0.35, 0.42, 0.38, 0.5, 0.46, 0.4, 0.55, 0.6, 0.5, 0.7, 0.78, 0.66,
+    ]
+}
+
+private extension View {
+    /// The shared stats-card panel: padded content on a rounded
+    /// `.regularMaterial` surface. Used by the weekly card, the premium
+    /// monthly chart, and the locked placeholder so every card reads alike.
+    func statCardSurface() -> some View {
+        self
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(.regularMaterial)
+            }
     }
 }

@@ -403,6 +403,7 @@ private struct StubHealthKitService: HealthKitService {
     func cumulativeSteps(since startDate: Date) async throws -> Int { 0 }
     func writeWater(on date: Date) async throws {}
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
+    func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { _ in } }
 }
 

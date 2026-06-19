@@ -173,6 +173,9 @@ public enum AccessibilityID {
         /// The "Connect Apple Health" CTA button, shown (in place of the steps chart) only when
         /// HealthKit authorization is denied — assert it visible to confirm the denied-steps state.
         public static let connectHealth = "stats.connect-health"
+        /// The "Unlock" CTA on a locked premium card (e.g. Monthly average), shown only to
+        /// non-subscribers — tapping it opens the paywall.
+        public static let monthlyUnlock = "stats.monthly.unlock"
     }
 
     /// `GalleryListFeature` — the matured-creature roster, lifetime-stats header, free-tier
