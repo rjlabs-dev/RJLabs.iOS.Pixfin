@@ -1,8 +1,74 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {
+
+    },
+    "%lld" : {
+
+    },
     "Period" : {
 
+    },
+    "Stats.Calendar.Less" : {
+      "comment" : "Low end of the activity-calendar heatmap legend (Less … More)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Less"
+          }
+        }
+      }
+    },
+    "Stats.Calendar.More" : {
+      "comment" : "High end of the activity-calendar heatmap legend (Less … More)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        }
+      }
+    },
+    "Stats.Calendar.NextMonth" : {
+      "comment" : "Accessibility label for the next-month chevron on the activity-calendar card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next month"
+          }
+        }
+      }
+    },
+    "Stats.Calendar.PreviousMonth" : {
+      "comment" : "Accessibility label for the previous-month chevron on the activity-calendar card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous month"
+          }
+        }
+      }
+    },
+    "Stats.Calendar.Title" : {
+      "comment" : "Section header above the activity-calendar card (a month heatmap of steps or water)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activity calendar"
+          }
+        }
+      }
     },
     "Stats.ConnectHealth.CTA" : {
       "comment" : "Button label that deep-links to Settings so the user can grant HealthKit access",
@@ -76,18 +142,6 @@
         }
       }
     },
-    "Stats.Monthly.Empty" : {
-      "comment" : "Shown in a premium Monthly average chart (steps or water) when there isn't enough history to chart",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not enough history yet."
-          }
-        }
-      }
-    },
     "Stats.Monthly.Avg %@" : {
       "comment" : "Average line below a monthly chart's title (Steps or Water). Placeholder is the rounded mean of the per-month daily-averages. Renders as \"avg 10,745\".",
       "extractionState" : "manual",
@@ -96,6 +150,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "avg %@"
+          }
+        }
+      }
+    },
+    "Stats.Monthly.Empty" : {
+      "comment" : "Shown in a premium Monthly average chart (steps or water) when there isn't enough history to chart",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough history yet."
           }
         }
       }

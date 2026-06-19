@@ -49,6 +49,15 @@ public struct StatsFeature {
         var monthlyWater: [MonthAverage]
         var isLoadingMonthlySteps: Bool
         var isLoadingMonthlyWater: Bool
+        /// Premium "Activity calendar" — a month heatmap. Both metrics for the
+        /// displayed month are fetched so the Steps/Water toggle is instant; the
+        /// toggle itself is a binding (no fetch). Only fetched for subscribers.
+        var calendarMetric: CalendarMetric
+        var calendarMonthStart: Date
+        var calendarToday: DayKey
+        var calendarSteps: [DayCount]
+        var calendarWater: [DayCount]
+        var isLoadingCalendar: Bool
         /// The subscription paywall, presented from a locked card's Unlock CTA.
         @Presents var paywall: PaywallFeature.State?
 
@@ -73,6 +82,12 @@ public struct StatsFeature {
             self.monthlyWater = []
             self.isLoadingMonthlySteps = false
             self.isLoadingMonthlyWater = false
+            self.calendarMetric = .steps
+            self.calendarMonthStart = calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
+            self.calendarToday = DayKey(todayStart, calendar: calendar)
+            self.calendarSteps = []
+            self.calendarWater = []
+            self.isLoadingCalendar = false
         }
     }
 
@@ -100,11 +115,15 @@ public struct StatsFeature {
         case loadWaterCompleted(Result<[DayCount], Error>)
         case loadMonthlyStepsCompleted(Result<[MonthAverage], Error>)
         case loadMonthlyWaterCompleted(Result<[DayCount], Error>)
+        case loadCalendarStepsCompleted(Result<[DayCount], Error>)
+        case loadCalendarWaterCompleted(Result<[DayCount], Error>)
 
         case closeTapped
         case shareTapped
         case connectAppleHealthTapped
-        case unlockTapped
+        case unlockTapped(StatsCard)
+        case calendarPreviousMonthTapped
+        case calendarNextMonthTapped
         case reduceMotionChanged(Bool)
 
         case paywall(PresentationAction<PaywallFeature.Action>)
@@ -114,6 +133,20 @@ public struct StatsFeature {
     @CasePathable
     public enum Delegate: Equatable, Sendable {
         case dismissed
+    }
+
+    /// Which premium card's Unlock CTA was tapped — drives the paywall's
+    /// analytics `card` parameter (the paywall presentation itself is the same).
+    public enum StatsCard: Equatable, Sendable {
+        case monthlyAverage
+        case activityCalendar
+
+        var analyticsValue: String {
+            switch self {
+            case .monthlyAverage:   return "monthly_average"
+            case .activityCalendar: return "activity_calendar"
+            }
+        }
     }
 
     // MARK: Dependencies
@@ -167,6 +200,14 @@ public struct StatsFeature {
                     state.isLoadingMonthlyWater = true
                     effects.append(loadMonthlyStepsEffect())
                     effects.append(loadMonthlyWaterEffect())
+
+                    // Activity calendar — current month, both metrics (so the
+                    // Steps/Water toggle is instant). `calendarToday` rings today.
+                    let monthStart = calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
+                    state.calendarMonthStart = monthStart
+                    state.calendarToday = DayKey(todayStart, calendar: calendar)
+                    state.isLoadingCalendar = true
+                    effects.append(contentsOf: calendarEffects(monthStart: monthStart))
                 }
                 return .merge(effects)
 
@@ -231,6 +272,24 @@ public struct StatsFeature {
                 state.isLoadingMonthlyWater = false
                 return .none
 
+            case .loadCalendarStepsCompleted(.success(let counts)):
+                state.calendarSteps = counts
+                state.isLoadingCalendar = false
+                return .none
+
+            case .loadCalendarStepsCompleted(.failure):
+                state.isLoadingCalendar = false
+                return .none
+
+            case .loadCalendarWaterCompleted(.success(let counts)):
+                state.calendarWater = counts
+                state.isLoadingCalendar = false
+                return .none
+
+            case .loadCalendarWaterCompleted(.failure):
+                state.isLoadingCalendar = false
+                return .none
+
             case .closeTapped:
                 return .send(.delegate(.dismissed))
 
@@ -257,6 +316,20 @@ public struct StatsFeature {
                 state.paywall = PaywallFeature.State()
                 return .none
 
+            case .calendarPreviousMonthTapped:
+                let previous = Calendar.current.date(byAdding: .month, value: -1, to: state.calendarMonthStart) ?? state.calendarMonthStart
+                state.calendarMonthStart = previous
+                state.isLoadingCalendar = true
+                return .merge(calendarEffects(monthStart: previous))
+
+            case .calendarNextMonthTapped:
+                let next = Calendar.current.date(byAdding: .month, value: 1, to: state.calendarMonthStart) ?? state.calendarMonthStart
+                // Never navigate past the current month (no future data).
+                guard next <= Self.startOfMonth(now) else { return .none }
+                state.calendarMonthStart = next
+                state.isLoadingCalendar = true
+                return .merge(calendarEffects(monthStart: next))
+
             case let .reduceMotionChanged(value):
                 state.reduceMotion = value
                 return .none
@@ -269,7 +342,11 @@ public struct StatsFeature {
                 state.paywall = nil
                 state.isLoadingMonthlySteps = true
                 state.isLoadingMonthlyWater = true
-                return .merge(loadMonthlyStepsEffect(), loadMonthlyWaterEffect())
+                let monthStart = Self.startOfMonth(now)
+                state.calendarMonthStart = monthStart
+                state.calendarToday = DayKey(Calendar.current.startOfDay(for: now), calendar: .current)
+                state.isLoadingCalendar = true
+                return .merge([loadMonthlyStepsEffect(), loadMonthlyWaterEffect()] + calendarEffects(monthStart: monthStart))
 
             case .paywall(.presented(.delegate(.dismissed))):
                 state.paywall = nil
@@ -291,10 +368,10 @@ public struct StatsFeature {
                 return [.screen(.stats)]
             case .shareTapped:
                 return [.track(.init(id: .statsShareTapped))]
-            case .unlockTapped:
+            case let .unlockTapped(card):
                 return [.track(.init(
                     id: .statsUnlockTapped,
-                    properties: [.card: .string("monthly_average")]
+                    properties: [.card: .string(card.analyticsValue)]
                 ))]
             default:
                 return []
@@ -358,6 +435,42 @@ public struct StatsFeature {
         let from = calendar.date(byAdding: .month, value: -11, to: startOfThisMonth) ?? startOfThisMonth
         return (from, to)
     }
+
+    /// Activity-calendar fetch for `monthStart` — steps (HealthKit) + water
+    /// (HydrationRepository) over the month window. Two parallel loads so the
+    /// Steps/Water toggle has both metrics ready.
+    private func calendarEffects(monthStart: Date) -> [Effect<Action>] {
+        let (from, to) = Self.calendarWindow(monthStart: monthStart, now: now)
+        return [
+            .run { [healthKitService] send in
+                await send(.loadCalendarStepsCompleted(Result {
+                    try await healthKitService.dailySteps(from: from, to: to)
+                }))
+            },
+            .run { [hydrationRepository] send in
+                await send(.loadCalendarWaterCompleted(Result {
+                    try await hydrationRepository.dailyCounts(from: from, to: to)
+                }))
+            },
+        ]
+    }
+
+    /// The displayed month's window, clamped so we never query future days:
+    /// `[monthStart, min(start of next month, start of tomorrow))`. Future days
+    /// therefore return no `DayCount` and render as blank cells.
+    static func calendarWindow(monthStart: Date, now: Date) -> (from: Date, to: Date) {
+        let calendar = Calendar.current
+        let nextMonth = calendar.date(byAdding: .month, value: 1, to: monthStart) ?? monthStart
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
+        return (monthStart, min(nextMonth, tomorrow))
+    }
+
+    /// Start of the calendar month containing `now`.
+    static func startOfMonth(_ now: Date) -> Date {
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: now)
+        return calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
+    }
 }
 
 // MARK: - Localized constants exposed for tests
@@ -409,6 +522,7 @@ struct StatsContent: View {
                 VStack(alignment: .leading, spacing: 24) {
                     weeklySection
                     monthlySection
+                    calendarSection
                 }
                 .padding(16)
             }
@@ -511,7 +625,47 @@ struct StatsContent: View {
             .statCardSurface()
         } else {
             LockedStatCard(unlockAccessibilityID: AccessibilityID.Stats.monthlyUnlock) {
-                store.send(.unlockTapped)
+                store.send(.unlockTapped(.monthlyAverage))
+            }
+            .statCardSurface()
+        }
+    }
+
+    /// The premium "Activity calendar" section — a month heatmap of the chosen
+    /// metric. Locked behind a placeholder + Unlock CTA for non-subscribers.
+    private var calendarSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle("Stats.Calendar.Title")
+            calendarCard
+        }
+    }
+
+    @ViewBuilder
+    private var calendarCard: some View {
+        if store.entitlement.isPremium {
+            ActivityCalendarView(
+                metric: $store.calendarMetric,
+                monthStart: store.calendarMonthStart,
+                today: store.calendarToday,
+                days: store.calendarMetric == .steps ? store.calendarSteps : store.calendarWater,
+                onPreviousMonth: { store.send(.calendarPreviousMonthTapped) },
+                onNextMonth: { store.send(.calendarNextMonthTapped) }
+            )
+            // Dim + overlay a spinner while a month's data loads, rather than
+            // swapping the whole card for a fixed-height ProgressView. Keeping
+            // the grid laid out means the card height doesn't collapse and
+            // expand on month navigation, so the outer ScrollView's offset
+            // stays put (it was jumping to the bottom on each month switch).
+            .opacity(store.isLoadingCalendar ? 0.4 : 1)
+            .overlay {
+                if store.isLoadingCalendar {
+                    ProgressView()
+                }
+            }
+            .statCardSurface()
+        } else {
+            LockedStatCard(unlockAccessibilityID: AccessibilityID.Stats.calendarUnlock) {
+                store.send(.unlockTapped(.activityCalendar))
             }
             .statCardSurface()
         }

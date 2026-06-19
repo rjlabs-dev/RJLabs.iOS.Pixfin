@@ -123,6 +123,19 @@ struct StatsFeatureSnapshotTests {
                 state.dailyWater = Self.sampleCounts(values: [2, 3, 1, 4, 3, 5, 2])
                 state.monthlySteps = Self.sampleMonths(values: [8_200, 9_100, 7_600, 10_400, 9_800, 8_700, 11_200, 10_600, 9_300, 12_100, 11_500, 10_900])
                 state.monthlyWater = Self.sampleMonths(values: [3, 4, 2, 5, 4, 3, 5, 4, 3, 5, 4, 4])
+                // Anchor the activity calendar to the same window (May 2026,
+                // today = the 19th) so the heatmap renders deterministically —
+                // the live State.init seeds it from Date(), which would drift
+                // the captured iPad snapshot by run date.
+                state.calendarMonthStart = Self.calendarMonthStart
+                state.calendarToday = DayKey(year: 2026, month: 5, day: 19)
+                state.calendarSteps = Self.sampleCalendarCounts(values: [
+                    5_200, 8_400, 11_200, 6_800, 9_300, 14_100, 3_600, 7_700, 10_500, 16_200,
+                    8_900, 12_400, 4_300, 9_800, 13_600, 7_100, 15_400, 6_200, 10_100,
+                ])
+                state.calendarWater = Self.sampleCalendarCounts(values: [
+                    2, 4, 1, 5, 3, 6, 2, 4, 3, 7, 1, 5, 2, 4, 6, 3, 5, 2, 4,
+                ])
             }
             return state
         }
@@ -152,6 +165,17 @@ struct StatsFeatureSnapshotTests {
             return Self.calendar.date(from: c) ?? Date(timeIntervalSinceReferenceDate: 0)
         }()
 
+        /// First day of the displayed calendar month (May 2026) for the premium
+        /// `monthlyUnlocked` variant. Anchored at noon UTC so the host's
+        /// `Calendar.current` reads it as May 1 regardless of timezone (only the
+        /// month/day components and weekday are used by the calendar view).
+        private static let calendarMonthStart: Date = {
+            var c = DateComponents()
+            c.year = 2026; c.month = 5; c.day = 1; c.hour = 12
+            c.timeZone = TimeZone(identifier: "UTC")
+            return Self.calendar.date(from: c) ?? Date(timeIntervalSinceReferenceDate: 0)
+        }()
+
         /// Builds a 7-day `[DayCount]` series anchored at `windowStart`.
         /// `values.count` is expected to be 7; the helper just walks the
         /// window day-by-day and pairs each cursor day with the matching
@@ -168,6 +192,16 @@ struct StatsFeatureSnapshotTests {
                 cursor = next
             }
             return counts
+        }
+
+        /// May 1…N, 2026 (N = `values.count`, here 19 so today = the 19th) for
+        /// the premium `monthlyUnlocked` variant's activity calendar — one
+        /// `DayCount` per past/today day; later days have no entry and render as
+        /// blank/future cells.
+        static func sampleCalendarCounts(values: [Int]) -> [DayCount] {
+            values.enumerated().map { index, value in
+                DayCount(day: DayKey(year: 2026, month: 5, day: index + 1), count: value)
+            }
         }
 
         /// 12 months of per-month values (Jul 2025 – Jun 2026) for the premium

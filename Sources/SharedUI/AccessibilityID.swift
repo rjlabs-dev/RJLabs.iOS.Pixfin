@@ -176,6 +176,14 @@ public enum AccessibilityID {
         /// The "Unlock" CTA on a locked premium card (e.g. Monthly average), shown only to
         /// non-subscribers — tapping it opens the paywall.
         public static let monthlyUnlock = "stats.monthly.unlock"
+        /// The "Unlock" CTA on the locked Activity-calendar card (non-subscribers).
+        public static let calendarUnlock = "stats.calendar.unlock"
+        /// The Steps/Water segmented toggle on the Activity-calendar card.
+        public static let calendarMetricToggle = "stats.calendar.metric"
+        /// Previous-month chevron on the Activity-calendar card.
+        public static let calendarPreviousMonth = "stats.calendar.previous-month"
+        /// Next-month chevron on the Activity-calendar card (disabled on the current month).
+        public static let calendarNextMonth = "stats.calendar.next-month"
     }
 
     /// `GalleryListFeature` — the matured-creature roster, lifetime-stats header, free-tier

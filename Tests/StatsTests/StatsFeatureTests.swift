@@ -371,6 +371,7 @@ struct StatsFeatureTests {
         await store.send(.onLoad) {
             $0.isLoadingMonthlySteps = true
             $0.isLoadingMonthlyWater = true
+            $0.isLoadingCalendar = true
         }
         // The fan-out (steps auth + weekly water + monthly steps + monthly
         // water) completes in a non-deterministic order, so assert only the
@@ -418,7 +419,7 @@ struct StatsFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.unlockTapped) {
+        await store.send(.unlockTapped(.monthlyAverage)) {
             $0.paywall = PaywallFeature.State()
         }
 
@@ -427,6 +428,108 @@ struct StatsFeatureTests {
         #expect(recorded == [
             .track(.init(id: .statsUnlockTapped, properties: [.card: .string("monthly_average")])),
         ])
+    }
+
+    // MARK: - Activity calendar (premium)
+
+    @Test("calendar Unlock CTA: presents the paywall and tracks statsUnlockTapped(activity_calendar)")
+    func calendarUnlockTracksActivityCalendar() async {
+        let recorder = RecordingAnalyticsProvider()
+        let initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.unlockTapped(.activityCalendar)) {
+            $0.paywall = PaywallFeature.State()
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .statsUnlockTapped, properties: [.card: .string("activity_calendar")])),
+        ])
+    }
+
+    @Test("loadCalendarStepsCompleted: populates calendarSteps and clears the loading flag")
+    func calendarStepsPopulates() async {
+        let recorder = RecordingAnalyticsProvider()
+        let days = [
+            DayCount(day: DayKey(year: 2026, month: 6, day: 1), count: 8_200),
+            DayCount(day: DayKey(year: 2026, month: 6, day: 2), count: 12_000),
+        ]
+        var initial = StatsFeature.State()
+        initial.isLoadingCalendar = true
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.loadCalendarStepsCompleted(.success(days))) {
+            $0.calendarSteps = days
+            $0.isLoadingCalendar = false
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("calendarPreviousMonthTapped: steps the displayed month back one and refetches")
+    func calendarPreviousMonthFetches() async {
+        let calendar = Calendar.current
+        let thisMonth = calendar.dateInterval(of: .month, for: Self.fixedNow)?.start ?? Self.fixedNow
+        let lastMonth = calendar.date(byAdding: .month, value: -1, to: thisMonth) ?? thisMonth
+
+        var initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .lifetime }
+        initial.calendarMonthStart = thisMonth
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = StubHealthKitService(dailyStepsResult: .success([]))
+            $0.hydrationRepository = StubHydrationRepository(dailyCountsResult: .success([]))
+            $0.analyticsService = InertAnalyticsService()
+        }
+        // The two calendar fetches (steps + water) complete in a
+        // non-deterministic order; assert only the deterministic dispatch.
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.calendarPreviousMonthTapped) {
+            $0.calendarMonthStart = lastMonth
+            $0.isLoadingCalendar = true
+        }
+        await store.finish()
+    }
+
+    @Test("calendarNextMonthTapped at the current month: no-op (the next month is the future)")
+    func calendarNextMonthAtCurrentMonthIsNoOp() async {
+        let calendar = Calendar.current
+        let thisMonth = calendar.dateInterval(of: .month, for: Self.fixedNow)?.start ?? Self.fixedNow
+
+        var initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .lifetime }
+        initial.calendarMonthStart = thisMonth
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = InertAnalyticsService()
+        }
+
+        await store.send(.calendarNextMonthTapped)
+        await store.finish()
+        #expect(store.state.calendarMonthStart == thisMonth)
     }
 
     @Test("paywall delegate(.subscribed): dismisses the paywall and fetches the now-unlocked monthly data")
