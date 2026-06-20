@@ -67,6 +67,18 @@
         }
       }
     },
+    "Stats.Calendar.Today" : {
+      "comment" : "Spoken-only suffix on the activity-calendar cell that is today, so VoiceOver conveys the today ring (e.g. \"May 21, Today, Steps 5,200\")",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        }
+      }
+    },
     "Stats.ConnectHealth.CTA" : {
       "comment" : "Button label that deep-links to Settings so the user can grant HealthKit access",
       "extractionState" : "manual",

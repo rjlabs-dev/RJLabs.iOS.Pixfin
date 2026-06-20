@@ -40,6 +40,14 @@ struct ActivityCalendarView: View {
             grid
             legend
         }
+        // Month nav swaps the grid in place; announce the new month so VoiceOver
+        // users get feedback (focus otherwise stays on the nav button, which may
+        // have just become disabled at the current month).
+        .onChange(of: monthStart) { _, newValue in
+            AccessibilityNotification.Announcement(
+                AttributedString(newValue.formatted(.dateTime.month(.wide).year()))
+            ).post()
+        }
     }
 
     // MARK: Controls
@@ -94,7 +102,8 @@ struct ActivityCalendarView: View {
             ForEach(gridSlots) { slot in
                 switch slot {
                 case .blank:
-                    Color.clear.frame(minHeight: 44)
+                    // Leading padding before day 1 — never a VoiceOver stop.
+                    Color.clear.frame(minHeight: 44).accessibilityHidden(true)
                 case .day(let day):
                     dayCell(day)
                 }
@@ -295,14 +304,21 @@ struct ActivityCalendarView: View {
     private func accessibilityLabel(day: Int, value: Int?) -> Text {
         let date = calendar.date(byAdding: .day, value: day - 1, to: monthStart) ?? monthStart
         let dateString = date.formatted(.dateTime.month(.wide).day())
-        guard let value else { return Text(verbatim: dateString) }
-        // Compose from already-localized parts (the date + the metric word +
-        // the formatted count) into one verbatim string — string interpolation
-        // rather than `Text + Text` (the `+` operator is deprecated in iOS 26),
-        // and verbatim so the punctuation/assembly isn't treated as a key.
-        let metricName = metric == .steps
-            ? String(localized: "Stats.Steps.Title", bundle: .module)
-            : String(localized: "Stats.Water.Title", bundle: .module)
-        return Text(verbatim: "\(dateString), \(metricName) \(value.formatted())")
+        // Compose from already-localized parts into one verbatim string — string
+        // interpolation rather than `Text + Text` (the `+` operator is deprecated
+        // in iOS 26), and verbatim so the punctuation/assembly isn't treated as a
+        // key. Order: "<date>[, Today][, <metric> <count>]".
+        var parts = [dateString]
+        // The today ring is visual-only — surface it so VoiceOver conveys it.
+        if dayKey(for: day) == today {
+            parts.append(String(localized: "Stats.Calendar.Today", bundle: .module))
+        }
+        if let value {
+            let metricName = metric == .steps
+                ? String(localized: "Stats.Steps.Title", bundle: .module)
+                : String(localized: "Stats.Water.Title", bundle: .module)
+            parts.append("\(metricName) \(value.formatted())")
+        }
+        return Text(verbatim: parts.joined(separator: ", "))
     }
 }
