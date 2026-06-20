@@ -111,6 +111,7 @@ enum ShareCardFixtures {
     enum Stats: String, CaseIterable, Sendable {
         case activeWeek   // every day populated
         case sparseWeek   // mostly-zero week — exercises the dimmed-bar path
+        case premiumWeek  // active week + the subscriber all-time records section
 
         var label: String { rawValue }
 
@@ -125,6 +126,16 @@ enum ShareCardFixtures {
                 return ShareCardFixtures.statsData(
                     stepCounts:  [0, 5_600, 0, 0, 3_100, 0, 0],
                     waterCounts: [0, 1, 0, 0, 2, 0, 0]
+                )
+            case .premiumWeek:
+                return ShareCardFixtures.statsData(
+                    stepCounts:  [4_200, 8_100, 6_500, 9_800, 7_300, 11_200, 5_400],
+                    waterCounts: [2, 3, 2, 4, 1, 3, 2],
+                    records: [
+                        ShareStatRecord(label: "Best day", value: "18,432 steps"),
+                        ShareStatRecord(label: "Fastest tank", value: "4 days"),
+                        ShareStatRecord(label: "Most-raised", value: "Giant Squid"),
+                    ]
                 )
             }
         }
@@ -152,7 +163,11 @@ enum ShareCardFixtures {
         )
     }
 
-    static func statsData(stepCounts: [Int], waterCounts: [Int]) -> StatsShareData {
+    static func statsData(
+        stepCounts: [Int],
+        waterCounts: [Int],
+        records: [ShareStatRecord] = []
+    ) -> StatsShareData {
         func series(_ counts: [Int]) -> [DayCount] {
             counts.enumerated().map {
                 DayCount(day: DayKey(year: 2026, month: 5, day: $0.offset + 1), count: $0.element)
@@ -162,7 +177,8 @@ enum ShareCardFixtures {
             steps: series(stepCounts),
             water: series(waterCounts),
             windowStart: anchor,
-            windowEnd: anchor.addingTimeInterval(7 * 86_400)
+            windowEnd: anchor.addingTimeInterval(7 * 86_400),
+            records: records
         )
     }
 }

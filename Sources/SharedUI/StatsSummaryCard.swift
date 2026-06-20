@@ -11,8 +11,10 @@ struct StatsSummaryCard: View {
 
     let data: StatsShareData
 
-    /// Authored size in points. `SharingService` renders at scale 3 → a
-    /// 1080×1350 px share image.
+    /// Authored width + minimum height in points. `SharingService` renders at
+    /// scale 3 → a 1080×1350 px image for the free (weekly-only) card; the
+    /// premium card grows taller to fit the all-time records section (the width
+    /// stays fixed, so the share clip's aspect just lengthens).
     static let size = CGSize(width: 360, height: 450)
 
     var body: some View {
@@ -23,6 +25,10 @@ struct StatsSummaryCard: View {
             statBlock(systemImage: "figure.walk", total: total(data.steps), series: data.steps)
             statBlock(systemImage: "drop.fill", total: total(data.water), series: data.water)
 
+            if !data.records.isEmpty {
+                recordsSection
+            }
+
             Spacer(minLength: 0)
 
             Text(verbatim: "Pixfin")
@@ -32,8 +38,40 @@ struct StatsSummaryCard: View {
                 .frame(maxWidth: .infinity, alignment: .center)
         }
         .padding(28)
-        .frame(width: Self.size.width, height: Self.size.height)
+        // Width fixed; height is at least `size.height` (free card) and grows to
+        // fit the records section (premium). The Spacer pads the free card so the
+        // wordmark stays pinned to the bottom.
+        .frame(minWidth: Self.size.width, maxWidth: Self.size.width, minHeight: Self.size.height)
         .background(.background)
+    }
+
+    /// Premium-only all-time records — a labelled value per row (the Stats
+    /// feature pre-formats label + value; the card just lays them out).
+    private var recordsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Share.Stats.AllTime", bundle: .module)
+                .font(.system(size: 14, weight: .semibold, design: .rounded))
+                .foregroundStyle(.secondary)
+                .textCase(.uppercase)
+                .tracking(1)
+
+            ForEach(data.records) { record in
+                HStack(alignment: .firstTextBaseline) {
+                    Text(verbatim: record.label)
+                        .font(.system(size: 17, weight: .medium, design: .rounded))
+                    Spacer(minLength: 12)
+                    Text(verbatim: record.value)
+                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                }
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(.quaternary)
+        }
     }
 
     private var rangeStart: String {

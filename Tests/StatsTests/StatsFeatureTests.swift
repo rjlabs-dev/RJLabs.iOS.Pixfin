@@ -246,11 +246,12 @@ struct StatsFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("shareTapped: renders the weekly-stats summary for sharing; tracks statsShareTapped; touches no repo")
+    @Test("shareTapped (free): shares the weekly-only summary (no records); tracks statsShareTapped; touches no repo")
     func shareTappedSharesSummaryAndTracks() async {
         let recorder = RecordingAnalyticsProvider()
         let sharer = RecordingSharingService()
-        let initial = StatsFeature.State()
+        var initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
         let store = TestStore(initialState: initial) {
             StatsFeature()
         } withDependencies: {
@@ -263,6 +264,7 @@ struct StatsFeatureTests {
         await store.send(.shareTapped)
 
         await store.finish()
+        // Free → records default to empty (weekly-only card).
         #expect(await sharer.shared == [
             .statsSummary(StatsShareData(
                 steps: initial.dailySteps,
@@ -273,6 +275,50 @@ struct StatsFeatureTests {
         ])
         let recorded = await recorder.commands
         #expect(recorded == [.track(.init(id: .statsShareTapped))])
+    }
+
+    @Test("shareTapped (premium): the shared card carries the all-time records section")
+    func shareTappedPremiumIncludesRecords() async {
+        let sharer = RecordingSharingService()
+        let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
+        var initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .lifetime }
+        initial.stepsBests = MetricBests(
+            bestDay: PersonalBest(value: 18_432, day: DayKey(year: 2026, month: 5, day: 3)),
+            bestWeek: nil, bestMonth: nil, streak: .none
+        )
+        let completed = Date(timeIntervalSince1970: 1_778_000_000)
+        initial.$galleryRecords.withLock {
+            $0 = [
+                GalleryRecord(
+                    tankID: UUID(), tankOrdinal: 1, creatureName: "Goldie", species: goldfish,
+                    theme: .freshwater, startedAt: completed, completedAt: completed,
+                    daysToComplete: 5, totalSteps: 52_000, totalWaterLogs: 15, seed: 1
+                )
+            ]
+        }
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.sharingService = sharer
+            $0.analyticsService = AnalyticsServiceImpl(providers: [RecordingAnalyticsProvider()])
+        }
+
+        await store.send(.shareTapped)
+
+        await store.finish()
+        let shared = await sharer.shared
+        #expect(shared.count == 1)
+        guard case let .statsSummary(data) = shared.first else {
+            Issue.record("expected a statsSummary share")
+            return
+        }
+        // best steps day + fastest tank + most-raised species
+        #expect(data.records.count == 3)
+        // Most-raised value is the resolved display name, not the id.
+        #expect(data.records.last?.value == goldfish.displayName)
     }
 
     @Test("connectAppleHealthTapped: no state change, no effect, no analytics")

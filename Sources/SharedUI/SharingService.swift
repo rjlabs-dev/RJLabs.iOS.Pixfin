@@ -18,21 +18,47 @@ public enum ShareContent: Equatable, Sendable {
     case statsSummary(StatsShareData)
 }
 
-/// Data for the weekly-stats share card — the rolling-7-day step and
-/// water-log series plus the window bounds. The Stats feature packs this from
-/// its `State`; the card formats the date range and totals itself.
+/// One all-time record line on the share card's premium section — a label and
+/// a pre-formatted value (e.g. "Best day" / "18,432 steps"). The Stats feature
+/// builds and localizes these (it owns the records data + catalog); the card
+/// just lays them out, so `SharedUI` needs no records logic of its own.
+public struct ShareStatRecord: Equatable, Sendable, Identifiable {
+    public let label: String
+    public let value: String
+    public var id: String { label }
+
+    public init(label: String, value: String) {
+        self.label = label
+        self.value = value
+    }
+}
+
+/// Data for the stats share card — the rolling-7-day step and water-log series
+/// plus the window bounds, and an optional all-time records section. The Stats
+/// feature packs this from its `State`; the card formats the date range and
+/// totals itself. `records` is empty for free users (weekly-only card) and
+/// carries the subscriber's brag lines otherwise.
 public struct StatsShareData: Equatable, Sendable {
     public let steps: [DayCount]
     public let water: [DayCount]
     public let windowStart: Date
     /// Exclusive end — start-of-day after the last day in the window.
     public let windowEnd: Date
+    /// All-time records (premium); empty renders the weekly-only card.
+    public let records: [ShareStatRecord]
 
-    public init(steps: [DayCount], water: [DayCount], windowStart: Date, windowEnd: Date) {
+    public init(
+        steps: [DayCount],
+        water: [DayCount],
+        windowStart: Date,
+        windowEnd: Date,
+        records: [ShareStatRecord] = []
+    ) {
         self.steps = steps
         self.water = water
         self.windowStart = windowStart
         self.windowEnd = windowEnd
+        self.records = records
     }
 }
 

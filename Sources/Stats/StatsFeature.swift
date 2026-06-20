@@ -376,15 +376,20 @@ public struct StatsFeature {
                 return .send(.delegate(.dismissed))
 
             case .shareTapped:
-                // Render the weekly-stats summary card and present the share
-                // sheet. Fire-and-forget — no follow-up action; analytics is
-                // tracked in the `.analytics` modifier.
-                return .run { [steps = state.dailySteps, water = state.dailyWater, start = state.windowStart, end = state.windowEnd, sharingService] _ in
+                // Render the stats summary card and present the share sheet.
+                // Free users share the weekly-only card; subscribers also get
+                // the all-time records section. Fire-and-forget — no follow-up
+                // action; analytics is tracked in the `.analytics` modifier.
+                let records = state.entitlement.isPremium
+                    ? Self.shareRecords(stepsBests: state.stepsBests, galleryRecords: state.galleryRecords)
+                    : []
+                return .run { [steps = state.dailySteps, water = state.dailyWater, start = state.windowStart, end = state.windowEnd, records, sharingService] _ in
                     await sharingService.share(.statsSummary(StatsShareData(
                         steps: steps,
                         water: water,
                         windowStart: start,
-                        windowEnd: end
+                        windowEnd: end,
+                        records: records
                     )))
                 }
 
@@ -796,6 +801,37 @@ public struct StatsFeature {
             mostInMonth: topMonth.map { .init(month: $0.key, count: $0.value) },
             topSpecies: topSpecies.map { .init(name: $0.species.displayName, count: $0.count) }
         )
+    }
+
+    /// The all-time records for the premium stats share card — best steps day,
+    /// fastest tank, most-raised species. Each is included only when it exists,
+    /// so a brand-new subscriber with no records still shares the weekly-only
+    /// card. Labels + value formats reuse the in-app Stats catalog.
+    static func shareRecords(stepsBests: MetricBests, galleryRecords: [GalleryRecord]) -> [ShareStatRecord] {
+        var records: [ShareStatRecord] = []
+
+        if let bestDay = stepsBests.bestDay, bestDay.value > 0 {
+            records.append(ShareStatRecord(
+                label: String(localized: "Stats.PersonalBests.BestDay", bundle: .module),
+                value: String(localized: "Stats.TankRecords.Steps \(bestDay.value.formatted())", bundle: .module)
+            ))
+        }
+
+        let tank = tankRecords(from: galleryRecords)
+        if let fastest = tank.fastestTank {
+            records.append(ShareStatRecord(
+                label: String(localized: "Stats.TankRecords.Fastest", bundle: .module),
+                value: String(localized: "Stats.PersonalBests.DayCount \(fastest.value)", bundle: .module)
+            ))
+        }
+        if let species = tank.topSpecies {
+            records.append(ShareStatRecord(
+                label: String(localized: "Stats.TankRecords.TopSpecies", bundle: .module),
+                value: species.name
+            ))
+        }
+
+        return records
     }
 }
 
