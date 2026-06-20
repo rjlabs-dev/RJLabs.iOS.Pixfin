@@ -140,13 +140,13 @@
       }
     },
     "Stats.Monthly.Avg %@" : {
-      "comment" : "Average line below a monthly chart's title (Steps or Water). Placeholder is the rounded mean of the per-month daily-averages. Renders as \"avg 10,745\".",
+      "comment" : "Average line below a monthly chart's title (Steps or Water). Placeholder is the rounded mean of the per-month daily-averages. Renders as \"Avg 10,745\".",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "avg %@"
+            "value" : "Avg %@"
           }
         }
       }
