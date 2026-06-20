@@ -358,6 +358,126 @@
         }
       }
     },
+    "Stats.StepsWater.ActiveDays" : {
+      "comment" : "Steps & water card — label for the group of days the user hit the step goal",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active days"
+          }
+        }
+      }
+    },
+    "Stats.StepsWater.ActiveDays.Detail" : {
+      "comment" : "Steps & water card — the step range that defines an active day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10,000+ steps"
+          }
+        }
+      }
+    },
+    "Stats.StepsWater.LogsCaption" : {
+      "comment" : "Steps & water card — caption clarifying that the two figures are average daily water logs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average water logs per day"
+          }
+        }
+      }
+    },
+    "Stats.StepsWater.QuietDays" : {
+      "comment" : "Steps & water card — label for the group of days the user didn't hit the step goal",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quieter days"
+          }
+        }
+      }
+    },
+    "Stats.StepsWater.QuietDays.Detail" : {
+      "comment" : "Steps & water card — the step range that defines a quieter day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under 10,000 steps"
+          }
+        }
+      }
+    },
+    "Stats.StepsWater.Empty" : {
+      "comment" : "Shown in the Steps & water card when there aren't enough activity levels with data to compare",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough data yet — keep walking and logging to see how they connect."
+          }
+        }
+      }
+    },
+    "Stats.StepsWater.Title" : {
+      "comment" : "Section header above the Steps & water card (average water by activity level)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps & water"
+          }
+        }
+      }
+    },
+    "Stats.StepsWater.Verdict.Less" : {
+      "comment" : "Steps & water verdict line — water intake is higher on lower-activity days",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You drink more water on your quieter days."
+          }
+        }
+      }
+    },
+    "Stats.StepsWater.Verdict.More" : {
+      "comment" : "Steps & water verdict line — water intake is higher on higher-activity days",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You drink more water on your active days."
+          }
+        }
+      }
+    },
+    "Stats.StepsWater.Verdict.Steady" : {
+      "comment" : "Steps & water verdict line — water intake is roughly the same regardless of activity",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You drink about the same on active and quieter days."
+          }
+        }
+      }
+    },
     "Stats.SummaryLine %@ %@ %@" : {
       "comment" : "Calculation row below each chart's title. Placeholders, in order: period total (locale-formatted), bar count (locale-formatted, always 7 in v1), and rounded daily average (locale-formatted). Renders as \"Total 25,000 ÷ 7 days = Avg 3,571\" in en-US. The ÷ and = render verbatim; translators can reorder the words and adjust spacing for languages where the formula reads differently.",
       "extractionState" : "manual",

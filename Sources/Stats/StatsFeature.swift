@@ -66,6 +66,11 @@ public struct StatsFeature {
         var isLoadingPersonalBestsWater: Bool
         /// One loading overlay covers the whole card until both metrics land.
         var isLoadingPersonalBests: Bool { isLoadingPersonalBestsSteps || isLoadingPersonalBestsWater }
+        /// Premium "Steps & water" — average water logs on active days (hit the
+        /// step goal) vs quieter days, over the last 90 days. Fetched only for
+        /// subscribers.
+        var stepsWaterComparison: StepsWaterComparison
+        var isLoadingStepsWater: Bool
         /// The subscription paywall, presented from a locked card's Unlock CTA.
         @Presents var paywall: PaywallFeature.State?
 
@@ -100,6 +105,8 @@ public struct StatsFeature {
             self.waterBests = .empty
             self.isLoadingPersonalBestsSteps = false
             self.isLoadingPersonalBestsWater = false
+            self.stepsWaterComparison = .empty
+            self.isLoadingStepsWater = false
         }
     }
 
@@ -131,6 +138,7 @@ public struct StatsFeature {
         case loadCalendarWaterCompleted(Result<[DayCount], Error>)
         case loadPersonalBestStepsCompleted(Result<[DayCount], Error>)
         case loadPersonalBestWaterCompleted(Result<[DayCount], Error>)
+        case loadStepsWaterCompleted(Result<StepsWaterComparison, Error>)
 
         case closeTapped
         case shareTapped
@@ -155,12 +163,14 @@ public struct StatsFeature {
         case monthlyAverage
         case activityCalendar
         case personalBests
+        case stepsWater
 
         var analyticsValue: String {
             switch self {
             case .monthlyAverage:   return "monthly_average"
             case .activityCalendar: return "activity_calendar"
             case .personalBests:    return "personal_bests"
+            case .stepsWater:       return "steps_water"
             }
         }
     }
@@ -231,6 +241,11 @@ public struct StatsFeature {
                     state.isLoadingPersonalBestsWater = true
                     effects.append(loadPersonalBestStepsEffect())
                     effects.append(loadPersonalBestWaterEffect())
+
+                    // Steps & water — pairs the last 90 days and buckets average
+                    // water by activity level (one effect: both series + compute).
+                    state.isLoadingStepsWater = true
+                    effects.append(loadStepsWaterEffect())
                 }
                 return .merge(effects)
 
@@ -342,6 +357,17 @@ public struct StatsFeature {
                 state.isLoadingPersonalBestsWater = false
                 return .none
 
+            case .loadStepsWaterCompleted(.success(let comparison)):
+                state.isLoadingStepsWater = false
+                state.stepsWaterComparison = comparison
+                return .none
+
+            case .loadStepsWaterCompleted(.failure):
+                // Usually a denied steps read (the buckets are step ranges) —
+                // the card shows the Connect prompt via the shared stepsAccess.
+                state.isLoadingStepsWater = false
+                return .none
+
             case .closeTapped:
                 return .send(.delegate(.dismissed))
 
@@ -400,12 +426,14 @@ public struct StatsFeature {
                 state.isLoadingCalendar = true
                 state.isLoadingPersonalBestsSteps = true
                 state.isLoadingPersonalBestsWater = true
+                state.isLoadingStepsWater = true
                 return .merge(
                     [
                         loadMonthlyStepsEffect(),
                         loadMonthlyWaterEffect(),
                         loadPersonalBestStepsEffect(),
                         loadPersonalBestWaterEffect(),
+                        loadStepsWaterEffect(),
                     ] + calendarEffects(monthStart: monthStart)
                 )
 
@@ -661,6 +689,66 @@ public struct StatsFeature {
         }
         return StreakRecord(longest: longest, current: current)
     }
+
+    // MARK: Steps & water
+
+    /// Last-90-days fetch for the activity↔hydration card. Steps + water load
+    /// concurrently and are paired + bucketed in one go, so the card lands in a
+    /// single completion (it needs both series together, unlike the per-metric
+    /// cards).
+    private func loadStepsWaterEffect() -> Effect<Action> {
+        let (from, to) = Self.stepsWaterWindow(now: now)
+        return .run { [healthKitService, hydrationRepository] send in
+            await send(.loadStepsWaterCompleted(Result {
+                async let steps = healthKitService.dailySteps(from: from, to: to)
+                async let water = hydrationRepository.dailyCounts(from: from, to: to)
+                return Self.stepsWaterComparison(
+                    steps: try await steps,
+                    water: try await water,
+                    goal: Self.stepsStreakThreshold
+                )
+            }))
+        }
+    }
+
+    /// Rolling last 90 days: `[startOfDay(now) − 89, start of tomorrow)`.
+    static func stepsWaterWindow(now: Date) -> (from: Date, to: Date) {
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: now)
+        let to = calendar.date(byAdding: .day, value: 1, to: todayStart) ?? todayStart
+        let from = calendar.date(byAdding: .day, value: -89, to: todayStart) ?? todayStart
+        return (from, to)
+    }
+
+    /// Pairs each day's steps with its water count and splits days into "active"
+    /// (steps ≥ `goal`) vs "quieter", averaging water in each group. Fully-empty
+    /// days (0 steps AND 0 logs — pre-install / phone-off) are skipped so they
+    /// don't drag the quiet average down.
+    static func stepsWaterComparison(steps: [DayCount], water: [DayCount], goal: Int) -> StepsWaterComparison {
+        var waterByDay: [DayKey: Int] = [:]
+        for entry in water { waterByDay[entry.day] = entry.count }
+
+        var activeSum = 0, activeCount = 0
+        var quietSum = 0, quietCount = 0
+        for entry in steps {
+            let waterCount = waterByDay[entry.day] ?? 0
+            if entry.count == 0, waterCount == 0 { continue }
+            if entry.count >= goal {
+                activeSum += waterCount
+                activeCount += 1
+            } else {
+                quietSum += waterCount
+                quietCount += 1
+            }
+        }
+
+        return StepsWaterComparison(
+            activeAverage: activeCount > 0 ? Double(activeSum) / Double(activeCount) : 0,
+            quietAverage: quietCount > 0 ? Double(quietSum) / Double(quietCount) : 0,
+            activeDayCount: activeCount,
+            quietDayCount: quietCount
+        )
+    }
 }
 
 // MARK: - Localized constants exposed for tests
@@ -714,6 +802,7 @@ struct StatsContent: View {
                     monthlySection
                     calendarSection
                     personalBestsSection
+                    stepsWaterSection
                 }
                 .padding(16)
             }
@@ -901,6 +990,44 @@ struct StatsContent: View {
         } else {
             LockedStatCard(unlockAccessibilityID: AccessibilityID.Stats.personalBestsUnlock) {
                 store.send(.unlockTapped(.personalBests))
+            }
+            .statCardSurface()
+        }
+    }
+
+    /// The premium "Steps & water" section — average water logs per activity
+    /// level over the last 90 days. Locked behind a placeholder + Unlock CTA for
+    /// non-subscribers.
+    private var stepsWaterSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle("Stats.StepsWater.Title")
+            stepsWaterCard
+        }
+    }
+
+    @ViewBuilder
+    private var stepsWaterCard: some View {
+        if store.entitlement.isPremium {
+            StepsWaterView(
+                comparison: store.stepsWaterComparison,
+                stepsDenied: store.stepsAccess == .denied,
+                onConnectHealth: {
+                    store.send(.connectAppleHealthTapped)
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        openURL(url)
+                    }
+                }
+            )
+            .opacity(store.isLoadingStepsWater ? 0.4 : 1)
+            .overlay {
+                if store.isLoadingStepsWater {
+                    ProgressView()
+                }
+            }
+            .statCardSurface()
+        } else {
+            LockedStatCard(unlockAccessibilityID: AccessibilityID.Stats.stepsWaterUnlock) {
+                store.send(.unlockTapped(.stepsWater))
             }
             .statCardSurface()
         }

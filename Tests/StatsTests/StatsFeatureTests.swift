@@ -374,6 +374,7 @@ struct StatsFeatureTests {
             $0.isLoadingCalendar = true
             $0.isLoadingPersonalBestsSteps = true
             $0.isLoadingPersonalBestsWater = true
+            $0.isLoadingStepsWater = true
         }
         // The fan-out (steps auth + weekly water + monthly steps + monthly
         // water) completes in a non-deterministic order, so assert only the
@@ -409,6 +410,8 @@ struct StatsFeatureTests {
         #expect(store.state.stepsBests == .empty)
         #expect(store.state.waterBests == .empty)
         #expect(store.state.isLoadingPersonalBests == false)
+        #expect(store.state.stepsWaterComparison == .empty)
+        #expect(store.state.isLoadingStepsWater == false)
     }
 
     @Test("unlockTapped: presents the paywall and tracks statsUnlockTapped(monthly_average)")
@@ -679,6 +682,84 @@ struct StatsFeatureTests {
         let best = StatsFeature.bestMonth(days)
         #expect(best == PersonalBest(value: 18, day: DayKey(year: 2026, month: 5, day: 1)))
     }
+
+    // MARK: - Steps & water (premium)
+
+    @Test("steps & water Unlock CTA: presents the paywall and tracks statsUnlockTapped(steps_water)")
+    func stepsWaterUnlockTracks() async {
+        let recorder = RecordingAnalyticsProvider()
+        let initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.unlockTapped(.stepsWater)) {
+            $0.paywall = PaywallFeature.State()
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .statsUnlockTapped, properties: [.card: .string("steps_water")])),
+        ])
+    }
+
+    @Test("loadStepsWaterCompleted: stores the comparison and clears loading")
+    func stepsWaterPopulates() async {
+        let recorder = RecordingAnalyticsProvider()
+        let comparison = StepsWaterComparison(
+            activeAverage: 3.0, quietAverage: 1.5, activeDayCount: 4, quietDayCount: 6
+        )
+        var initial = StatsFeature.State()
+        initial.isLoadingStepsWater = true
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.loadStepsWaterCompleted(.success(comparison))) {
+            $0.isLoadingStepsWater = false
+            $0.stepsWaterComparison = comparison
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("stepsWaterComparison: splits days at the goal, averages water, skips fully-empty days")
+    func stepsWaterComparisonSplits() {
+        let steps = [
+            DayCount(day: DayKey(year: 2026, month: 5, day: 1), count: 3_000),   // quiet
+            DayCount(day: DayKey(year: 2026, month: 5, day: 2), count: 8_000),   // quiet
+            DayCount(day: DayKey(year: 2026, month: 5, day: 3), count: 6_000),   // quiet
+            DayCount(day: DayKey(year: 2026, month: 5, day: 4), count: 12_000),  // active
+            DayCount(day: DayKey(year: 2026, month: 5, day: 5), count: 16_000),  // active
+            DayCount(day: DayKey(year: 2026, month: 5, day: 6), count: 0),       // empty → skipped
+        ]
+        let water = [
+            DayCount(day: DayKey(year: 2026, month: 5, day: 1), count: 1),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 2), count: 2),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 3), count: 0),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 4), count: 4),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 5), count: 5),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 6), count: 0),
+        ]
+
+        let result = StatsFeature.stepsWaterComparison(steps: steps, water: water, goal: 10_000)
+
+        // quiet (days 1–3): (1 + 2 + 0) / 3 = 1.0 ; active (days 4–5): (4 + 5) / 2 = 4.5
+        #expect(result == StepsWaterComparison(
+            activeAverage: 4.5, quietAverage: 1.0, activeDayCount: 2, quietDayCount: 3
+        ))
+    }
     func paywallSubscribedFetchesMonthly() async {
         let monthly = [MonthAverage(month: DayKey(year: 2026, month: 6, day: 1), value: 10_900)]
         var initial = StatsFeature.State()
@@ -701,6 +782,7 @@ struct StatsFeatureTests {
             $0.isLoadingMonthlyWater = true
             $0.isLoadingPersonalBestsSteps = true
             $0.isLoadingPersonalBestsWater = true
+            $0.isLoadingStepsWater = true
         }
         // Assert the deterministic dispatch (dismiss + both monthly loads
         // kicked off); finish() drains. Population is covered by the direct

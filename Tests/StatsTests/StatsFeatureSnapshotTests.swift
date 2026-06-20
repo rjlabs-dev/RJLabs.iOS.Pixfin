@@ -150,6 +150,11 @@ struct StatsFeatureSnapshotTests {
                     bestMonth: PersonalBest(value: 96, day: DayKey(year: 2026, month: 3, day: 1)),
                     streak: StreakRecord(longest: 18, current: 5)
                 )
+                // Steps & water — fixed comparison so the (below-the-fold) card
+                // renders deterministically; more water on active days.
+                state.stepsWaterComparison = StepsWaterComparison(
+                    activeAverage: 3.4, quietAverage: 1.9, activeDayCount: 31, quietDayCount: 45
+                )
             }
             return state
         }

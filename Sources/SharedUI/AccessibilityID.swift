@@ -186,6 +186,8 @@ public enum AccessibilityID {
         public static let calendarNextMonth = "stats.calendar.next-month"
         /// The "Unlock" CTA on the locked Personal-bests card (non-subscribers).
         public static let personalBestsUnlock = "stats.personal-bests.unlock"
+        /// The "Unlock" CTA on the locked Steps & water card (non-subscribers).
+        public static let stepsWaterUnlock = "stats.steps-water.unlock"
     }
 
     /// `GalleryListFeature` — the matured-creature roster, lifetime-stats header, free-tier
