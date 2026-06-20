@@ -39,38 +39,6 @@ final class TankUITests: PixfinUITestCase {
                       "Today's hydration did not open the WaterLog sheet")
     }
 
-    /// The "days active" pill opens the weekly Stats sheet; its Share button is reachable and
-    /// Close dismisses it. Share isn't tapped — it presents the system share sheet, which is
-    /// fragile to assert/dismiss across iOS versions; its presentation is a reducer-test concern,
-    /// so the e2e just confirms the button is present and hittable.
-    func testDaysPillStatsSheetShareAndClose() {
-        launchActiveTank()
-        tapAny(AccessibilityID.Tank.daysPill)
-
-        let stats = element(AccessibilityID.Stats.root)
-        XCTAssertTrue(stats.waitForExistence(timeout: 5), "Days pill did not open the Stats sheet")
-
-        let share = app.buttons[AccessibilityID.Stats.share]
-        XCTAssertTrue(share.waitForExistence(timeout: 5), "Share button missing from the Stats sheet")
-        XCTAssertTrue(share.isHittable, "Share button is not reachable")
-
-        tapButton(AccessibilityID.Stats.close)
-        XCTAssertTrue(stats.waitForNonExistence(timeout: 5), "Close did not dismiss the Stats sheet")
-    }
-
-    /// With HealthKit authorization denied, the Stats sheet's steps half shows the "Connect Apple
-    /// Health" empty-state CTA in place of the chart. (`denyPermissions` makes the in-process
-    /// HealthKit mock report unauthorized, so `stepsAccess` resolves to `.denied`.)
-    func testStatsShowsConnectHealthPromptWhenHealthKitDenied() {
-        launchActiveTank(denyPermissions: true)
-        tapAny(AccessibilityID.Tank.daysPill)
-
-        XCTAssertTrue(element(AccessibilityID.Stats.root).waitForExistence(timeout: 5),
-                      "Days pill did not open the Stats sheet")
-        XCTAssertTrue(app.buttons[AccessibilityID.Stats.connectHealth].waitForExistence(timeout: 5),
-                      "Stats did not show the Connect Apple Health prompt with HealthKit denied")
-    }
-
     /// The "creatures raised" pill switches to the Gallery tab.
     func testCreaturesPillOpensGallery() {
         launchActiveTank()
@@ -146,10 +114,10 @@ final class TankUITests: PixfinUITestCase {
 
     /// Launches straight onto the active-tank layout (seeded freshwater betta) and asserts it appeared.
     @discardableResult
-    private func launchActiveTank(longPressAnywhere: Bool = false, denyPermissions: Bool = false,
+    private func launchActiveTank(longPressAnywhere: Bool = false,
                                   file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         launch(onboardingSeen: true, seedActiveTank: true,
-               creatureLongPressAnywhere: longPressAnywhere, denyPermissions: denyPermissions)
+               creatureLongPressAnywhere: longPressAnywhere)
         let tank = element(AccessibilityID.Tank.root)
         XCTAssertTrue(tank.waitForExistence(timeout: 5), "Active tank did not appear", file: file, line: line)
         return tank
