@@ -484,11 +484,6 @@ extension DependencyValues {
 
     public enum HealthKitServiceKey: DependencyKey {
         #if DEBUG
-        // Dev: fully in-memory, no HealthKit, no system sheet. The Tank
-        // screen's DEBUG "+5,000 steps" control drives this mock; the steps it
-        // generates persist through `@Shared(.currentLifetimeSteps)` like in
-        // any other build. Release builds compile the real HealthKit-backed
-        // impl.
         public static let liveValue: any HealthKitService & Sendable = MockHealthKitService()
         #else
         public static let liveValue: any HealthKitService & Sendable = HealthKitServiceImpl()
