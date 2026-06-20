@@ -41,6 +41,9 @@ public struct StatsFeature {
         /// Stats reads it to gate the premium cards (Monthly average, and the
         /// locked cards to come).
         @Shared(.iapEntitlements) var entitlement: Entitlement
+        /// Archived-tank roster — drives the premium "Tank records" card. In
+        /// memory already (no fetch); the card derives its records on the fly.
+        @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
         /// Premium "Monthly average" data — daily-average steps and water logs
         /// per month for the trailing 12 months. Only fetched for subscribers;
         /// empty otherwise.
@@ -163,6 +166,7 @@ public struct StatsFeature {
         case activityCalendar
         case personalBests
         case stepsWater
+        case tankRecords
 
         var analyticsValue: String {
             switch self {
@@ -170,6 +174,7 @@ public struct StatsFeature {
             case .activityCalendar: return "activity_calendar"
             case .personalBests:    return "personal_bests"
             case .stepsWater:       return "steps_water"
+            case .tankRecords:      return "tank_records"
             }
         }
     }
@@ -748,6 +753,50 @@ public struct StatsFeature {
             quietDayCount: quietCount
         )
     }
+
+    // MARK: Tank records
+
+    /// Derives the lifetime tank records from the archived roster: fastest tank
+    /// (fewest days), most creatures completed in a calendar month, biggest tank
+    /// (most steps), and most-raised species. All nil for an empty roster.
+    static func tankRecords(from records: [GalleryRecord]) -> TankRecords {
+        guard !records.isEmpty else { return .empty }
+
+        let fastest = records.min { $0.daysToComplete < $1.daysToComplete }
+        let biggest = records.max { $0.totalSteps < $1.totalSteps }
+
+        let calendar = Calendar.current
+        var monthCounts: [DayKey: Int] = [:]
+        for record in records {
+            let key = DayKey(
+                year: calendar.component(.year, from: record.completedAt),
+                month: calendar.component(.month, from: record.completedAt),
+                day: 1
+            )
+            monthCounts[key, default: 0] += 1
+        }
+        let topMonth = monthCounts.max { $0.value < $1.value }
+
+        // Keep a representative Species per id so the winner can resolve its
+        // display name (the record shows "Giant Squid", not "giant-squid").
+        var speciesCounts: [String: (species: Species, count: Int)] = [:]
+        for record in records {
+            let existing = speciesCounts[record.species.id]
+            speciesCounts[record.species.id] = (record.species, (existing?.count ?? 0) + 1)
+        }
+        let topSpecies = speciesCounts.values.max { $0.count < $1.count }
+
+        return TankRecords(
+            fastestTank: fastest.map {
+                .init(value: $0.daysToComplete, creatureName: $0.creatureName)
+            },
+            biggestTank: biggest.map {
+                .init(value: $0.totalSteps, creatureName: $0.creatureName)
+            },
+            mostInMonth: topMonth.map { .init(month: $0.key, count: $0.value) },
+            topSpecies: topSpecies.map { .init(name: $0.species.displayName, count: $0.count) }
+        )
+    }
 }
 
 // MARK: - Localized constants exposed for tests
@@ -802,6 +851,7 @@ struct StatsContent: View {
                     calendarSection
                     personalBestsSection
                     stepsWaterSection
+                    tankRecordsSection
                 }
                 .padding(16)
             }
@@ -1025,6 +1075,29 @@ struct StatsContent: View {
         } else {
             LockedStatCard(unlockAccessibilityID: AccessibilityID.Stats.stepsWaterUnlock) {
                 store.send(.unlockTapped(.stepsWater))
+            }
+            .statCardSurface()
+        }
+    }
+
+    /// The premium "Tank records" section — lifetime achievements across the
+    /// archived roster. Derived from `galleryRecords` (no fetch). Locked behind
+    /// a placeholder + Unlock CTA for non-subscribers.
+    private var tankRecordsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle("Stats.TankRecords.Title")
+            tankRecordsCard
+        }
+    }
+
+    @ViewBuilder
+    private var tankRecordsCard: some View {
+        if store.entitlement.isPremium {
+            TankRecordsView(records: StatsFeature.tankRecords(from: store.galleryRecords))
+                .statCardSurface()
+        } else {
+            LockedStatCard(unlockAccessibilityID: AccessibilityID.Stats.tankRecordsUnlock) {
+                store.send(.unlockTapped(.tankRecords))
             }
             .statCardSurface()
         }

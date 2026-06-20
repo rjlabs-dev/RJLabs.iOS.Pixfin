@@ -26,6 +26,21 @@ public enum CreatureImageKind: Hashable, Sendable {
 
 extension Species {
 
+    /// The species' display name — the single canonical common name shown to
+    /// the user (e.g. "Giant Squid", "Moon Jellyfish", "Siamese Fighting
+    /// Fish"), localized in SharedUI's catalog under `Species.<id>.Name`. Every
+    /// surface that labels a species (gallery, encyclopedia, stats records, …)
+    /// resolves it here so the name stays consistent and never leaks the raw
+    /// kebab `id`. Falls back to the title-cased id (`giant-squid` → "Giant
+    /// Squid") if a name hasn't been added yet, so a new species still reads
+    /// sensibly rather than surfacing its id.
+    public var displayName: String {
+        let fallback = id.split(separator: "-")
+            .map { String($0).capitalized }
+            .joined(separator: " ")
+        return Bundle.module.localizedString(forKey: "Species.\(id).Name", value: fallback, table: nil)
+    }
+
     /// The asset-catalog name for one of this creature's images, per the
     /// project image-naming convention. Pure function of `id` (plus the
     /// stage id for `.stage`).

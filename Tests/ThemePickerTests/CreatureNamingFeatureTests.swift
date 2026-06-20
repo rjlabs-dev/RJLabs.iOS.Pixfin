@@ -42,8 +42,8 @@ struct CreatureNamingFeatureTests {
 
     // MARK: - State.init
 
-    @Test("init defaults creatureName to the species id, lowercased; canConfirm true")
-    func initDefaultsNameToSpeciesId() {
+    @Test("init defaults creatureName to the species display name, lowercased; canConfirm true")
+    func initDefaultsNameToSpeciesDisplayName() {
         let state = CreatureNamingFeature.State(
             theme: .freshwater,
             journey: Self.journey,
@@ -52,6 +52,17 @@ struct CreatureNamingFeatureTests {
         #expect(Self.goldfish.id == "goldfish")
         #expect(state.creatureName == "goldfish")
         #expect(state.canConfirm)
+
+        // A multi-word species defaults to the display name ("giant squid"),
+        // never the raw kebab id ("giant-squid").
+        let squid = BundledSpeciesRepository().species(id: "giant-squid")!
+        let squidState = CreatureNamingFeature.State(
+            theme: .deepSea,
+            journey: BundledJourneyRepository().defaultJourney(for: .deepSea),
+            species: squid
+        )
+        #expect(squid.id == "giant-squid")
+        #expect(squidState.creatureName == "giant squid")
     }
 
     // MARK: - onLoad

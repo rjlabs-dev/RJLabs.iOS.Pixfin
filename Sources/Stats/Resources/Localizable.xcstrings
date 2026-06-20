@@ -487,6 +487,138 @@
         }
       }
     },
+    "Stats.TankRecords.Biggest" : {
+      "comment" : "Row label in the Tank records card — the single tank with the most steps accumulated",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biggest tank"
+          }
+        }
+      }
+    },
+    "Stats.TankRecords.CreatureCount %lld" : {
+      "comment" : "The value on the 'Most in a month' record — how many creatures were raised that month",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld creature"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld creatures"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Stats.TankRecords.Empty" : {
+      "comment" : "Shown in the premium Tank records card when no tanks have been completed yet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete a tank to set your first record."
+          }
+        }
+      }
+    },
+    "Stats.TankRecords.Fastest" : {
+      "comment" : "Row label in the Tank records card — the tank completed in the fewest days",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fastest tank"
+          }
+        }
+      }
+    },
+    "Stats.TankRecords.MostInMonth" : {
+      "comment" : "Row label in the Tank records card — the calendar month with the most creatures raised",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most in a month"
+          }
+        }
+      }
+    },
+    "Stats.TankRecords.Steps %@" : {
+      "comment" : "The value on the 'Biggest tank' record; placeholder is the formatted step total (e.g. \"142,300 steps\")",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ steps"
+          }
+        }
+      }
+    },
+    "Stats.TankRecords.TankCount %lld" : {
+      "comment" : "The context line on the 'Most-raised' record — how many tanks of that species (e.g. \"3 tanks\")",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tank"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tanks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Stats.TankRecords.Title" : {
+      "comment" : "Section header above the premium Tank records card (lifetime records across the archived roster)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tank records"
+          }
+        }
+      }
+    },
+    "Stats.TankRecords.TopSpecies" : {
+      "comment" : "Row label in the Tank records card — the species raised most often",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most-raised"
+          }
+        }
+      }
+    },
     "Stats.Title" : {
       "comment" : "Navigation title of the weekly stats sheet",
       "extractionState" : "manual",

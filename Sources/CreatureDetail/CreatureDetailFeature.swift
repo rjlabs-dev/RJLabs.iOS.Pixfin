@@ -301,7 +301,7 @@ struct CreatureDetailContent: View {
     private var nameField: some View {
         TextField(
             text: $draftName,
-            prompt: Text(verbatim: tank.companionSpecies.id)
+            prompt: Text(verbatim: tank.companionSpecies.displayName)
         ) {
             Text("CreatureDetail.NamePlaceholder", bundle: .module)
         }

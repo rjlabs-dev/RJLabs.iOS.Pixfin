@@ -209,7 +209,7 @@ private struct SpeciesCell: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text(species.id.capitalized)
+                        Text(verbatim: species.displayName)
                             .font(.headline)
                             .foregroundStyle(.primary)
                         Spacer()

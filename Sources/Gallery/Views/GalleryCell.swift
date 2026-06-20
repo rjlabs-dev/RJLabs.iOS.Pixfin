@@ -118,7 +118,7 @@ struct GalleryCell: View {
         // %@ %lld"`; the catalog supplies the localized layout (e.g. "%1$@
         // · %2$lld days" with String Catalog plural variations).
         Text(
-            "Gallery.Cell.SpeciesAndDays \(record.species.id) \(record.daysToComplete)",
+            "Gallery.Cell.SpeciesAndDays \(record.species.displayName) \(record.daysToComplete)",
             bundle: .module
         )
     }

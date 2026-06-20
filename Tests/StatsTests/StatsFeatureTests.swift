@@ -760,6 +760,68 @@ struct StatsFeatureTests {
             activeAverage: 4.5, quietAverage: 1.0, activeDayCount: 2, quietDayCount: 3
         ))
     }
+
+    @Test("unlockTapped(.tankRecords): presents the paywall and tracks card=tank_records")
+    func tankRecordsUnlockTracks() async {
+        let recorder = RecordingAnalyticsProvider()
+        let initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.unlockTapped(.tankRecords)) {
+            $0.paywall = PaywallFeature.State()
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .statsUnlockTapped, properties: [.card: .string("tank_records")])),
+        ])
+    }
+
+    @Test("tankRecords: fastest/biggest tank, busiest month, and most-raised species")
+    func tankRecordsComputes() {
+        let repo = BundledSpeciesRepository()
+        let goldfish = repo.species(id: "goldfish")!
+        let betta = repo.species(id: "betta")!
+
+        func record(_ name: String, species: Species, days: Int, steps: Int, on date: Date) -> GalleryRecord {
+            GalleryRecord(
+                tankID: UUID(), tankOrdinal: 1, creatureName: name, species: species, theme: .freshwater,
+                startedAt: date, completedAt: date, daysToComplete: days,
+                totalSteps: steps, totalWaterLogs: 15, seed: 1
+            )
+        }
+        func day(_ month: Int, _ d: Int) -> Date {
+            DateComponents(calendar: .current, year: 2026, month: month, day: d).date!
+        }
+
+        let records = [
+            record("Goldie", species: goldfish, days: 7, steps: 60_000, on: day(5, 10)),  // May
+            record("Speedy", species: goldfish, days: 4, steps: 90_000, on: day(5, 20)),  // May — fastest + biggest
+            record("Finn", species: betta, days: 9, steps: 50_000, on: day(6, 5)),        // June
+        ]
+
+        let result = StatsFeature.tankRecords(from: records)
+
+        #expect(result.fastestTank == .init(value: 4, creatureName: "Speedy"))
+        #expect(result.biggestTank == .init(value: 90_000, creatureName: "Speedy"))
+        // May has 2 completions, June 1 → busiest month is May with 2.
+        #expect(result.mostInMonth == .init(month: DayKey(year: 2026, month: 5, day: 1), count: 2))
+        // goldfish raised twice, betta once → resolved display name "Goldfish".
+        #expect(result.topSpecies == .init(name: "Goldfish", count: 2))
+    }
+
+    @Test("tankRecords: an empty roster yields no records")
+    func tankRecordsEmpty() {
+        #expect(StatsFeature.tankRecords(from: []) == .empty)
+    }
     func paywallSubscribedFetchesMonthly() async {
         let monthly = [MonthAverage(month: DayKey(year: 2026, month: 6, day: 1), value: 10_900)]
         var initial = StatsFeature.State()

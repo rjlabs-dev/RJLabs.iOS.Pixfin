@@ -155,6 +155,10 @@ struct StatsFeatureSnapshotTests {
                 state.stepsWaterComparison = StepsWaterComparison(
                     activeAverage: 3.4, quietAverage: 1.9, activeDayCount: 31, quietDayCount: 45
                 )
+                // Tank records — a fixed archived roster so the card renders
+                // deterministic records (fastest + biggest = Speedy, busiest
+                // month = May with 2, most-raised = goldfish ×2).
+                state.$galleryRecords.withLock { $0 = Self.sampleRecords }
             }
             return state
         }
@@ -222,6 +226,32 @@ struct StatsFeatureSnapshotTests {
                 DayCount(day: DayKey(year: 2026, month: 5, day: index + 1), count: value)
             }
         }
+
+        /// A fixed archived roster for the premium `monthlyUnlocked` variant's
+        /// Tank records card: two goldfish (one fast + big, both in May) and a
+        /// betta (April) → fastest + biggest = "Speedy", busiest month = May (2),
+        /// most-raised = goldfish (2). Dates anchored at noon UTC so the month
+        /// grouping reads the same regardless of timezone.
+        static let sampleRecords: [GalleryRecord] = {
+            let repo = BundledSpeciesRepository()
+            func record(_ name: String, _ speciesID: String, days: Int, steps: Int, month: Int, day: Int) -> GalleryRecord {
+                let species = repo.species(id: speciesID) ?? repo.allSpecies()[0]
+                var c = DateComponents()
+                c.year = 2026; c.month = month; c.day = day; c.hour = 12
+                c.timeZone = TimeZone(identifier: "UTC")
+                let date = calendar.date(from: c) ?? Date(timeIntervalSinceReferenceDate: 0)
+                return GalleryRecord(
+                    tankID: UUID(), tankOrdinal: 1, creatureName: name, species: species,
+                    theme: species.theme, startedAt: date, completedAt: date, daysToComplete: days,
+                    totalSteps: steps, totalWaterLogs: 15, seed: 1
+                )
+            }
+            return [
+                record("Goldie", "goldfish", days: 6, steps: 72_400, month: 5, day: 8),
+                record("Speedy", "goldfish", days: 4, steps: 88_900, month: 5, day: 17),
+                record("Pearl", "betta", days: 9, steps: 51_200, month: 4, day: 22),
+            ]
+        }()
 
         /// 12 months of per-month values (Jul 2025 – Jun 2026) for the premium
         /// `monthlyUnlocked` variant — `values` are the daily-averages (steps

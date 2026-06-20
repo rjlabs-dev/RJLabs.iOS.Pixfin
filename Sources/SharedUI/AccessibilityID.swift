@@ -188,6 +188,8 @@ public enum AccessibilityID {
         public static let personalBestsUnlock = "stats.personal-bests.unlock"
         /// The "Unlock" CTA on the locked Steps & water card (non-subscribers).
         public static let stepsWaterUnlock = "stats.steps-water.unlock"
+        /// The "Unlock" CTA on the locked Tank records card (non-subscribers).
+        public static let tankRecordsUnlock = "stats.tank-records.unlock"
     }
 
     /// `GalleryListFeature` — the matured-creature roster, lifetime-stats header, free-tier

@@ -337,7 +337,7 @@ struct TankWidgetView: View {
                 localized: String.LocalizationValue(stage.nameKey),
                 bundle: .sharedUI
             ),
-            name: tank.companionName.isEmpty ? tank.companionSpecies.id : tank.companionName,
+            name: tank.companionName.isEmpty ? tank.companionSpecies.displayName : tank.companionName,
             dayNumber: entry.snapshot.dayNumber,
             todayWaterCount: entry.snapshot.todayWaterCount,
             waterFraction: Double(waterSegment) / Double(max(1, tank.waterSegmentsPerBar)),

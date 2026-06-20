@@ -1,5 +1,6 @@
 import Models
 import Progression
+import SharedUI
 import SwiftUI
 import WidgetKit
 
@@ -121,7 +122,7 @@ struct TankComplicationView: View {
             segmentsPerBar: tank.stepsSegmentsPerBar
         )
         return Metrics(
-            name: tank.companionName.isEmpty ? tank.companionSpecies.id : tank.companionName,
+            name: tank.companionName.isEmpty ? tank.companionSpecies.displayName : tank.companionName,
             dayNumber: entry.snapshot.dayNumber,
             todayWaterCount: entry.snapshot.todayWaterCount,
             waterFraction: Double(waterSegment) / Double(max(1, tank.waterSegmentsPerBar)),

@@ -1,0 +1,138 @@
+import Models
+import SwiftUI
+
+/// Lifetime records across the archived-tank roster, for the premium "Tank
+/// records" card. Each is `nil` until there's a completed tank to set it; all
+/// derive purely from `@Shared(.galleryRecords)`.
+public struct TankRecords: Equatable, Sendable {
+
+    /// A single-tank record (fastest = days, biggest = steps), with the creature.
+    public struct TankRecord: Equatable, Sendable {
+        public let value: Int
+        public let creatureName: String
+        public init(value: Int, creatureName: String) {
+            self.value = value
+            self.creatureName = creatureName
+        }
+    }
+
+    public struct MonthRecord: Equatable, Sendable {
+        public let month: DayKey
+        public let count: Int
+        public init(month: DayKey, count: Int) {
+            self.month = month
+            self.count = count
+        }
+    }
+
+    public struct SpeciesRecord: Equatable, Sendable {
+        /// The species' resolved display name (e.g. "Giant Squid"), never its
+        /// raw kebab id — resolved via `Species.displayName` at compute time.
+        public let name: String
+        public let count: Int
+        public init(name: String, count: Int) {
+            self.name = name
+            self.count = count
+        }
+    }
+
+    public let fastestTank: TankRecord?
+    public let biggestTank: TankRecord?
+    public let mostInMonth: MonthRecord?
+    public let topSpecies: SpeciesRecord?
+
+    public init(
+        fastestTank: TankRecord?,
+        biggestTank: TankRecord?,
+        mostInMonth: MonthRecord?,
+        topSpecies: SpeciesRecord?
+    ) {
+        self.fastestTank = fastestTank
+        self.biggestTank = biggestTank
+        self.mostInMonth = mostInMonth
+        self.topSpecies = topSpecies
+    }
+
+    public static let empty = TankRecords(
+        fastestTank: nil, biggestTank: nil, mostInMonth: nil, topSpecies: nil
+    )
+
+    public var isEmpty: Bool {
+        fastestTank == nil && biggestTank == nil && mostInMonth == nil && topSpecies == nil
+    }
+}
+
+/// The premium "Tank records" card body: lifetime achievements across the whole
+/// archived roster — fastest tank, most creatures in a month, biggest tank, and
+/// most-raised species — each a labelled row with its value and context. Pure
+/// view; until the first tank completes it shows an empty state.
+struct TankRecordsView: View {
+
+    let records: TankRecords
+
+    var body: some View {
+        if records.isEmpty {
+            Text("Stats.TankRecords.Empty", bundle: .module)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 80)
+        } else {
+            VStack(alignment: .leading, spacing: 14) {
+                if let fastest = records.fastestTank {
+                    row(
+                        label: "Stats.TankRecords.Fastest",
+                        value: Text("Stats.PersonalBests.DayCount \(fastest.value)", bundle: .module),
+                        detail: Text(verbatim: fastest.creatureName)
+                    )
+                }
+                if let month = records.mostInMonth {
+                    row(
+                        label: "Stats.TankRecords.MostInMonth",
+                        value: Text("Stats.TankRecords.CreatureCount \(month.count)", bundle: .module),
+                        detail: Text(verbatim: Self.monthLabel(month.month))
+                    )
+                }
+                if let biggest = records.biggestTank {
+                    row(
+                        label: "Stats.TankRecords.Biggest",
+                        value: Text("Stats.TankRecords.Steps \(biggest.value.formatted())", bundle: .module),
+                        detail: Text(verbatim: biggest.creatureName)
+                    )
+                }
+                if let species = records.topSpecies {
+                    row(
+                        label: "Stats.TankRecords.TopSpecies",
+                        value: Text(verbatim: species.name),
+                        detail: Text("Stats.TankRecords.TankCount \(species.count)", bundle: .module)
+                    )
+                }
+            }
+        }
+    }
+
+    private func row(label: LocalizedStringKey, value: Text, detail: Text) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(label, bundle: .module)
+                .font(.subheadline)
+            Spacer(minLength: 12)
+            VStack(alignment: .trailing, spacing: 2) {
+                value
+                    .font(.headline)
+                    .monospacedDigit()
+                detail
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        // VoiceOver reads "Fastest tank, 5 days, Goldie" as one element.
+        .accessibilityElement(children: .combine)
+    }
+
+    /// "May 2026" for a month key.
+    private static func monthLabel(_ key: DayKey) -> String {
+        guard let date = StatBar.date(for: key) else { return "" }
+        return date.formatted(.dateTime.month(.abbreviated).year())
+    }
+}

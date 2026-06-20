@@ -15,8 +15,9 @@ import SwiftUI
 /// collapses the entire new-tank flow off the path and commits the new
 /// tank.
 ///
-/// The creature name defaults to the species id (lowercased) so the Confirm
-/// button is reachable in one tap. The user is free to edit before tapping.
+/// The creature name defaults to the species display name (lowercased, e.g.
+/// "giant squid") so the Confirm button is reachable in one tap. The user is
+/// free to edit before tapping.
 ///
 /// `journey` is threaded through state (not currently rendered on the
 /// screen) so a future scene-preview header can read it without re-wiring.
@@ -36,7 +37,7 @@ public struct CreatureNamingFeature {
             self.theme = theme
             self.journey = journey
             self.species = species
-            self.creatureName = species.id.lowercased()
+            self.creatureName = species.displayName.lowercased()
         }
 
         var canConfirm: Bool {

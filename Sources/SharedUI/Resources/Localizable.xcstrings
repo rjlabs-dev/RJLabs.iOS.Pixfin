@@ -1000,6 +1000,174 @@
         }
       }
     },
+    "Species.angelfish.Name" : {
+      "comment" : "Display name for the angelfish species — shown wherever a species is labelled",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angelfish"
+          }
+        }
+      }
+    },
+    "Species.anglerfish.Name" : {
+      "comment" : "Display name for the anglerfish species — shown wherever a species is labelled",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anglerfish"
+          }
+        }
+      }
+    },
+    "Species.betta.Name" : {
+      "comment" : "Display name (casual) for the betta species — shown wherever a species is labelled. The Encyclopedia keeps the formal 'Siamese Fighting Fish'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betta"
+          }
+        }
+      }
+    },
+    "Species.blue-tang.Name" : {
+      "comment" : "Display name for the blue-tang species — shown wherever a species is labelled",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blue Tang"
+          }
+        }
+      }
+    },
+    "Species.clownfish.Name" : {
+      "comment" : "Display name for the clownfish species — shown wherever a species is labelled",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clownfish"
+          }
+        }
+      }
+    },
+    "Species.giant-squid.Name" : {
+      "comment" : "Display name for the giant-squid species — shown wherever a species is labelled",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giant Squid"
+          }
+        }
+      }
+    },
+    "Species.goldfish.Name" : {
+      "comment" : "Display name for the goldfish species — shown wherever a species is labelled",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goldfish"
+          }
+        }
+      }
+    },
+    "Species.gulper-eel.Name" : {
+      "comment" : "Display name for the gulper-eel species — shown wherever a species is labelled",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gulper Eel"
+          }
+        }
+      }
+    },
+    "Species.guppy.Name" : {
+      "comment" : "Display name for the guppy species — shown wherever a species is labelled",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guppy"
+          }
+        }
+      }
+    },
+    "Species.jellyfish.Name" : {
+      "comment" : "Display name for the jellyfish species — shown wherever a species is labelled",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moon Jellyfish"
+          }
+        }
+      }
+    },
+    "Species.octopus.Name" : {
+      "comment" : "Display name for the octopus species — shown wherever a species is labelled",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Octopus"
+          }
+        }
+      }
+    },
+    "Species.seahorse.Name" : {
+      "comment" : "Display name for the seahorse species — shown wherever a species is labelled",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seahorse"
+          }
+        }
+      }
+    },
+    "Species.snowflake-moray.Name" : {
+      "comment" : "Display name for the snowflake-moray species — shown wherever a species is labelled",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snowflake Moray"
+          }
+        }
+      }
+    },
+    "Species.viperfish.Name" : {
+      "comment" : "Display name for the viperfish species — shown wherever a species is labelled",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viperfish"
+          }
+        }
+      }
+    },
     "Value" : {
 
     }

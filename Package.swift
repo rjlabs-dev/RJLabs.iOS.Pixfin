@@ -350,6 +350,7 @@ let package = Package(
             name: "WatchComplications",
             dependencies: [
                 "Models",
+                "SharedUI",
                 "AppDependencies",
                 "Progression",
             ],
