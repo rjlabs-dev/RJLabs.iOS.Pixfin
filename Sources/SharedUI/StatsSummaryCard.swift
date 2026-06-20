@@ -29,7 +29,13 @@ struct StatsSummaryCard: View {
                 recordsSection
             }
 
-            Spacer(minLength: 0)
+            // Free card: a fixed 450-pt frame, so the Spacer pins the wordmark to
+            // the bottom. Premium card: natural content height (no Spacer), so the
+            // wordmark simply follows the records — keeps every element on the
+            // card rather than center-clipping the overflow.
+            if data.records.isEmpty {
+                Spacer(minLength: 0)
+            }
 
             Text(verbatim: "Pixfin")
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
@@ -38,10 +44,10 @@ struct StatsSummaryCard: View {
                 .frame(maxWidth: .infinity, alignment: .center)
         }
         .padding(28)
-        // Width fixed; height is at least `size.height` (free card) and grows to
-        // fit the records section (premium). The Spacer pads the free card so the
-        // wordmark stays pinned to the bottom.
-        .frame(minWidth: Self.size.width, maxWidth: Self.size.width, minHeight: Self.size.height)
+        // Width fixed. Free card pins to 450 pt (the Spacer fills it); the premium
+        // card uses its natural height so the date range + records + wordmark all
+        // fit, lengthening the share image rather than clipping it.
+        .frame(width: Self.size.width, height: data.records.isEmpty ? Self.size.height : nil)
         .background(.background)
     }
 
