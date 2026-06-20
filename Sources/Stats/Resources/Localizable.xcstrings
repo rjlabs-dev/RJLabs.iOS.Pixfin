@@ -178,6 +178,126 @@
         }
       }
     },
+    "Stats.PersonalBests.BestDay" : {
+      "comment" : "Row label in the Personal bests card — the single best day for a metric",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best day"
+          }
+        }
+      }
+    },
+    "Stats.PersonalBests.BestMonth" : {
+      "comment" : "Row label in the Personal bests card — the single best calendar month for a metric",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best month"
+          }
+        }
+      }
+    },
+    "Stats.PersonalBests.BestWeek" : {
+      "comment" : "Row label in the Personal bests card — the best rolling 7-day total for a metric",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best week"
+          }
+        }
+      }
+    },
+    "Stats.PersonalBests.Current %@" : {
+      "comment" : "Caption beside the longest streak showing the ongoing run; placeholder is the current-streak count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "current %@"
+          }
+        }
+      }
+    },
+    "Stats.PersonalBests.DayCount %lld" : {
+      "comment" : "A streak length in days on the Personal bests card; placeholder is the day count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Stats.PersonalBests.Streak" : {
+      "comment" : "Row label in the Personal bests card — the longest-streak record",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longest streak"
+          }
+        }
+      }
+    },
+    "Stats.PersonalBests.StreakFootnote %@ %@" : {
+      "comment" : "Footnote under the Personal bests card explaining what 'longest streak' measures. First placeholder is the steps goal, second is the water-log goal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longest streak: most days in a row you hit your goal (%@+ steps · %@+ logs)"
+          }
+        }
+      }
+    },
+    "Stats.PersonalBests.Title" : {
+      "comment" : "Section header above the Personal bests card (all-time records for steps + water)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personal bests"
+          }
+        }
+      }
+    },
+    "Stats.PersonalBests.WeekOf %@" : {
+      "comment" : "Caption under a best-week record showing the week's start date; placeholder is the formatted start date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "week of %@"
+          }
+        }
+      }
+    },
     "Stats.Premium.CTA" : {
       "comment" : "Button label on a locked premium stats card; opens the paywall",
       "extractionState" : "manual",

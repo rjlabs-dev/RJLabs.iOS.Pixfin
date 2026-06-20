@@ -136,6 +136,20 @@ struct StatsFeatureSnapshotTests {
                 state.calendarWater = Self.sampleCalendarCounts(values: [
                     2, 4, 1, 5, 3, 6, 2, 4, 3, 7, 1, 5, 2, 4, 6, 3, 5, 2, 4,
                 ])
+                // Personal bests — fixed all-time records so the (mostly
+                // below-the-fold) card renders deterministically.
+                state.stepsBests = MetricBests(
+                    bestDay: PersonalBest(value: 18_432, day: DayKey(year: 2026, month: 5, day: 3)),
+                    bestWeek: PersonalBest(value: 94_210, day: DayKey(year: 2026, month: 4, day: 28)),
+                    bestMonth: PersonalBest(value: 382_140, day: DayKey(year: 2026, month: 3, day: 1)),
+                    streak: StreakRecord(longest: 23, current: 5)
+                )
+                state.waterBests = MetricBests(
+                    bestDay: PersonalBest(value: 9, day: DayKey(year: 2026, month: 4, day: 12)),
+                    bestWeek: PersonalBest(value: 41, day: DayKey(year: 2026, month: 4, day: 7)),
+                    bestMonth: PersonalBest(value: 96, day: DayKey(year: 2026, month: 3, day: 1)),
+                    streak: StreakRecord(longest: 18, current: 5)
+                )
             }
             return state
         }

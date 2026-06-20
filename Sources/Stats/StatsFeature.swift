@@ -58,6 +58,14 @@ public struct StatsFeature {
         var calendarSteps: [DayCount]
         var calendarWater: [DayCount]
         var isLoadingCalendar: Bool
+        /// Premium "Personal bests" — all-time records per metric (best day,
+        /// best week, longest + current streak). Fetched only for subscribers.
+        var stepsBests: MetricBests
+        var waterBests: MetricBests
+        var isLoadingPersonalBestsSteps: Bool
+        var isLoadingPersonalBestsWater: Bool
+        /// One loading overlay covers the whole card until both metrics land.
+        var isLoadingPersonalBests: Bool { isLoadingPersonalBestsSteps || isLoadingPersonalBestsWater }
         /// The subscription paywall, presented from a locked card's Unlock CTA.
         @Presents var paywall: PaywallFeature.State?
 
@@ -88,6 +96,10 @@ public struct StatsFeature {
             self.calendarSteps = []
             self.calendarWater = []
             self.isLoadingCalendar = false
+            self.stepsBests = .empty
+            self.waterBests = .empty
+            self.isLoadingPersonalBestsSteps = false
+            self.isLoadingPersonalBestsWater = false
         }
     }
 
@@ -117,6 +129,8 @@ public struct StatsFeature {
         case loadMonthlyWaterCompleted(Result<[DayCount], Error>)
         case loadCalendarStepsCompleted(Result<[DayCount], Error>)
         case loadCalendarWaterCompleted(Result<[DayCount], Error>)
+        case loadPersonalBestStepsCompleted(Result<[DayCount], Error>)
+        case loadPersonalBestWaterCompleted(Result<[DayCount], Error>)
 
         case closeTapped
         case shareTapped
@@ -140,11 +154,13 @@ public struct StatsFeature {
     public enum StatsCard: Equatable, Sendable {
         case monthlyAverage
         case activityCalendar
+        case personalBests
 
         var analyticsValue: String {
             switch self {
             case .monthlyAverage:   return "monthly_average"
             case .activityCalendar: return "activity_calendar"
+            case .personalBests:    return "personal_bests"
             }
         }
     }
@@ -208,6 +224,13 @@ public struct StatsFeature {
                     state.calendarToday = DayKey(todayStart, calendar: calendar)
                     state.isLoadingCalendar = true
                     effects.append(contentsOf: calendarEffects(monthStart: monthStart))
+
+                    // Personal bests — two all-time daily series (steps + water);
+                    // each completion derives best day / best week / streak.
+                    state.isLoadingPersonalBestsSteps = true
+                    state.isLoadingPersonalBestsWater = true
+                    effects.append(loadPersonalBestStepsEffect())
+                    effects.append(loadPersonalBestWaterEffect())
                 }
                 return .merge(effects)
 
@@ -290,6 +313,35 @@ public struct StatsFeature {
                 state.isLoadingCalendar = false
                 return .none
 
+            case .loadPersonalBestStepsCompleted(.success(let counts)):
+                state.isLoadingPersonalBestsSteps = false
+                state.stepsBests = Self.metricBests(
+                    from: counts,
+                    streakThreshold: Self.stepsStreakThreshold,
+                    now: now
+                )
+                return .none
+
+            case .loadPersonalBestStepsCompleted(.failure):
+                // Denied / failed read — leave records empty; the steps half
+                // shows the Connect prompt (driven by the shared stepsAccess).
+                state.isLoadingPersonalBestsSteps = false
+                state.stepsBests = .empty
+                return .none
+
+            case .loadPersonalBestWaterCompleted(.success(let counts)):
+                state.isLoadingPersonalBestsWater = false
+                state.waterBests = Self.metricBests(
+                    from: counts,
+                    streakThreshold: Self.waterStreakThreshold,
+                    now: now
+                )
+                return .none
+
+            case .loadPersonalBestWaterCompleted(.failure):
+                state.isLoadingPersonalBestsWater = false
+                return .none
+
             case .closeTapped:
                 return .send(.delegate(.dismissed))
 
@@ -346,7 +398,16 @@ public struct StatsFeature {
                 state.calendarMonthStart = monthStart
                 state.calendarToday = DayKey(Calendar.current.startOfDay(for: now), calendar: .current)
                 state.isLoadingCalendar = true
-                return .merge([loadMonthlyStepsEffect(), loadMonthlyWaterEffect()] + calendarEffects(monthStart: monthStart))
+                state.isLoadingPersonalBestsSteps = true
+                state.isLoadingPersonalBestsWater = true
+                return .merge(
+                    [
+                        loadMonthlyStepsEffect(),
+                        loadMonthlyWaterEffect(),
+                        loadPersonalBestStepsEffect(),
+                        loadPersonalBestWaterEffect(),
+                    ] + calendarEffects(monthStart: monthStart)
+                )
 
             case .paywall(.presented(.delegate(.dismissed))):
                 state.paywall = nil
@@ -471,6 +532,135 @@ public struct StatsFeature {
         let todayStart = calendar.startOfDay(for: now)
         return calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
     }
+
+    // MARK: Personal bests
+
+    /// Steps at/above which a day counts toward the steps streak — the daily
+    /// target pace, so a streak reads as "days in a row you hit your goal".
+    static let stepsStreakThreshold = 10_000
+    /// Water logs at/above which a day counts toward the water streak — the
+    /// daily target pace (~3 logs/day), matching the steps "hit your goal" bar.
+    static let waterStreakThreshold = 3
+
+    /// All-time daily-steps fetch for the personal-bests card.
+    private func loadPersonalBestStepsEffect() -> Effect<Action> {
+        let (from, to) = Self.allTimeWindow(now: now)
+        return .run { [healthKitService] send in
+            await send(.loadPersonalBestStepsCompleted(Result {
+                try await healthKitService.dailySteps(from: from, to: to)
+            }))
+        }
+    }
+
+    /// All-time daily-water fetch for the personal-bests card.
+    private func loadPersonalBestWaterEffect() -> Effect<Action> {
+        let (from, to) = Self.allTimeWindow(now: now)
+        return .run { [hydrationRepository] send in
+            await send(.loadPersonalBestWaterCompleted(Result {
+                try await hydrationRepository.dailyCounts(from: from, to: to)
+            }))
+        }
+    }
+
+    /// "All-time", bounded by a generous 10-year lookback so the per-day query
+    /// stays sane — it covers essentially all HealthKit step history that
+    /// matters, and the bucketed water counts walk it cheaply. `to` is the
+    /// start of tomorrow so today is included.
+    static func allTimeWindow(now: Date) -> (from: Date, to: Date) {
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: now)
+        let to = calendar.date(byAdding: .day, value: 1, to: todayStart) ?? todayStart
+        let from = calendar.date(byAdding: .year, value: -10, to: todayStart) ?? todayStart
+        return (from, to)
+    }
+
+    /// Derives a metric's records from its all-time daily series: best single
+    /// day, best rolling 7-day total, and longest + current streak of days at
+    /// or above `streakThreshold`.
+    static func metricBests(from series: [DayCount], streakThreshold: Int, now: Date) -> MetricBests {
+        MetricBests(
+            bestDay: bestDay(series),
+            bestWeek: bestWeek(series),
+            bestMonth: bestMonth(series),
+            streak: streak(series, threshold: streakThreshold, now: now)
+        )
+    }
+
+    /// Highest single-day value, or nil if there was no activity.
+    static func bestDay(_ series: [DayCount]) -> PersonalBest? {
+        guard let best = series.max(by: { $0.count < $1.count }), best.count > 0 else {
+            return nil
+        }
+        return PersonalBest(value: best.count, day: best.day)
+    }
+
+    /// Highest total over any 7-consecutive-day window (or the whole series if
+    /// it's shorter than 7 days); the record's day is the window's first day.
+    /// nil if there was no activity.
+    static func bestWeek(_ series: [DayCount]) -> PersonalBest? {
+        guard !series.isEmpty else { return nil }
+        let window = min(7, series.count)
+        var running = 0
+        for i in 0..<window { running += series[i].count }
+        var bestSum = running
+        var bestStart = 0
+        var i = window
+        while i < series.count {
+            running += series[i].count - series[i - window].count
+            if running > bestSum {
+                bestSum = running
+                bestStart = i - window + 1
+            }
+            i += 1
+        }
+        guard bestSum > 0 else { return nil }
+        return PersonalBest(value: bestSum, day: series[bestStart].day)
+    }
+
+    /// Highest total over any single calendar month; the record's day is the
+    /// first of that month. nil if there was no activity. (A raw total, not a
+    /// daily-average like the Monthly-average card — so a partial current month
+    /// simply totals less rather than needing normalization.)
+    static func bestMonth(_ series: [DayCount]) -> PersonalBest? {
+        var totals: [DayKey: Int] = [:]
+        for entry in series {
+            let monthKey = DayKey(year: entry.day.year, month: entry.day.month, day: 1)
+            totals[monthKey, default: 0] += entry.count
+        }
+        guard let best = totals.max(by: { $0.value < $1.value }), best.value > 0 else {
+            return nil
+        }
+        return PersonalBest(value: best.value, day: best.key)
+    }
+
+    /// Longest run of consecutive days at/above `threshold`, plus the run still
+    /// going. The current run counts back from the last day; if that day is
+    /// today and hasn't hit the threshold yet, it's treated as pending (skipped)
+    /// rather than as a break — opening the app mid-day never zeroes a streak.
+    static func streak(_ series: [DayCount], threshold: Int, now: Date) -> StreakRecord {
+        var longest = 0
+        var run = 0
+        for entry in series {
+            if entry.count >= threshold {
+                run += 1
+                longest = max(longest, run)
+            } else {
+                run = 0
+            }
+        }
+
+        let todayKey = DayKey(now, calendar: .current)
+        var index = series.count - 1
+        if index >= 0, series[index].day == todayKey, series[index].count < threshold {
+            index -= 1
+        }
+        var current = 0
+        while index >= 0, series[index].count >= threshold {
+            current += 1
+            index -= 1
+        }
+        return StreakRecord(longest: longest, current: current)
+    }
 }
 
 // MARK: - Localized constants exposed for tests
@@ -523,6 +713,7 @@ struct StatsContent: View {
                     weeklySection
                     monthlySection
                     calendarSection
+                    personalBestsSection
                 }
                 .padding(16)
             }
@@ -666,6 +857,50 @@ struct StatsContent: View {
         } else {
             LockedStatCard(unlockAccessibilityID: AccessibilityID.Stats.calendarUnlock) {
                 store.send(.unlockTapped(.activityCalendar))
+            }
+            .statCardSurface()
+        }
+    }
+
+    /// The premium "Personal bests" section — all-time records (best day, best
+    /// week, longest + current streak) for steps and water. Locked behind a
+    /// placeholder + Unlock CTA for non-subscribers.
+    private var personalBestsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle("Stats.PersonalBests.Title")
+            personalBestsCard
+        }
+    }
+
+    @ViewBuilder
+    private var personalBestsCard: some View {
+        if store.entitlement.isPremium {
+            PersonalBestsView(
+                steps: store.stepsBests,
+                water: store.waterBests,
+                stepsGoal: StatsFeature.stepsStreakThreshold,
+                waterGoal: StatsFeature.waterStreakThreshold,
+                stepsDenied: store.stepsAccess == .denied,
+                onConnectHealth: {
+                    store.send(.connectAppleHealthTapped)
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        openURL(url)
+                    }
+                }
+            )
+            // Same stable-height loading treatment as the calendar: dim + a
+            // spinner overlay while either metric's all-time series loads,
+            // rather than swapping the card for a fixed-height placeholder.
+            .opacity(store.isLoadingPersonalBests ? 0.4 : 1)
+            .overlay {
+                if store.isLoadingPersonalBests {
+                    ProgressView()
+                }
+            }
+            .statCardSurface()
+        } else {
+            LockedStatCard(unlockAccessibilityID: AccessibilityID.Stats.personalBestsUnlock) {
+                store.send(.unlockTapped(.personalBests))
             }
             .statCardSurface()
         }

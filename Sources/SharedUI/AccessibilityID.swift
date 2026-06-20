@@ -184,6 +184,8 @@ public enum AccessibilityID {
         public static let calendarPreviousMonth = "stats.calendar.previous-month"
         /// Next-month chevron on the Activity-calendar card (disabled on the current month).
         public static let calendarNextMonth = "stats.calendar.next-month"
+        /// The "Unlock" CTA on the locked Personal-bests card (non-subscribers).
+        public static let personalBestsUnlock = "stats.personal-bests.unlock"
     }
 
     /// `GalleryListFeature` — the matured-creature roster, lifetime-stats header, free-tier

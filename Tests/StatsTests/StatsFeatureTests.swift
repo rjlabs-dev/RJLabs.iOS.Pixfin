@@ -372,6 +372,8 @@ struct StatsFeatureTests {
             $0.isLoadingMonthlySteps = true
             $0.isLoadingMonthlyWater = true
             $0.isLoadingCalendar = true
+            $0.isLoadingPersonalBestsSteps = true
+            $0.isLoadingPersonalBestsWater = true
         }
         // The fan-out (steps auth + weekly water + monthly steps + monthly
         // water) completes in a non-deterministic order, so assert only the
@@ -404,6 +406,9 @@ struct StatsFeatureTests {
         #expect(store.state.monthlyWater == [])
         #expect(store.state.isLoadingMonthlySteps == false)
         #expect(store.state.isLoadingMonthlyWater == false)
+        #expect(store.state.stepsBests == .empty)
+        #expect(store.state.waterBests == .empty)
+        #expect(store.state.isLoadingPersonalBests == false)
     }
 
     @Test("unlockTapped: presents the paywall and tracks statsUnlockTapped(monthly_average)")
@@ -532,7 +537,148 @@ struct StatsFeatureTests {
         #expect(store.state.calendarMonthStart == thisMonth)
     }
 
-    @Test("paywall delegate(.subscribed): dismisses the paywall and fetches the now-unlocked monthly data")
+    // MARK: - Personal bests (premium)
+
+    @Test("personal bests Unlock CTA: presents the paywall and tracks statsUnlockTapped(personal_bests)")
+    func personalBestsUnlockTracks() async {
+        let recorder = RecordingAnalyticsProvider()
+        let initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.unlockTapped(.personalBests)) {
+            $0.paywall = PaywallFeature.State()
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .statsUnlockTapped, properties: [.card: .string("personal_bests")])),
+        ])
+    }
+
+    @Test("loadPersonalBestStepsCompleted: derives best day / best week / streak and clears loading")
+    func personalBestStepsPopulates() async {
+        let recorder = RecordingAnalyticsProvider()
+        // 8 days ending on today (2026-05-19 per fixedNow), all in May. Best day
+        // = 18k on the 17th; best 7-day window = the 12th–18th (84k); best month
+        // = all of May (94.5k). A day counts toward the streak at ≥ 10,000 steps
+        // (the daily goal): the early [12–15] run is 4 and the trailing
+        // [17,18,19] run reaches today → longest 4, current 3.
+        let days = [
+            DayCount(day: DayKey(year: 2026, month: 5, day: 12), count: 11_000),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 13), count: 12_000),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 14), count: 13_000),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 15), count: 14_000),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 16), count: 5_000),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 17), count: 18_000),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 18), count: 11_000),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 19), count: 10_500),
+        ]
+        var initial = StatsFeature.State()
+        initial.isLoadingPersonalBestsSteps = true
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.loadPersonalBestStepsCompleted(.success(days))) {
+            $0.isLoadingPersonalBestsSteps = false
+            $0.stepsBests = MetricBests(
+                bestDay: PersonalBest(value: 18_000, day: DayKey(year: 2026, month: 5, day: 17)),
+                bestWeek: PersonalBest(value: 84_000, day: DayKey(year: 2026, month: 5, day: 12)),
+                bestMonth: PersonalBest(value: 94_500, day: DayKey(year: 2026, month: 5, day: 1)),
+                streak: StreakRecord(longest: 4, current: 3)
+            )
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("loadPersonalBestWaterCompleted: best day / week / streak use a ≥1-log threshold")
+    func personalBestWaterPopulates() async {
+        let recorder = RecordingAnalyticsProvider()
+        // 7 days, all in May. Best day = 6 logs on the 15th; the full 7-day
+        // window totals 26 (starting the 13th); best month = all of May (26 too,
+        // since the series is one ≤7-day month). A day counts toward the streak
+        // at ≥ 3 logs (the daily goal): the 1-log day on the 17th breaks the
+        // early 4-day run, so longest is 4 and the trailing 18th–19th run is the
+        // current streak (2).
+        let days = [
+            DayCount(day: DayKey(year: 2026, month: 5, day: 13), count: 5),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 14), count: 4),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 15), count: 6),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 16), count: 3),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 17), count: 1),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 18), count: 4),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 19), count: 3),
+        ]
+        var initial = StatsFeature.State()
+        initial.isLoadingPersonalBestsWater = true
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.loadPersonalBestWaterCompleted(.success(days))) {
+            $0.isLoadingPersonalBestsWater = false
+            $0.waterBests = MetricBests(
+                bestDay: PersonalBest(value: 6, day: DayKey(year: 2026, month: 5, day: 15)),
+                bestWeek: PersonalBest(value: 26, day: DayKey(year: 2026, month: 5, day: 13)),
+                bestMonth: PersonalBest(value: 26, day: DayKey(year: 2026, month: 5, day: 1)),
+                streak: StreakRecord(longest: 4, current: 2)
+            )
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("streak: an unfinished today (below threshold) is pending, not a break")
+    func streakTodayPendingDoesNotBreak() {
+        // The last entry is today and below the threshold, but the three days
+        // before it all qualify — today is pending, so the current streak is 3.
+        let todayKey = DayKey(Self.fixedNow, calendar: .current)
+        let days = [
+            DayCount(day: DayKey(year: 2026, month: 5, day: 15), count: 9_000),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 16), count: 10_000),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 17), count: 8_500),
+            DayCount(day: todayKey, count: 0),
+        ]
+        let streak = StatsFeature.streak(days, threshold: 8_000, now: Self.fixedNow)
+        #expect(streak.longest == 3)
+        #expect(streak.current == 3)
+    }
+
+    @Test("bestMonth: picks the calendar month with the highest total")
+    func bestMonthPicksHighestTotal() {
+        let days = [
+            // April totals 10
+            DayCount(day: DayKey(year: 2026, month: 4, day: 10), count: 3),
+            DayCount(day: DayKey(year: 2026, month: 4, day: 20), count: 7),
+            // May totals 18 — the best month
+            DayCount(day: DayKey(year: 2026, month: 5, day: 1), count: 5),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 2), count: 9),
+            DayCount(day: DayKey(year: 2026, month: 5, day: 3), count: 4),
+        ]
+        let best = StatsFeature.bestMonth(days)
+        #expect(best == PersonalBest(value: 18, day: DayKey(year: 2026, month: 5, day: 1)))
+    }
     func paywallSubscribedFetchesMonthly() async {
         let monthly = [MonthAverage(month: DayKey(year: 2026, month: 6, day: 1), value: 10_900)]
         var initial = StatsFeature.State()
@@ -553,6 +699,8 @@ struct StatsFeatureTests {
             $0.paywall = nil
             $0.isLoadingMonthlySteps = true
             $0.isLoadingMonthlyWater = true
+            $0.isLoadingPersonalBestsSteps = true
+            $0.isLoadingPersonalBestsWater = true
         }
         // Assert the deterministic dispatch (dismiss + both monthly loads
         // kicked off); finish() drains. Population is covered by the direct
