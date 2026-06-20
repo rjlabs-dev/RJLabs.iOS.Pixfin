@@ -29,23 +29,27 @@ struct StatsFeatureSnapshotTests {
                     reducer: { StatsFeature() }
                 )
             }
-            let host = UIHostingController(
-                rootView: StatsContent(store: store)
-                    .modifier(SnapshotAlertOverlay(
-                        showing: variant == .errorAlert,
-                        title: StatsFeature.errorTitle,
-                        message: StatsFeature.waterLoadFailedMessage
-                    ))
-                    .preferredColorScheme(theme.colorScheme)
-            )
-            host.overrideUserInterfaceStyle = theme.uiStyle
+            // The Stats screen is a ScrollView, so `.image(on:)` would clip to the
+            // viewport and hide the below-the-fold cards. Render the extracted
+            // `StatsScreenContent` (no scroll/chrome) at a pinned width via
+            // `.image(layout: .sizeThatFits)` to capture the full height.
+            let view = StatsScreenContent(store: store)
+                .frame(width: device.width)
+                .background(.background)
+                .modifier(SnapshotAlertOverlay(
+                    showing: variant == .errorAlert,
+                    title: StatsFeature.errorTitle,
+                    message: StatsFeature.waterLoadFailedMessage
+                ))
+                .preferredColorScheme(theme.colorScheme)
+                .environment(\.colorScheme, theme.colorScheme)
 
             assertSnapshot(
-                of: host,
+                of: view,
                 as: .image(
-                    on: device.config,
                     precision: 0.99,
                     perceptualPrecision: 0.98,
+                    layout: .sizeThatFits,
                     traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                 ),
                 named: "\(variant.label)-\(theme.label)-\(device.label)"

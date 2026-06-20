@@ -869,27 +869,21 @@ public struct StatsView: View {
     }
 }
 
-/// Inner content view — no `.onLoad` and no env-driven reduce-motion
-/// observer, so snapshot tests can render it against any pre-set State
-/// without auto-load or env writes racing the Inert dependency stubs.
-/// `internal` so `@testable import Stats` exposes it.
+/// The Stats sheet chrome — the NavigationStack, the scrolling container, and
+/// the toolbar / error alert / paywall sheet. The scrollable body itself lives
+/// in `StatsScreenContent` so snapshot tests can render the full height directly
+/// (a `ScrollView` clips to the viewport, hiding the below-the-fold cards).
+/// No `.onLoad` / reduce-motion observer here (those live on `StatsView`), so it
+/// renders against any pre-set State. `internal` so `@testable import Stats`
+/// exposes it.
 struct StatsContent: View {
 
     @Bindable var store: StoreOf<StatsFeature>
-    @Environment(\.openURL) private var openURL
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    weeklySection
-                    monthlySection
-                    calendarSection
-                    personalBestsSection
-                    stepsWaterSection
-                    tankRecordsSection
-                }
-                .padding(16)
+                StatsScreenContent(store: store)
             }
             .background(.background)
             .accessibilityIdentifier(AccessibilityID.Stats.root)
@@ -917,6 +911,29 @@ struct StatsContent: View {
         .sheet(item: $store.scope(state: \.paywall, action: \.paywall)) { childStore in
             PaywallView(store: childStore)
         }
+    }
+}
+
+/// The scrollable Stats content — the full vertical stack of cards, extracted
+/// from `StatsContent`'s chrome so snapshot tests render it via
+/// `.image(layout: .sizeThatFits)` at full height rather than the
+/// viewport-clipped `ScrollView`. `internal` so `@testable import Stats`
+/// exposes it.
+struct StatsScreenContent: View {
+
+    @Bindable var store: StoreOf<StatsFeature>
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            weeklySection
+            monthlySection
+            calendarSection
+            personalBestsSection
+            stepsWaterSection
+            tankRecordsSection
+        }
+        .padding(16)
     }
 
     /// Section header above a stats card — bold, left-aligned, and an
