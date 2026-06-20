@@ -44,7 +44,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything in Free · Tropical Reef + Deep Sea themes · All 14 species — octopus, jellyfish, seahorse & more · Premium journeys · All 3 encyclopedias · Unlimited roster"
+            "value" : "Everything in Free · Tropical Reef + Deep Sea themes · All 14 species — octopus, jellyfish, seahorse & more · Premium journeys · All 3 encyclopedias · Unlimited roster · Advanced stats & records"
           }
         }
       }
@@ -273,6 +273,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Species"
+          }
+        }
+      }
+    },
+    "Paywall.Gallery.Stats" : {
+      "comment" : "Gallery tile label — the premium Stats cards (monthly averages, activity calendar, personal bests, tank records, steps × water)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stats"
           }
         }
       }
