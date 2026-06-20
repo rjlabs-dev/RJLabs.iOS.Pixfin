@@ -88,8 +88,6 @@ public enum WatchSnapshotStore {
 /// we fan out to the continuations.
 public final class WatchSyncServiceImpl: NSObject, WatchSyncService, @unchecked Sendable {
 
-    public static let shared = WatchSyncServiceImpl()
-
     /// Multiple `events()` callers are supported (e.g. the app reducer plus a
     /// future surface); each gets its own continuation, removed on teardown.
     private let continuations = Mutex<[UUID: AsyncStream<WatchSyncEvent>.Continuation]>([:])
@@ -270,7 +268,7 @@ extension DependencyValues {
         // watch ⇄ phone sync on-device in dev builds (it degrades to a no-op
         // where WCSession is unsupported). Tests get the silent default below
         // or an explicit AppTesting double.
-        public static let liveValue: any WatchSyncService & Sendable = WatchSyncServiceImpl.shared
+        public static let liveValue: any WatchSyncService & Sendable = WatchSyncServiceImpl()
         public static let testValue: any WatchSyncService & Sendable = NoopWatchSyncService()
     }
 }

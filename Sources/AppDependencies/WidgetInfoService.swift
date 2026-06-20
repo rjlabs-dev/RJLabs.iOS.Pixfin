@@ -17,7 +17,6 @@ public protocol WidgetInfoService: Sendable {
 // MARK: - Implementation
 
 struct WidgetInfoServiceImpl: WidgetInfoService {
-    static let shared = WidgetInfoServiceImpl()
 
     func installedFamilies() async -> [WidgetFamilyKind] {
         await withCheckedContinuation { continuation in
@@ -38,6 +37,6 @@ extension DependencyValues {
     }
 
     public enum WidgetInfoServiceKey: DependencyKey {
-        public static let liveValue: any WidgetInfoService = WidgetInfoServiceImpl.shared
+        public static let liveValue: any WidgetInfoService = WidgetInfoServiceImpl()
     }
 }

@@ -62,13 +62,13 @@ struct CreatureNamingFeatureSnapshotTests {
             case .heroShipped:
                 return CreatureNamingFeature.State(
                     theme: .freshwater,
-                    journey: BundledJourneyRepository.shared.defaultJourney(for: .freshwater),
-                    species: BundledSpeciesRepository.shared.species(in: .freshwater)[0]
+                    journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
+                    species: BundledSpeciesRepository().species(in: .freshwater)[0]
                 )
             case .heroMissingFallback:
                 return CreatureNamingFeature.State(
                     theme: .freshwater,
-                    journey: BundledJourneyRepository.shared.defaultJourney(for: .freshwater),
+                    journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
                     species: Self.noHeroSpecies
                 )
             }

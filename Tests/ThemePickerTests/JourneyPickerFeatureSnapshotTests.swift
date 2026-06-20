@@ -18,7 +18,7 @@ struct JourneyPickerFeatureSnapshotTests {
     func snapshot(variant: Variant, theme: Theme) {
         for device in DeviceConfig.allCases {
             let store = withDependencies {
-                $0.journeyRepository    = BundledJourneyRepository.shared
+                $0.journeyRepository    = BundledJourneyRepository()
                 $0.subscriptionService  = InertSubscriptionService()
             } operation: {
                 Store(
@@ -55,24 +55,24 @@ struct JourneyPickerFeatureSnapshotTests {
             switch self {
             case .freshwaterFreeNoSelection:
                 var state = JourneyPickerFeature.State(theme: .freshwater)
-                state.availableJourneys = BundledJourneyRepository.shared.journeys(in: .freshwater)
+                state.availableJourneys = BundledJourneyRepository().journeys(in: .freshwater)
                 state.$entitlement.withLock { $0 = .notSubscribed }
                 return state
             case .freshwaterFreeWithDriftSelected:
                 var state = JourneyPickerFeature.State(theme: .freshwater)
-                let journeys = BundledJourneyRepository.shared.journeys(in: .freshwater)
+                let journeys = BundledJourneyRepository().journeys(in: .freshwater)
                 state.availableJourneys = journeys
                 state.$entitlement.withLock { $0 = .notSubscribed }
                 state.selectedJourney = journeys.first { $0.id == BundledJourneyRepository.JourneyID.freshwaterDrift }
                 return state
             case .tropicalReefPremiumNoSelection:
                 var state = JourneyPickerFeature.State(theme: .tropicalReef)
-                state.availableJourneys = BundledJourneyRepository.shared.journeys(in: .tropicalReef)
+                state.availableJourneys = BundledJourneyRepository().journeys(in: .tropicalReef)
                 state.$entitlement.withLock { $0 = .lifetime }
                 return state
             case .deepSeaPremiumWithBioluminescentSelected:
                 var state = JourneyPickerFeature.State(theme: .deepSea)
-                let journeys = BundledJourneyRepository.shared.journeys(in: .deepSea)
+                let journeys = BundledJourneyRepository().journeys(in: .deepSea)
                 state.availableJourneys = journeys
                 state.$entitlement.withLock { $0 = .lifetime }
                 state.selectedJourney = journeys.first { $0.id == BundledJourneyRepository.JourneyID.bioluminescentDrift }

@@ -2644,7 +2644,6 @@ protocol HydrationRepository: Sendable {
 
 // MARK: - Implementation
 final class HydrationRepositoryImpl: HydrationRepository, @unchecked Sendable {
-    static let shared = HydrationRepositoryImpl()
     // ... in-memory or @Shared-backed storage
 }
 
@@ -2655,14 +2654,14 @@ extension DependencyValues {
         set { self[HydrationRepositoryKey.self] = newValue }
     }
     enum HydrationRepositoryKey: DependencyKey {
-        static let liveValue: any HydrationRepository = HydrationRepositoryImpl.shared
+        static let liveValue: any HydrationRepository = HydrationRepositoryImpl()
     }
 }
 ```
 
 **Conventions:**
 - One file per repository: `HydrationRepository.swift` contains the protocol, the impl, and the `DependencyValues` extension. Mock data lives in a same-file `extension HydrationRepositoryImpl { static var mockEntries: [...] }`.
-- The `liveValue` is a singleton `.shared`. Use `final class … @unchecked Sendable` while the backing store is an in-memory mock holding mutable state; flip to a `struct` once it is backed by `@Shared` / file storage / CloudKit.
+- The `liveValue` constructs the impl directly (`HydrationRepositoryImpl()`) — `DependencyKey.liveValue` is itself resolved once, so the dependency is effectively a single instance without a hand-rolled accessor. Use `final class … @unchecked Sendable` while the backing store is an in-memory mock holding mutable state; flip to a `struct` once it is backed by `@Shared` / file storage / CloudKit.
 - Methods take **plain Swift types** (`Date`, `Int`, `UUID`), never `Response`/`Request` types — those are mapper concerns.
 
 ### 10.2 Mapper
@@ -2675,7 +2674,6 @@ protocol ClientMapper: Sendable {
 }
 
 struct ClientMapperImpl: ClientMapper {
-    static let shared = ClientMapperImpl()
     func map(response: ClientResponse) -> Client { ... }
 }
 
@@ -2685,7 +2683,7 @@ extension DependencyValues {
         set { self[ClientMapperKey.self] = newValue }
     }
     enum ClientMapperKey: DependencyKey {
-        static let liveValue: any ClientMapper = ClientMapperImpl.shared
+        static let liveValue: any ClientMapper = ClientMapperImpl()
     }
 }
 ```
@@ -2712,7 +2710,6 @@ struct StoreKitSubscriptionService: SubscriptionService { ... }
 
 // Mock impl (used as liveValue during development)
 struct MockSubscriptionService: SubscriptionService {
-    static let shared = MockSubscriptionService()
     // ...
 }
 
@@ -2722,7 +2719,7 @@ extension DependencyValues {
         set { self[SubscriptionServiceKey.self] = newValue }
     }
     enum SubscriptionServiceKey: DependencyKey {
-        static let liveValue: any SubscriptionService = MockSubscriptionService.shared
+        static let liveValue: any SubscriptionService = MockSubscriptionService()
     }
 }
 ```
@@ -2763,7 +2760,7 @@ case .save:
 **Rules:**
 - **Capture state values into the closure** with `[amount = state.draftAmountML]` — never reference `state` inside `.run` (Swift 6 strict concurrency forbids it anyway).
 - **Wrap the throwing call in `Result { ... }`** and dispatch `.completion(.success/.failure(...))` — never let an effect silently swallow errors.
-- **Live values may default to mocks during development** and switch to real implementations near launch (e.g. `SubscriptionClientKey.liveValue = MockSubscriptionClient.shared` until you're ready to test against StoreKit Sandbox, then flip to `StoreKitSubscriptionClient()`).
+- **Live values may default to mocks during development** and switch to real implementations near launch (e.g. `SubscriptionClientKey.liveValue = MockSubscriptionClient()` until you're ready to test against StoreKit Sandbox, then flip to `StoreKitSubscriptionClient()`).
 
 ### 10.5 Test overrides
 

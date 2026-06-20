@@ -53,7 +53,7 @@ struct TankFeatureTests {
         // seeds its selection with `JourneyRepository.defaultJourney(for:)`,
         // so the test passes the same default in here to lock the
         // tank → journey wiring contract for the canonical flow.
-        let freshwaterDrift = BundledJourneyRepository.shared.defaultJourney(for: .freshwater)
+        let freshwaterDrift = BundledJourneyRepository().defaultJourney(for: .freshwater)
 
         await store.send(.newTankConfirmed(
             theme: .freshwater,
@@ -825,7 +825,7 @@ extension TankFeatureTests {
             // `journeyRepository.defaultJourney(for:)` — but tests still
             // wire the bundled live impl because the test itself looks up
             // the canonical default to construct the payload.
-            $0.journeyRepository    = BundledJourneyRepository.shared
+            $0.journeyRepository    = BundledJourneyRepository()
             // Empty-provider impl so the `.analytics` modifier's `.run`
             // completes immediately. `InertAnalyticsService` suspends
             // forever, which leaves every tracked action in-flight and

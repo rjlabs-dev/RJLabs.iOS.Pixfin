@@ -146,7 +146,7 @@ public struct UnimplementedSpeciesRepository: SpeciesRepository {
 
 /// Synchronous repo, so there's no Inert variant — Inert is for async work
 /// that should suspend forever. Tests that need a working journey lookup
-/// override with `BundledJourneyRepository.shared` (the live impl); tests
+/// override with `BundledJourneyRepository()` (the live impl); tests
 /// that should NOT touch the catalog use this Unimplemented variant to fail
 /// loudly if any rendering code accidentally asks for journey data.
 ///

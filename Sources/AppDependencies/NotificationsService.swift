@@ -131,8 +131,6 @@ public struct NotificationsServiceImpl: NotificationsService {
 /// can't reset. Release compiles the real `UNUserNotificationCenter`-backed impl.
 public struct MockNotificationsService: NotificationsService {
 
-    public static let shared = MockNotificationsService()
-
     public init() {}
 
     public func requestAuthorization() async throws -> Bool { true }
@@ -171,7 +169,7 @@ extension DependencyValues {
         // Dev: fully in-memory, no UNUserNotificationCenter, no system permission
         // dialog. Mirrors the HealthKit mock so the onboarding permission flow is
         // deterministic in dev + UI tests. Release builds compile the real impl.
-        public static let liveValue: any NotificationsService & Sendable = MockNotificationsService.shared
+        public static let liveValue: any NotificationsService & Sendable = MockNotificationsService()
         #else
         public static let liveValue: any NotificationsService & Sendable = NotificationsServiceImpl()
         #endif

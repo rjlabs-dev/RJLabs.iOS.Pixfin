@@ -64,8 +64,6 @@ private func markEntitlementResolved() {
 
 public final class SubscriptionServiceImpl: SubscriptionService {
 
-    public static let shared = SubscriptionServiceImpl()
-
     // Last entitlement proven by a verified transaction handled in this
     // process — a completed purchase, or a renewal/revocation delivered
     // through `Transaction.updates`. `Transaction.currentEntitlements` can
@@ -349,19 +347,17 @@ extension DependencyValues {
         // resolve products through the scheme's StoreKit Configuration
         // (App/Pixfin.storekit); flip tiers there via purchases and
         // Xcode's Debug > StoreKit > Manage Transactions.
-        public static let liveValue: any SubscriptionService & Sendable = SubscriptionServiceImpl.shared
+        public static let liveValue: any SubscriptionService & Sendable = SubscriptionServiceImpl()
 
         // SwiftUI previews stay off StoreKit — no .storekit configuration is
         // attached to a preview, so the real impl would just show empty/failed
         // product loads. Free tier is the state the paywall is designed
         // against.
-        public static let previewValue: any SubscriptionService & Sendable = MockSubscriptionServiceFreeTier.shared
+        public static let previewValue: any SubscriptionService & Sendable = MockSubscriptionServiceFreeTier()
     }
 }
 
 public struct MockSubscriptionServiceFreeTier: SubscriptionService {
-
-    public static let shared = MockSubscriptionServiceFreeTier()
 
     public init() {}
 
@@ -385,8 +381,6 @@ public struct MockSubscriptionServiceFreeTier: SubscriptionService {
 
 public struct MockSubscriptionServicePaidLifetimeTier: SubscriptionService {
 
-    public static let shared = MockSubscriptionServicePaidLifetimeTier()
-
     public init() {}
 
     public func currentEntitlement() async -> Entitlement { published(.lifetime) }
@@ -405,8 +399,6 @@ public struct MockSubscriptionServicePaidLifetimeTier: SubscriptionService {
 }
 
 public struct MockSubscriptionServicePaidYearlyTier: SubscriptionService {
-
-    public static let shared = MockSubscriptionServicePaidYearlyTier()
 
     public init() {}
 
@@ -450,8 +442,6 @@ public struct MockSubscriptionServicePaidYearlyTier: SubscriptionService {
 }
 
 public struct MockSubscriptionServicePaidMonthlyTier: SubscriptionService {
-
-    public static let shared = MockSubscriptionServicePaidMonthlyTier()
 
     public init() {}
 
@@ -500,8 +490,6 @@ public struct MockSubscriptionServicePaidMonthlyTier: SubscriptionService {
 /// launch flag); `purchase` also grants premium so the mock stays internally consistent.
 public struct MockSubscriptionServiceRestoreToPremium: SubscriptionService {
 
-    public static let shared = MockSubscriptionServiceRestoreToPremium()
-
     public init() {}
 
     public func currentEntitlement() async -> Entitlement { published(.notSubscribed) }
@@ -531,8 +519,6 @@ public struct MockSubscriptionServiceRestoreToPremium: SubscriptionService {
 /// dismiss. XCUITest-only (the `failingPurchaseSubscriptionMock` launch flag).
 public struct MockSubscriptionServiceFailingPurchase: SubscriptionService {
 
-    public static let shared = MockSubscriptionServiceFailingPurchase()
-
     public init() {}
 
     public func currentEntitlement() async -> Entitlement { published(.notSubscribed) }
@@ -560,8 +546,6 @@ public struct MockSubscriptionServiceFailingPurchase: SubscriptionService {
 /// silently recover before the test observes the failure. Recovery on a succeeding re-fetch is
 /// covered deterministically by the `PaywallFeature` reducer test instead.
 public struct MockSubscriptionServiceFailingProductLoad: SubscriptionService {
-
-    public static let shared = MockSubscriptionServiceFailingProductLoad()
 
     public init() {}
 

@@ -96,11 +96,11 @@ struct SpeciesPickerFeatureSnapshotTests {
         var label: String { rawValue }
 
         private static func species(_ theme: SpeciesTheme) -> [Species] {
-            BundledSpeciesRepository.shared.species(in: theme)
+            BundledSpeciesRepository().species(in: theme)
         }
 
         private static func journey(_ theme: SpeciesTheme) -> Journey {
-            BundledJourneyRepository.shared.defaultJourney(for: theme)
+            BundledJourneyRepository().defaultJourney(for: theme)
         }
     }
 }

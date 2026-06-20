@@ -18,7 +18,7 @@ struct EncyclopediaFeatureSnapshotTests {
     func snapshot(variant: Variant, theme: Theme) {
         for device in DeviceConfig.allCases {
             let store = withDependencies {
-                $0.speciesRepository = BundledSpeciesRepository.shared
+                $0.speciesRepository = BundledSpeciesRepository()
                 $0.subscriptionService = InertSubscriptionService()
             } operation: {
                 Store(
@@ -52,7 +52,7 @@ struct EncyclopediaFeatureSnapshotTests {
         var state: EncyclopediaFeature.State {
             var state = EncyclopediaFeature.State()
             state.sectionsByTheme = Dictionary(
-                grouping: BundledSpeciesRepository.shared.allSpecies(),
+                grouping: BundledSpeciesRepository().allSpecies(),
                 by: \.theme
             )
             switch self {
@@ -102,11 +102,11 @@ struct EncyclopediaSpeciesDetailSnapshotTests {
         var species: Species {
             switch self {
             case .freshwaterGoldfish:
-                return BundledSpeciesRepository.shared.species(id: "goldfish")!
+                return BundledSpeciesRepository().species(id: "goldfish")!
             case .tropicalReefOctopus:
-                return BundledSpeciesRepository.shared.species(id: "octopus")!
+                return BundledSpeciesRepository().species(id: "octopus")!
             case .deepSeaJellyfish:
-                return BundledSpeciesRepository.shared.species(id: "jellyfish")!
+                return BundledSpeciesRepository().species(id: "jellyfish")!
             }
         }
 

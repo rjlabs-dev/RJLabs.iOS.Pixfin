@@ -105,7 +105,7 @@ extension TankWidgetSnapshotTests {
         day: Int,
         completed: Bool
     ) -> WatchTankSnapshot {
-        let goldfish = BundledSpeciesRepository.shared.species(id: "goldfish")!
+        let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
         let tank = Tank(
             id: UUID(uuidString: "00000000-0000-0000-0000-0000000000AA")!,
             startedAt: Date(timeIntervalSince1970: 0),

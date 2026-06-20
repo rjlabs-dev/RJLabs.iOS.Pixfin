@@ -12,8 +12,6 @@ import Models
 /// pills (no composite sum).
 public struct MockGalleryStatsRepository: GalleryStatsRepository, Sendable {
 
-    public static let shared = MockGalleryStatsRepository()
-
     public static let stats = GalleryStats(
         lifetimeSteps: 487_000,
         lifetimeWaterLogs: 142,

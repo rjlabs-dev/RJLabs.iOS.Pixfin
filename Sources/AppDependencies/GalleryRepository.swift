@@ -56,8 +56,6 @@ extension DependencyValues {
 /// are deterministic across runs.
 public final class MockGalleryRepository: GalleryRepository, Sendable {
 
-    public static let shared = MockGalleryRepository()
-
     /// Anchor: 2026-05-01 00:00 UTC. All seed records' `completedAt` /
     /// `startedAt` are derived from this anchor by integer-day offsets.
     private static let anchor = Date(timeIntervalSince1970: 1_778_025_600)
@@ -265,7 +263,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         let startedAt = completedAt.addingTimeInterval(-Double(daysToComplete) * secondsPerDay)
         // Force-unwrap is safe: the seed reaches into `BundledSpeciesRepository`'s
         // canonical catalog by id, and these ids are pinned in the catalog.
-        let species = BundledSpeciesRepository.shared.species(id: speciesID)!
+        let species = BundledSpeciesRepository().species(id: speciesID)!
         return GalleryRecord(
             id: UUID(uuidString: id)!,
             tankID: UUID(uuidString: tankID)!,

@@ -20,11 +20,11 @@ struct TankNavigationStackFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
 
-    private static let freshwaterDrift = BundledJourneyRepository.shared
+    private static let freshwaterDrift = BundledJourneyRepository()
         .defaultJourney(for: .freshwater)
-    private static let tropicalReefSwim = BundledJourneyRepository.shared
+    private static let tropicalReefSwim = BundledJourneyRepository()
         .defaultJourney(for: .tropicalReef)
-    private static let goldfish = BundledSpeciesRepository.shared
+    private static let goldfish = BundledSpeciesRepository()
         .species(in: .freshwater)[0]
 
     private static func makeStore(
@@ -40,7 +40,7 @@ struct TankNavigationStackFeatureTests {
             $0.reviewPromptService  = InertReviewPromptService()
             $0.hapticsService       = InertHapticsService()
             $0.speciesRepository    = UnimplementedSpeciesRepository()
-            $0.journeyRepository    = BundledJourneyRepository.shared
+            $0.journeyRepository    = BundledJourneyRepository()
             // Empty-provider impl so the composed features' `.analytics`
             // `.run` completes immediately (InertAnalyticsService suspends
             // forever and would leave effects in-flight).

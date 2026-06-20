@@ -19,7 +19,7 @@ struct CreatureDetailSnapshotTests {
     /// Pulled from the bundled species catalog by id so the sprite resolver
     /// finds a real asset rather than falling through to the SF Symbol.
     private static let tank: Tank = {
-        let species = BundledSpeciesRepository.shared.species(id: "goldfish")!
+        let species = BundledSpeciesRepository().species(id: "goldfish")!
         // The snapshot view takes `waterLogsSoFar` directly (see below), so the
         // tank needs no water logs — water lives in the lifetime log now.
         return Tank(

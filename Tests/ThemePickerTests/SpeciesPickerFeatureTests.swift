@@ -13,10 +13,10 @@ struct SpeciesPickerFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
 
-    private static let freshwaterJourney = BundledJourneyRepository.shared
+    private static let freshwaterJourney = BundledJourneyRepository()
         .defaultJourney(for: .freshwater)
 
-    private static let freshwaterSpecies = BundledSpeciesRepository.shared
+    private static let freshwaterSpecies = BundledSpeciesRepository()
         .species(in: .freshwater)
 
     // MARK: - onLoad: loads species AND preselects the first one
@@ -32,7 +32,7 @@ struct SpeciesPickerFeatureTests {
         ) {
             SpeciesPickerFeature()
         } withDependencies: {
-            $0.speciesRepository = BundledSpeciesRepository.shared
+            $0.speciesRepository = BundledSpeciesRepository()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 

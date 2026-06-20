@@ -39,8 +39,6 @@ public protocol HydrationRepository: Sendable {
 /// isolation is needed to satisfy the `Sendable` protocol.
 public struct HydrationRepositoryImpl: HydrationRepository {
 
-    public static let shared = HydrationRepositoryImpl()
-
     @Shared(.hydrationLog) private var log: [HydrationEntry]
 
     public init() {}
@@ -92,8 +90,6 @@ public struct HydrationRepositoryImpl: HydrationRepository {
 // MARK: - Mock (memory-based, no persistence)
 
 public final class MockHydrationRepository: HydrationRepository, Sendable {
-
-    public static let shared = MockHydrationRepository()
 
     private let storage = Mutex<[HydrationEntry]>([])
 
@@ -206,6 +202,6 @@ extension DependencyValues {
     public enum HydrationRepositoryKey: DependencyKey {
         // Durable `@Shared(.hydrationLog)`-backed store (App Group fileStorage
         // today, CloudKit-mirrored when sync lands) in every configuration.
-        public static let liveValue: any HydrationRepository & Sendable = HydrationRepositoryImpl.shared
+        public static let liveValue: any HydrationRepository & Sendable = HydrationRepositoryImpl()
     }
 }

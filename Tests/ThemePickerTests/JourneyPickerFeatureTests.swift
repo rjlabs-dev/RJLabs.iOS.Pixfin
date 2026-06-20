@@ -21,11 +21,11 @@ struct JourneyPickerFeatureTests {
         let store = TestStore(initialState: JourneyPickerFeature.State(theme: .freshwater)) {
             JourneyPickerFeature()
         } withDependencies: {
-            $0.journeyRepository = BundledJourneyRepository.shared
+            $0.journeyRepository = BundledJourneyRepository()
             $0.analyticsService  = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        let freshwaterJourneys = BundledJourneyRepository.shared.journeys(in: .freshwater)
+        let freshwaterJourneys = BundledJourneyRepository().journeys(in: .freshwater)
         #expect(freshwaterJourneys.count == 2)
 
         await store.send(.onLoad) {
@@ -54,11 +54,11 @@ struct JourneyPickerFeatureTests {
         let store = TestStore(initialState: initial) {
             JourneyPickerFeature()
         } withDependencies: {
-            $0.journeyRepository = BundledJourneyRepository.shared
+            $0.journeyRepository = BundledJourneyRepository()
             $0.analyticsService  = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        let tropicalReefJourneys = BundledJourneyRepository.shared.journeys(in: .tropicalReef)
+        let tropicalReefJourneys = BundledJourneyRepository().journeys(in: .tropicalReef)
         #expect(tropicalReefJourneys.count == 3)
         #expect(tropicalReefJourneys.contains { $0.id == BundledJourneyRepository.JourneyID.moonlitReef })
 
@@ -87,7 +87,7 @@ struct JourneyPickerFeatureTests {
     @Test("journeyTapped(freshwater-drift) selects regardless of entitlement; tracks selected with isPremium=false")
     func journeyTappedFreshwaterDriftAsFreeUserSelects() async {
         let recorder = RecordingAnalyticsProvider()
-        let drift = BundledJourneyRepository.shared.defaultJourney(for: .freshwater)
+        let drift = BundledJourneyRepository().defaultJourney(for: .freshwater)
         let store = TestStore(initialState: JourneyPickerFeature.State(theme: .freshwater)) {
             JourneyPickerFeature()
         } withDependencies: {
@@ -118,7 +118,7 @@ struct JourneyPickerFeatureTests {
     @Test("journeyTapped(tropical-reef-swim) when free → no selection, delegate(.subscribePromptTapped); tracks locked")
     func journeyTappedTropicalReefSwimWhenFreeEmitsDelegate() async {
         let recorder = RecordingAnalyticsProvider()
-        let swim = BundledJourneyRepository.shared.defaultJourney(for: .tropicalReef)
+        let swim = BundledJourneyRepository().defaultJourney(for: .tropicalReef)
         let store = TestStore(initialState: JourneyPickerFeature.State(theme: .tropicalReef)) {
             JourneyPickerFeature()
         } withDependencies: {
@@ -147,8 +147,8 @@ struct JourneyPickerFeatureTests {
     @Test("journeyTapped(deep-sea-descent) when premium selects; tracks selected with isPremium=true")
     func journeyTappedDeepSeaDescentWhenPremiumSelects() async {
         let recorder = RecordingAnalyticsProvider()
-        let descent = BundledJourneyRepository.shared.defaultJourney(for: .deepSea)
-        let deepSeaJourneys = BundledJourneyRepository.shared.journeys(in: .deepSea)
+        let descent = BundledJourneyRepository().defaultJourney(for: .deepSea)
+        let deepSeaJourneys = BundledJourneyRepository().journeys(in: .deepSea)
         #expect(deepSeaJourneys.count == 3)
         #expect(deepSeaJourneys.contains { $0.id == BundledJourneyRepository.JourneyID.marineSnow })
         let initial = JourneyPickerFeature.State(theme: .deepSea)
@@ -183,7 +183,7 @@ struct JourneyPickerFeatureTests {
     @Test("re-tapping a different journey replaces selection; tracks selected each time")
     func reTappingSwitchesSelection() async {
         let recorder = RecordingAnalyticsProvider()
-        let freshwaterJourneys = BundledJourneyRepository.shared.journeys(in: .freshwater)
+        let freshwaterJourneys = BundledJourneyRepository().journeys(in: .freshwater)
         #expect(freshwaterJourneys.count >= 2)
         let drift = freshwaterJourneys[0]
         let pond = freshwaterJourneys[1]
@@ -219,7 +219,7 @@ struct JourneyPickerFeatureTests {
     @Test("continueTapped with selection emits delegate(.journeySelected); tracks continued")
     func continueTappedWithSelectionEmitsDelegate() async {
         let recorder = RecordingAnalyticsProvider()
-        let drift = BundledJourneyRepository.shared.defaultJourney(for: .freshwater)
+        let drift = BundledJourneyRepository().defaultJourney(for: .freshwater)
         var initial = JourneyPickerFeature.State(theme: .freshwater)
         initial.selectedJourney = drift
         let store = TestStore(initialState: initial) {

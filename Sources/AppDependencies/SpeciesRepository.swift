@@ -10,8 +10,6 @@ public protocol SpeciesRepository: Sendable {
 
 public struct BundledSpeciesRepository: SpeciesRepository {
 
-    public static let shared = BundledSpeciesRepository()
-
     public init() {}
 
     public func allSpecies() -> [Species] { Self.catalog }
@@ -284,6 +282,6 @@ extension DependencyValues {
     }
 
     public enum SpeciesRepositoryKey: DependencyKey {
-        public static let liveValue: any SpeciesRepository & Sendable = BundledSpeciesRepository.shared
+        public static let liveValue: any SpeciesRepository & Sendable = BundledSpeciesRepository()
     }
 }

@@ -272,7 +272,7 @@ extension WatchAppFeatureTests {
         )
     }
 
-    fileprivate static let goldfish = BundledSpeciesRepository.shared.species(id: "goldfish")!
+    fileprivate static let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
 
     /// A goldfish tank at a stage controlled by `logs` — the water bar IS the
     /// growth bar, and at tank-ordinal 1 the budget is 15 logs over 4 segments,

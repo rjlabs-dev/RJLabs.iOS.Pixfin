@@ -13,10 +13,10 @@ struct CreatureNamingFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
 
-    private static let journey = BundledJourneyRepository.shared
+    private static let journey = BundledJourneyRepository()
         .defaultJourney(for: .freshwater)
 
-    private static let goldfish = BundledSpeciesRepository.shared
+    private static let goldfish = BundledSpeciesRepository()
         .species(in: .freshwater)[0]
 
     private static func makeState(name: String? = nil) -> CreatureNamingFeature.State {

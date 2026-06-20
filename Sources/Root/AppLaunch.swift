@@ -63,20 +63,20 @@ public enum AppLaunch {
             // service would re-derive the simulator's empty `currentEntitlements`, clobbering the
             // seeded entitlement.
             if UITestLaunchArgument.premiumEntitlement.isEnabled {
-                $0.subscriptionService = MockSubscriptionServicePaidLifetimeTier.shared
+                $0.subscriptionService = MockSubscriptionServicePaidLifetimeTier()
             } else if UITestLaunchArgument.freeTierSubscriptionMock.isEnabled {
                 // Free-tier mock whose `purchase` completes in-process (no StoreKit sheet).
-                $0.subscriptionService = MockSubscriptionServiceFreeTier.shared
+                $0.subscriptionService = MockSubscriptionServiceFreeTier()
             } else if UITestLaunchArgument.restorePremiumSubscriptionMock.isEnabled {
                 // Free-tier mock whose `restorePurchases` recovers premium in-process.
-                $0.subscriptionService = MockSubscriptionServiceRestoreToPremium.shared
+                $0.subscriptionService = MockSubscriptionServiceRestoreToPremium()
             } else if UITestLaunchArgument.failingPurchaseSubscriptionMock.isEnabled {
                 // Mock whose `purchase` always throws — the paywall purchase-failure path.
-                $0.subscriptionService = MockSubscriptionServiceFailingPurchase.shared
+                $0.subscriptionService = MockSubscriptionServiceFailingPurchase()
             } else if UITestLaunchArgument.failingProductLoadSubscriptionMock.isEnabled {
                 // Mock whose price fetch fails once then recovers — the paywall price-load
                 // failure → retry path.
-                $0.subscriptionService = MockSubscriptionServiceFailingProductLoad.shared
+                $0.subscriptionService = MockSubscriptionServiceFailingProductLoad()
             }
         }
     }
@@ -114,7 +114,7 @@ public enum AppLaunch {
             // Steps at the tank-#1 terminal (5/5). Set the shared counter AND the mock so
             // HealthSync's observer re-derives the same value rather than overwriting it toward 0.
             Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 50_000 }
-            MockHealthKitService.shared.setSteps(50_000)
+            MockHealthKitService.setSteps(50_000)
         }
         // Mock the WaterLog history with 3 entries dated now (reminders already start empty from
         // the reset above, so the Reminders list is deterministic).
@@ -171,8 +171,8 @@ public enum AppLaunch {
     /// the journey's). Returns nil only if the betta species isn't in the bundled
     /// catalog (never in practice — defensive).
     private static func seededActiveTank() -> Tank? {
-        guard let species = BundledSpeciesRepository.shared.species(id: "betta") else { return nil }
-        let journey = BundledJourneyRepository.shared.defaultJourney(for: .freshwater)
+        guard let species = BundledSpeciesRepository().species(id: "betta") else { return nil }
+        let journey = BundledJourneyRepository().defaultJourney(for: .freshwater)
         return Tank(
             startedAt: .init(),
             tankStartStepsSnapshot: 0,
@@ -190,8 +190,8 @@ public enum AppLaunch {
     /// seeded 50k steps (terminal steps segment), that final log trips the AND-gate and completes
     /// the tank. Returns nil only if the betta species isn't bundled (never in practice).
     private static func seededNearCompleteTank() -> (tank: Tank, logs: [HydrationEntry])? {
-        guard let species = BundledSpeciesRepository.shared.species(id: "betta") else { return nil }
-        let journey = BundledJourneyRepository.shared.defaultJourney(for: .freshwater)
+        guard let species = BundledSpeciesRepository().species(id: "betta") else { return nil }
+        let journey = BundledJourneyRepository().defaultJourney(for: .freshwater)
         let now = Date()
         // 14 of the 15-log budget already logged. Water logs live in the lifetime
         // hydration log; the per-tank bar derives from entries logged at/after the

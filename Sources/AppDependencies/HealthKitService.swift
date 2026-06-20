@@ -264,22 +264,24 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
 /// `setSteps(_:)`.
 public final class MockHealthKitService: HealthKitService, Sendable {
 
-    public static let shared = MockHealthKitService()
-
-    private let steps = Mutex<Int>(0)
-    private let waterWriteCount = Mutex<Int>(0)
+    // Process-wide mock state (formerly instance state behind a `static let
+    // shared`). Static so a fresh `MockHealthKitService()` — the DEBUG liveValue
+    // — and the launch-time `setSteps(_:)` seed reach the same store with no
+    // singleton.
+    private static let steps = Mutex<Int>(0)
+    private static let waterWriteCount = Mutex<Int>(0)
 
     public init() {}
 
     /// Dev/test seed — sets the in-memory cumulative step count. The next
     /// `cumulativeSteps` / `stepUpdates` reflects it.
-    public func setSteps(_ count: Int) {
+    public static func setSteps(_ count: Int) {
         steps.withLock { $0 = count }
     }
 
     /// Count of `writeWater(on:)` calls — lets tests assert the
     /// water-mirror path without touching HealthKit.
-    public var writtenWaterSamples: Int {
+    public static var writtenWaterSamples: Int {
         waterWriteCount.withLock { $0 }
     }
 
@@ -294,11 +296,11 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     }
 
     public func cumulativeSteps(since startDate: Date) async throws -> Int {
-        steps.withLock { $0 }
+        Self.steps.withLock { $0 }
     }
 
     public func writeWater(on date: Date) async throws {
-        waterWriteCount.withLock { $0 += 1 }
+        Self.waterWriteCount.withLock { $0 += 1 }
     }
 
     /// Mock semantics: the in-memory store carries a single cumulative
@@ -310,7 +312,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// `(to - from) / 1 day` exactly, mirroring the live impl's contract.
     public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
         let calendar = Calendar.current
-        let total = steps.withLock { $0 }
+        let total = Self.steps.withLock { $0 }
         let todayStart = calendar.startOfDay(for: Date())
         var counts: [DayCount] = []
         var cursor = from
@@ -350,7 +352,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     }
 
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
-        let current = steps.withLock { $0 }
+        let current = Self.steps.withLock { $0 }
         return AsyncStream { continuation in
             continuation.yield(current)
             continuation.finish()
@@ -487,7 +489,7 @@ extension DependencyValues {
         // generates persist through `@Shared(.currentLifetimeSteps)` like in
         // any other build. Release builds compile the real HealthKit-backed
         // impl.
-        public static let liveValue: any HealthKitService & Sendable = MockHealthKitService.shared
+        public static let liveValue: any HealthKitService & Sendable = MockHealthKitService()
         #else
         public static let liveValue: any HealthKitService & Sendable = HealthKitServiceImpl()
         #endif

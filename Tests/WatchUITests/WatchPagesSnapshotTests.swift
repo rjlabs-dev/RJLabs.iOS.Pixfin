@@ -129,7 +129,7 @@ extension WatchPagesSnapshotTests {
     /// tank data — so its layout is identical to the old tankless fixture; this
     /// just satisfies the log page's no-tank guard.
     nonisolated static func loggableSnapshot(today: Int) -> WatchTankSnapshot {
-        let goldfish = BundledSpeciesRepository.shared.species(id: "goldfish")!
+        let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
         let tank = Tank(
             id: UUID(uuidString: "00000000-0000-0000-0000-0000000000AA")!,
             startedAt: Date(timeIntervalSince1970: 0),
@@ -155,7 +155,7 @@ extension WatchPagesSnapshotTests {
     }
 
     nonisolated static var activeSnapshot: WatchTankSnapshot {
-        let goldfish = BundledSpeciesRepository.shared.species(id: "goldfish")!
+        let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
         let tank = Tank(
             id: UUID(uuidString: "00000000-0000-0000-0000-0000000000AA")!,
             startedAt: Date(timeIntervalSince1970: 0),

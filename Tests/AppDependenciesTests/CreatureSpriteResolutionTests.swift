@@ -26,7 +26,7 @@ struct CreatureSpriteResolutionTests {
 
     @Test("every shipped bundled species resolves a sprite for every growth stage")
     func shippedBundledSpeciesResolveEveryStage() {
-        let shipped = BundledSpeciesRepository.shared.allSpecies()
+        let shipped = BundledSpeciesRepository().allSpecies()
             .filter { Self.shippedSpeciesIDs.contains($0.id) }
 
         // Guards against the shipped-id list drifting out of sync with the

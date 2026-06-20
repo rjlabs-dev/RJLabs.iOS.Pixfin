@@ -46,8 +46,6 @@ public protocol JourneyRepository: Sendable {
 
 public struct BundledJourneyRepository: JourneyRepository {
 
-    public static let shared = BundledJourneyRepository()
-
     public init() {}
 
     public func allJourneys() -> [Journey] { Self.catalog }
@@ -321,7 +319,7 @@ extension DependencyValues {
     }
 
     public enum JourneyRepositoryKey: DependencyKey {
-        public static let liveValue: any JourneyRepository & Sendable = BundledJourneyRepository.shared
+        public static let liveValue: any JourneyRepository & Sendable = BundledJourneyRepository()
         /// Tests use the bundled catalog by default because the journey
         /// catalog is pure read-only data — no I/O, no side effects, no
         /// async work. Tests that need to assert "no journey access
@@ -331,7 +329,7 @@ extension DependencyValues {
         /// testValue" runtime warning and TCA's `TestStore` treats that
         /// warning as a test failure.
         public static var testValue: any JourneyRepository & Sendable {
-            BundledJourneyRepository.shared
+            BundledJourneyRepository()
         }
     }
 }

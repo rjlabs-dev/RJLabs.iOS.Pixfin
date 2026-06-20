@@ -46,8 +46,6 @@ public protocol CloudSyncService: Sendable {
 
 public final class CloudKitSyncService: CloudSyncService, @unchecked Sendable {
 
-    public static let shared = CloudKitSyncService()
-
     /// Must match `com.apple.developer.icloud-container-identifiers` in the
     /// app's `.entitlements`.
     public static let containerID = "iCloud.app.rjlabs.pixfin"
@@ -133,7 +131,7 @@ extension DependencyValues {
         // the `.noAccount` check below.
         public static let liveValue: any CloudSyncService & Sendable = NoopCloudSyncService()
         #else
-        public static let liveValue: any CloudSyncService & Sendable = CloudKitSyncService.shared
+        public static let liveValue: any CloudSyncService & Sendable = CloudKitSyncService()
         #endif
         public static let testValue: any CloudSyncService & Sendable = NoopCloudSyncService()
     }
