@@ -43,7 +43,7 @@ public struct CreatureDetailFeature {
         /// the same stage the scene is showing — derived from
         /// `CreatureSimulationFeature.State.stageIndex`, which is the
         /// canonical projection of `waterSegment → stage`. Computing it
-        /// here from `tank.waterLogs.count` alone would be wrong because
+        /// here from the raw water-log count alone would be wrong because
         /// the stage cadence depends on `tankOrdinal`'s water budget, not
         /// raw log count.
         public let stageIndex: Int
@@ -62,17 +62,25 @@ public struct CreatureDetailFeature {
         /// (`currentLifetimeSteps - tank.tankStartStepsSnapshot`).
         @Shared public var lifetimeSteps: Int
 
+        /// Lifetime hydration log — the single source of truth for water logs.
+        /// The per-tank water stat derives from the entries logged at or after
+        /// this tank's `startedAt`, mirroring how `lifetimeSteps` drives the
+        /// steps stat.
+        @Shared public var hydrationLog: [HydrationEntry]
+
         public init(
             tank: Tank,
             stageIndex: Int = 0,
             sharedTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
-            lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps)
+            lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
+            hydrationLog: Shared<[HydrationEntry]> = Shared(wrappedValue: [], .hydrationLog)
         ) {
             self.tank = tank
             self.stageIndex = stageIndex
             self.draftName = tank.companionName
             self._sharedTank = sharedTank
             self._lifetimeSteps = lifetimeSteps
+            self._hydrationLog = hydrationLog
         }
 
         /// Per-tank step delta, clamped to ≥ 0 — defensive against a stale
@@ -80,8 +88,11 @@ public struct CreatureDetailFeature {
         /// reset).
         public var stepsSoFar: Int { max(0, lifetimeSteps - tank.tankStartStepsSnapshot) }
 
-        /// Per-tank water-log count.
-        public var waterLogsSoFar: Int { tank.waterLogs.count }
+        /// Per-tank water-log count — entries in the lifetime hydration log
+        /// logged at or after this tank's `startedAt`.
+        public var waterLogsSoFar: Int {
+            hydrationLog.filter { $0.loggedAt >= tank.startedAt }.count
+        }
 
         /// Calendar-days elapsed since the tank started, given `now`. Counts
         /// calendar transitions rather than 24-hour buckets, so a tank

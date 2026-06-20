@@ -28,8 +28,9 @@ public struct TankWidgetEntry: TimelineEntry, Sendable {
 /// The timeline is two entries — now and the next local midnight — so the day
 /// counter and today's count roll over without a push; the app reloads on every
 /// change, so the common case is reload-driven with the midnight entry as the
-/// only scheduled fallback. Each entry re-derives the date-dependent fields
-/// (`dayNumber`, `todayWaterCount`) from the stored tank for that entry's date.
+/// only scheduled fallback. Each entry recomputes `dayNumber` for its date and
+/// resets `todayWaterCount` to 0 once the date rolls past the snapshot's day; the
+/// per-tank cumulative `tankWaterLogCount` (the bar) is carried forward unchanged.
 public struct TankWidgetProvider: TimelineProvider {
 
     public init() {}
@@ -39,9 +40,17 @@ public struct TankWidgetProvider: TimelineProvider {
     /// recomputed for `date` so a future-dated entry advances at midnight.
     private func entry(at date: Date) -> TankWidgetEntry {
         let stored = WidgetSnapshotStore.load() ?? .empty
+        // The per-tank cumulative count is fixed across the timeline (the user
+        // isn't logging while a future entry renders), so carry it forward;
+        // today's count resets to 0 once `date` rolls past the day the phone
+        // built the snapshot. The phone computes both from the lifetime log,
+        // which the widget process doesn't read.
+        let sameDay = Calendar.current.isDate(date, inSameDayAs: stored.generatedAt)
         let snapshot = WatchTankSnapshot.make(
             tank: stored.tank,
             currentLifetimeSteps: stored.currentLifetimeSteps,
+            tankWaterLogCount: stored.tankWaterLogCount,
+            todayWaterCount: sameDay ? stored.todayWaterCount : 0,
             creaturesRaised: stored.creaturesRaised,
             daysActive: stored.daysActive,
             now: date

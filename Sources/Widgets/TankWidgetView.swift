@@ -317,7 +317,7 @@ struct TankWidgetView: View {
     private var metrics: Metrics? {
         guard let tank = entry.snapshot.tank else { return nil }
         let waterSegment = ProgressionBudgets.waterSegment(
-            logCount: tank.waterLogs.count,
+            logCount: entry.snapshot.tankWaterLogCount,
             tankOrdinal: tank.tankOrdinal,
             segmentsPerBar: tank.waterSegmentsPerBar
         )
@@ -342,7 +342,7 @@ struct TankWidgetView: View {
             todayWaterCount: entry.snapshot.todayWaterCount,
             waterFraction: Double(waterSegment) / Double(max(1, tank.waterSegmentsPerBar)),
             stepsFraction: Double(stepsSegment) / Double(max(1, tank.stepsSegmentsPerBar)),
-            waterTrailing: "\(tank.waterLogs.count)/\(waterBudget)",
+            waterTrailing: "\(entry.snapshot.tankWaterLogCount)/\(waterBudget)",
             stepsTrailing: "\(stepDelta.formatted(.number.notation(.compactName)))/\(stepsBudget.formatted(.number.notation(.compactName)))",
             theme: tank.companionSpecies.theme,
             isCompleted: tank.isCompleted

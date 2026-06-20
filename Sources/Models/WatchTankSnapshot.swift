@@ -22,8 +22,16 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
     /// mirroring `TankFeature`.
     public var currentLifetimeSteps: Int
 
+    /// Per-tank cumulative water-log count — logs recorded at or after the
+    /// active tank's `startedAt`. Computed phone-side from the lifetime
+    /// hydration log (which doesn't cross the device boundary), so the watch
+    /// and widget derive the water bar + creature stage from it via
+    /// `ProgressionBudgets`, exactly as the phone does. The steps side rides
+    /// along the same way via `currentLifetimeSteps`.
+    public var tankWaterLogCount: Int
+
     /// Count of water logs recorded today — drives the watch's water page
-    /// "today" readout (the bar itself comes from `tank.waterLogs`).
+    /// "today" readout (the bar comes from `tankWaterLogCount`).
     public var todayWaterCount: Int
 
     /// 1-based day counter for the active tank (`0` when there's no tank),
@@ -43,6 +51,7 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
     public init(
         tank: Tank?,
         currentLifetimeSteps: Int,
+        tankWaterLogCount: Int,
         todayWaterCount: Int,
         dayNumber: Int,
         creaturesRaised: Int,
@@ -51,6 +60,7 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
     ) {
         self.tank = tank
         self.currentLifetimeSteps = currentLifetimeSteps
+        self.tankWaterLogCount = tankWaterLogCount
         self.todayWaterCount = todayWaterCount
         self.dayNumber = dayNumber
         self.creaturesRaised = creaturesRaised
@@ -58,27 +68,28 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
         self.generatedAt = generatedAt
     }
 
-    /// Builds a snapshot from the raw gameplay slices, deriving the two
-    /// fields that need the clock: `todayWaterCount` (the active tank's logs
-    /// dated to `now`) and the 1-based `dayNumber` (calendar-day math so it
-    /// rolls at local midnight, not on a 24h boundary; `0` when there's no
-    /// tank). The caller passes lifetime counters and the lifetime-counter
-    /// counts (`creaturesRaised`, `daysActive`) verbatim.
+    /// Builds a snapshot, deriving the one field that needs the clock-and-tank
+    /// together: the 1-based `dayNumber` (calendar-day math so it rolls at local
+    /// midnight, not on a 24h boundary; `0` when there's no tank). The water
+    /// counts are passed in precomputed — the phone derives them from the
+    /// lifetime hydration log, while the widget (which only has the cached
+    /// snapshot, not the log) carries `tankWaterLogCount` forward and resets
+    /// `todayWaterCount` to 0 for a future day. Lifetime counters
+    /// (`creaturesRaised`, `daysActive`) pass through verbatim.
     ///
     /// Shared by the phone's `WatchSyncFeature` (phone → watch push) and the
-    /// iOS home-screen widget's timeline provider, so both surfaces compute
-    /// the day counter and today's count identically.
+    /// iOS home-screen widget's timeline provider, so both surfaces compute the
+    /// day counter identically.
     public static func make(
         tank: Tank?,
         currentLifetimeSteps: Int,
+        tankWaterLogCount: Int,
+        todayWaterCount: Int,
         creaturesRaised: Int,
         daysActive: Int,
         now: Date,
         calendar: Calendar = .current
     ) -> WatchTankSnapshot {
-        let todayWaterCount = tank?.waterLogs.filter {
-            calendar.isDate($0.loggedAt, inSameDayAs: now)
-        }.count ?? 0
         let dayNumber: Int = tank.map { tank in
             let elapsed = calendar.dateComponents(
                 [.day],
@@ -90,6 +101,7 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
         return WatchTankSnapshot(
             tank: tank,
             currentLifetimeSteps: currentLifetimeSteps,
+            tankWaterLogCount: tankWaterLogCount,
             todayWaterCount: todayWaterCount,
             dayNumber: dayNumber,
             creaturesRaised: creaturesRaised,
@@ -103,6 +115,7 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
     public static let empty = WatchTankSnapshot(
         tank: nil,
         currentLifetimeSteps: 0,
+        tankWaterLogCount: 0,
         todayWaterCount: 0,
         dayNumber: 0,
         creaturesRaised: 0,

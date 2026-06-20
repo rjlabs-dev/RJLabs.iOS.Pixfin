@@ -45,11 +45,15 @@ import Foundation
 ///    the bundled journey catalog) so an in-flight tank's bar density is
 ///    locked even if the catalog ships a v1.x revision changing the count.
 ///
+/// Per-tank water is **not** stored on `Tank`. The water bar, creature stage,
+/// and `GalleryRecord.totalWaterLogs` derive from the lifetime hydration log
+/// (`@Shared(.hydrationLog)`, owned by `HydrationRepository`) filtered to
+/// entries logged at or after this tank's `startedAt` — the lifetime log is the
+/// single source of truth for water logs, so there's no per-tank duplicate to
+/// keep in sync. (Steps derive the same way, from `currentLifetimeSteps` since
+/// the tank's `startedAt`.)
+///
 /// Mutable fields:
-///  - `waterLogs` — appended by ProgressionFeature as the user logs water.
-///    The lifetime hydration log lives separately in `HydrationRepository`;
-///    this list is the per-tank slice that drives the water bar and
-///    tank-completion gate.
 ///  - `completedAt` — set when both bars reach their terminal segment and
 ///    the creature matures. Stays `nil` for the tank's active life. Once
 ///    non-nil the tank is archived to the gallery and surplus water logs
@@ -71,7 +75,6 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
     public let waterSegmentsPerBar: Int
     public let stepsSegmentsPerBar: Int
     public var companionName: String
-    public var waterLogs: [HydrationEntry]
     public var decorPlacements: [DecorPlacement]
     public var completedAt: Date?
 
@@ -85,7 +88,6 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         waterSegmentsPerBar: Int = 5,
         stepsSegmentsPerBar: Int = 5,
         companionName: String = "",
-        waterLogs: [HydrationEntry] = [],
         decorPlacements: [DecorPlacement] = [],
         completedAt: Date? = nil
     ) {
@@ -98,7 +100,6 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.waterSegmentsPerBar = max(1, waterSegmentsPerBar)
         self.stepsSegmentsPerBar = max(1, stepsSegmentsPerBar)
         self.companionName = companionName
-        self.waterLogs = waterLogs
         self.decorPlacements = decorPlacements
         self.completedAt = completedAt
     }
@@ -130,7 +131,6 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         case waterSegmentsPerBar
         case stepsSegmentsPerBar
         case companionName
-        case waterLogs
         case decorPlacements
         case completedAt
     }
@@ -146,7 +146,6 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.waterSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .waterSegmentsPerBar) ?? 5)
         self.stepsSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .stepsSegmentsPerBar) ?? 5)
         self.companionName = try c.decode(String.self, forKey: .companionName)
-        self.waterLogs = try c.decode([HydrationEntry].self, forKey: .waterLogs)
         self.decorPlacements = try c.decode([DecorPlacement].self, forKey: .decorPlacements)
         self.completedAt = try c.decodeIfPresent(Date.self, forKey: .completedAt)
     }

@@ -38,6 +38,13 @@ public struct ProgressionFeature {
 
         @Shared public var tank: Tank?
         @Shared public var lifetimeSteps: Int
+        /// Lifetime hydration log — the single source of truth for water logs.
+        /// The per-tank count (and thus the water bar + creature stage) derives
+        /// from the entries logged at or after `tank.startedAt`; this reducer
+        /// never mutates the log (the `HydrationRepository` owns every write —
+        /// the repo append runs before `.waterLogged` is dispatched, and the
+        /// repo delete before `.waterLogRemoved`).
+        @Shared public var hydrationLog: [HydrationEntry]
 
         public var lastWaterSegment: Int
         /// Index into the active tank's species's growth-stage array. Used
@@ -58,6 +65,7 @@ public struct ProgressionFeature {
         public init(
             tank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
             lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
+            hydrationLog: Shared<[HydrationEntry]> = Shared(wrappedValue: [], .hydrationLog),
             lastWaterSegment: Int = 0,
             lastStageIndex: Int = 0,
             hasFiredTankCompleted: Bool = false,
@@ -65,6 +73,7 @@ public struct ProgressionFeature {
         ) {
             self._tank = tank
             self._lifetimeSteps = lifetimeSteps
+            self._hydrationLog = hydrationLog
             self.lastWaterSegment = lastWaterSegment
             self.lastStageIndex = lastStageIndex
             self.hasFiredTankCompleted = hasFiredTankCompleted
@@ -124,12 +133,14 @@ public struct ProgressionFeature {
                 state.syncFromCurrent()
                 return .none
 
-            case .waterLogged(let entry):
+            case .waterLogged:
                 guard let tank = state.tank else { return .none }
                 guard !state.hasFiredTankCompleted else { return .none }
 
-                state.$tank.withLock { $0?.waterLogs.append(entry) }
-
+                // The repository already appended the entry to `hydrationLog`
+                // before this action was dispatched, so the derived count is
+                // current — this reducer only reacts to the crossing, it never
+                // writes the log.
                 let waterSegments = tank.waterSegmentsPerBar
                 let stepsSegments = tank.stepsSegmentsPerBar
                 let species = tank.companionSpecies
@@ -171,20 +182,17 @@ public struct ProgressionFeature {
 
                 return effects.isEmpty ? .none : .concatenate(effects)
 
-            case .waterLogRemoved(let id):
-                // Symmetric inverse of `.waterLogged`. The bar and creature
-                // stage are derived from `tank.waterLogs.count` via
-                // `computedWaterSegment`, so removing the entry makes them
-                // re-derive lower automatically. `syncFromCurrent()`
-                // re-baselines crossing memory so a later re-log fires
-                // `creatureAdvanced` from the correct (lower) stage index.
-                // Growth events are forward-only by design — no regress
-                // delegate. Guarded on `!hasFiredTankCompleted` (mirrors
-                // `.waterLogged`) so a completed/terminal tank is never
-                // mutated by a late delete.
+            case .waterLogRemoved:
+                // Symmetric inverse of `.waterLogged`. The repository already
+                // removed the entry from `hydrationLog`, so the derived count is
+                // lower; `syncFromCurrent()` re-baselines crossing memory off it
+                // so a later re-log fires `creatureAdvanced` from the correct
+                // (lower) stage index. Growth events are forward-only by design
+                // — no regress delegate. Guarded on `!hasFiredTankCompleted`
+                // (mirrors `.waterLogged`) so a completed/terminal tank is never
+                // re-baselined by a late delete.
                 guard state.tank != nil else { return .none }
                 guard !state.hasFiredTankCompleted else { return .none }
-                state.$tank.withLock { $0?.waterLogs.removeAll { $0.id == id } }
                 state.syncFromCurrent()
                 return .none
 
@@ -247,7 +255,7 @@ public struct ProgressionFeature {
                     id: .progressionTankCompleted,
                     properties: [
                         .tankOrdinal:   .int(state.tank?.tankOrdinal ?? 0),
-                        .waterLogCount: .int(state.tank?.waterLogs.count ?? 0),
+                        .waterLogCount: .int(state.computedWaterLogCount),
                     ]
                 ))]
 
@@ -280,12 +288,22 @@ extension ProgressionFeature.State {
         return max(0, lifetimeSteps - tank.tankStartStepsSnapshot)
     }
 
+    /// Per-tank cumulative water-log count — entries in the lifetime hydration
+    /// log logged at or after the active tank's `startedAt`. The lifetime log is
+    /// the single source of truth; the per-tank count (and thus the water bar +
+    /// creature stage) derives from it. Returns 0 when there's no active tank.
+    public var computedWaterLogCount: Int {
+        guard let tank else { return 0 }
+        let start = tank.startedAt
+        return hydrationLog.filter { $0.loggedAt >= start }.count
+    }
+
     /// Number of water-bar thresholds crossed for the active tank,
     /// `0…tank.waterSegmentsPerBar`. Returns 0 when there's no active tank.
     public var computedWaterSegment: Int {
         guard let tank else { return 0 }
         return ProgressionBudgets.waterSegment(
-            logCount: tank.waterLogs.count,
+            logCount: computedWaterLogCount,
             tankOrdinal: tank.tankOrdinal,
             segmentsPerBar: tank.waterSegmentsPerBar
         )

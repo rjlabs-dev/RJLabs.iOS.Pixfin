@@ -35,10 +35,11 @@ struct ProgressionFeatureTests {
     @Test("start mid-tank: syncs lastObserved* from current shared state, no delegates")
     func startMidTankSyncsFromCurrentState() async {
         let recorder = RecordingAnalyticsProvider()
-        let tank = Self.tank1(waterLogCount: 4)
+        let tank = Self.tank1()
         let store = TestStore(
             initialState: Self.makeState(
                 tank: tank,
+                waterLogCount: 4,
                 lifetimeSteps: 22_000
             )
         ) {
@@ -60,9 +61,9 @@ struct ProgressionFeatureTests {
     @Test("start when both bars already at terminal segment: marks tankCompleted + stepsBarFilled as fired, no delegate")
     func startBothBarsCompletedNoDelegate() async {
         let recorder = RecordingAnalyticsProvider()
-        let tank = Self.tank1(waterLogCount: 15)
+        let tank = Self.tank1()
         let store = TestStore(
-            initialState: Self.makeState(tank: tank, lifetimeSteps: 50_000)
+            initialState: Self.makeState(tank: tank, waterLogCount: 15, lifetimeSteps: 50_000)
         ) {
             ProgressionFeature()
         } withDependencies: {
@@ -84,10 +85,10 @@ struct ProgressionFeatureTests {
     @Test("start when only water bar at terminal segment: tankCompleted NOT marked as fired (waiting on steps)")
     func startWaterOnlyAtFullDoesNotMarkTankCompleted() async {
         let recorder = RecordingAnalyticsProvider()
-        let tank = Self.tank1(waterLogCount: 15)
+        let tank = Self.tank1()
         // Steps default to 0 — only water bar is full.
         let store = TestStore(
-            initialState: Self.makeState(tank: tank)
+            initialState: Self.makeState(tank: tank, waterLogCount: 15)
         ) {
             ProgressionFeature()
         } withDependencies: {
@@ -109,24 +110,21 @@ struct ProgressionFeatureTests {
 
     // MARK: - .waterLogged
 
-    @Test("waterLogged below first threshold: appends entry, no delegates")
+    @Test("waterLogged below first threshold: no crossing, no delegates")
     func waterLoggedBelowThreshold() async {
         let recorder = RecordingAnalyticsProvider()
-        let tank = Self.tank1(waterLogCount: 0)
         let store = TestStore(
-            initialState: Self.makeState(tank: tank)
+            initialState: Self.makeState(tank: Self.tank1(), waterLogCount: 2)
         ) {
             ProgressionFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.waterLogged(Self.entry1)) {
-            $0.$tank.withLock { $0?.waterLogs.append(Self.entry1) }
-        }
-        await store.send(.waterLogged(Self.entry2)) {
-            $0.$tank.withLock { $0?.waterLogs.append(Self.entry2) }
-        }
+        // Count sits at 2 — below the first segment threshold (the 4th log) — so
+        // processing a water-log event crosses nothing and mutates no state.
+        await store.send(.waterLogged(Self.entry1))
+        await store.send(.waterLogged(Self.entry2))
 
         await store.finish()
         let recorded = await recorder.commands
@@ -138,17 +136,17 @@ struct ProgressionFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         // 4-segment goldfish bar, 15-log tank-1 budget → first threshold at
         // the 4th log: 3 pre-existing logs + this one = 4 → segment 1.
-        let tank = Self.tank1(waterLogCount: 3)
         let store = TestStore(
-            initialState: Self.makeState(tank: tank)
+            initialState: Self.makeState(tank: Self.tank1(), waterLogCount: 4)
         ) {
             ProgressionFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
+        // 4 logs in the lifetime log (the repo already appended the 4th) crosses
+        // the first segment threshold; crossing memory was still at 0.
         await store.send(.waterLogged(Self.entry3)) {
-            $0.$tank.withLock { $0?.waterLogs.append(Self.entry3) }
             $0.lastStageIndex = 1
             $0.lastWaterSegment = 1
         }
@@ -181,8 +179,7 @@ struct ProgressionFeatureTests {
         // AND, since steps are already full, completes the tank. The two
         // delegates fire together because the bar now fills exactly when the
         // creature matures (no dead final segment).
-        let tank = Self.tank1(waterLogCount: 14)
-        var state = Self.makeState(tank: tank, lifetimeSteps: 50_000)
+        var state = Self.makeState(tank: Self.tank1(), waterLogCount: 15, lifetimeSteps: 50_000)
         state.lastWaterSegment = 3
         state.lastStageIndex = 3
         state.hasFiredStepsBarFilled = true
@@ -194,7 +191,6 @@ struct ProgressionFeatureTests {
         }
 
         await store.send(.waterLogged(Self.entry15)) {
-            $0.$tank.withLock { $0?.waterLogs.append(Self.entry15) }
             $0.lastStageIndex = 4
             $0.hasFiredTankCompleted = true
             $0.lastWaterSegment = 4
@@ -232,8 +228,7 @@ struct ProgressionFeatureTests {
         // 14 logs (segment 3, sub-adult) + 0 steps. The 15th log crosses
         // into the terminal segment and matures the creature, but the tank
         // must not archive yet because the steps bar is still empty.
-        let tank = Self.tank1(waterLogCount: 14)
-        var state = Self.makeState(tank: tank, lifetimeSteps: 0)
+        var state = Self.makeState(tank: Self.tank1(), waterLogCount: 15, lifetimeSteps: 0)
         state.lastWaterSegment = 3
         state.lastStageIndex = 3
 
@@ -244,7 +239,6 @@ struct ProgressionFeatureTests {
         }
 
         await store.send(.waterLogged(Self.entry15)) {
-            $0.$tank.withLock { $0?.waterLogs.append(Self.entry15) }
             $0.lastStageIndex = 4
             $0.lastWaterSegment = 4
             // hasFiredTankCompleted stays false — steps aren't at their
@@ -275,8 +269,7 @@ struct ProgressionFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         // 11 logs = segment 2 (juvenile); the 12th crosses into segment 3
         // (sub-adult). Not the terminal segment, so no tankCompleted.
-        let tank = Self.tank1(waterLogCount: 11)
-        var state = Self.makeState(tank: tank)
+        var state = Self.makeState(tank: Self.tank1(), waterLogCount: 12)
         state.lastWaterSegment = 2
         state.lastStageIndex = 2
 
@@ -287,7 +280,6 @@ struct ProgressionFeatureTests {
         }
 
         await store.send(.waterLogged(Self.entry12)) {
-            $0.$tank.withLock { $0?.waterLogs.append(Self.entry12) }
             $0.lastStageIndex = 3
             $0.lastWaterSegment = 3
         }
@@ -313,9 +305,8 @@ struct ProgressionFeatureTests {
     @Test("waterLogged past terminal segment: state unchanged, surplus discarded")
     func waterLoggedSurplusDiscarded() async {
         let recorder = RecordingAnalyticsProvider()
-        let tank = Self.tank1(waterLogCount: 15)
         // Both bars at their terminal segment — tank already AND-gate-completed.
-        var state = Self.makeState(tank: tank, lifetimeSteps: 50_000)
+        var state = Self.makeState(tank: Self.tank1(), waterLogCount: 15, lifetimeSteps: 50_000)
         state.lastWaterSegment = 4
         state.lastStageIndex = 4
         state.hasFiredTankCompleted = true
@@ -358,11 +349,12 @@ struct ProgressionFeatureTests {
     func waterLogRemovedReDerivesDownward() async {
         let recorder = RecordingAnalyticsProvider()
         // 4 logs → water segment 1, creature at stage 1 (fry).
-        let tank = Self.tank1(waterLogCount: 4)
-        let removeID = tank.waterLogs[0].id
+        // The repo already removed one log → 3 remain, back below the first
+        // threshold (the 4th log). Crossing memory was at segment 1.
         let store = TestStore(
             initialState: Self.makeState(
-                tank: tank,
+                tank: Self.tank1(),
+                waterLogCount: 3,
                 lastWaterSegment: 1,
                 lastStageIndex: 1
             )
@@ -377,8 +369,7 @@ struct ProgressionFeatureTests {
         // forward-only, so
         // no `creatureAdvanced` (or regress) delegate fires; the bar/stage
         // just re-derive via `syncFromCurrent()`.
-        await store.send(.waterLogRemoved(removeID)) {
-            $0.$tank.withLock { $0?.waterLogs.removeAll { $0.id == removeID } }
+        await store.send(.waterLogRemoved(Self.entry1.id)) {
             $0.lastWaterSegment = 0
             $0.lastStageIndex = 0
         }
@@ -409,9 +400,7 @@ struct ProgressionFeatureTests {
     func waterLogRemovedOnCompletedTankNoOp() async {
         let recorder = RecordingAnalyticsProvider()
         // Both bars at their terminal segment → tank AND-gate-completed.
-        let tank = Self.tank1(waterLogCount: 15)
-        let removeID = tank.waterLogs[0].id
-        var state = Self.makeState(tank: tank, lifetimeSteps: 50_000)
+        var state = Self.makeState(tank: Self.tank1(), waterLogCount: 15, lifetimeSteps: 50_000)
         state.lastWaterSegment = 4
         state.lastStageIndex = 4
         state.hasFiredTankCompleted = true
@@ -423,7 +412,7 @@ struct ProgressionFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.waterLogRemoved(removeID))
+        await store.send(.waterLogRemoved(Self.entry1.id))
         // `!hasFiredTankCompleted` guard fails → returns before touching
         // logs/segments. A late delete can't un-complete an archived tank
         // (tank completion is terminal and one-shot).
@@ -438,10 +427,10 @@ struct ProgressionFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         // 5 logs → segment 1, stage 1. Seed crossing memory consistently so
         // `syncFromCurrent()` recomputes identical values (no diff).
-        let tank = Self.tank1(waterLogCount: 5)
         let store = TestStore(
             initialState: Self.makeState(
-                tank: tank,
+                tank: Self.tank1(),
+                waterLogCount: 5,
                 lastWaterSegment: 1,
                 lastStageIndex: 1
             )
@@ -451,8 +440,9 @@ struct ProgressionFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        // `entry16.id` is not among tank1's log ids → removeAll matches
-        // nothing; the re-derive yields the same segment/stage → no diff.
+        // The reducer no longer keys off the id (the repo owns log removal); with
+        // the count unchanged at 5, `syncFromCurrent()` re-derives the same
+        // segment/stage → no diff, no delegate.
         await store.send(.waterLogRemoved(Self.entry16.id))
 
         await store.finish()
@@ -465,9 +455,8 @@ struct ProgressionFeatureTests {
     @Test("stepsChanged below terminal segment: no delegate")
     func stepsChangedBelowFive() async {
         let recorder = RecordingAnalyticsProvider()
-        let tank = Self.tank1(waterLogCount: 0)
         let store = TestStore(
-            initialState: Self.makeState(tank: tank, lifetimeSteps: 49_000)
+            initialState: Self.makeState(tank: Self.tank1(), lifetimeSteps: 49_000)
         ) {
             ProgressionFeature()
         } withDependencies: {
@@ -484,9 +473,8 @@ struct ProgressionFeatureTests {
     @Test("stepsChanged crosses terminal segment with water not yet full: only stepsBarFilled (tank waits on water)")
     func stepsChangedCrossesFiveWaterIncomplete() async {
         let recorder = RecordingAnalyticsProvider()
-        let tank = Self.tank1(waterLogCount: 0)
         let store = TestStore(
-            initialState: Self.makeState(tank: tank, lifetimeSteps: 50_000)
+            initialState: Self.makeState(tank: Self.tank1(), lifetimeSteps: 50_000)
         ) {
             ProgressionFeature()
         } withDependencies: {
@@ -517,8 +505,7 @@ struct ProgressionFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         // Tank with water already at its terminal segment, creature already
         // mature, steps now landing.
-        let tank = Self.tank1(waterLogCount: 15)
-        var state = Self.makeState(tank: tank, lifetimeSteps: 50_000)
+        var state = Self.makeState(tank: Self.tank1(), waterLogCount: 15, lifetimeSteps: 50_000)
         state.lastWaterSegment = 4
         state.lastStageIndex = 4
 
@@ -558,8 +545,7 @@ struct ProgressionFeatureTests {
     @Test("stepsChanged when already fired: no duplicate delegate")
     func stepsChangedAlreadyFired() async {
         let recorder = RecordingAnalyticsProvider()
-        let tank = Self.tank1(waterLogCount: 0)
-        var state = Self.makeState(tank: tank, lifetimeSteps: 60_000)
+        var state = Self.makeState(tank: Self.tank1(), lifetimeSteps: 60_000)
         state.hasFiredStepsBarFilled = true
 
         let store = TestStore(initialState: state) {
@@ -598,8 +584,7 @@ struct ProgressionFeatureTests {
     @Test("tankStarted from completed tank: replaces tank, resets crossing memory")
     func tankStartedResetsAllCrossingMemory() async {
         let recorder = RecordingAnalyticsProvider()
-        let oldTank = Self.tank1(waterLogCount: 15)
-        var state = Self.makeState(tank: oldTank)
+        var state = Self.makeState(tank: Self.tank1(), waterLogCount: 15)
         state.lastWaterSegment = 4
         state.lastStageIndex = 4
         state.hasFiredTankCompleted = true
@@ -611,7 +596,7 @@ struct ProgressionFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        let newTank = Self.tank2(waterLogCount: 0)
+        let newTank = Self.tank2()
         await store.send(.tankStarted(newTank)) {
             $0.$tank.withLock { $0 = newTank }
             $0.lastWaterSegment = 0
@@ -657,7 +642,7 @@ extension ProgressionFeatureTests {
         symbolPlaceholder: "fish"
     )
 
-    fileprivate static func tank1(waterLogCount: Int) -> Tank {
+    fileprivate static func tank1() -> Tank {
         Tank(
             id: tankId1,
             startedAt: fixedNow,
@@ -667,17 +652,11 @@ extension ProgressionFeatureTests {
             // n stages → n-1 water segments (one per stage transition):
             // 5-stage goldfish → 4 segments. Mirrors what TankFeature.
             // beginNewTank snapshots in production.
-            waterSegmentsPerBar: goldfish.stageCount - 1,
-            waterLogs: (0..<waterLogCount).map { i in
-                HydrationEntry(
-                    id: UUID(uuidString: "10000000-0000-0000-0000-\(String(format: "%012d", i))")!,
-                    loggedAt: fixedNow.addingTimeInterval(TimeInterval(i * 3600))
-                )
-            }
+            waterSegmentsPerBar: goldfish.stageCount - 1
         )
     }
 
-    fileprivate static func tank2(waterLogCount: Int) -> Tank {
+    fileprivate static func tank2() -> Tank {
         Tank(
             id: tankId2,
             startedAt: fixedNow,
@@ -685,13 +664,7 @@ extension ProgressionFeatureTests {
             tankOrdinal: 2,
             companionSpecies: goldfish,
             // n stages → n-1 water segments: 5-stage goldfish → 4 segments.
-            waterSegmentsPerBar: goldfish.stageCount - 1,
-            waterLogs: (0..<waterLogCount).map { i in
-                HydrationEntry(
-                    id: UUID(uuidString: "20000000-0000-0000-0000-\(String(format: "%012d", i))")!,
-                    loggedAt: fixedNow.addingTimeInterval(TimeInterval(i * 3600))
-                )
-            }
+            waterSegmentsPerBar: goldfish.stageCount - 1
         )
     }
 
@@ -725,15 +698,28 @@ extension ProgressionFeatureTests {
     /// matches the seeded values.
     fileprivate static func makeState(
         tank: Tank? = nil,
+        waterLogCount: Int = 0,
         lifetimeSteps: Int = 0,
         lastWaterSegment: Int = 0,
         lastStageIndex: Int = 0,
         hasFiredTankCompleted: Bool = false,
         hasFiredStepsBarFilled: Bool = false
     ) -> ProgressionFeature.State {
-        ProgressionFeature.State(
+        // Water lives in the lifetime hydration log now, not on the tank. Seed
+        // `waterLogCount` entries dated at/after the tank's start so
+        // `computedWaterLogCount` (which filters `>= startedAt`) returns exactly
+        // `waterLogCount` — the same count the old fixture put on `tank.waterLogs`.
+        let start = tank?.startedAt ?? fixedNow
+        let logs = (0..<waterLogCount).map { i in
+            HydrationEntry(
+                id: UUID(uuidString: "10000000-0000-0000-0000-\(String(format: "%012d", i))")!,
+                loggedAt: start.addingTimeInterval(TimeInterval(i * 3600))
+            )
+        }
+        return ProgressionFeature.State(
             tank: Shared(value: tank),
             lifetimeSteps: Shared(value: lifetimeSteps),
+            hydrationLog: Shared(value: logs),
             lastWaterSegment: lastWaterSegment,
             lastStageIndex: lastStageIndex,
             hasFiredTankCompleted: hasFiredTankCompleted,

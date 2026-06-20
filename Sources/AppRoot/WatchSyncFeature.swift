@@ -11,8 +11,9 @@ import WidgetKit
 /// The phone is the source of truth, so this feature:
 ///  1. Activates the `WCSession` on launch.
 ///  2. Builds a `WatchTankSnapshot` whenever **any** synced slice changes —
-///     `currentTank` (covers logs, stage advances, renames, and new tanks),
-///     the gallery roster, days-active, and lifetime steps — by observing each
+///     `currentTank` (stage advances, renames, new tanks), the lifetime
+///     hydration log (water logs now live there, not on the tank), the gallery
+///     roster, days-active, and lifetime steps — by observing each
 ///     `@Shared` value's publisher, and fans it to both glance surfaces: the
 ///     watch (over WCSession) and the iOS home-screen widget (App Group file +
 ///     WidgetKit reload — see `distribute`). `Shared.publisher` prepends the
@@ -35,6 +36,7 @@ public struct WatchSyncFeature {
     @ObservableState
     public struct State: Equatable {
         @Shared(.currentTank) var currentTank: Tank?
+        @Shared(.hydrationLog) var hydrationLog: [HydrationEntry]
         @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
         @Shared(.daysActive) var daysActive: Set<DayKey>
         @Shared var currentLifetimeSteps: Int
@@ -95,12 +97,14 @@ public struct WatchSyncFeature {
                     .cancellable(id: CancelID.events, cancelInFlight: true),
                     .publisher { [
                         tank = state.$currentTank,
+                        hydration = state.$hydrationLog,
                         gallery = state.$galleryRecords,
                         days = state.$daysActive,
                         steps = state.$currentLifetimeSteps
                     ] in
                         Publishers.MergeMany([
                             tank.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
+                            hydration.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
                             gallery.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
                             days.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
                             steps.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
@@ -143,9 +147,21 @@ extension WatchSyncFeature.State {
     /// `WatchTankSnapshot.make` factory (also used by the iOS widget) so the
     /// two surfaces never drift.
     func makeSnapshot(now: Date) -> WatchTankSnapshot {
-        WatchTankSnapshot.make(
+        let calendar = Calendar.current
+        // Per-tank cumulative count: lifetime logs at/after this tank's start.
+        let tankWaterLogCount = currentTank.map { tank in
+            hydrationLog.filter { $0.loggedAt >= tank.startedAt }.count
+        } ?? 0
+        // Today's logs all belong to the active tank (logging is gated on one),
+        // so today's lifetime entries == this tank's today logs; 0 with no tank.
+        let todayWaterCount = currentTank == nil ? 0 : hydrationLog.filter {
+            calendar.isDate($0.loggedAt, inSameDayAs: now)
+        }.count
+        return WatchTankSnapshot.make(
             tank: currentTank,
             currentLifetimeSteps: currentLifetimeSteps,
+            tankWaterLogCount: tankWaterLogCount,
+            todayWaterCount: todayWaterCount,
             creaturesRaised: galleryRecords.count,
             daysActive: daysActive.count,
             now: now

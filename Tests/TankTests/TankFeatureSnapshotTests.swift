@@ -146,7 +146,7 @@ extension TankFeatureSnapshotTests {
 
     static let tankID = UUID(uuidString: "11111111-0000-0000-0000-000000000001")!
 
-    static func activeTank(waterLogCount: Int = 7, completedAt: Date? = nil) -> Tank {
+    static func activeTank(completedAt: Date? = nil) -> Tank {
         Tank(
             id: tankID,
             startedAt: fixedNow.addingTimeInterval(-86400),
@@ -154,19 +154,13 @@ extension TankFeatureSnapshotTests {
             tankOrdinal: 1,
             companionSpecies: goldfish,
             companionName: "Goldie",
-            waterLogs: (0..<waterLogCount).map { i in
-                HydrationEntry(
-                    id: UUID(uuidString: "AA000000-0000-0000-0000-\(String(format: "%012d", i))")!,
-                    loggedAt: fixedNow.addingTimeInterval(TimeInterval(i * 3600))
-                )
-            },
             decorPlacements: [],
             completedAt: completedAt
         )
     }
 
     static func completedTank() -> Tank {
-        activeTank(waterLogCount: 15, completedAt: fixedNow)
+        activeTank(completedAt: fixedNow)
     }
 
     static func galleryRecord(for tank: Tank) -> GalleryRecord {
@@ -184,7 +178,8 @@ extension TankFeatureSnapshotTests {
             completedAt: tank.completedAt ?? fixedNow,
             daysToComplete: 5,
             totalSteps: 50_000,
-            totalWaterLogs: tank.waterLogs.count,
+            // Frozen archival stat (the completed tank's lifetime water logs).
+            totalWaterLogs: 15,
             seed: 1
         )
     }
@@ -192,12 +187,24 @@ extension TankFeatureSnapshotTests {
     @MainActor
     static func store(
         currentTank: Tank?,
+        waterLogCount: Int = 7,
         galleryRecords: [GalleryRecord] = [],
         reduceMotion: Bool = false
     ) -> StoreOf<TankFeature> {
+        // Water lives in the lifetime log; seed it so the water bar renders at
+        // `waterLogCount`/budget. Logs dated after the tank's start so they count
+        // toward this tank via `computedWaterLogCount`.
+        let start = currentTank?.startedAt ?? fixedNow
+        let logs = (0..<waterLogCount).map { i in
+            HydrationEntry(
+                id: UUID(uuidString: "AA000000-0000-0000-0000-\(String(format: "%012d", i))")!,
+                loggedAt: start.addingTimeInterval(TimeInterval(i + 1) * 60)
+            )
+        }
         var state = TankFeature.State(
             currentTank: Shared(value: currentTank),
             lifetimeSteps: Shared(value: 50_000),
+            hydrationLog: Shared(value: logs),
             lifetimeTanksStarted: Shared(value: 1),
             galleryRecords: Shared(value: galleryRecords),
             daysActive: Shared(value: Set([

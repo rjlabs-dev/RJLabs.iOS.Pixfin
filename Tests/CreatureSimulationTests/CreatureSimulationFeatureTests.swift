@@ -896,7 +896,6 @@ extension CreatureSimulationFeatureTests {
             waterSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: 5,
             companionName: "Goldie",
-            waterLogs: [],
             decorPlacements: [],
             completedAt: nil
         )

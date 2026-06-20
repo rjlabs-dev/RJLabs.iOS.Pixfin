@@ -105,9 +105,12 @@ public enum AppLaunch {
         }
         // Seat a tank one water log short of completion (steps already terminal), so a single
         // quick-add water trips the AND-gate — exercises the completion-payoff e2e.
-        if UITestLaunchArgument.seedNearCompleteTank.isEnabled, let tank = seededNearCompleteTank() {
-            Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
-            Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = tank.tankOrdinal }
+        if UITestLaunchArgument.seedNearCompleteTank.isEnabled, let seeded = seededNearCompleteTank() {
+            Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = seeded.tank }
+            // Water logs live in the lifetime hydration log now, not on the tank; the
+            // per-tank water bar derives from entries logged at/after the tank's startedAt.
+            Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog).withLock { $0 = seeded.logs }
+            Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = seeded.tank.tankOrdinal }
             // Steps at the tank-#1 terminal (5/5). Set the shared counter AND the mock so
             // HealthSync's observer re-derives the same value rather than overwriting it toward 0.
             Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 50_000 }
@@ -186,12 +189,15 @@ public enum AppLaunch {
     /// bar sits at segment 3, so one more quick-add reaches the terminal segment. Paired with
     /// seeded 50k steps (terminal steps segment), that final log trips the AND-gate and completes
     /// the tank. Returns nil only if the betta species isn't bundled (never in practice).
-    private static func seededNearCompleteTank() -> Tank? {
+    private static func seededNearCompleteTank() -> (tank: Tank, logs: [HydrationEntry])? {
         guard let species = BundledSpeciesRepository.shared.species(id: "betta") else { return nil }
         let journey = BundledJourneyRepository.shared.defaultJourney(for: .freshwater)
         let now = Date()
+        // 14 of the 15-log budget already logged. Water logs live in the lifetime
+        // hydration log; the per-tank bar derives from entries logged at/after the
+        // tank's startedAt, so date them at `now` (== the tank's startedAt).
         let logs = (0..<14).map { _ in HydrationEntry(loggedAt: now) }
-        return Tank(
+        let tank = Tank(
             startedAt: now,
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,
@@ -199,9 +205,9 @@ public enum AppLaunch {
             journeyID: journey.id,
             waterSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: journey.segmentsPerBar,
-            companionName: "Goldie",
-            waterLogs: logs
+            companionName: "Goldie"
         )
+        return (tank, logs)
     }
     #endif
 }

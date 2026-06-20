@@ -20,9 +20,8 @@ struct CreatureDetailSnapshotTests {
     /// finds a real asset rather than falling through to the SF Symbol.
     private static let tank: Tank = {
         let species = BundledSpeciesRepository.shared.species(id: "goldfish")!
-        let logs = (0..<6).map { i in
-            HydrationEntry(loggedAt: Date(timeIntervalSince1970: TimeInterval(i * 3_600)))
-        }
+        // The snapshot view takes `waterLogsSoFar` directly (see below), so the
+        // tank needs no water logs — water lives in the lifetime log now.
         return Tank(
             id: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
             startedAt: Date(timeIntervalSince1970: 0),
@@ -31,8 +30,7 @@ struct CreatureDetailSnapshotTests {
             companionSpecies: species,
             waterSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: 5,
-            companionName: "Goldie",
-            waterLogs: logs
+            companionName: "Goldie"
         )
     }()
 

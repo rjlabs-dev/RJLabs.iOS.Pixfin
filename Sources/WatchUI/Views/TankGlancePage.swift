@@ -17,6 +17,7 @@ struct TankGlancePage: View {
             glance(
                 tank: tank,
                 lifetimeSteps: store.snapshot.currentLifetimeSteps,
+                waterLogCount: store.snapshot.tankWaterLogCount,
                 dayNumber: store.snapshot.dayNumber
             )
         } else {
@@ -24,10 +25,10 @@ struct TankGlancePage: View {
         }
     }
 
-    private func glance(tank: Tank, lifetimeSteps: Int, dayNumber: Int) -> some View {
+    private func glance(tank: Tank, lifetimeSteps: Int, waterLogCount: Int, dayNumber: Int) -> some View {
         let species = tank.companionSpecies
         let waterSegment = ProgressionBudgets.waterSegment(
-            logCount: tank.waterLogs.count,
+            logCount: waterLogCount,
             tankOrdinal: tank.tankOrdinal,
             segmentsPerBar: tank.waterSegmentsPerBar
         )

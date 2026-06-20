@@ -101,6 +101,7 @@ public struct TankFeature {
         public init(
             currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
             lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
+            hydrationLog: Shared<[HydrationEntry]> = Shared(wrappedValue: [], .hydrationLog),
             lifetimeTanksStarted: Shared<Int> = Shared(wrappedValue: 0, .lifetimeTanksStarted),
             galleryRecords: Shared<[GalleryRecord]> = Shared(wrappedValue: [], .galleryRecords),
             daysActive: Shared<Set<DayKey>> = Shared(wrappedValue: [], .daysActive),
@@ -113,9 +114,14 @@ public struct TankFeature {
             self._galleryRecords = galleryRecords
             self._daysActive = daysActive
             self._soundEnabled = soundEnabled
+            // `hydrationLog` is the single source of truth for water logs; thread
+            // it into Progression so the water bar / creature stage derive the
+            // per-tank count from it. TankFeature reads that count back via
+            // `progression.computedWaterLogCount`, so it needn't store the slice.
             self.progression = ProgressionFeature.State(
                 tank: currentTank,
-                lifetimeSteps: lifetimeSteps
+                lifetimeSteps: lifetimeSteps,
+                hydrationLog: hydrationLog
             )
             self.simulation = CreatureSimulationFeature.State()
             self._entitlement = entitlement
@@ -548,7 +554,7 @@ extension TankFeature {
                 completedAt: completionDate,
                 daysToComplete: daysToComplete,
                 totalSteps: max(0, state.lifetimeSteps),
-                totalWaterLogs: archived.waterLogs.count,
+                totalWaterLogs: state.progression.computedWaterLogCount,
                 decorPlacements: archived.decorPlacements,
                 seed: UInt64(truncatingIfNeeded: archived.id.uuidString.hashValue)
             )
@@ -747,7 +753,7 @@ extension TankFeature {
                 properties: [
                     .tankOrdinal:    .int(tank.tankOrdinal),
                     .journeyId:      .string(tank.journeyID),
-                    .waterLogCount:  .int(tank.waterLogs.count),
+                    .waterLogCount:  .int(state.progression.computedWaterLogCount),
                 ]
             ))]
 
@@ -845,7 +851,6 @@ extension TankFeature.State {
             waterSegmentsPerBar: waterSegmentsPerBar,
             stepsSegmentsPerBar: stepsSegmentsPerBar,
             companionName: name,
-            waterLogs: [],
             decorPlacements: [],
             completedAt: nil
         )
@@ -1046,7 +1051,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
         VStack(spacing: 14) {
             WaterBarView(
                 segment: store.progression.computedWaterSegment,
-                logCount: tank.waterLogs.count,
+                logCount: store.progression.computedWaterLogCount,
                 logBudget: ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal),
                 segmentsPerBar: tank.waterSegmentsPerBar
             )
@@ -1305,7 +1310,7 @@ struct CompletedTankScreenContent<Scene: View>: View {
             // — no snapshot subtraction (the snapshot is vestigial / may carry a
             // stale baseline from an older build).
             max(0, store.lifetimeSteps),
-            tank.waterLogs.count
+            store.progression.computedWaterLogCount
         )
     }
 

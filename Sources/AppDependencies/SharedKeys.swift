@@ -248,9 +248,10 @@ extension SharedReaderKey where Self == FileStorageKey<[HydrationEntry]>.Default
 #else
 extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<[HydrationEntry]>.Default {
 
-    /// Lifetime hydration log — the union of every water log across all tanks
-    /// (the per-tank slice lives on `Tank.waterLogs`). Written at log time,
-    /// never derived. `HydrationRepositoryImpl` is the sole reader/writer;
+    /// Lifetime hydration log — the union of every water log across all tanks,
+    /// and the single source of truth for water (the per-tank water bar derives
+    /// from the entries logged at/after each tank's `startedAt`). Written at log
+    /// time, never derived. `HydrationRepositoryImpl` is the sole reader/writer;
     /// callers go through that repository, not this key directly.
     ///
     /// File-backed in the App Group container (so the widget can read it) and

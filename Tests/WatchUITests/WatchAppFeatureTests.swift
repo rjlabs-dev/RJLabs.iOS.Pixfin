@@ -263,6 +263,7 @@ extension WatchAppFeatureTests {
         WatchTankSnapshot(
             tank: nil,
             currentLifetimeSteps: 0,
+            tankWaterLogCount: 0,
             todayWaterCount: today,
             dayNumber: 0,
             creaturesRaised: 0,
@@ -293,17 +294,12 @@ extension WatchAppFeatureTests {
             waterSegmentsPerBar: 4,
             stepsSegmentsPerBar: 5,
             companionName: "Goldie",
-            waterLogs: (0 ..< logs).map { i in
-                HydrationEntry(
-                    id: UUID(uuidString: "00000000-0000-0000-0000-0000000000\(String(format: "%02X", i))")!,
-                    loggedAt: Date(timeIntervalSince1970: TimeInterval(i))
-                )
-            },
             completedAt: completed ? Date(timeIntervalSince1970: 500) : nil
         )
         return WatchTankSnapshot(
             tank: tank,
             currentLifetimeSteps: 0,
+            tankWaterLogCount: logs,
             todayWaterCount: logs,
             dayNumber: 1,
             creaturesRaised: 0,

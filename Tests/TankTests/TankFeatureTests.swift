@@ -77,7 +77,6 @@ struct TankFeatureTests {
                 waterSegmentsPerBar: 4,
                 stepsSegmentsPerBar: 5,
                 companionName: "Goldie",
-                waterLogs: [],
                 decorPlacements: [],
                 completedAt: nil
             ) }
@@ -91,7 +90,7 @@ struct TankFeatureTests {
 
     @Test("quickAddWaterTapped on completed tank is a no-op")
     func quickAddOnCompletedTankNoOp() async {
-        let completed = Self.activeTank(waterLogCount: 15, completedAt: Self.fixedNow)
+        let completed = Self.activeTank(completedAt: Self.fixedNow)
         let store = Self.makeStore(currentTank: completed)
         // pushSimulationInputs mutates `state.simulation` from defaults to
         // populated on the first action — covered in CreatureSimulationFeatureTests.
@@ -101,9 +100,9 @@ struct TankFeatureTests {
         // No effect (no .receive), no Tank-owned state mutation expected.
     }
 
-    @Test("quickAddWaterTapped logs via repository, dispatches progression (which appends to waterLogs), and emits delegate")
+    @Test("quickAddWaterTapped logs via repository, dispatches progression, and emits delegate")
     func quickAddDispatchesEverywhere() async {
-        let active = Self.activeTank(waterLogCount: 0)
+        let active = Self.activeTank()
         let entry = HydrationEntry(
             id: UUID(uuidString: "BB000000-0000-0000-0000-000000000001")!,
             loggedAt: Self.fixedNow
@@ -141,7 +140,7 @@ struct TankFeatureTests {
         )
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
-            currentTank: Self.activeTank(waterLogCount: 0),
+            currentTank: Self.activeTank(),
             now: Self.fixedNow,
             hydrationRepository: StubHydrationRepository(addOutcome: .success(entry)),
             recorder: recorder
@@ -166,7 +165,7 @@ struct TankFeatureTests {
 
     @Test("viewWaterLogsTapped presents the WaterLog sheet")
     func viewLogsPresentsSheet() async {
-        let active = Self.activeTank(waterLogCount: 0)
+        let active = Self.activeTank()
         let store = Self.makeStore(currentTank: active)
         store.exhaustivity = .off(showSkippedAssertions: false)
 
@@ -177,8 +176,8 @@ struct TankFeatureTests {
 
     @Test("waterLog deletedEntry delegate forwards to progression.waterLogRemoved")
     func waterLogDeleteForwardsToProgression() async {
-        let active = Self.activeTank(waterLogCount: 3)
-        let removeID = active.waterLogs[0].id
+        let active = Self.activeTank()
+        let removeID = UUID(uuidString: "AA000000-0000-0000-0000-000000000000")!
         let store = Self.makeStore(currentTank: active, now: Self.fixedNow)
         // Composed Tank → Progression scope mutates nested + shared fields;
         // the exhaustive diff is brittle here (same concession as the
@@ -201,16 +200,20 @@ struct TankFeatureTests {
         // tank #1's 15-log budget the first segment threshold is the 3rd
         // log, so 2 pre-existing logs + this quick-add (= 3) crosses one
         // segment and ProgressionFeature emits `creatureAdvanced`.
-        let active = Self.activeTank(waterLogCount: 2)
+        let active = Self.activeTank()
         let entry = HydrationEntry(
             id: UUID(uuidString: "CC000000-0000-0000-0000-000000000001")!,
             loggedAt: Self.fixedNow
         )
+        // 2 pre-existing logs in the shared lifetime log; the stub's add appends
+        // the 3rd, which crosses the first segment of the 5-segment default bar.
+        let log = Shared<[HydrationEntry]>(value: Self.waterEntries(2, after: active.startedAt))
         let clock = TestClock()
         let store = Self.makeStore(
             currentTank: active,
+            hydrationLog: log,
             now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry)),
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log),
             continuousClock: clock
         )
         // Composed Tank → Progression → Simulation scopes mutate many
@@ -240,7 +243,7 @@ struct TankFeatureTests {
 
     @Test("galleryPillTapped emits delegate.openGallery")
     func galleryPillEmitsDelegate() async {
-        let store = Self.makeStore(currentTank: Self.activeTank(waterLogCount: 0))
+        let store = Self.makeStore(currentTank: Self.activeTank())
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.galleryPillTapped)
@@ -251,7 +254,7 @@ struct TankFeatureTests {
     func daysPillPresentsStats() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
-            currentTank: Self.activeTank(waterLogCount: 0),
+            currentTank: Self.activeTank(),
             recorder: recorder
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -269,7 +272,7 @@ struct TankFeatureTests {
 
     @Test("startNewTankTapped emits .delegate(.openNewTankFlow); tracks tankStartNewTapped")
     func startNewTankEmitsDelegate() async {
-        let completed = Self.activeTank(waterLogCount: 15, completedAt: Self.fixedNow)
+        let completed = Self.activeTank(completedAt: Self.fixedNow)
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: completed,
@@ -287,10 +290,10 @@ struct TankFeatureTests {
 
     @Test("completedRecord resolves the archived record by tankID once the tank is completed")
     func completedRecordResolvesByTankID() {
-        let completed = Self.activeTank(waterLogCount: 15, completedAt: Self.fixedNow)
+        let completed = Self.activeTank(completedAt: Self.fixedNow)
         let record = Self.galleryRecord(for: completed)
         let other = Self.galleryRecord(
-            for: Self.activeTank(waterLogCount: 1, completedAt: Self.fixedNow),
+            for: Self.activeTank(completedAt: Self.fixedNow),
             id: UUID(uuidString: "DD000000-0000-0000-0000-0000000000FF")!,
             tankID: UUID(uuidString: "BB000000-0000-0000-0000-0000000000FF")!
         )
@@ -304,7 +307,7 @@ struct TankFeatureTests {
         #expect(state.completedRecord == record)
 
         let activeState = TankFeature.State(
-            currentTank: Shared(value: Self.activeTank(waterLogCount: 0)),
+            currentTank: Shared(value: Self.activeTank()),
             lifetimeSteps: Shared(value: 0),
             lifetimeTanksStarted: Shared(value: 1),
             galleryRecords: Shared(value: [record]),
@@ -315,7 +318,7 @@ struct TankFeatureTests {
 
     @Test("shareCompletionTapped on a completed tank → shares the matured creature portrait; tracks tankCompletionShareTapped")
     func shareCompletionSharesMaturePortrait() async {
-        let completed = Self.activeTank(waterLogCount: 15, completedAt: Self.fixedNow)
+        let completed = Self.activeTank(completedAt: Self.fixedNow)
         let record = Self.galleryRecord(for: completed)
         let sharer = RecordingSharingService()
         let recorder = RecordingAnalyticsProvider()
@@ -349,7 +352,7 @@ struct TankFeatureTests {
 
     @Test("completedSceneAppeared on a completed tank replays the bloom and starts the cancellable celebration beat")
     func completedSceneAppearedReplaysBloom() async {
-        let completed = Self.activeTank(waterLogCount: 15, completedAt: Self.fixedNow)
+        let completed = Self.activeTank(completedAt: Self.fixedNow)
         let clock = TestClock()
         let store = Self.makeStore(
             currentTank: completed,
@@ -380,7 +383,7 @@ struct TankFeatureTests {
 
     @Test("completedSceneAppeared on an in-progress tank is a no-op (no bloom)")
     func completedSceneAppearedNoOpWhenActive() async {
-        let store = Self.makeStore(currentTank: Self.activeTank(waterLogCount: 0))
+        let store = Self.makeStore(currentTank: Self.activeTank())
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.completedSceneAppeared)
@@ -393,7 +396,7 @@ struct TankFeatureTests {
         let spy = SpyHapticsService()
         let clock = TestClock()
         let store = Self.makeStore(
-            currentTank: Self.activeTank(waterLogCount: 15),
+            currentTank: Self.activeTank(),
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             notificationsService: PassthroughNotificationsService(),
             hapticsService: spy,
@@ -430,7 +433,7 @@ struct TankFeatureTests {
 
     @Test("completing a tank with sound on switches the ambient loop to the celebration cue")
     func tankCompletedSwitchesAudioToCelebration() async {
-        let active = Self.activeTank(waterLogCount: 15)
+        let active = Self.activeTank()
         let audio = RecordingAmbientAudioService()
         let clock = TestClock()
         let store = Self.makeStore(
@@ -479,7 +482,7 @@ struct TankFeatureTests {
 
     @Test("a creature reaction plays its one-shot effect when the scene is audible")
     func reactionPlaysSoundEffectWhenAudible() async {
-        let active = Self.activeTank(waterLogCount: 3)
+        let active = Self.activeTank()
         let sfx = RecordingSoundEffectService()
         let store = Self.makeStore(
             currentTank: active,
@@ -507,7 +510,7 @@ struct TankFeatureTests {
 
     @Test("a creature reaction is silent when sound is off")
     func reactionSilentWhenSoundOff() async {
-        let active = Self.activeTank(waterLogCount: 3)
+        let active = Self.activeTank()
         let sfx = RecordingSoundEffectService()
         let store = Self.makeStore(
             currentTank: active,
@@ -530,7 +533,7 @@ struct TankFeatureTests {
 
     @Test("a growth-stage transition with sound on plays the stage-up cue")
     func stageTransitionPlaysStageUp() async {
-        let active = Self.activeTank(waterLogCount: 3)
+        let active = Self.activeTank()
         let sfx = RecordingSoundEffectService()
         let store = Self.makeStore(
             currentTank: active,
@@ -559,7 +562,7 @@ struct TankFeatureTests {
 
     @Test("becoming visible while foregrounded with a tank plays that journey's loops")
     func ambientPlaysWhenVisibleAndForeground() async {
-        let active = Self.activeTank(waterLogCount: 3)
+        let active = Self.activeTank()
         let audio = RecordingAmbientAudioService()
         let store = Self.makeStore(currentTank: active, soundEnabled: true, ambientAudioService: audio)
         // First action with a tank populates state.simulation via the
@@ -578,7 +581,7 @@ struct TankFeatureTests {
 
     @Test("enabling sound from outside the scene starts the loop on reevaluate")
     func ambientStartsWhenSoundEnabledExternally() async {
-        let active = Self.activeTank(waterLogCount: 3)
+        let active = Self.activeTank()
         let audio = RecordingAmbientAudioService()
         let store = Self.makeStore(currentTank: active, soundEnabled: false, ambientAudioService: audio)
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -601,7 +604,7 @@ struct TankFeatureTests {
 
     @Test("backgrounding the app stops the ambient loops")
     func ambientStopsOnBackground() async {
-        let active = Self.activeTank(waterLogCount: 3)
+        let active = Self.activeTank()
         let audio = RecordingAmbientAudioService()
         let store = Self.makeStore(currentTank: active, soundEnabled: true, ambientAudioService: audio)
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -620,7 +623,7 @@ struct TankFeatureTests {
 
     @Test("leaving the Home tab stops the ambient loops")
     func ambientStopsOnDisappear() async {
-        let active = Self.activeTank(waterLogCount: 3)
+        let active = Self.activeTank()
         let audio = RecordingAmbientAudioService()
         let store = Self.makeStore(currentTank: active, soundEnabled: true, ambientAudioService: audio)
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -654,7 +657,7 @@ struct TankFeatureTests {
 
     @Test("with sound off, becoming visible plays nothing")
     func ambientGatedOffWhenSoundDisabled() async {
-        let active = Self.activeTank(waterLogCount: 3)
+        let active = Self.activeTank()
         let audio = RecordingAmbientAudioService()
         let store = Self.makeStore(currentTank: active, soundEnabled: false, ambientAudioService: audio)
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -669,7 +672,7 @@ struct TankFeatureTests {
 
     @Test("the speaker toggle starts then stops the soundscape")
     func soundToggleStartsThenStops() async {
-        let active = Self.activeTank(waterLogCount: 3)
+        let active = Self.activeTank()
         let audio = RecordingAmbientAudioService()
         let store = Self.makeStore(currentTank: active, soundEnabled: false, ambientAudioService: audio)
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -719,10 +722,7 @@ extension TankFeatureTests {
 
     fileprivate static let tankID = UUID(uuidString: "11111111-0000-0000-0000-000000000001")!
 
-    fileprivate static func activeTank(
-        waterLogCount: Int,
-        completedAt: Date? = nil
-    ) -> Tank {
+    fileprivate static func activeTank(completedAt: Date? = nil) -> Tank {
         Tank(
             id: tankID,
             startedAt: fixedNow.addingTimeInterval(-86400),
@@ -730,15 +730,21 @@ extension TankFeatureTests {
             tankOrdinal: 1,
             companionSpecies: goldfish,
             companionName: "Goldie",
-            waterLogs: (0..<waterLogCount).map { i in
-                HydrationEntry(
-                    id: UUID(uuidString: "AA000000-0000-0000-0000-\(String(format: "%012d", i))")!,
-                    loggedAt: fixedNow.addingTimeInterval(TimeInterval(i * 3600))
-                )
-            },
             decorPlacements: [],
             completedAt: completedAt
         )
+    }
+
+    /// `count` water-log entries dated after `start` (so they all fall at/after
+    /// a tank's `startedAt`). Water lives in the lifetime hydration log now; the
+    /// per-tank count derives from these via `computedWaterLogCount`.
+    fileprivate static func waterEntries(_ count: Int, after start: Date) -> [HydrationEntry] {
+        (0..<count).map { i in
+            HydrationEntry(
+                id: UUID(uuidString: "AA000000-0000-0000-0000-\(String(format: "%012d", i))")!,
+                loggedAt: start.addingTimeInterval(TimeInterval(i + 1) * 60)
+            )
+        }
     }
 
     /// Builds the archived record the completion handler would have written
@@ -764,7 +770,7 @@ extension TankFeatureTests {
             completedAt: tank.completedAt ?? fixedNow,
             daysToComplete: daysToComplete,
             totalSteps: 50_000,
-            totalWaterLogs: tank.waterLogs.count,
+            totalWaterLogs: 0,
             seed: 1
         )
     }
@@ -772,6 +778,7 @@ extension TankFeatureTests {
     fileprivate static func makeStore(
         currentTank: Tank? = nil,
         lifetimeSteps: Int = 0,
+        hydrationLog: Shared<[HydrationEntry]>? = nil,
         lifetimeTanksStarted: Int = 0,
         galleryRecords: [GalleryRecord] = [],
         daysActive: Set<DayKey> = [],
@@ -794,6 +801,7 @@ extension TankFeatureTests {
         let initialState = TankFeature.State(
             currentTank: Shared(value: currentTank),
             lifetimeSteps: Shared(value: lifetimeSteps),
+            hydrationLog: hydrationLog ?? Shared(value: []),
             lifetimeTanksStarted: Shared(value: lifetimeTanksStarted),
             galleryRecords: Shared(value: galleryRecords),
             daysActive: Shared(value: daysActive),
@@ -845,17 +853,23 @@ private struct StubHydrationRepository: HydrationRepository {
     }
 
     let addOutcome: Outcome
+    /// When set, `add`/`delete` mutate this shared log (mirroring the live repo)
+    /// so a Tank test sharing the same `hydrationLog` instance with the reducer
+    /// sees the per-tank count change — needed for the crossing test.
+    var log: Shared<[HydrationEntry]>? = nil
 
     func entries(on date: Date) async throws -> [HydrationEntry] { [] }
 
     func add(on date: Date) async throws -> HydrationEntry {
         switch addOutcome {
-        case .success(let entry): return entry
+        case .success(let entry):
+            log?.withLock { $0.append(entry) }
+            return entry
         case .failure(let error): throw error
         }
     }
 
-    func delete(id: UUID) async throws {}
+    func delete(id: UUID) async throws { log?.withLock { $0.removeAll { $0.id == id } } }
 
     func dailyCounts(from: Date, to: Date) async throws -> [DayCount] { [] }
 }

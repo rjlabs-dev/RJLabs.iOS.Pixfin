@@ -20,10 +20,11 @@ public protocol HydrationRepository: Sendable {
 
 // MARK: - Live implementation
 
-/// Lifetime hydration log — the union of every water log across all tanks (the
-/// per-tank slice lives on `Tank.waterLogs`, maintained by `ProgressionFeature`).
-/// Drives the weekly-stats water chart and is mirrored to Apple Health by
-/// `HealthSyncFeature`.
+/// Lifetime hydration log — the union of every water log across all tanks and
+/// the single source of truth for water: the per-tank water bar / creature stage
+/// derive from the entries logged at or after each tank's `startedAt` (no
+/// per-tank duplicate). Drives the weekly-stats water chart and is mirrored to
+/// Apple Health by `HealthSyncFeature`.
 ///
 /// Backed by `@Shared(.hydrationLog)` rather than hand-rolled file IO, which
 /// keeps it on the CloudKit-mirroring path: when sync lands, the `hydrationLog`

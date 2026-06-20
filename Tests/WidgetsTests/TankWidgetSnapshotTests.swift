@@ -116,17 +116,12 @@ extension TankWidgetSnapshotTests {
             waterSegmentsPerBar: 4,
             stepsSegmentsPerBar: 5,
             companionName: "Goldie",
-            waterLogs: (0 ..< logs).map { i in
-                HydrationEntry(
-                    id: UUID(uuidString: "00000000-0000-0000-0000-\(String(format: "%012X", i))")!,
-                    loggedAt: Date(timeIntervalSince1970: TimeInterval(i))
-                )
-            },
             completedAt: completed ? Date(timeIntervalSince1970: 500) : nil
         )
         return WatchTankSnapshot(
             tank: tank,
             currentLifetimeSteps: steps,
+            tankWaterLogCount: logs,
             todayWaterCount: min(logs, 3),
             dayNumber: day,
             creaturesRaised: completed ? 1 : 0,

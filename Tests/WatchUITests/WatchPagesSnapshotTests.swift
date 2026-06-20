@@ -115,6 +115,7 @@ extension WatchPagesSnapshotTests {
         WatchTankSnapshot(
             tank: nil,
             currentLifetimeSteps: 0,
+            tankWaterLogCount: 0,
             todayWaterCount: today,
             dayNumber: 0,
             creaturesRaised: 0,
@@ -139,12 +140,12 @@ extension WatchPagesSnapshotTests {
             waterSegmentsPerBar: 4,
             stepsSegmentsPerBar: 5,
             companionName: "Goldie",
-            waterLogs: [],
             completedAt: nil
         )
         return WatchTankSnapshot(
             tank: tank,
             currentLifetimeSteps: 0,
+            tankWaterLogCount: 0,
             todayWaterCount: today,
             dayNumber: 1,
             creaturesRaised: 0,
@@ -165,27 +166,18 @@ extension WatchPagesSnapshotTests {
             waterSegmentsPerBar: 4,
             stepsSegmentsPerBar: 5,
             companionName: "Goldie",
-            waterLogs: entries(6),
             completedAt: nil
         )
         return WatchTankSnapshot(
             tank: tank,
             currentLifetimeSteps: 20_000,
+            tankWaterLogCount: 6,
             todayWaterCount: 3,
             dayNumber: 2,
             creaturesRaised: 1,
             daysActive: 2,
             generatedAt: Date(timeIntervalSince1970: 1000)
         )
-    }
-
-    nonisolated static func entries(_ count: Int) -> [HydrationEntry] {
-        (0 ..< count).map { i in
-            HydrationEntry(
-                id: UUID(uuidString: "00000000-0000-0000-0000-0000000000\(String(format: "%02X", i))")!,
-                loggedAt: Date(timeIntervalSince1970: TimeInterval(i))
-            )
-        }
     }
 }
 #endif

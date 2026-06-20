@@ -175,16 +175,20 @@ extension WatchAppFeature.State {
             oldTank.id == newTank.id
         else { return nil }
         if !oldTank.isCompleted, newTank.isCompleted { return .tankCompleted }
-        if Self.stageIndex(of: newTank) > Self.stageIndex(of: oldTank) { return .stageAdvanced }
+        if Self.stageIndex(of: newTank, waterLogCount: new.tankWaterLogCount)
+            > Self.stageIndex(of: oldTank, waterLogCount: snapshot.tankWaterLogCount) {
+            return .stageAdvanced
+        }
         return nil
     }
 
     /// Growth-stage index from the tank's water bar — the water bar IS the
     /// growth bar, so this reuses the same `ProgressionBudgets` rule the phone
-    /// and the glance use.
-    static func stageIndex(of tank: Tank) -> Int {
+    /// and the glance use. The per-tank water count rides on the snapshot
+    /// (`tankWaterLogCount`) since the watch can't read the lifetime log.
+    static func stageIndex(of tank: Tank, waterLogCount: Int) -> Int {
         let waterSegment = ProgressionBudgets.waterSegment(
-            logCount: tank.waterLogs.count,
+            logCount: waterLogCount,
             tankOrdinal: tank.tankOrdinal,
             segmentsPerBar: tank.waterSegmentsPerBar
         )

@@ -111,7 +111,7 @@ struct TankComplicationView: View {
     private var metrics: Metrics? {
         guard let tank = entry.snapshot.tank else { return nil }
         let waterSegment = ProgressionBudgets.waterSegment(
-            logCount: tank.waterLogs.count,
+            logCount: entry.snapshot.tankWaterLogCount,
             tankOrdinal: tank.tankOrdinal,
             segmentsPerBar: tank.waterSegmentsPerBar
         )
