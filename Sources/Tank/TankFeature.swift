@@ -201,6 +201,10 @@ public struct TankFeature {
         // Effect results
         case waterLogResult(Result<HydrationEntry, Error>)
         case milestoneScheduleResult(Result<Void, Error>)
+        /// Per-day breakdown for a just-archived tank, computed off the main
+        /// thread (per-day steps need a HealthKit query). Patches the matching
+        /// gallery record's `dailyEffort` by `tankID`.
+        case dailyEffortComputed(tankID: UUID, Result<[DayEffort], Error>)
 
         // Parent-driven new-tank commit (dispatched from TankNavigationStack
         // when the naming step emits `.delegate(.confirmed(...))`).
@@ -263,6 +267,7 @@ public struct TankFeature {
     // MARK: Dependencies
 
     @Dependency(\.hydrationRepository)   var hydrationRepository
+    @Dependency(\.healthKitService)      var healthKitService
     @Dependency(\.notificationsService)  var notificationsService
     @Dependency(\.reviewPromptService)   var reviewPromptService
     @Dependency(\.hapticsService)        var hapticsService
@@ -598,11 +603,29 @@ extension TankFeature {
             // never fires — this reducer-level switch is the only thing that
             // flips it. A no-op when sound is off or the scene isn't visible.
             let audioEffect = updateAmbientAudio(state: &state)
+
+            // Freeze the per-tank breakdown (peak day + daily-effort chart).
+            // Runs off the completion path because per-day steps need a
+            // HealthKit query; the record is already inserted, so this patches
+            // its `dailyEffort` by `tankID` when it lands. A failure leaves
+            // `dailyEffort` empty and the breakdown simply hidden.
+            let dailyEffortEffect: Effect<Action> = .run {
+                [healthKitService, hydrationRepository,
+                 start = archived.startedAt, end = completionDate, tankID = archived.id] send in
+                await send(.dailyEffortComputed(tankID: tankID, Result {
+                    let (from, to) = Self.dailyEffortWindow(start: start, end: end)
+                    async let steps = healthKitService.dailySteps(from: from, to: to)
+                    async let water = hydrationRepository.dailyCounts(from: from, to: to)
+                    return Self.assembleDailyEffort(steps: try await steps, water: try await water)
+                }))
+            }
+
             return .merge(
                 pushEffect,
                 reviewEffect,
                 hapticEffect,
                 audioEffect,
+                dailyEffortEffect,
                 // In-scene bloom. Covers the steps-bar-lands-second case
                 // (creature already mature, no fresh stage advance fires
                 // here); the water-bar-lands-second case already played the
@@ -636,6 +659,21 @@ extension TankFeature {
             return .none
 
         case .milestoneScheduleResult(.failure):
+            return .none
+
+        case let .dailyEffortComputed(tankID, .success(effort)):
+            // Patch the just-archived record by id (it was inserted synchronously
+            // with an empty `dailyEffort`). A no-op if the record isn't found.
+            state.$galleryRecords.withLock { records in
+                if let index = records.firstIndex(where: { $0.tankID == tankID }) {
+                    records[index].dailyEffort = effort
+                }
+            }
+            return .none
+
+        case .dailyEffortComputed(_, .failure):
+            // Leave `dailyEffort` empty; the gallery breakdown stays hidden for
+            // this tank. Totals are unaffected.
             return .none
 
         // MARK: Error alert
@@ -694,6 +732,29 @@ extension TankFeature {
                 await ambientAudioService.stop()
             }
         }
+    }
+
+    /// Day-bucketed query window for a tank's lifecycle: from the start of the
+    /// start day through the end of the completion day (exclusive `to` at the
+    /// following midnight), so every active day — including the completion day —
+    /// is covered. `dailySteps` / `dailyCounts` walk days from a
+    /// `startOfDay`-aligned `from`.
+    static func dailyEffortWindow(start: Date, end: Date, calendar: Calendar = .current) -> (from: Date, to: Date) {
+        let from = calendar.startOfDay(for: start)
+        let endDay = calendar.startOfDay(for: end)
+        let to = calendar.date(byAdding: .day, value: 1, to: endDay) ?? endDay
+        return (from, to)
+    }
+
+    /// Pairs the per-day steps + water series (both zero-filled over the same
+    /// window, so the same days) into one `[DayEffort]`, day 1 → day N. Joined
+    /// by `DayKey`, not by index, so a length mismatch can't misalign them.
+    static func assembleDailyEffort(steps: [DayCount], water: [DayCount]) -> [DayEffort] {
+        let waterByDay = Dictionary(
+            water.map { ($0.day, $0.count) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        return steps.map { DayEffort(steps: $0.count, waterLogs: waterByDay[$0.day] ?? 0) }
     }
 }
 

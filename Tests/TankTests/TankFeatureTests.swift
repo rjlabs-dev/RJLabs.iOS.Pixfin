@@ -398,6 +398,9 @@ struct TankFeatureTests {
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
+            // Archival's daily-effort effect reads per-day water; the in-memory
+            // mock returns [] rather than Issue.record-ing.
+            hydrationRepository: MockHydrationRepository(),
             notificationsService: PassthroughNotificationsService(),
             hapticsService: spy,
             continuousClock: clock
@@ -429,6 +432,32 @@ struct TankFeatureTests {
 
         // The payoff buzz fired exactly once, at the completion moment.
         #expect(await spy.celebrateCount == 1)
+        // The archival breakdown effect froze a non-empty per-day series onto
+        // the just-archived record (the patch lands during finish()).
+        #expect(store.state.galleryRecords.first?.dailyEffort.isEmpty == false)
+    }
+
+    @Test("assembleDailyEffort pairs per-day steps + water by DayKey (day order, missing water = 0)")
+    func assembleDailyEffortPairsByDay() {
+        let d1 = DayKey(year: 2026, month: 6, day: 1)
+        let d2 = DayKey(year: 2026, month: 6, day: 2)
+        let d3 = DayKey(year: 2026, month: 6, day: 3)
+        let steps = [
+            DayCount(day: d1, count: 5_000),
+            DayCount(day: d2, count: 12_000),
+            DayCount(day: d3, count: 8_000),
+        ]
+        // Water out of order, and no entry for d3 → joined by DayKey, missing = 0.
+        let water = [
+            DayCount(day: d2, count: 4),
+            DayCount(day: d1, count: 2),
+        ]
+
+        #expect(TankFeature.assembleDailyEffort(steps: steps, water: water) == [
+            DayEffort(steps: 5_000, waterLogs: 2),
+            DayEffort(steps: 12_000, waterLogs: 4),
+            DayEffort(steps: 8_000, waterLogs: 0),
+        ])
     }
 
     @Test("completing a tank with sound on switches the ambient loop to the celebration cue")
@@ -440,6 +469,7 @@ struct TankFeatureTests {
             currentTank: active,
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             soundEnabled: true,
+            hydrationRepository: MockHydrationRepository(),
             notificationsService: PassthroughNotificationsService(),
             hapticsService: SpyHapticsService(),
             ambientAudioService: audio,
@@ -786,6 +816,10 @@ extension TankFeatureTests {
         now: Date = fixedNow,
         uuid: UUIDGenerator = .incrementing,
         hydrationRepository: any HydrationRepository = UnimplementedHydrationRepository(),
+        // Only the archival breakdown effect queries HealthKit (per-day steps);
+        // the in-memory mock returns a clean per-day series so completion tests
+        // don't hang (Inert) or fail (Unimplemented) on it.
+        healthKitService: any HealthKitService & Sendable = MockHealthKitService(),
         notificationsService: any NotificationsService = InertNotificationsService(),
         hapticsService: any HapticsService = InertHapticsService(),
         sharingService: any SharingService & Sendable = InertSharingService(),
@@ -813,6 +847,7 @@ extension TankFeatureTests {
             $0.date.now = now
             $0.uuid = uuid
             $0.hydrationRepository  = hydrationRepository
+            $0.healthKitService     = healthKitService
             $0.notificationsService = notificationsService
             $0.reviewPromptService  = InertReviewPromptService()
             $0.hapticsService       = hapticsService

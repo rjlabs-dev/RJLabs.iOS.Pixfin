@@ -73,6 +73,54 @@
         }
       }
     },
+    "Gallery.Entry.Breakdown.Peak %lld" : {
+      "comment" : "Per-tank breakdown: callout marking the peak day of a metric. Placeholder is the day number (1-based).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peak · Day %lld"
+          }
+        }
+      }
+    },
+    "Gallery.Entry.Breakdown.Steps" : {
+      "comment" : "Per-tank breakdown: heading above the daily-steps bar row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps"
+          }
+        }
+      }
+    },
+    "Gallery.Entry.Breakdown.Title" : {
+      "comment" : "Section header above the per-tank breakdown (how the tank's effort was spread across its days)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tank breakdown"
+          }
+        }
+      }
+    },
+    "Gallery.Entry.Breakdown.Water" : {
+      "comment" : "Per-tank breakdown: heading above the daily-water bar row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water"
+          }
+        }
+      }
+    },
     "Gallery.Entry.Share" : {
       "comment" : "Accessibility label / title for the Share button in the gallery-entry detail toolbar (renders icon-only).",
       "extractionState" : "manual",

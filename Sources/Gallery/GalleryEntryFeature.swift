@@ -183,6 +183,9 @@ struct GalleryEntryContent: View {
                 stageScrubber
             }
             statsGrid
+            if !record.dailyEffort.isEmpty {
+                TankBreakdownView(dailyEffort: record.dailyEffort)
+            }
             SpeciesInfoSections(species: record.species)
         }
         // Clamp the column to the parent's proposed width so the Slider's

@@ -1,6 +1,321 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Bar" : {
+
+    },
+    "Common.Alert.OK" : {
+      "comment" : "Default OK button on alert",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "GrowthStage.Adult" : {
+      "comment" : "Terminal life stage of species that don't have a 'mature' phase distinct from adulthood (octopus, gulper eel, giant squid)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adult"
+          }
+        }
+      }
+    },
+    "GrowthStage.Elver" : {
+      "comment" : "Eel small just-pigmented juvenile stage between glass eel and full juvenile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elver"
+          }
+        }
+      }
+    },
+    "GrowthStage.Ephyra" : {
+      "comment" : "Cnidarian (jellyfish) free-swimming juvenile stage budded from the strobila",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ephyra"
+          }
+        }
+      }
+    },
+    "GrowthStage.Fry" : {
+      "comment" : "Egg-laying fish early free-swimming juvenile (post-hatchling)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fry"
+          }
+        }
+      }
+    },
+    "GrowthStage.GlassEel" : {
+      "comment" : "Eel transparent post-metamorphosis stage between leptocephalus and elver",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass eel"
+          }
+        }
+      }
+    },
+    "GrowthStage.Hatchling" : {
+      "comment" : "Egg-laying fish stage immediately after hatching",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatchling"
+          }
+        }
+      }
+    },
+    "GrowthStage.Juvenile" : {
+      "comment" : "Mid-life immature stage shared across most species",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juvenile"
+          }
+        }
+      }
+    },
+    "GrowthStage.Larva" : {
+      "comment" : "Distinct planktonic larval stage of species that have one (blue tang, anglerfish, viperfish)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larva"
+          }
+        }
+      }
+    },
+    "GrowthStage.Leptocephalus" : {
+      "comment" : "Eel-specific transparent ribbon-like or leaf-shaped larva (gulper eel, moray eel)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leptocephalus"
+          }
+        }
+      }
+    },
+    "GrowthStage.Mature" : {
+      "comment" : "Terminal stage of species with a sustained reproductive adulthood (most fish)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mature"
+          }
+        }
+      }
+    },
+    "GrowthStage.Medusa" : {
+      "comment" : "Jellyfish terminal stage — the free-swimming bell-shaped adult",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medusa"
+          }
+        }
+      }
+    },
+    "GrowthStage.Newborn" : {
+      "comment" : "Livebearer fish stage — born live, fully formed (guppy)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newborn"
+          }
+        }
+      }
+    },
+    "GrowthStage.Paralarva" : {
+      "comment" : "Cephalopod (octopus, squid) post-hatch larval stage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paralarva"
+          }
+        }
+      }
+    },
+    "GrowthStage.Polyp" : {
+      "comment" : "Cnidarian sessile early stage (jellyfish lifecycle)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polyp"
+          }
+        }
+      }
+    },
+    "GrowthStage.Strobila" : {
+      "comment" : "Jellyfish segmenting stage that buds off ephyrae",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strobila"
+          }
+        }
+      }
+    },
+    "GrowthStage.SubAdult" : {
+      "comment" : "Pre-mature stage shared across fish, octopus, squid",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sub-adult"
+          }
+        }
+      }
+    },
+    "GrowthStage.SubAdultMedusa" : {
+      "comment" : "Jellyfish near-mature medusa stage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sub-adult medusa"
+          }
+        }
+      }
+    },
+    "GrowthStage.YolkSacLarva" : {
+      "comment" : "Eel earliest post-hatch larval stage with attached yolk sac, barely mobile",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yolk-sac larva"
+          }
+        }
+      }
+    },
+    "GrowthStage.YoungMedusa" : {
+      "comment" : "Jellyfish early free-swimming medusa stage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Young medusa"
+          }
+        }
+      }
+    },
+    "Journey.DeepSeaDescent.Description" : {
+      "comment" : "One-line description of the deep-sea-descent journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sink toward the abyss as your tank matures."
+          }
+        }
+      }
+    },
+    "Journey.DeepSeaDescent.Name" : {
+      "comment" : "Display name for the deep-sea-descent journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Sea Descent"
+          }
+        }
+      }
+    },
+    "Journey.FreshwaterDrift.Description" : {
+      "comment" : "One-line description of the freshwater-drift journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A calm pond, drifting alongside your day."
+          }
+        }
+      }
+    },
+    "Journey.FreshwaterDrift.Name" : {
+      "comment" : "Display name for the freshwater-drift journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freshwater Drift"
+          }
+        }
+      }
+    },
+    "Journey.TropicalReefSwim.Description" : {
+      "comment" : "One-line description of the tropical-reef-swim journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glide across a sun-warmed reef."
+          }
+        }
+      }
+    },
+    "Journey.TropicalReefSwim.Name" : {
+      "comment" : "Display name for the tropical-reef-swim journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tropical Reef Swim"
+          }
+        }
+      }
+    },
     "Legal.Privacy.Intro" : {
       "comment" : "Privacy Policy — introductory paragraph below the title",
       "extractionState" : "manual",
@@ -9,30 +324,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RJ Labs, MB builds Pixfin. This policy explains what information Pixfin uses and, just as importantly, what it doesn't. The short version: Pixfin has no accounts, shows no ads, and does not track you. Most of your data never leaves your device or your own iCloud."
-          }
-        }
-      }
-    },
-    "Legal.Privacy.Title" : {
-      "comment" : "Navigation-bar title for the Privacy Policy screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privacy Policy"
-          }
-        }
-      }
-    },
-    "Legal.Privacy.Updated" : {
-      "comment" : "Privacy Policy — 'last updated' line shown under the title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last updated May 30, 2026"
           }
         }
       }
@@ -325,6 +616,30 @@
         }
       }
     },
+    "Legal.Privacy.Title" : {
+      "comment" : "Navigation-bar title for the Privacy Policy screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        }
+      }
+    },
+    "Legal.Privacy.Updated" : {
+      "comment" : "Privacy Policy — 'last updated' line shown under the title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last updated May 30, 2026"
+          }
+        }
+      }
+    },
     "Legal.Terms.Intro" : {
       "comment" : "Terms of Service — introductory paragraph below the title",
       "extractionState" : "manual",
@@ -333,30 +648,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "These Terms of Service govern your use of Pixfin, a habit-tracking aquarium app provided by RJ Labs, MB. By downloading or using Pixfin, you agree to these Terms and to our Privacy Policy. If you don't agree, please don't use the app."
-          }
-        }
-      }
-    },
-    "Legal.Terms.Title" : {
-      "comment" : "Navigation-bar title for the Terms of Service screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terms of Service"
-          }
-        }
-      }
-    },
-    "Legal.Terms.Updated" : {
-      "comment" : "Terms of Service — 'last updated' line shown under the title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last updated May 30, 2026"
           }
         }
       }
@@ -673,314 +964,26 @@
         }
       }
     },
-    "Common.Alert.OK" : {
-      "comment" : "Default OK button on alert",
+    "Legal.Terms.Title" : {
+      "comment" : "Navigation-bar title for the Terms of Service screen",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OK"
+            "value" : "Terms of Service"
           }
         }
       }
     },
-    "GrowthStage.Adult" : {
-      "comment" : "Terminal life stage of species that don't have a 'mature' phase distinct from adulthood (octopus, gulper eel, giant squid)",
+    "Legal.Terms.Updated" : {
+      "comment" : "Terms of Service — 'last updated' line shown under the title",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adult"
-          }
-        }
-      }
-    },
-    "GrowthStage.Elver" : {
-      "comment" : "Eel small just-pigmented juvenile stage between glass eel and full juvenile",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elver"
-          }
-        }
-      }
-    },
-    "GrowthStage.Ephyra" : {
-      "comment" : "Cnidarian (jellyfish) free-swimming juvenile stage budded from the strobila",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ephyra"
-          }
-        }
-      }
-    },
-    "GrowthStage.Fry" : {
-      "comment" : "Egg-laying fish early free-swimming juvenile (post-hatchling)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fry"
-          }
-        }
-      }
-    },
-    "GrowthStage.GlassEel" : {
-      "comment" : "Eel transparent post-metamorphosis stage between leptocephalus and elver",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glass eel"
-          }
-        }
-      }
-    },
-    "GrowthStage.Hatchling" : {
-      "comment" : "Egg-laying fish stage immediately after hatching",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hatchling"
-          }
-        }
-      }
-    },
-    "GrowthStage.Juvenile" : {
-      "comment" : "Mid-life immature stage shared across most species",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Juvenile"
-          }
-        }
-      }
-    },
-    "GrowthStage.Larva" : {
-      "comment" : "Distinct planktonic larval stage of species that have one (blue tang, anglerfish, viperfish)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larva"
-          }
-        }
-      }
-    },
-    "GrowthStage.Leptocephalus" : {
-      "comment" : "Eel-specific transparent ribbon-like or leaf-shaped larva (gulper eel, moray eel)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leptocephalus"
-          }
-        }
-      }
-    },
-    "GrowthStage.Mature" : {
-      "comment" : "Terminal stage of species with a sustained reproductive adulthood (most fish)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mature"
-          }
-        }
-      }
-    },
-    "GrowthStage.Medusa" : {
-      "comment" : "Jellyfish terminal stage — the free-swimming bell-shaped adult",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medusa"
-          }
-        }
-      }
-    },
-    "GrowthStage.Newborn" : {
-      "comment" : "Livebearer fish stage — born live, fully formed (guppy)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Newborn"
-          }
-        }
-      }
-    },
-    "GrowthStage.Paralarva" : {
-      "comment" : "Cephalopod (octopus, squid) post-hatch larval stage",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paralarva"
-          }
-        }
-      }
-    },
-    "GrowthStage.Polyp" : {
-      "comment" : "Cnidarian sessile early stage (jellyfish lifecycle)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polyp"
-          }
-        }
-      }
-    },
-    "GrowthStage.Strobila" : {
-      "comment" : "Jellyfish segmenting stage that buds off ephyrae",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strobila"
-          }
-        }
-      }
-    },
-    "GrowthStage.SubAdult" : {
-      "comment" : "Pre-mature stage shared across fish, octopus, squid",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sub-adult"
-          }
-        }
-      }
-    },
-    "GrowthStage.SubAdultMedusa" : {
-      "comment" : "Jellyfish near-mature medusa stage",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sub-adult medusa"
-          }
-        }
-      }
-    },
-    "GrowthStage.YolkSacLarva" : {
-      "comment" : "Eel earliest post-hatch larval stage with attached yolk sac, barely mobile",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yolk-sac larva"
-          }
-        }
-      }
-    },
-    "GrowthStage.YoungMedusa" : {
-      "comment" : "Jellyfish early free-swimming medusa stage",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Young medusa"
-          }
-        }
-      }
-    },
-    "Journey.DeepSeaDescent.Description" : {
-      "comment" : "One-line description of the deep-sea-descent journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sink toward the abyss as your tank matures."
-          }
-        }
-      }
-    },
-    "Journey.DeepSeaDescent.Name" : {
-      "comment" : "Display name for the deep-sea-descent journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deep Sea Descent"
-          }
-        }
-      }
-    },
-    "Journey.FreshwaterDrift.Description" : {
-      "comment" : "One-line description of the freshwater-drift journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A calm pond, drifting alongside your day."
-          }
-        }
-      }
-    },
-    "Journey.FreshwaterDrift.Name" : {
-      "comment" : "Display name for the freshwater-drift journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Freshwater Drift"
-          }
-        }
-      }
-    },
-    "Journey.TropicalReefSwim.Description" : {
-      "comment" : "One-line description of the tropical-reef-swim journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glide across a sun-warmed reef."
-          }
-        }
-      }
-    },
-    "Journey.TropicalReefSwim.Name" : {
-      "comment" : "Display name for the tropical-reef-swim journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tropical Reef Swim"
+            "value" : "Last updated May 30, 2026"
           }
         }
       }
@@ -996,6 +999,9 @@
           }
         }
       }
+    },
+    "Value" : {
+
     }
   },
   "version" : "1.0"

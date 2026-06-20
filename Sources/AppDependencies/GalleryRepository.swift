@@ -276,8 +276,50 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             daysToComplete: daysToComplete,
             totalSteps: totalSteps,
             totalWaterLogs: totalWaterLogs,
-            seed: seed
+            seed: seed,
+            dailyEffort: dailyEffort(
+                days: daysToComplete,
+                totalSteps: totalSteps,
+                totalWaterLogs: totalWaterLogs,
+                seed: seed
+            )
         )
+    }
+
+    /// A deterministic per-day breakdown for a seed record so the dev gallery's
+    /// per-tank breakdown looks realistic — varied (not flat) bars whose columns
+    /// sum to the record's totals. Production records instead get their
+    /// `dailyEffort` from the archival HealthKit query at completion.
+    private static func dailyEffort(
+        days: Int,
+        totalSteps: Int,
+        totalWaterLogs: Int,
+        seed: UInt64
+    ) -> [DayEffort] {
+        guard days > 0 else { return [] }
+        // Per-day weights in 0.5...1.5 from the seed so days differ.
+        let weights = (0..<days).map { day -> Double in
+            let hash = seed ^ (UInt64(day &+ 1) &* 0x9E37_79B9_7F4A_7C15)
+            return 0.5 + Double(hash % 1_000) / 1_000.0
+        }
+        let weightSum = weights.reduce(0, +)
+        var stepsAssigned = 0
+        var waterAssigned = 0
+        return (0..<days).map { day in
+            // The last day absorbs the rounding remainder so the columns sum
+            // exactly to `totalSteps` / `totalWaterLogs`.
+            if day == days - 1 {
+                return DayEffort(
+                    steps: max(0, totalSteps - stepsAssigned),
+                    waterLogs: max(0, totalWaterLogs - waterAssigned)
+                )
+            }
+            let steps = Int((Double(totalSteps) * weights[day] / weightSum).rounded())
+            let water = Int((Double(totalWaterLogs) * weights[day] / weightSum).rounded())
+            stepsAssigned += steps
+            waterAssigned += water
+            return DayEffort(steps: steps, waterLogs: water)
+        }
     }
 
     private let storage: Mutex<[GalleryRecord]>

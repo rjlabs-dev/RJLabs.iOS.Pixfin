@@ -65,6 +65,14 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
     public let totalWaterLogs: Int
     public let decorPlacements: [DecorPlacement]
     public let seed: UInt64
+    /// Per-day steps + water across the tank's lifecycle (day 1 → day N),
+    /// powering the gallery's per-tank breakdown (peak day + daily-effort
+    /// chart). `var`, defaulted to `[]`, because it's filled by an async patch
+    /// right after the synchronous archival insert — capturing per-day steps
+    /// needs a HealthKit query that can't run inline in the completion reducer.
+    /// An empty value (a pre-patch read, or a rare archival-query failure) just
+    /// hides the breakdown; the frozen totals above are unaffected.
+    public var dailyEffort: [DayEffort]
 
     public init(
         id: UUID = UUID(),
@@ -82,7 +90,8 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         totalSteps: Int,
         totalWaterLogs: Int,
         decorPlacements: [DecorPlacement] = [],
-        seed: UInt64
+        seed: UInt64,
+        dailyEffort: [DayEffort] = []
     ) {
         self.id = id
         self.tankID = tankID
@@ -100,6 +109,7 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         self.totalWaterLogs = totalWaterLogs
         self.decorPlacements = decorPlacements
         self.seed = seed
+        self.dailyEffort = dailyEffort
     }
 
     // MARK: Codable
@@ -127,6 +137,7 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         case totalWaterLogs
         case decorPlacements
         case seed
+        case dailyEffort
     }
 
     public init(from decoder: Decoder) throws {
@@ -147,5 +158,6 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         self.totalWaterLogs = try c.decode(Int.self, forKey: .totalWaterLogs)
         self.decorPlacements = try c.decode([DecorPlacement].self, forKey: .decorPlacements)
         self.seed = try c.decode(UInt64.self, forKey: .seed)
+        self.dailyEffort = try c.decodeIfPresent([DayEffort].self, forKey: .dailyEffort) ?? []
     }
 }

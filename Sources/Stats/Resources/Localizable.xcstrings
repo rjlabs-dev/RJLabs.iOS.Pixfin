@@ -7,9 +7,6 @@
     "%lld" : {
 
     },
-    "Period" : {
-
-    },
     "Stats.Calendar.Less" : {
       "comment" : "Low end of the activity-calendar heatmap legend (Less … More)",
       "extractionState" : "manual",
@@ -382,6 +379,18 @@
         }
       }
     },
+    "Stats.StepsWater.Empty" : {
+      "comment" : "Shown in the Steps & water card when there aren't enough activity levels with data to compare",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough data yet — keep walking and logging to see how they connect."
+          }
+        }
+      }
+    },
     "Stats.StepsWater.LogsCaption" : {
       "comment" : "Steps & water card — caption clarifying that the two figures are average daily water logs",
       "extractionState" : "manual",
@@ -414,18 +423,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Under 10,000 steps"
-          }
-        }
-      }
-    },
-    "Stats.StepsWater.Empty" : {
-      "comment" : "Shown in the Steps & water card when there aren't enough activity levels with data to compare",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not enough data yet — keep walking and logging to see how they connect."
           }
         }
       }
@@ -525,9 +522,6 @@
           }
         }
       }
-    },
-    "Value" : {
-
     }
   },
   "version" : "1.0"

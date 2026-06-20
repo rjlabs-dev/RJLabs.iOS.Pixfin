@@ -1,6 +1,5 @@
 import Analytics
 import AppDependencies
-import Charts
 import ComposableArchitecture
 import Foundation
 import Models
@@ -882,7 +881,6 @@ struct StatsContent: View {
                     title: "Stats.Steps.Title",
                     summary: Self.monthlyAverageSummary(store.monthlySteps),
                     bars: store.monthlySteps.map { StatBar(day: $0.month, value: $0.value) },
-                    xUnit: .month,
                     axisFormat: .dateTime.month(.abbreviated),
                     accessibilityFormat: .dateTime.month(.wide).year(),
                     isLoading: store.isLoadingMonthlySteps,
@@ -894,7 +892,6 @@ struct StatsContent: View {
                     title: "Stats.Water.Title",
                     summary: Self.monthlyAverageSummary(store.monthlyWater),
                     bars: store.monthlyWater.map { StatBar(day: $0.month, value: $0.value) },
-                    xUnit: .month,
                     axisFormat: .dateTime.month(.abbreviated),
                     accessibilityFormat: .dateTime.month(.wide).year(),
                     isLoading: store.isLoadingMonthlyWater,
@@ -1079,7 +1076,6 @@ struct StatsContent: View {
                 title: "Stats.Steps.Title",
                 summary: Self.weeklySummary(store.dailySteps),
                 bars: store.dailySteps.map { StatBar(day: $0.day, value: $0.count) },
-                xUnit: .day,
                 axisFormat: .dateTime.weekday(.abbreviated),
                 accessibilityFormat: .dateTime.weekday(.wide).month(.wide).day(),
                 isLoading: store.isLoadingSteps,
@@ -1094,7 +1090,6 @@ struct StatsContent: View {
             title: "Stats.Water.Title",
             summary: Self.weeklySummary(store.dailyWater),
             bars: store.dailyWater.map { StatBar(day: $0.day, value: $0.count) },
-            xUnit: .day,
             axisFormat: .dateTime.weekday(.abbreviated),
             accessibilityFormat: .dateTime.weekday(.wide).month(.wide).day(),
             isLoading: store.isLoadingWater,
@@ -1163,19 +1158,16 @@ struct StatBar: Identifiable, Equatable {
 
 /// One metric's chart section — shared by the weekly card (steps + water) and
 /// the monthly card so both use the exact same layout: an optional title, a
-/// summary line, and a horizontally scrollable bar chart with a value
-/// annotation per bar and abbreviated period labels. The chart fills the card
-/// when the bars fit and scrolls (anchored to the latest bar) when there are
-/// more than fit — so 7 weekly bars and 12 monthly bars render identically.
-/// No card chrome of its own; the parent card supplies the material panel.
+/// summary line, and the shared `BarChartView` (value annotation per bar +
+/// abbreviated period labels, scrollable, anchored to the latest bar). The same
+/// `BarChartView` backs the gallery's per-tank breakdown, so every bar chart in
+/// the app renders identically. No card chrome of its own; the parent card
+/// supplies the material panel.
 struct StatChartSection: View {
 
     let title: LocalizedStringKey?
     let summary: Text?
     let bars: [StatBar]
-    /// `.day` for weekly, `.month` for monthly — bins the bars and strides the
-    /// axis marks.
-    let xUnit: Calendar.Component
     /// Abbreviated visual x-axis label ("Fri" / "Jul").
     let axisFormat: Date.FormatStyle
     /// Verbose VoiceOver label ("Friday, June 19" / "June 2026").
@@ -1186,9 +1178,7 @@ struct StatChartSection: View {
     let emptyMessage: LocalizedStringKey?
     let reduceMotion: Bool
 
-    /// Minimum per-bar width while scrolling. Sized so 7 weekly bars fill a
-    /// phone card without scrolling while 12 monthly bars overflow into a scroll.
-    private static let minColumnWidth: CGFloat = 48
+    private static let chartHeight: CGFloat = 160
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -1205,73 +1195,38 @@ struct StatChartSection: View {
             }
             if isLoading {
                 ProgressView()
-                    .frame(maxWidth: .infinity, minHeight: 160, maxHeight: 160)
+                    .frame(maxWidth: .infinity, minHeight: Self.chartHeight, maxHeight: Self.chartHeight)
             } else if bars.isEmpty, let emptyMessage {
                 Text(emptyMessage, bundle: .module)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, minHeight: 160, maxHeight: 160)
+                    .frame(maxWidth: .infinity, minHeight: Self.chartHeight, maxHeight: Self.chartHeight)
             } else {
-                chart
+                BarChartView(
+                    items: barItems,
+                    scrollAnchor: .trailing,
+                    height: Self.chartHeight,
+                    animates: !reduceMotion
+                )
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Scrollable when the bars overflow the card, filling it otherwise:
-    /// `GeometryReader` reads the card width and the chart takes the larger of
-    /// that and `bars.count × minColumnWidth`.
-    private var chart: some View {
-        GeometryReader { geo in
-            ScrollView(.horizontal, showsIndicators: false) {
-                barChart
-                    .frame(
-                        width: max(geo.size.width, CGFloat(bars.count) * Self.minColumnWidth),
-                        height: 160
-                    )
-                    .animation(reduceMotion ? nil : .default, value: bars)
-            }
-            .defaultScrollAnchor(.trailing)
-        }
-        .frame(height: 160)
-    }
-
-    private var barChart: some View {
-        Chart(bars) { bar in
-            BarMark(
-                x: .value("Period", bar.date, unit: xUnit),
-                y: .value("Value", bar.value)
+    /// Maps each `StatBar` to a `BarChartItem`: the value's number as the top
+    /// annotation (hidden for 0), the abbreviated date as the axis label, and
+    /// the verbose date as the VoiceOver label. No emphasis — stats bars are
+    /// uniform.
+    private var barItems: [BarChartItem] {
+        bars.enumerated().map { index, bar in
+            BarChartItem(
+                id: index,
+                value: bar.value,
+                valueLabel: bar.value > 0 ? bar.value.formatted() : "",
+                axisLabel: bar.date.formatted(axisFormat),
+                accessibilityLabel: bar.date.formatted(accessibilityFormat)
             )
-            .foregroundStyle(.tint)
-            // VoiceOver reads each bar via the verbose label + value; the
-            // section title / card header supplies the metric.
-            .accessibilityLabel(Text(bar.date, format: accessibilityFormat))
-            .accessibilityValue(Text(verbatim: bar.value.formatted()))
-            .annotation(position: .top, alignment: .center) {
-                if bar.value > 0 {
-                    Text(bar.value.formatted())
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        // Already in the bar's accessibilityValue — hide so
-                        // VoiceOver doesn't repeat it.
-                        .accessibilityHidden(true)
-                }
-            }
         }
-        .chartXAxis {
-            AxisMarks(values: .stride(by: xUnit)) { value in
-                if let date = value.as(Date.self) {
-                    // `centered: true` places the label at the middle of its
-                    // day/month interval — i.e. under the bar — instead of at
-                    // the interval's leading tick (the temporal-bar default).
-                    AxisValueLabel(centered: true) {
-                        Text(date, format: axisFormat)
-                            .font(.caption2)
-                    }
-                }
-            }
-        }
-        .chartYAxis(.hidden)
     }
 }
 

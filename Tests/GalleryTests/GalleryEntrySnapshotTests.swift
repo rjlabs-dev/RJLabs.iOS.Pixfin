@@ -15,8 +15,18 @@ import UIKit
 struct GalleryEntrySnapshotTests {
 
     /// Octavia / octopus — exercises the non-fish symbol path
-    /// (`circle.hexagongrid.fill`) and the tropicalReef gradient.
+    /// (`circle.hexagongrid.fill`) and the tropicalReef gradient. The seed
+    /// record carries a per-day series, so this also covers the per-tank
+    /// breakdown (peak callouts + the steps/water bar rows).
     private static let record = MockGalleryRepository.seed[1]
+
+    /// A record with no per-day series, covering the breakdown-hidden layout
+    /// (a pre-patch read or a rare archival-query failure).
+    private static let recordWithoutBreakdown: GalleryRecord = {
+        var record = MockGalleryRepository.seed[0]
+        record.dailyEffort = []
+        return record
+    }()
 
     @Test(arguments: Theme.allCases)
     func snapshot(theme: Theme) {
@@ -45,6 +55,35 @@ struct GalleryEntrySnapshotTests {
                     traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                 ),
                 named: "octavia-\(theme.label)-\(device.label)"
+            )
+        }
+    }
+
+    @Test(arguments: Theme.allCases)
+    func withoutBreakdownSnapshot(theme: Theme) {
+        for device in DeviceConfig.allCases {
+            let record = Self.recordWithoutBreakdown
+            let matureIndex = max(0, record.species.growthStages.count - 1)
+            let view = GalleryEntryContent(
+                record: record,
+                stageIndex: .constant(matureIndex)
+            )
+                .padding(.horizontal, 20)
+                .padding(.vertical, 24)
+                .frame(width: device.width)
+                .background(.background)
+                .preferredColorScheme(theme.colorScheme)
+                .environment(\.colorScheme, theme.colorScheme)
+
+            assertSnapshot(
+                of: view,
+                as: .image(
+                    precision: 0.99,
+                    perceptualPrecision: 0.98,
+                    layout: .sizeThatFits,
+                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                ),
+                named: "no-breakdown-\(theme.label)-\(device.label)"
             )
         }
     }
