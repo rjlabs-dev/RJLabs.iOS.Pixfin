@@ -438,16 +438,16 @@ public struct SettingsView: View {
             }
         }
         .onLoad { store.send(.onLoad) }
-        .sheet(item: $store.scope(state: \.paywall, action: \.paywall)) { childStore in
+        .sheet(item: $store.scope(\.paywall, action: \.paywall)) { childStore in
             PaywallView(store: childStore)
         }
-        .sheet(item: $store.scope(state: \.onboarding, action: \.onboarding)) { childStore in
+        .sheet(item: $store.scope(\.onboarding, action: \.onboarding)) { childStore in
             OnboardingView(store: childStore)
         }
         .sheet(isPresented: $store.widgetGuidePresented) {
             WidgetGuideSheet()
         }
-        .sheet(item: $store.scope(state: \.feedback, action: \.feedback)) { childStore in
+        .sheet(item: $store.scope(\.feedback, action: \.feedback)) { childStore in
             FeedbackView(store: childStore)
         }
         .manageSubscriptionsSheet(isPresented: $showingManageSubscriptions)

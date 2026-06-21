@@ -40,7 +40,7 @@ public struct RootFeature {
     }
 
     public var body: some ReducerOf<Self> {
-        Scope(state: \.screen, action: \.screen) {
+        Scope(\.screen, action: \.screen) {
             Screen.body
         }
         Reduce { state, action in
@@ -77,11 +77,11 @@ public struct RootView: View {
         Group {
             switch store.screen {
             case .onboarding:
-                if let store = store.scope(state: \.screen.onboarding, action: \.screen.onboarding) {
+                if let store = store.scope(\.screen.onboarding, action: \.screen.onboarding) {
                     OnboardingView(store: store)
                 }
             case .app:
-                if let store = store.scope(state: \.screen.app, action: \.screen.app) {
+                if let store = store.scope(\.screen.app, action: \.screen.app) {
                     AppView(store: store)
                 }
             }

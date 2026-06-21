@@ -59,12 +59,12 @@ public struct AppFeature {
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
-        Scope(state: \.tank, action: \.tank, child: TankNavigationStackFeature.init)
-        Scope(state: \.gallery, action: \.gallery, child: GalleryListNavigationStackFeature.init)
-        Scope(state: \.settings, action: \.settings, child: SettingsFeature.init)
-        Scope(state: \.healthSync, action: \.healthSync, child: HealthSyncFeature.init)
-        Scope(state: \.watchSync, action: \.watchSync, child: WatchSyncFeature.init)
-        Scope(state: \.cloudSync, action: \.cloudSync, child: CloudSyncFeature.init)
+        Scope(\.tank, action: \.tank, TankNavigationStackFeature.init)
+        Scope(\.gallery, action: \.gallery, GalleryListNavigationStackFeature.init)
+        Scope(\.settings, action: \.settings, SettingsFeature.init)
+        Scope(\.healthSync, action: \.healthSync, HealthSyncFeature.init)
+        Scope(\.watchSync, action: \.watchSync, WatchSyncFeature.init)
+        Scope(\.cloudSync, action: \.cloudSync, CloudSyncFeature.init)
         Reduce { state, action in
             switch action {
 
@@ -189,7 +189,7 @@ public struct AppView: View {
     public var body: some View {
         TabView(selection: $store.selectedTab) {
             TankNavigationStack(
-                store: store.scope(state: \.tank, action: \.tank)
+                store: store.scope(\.tank, action: \.tank)
             )
             .tabItem {
                 Label {
@@ -202,7 +202,7 @@ public struct AppView: View {
             .tag(AppFeature.Tab.tank)
 
             GalleryListNavigationStack(
-                store: store.scope(state: \.gallery, action: \.gallery)
+                store: store.scope(\.gallery, action: \.gallery)
             )
             .tabItem {
                 Label {
@@ -215,7 +215,7 @@ public struct AppView: View {
             .tag(AppFeature.Tab.gallery)
 
             SettingsView(
-                store: store.scope(state: \.settings, action: \.settings)
+                store: store.scope(\.settings, action: \.settings)
             )
             .tabItem {
                 Label {

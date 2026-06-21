@@ -50,7 +50,7 @@ public struct TankNavigationStackFeature {
     }
 
     public var body: some ReducerOf<Self> {
-        Scope(state: \.tank, action: \.tank, child: TankFeature.init)
+        Scope(\.tank, action: \.tank, TankFeature.init)
         Reduce { state, action in
             switch action {
 
@@ -138,8 +138,8 @@ public struct TankNavigationStack: View {
     }
 
     public var body: some View {
-        NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
-            TankView(store: store.scope(state: \.tank, action: \.tank))
+        NavigationStack(path: $store.scope(\.path, action: \.path)) {
+            TankView(store: store.scope(\.tank, action: \.tank))
         } destination: { childStore in
             switch childStore.case {
             case let .themePicker(themePickerStore):

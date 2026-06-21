@@ -55,7 +55,7 @@ public struct WaterLogFeature {
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
-        Scope(state: \.errorAlert, action: \.errorAlert) { ErrorAlert() }
+        Scope(\.errorAlert, action: \.errorAlert) { ErrorAlert() }
 
         Reduce { state, action in
             switch action {
@@ -264,8 +264,8 @@ struct WaterLogContent: View {
                     .accessibilityIdentifier(AccessibilityID.WaterLog.close)
                 }
             }
-            .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
-            .sheet(item: $store.scope(state: \.reminders, action: \.reminders)) { remindersStore in
+            .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
+            .sheet(item: $store.scope(\.reminders, action: \.reminders)) { remindersStore in
                 WaterRemindersView(store: remindersStore)
             }
         }

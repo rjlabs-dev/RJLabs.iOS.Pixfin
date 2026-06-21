@@ -73,7 +73,7 @@ public struct WaterRemindersFeature {
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
-        Scope(state: \.errorAlert, action: \.errorAlert) { ErrorAlert() }
+        Scope(\.errorAlert, action: \.errorAlert) { ErrorAlert() }
 
         Reduce { state, action in
             switch action {
@@ -357,7 +357,7 @@ struct WaterRemindersContent: View {
                         .disabled(!store.isAuthorized)
                     }
                 }
-                .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
+                .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
         }
     }
 

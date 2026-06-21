@@ -65,7 +65,7 @@ public struct CreatureSimulationView: View {
         .accessibilityIdentifier(AccessibilityID.Tank.creatureScene)
         .sheet(
             item: $store.scope(
-                state: \.creatureDetail,
+                \.creatureDetail,
                 action: \.creatureDetail
             )
         ) { childStore in

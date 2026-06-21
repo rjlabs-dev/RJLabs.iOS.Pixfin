@@ -73,7 +73,7 @@ public struct OnboardingFeature {
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
-        Scope(state: \.errorAlert, action: \.errorAlert) { ErrorAlert() }
+        Scope(\.errorAlert, action: \.errorAlert) { ErrorAlert() }
 
         Reduce { state, action in
             switch action {
@@ -358,7 +358,7 @@ public struct OnboardingView: View {
             // Move VoiceOver focus to the newly shown screen's title on page change.
             focusedStep = newStep
         }
-        .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
+        .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
         .onLoad { store.send(.onLoad) }
     }
 }

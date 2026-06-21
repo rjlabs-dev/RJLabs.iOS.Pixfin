@@ -190,7 +190,7 @@ public struct StatsFeature {
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
-        Scope(state: \.errorAlert, action: \.errorAlert) { ErrorAlert() }
+        Scope(\.errorAlert, action: \.errorAlert) { ErrorAlert() }
 
         Reduce { state, action in
             switch action {
@@ -906,9 +906,9 @@ struct StatsContent: View {
                     .accessibilityIdentifier(AccessibilityID.Stats.share)
                 }
             }
-            .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
+            .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
         }
-        .sheet(item: $store.scope(state: \.paywall, action: \.paywall)) { childStore in
+        .sheet(item: $store.scope(\.paywall, action: \.paywall)) { childStore in
             PaywallView(store: childStore)
         }
     }

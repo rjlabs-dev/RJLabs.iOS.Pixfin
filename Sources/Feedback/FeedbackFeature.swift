@@ -50,7 +50,7 @@ public struct FeedbackFeature {
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
-        Scope(state: \.errorAlert, action: \.errorAlert) { ErrorAlert() }
+        Scope(\.errorAlert, action: \.errorAlert) { ErrorAlert() }
 
         Reduce { state, action in
             switch action {
@@ -245,7 +245,7 @@ struct FeedbackContent: View {
                     .accessibilityIdentifier(AccessibilityID.Feedback.close)
                 }
             }
-            .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
+            .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
         }
     }
 

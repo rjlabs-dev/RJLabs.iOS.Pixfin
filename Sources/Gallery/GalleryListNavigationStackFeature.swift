@@ -40,7 +40,7 @@ public struct GalleryListNavigationStackFeature {
     }
 
     public var body: some ReducerOf<Self> {
-        Scope(state: \.gallery, action: \.gallery, child: GalleryListFeature.init)
+        Scope(\.gallery, action: \.gallery, GalleryListFeature.init)
 
         Reduce { state, action in
             switch action {
@@ -108,8 +108,8 @@ public struct GalleryListNavigationStack: View {
     }
 
     public var body: some View {
-        NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
-            GalleryListView(store: store.scope(state: \.gallery, action: \.gallery))
+        NavigationStack(path: $store.scope(\.path, action: \.path)) {
+            GalleryListView(store: store.scope(\.gallery, action: \.gallery))
         } destination: { store in
             switch store.case {
             case let .entryDetails(entryStore):
@@ -118,7 +118,7 @@ public struct GalleryListNavigationStack: View {
                 EncyclopediaView(store: encyclopediaStore)
             }
         }
-        .sheet(item: $store.scope(state: \.paywall, action: \.paywall)) { paywallStore in
+        .sheet(item: $store.scope(\.paywall, action: \.paywall)) { paywallStore in
             PaywallView(store: paywallStore)
         }
     }

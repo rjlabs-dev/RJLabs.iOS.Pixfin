@@ -1697,7 +1697,7 @@ struct WaterLogFeature {
 
     var body: some ReducerOf<Self> {
         BindingReducer()
-        Scope(state: \.errorAlert, action: \.errorAlert) { ErrorAlert() }
+        Scope(\.errorAlert, action: \.errorAlert) { ErrorAlert() }
 
         Reduce { state, action in
             switch action {
@@ -2024,7 +2024,7 @@ struct WaterLogFeature {
 
     var body: some ReducerOf<Self> {
         BindingReducer()
-        Scope(state: \.errorAlert, action: \.errorAlert) { ErrorAlert() }
+        Scope(\.errorAlert, action: \.errorAlert) { ErrorAlert() }
 
         Reduce { state, action in
             switch action {
@@ -2048,7 +2048,7 @@ struct WaterLogFeature {
 **View wiring** — single line, no manual binding:
 
 ```swift
-.alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
+.alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
 ```
 
 `ErrorAlert` itself owns the OK button copy (localized in `SharedUI`'s `Localizable.xcstrings` as `Common.Alert.OK`), the `@Presents` plumbing, and the `.alert(.dismiss)` / `.alert(.presented(.ok))` paths that nil-out the alert state. Features just send `.errorAlert(.show(...))` and forget.
@@ -2331,7 +2331,7 @@ struct GalleryListNavigationStackFeature {
     }
 
     var body: some ReducerOf<Self> {
-        Scope(state: \.gallery, action: \.gallery, child: GalleryListFeature.init)
+        Scope(\.gallery, action: \.gallery, GalleryListFeature.init)
         Reduce { state, action in
             switch action {
 
@@ -2385,8 +2385,8 @@ struct GalleryListNavigationStack: View {
     @Bindable var store: StoreOf<GalleryListNavigationStackFeature>
 
     var body: some View {
-        NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
-            GalleryListView(store: store.scope(state: \.gallery, action: \.gallery))
+        NavigationStack(path: $store.scope(\.path, action: \.path)) {
+            GalleryListView(store: store.scope(\.gallery, action: \.gallery))
         } destination: { store in
             switch store.case {
             case .entryDetails(let store): GalleryEntryView(store: store)
@@ -2547,7 +2547,7 @@ public struct RootFeature {
 
 **Mechanics worth pinning:**
 
-- **`Screen` is `@CasePathable`** — gives `.ifCaseLet(\.screen.<case>, ...)` and `store.scope(state: \.screen.<case>, ...)` chained through the struct's `screen` property.
+- **`Screen` is `@CasePathable`** — gives `.ifCaseLet(\.screen.<case>, ...)` and `store.scope(\.screen.<case>, ...)` chained through the struct's `screen` property.
 - **`@Shared` mutation goes through `state.$flag.withLock { ... }`** — same `withLock` discipline as a reducer-level `@Shared`, just prefixed with `state.` because the projected value is on `State`, not the reducer.
 - **`State.init()` reads `hasSeenOnboarding` directly** — Swift initializes the property wrapper from the declaration's default (`= false`) before `init()` runs, so the wrapped value is readable. No need for an explicit `_hasSeenOnboarding = Shared(...)` unless a parent needs to inject the `Shared` (not needed for this app).
 
@@ -3281,7 +3281,7 @@ Non-parameterized reducer tests (§13.1) that each run in their own `withDepende
 
 **The reliable shape: the `SnapshotAlertOverlay` `ViewModifier` from `AppTesting`** — wraps content in a `ZStack` and draws an opaque alert card. See §16.
 
-The runtime view keeps `.alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))` per §6.3 — that's what users see. The snapshot test wraps the inner content view (e.g. `<Feature>Content` per §13.2.1) with `SnapshotAlertOverlay` parameterized for the feature's title / message:
+The runtime view keeps `.alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))` per §6.3 — that's what users see. The snapshot test wraps the inner content view (e.g. `<Feature>Content` per §13.2.1) with `SnapshotAlertOverlay` parameterized for the feature's title / message:
 
 ```swift
 // In <Feature>FeatureSnapshotTests.swift

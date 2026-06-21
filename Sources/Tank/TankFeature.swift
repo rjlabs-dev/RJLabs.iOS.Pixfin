@@ -282,8 +282,8 @@ public struct TankFeature {
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
-        Scope(state: \.progression, action: \.progression) { ProgressionFeature() }
-        Scope(state: \.simulation,  action: \.simulation)  { CreatureSimulationFeature() }
+        Scope(\.progression, action: \.progression) { ProgressionFeature() }
+        Scope(\.simulation,  action: \.simulation)  { CreatureSimulationFeature() }
             // A reaction starting — a tap blip, a double-tap fart, or a periodic
             // celebration beat — flips `simulation.activeReaction` non-nil. Play
             // that reaction's one-shot SFX over the ambient bed. Gated on the
@@ -318,7 +318,7 @@ public struct TankFeature {
                     }
                 }
             }
-        Scope(state: \.errorAlert,  action: \.errorAlert)  { ErrorAlert() }
+        Scope(\.errorAlert,  action: \.errorAlert)  { ErrorAlert() }
 
         Reduce { state, action in
             // Run the action-specific handler first, then re-push the
@@ -963,14 +963,14 @@ public struct TankView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.background)
         .navigationBarTitleDisplayMode(.inline)
-        .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
-        .sheet(item: $store.scope(state: \.waterLog, action: \.waterLog)) { childStore in
+        .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
+        .sheet(item: $store.scope(\.waterLog, action: \.waterLog)) { childStore in
             WaterLogView(store: childStore)
         }
-        .sheet(item: $store.scope(state: \.paywall, action: \.paywall)) { childStore in
+        .sheet(item: $store.scope(\.paywall, action: \.paywall)) { childStore in
             PaywallView(store: childStore)
         }
-        .sheet(item: $store.scope(state: \.stats, action: \.stats)) { childStore in
+        .sheet(item: $store.scope(\.stats, action: \.stats)) { childStore in
             StatsView(store: childStore)
         }
         .onChange(of: reduceMotion, initial: true) { _, new in
@@ -1039,7 +1039,7 @@ struct ActiveTankContent: View {
                 // long-press are handled inside the SKScene and dispatch
                 // to the simulation store directly.
                 CreatureSimulationView(
-                    store: store.scope(state: \.simulation, action: \.simulation)
+                    store: store.scope(\.simulation, action: \.simulation)
                 )
             }
         }
@@ -1155,7 +1155,7 @@ struct CompletedTankContent: View {
         ScrollView {
             CompletedTankScreenContent(store: store, tank: tank) {
                 CreatureSimulationView(
-                    store: store.scope(state: \.simulation, action: \.simulation)
+                    store: store.scope(\.simulation, action: \.simulation)
                 )
             }
         }

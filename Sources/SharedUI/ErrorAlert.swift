@@ -14,13 +14,13 @@ import SwiftUI
 /// case errorAlert(ErrorAlert.Action)
 ///
 /// // In body:
-/// Scope(state: \.errorAlert, action: \.errorAlert) { ErrorAlert() }
+/// Scope(\.errorAlert, action: \.errorAlert) { ErrorAlert() }
 ///
 /// // From a failure case:
 /// return .send(.errorAlert(.show(title: "Oops", message: "...")))
 ///
 /// // In the view:
-/// .alert($store.scope(state: \.errorAlert.alert, action: \.errorAlert.alert))
+/// .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
 /// ```
 @Reducer
 public struct ErrorAlert {
