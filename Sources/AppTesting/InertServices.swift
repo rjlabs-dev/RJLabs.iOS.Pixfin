@@ -16,7 +16,7 @@ public struct InertHealthKitService: HealthKitService {
     public func requestAuthorization() async throws -> Bool {
         try await withCheckedThrowingContinuation { (_: CheckedContinuation<Bool, Error>) in }
     }
-    public func isAuthorized() async -> Bool {
+    public func isWaterWriteAuthorized() async -> Bool {
         await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
     }
     public func cumulativeSteps(since startDate: Date) async throws -> Int {

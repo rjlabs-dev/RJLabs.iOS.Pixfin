@@ -412,7 +412,7 @@ private struct StubHealthKitService: HealthKitService {
         }
     }
 
-    func isAuthorized() async -> Bool {
+    func isWaterWriteAuthorized() async -> Bool {
         (try? authorize.get()) ?? false
     }
 

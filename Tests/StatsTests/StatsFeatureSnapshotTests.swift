@@ -146,13 +146,21 @@ struct StatsFeatureSnapshotTests {
                     bestDay: PersonalBest(value: 18_432, day: DayKey(year: 2026, month: 5, day: 3)),
                     bestWeek: PersonalBest(value: 94_210, day: DayKey(year: 2026, month: 4, day: 28)),
                     bestMonth: PersonalBest(value: 382_140, day: DayKey(year: 2026, month: 3, day: 1)),
-                    streak: StreakRecord(longest: 23, current: 5)
+                    streak: StreakRecord(
+                        longest: 23, current: 5,
+                        longestStart: DayKey(year: 2026, month: 3, day: 1),
+                        longestEnd: DayKey(year: 2026, month: 3, day: 23)
+                    )
                 )
                 state.waterBests = MetricBests(
                     bestDay: PersonalBest(value: 9, day: DayKey(year: 2026, month: 4, day: 12)),
                     bestWeek: PersonalBest(value: 41, day: DayKey(year: 2026, month: 4, day: 7)),
                     bestMonth: PersonalBest(value: 96, day: DayKey(year: 2026, month: 3, day: 1)),
-                    streak: StreakRecord(longest: 18, current: 5)
+                    streak: StreakRecord(
+                        longest: 18, current: 5,
+                        longestStart: DayKey(year: 2025, month: 12, day: 28),
+                        longestEnd: DayKey(year: 2026, month: 1, day: 14)
+                    )
                 )
                 // Steps & water — fixed comparison so the (below-the-fold) card
                 // renders deterministically; more water on active days.

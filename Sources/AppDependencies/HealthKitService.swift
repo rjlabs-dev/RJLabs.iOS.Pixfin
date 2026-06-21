@@ -12,11 +12,10 @@ public protocol HealthKitService: Sendable {
     /// retry, per the v1.0 plan: tanks can't complete without steps).
     func requestAuthorization() async throws -> Bool
 
-    /// Whether the user has granted *write* access to dietaryWater. Read
-    /// authorization for steps is intentionally not surfaced here — Apple
-    /// doesn't expose readable status for read-only types (privacy), so we
-    /// treat "first successful sample fetch" as the functional read signal.
-    func isAuthorized() async -> Bool
+    /// Whether the user has granted *write* access to dietaryWater. (Steps-read
+    /// authorization isn't surfaced — Apple hides readable status for read-only
+    /// types; `hasReadableSteps()` is the functional steps signal instead.)
+    func isWaterWriteAuthorized() async -> Bool
 
     /// Cumulative step count from `startDate` to now. Returns 0 if HealthKit
     /// is unavailable on this device (iPad without paired iPhone) or if the
@@ -60,6 +59,25 @@ public protocol HealthKitService: Sendable {
     func stepUpdates(since startDate: Date) -> AsyncStream<Int>
 }
 
+public extension HealthKitService {
+
+    /// Whether Pixfin can actually *read* steps from Health — the signal both
+    /// the Settings "Steps" status line and the Stats steps card gate on. Apple
+    /// doesn't expose read-authorization status for a read-only type (privacy),
+    /// so the only positive signal is a successful read: any steps in a recent
+    /// window prove access. dietaryWater *write* permission is deliberately NOT
+    /// consulted — it's an independent toggle that says nothing about steps-read
+    /// (a user can grant water-write while denying steps-read, and vice versa).
+    func hasReadableSteps() async -> Bool {
+        // Probe a recent window, not all of history: a `.distantPast` sum scans
+        // every step sample ever recorded (seconds on a long history), while
+        // any steps in the last 60 days prove read access just as well.
+        let since = Date(timeIntervalSinceNow: -60 * 24 * 60 * 60)
+        let steps = (try? await cumulativeSteps(since: since)) ?? 0
+        return steps > 0
+    }
+}
+
 // MARK: - Live implementation
 
 public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
@@ -78,9 +96,14 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
 
     public func requestAuthorization() async throws -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else { return false }
+        // Steps is the only read type. Pixfin reads water from its own local
+        // hydration log, never from HealthKit, so requesting dietaryWater read
+        // would surface a "Water" toggle under "Allow to read" that the app
+        // never uses. Water stays in `toShare` only — we mirror logs *out* to
+        // Health, we don't read them back.
         try await store.requestAuthorization(
             toShare: [waterType],
-            read: [stepsType, waterType]
+            read: [stepsType]
         )
         // Read perms aren't readable (Apple privacy); trust the write perm
         // as the functional-access signal — if water write is authorized,
@@ -88,7 +111,7 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
         return store.authorizationStatus(for: waterType) == .sharingAuthorized
     }
 
-    public func isAuthorized() async -> Bool {
+    public func isWaterWriteAuthorized() async -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else { return false }
         return store.authorizationStatus(for: waterType) == .sharingAuthorized
     }
@@ -291,12 +314,16 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// denied-permission UI becomes reachable (Stats' "Connect Apple Health" prompt, the Settings
     /// "Not connected" row). The raw key mirrors `UITestLaunchArgument.denyPermissions` — this
     /// target can't import `SharedUI`, so keep the string in sync.
-    public func isAuthorized() async -> Bool {
+    public func isWaterWriteAuthorized() async -> Bool {
         !UserDefaults.standard.bool(forKey: "uitest-deny-permissions")
     }
 
     public func cumulativeSteps(since startDate: Date) async throws -> Int {
-        Self.steps.withLock { $0 }
+        // Respect the UI-test deny flag for steps too, so `hasReadableSteps()`
+        // reads false and the denied-steps UI surfaces — mirrors the dietaryWater
+        // write side in `isWaterWriteAuthorized()`.
+        guard !UserDefaults.standard.bool(forKey: "uitest-deny-permissions") else { return 0 }
+        return Self.steps.withLock { $0 }
     }
 
     public func writeWater(on date: Date) async throws {
@@ -312,7 +339,10 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// `(to - from) / 1 day` exactly, mirroring the live impl's contract.
     public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
         let calendar = Calendar.current
-        let total = Self.steps.withLock { $0 }
+        // Deny flag zeroes the series too (see `cumulativeSteps`).
+        let total = UserDefaults.standard.bool(forKey: "uitest-deny-permissions")
+            ? 0
+            : Self.steps.withLock { $0 }
         let todayStart = calendar.startOfDay(for: Date())
         var counts: [DayCount] = []
         var cursor = from
@@ -377,7 +407,7 @@ public struct SampleStatsHealthKitService: HealthKitService, Sendable {
     public init() {}
 
     public func requestAuthorization() async throws -> Bool { true }
-    public func isAuthorized() async -> Bool { true }
+    public func isWaterWriteAuthorized() async -> Bool { true }
 
     public func cumulativeSteps(since startDate: Date) async throws -> Int {
         Self.cumulativeSampleSteps(since: startDate)

@@ -28,6 +28,11 @@ struct ActivityCalendarView: View {
     let days: [DayCount]
     let onPreviousMonth: () -> Void
     let onNextMonth: () -> Void
+    /// When true and the Steps metric is selected, the heatmap is replaced by
+    /// the Connect-Apple-Health prompt — the toggle stays so Water (always
+    /// readable from the local log) is still reachable.
+    var stepsDenied: Bool = false
+    var onConnectHealth: () -> Void = {}
 
     private let calendar = Calendar.current
 
@@ -35,10 +40,15 @@ struct ActivityCalendarView: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            controls
-            weekdayHeader
-            grid
-            legend
+            if metric == .steps && stepsDenied {
+                metricPicker
+                ConnectAppleHealthPrompt(onConnect: onConnectHealth)
+            } else {
+                controls
+                weekdayHeader
+                grid
+                legend
+            }
         }
         // Month nav swaps the grid in place; announce the new month so VoiceOver
         // users get feedback (focus otherwise stays on the nav button, which may
@@ -52,14 +62,18 @@ struct ActivityCalendarView: View {
 
     // MARK: Controls
 
+    private var metricPicker: some View {
+        Picker("", selection: $metric) {
+            Text("Stats.Steps.Title", bundle: .module).tag(CalendarMetric.steps)
+            Text("Stats.Water.Title", bundle: .module).tag(CalendarMetric.water)
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier(AccessibilityID.Stats.calendarMetricToggle)
+    }
+
     private var controls: some View {
         VStack(spacing: 12) {
-            Picker("", selection: $metric) {
-                Text("Stats.Steps.Title", bundle: .module).tag(CalendarMetric.steps)
-                Text("Stats.Water.Title", bundle: .module).tag(CalendarMetric.water)
-            }
-            .pickerStyle(.segmented)
-            .accessibilityIdentifier(AccessibilityID.Stats.calendarMetricToggle)
+            metricPicker
 
             HStack {
                 Button(action: onPreviousMonth) {

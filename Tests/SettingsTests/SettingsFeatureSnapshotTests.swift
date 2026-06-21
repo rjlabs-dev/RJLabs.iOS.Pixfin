@@ -57,6 +57,7 @@ struct SettingsFeatureSnapshotTests {
         case lifetimeAllPermissions
         case trialActive
         case checking
+        case freeHealthMixed
 
         var state: SettingsFeature.State {
             var state = SettingsFeature.State()
@@ -66,25 +67,37 @@ struct SettingsFeatureSnapshotTests {
             switch self {
             case .freeNoPermissions:
                 state.$entitlement.withLock { $0 = .notSubscribed }
-                state.healthKitAuthorized = false
+                state.stepsAccessible = false
+                state.waterWriteAuthorized = false
                 state.notificationsAuthorized = false
             case .freeAllPermissions:
                 state.$entitlement.withLock { $0 = .notSubscribed }
-                state.healthKitAuthorized = true
+                state.stepsAccessible = true
+                state.waterWriteAuthorized = true
                 state.notificationsAuthorized = true
             case .lifetimeAllPermissions:
                 state.$entitlement.withLock { $0 = .lifetime }
-                state.healthKitAuthorized = true
+                state.stepsAccessible = true
+                state.waterWriteAuthorized = true
                 state.notificationsAuthorized = true
             case .trialActive:
                 state.$entitlement.withLock { $0 = Entitlement(status: .trialActive(until: Date(timeIntervalSince1970: 0))) }
-                state.healthKitAuthorized = true
+                state.stepsAccessible = true
+                state.waterWriteAuthorized = true
                 state.notificationsAuthorized = true
             case .checking:
                 // Fresh install, StoreKit hasn't synced yet — unresolved + not premium.
                 state.$entitlement.withLock { $0 = .notSubscribed }
                 state.$entitlementResolved.withLock { $0 = false }
-                state.healthKitAuthorized = true
+                state.stepsAccessible = true
+                state.waterWriteAuthorized = true
+                state.notificationsAuthorized = true
+            case .freeHealthMixed:
+                // Steps read off, water write on — the Apple Health row shows the
+                // per-permission breakdown rather than a single status word.
+                state.$entitlement.withLock { $0 = .notSubscribed }
+                state.stepsAccessible = false
+                state.waterWriteAuthorized = true
                 state.notificationsAuthorized = true
             }
             return state

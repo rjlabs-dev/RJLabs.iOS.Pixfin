@@ -6,7 +6,6 @@ import Models
 import Paywall
 import SharedUI
 import SwiftUI
-import UIKit
 
 /// Weekly stats — rolling-7-day daily steps + daily water-log counts shown
 /// as two stacked bar charts inside a single card, each with its own 7-day
@@ -14,7 +13,7 @@ import UIKit
 /// from the Home tab's "Days active" pill. Single entry point; the share
 /// button renders a weekly-summary card through `SharingService`.
 ///
-/// Steps half: gated on HealthKit authorization. `isAuthorized() == false`
+/// Steps half: gated on readable steps. `hasReadableSteps() == false`
 /// or a thrown read falls back to a "Connect Apple Health" prompt that
 /// deep-links to Settings. Water half: always renders from
 /// `HydrationRepository.dailyCounts(from:to:)` regardless of HealthKit state.
@@ -113,11 +112,12 @@ public struct StatsFeature {
     }
 
     /// HealthKit access state for the steps half. `granted` covers both
-    /// "got samples" and "got an empty array after auth" — an empty chart
-    /// is not the Connect prompt. `denied` covers both "isAuthorized()
-    /// returned false" and "dailySteps threw" — a failed read looks like
-    /// no access to the user, and the Connect prompt is the friendlier
-    /// surface than an error alert.
+    /// "got samples" and "got an empty array while steps are readable" — an
+    /// empty chart is not the Connect prompt. `denied` covers both
+    /// "`hasReadableSteps()` returned false" (no readable steps — steps-read is
+    /// off, regardless of water-write) and "dailySteps threw" — no steps access
+    /// looks like no data to the user, and the Connect prompt is friendlier
+    /// than an error alert.
     public enum StepsAccess: Equatable, Sendable {
         case unknown
         case granted
@@ -210,8 +210,8 @@ public struct StatsFeature {
 
                 var effects: [Effect<Action>] = [
                     .run { [healthKitService] send in
-                        let authorized = await healthKitService.isAuthorized()
-                        await send(.stepsAuthChecked(authorized))
+                        let stepsReadable = await healthKitService.hasReadableSteps()
+                        await send(.stepsAuthChecked(stepsReadable))
                     },
                     .run { [hydrationRepository, windowStart, windowEnd] send in
                         await send(.loadWaterCompleted(Result {
@@ -253,8 +253,13 @@ public struct StatsFeature {
                 }
                 return .merge(effects)
 
-            case let .stepsAuthChecked(authorized):
-                guard authorized else {
+            case let .stepsAuthChecked(stepsReadable):
+                // `stepsReadable` is `HealthKitService.hasReadableSteps()` — a
+                // real steps read, NOT the dietaryWater write proxy. The card
+                // must reflect steps access specifically: a user can grant
+                // water-write while denying steps-read (independent toggles in
+                // Health), so the write permission can't stand in for it.
+                guard stepsReadable else {
                     state.stepsAccess = .denied
                     state.isLoadingSteps = false
                     return .none
@@ -676,13 +681,22 @@ public struct StatsFeature {
     /// rather than as a break — opening the app mid-day never zeroes a streak.
     static func streak(_ series: [DayCount], threshold: Int, now: Date) -> StreakRecord {
         var longest = 0
+        var longestStart: DayKey?
+        var longestEnd: DayKey?
         var run = 0
+        var runStart: DayKey?
         for entry in series {
             if entry.count >= threshold {
+                if run == 0 { runStart = entry.day }
                 run += 1
-                longest = max(longest, run)
+                if run > longest {
+                    longest = run
+                    longestStart = runStart
+                    longestEnd = entry.day
+                }
             } else {
                 run = 0
+                runStart = nil
             }
         }
 
@@ -696,7 +710,12 @@ public struct StatsFeature {
             current += 1
             index -= 1
         }
-        return StreakRecord(longest: longest, current: current)
+        return StreakRecord(
+            longest: longest,
+            current: current,
+            longestStart: longestStart,
+            longestEnd: longestEnd
+        )
     }
 
     // MARK: Steps & water
@@ -982,16 +1001,23 @@ struct StatsScreenContent: View {
         if store.entitlement.isPremium {
             VStack(alignment: .leading, spacing: 16) {
                 monthRangeHeader
-                StatChartSection(
-                    title: "Stats.Steps.Title",
-                    summary: Self.monthlyAverageSummary(store.monthlySteps),
-                    bars: store.monthlySteps.map { StatBar(day: $0.month, value: $0.value) },
-                    axisFormat: .dateTime.month(.abbreviated),
-                    accessibilityFormat: .dateTime.month(.wide).year(),
-                    isLoading: store.isLoadingMonthlySteps,
-                    emptyMessage: "Stats.Monthly.Empty",
-                    reduceMotion: store.reduceMotion
-                )
+                // Same denied-fallback as the weekly steps half — without it the
+                // monthly steps chart just renders all-zero bars over a denied
+                // read instead of telling the user how to connect.
+                if store.stepsAccess == .denied {
+                    stepsConnectPrompt
+                } else {
+                    StatChartSection(
+                        title: "Stats.Steps.Title",
+                        summary: Self.monthlyAverageSummary(store.monthlySteps),
+                        bars: store.monthlySteps.map { StatBar(day: $0.month, value: $0.value) },
+                        axisFormat: .dateTime.month(.abbreviated),
+                        accessibilityFormat: .dateTime.month(.wide).year(),
+                        isLoading: store.isLoadingMonthlySteps,
+                        emptyMessage: "Stats.Monthly.Empty",
+                        reduceMotion: store.reduceMotion
+                    )
+                }
                 Divider()
                 StatChartSection(
                     title: "Stats.Water.Title",
@@ -1031,7 +1057,11 @@ struct StatsScreenContent: View {
                 today: store.calendarToday,
                 days: store.calendarMetric == .steps ? store.calendarSteps : store.calendarWater,
                 onPreviousMonth: { store.send(.calendarPreviousMonthTapped) },
-                onNextMonth: { store.send(.calendarNextMonthTapped) }
+                onNextMonth: { store.send(.calendarNextMonthTapped) },
+                // Steps selected + denied → the heatmap is replaced by the
+                // Connect prompt (the toggle stays, so Water is still reachable).
+                stepsDenied: store.stepsAccess == .denied,
+                onConnectHealth: openAppleHealth
             )
             // Dim + overlay a spinner while a month's data loads, rather than
             // swapping the whole card for a fixed-height ProgressView. Keeping
@@ -1072,12 +1102,7 @@ struct StatsScreenContent: View {
                 stepsGoal: StatsFeature.stepsStreakThreshold,
                 waterGoal: StatsFeature.waterStreakThreshold,
                 stepsDenied: store.stepsAccess == .denied,
-                onConnectHealth: {
-                    store.send(.connectAppleHealthTapped)
-                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                        openURL(url)
-                    }
-                }
+                onConnectHealth: openAppleHealth
             )
             // Same stable-height loading treatment as the calendar: dim + a
             // spinner overlay while either metric's all-time series loads,
@@ -1113,12 +1138,7 @@ struct StatsScreenContent: View {
             StepsWaterView(
                 comparison: store.stepsWaterComparison,
                 stepsDenied: store.stepsAccess == .denied,
-                onConnectHealth: {
-                    store.send(.connectAppleHealthTapped)
-                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                        openURL(url)
-                    }
-                }
+                onConnectHealth: openAppleHealth
             )
             .opacity(store.isLoadingStepsWater ? 0.4 : 1)
             .overlay {
@@ -1189,16 +1209,26 @@ struct StatsScreenContent: View {
         Calendar.current.date(byAdding: .day, value: -1, to: store.windowEnd) ?? store.windowEnd
     }
 
+    /// Opens the Health app (where the Steps/Water toggles live) and logs the
+    /// tap. Shared by every steps surface that can hit a denied read.
+    private func openAppleHealth() {
+        store.send(.connectAppleHealthTapped)
+        if let url = URL(string: "x-apple-health://") {
+            openURL(url)
+        }
+    }
+
+    /// The steps Connect-Apple-Health prompt — shown wherever a steps surface
+    /// can't read (weekly, monthly average, activity calendar).
+    private var stepsConnectPrompt: some View {
+        ConnectAppleHealthPrompt(onConnect: openAppleHealth)
+    }
+
     @ViewBuilder
     private var stepsHalf: some View {
         switch store.stepsAccess {
         case .denied:
-            ConnectAppleHealthPrompt {
-                store.send(.connectAppleHealthTapped)
-                if let url = URL(string: UIApplication.openSettingsURLString) {
-                    openURL(url)
-                }
-            }
+            stepsConnectPrompt
         case .unknown, .granted:
             StatChartSection(
                 title: "Stats.Steps.Title",

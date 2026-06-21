@@ -18,8 +18,8 @@ public struct UnimplementedHealthKitService: HealthKitService {
         Issue.record("HealthKitService.requestAuthorization should not be called in this test")
         return false
     }
-    public func isAuthorized() async -> Bool {
-        Issue.record("HealthKitService.isAuthorized should not be called in this test")
+    public func isWaterWriteAuthorized() async -> Bool {
+        Issue.record("HealthKitService.isWaterWriteAuthorized should not be called in this test")
         return false
     }
     public func cumulativeSteps(since startDate: Date) async throws -> Int {

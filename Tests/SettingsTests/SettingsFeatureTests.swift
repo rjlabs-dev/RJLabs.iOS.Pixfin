@@ -57,14 +57,15 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.healthKitService = StubHealthKitService(authorized: true)
+            $0.healthKitService = StubHealthKitService(authorized: true, lifetimeSteps: 10_000)
             $0.notificationsService = StubNotificationsService(authorized: true)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.onLoad)
         await store.receive(\.statusResolved) {
-            $0.healthKitAuthorized = true
+            $0.stepsAccessible = true
+            $0.waterWriteAuthorized = true
             $0.notificationsAuthorized = true
         }
 
@@ -77,6 +78,36 @@ struct SettingsFeatureTests {
             .track(.init(
                 id: .settingsViewed,
                 properties: [.isPremium: .bool(true)]
+            )),
+        ])
+    }
+
+    @Test("onLoad → steps readable, water-write off: Steps allowed, Water not allowed (resolved independently)")
+    func onLoadStepsReadableWaterWriteOff() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: SettingsFeature.State()) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            // Steps readable (granted + has data) but water-write denied — the
+            // two permissions resolve independently.
+            $0.healthKitService = StubHealthKitService(authorized: false, lifetimeSteps: 5_000)
+            $0.notificationsService = StubNotificationsService(authorized: false)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad)
+        await store.receive(\.statusResolved) {
+            $0.stepsAccessible = true
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .screen(.settings),
+            .track(.init(
+                id: .settingsViewed,
+                properties: [.isPremium: .bool(false)]
             )),
         ])
     }
@@ -377,7 +408,7 @@ struct SettingsFeatureTests {
 
     // MARK: - Permission row deep-links
 
-    @Test("healthKitRowTapped opens x-apple-health://; tracks with granted=false")
+    @Test("healthKitRowTapped opens the Health app; tracks with granted=false")
     func healthKitRowTappedOpensHealthApp() async {
         let recorder = RecordingAnalyticsProvider()
         let captured = LockIsolated<[URL]>([])
@@ -754,10 +785,11 @@ private struct ThrowingRestoreSubscriptionService: SubscriptionService {
 private struct StubHealthKitService: HealthKitService {
 
     var authorized: Bool
+    var lifetimeSteps: Int = 0
 
     func requestAuthorization() async throws -> Bool { authorized }
-    func isAuthorized() async -> Bool { authorized }
-    func cumulativeSteps(since startDate: Date) async throws -> Int { 0 }
+    func isWaterWriteAuthorized() async -> Bool { authorized }
+    func cumulativeSteps(since startDate: Date) async throws -> Int { lifetimeSteps }
     func writeWater(on date: Date) async throws {}
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
     func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }

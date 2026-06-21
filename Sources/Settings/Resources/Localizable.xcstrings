@@ -89,7 +89,7 @@
       }
     },
     "Settings.Permissions.HealthKit.Connected" : {
-      "comment" : "Trailing status label on the HealthKit row when authorization is granted",
+      "comment" : "Apple Health row — single status shown when both steps read and water write are allowed",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -101,13 +101,25 @@
       }
     },
     "Settings.Permissions.HealthKit.NotConnected" : {
-      "comment" : "Trailing status label on the HealthKit row when authorization is not granted",
+      "comment" : "Apple Health row — single status shown when neither steps read nor water write is allowed",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not connected"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.HealthKit.Guidance" : {
+      "comment" : "Footnote under the Apple Health row when access isn't fully granted — explains the Health app path to enable it",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access in Health > Profile > Apps > Pixfin."
           }
         }
       }
@@ -156,6 +168,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifications"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.Steps.Allowed" : {
+      "comment" : "Apple Health row — steps read permission is granted",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps: Allowed"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.Steps.NotAllowed" : {
+      "comment" : "Apple Health row — steps read permission is not granted",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps: Not allowed"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.Water.Allowed" : {
+      "comment" : "Apple Health row — water write permission is granted",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water: Allowed"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.Water.NotAllowed" : {
+      "comment" : "Apple Health row — water write permission is not granted",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water: Not allowed"
           }
         }
       }

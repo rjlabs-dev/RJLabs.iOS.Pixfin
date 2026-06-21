@@ -68,7 +68,7 @@ public enum UITestLaunchArgument: String {
     /// control appears, the tap reloads the prices, the control disappears).
     case failingProductLoadSubscriptionMock = "uitest-failing-product-load-subscription-mock"
 
-    /// Make the DEBUG permission mocks report `isAuthorized() == false`, surfacing the
+    /// Make the DEBUG permission mocks report permissions as denied, surfacing the
     /// denied-permission UI: Stats' "Connect Apple Health" prompt and Settings' "Not connected" /
     /// "Disabled" rows. The mocks read this flag's raw key from `UserDefaults.standard` (the launch
     /// arg's NSArgumentDomain) since `AppDependencies` can't import this enum — keep the key in sync.

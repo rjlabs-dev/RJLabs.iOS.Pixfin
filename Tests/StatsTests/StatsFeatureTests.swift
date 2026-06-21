@@ -40,7 +40,7 @@ struct StatsFeatureTests {
         } withDependencies: {
             $0.date.now = Self.fixedNow
             $0.healthKitService = StubHealthKitService(
-                isAuthorizedResult: true,
+                lifetimeSteps: 10_000,
                 dailyStepsResult: .success(stepsCounts)
             )
             $0.hydrationRepository = StubHydrationRepository(
@@ -72,10 +72,63 @@ struct StatsFeatureTests {
         #expect(recorded == [.screen(.stats)])
     }
 
+    // MARK: - onLoad — water-write off but steps readable (connected)
+
+    @Test("onLoad with water-write off but steps readable: connected via lifetime steps, chart shown")
+    func onLoadConnectedViaLifetimeSteps() async {
+        let recorder = RecordingAnalyticsProvider()
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: Self.fixedNow)
+        let expectedWindowStart = calendar.date(byAdding: .day, value: -6, to: todayStart) ?? todayStart
+        let expectedWindowEnd   = calendar.date(byAdding: .day, value: 1,  to: todayStart) ?? todayStart
+        let stepsCounts = [
+            DayCount(day: DayKey(todayStart, calendar: calendar), count: 6_000),
+        ]
+
+        let initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            // The reported bug: steps-read granted, water-write OFF. Stats gates
+            // on hasReadableSteps(), which sees the readable lifetime steps and
+            // resolves to granted regardless of the water-write permission.
+            $0.healthKitService = StubHealthKitService(
+                isAuthorizedResult: false,
+                lifetimeSteps: 12_000,
+                dailyStepsResult: .success(stepsCounts)
+            )
+            $0.hydrationRepository = StubHydrationRepository(dailyCountsResult: .success([]))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) {
+            $0.windowStart = expectedWindowStart
+            $0.windowEnd = expectedWindowEnd
+            $0.isLoadingSteps = true
+            $0.isLoadingWater = true
+        }
+        await store.receive(\.stepsAuthChecked, true) {
+            $0.stepsAccess = .granted
+        }
+        await store.receive(\.loadWaterCompleted.success) {
+            $0.isLoadingWater = false
+        }
+        await store.receive(\.loadStepsCompleted.success) {
+            $0.isLoadingSteps = false
+            $0.dailySteps = stepsCounts
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.screen(.stats)])
+    }
+
     // MARK: - onLoad — steps denied, water still loads
 
-    @Test("onLoad with isAuthorized=false: stepsAccess.denied, water loads independently")
-    func onLoadDeniedWaterStillLoads() async {
+    @Test("onLoad with water-write on but steps not readable: stepsAccess.denied (water-write is not steps access)")
+    func onLoadWaterWriteOnButStepsNotReadable() async {
         let recorder = RecordingAnalyticsProvider()
         let calendar = Calendar.current
         let todayStart = calendar.startOfDay(for: Self.fixedNow)
@@ -92,9 +145,12 @@ struct StatsFeatureTests {
         } withDependencies: {
             $0.date.now = Self.fixedNow
             $0.healthKitService = StubHealthKitService(
-                isAuthorizedResult: false,
-                // Should not be reached when auth fails; UnimplementedHealthKitService
-                // would record an issue if hit.
+                // The reported bug: water-write ON but steps NOT readable
+                // (lifetimeSteps 0). Stats gates on hasReadableSteps(), not the
+                // write proxy, so the steps card shows the Connect prompt and
+                // dailyStepsResult is never reached.
+                isAuthorizedResult: true,
+                lifetimeSteps: 0,
                 dailyStepsResult: .success([])
             )
             $0.hydrationRepository = StubHydrationRepository(
@@ -141,7 +197,7 @@ struct StatsFeatureTests {
         } withDependencies: {
             $0.date.now = Self.fixedNow
             $0.healthKitService = StubHealthKitService(
-                isAuthorizedResult: true,
+                lifetimeSteps: 10_000,
                 dailyStepsResult: .failure(.boom)
             )
             $0.hydrationRepository = StubHydrationRepository(
@@ -188,7 +244,7 @@ struct StatsFeatureTests {
         } withDependencies: {
             $0.date.now = Self.fixedNow
             $0.healthKitService = StubHealthKitService(
-                isAuthorizedResult: true,
+                lifetimeSteps: 10_000,
                 dailyStepsResult: .success([])
             )
             $0.hydrationRepository = StubHydrationRepository(
@@ -218,6 +274,7 @@ struct StatsFeatureTests {
         await store.receive(\.loadStepsCompleted.success) {
             $0.isLoadingSteps = false
             $0.dailySteps = []
+            $0.stepsAccess = .granted
         }
 
         await store.finish()
@@ -647,7 +704,12 @@ struct StatsFeatureTests {
                 bestDay: PersonalBest(value: 18_000, day: DayKey(year: 2026, month: 5, day: 17)),
                 bestWeek: PersonalBest(value: 84_000, day: DayKey(year: 2026, month: 5, day: 12)),
                 bestMonth: PersonalBest(value: 94_500, day: DayKey(year: 2026, month: 5, day: 1)),
-                streak: StreakRecord(longest: 4, current: 3)
+                streak: StreakRecord(
+                    longest: 4,
+                    current: 3,
+                    longestStart: DayKey(year: 2026, month: 5, day: 12),
+                    longestEnd: DayKey(year: 2026, month: 5, day: 15)
+                )
             )
         }
 
@@ -690,7 +752,12 @@ struct StatsFeatureTests {
                 bestDay: PersonalBest(value: 6, day: DayKey(year: 2026, month: 5, day: 15)),
                 bestWeek: PersonalBest(value: 26, day: DayKey(year: 2026, month: 5, day: 13)),
                 bestMonth: PersonalBest(value: 26, day: DayKey(year: 2026, month: 5, day: 1)),
-                streak: StreakRecord(longest: 4, current: 2)
+                streak: StreakRecord(
+                    longest: 4,
+                    current: 2,
+                    longestStart: DayKey(year: 2026, month: 5, day: 13),
+                    longestEnd: DayKey(year: 2026, month: 5, day: 16)
+                )
             )
         }
 
@@ -712,6 +779,8 @@ struct StatsFeatureTests {
         let streak = StatsFeature.streak(days, threshold: 8_000, now: Self.fixedNow)
         #expect(streak.longest == 3)
         #expect(streak.current == 3)
+        #expect(streak.longestStart == DayKey(year: 2026, month: 5, day: 15))
+        #expect(streak.longestEnd == DayKey(year: 2026, month: 5, day: 17))
     }
 
     @Test("bestMonth: picks the calendar month with the highest total")
@@ -1048,20 +1117,23 @@ extension StatsFeatureTests {
 private struct StubHealthKitService: HealthKitService {
 
     let isAuthorizedResult: Bool
+    let lifetimeSteps: Int
     let dailyStepsResult: Result<[DayCount], StubError>
     let monthlyAveragesResult: Result<[MonthAverage], StubError>
 
     init(
         isAuthorizedResult: Bool = true,
+        lifetimeSteps: Int = 0,
         dailyStepsResult: Result<[DayCount], StubError> = .success([]),
         monthlyAveragesResult: Result<[MonthAverage], StubError> = .success([])
     ) {
         self.isAuthorizedResult = isAuthorizedResult
+        self.lifetimeSteps = lifetimeSteps
         self.dailyStepsResult = dailyStepsResult
         self.monthlyAveragesResult = monthlyAveragesResult
     }
 
-    func isAuthorized() async -> Bool { isAuthorizedResult }
+    func isWaterWriteAuthorized() async -> Bool { isAuthorizedResult }
 
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
         switch dailyStepsResult {
@@ -1081,10 +1153,7 @@ private struct StubHealthKitService: HealthKitService {
         Issue.record("HealthKitService.requestAuthorization should not be called in Stats tests")
         return false
     }
-    func cumulativeSteps(since startDate: Date) async throws -> Int {
-        Issue.record("HealthKitService.cumulativeSteps should not be called in Stats tests")
-        return 0
-    }
+    func cumulativeSteps(since startDate: Date) async throws -> Int { lifetimeSteps }
     func writeWater(on date: Date) async throws {
         Issue.record("HealthKitService.writeWater should not be called in Stats tests")
     }

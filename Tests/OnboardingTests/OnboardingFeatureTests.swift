@@ -399,7 +399,7 @@ private struct StubHealthKitService: HealthKitService {
         case .failure(let error):   throw error
         }
     }
-    func isAuthorized() async -> Bool { false }
+    func isWaterWriteAuthorized() async -> Bool { false }
     func cumulativeSteps(since startDate: Date) async throws -> Int { 0 }
     func writeWater(on date: Date) async throws {}
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }

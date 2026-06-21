@@ -31,7 +31,14 @@ public struct SettingsFeature {
         /// neutral "Checking…" rather than asserting "Free" — a fresh-install
         /// lifetime owner shouldn't be labelled Free during StoreKit's sync lag.
         @Shared(.entitlementResolved) var entitlementResolved: Bool
-        var healthKitAuthorized: Bool
+        /// Whether Pixfin can read steps from Health (the core input) — resolved
+        /// via `hasReadableSteps()`, since Apple hides read-auth status for a
+        /// read-only type. Drives the "Steps: Allowed / Not allowed" status line.
+        var stepsAccessible: Bool
+        /// Whether dietaryWater *write* is authorized (the secondary mirror;
+        /// water logs work locally regardless) — resolved via `isWaterWriteAuthorized()`.
+        /// Drives the "Water: Allowed / Not allowed" status line.
+        var waterWriteAuthorized: Bool
         var notificationsAuthorized: Bool
         /// Whether the ambient soundscape plays. Mirrors the in-scene tank
         /// speaker toggle through the shared `.soundEnabled` key — flipping it
@@ -69,7 +76,8 @@ public struct SettingsFeature {
             soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled)
         ) {
             self._soundEnabled = soundEnabled
-            self.healthKitAuthorized = false
+            self.stepsAccessible = false
+            self.waterWriteAuthorized = false
             self.notificationsAuthorized = false
             self.isRestoring = false
             self.restoreMessage = nil
@@ -85,7 +93,7 @@ public struct SettingsFeature {
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
-        case statusResolved(healthKit: Bool, notifications: Bool)
+        case statusResolved(stepsAccessible: Bool, waterWriteAuthorized: Bool, notifications: Bool)
 
         case subscriptionRowTapped
         case manageSubscriptionsDismissed
@@ -139,26 +147,31 @@ public struct SettingsFeature {
                     // entitlement explicitly; the slice updates this row in
                     // place. Permission rows re-read alongside.
                     _ = await subscriptionService.currentEntitlement()
-                    async let healthKit = healthKitService.isAuthorized()
+                    async let steps = healthKitService.hasReadableSteps()
+                    async let water = healthKitService.isWaterWriteAuthorized()
                     async let notifications = notificationsService.isAuthorized()
                     await send(.statusResolved(
-                        healthKit: healthKit,
+                        stepsAccessible: steps,
+                        waterWriteAuthorized: water,
                         notifications: notifications
                     ))
                 }
 
             case .onLoad:
                 return .run { [healthKitService, notificationsService] send in
-                    async let healthKit = healthKitService.isAuthorized()
+                    async let steps = healthKitService.hasReadableSteps()
+                    async let water = healthKitService.isWaterWriteAuthorized()
                     async let notifications = notificationsService.isAuthorized()
                     await send(.statusResolved(
-                        healthKit: healthKit,
+                        stepsAccessible: steps,
+                        waterWriteAuthorized: water,
                         notifications: notifications
                     ))
                 }
 
-            case let .statusResolved(healthKit, notifications):
-                state.healthKitAuthorized = healthKit
+            case let .statusResolved(stepsAccessible, waterWriteAuthorized, notifications):
+                state.stepsAccessible = stepsAccessible
+                state.waterWriteAuthorized = waterWriteAuthorized
                 state.notificationsAuthorized = notifications
                 return .none
 
@@ -213,6 +226,11 @@ public struct SettingsFeature {
                 return .none
 
             case .healthKitRowTapped:
+                // Opens the Health app — the only sanctioned destination that
+                // actually reaches the permission toggles (Health > Profile >
+                // Apps > Pixfin). iOS exposes no deep link to that pane, and the
+                // app's own iOS Settings page has no Health section, so the
+                // row's guidance text spells out the in-Health path.
                 return .run { [openURL] _ in
                     guard let url = URL(string: "x-apple-health://") else { return }
                     _ = await openURL(url)
@@ -327,9 +345,12 @@ public struct SettingsFeature {
                 return [.track(.init(id: .settingsRestoreFailed))]
 
             case .healthKitRowTapped:
+                // `granted` reports steps access — the core Health input. Water
+                // write is the secondary mirror and isn't what this funnel
+                // tracks.
                 return [.track(.init(
                     id: .settingsHealthKitTapped,
-                    properties: [.granted: .bool(state.healthKitAuthorized)]
+                    properties: [.granted: .bool(state.stepsAccessible)]
                 ))]
 
             case .notificationsRowTapped:
@@ -582,16 +603,50 @@ struct SettingsScreenContent: View {
                 titleKey: "Settings.Permissions.HealthKit.Title",
                 onTap: { store.send(.healthKitRowTapped) }
             ) {
-                Text(
-                    store.healthKitAuthorized
-                        ? "Settings.Permissions.HealthKit.Connected"
-                        : "Settings.Permissions.HealthKit.NotConnected",
-                    bundle: .module
-                )
-                .font(.subheadline)
-                .foregroundStyle(store.healthKitAuthorized ? .green : .secondary)
+                if store.stepsAccessible && store.waterWriteAuthorized {
+                    // Both granted — collapse to a single status.
+                    Text("Settings.Permissions.HealthKit.Connected", bundle: .module)
+                        .font(.subheadline)
+                        .foregroundStyle(.green)
+                } else if !store.stepsAccessible && !store.waterWriteAuthorized {
+                    // Neither granted — collapse to a single status.
+                    Text("Settings.Permissions.HealthKit.NotConnected", bundle: .module)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                } else {
+                    // Mixed — break it down so the user sees which is off.
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(
+                            store.stepsAccessible
+                                ? "Settings.Permissions.Steps.Allowed"
+                                : "Settings.Permissions.Steps.NotAllowed",
+                            bundle: .module
+                        )
+                        .foregroundStyle(store.stepsAccessible ? .green : .secondary)
+                        Text(
+                            store.waterWriteAuthorized
+                                ? "Settings.Permissions.Water.Allowed"
+                                : "Settings.Permissions.Water.NotAllowed",
+                            bundle: .module
+                        )
+                        .foregroundStyle(store.waterWriteAuthorized ? .green : .secondary)
+                    }
+                    .font(.caption)
+                    .multilineTextAlignment(.trailing)
+                }
             }
             .accessibilityIdentifier(AccessibilityID.Settings.healthKitRow)
+
+            // Multi-step path guidance, hidden once both are allowed (the row
+            // shows "Connected"). iOS exposes no deep link to the Health pane.
+            if !(store.stepsAccessible && store.waterWriteAuthorized) {
+                Text("Settings.Permissions.HealthKit.Guidance", bundle: .module)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
+            }
 
             SettingsRow(
                 icon: "bell.fill",

@@ -80,25 +80,25 @@
       }
     },
     "Stats.ConnectHealth.CTA" : {
-      "comment" : "Button label that deep-links to Settings so the user can grant HealthKit access",
+      "comment" : "Button label that opens the Health app so the user can grant Pixfin steps access",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Settings"
+            "value" : "Open Health"
           }
         }
       }
     },
     "Stats.ConnectHealth.Message" : {
-      "comment" : "Body copy explaining why the steps chart is empty until HealthKit is connected",
+      "comment" : "Body copy explaining the Health app path to turn on steps access",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connect Apple Health so Pixfin can read your daily steps."
+            "value" : "Turn on Steps in Health > Profile > Apps > Pixfin."
           }
         }
       }
@@ -295,14 +295,14 @@
         }
       }
     },
-    "Stats.PersonalBests.WeekOf %@" : {
-      "comment" : "Caption under a best-week record showing the week's start date; placeholder is the formatted start date",
+    "Stats.PersonalBests.DateRange %@ %@" : {
+      "comment" : "Date range caption (best-week window or longest-streak span); placeholders are the formatted start and end dates",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "week of %@"
+            "value" : "%1$@ – %2$@"
           }
         }
       }

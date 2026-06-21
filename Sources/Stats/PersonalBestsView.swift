@@ -19,10 +19,21 @@ public struct PersonalBest: Hashable, Sendable {
 public struct StreakRecord: Hashable, Sendable {
     public let longest: Int
     public let current: Int
+    /// First and last day of the longest run — `nil` when there's no qualifying
+    /// run (`longest == 0`). Drives the date-range caption under the record.
+    public let longestStart: DayKey?
+    public let longestEnd: DayKey?
 
-    public init(longest: Int, current: Int) {
+    public init(
+        longest: Int,
+        current: Int,
+        longestStart: DayKey? = nil,
+        longestEnd: DayKey? = nil
+    ) {
         self.longest = longest
         self.current = current
+        self.longestStart = longestStart
+        self.longestEnd = longestEnd
     }
 
     public static let none = StreakRecord(longest: 0, current: 0)
@@ -168,6 +179,11 @@ struct PersonalBestsView: View {
                     Text("Stats.PersonalBests.DayCount \(streak.longest)", bundle: .module)
                         .font(.headline)
                         .monospacedDigit()
+                    if let range = Self.streakRangeCaption(streak) {
+                        Text(range)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if streak.current > 0 {
                         Text("Stats.PersonalBests.Current \(streak.current.formatted())", bundle: .module)
                             .font(.caption)
@@ -189,16 +205,44 @@ struct PersonalBestsView: View {
         return date.formatted(.dateTime.month(.abbreviated).day().year())
     }
 
-    /// "week of Apr 28" — the start of the best 7-day window.
+    /// "4 Dec – 10 Dec 2025" — the best rolling 7-day window (its first day
+    /// through the 7th). Same range format as the longest streak; the year shows
+    /// once when both ends share it, on both across a boundary (records are
+    /// all-time and can span years).
     private static func weekCaption(_ key: DayKey) -> String {
-        guard let date = StatBar.date(for: key) else { return "" }
-        let start = date.formatted(.dateTime.month(.abbreviated).day())
-        return String(localized: "Stats.PersonalBests.WeekOf \(start)", bundle: .module)
+        guard let start = StatBar.date(for: key) else { return "" }
+        let endDate = Calendar.current.date(byAdding: .day, value: 6, to: start) ?? start
+        return dateRangeCaption(from: key, to: DayKey(endDate, calendar: .current)) ?? ""
     }
 
     /// "May 2026" — the calendar month of the best-month record.
     private static func monthCaption(_ key: DayKey) -> String {
         guard let date = StatBar.date(for: key) else { return "" }
         return date.formatted(.dateTime.month(.abbreviated).year())
+    }
+
+    /// The span of the longest streak — same range format as the best week.
+    private static func streakRangeCaption(_ streak: StreakRecord) -> String? {
+        guard let start = streak.longestStart, let end = streak.longestEnd else { return nil }
+        return dateRangeCaption(from: start, to: end)
+    }
+
+    /// "12 Apr – 4 May 2026" (a single date when `start == end`). The start drops
+    /// its year when both ends share it, and keeps it across a year boundary.
+    /// `nil` when either date can't be resolved. Shared by the best-week window
+    /// and the longest-streak span.
+    private static func dateRangeCaption(from startKey: DayKey, to endKey: DayKey) -> String? {
+        guard let start = StatBar.date(for: startKey), let end = StatBar.date(for: endKey)
+        else { return nil }
+        if startKey == endKey {
+            return end.formatted(.dateTime.month(.abbreviated).day().year())
+        }
+        let sameYear = Calendar.current.component(.year, from: start)
+            == Calendar.current.component(.year, from: end)
+        let startStr = sameYear
+            ? start.formatted(.dateTime.month(.abbreviated).day())
+            : start.formatted(.dateTime.month(.abbreviated).day().year())
+        let endStr = end.formatted(.dateTime.month(.abbreviated).day().year())
+        return String(localized: "Stats.PersonalBests.DateRange \(startStr) \(endStr)", bundle: .module)
     }
 }
