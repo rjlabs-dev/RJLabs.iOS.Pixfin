@@ -230,8 +230,8 @@ public enum AccessibilityID {
     public enum Encyclopedia {
         /// Root anchor (on the list `ScrollView`); assert visible to confirm the push landed.
         public static let root = "encyclopedia"
-        /// A species row in an unlocked section — tapping it presents the species detail sheet.
-        /// Keyed by the stable `Species.id` (kebab-case, frozen post-ship).
+        /// A species row in an unlocked section — tapping it pushes the species detail onto the
+        /// navigation stack. Keyed by the stable `Species.id` (kebab-case, frozen post-ship).
         public static func speciesCell(_ id: String) -> String { "encyclopedia.species.\(id)" }
         /// The locked-section cell a free user sees for a premium theme — tapping it opens the
         /// paywall. Keyed by theme.
@@ -242,9 +242,9 @@ public enum AccessibilityID {
             case .deepSea:      "encyclopedia.locked.deep-sea"
             }
         }
-        /// The species detail sheet (root anchor on its `ScrollView`) and its toolbar close button.
+        /// The pushed species detail screen (root anchor on its `ScrollView`). Dismissed via the
+        /// system back chevron, so there's no dedicated close-button id.
         public static let speciesDetail = "encyclopedia.species-detail"
-        public static let speciesDetailClose = "encyclopedia.species-detail.close"
     }
 
     /// `CreatureDetailFeature` — the "Your creature" long-press detail sheet.

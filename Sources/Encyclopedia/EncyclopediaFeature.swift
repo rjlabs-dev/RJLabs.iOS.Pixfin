@@ -19,11 +19,9 @@ public struct EncyclopediaFeature {
         /// launch reconcile / renewal updates); locked-section gating reads
         /// the same slice every other premium surface does.
         @Shared(.iapEntitlements) var entitlement: Entitlement
-        var selectedSpecies: Species?
 
         public init() {
             self.sectionsByTheme = [:]
-            self.selectedSpecies = nil
         }
 
         // `@Shared` isn't `Hashable`, so the compiler can't synthesize
@@ -32,12 +30,10 @@ public struct EncyclopediaFeature {
         public func hash(into hasher: inout Hasher) {
             hasher.combine(sectionsByTheme)
             hasher.combine(entitlement)
-            hasher.combine(selectedSpecies)
         }
     }
 
-    public enum Action: BindableAction, Sendable {
-        case binding(BindingAction<State>)
+    public enum Action: Sendable {
         case onLoad
         case speciesTapped(Species)
         case lockedSectionTapped(SpeciesTheme)
@@ -47,6 +43,10 @@ public struct EncyclopediaFeature {
 
     @CasePathable
     public enum Delegate: Equatable, Sendable {
+        /// A species row was tapped — the navigation stack that hosts the
+        /// Encyclopedia pushes the species detail. Carries the tapped species
+        /// so the parent builds the detail state without re-resolving it.
+        case speciesSelected(Species)
         case subscribePromptTapped(SpeciesTheme)
         case dismissed
     }
@@ -54,13 +54,8 @@ public struct EncyclopediaFeature {
     @Dependency(\.speciesRepository) var speciesRepository
 
     public var body: some ReducerOf<Self> {
-        BindingReducer()
-
         Reduce { state, action in
             switch action {
-
-            case .binding:
-                return .none
 
             case .onLoad:
                 // Catalog lookup is synchronous (pure read-only repository);
@@ -73,8 +68,10 @@ public struct EncyclopediaFeature {
                 return .none
 
             case let .speciesTapped(species):
-                state.selectedSpecies = species
-                return .none
+                // The detail is owned by the parent navigation stack now (a
+                // pushed `SpeciesDetailFeature`), so just announce the tap —
+                // the stack appends the detail screen.
+                return .send(.delegate(.speciesSelected(species)))
 
             case let .lockedSectionTapped(theme):
                 guard theme.isPremium else { return .none }
@@ -155,7 +152,7 @@ public struct EncyclopediaView: View {
         // reducer still emits `.delegate(.dismissed)` for that flow.
         // `.vertical` + `containerRelativeFrame(.horizontal)` pin the list to
         // the viewport width so it can't drift sideways — same guard as
-        // SpeciesDetailScreen. Belt-and-suspenders here: the rows already
+        // SpeciesDetailView. Belt-and-suspenders here: the rows already
         // clamp their own width, but this makes the column the hard ceiling.
         ScrollView(.vertical) {
             EncyclopediaScreenContent(store: store)
@@ -165,9 +162,6 @@ public struct EncyclopediaView: View {
         .accessibilityIdentifier(AccessibilityID.Encyclopedia.root)
         .navigationTitle(Text("Encyclopedia.Title", bundle: .module))
         .navigationBarTitleDisplayMode(.large)
-        .sheet(item: $store.selectedSpecies) { species in
-            SpeciesDetailScreen(species: species)
-        }
         .onLoad { store.send(.onLoad) }
     }
 }
@@ -389,36 +383,59 @@ struct ConservationBadge: View {
 
 // MARK: - Species detail
 
-struct SpeciesDetailScreen: View {
+/// The species detail screen — **pushed** onto the navigation stack that hosts
+/// the Encyclopedia (Gallery's stack today) rather than presented as a sheet.
+/// It's a pure display surface with no editable state, effects, or delegate, so
+/// the reducer is a thin wrapper around the tapped `Species` for the parent's
+/// `Path` element. The parent stack owns presentation and dismissal.
+@Reducer
+public struct SpeciesDetailFeature {
 
-    let species: Species
+    public init() {}
 
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            // `.vertical` blocks horizontal panning at the gesture layer;
-            // `containerRelativeFrame(.horizontal)` pins the content to the
-            // scroll container's width so the hero photo's edge-to-edge
-            // negative inset can't widen the scrollable region and let the
-            // screen drift sideways. Mirrors CreatureDetailView.
-            ScrollView(.vertical) {
-                SpeciesDetailContent(species: species)
-                    .containerRelativeFrame(.horizontal)
-            }
-            .background(.background)
-            .accessibilityIdentifier(AccessibilityID.Encyclopedia.speciesDetail)
-            .navigationTitle(Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Name")))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) {
-                        dismiss()
-                    }
-                    .accessibilityIdentifier(AccessibilityID.Encyclopedia.speciesDetailClose)
-                }
-            }
+    @ObservableState
+    public struct State: Hashable {
+        public let species: Species
+        public init(species: Species) {
+            self.species = species
         }
+    }
+
+    /// No actions: the screen only displays. System back (drawn by the parent
+    /// `NavigationStack`) pops it — no close button, no `dismissed` delegate
+    /// (per the pushed-screen convention).
+    public enum Action: Sendable {}
+
+    public var body: some ReducerOf<Self> {
+        EmptyReducer()
+    }
+}
+
+public struct SpeciesDetailView: View {
+
+    let store: StoreOf<SpeciesDetailFeature>
+
+    public init(store: StoreOf<SpeciesDetailFeature>) {
+        self.store = store
+    }
+
+    public var body: some View {
+        // No self-wrapping `NavigationStack` and no close button: this screen is
+        // pushed onto the parent stack, so SwiftUI supplies the system back
+        // chevron as the dismissal affordance (per the pushed-screen
+        // convention). `.vertical` blocks horizontal panning at the gesture
+        // layer; `containerRelativeFrame(.horizontal)` pins the content to the
+        // scroll container's width so the hero photo's edge-to-edge negative
+        // inset can't widen the scrollable region and let the screen drift
+        // sideways. Mirrors CreatureDetailView.
+        ScrollView(.vertical) {
+            SpeciesDetailContent(species: store.species)
+                .containerRelativeFrame(.horizontal)
+        }
+        .background(.background)
+        .accessibilityIdentifier(AccessibilityID.Encyclopedia.speciesDetail)
+        .navigationTitle(Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(store.species.id).Name")))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

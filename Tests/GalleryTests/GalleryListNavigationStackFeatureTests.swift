@@ -17,6 +17,15 @@ struct GalleryListNavigationStackFeatureTests {
 
     private static let record = MockGalleryRepository.seed[0]
 
+    private static let goldfish = Species(
+        id: "goldfish",
+        theme: .freshwater,
+        scientificName: "Carassius auratus",
+        conservationStatus: .leastConcern,
+        growthStages: [],
+        symbolPlaceholder: "fish.fill"
+    )
+
     @Test("gallery .openEntry → path appends entryDetails(record)")
     func openEntryAppendsEntryDetails() async {
         let store = TestStore(initialState: GalleryListNavigationStackFeature.State()) {
@@ -71,6 +80,27 @@ struct GalleryListNavigationStackFeatureTests {
         let id = store.state.path.ids[0]
         await store.send(.path(.element(id: id, action: .encyclopedia(.delegate(.subscribePromptTapped(.tropicalReef)))))) {
             $0.paywall = PaywallFeature.State()
+        }
+    }
+
+    @Test("path encyclopedia .speciesSelected → pushes the species detail onto the stack")
+    func encyclopediaSpeciesSelectedPushesDetail() async {
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.encyclopedia(EncyclopediaFeature.State()))
+        let store = TestStore(initialState: initial) {
+            GalleryListNavigationStackFeature()
+        } withDependencies: {
+            $0.galleryRepository = UnimplementedGalleryRepository()
+            $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.speciesRepository = UnimplementedSpeciesRepository()
+            $0.analyticsService = InertAnalyticsService()
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        let id = store.state.path.ids[0]
+        await store.send(.path(.element(id: id, action: .encyclopedia(.delegate(.speciesSelected(Self.goldfish)))))) {
+            $0.path.append(.speciesDetail(SpeciesDetailFeature.State(species: Self.goldfish)))
         }
     }
 

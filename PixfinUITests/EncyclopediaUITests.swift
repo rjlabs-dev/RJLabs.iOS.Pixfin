@@ -5,7 +5,7 @@ import XCTest
 /// End-to-end tests for the **Encyclopedia** — the browsable species reference reached from the
 /// Gallery tab's "Browse all species" row (it has no tab of its own). The catalog groups species
 /// by theme; premium sections (Tropical Reef, Deep Sea) are locked on the free tier and route to
-/// the paywall, while every species row opens a detail sheet.
+/// the paywall, while every species row pushes a detail screen onto the navigation stack.
 ///
 /// Each test launches with `emptyGallery: true` so the "Browse all species" row sits near the top
 /// of the Gallery scroll (no swiping past the 14-creature dev roster); the encyclopedia catalog is
@@ -21,16 +21,17 @@ final class EncyclopediaUITests: PixfinUITestCase {
         )
     }
 
-    /// Tapping a species row presents its detail sheet; the close button dismisses it.
-    func testTapSpeciesOpensDetailAndCloses() {
-        openEncyclopedia()
+    /// Tapping a species row pushes its detail screen; the system back chevron pops it.
+    func testTapSpeciesPushesDetailAndBack() {
+        let encyclopedia = openEncyclopedia()
 
         tapButton(AccessibilityID.Encyclopedia.speciesCell(Fixtures.freshwaterSpecies))
         let detail = element(AccessibilityID.Encyclopedia.speciesDetail)
-        XCTAssertTrue(detail.waitForExistence(timeout: 5), "Tapping a species did not present the detail sheet")
+        XCTAssertTrue(detail.waitForExistence(timeout: 5), "Tapping a species did not push the detail screen")
 
-        tapButton(AccessibilityID.Encyclopedia.speciesDetailClose)
-        XCTAssertTrue(detail.waitForNonExistence(timeout: 5), "Close did not dismiss the species detail sheet")
+        tapBackButton()
+        XCTAssertTrue(detail.waitForNonExistence(timeout: 5), "Back did not pop the species detail")
+        XCTAssertTrue(encyclopedia.waitForExistence(timeout: 5), "Back did not return to the encyclopedia")
     }
 
     /// Free tier: a premium section shows a locked cell that opens the paywall (its species aren't

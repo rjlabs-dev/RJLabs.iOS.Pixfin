@@ -4,15 +4,16 @@ import Models
 import Paywall
 import SwiftUI
 
-/// Wraps `GalleryListFeature` in a `NavigationStack`. The stack pushes both
-/// the entry-detail placeholder for tapped records and `EncyclopediaView`
-/// for "Browse all species". Paywall stays as a sheet at this layer so it
-/// can render over both the root list and any pushed child.
+/// Wraps `GalleryListFeature` in a `NavigationStack`. The stack pushes the
+/// entry detail for tapped records, `EncyclopediaView` for "Browse all
+/// species", and — from a tapped encyclopedia row — the `SpeciesDetailView`
+/// (a list → detail push, not a modal sheet). Paywall stays as a sheet at this
+/// layer so it can render over both the root list and any pushed child.
 ///
-/// Pushing Encyclopedia onto the stack is only safe because
-/// `EncyclopediaView` was refactored to drop its self-wrapping
-/// `NavigationStack` — nesting two NavigationStacks trips SwiftUI's
-/// `AnyNavigationPath.Error.comparisonTypeMismatch` at runtime.
+/// Pushing Encyclopedia and the species detail onto the stack is only safe
+/// because both views drop any self-wrapping `NavigationStack` — nesting two
+/// NavigationStacks trips SwiftUI's `AnyNavigationPath.Error.comparisonTypeMismatch`
+/// at runtime.
 @Reducer
 public struct GalleryListNavigationStackFeature {
 
@@ -22,6 +23,7 @@ public struct GalleryListNavigationStackFeature {
     public enum Path {
         case entryDetails(GalleryEntryFeature)
         case encyclopedia(EncyclopediaFeature)
+        case speciesDetail(SpeciesDetailFeature)
     }
 
     @ObservableState
@@ -51,6 +53,13 @@ public struct GalleryListNavigationStackFeature {
 
             case .gallery(.delegate(.openEncyclopedia)):
                 state.path.append(.encyclopedia(EncyclopediaFeature.State()))
+                return .none
+
+            case let .path(.element(_, action: .encyclopedia(.delegate(.speciesSelected(species))))):
+                // A pushed Encyclopedia row was tapped → push the species
+                // detail onto the same stack (list → detail), so it gets the
+                // system back chevron instead of a modal sheet.
+                state.path.append(.speciesDetail(SpeciesDetailFeature.State(species: species)))
                 return .none
 
             case .gallery(.delegate(.requestPaywall)):
@@ -116,6 +125,8 @@ public struct GalleryListNavigationStack: View {
                 GalleryEntryView(store: entryStore)
             case let .encyclopedia(encyclopediaStore):
                 EncyclopediaView(store: encyclopediaStore)
+            case let .speciesDetail(detailStore):
+                SpeciesDetailView(store: detailStore)
             }
         }
         .sheet(item: $store.scope(\.paywall, action: \.paywall)) { paywallStore in

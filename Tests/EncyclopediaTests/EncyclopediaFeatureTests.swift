@@ -106,8 +106,8 @@ struct EncyclopediaFeatureTests {
 
     // MARK: - Species selection
 
-    @Test("speciesTapped sets selectedSpecies; tracks species_tapped with id + theme")
-    func speciesTappedSetsSelected() async {
+    @Test("speciesTapped emits delegate(.speciesSelected); tracks species_tapped with id + theme")
+    func speciesTappedEmitsDelegate() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: EncyclopediaFeature.State()) {
             EncyclopediaFeature()
@@ -116,9 +116,10 @@ struct EncyclopediaFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.speciesTapped(Self.goldfish)) {
-            $0.selectedSpecies = Self.goldfish
-        }
+        // The detail is pushed by the parent nav stack; tapping a row just
+        // announces the selection — no local state change.
+        await store.send(.speciesTapped(Self.goldfish))
+        await store.receive(\.delegate.speciesSelected, Self.goldfish)
 
         await store.finish()
         let recorded = await recorder.commands
@@ -145,9 +146,8 @@ struct EncyclopediaFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.speciesTapped(Self.clownfish)) {
-            $0.selectedSpecies = Self.clownfish
-        }
+        await store.send(.speciesTapped(Self.clownfish))
+        await store.receive(\.delegate.speciesSelected, Self.clownfish)
 
         await store.finish()
         let recorded = await recorder.commands
@@ -160,27 +160,6 @@ struct EncyclopediaFeatureTests {
                 ]
             )),
         ])
-    }
-
-    @Test("setting selectedSpecies binding to nil clears it (sheet dismissal); does not track")
-    func bindingClearsSelected() async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = EncyclopediaFeature.State()
-        initial.selectedSpecies = Self.goldfish
-        let store = TestStore(initialState: initial) {
-            EncyclopediaFeature()
-        } withDependencies: {
-            $0.speciesRepository = UnimplementedSpeciesRepository()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.binding(.set(\.selectedSpecies, nil))) {
-            $0.selectedSpecies = nil
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
     }
 
     // MARK: - Locked-section taps → delegate
