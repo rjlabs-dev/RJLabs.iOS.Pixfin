@@ -202,6 +202,8 @@ public struct CreatureDetailView: View {
                 }
             }
         }
+        // iPad: full-page card instead of the small default sheet (iPhone unaffected).
+        .presentationSizing(.page)
     }
 }
 

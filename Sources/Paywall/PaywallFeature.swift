@@ -362,6 +362,11 @@ public struct PaywallView: View {
                 LegalDocumentView(document: document)
             }
         }
+        // On iPad the sheet presents as a centered card; size it to a full page
+        // so the comparison cards + gallery strip aren't cramped. No effect on
+        // the iPhone bottom sheet, which sizes via detents. Applied here (once)
+        // so all paywall entry points inherit it.
+        .presentationSizing(.page)
         .onLoad { store.send(.onLoad) }
     }
 }

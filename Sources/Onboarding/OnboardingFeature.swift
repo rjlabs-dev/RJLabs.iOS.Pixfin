@@ -301,6 +301,9 @@ public struct OnboardingView: View {
                         }
                     }
             }
+            // Replay sheet on iPad: full-page card. The first-launch root is a
+            // full-screen pager (the `else` branch), where this has no effect.
+            .presentationSizing(.page)
         } else {
             pager
         }

@@ -322,6 +322,8 @@ public struct WaterRemindersView: View {
     public var body: some View {
         WaterRemindersContent(store: store)
             .onLoad { store.send(.onLoad) }
+            // iPad: full-page card instead of the small default sheet (iPhone unaffected).
+            .presentationSizing(.page)
     }
 }
 

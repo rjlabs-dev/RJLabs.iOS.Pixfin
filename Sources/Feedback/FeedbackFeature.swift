@@ -212,6 +212,8 @@ public struct FeedbackView: View {
     public var body: some View {
         FeedbackContent(store: store)
             .onLoad { store.send(.onLoad) }
+            // iPad: full-page card instead of the small default sheet (iPhone unaffected).
+            .presentationSizing(.page)
     }
 }
 

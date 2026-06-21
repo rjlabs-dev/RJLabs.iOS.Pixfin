@@ -866,6 +866,8 @@ public struct StatsView: View {
             .onChange(of: reduceMotion, initial: true) { _, new in
                 store.send(.reduceMotionChanged(new))
             }
+            // iPad: full-page card instead of the small default sheet (iPhone unaffected).
+            .presentationSizing(.page)
     }
 }
 
