@@ -38,6 +38,14 @@ final class TankScene: SKScene {
 
     private var particleEmitter: SKEmitterNode?
     private var lastParticleKind: ParticleKind?
+
+    /// Per-kind base `particleSpeed` captured from `ParticleEmitters.make`
+    /// when the emitter is (re)created. The per-tick speed is computed as
+    /// `base * config.speed` from this — NOT by reading back the emitter's
+    /// current `particleSpeed`, which would re-apply the multiplier every
+    /// frame and compound toward 0 (speed < 1) or blow up (speed > 1) for any
+    /// journey whose `speed != 1.0` (e.g. quiet-pond 0.6, moonlit-reef 0.4).
+    private var particleBaseSpeed: CGFloat = 30
     private var lastSpeciesId: String?
     private var lastStageId: String?
 
@@ -244,6 +252,18 @@ final class TankScene: SKScene {
     /// that prompted the accessibility tuning.
     private static let reduceMotionIntensityCeiling: Double = 0.15
 
+    /// Edge of the original fixed spawn box (`ParticleEmitters.make` ships
+    /// 320×320). Kept as the density anchor: the 120/sec max birth rate was
+    /// tuned against this area, so birth rate scales by the live box area
+    /// relative to it to hold density constant as the box grows with the
+    /// scene (wider tanks on iPad).
+    private static let particleSpawnReferenceExtent: CGFloat = 320
+
+    /// Ceiling on the spawn-area multiplier so a large landscape iPad can't
+    /// drive an unbounded particle count — past this the density is allowed
+    /// to thin rather than the count to explode.
+    private static let particleMaxAreaFactor: CGFloat = 4
+
     private func applyParticles(
         _ config: ParticleConfig?,
         stepsFraction: Double,
@@ -258,10 +278,19 @@ final class TankScene: SKScene {
         if particleEmitter == nil || lastParticleKind != config.kind {
             particleEmitter?.removeFromParent()
             let emitter = ParticleEmitters.make(kind: config.kind)
+            particleBaseSpeed = emitter.particleSpeed   // capture the per-kind base once.
             addChild(emitter)
             particleEmitter = emitter
             lastParticleKind = config.kind
         }
+        // Fill the tank edge-to-edge: spawn the ambient field across the
+        // whole scene rather than the fixed 320pt box `ParticleEmitters.make`
+        // ships. The emitter sits at the centered origin (anchorPoint
+        // 0.5/0.5), so a position range equal to the scene size covers
+        // [-size/2, +size/2] on both axes. Recomputed each tick because the
+        // scene resizes to its SpriteView bounds — much wider on iPad, where
+        // the centred 320pt box only reached the middle third.
+        particleEmitter?.particlePositionRange = CGVector(dx: size.width, dy: size.height)
         // Birth rate ramps from 0 to ~120/sec across the 0...1 intensity
         // range — visible enough to read "more bubbles at later segments"
         // without flooding the scene. Under Reduce Motion the intensity is
@@ -271,9 +300,23 @@ final class TankScene: SKScene {
         let intensity = reduceMotion
             ? min(rawIntensity, Self.reduceMotionIntensityCeiling)
             : rawIntensity
-        particleEmitter?.particleBirthRate = CGFloat(intensity * 120)
-        // Speed multiplier scales the configured per-kind base speed.
-        particleEmitter?.particleSpeed = (particleEmitter?.particleSpeed ?? 30) * CGFloat(max(0.1, config.speed))
+        // Scale birth rate by spawn-box area so particle DENSITY stays
+        // constant as the box grows with the scene. Without this, widening
+        // the box to the full (wide) iPad tank would spread the same 120/sec
+        // thin and read as sparse. Anchored to the 320×320 box the 120/sec
+        // was tuned against; capped so a large landscape iPad can't drive an
+        // unbounded count.
+        let referenceArea = Self.particleSpawnReferenceExtent * Self.particleSpawnReferenceExtent
+        let areaFactor = min(
+            Self.particleMaxAreaFactor,
+            (size.width * size.height) / referenceArea
+        )
+        particleEmitter?.particleBirthRate = CGFloat(intensity * 120) * areaFactor
+        // Speed multiplier scales the configured per-kind base speed. Always
+        // computed from the captured `particleBaseSpeed`, never by reading
+        // back the live value — reassigning `base * speed` each tick is
+        // idempotent, whereas `current * speed` would compound every frame.
+        particleEmitter?.particleSpeed = particleBaseSpeed * CGFloat(max(0.1, config.speed))
         // Parallax: a leftward current that strengthens with steps, so the
         // particle field flows past a stationary creature → reads as the
         // creature travelling rightward. v1 kinds (bubbles / pollen /
