@@ -105,6 +105,12 @@ public struct ProgressionFeature {
         /// component types do.
         case creatureAdvanced(CreatureStageAdvance)
         case tankCompleted
+        /// Like `tankCompleted`, but detected at launch (`.start`) for a tank
+        /// whose bars were already both terminal yet never archived — e.g. a
+        /// tank that finished while the app was closed. The parent archives it
+        /// the same way but suppresses the completion push: the user is opening
+        /// the app to the completed scene, not being notified of it remotely.
+        case tankCompletedOnLaunch
         case stepsBarFilled
     }
 
@@ -131,6 +137,21 @@ public struct ProgressionFeature {
 
             case .start:
                 state.syncFromCurrent()
+                // Reconcile a tank whose bars are both already at their terminal
+                // segment but which was never archived — completion happened
+                // while the app was closed, or a step delivery that filled the
+                // last bar never reached the live completion check. Emit a
+                // launch-completion so the parent archives it and shows the
+                // completed scene. Guarded on `!isCompleted` so an
+                // already-archived tank can't re-fire on a later launch;
+                // `syncFromCurrent` already set the crossing flags, so the live
+                // `.waterLogged` / `.stepsChanged` checks stay one-shot.
+                guard let tank = state.tank else { return .none }
+                let bothBarsTerminal = state.computedWaterSegment == tank.waterSegmentsPerBar
+                    && state.computedStepsSegment == tank.stepsSegmentsPerBar
+                if bothBarsTerminal && !tank.isCompleted {
+                    return .send(.delegate(.tankCompletedOnLaunch))
+                }
                 return .none
 
             case .waterLogged:
@@ -250,7 +271,7 @@ public struct ProgressionFeature {
                     ]
                 ))]
 
-            case .delegate(.tankCompleted):
+            case .delegate(.tankCompleted), .delegate(.tankCompletedOnLaunch):
                 return [.track(.init(
                     id: .progressionTankCompleted,
                     properties: [

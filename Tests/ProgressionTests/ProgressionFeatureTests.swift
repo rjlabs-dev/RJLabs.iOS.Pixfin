@@ -58,8 +58,8 @@ struct ProgressionFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("start when both bars already at terminal segment: marks tankCompleted + stepsBarFilled as fired, no delegate")
-    func startBothBarsCompletedNoDelegate() async {
+    @Test("start when both bars at terminal but tank not archived: reconciles via tankCompletedOnLaunch")
+    func startBothBarsCompletedReconciles() async {
         let recorder = RecordingAnalyticsProvider()
         let tank = Self.tank1()
         let store = TestStore(
@@ -76,6 +76,43 @@ struct ProgressionFeatureTests {
             $0.hasFiredTankCompleted = true
             $0.hasFiredStepsBarFilled = true
         }
+        // Both bars already terminal and the tank was never archived → launch
+        // reconcile so the parent archives it and shows the completed scene.
+        await store.receive(\.delegate.tankCompletedOnLaunch)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .progressionTankCompleted,
+                properties: [
+                    .tankOrdinal:   .int(1),
+                    .waterLogCount: .int(15),
+                ]
+            )),
+        ])
+    }
+
+    @Test("start when both bars terminal but tank already archived: no reconcile delegate")
+    func startBothBarsCompletedAlreadyArchivedNoDelegate() async {
+        let recorder = RecordingAnalyticsProvider()
+        var tank = Self.tank1()
+        tank.completedAt = Self.fixedNow   // already archived in a prior session
+        let store = TestStore(
+            initialState: Self.makeState(tank: tank, waterLogCount: 15, lifetimeSteps: 50_000)
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.start) {
+            $0.lastWaterSegment = 4
+            $0.lastStageIndex = 4
+            $0.hasFiredTankCompleted = true
+            $0.hasFiredStepsBarFilled = true
+        }
+        // No delegate — an already-archived tank must not re-fire on relaunch.
 
         await store.finish()
         let recorded = await recorder.commands

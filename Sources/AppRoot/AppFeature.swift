@@ -34,6 +34,11 @@ public struct AppFeature {
         var watchSync: WatchSyncFeature.State = .init()
         var cloudSync: CloudSyncFeature.State = .init()
         var selectedTab: Tab = .tank
+        /// Guards `onLoad` to a single run per process. Both the app delegate's
+        /// `.launch` (arms coordination on a UI-less background relaunch) and the
+        /// view's `.onLoad` (foreground / post-onboarding) funnel through
+        /// `onLoad`; this collapses the foreground double-call to one run.
+        var didRunLaunch = false
 
         public init() {}
     }
@@ -69,6 +74,13 @@ public struct AppFeature {
             switch action {
 
             case .onLoad:
+                // Idempotent: launch coordination runs once per process. The app
+                // delegate's `.launch` arms it on every launch (including a
+                // UI-less HealthKit background relaunch); the view's `.onLoad`
+                // arms it on foreground / post-onboarding. The guard collapses
+                // the foreground double-call to a single run.
+                guard !state.didRunLaunch else { return .none }
+                state.didRunLaunch = true
                 return .merge(
                     .send(.healthSync(.start)),
                     .send(.watchSync(.start)),
@@ -146,6 +158,15 @@ public struct AppFeature {
             // phone-screen taps.
             case .watchSync(.delegate(.logWaterRequested)):
                 return .send(.tank(.tank(.quickAddWaterTapped(.watch))))
+
+            // HealthSync → Tank: a new lifetime step count (HealthKit observer
+            // tick, foreground or background) re-evaluates per-tank progression
+            // so a steps-finish-last tank completes — and, when the app isn't
+            // on-screen, fires the completion push. The per-tank delta + segment
+            // math lives in ProgressionFeature, which reads the same @Shared
+            // lifetime step counter HealthSync just wrote.
+            case .healthSync(.delegate(.stepsUpdated)):
+                return .send(.tank(.tank(.progression(.stepsChanged))))
 
             default:
                 return .none

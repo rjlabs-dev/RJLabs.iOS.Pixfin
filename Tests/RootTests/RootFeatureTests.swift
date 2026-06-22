@@ -70,6 +70,25 @@ struct RootFeatureTests {
         }
     }
 
+    // MARK: - Launch
+
+    @Test(".launch during onboarding is a no-op (app screen not mounted yet)")
+    func launchDuringOnboardingNoOp() async {
+        await withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+        } operation: {
+            let store = TestStore(initialState: RootFeature.State()) {
+                RootFeature()
+            }
+            // Fresh install → onboarding screen. `.launch` forwards `.app(.onLoad)`
+            // only when the app screen is mounted, so here it changes nothing.
+            // (On an already-onboarded launch it forwards to AppFeature.onLoad;
+            // that arms the launch cascade, exercised at runtime / integration.)
+            await store.send(.launch)
+            await store.finish()
+        }
+    }
+
     // MARK: - Helpers
 
     /// Each test uses its own UserDefaults suite so persisted `@Shared` state

@@ -4,6 +4,16 @@ import HealthKit
 import Models
 import Synchronization
 
+/// Wraps a non-`Sendable` value so a `Task`'s sending closure can capture it.
+/// Used to carry HealthKit's observer `completionHandler` (a non-`Sendable`
+/// `() -> Void`) into the async step-read `Task` in `stepUpdates`, so the handler
+/// is called *after* the read rather than synchronously. Safe here: the handler
+/// is invoked exactly once and HealthKit permits calling it from any context.
+private struct UncheckedSendableBox<Value>: @unchecked Sendable {
+    let value: Value
+    init(_ value: Value) { self.value = value }
+}
+
 public protocol HealthKitService: Sendable {
 
     /// Requests authorization for the v1.0 read/write set (steps read, water
@@ -209,10 +219,22 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
                 sampleType: stepsType,
                 predicate: nil
             ) { [weak self] _, completionHandler, error in
-                defer { completionHandler() }
-                guard let self, error == nil else { return }
-                Task { [weak self] in
-                    guard let self else { return }
+                // Call HealthKit's completion handler only after the step read
+                // finishes, not synchronously. On a background-delivery launch of
+                // a terminated app, iOS keeps the process alive until the handler
+                // is called — deferring it past the read gives the reducer chain a
+                // window to consume the yielded count (complete a tank, fire the
+                // milestone push) before suspension. Always called exactly once.
+                guard let self, error == nil else {
+                    completionHandler()
+                    return
+                }
+                // Box the non-Sendable completion handler so the read Task can
+                // capture it (Swift 6 sending-closure rule); called once, after
+                // the read.
+                let completion = UncheckedSendableBox(completionHandler)
+                Task {
+                    defer { completion.value() }
                     if let count = try? await self.cumulativeSteps(since: startDate) {
                         continuation.yield(count)
                     }

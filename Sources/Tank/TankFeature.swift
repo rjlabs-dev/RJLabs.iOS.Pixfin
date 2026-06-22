@@ -269,6 +269,7 @@ public struct TankFeature {
     @Dependency(\.hydrationRepository)   var hydrationRepository
     @Dependency(\.healthKitService)      var healthKitService
     @Dependency(\.notificationsService)  var notificationsService
+    @Dependency(\.applicationStateService) var applicationStateService
     @Dependency(\.reviewPromptService)   var reviewPromptService
     @Dependency(\.hapticsService)        var hapticsService
     @Dependency(\.sharingService)        var sharingService
@@ -534,106 +535,16 @@ extension TankFeature {
         // MARK: Progression delegates
 
         case .progression(.delegate(.tankCompleted)):
-            guard let tank = state.currentTank else { return .none }
-            let completionDate = now
-            let daysToComplete = TankDayCounter.dayNumber(
-                startedAt: tank.startedAt,
-                now: completionDate
-            )
+            // Live completion — a water log or a (foreground or background)
+            // step delivery just landed the second bar. Archive and, when the
+            // app isn't on-screen, fire the milestone push.
+            return archiveCompletedTank(state: &state, notify: true)
 
-            state.$currentTank.withLock { $0?.completedAt = completionDate }
-
-            let archived = state.currentTank ?? tank
-
-            let record = GalleryRecord(
-                id: uuid(),
-                tankID: archived.id,
-                tankOrdinal: archived.tankOrdinal,
-                creatureName: archived.companionName,
-                species: archived.companionSpecies,
-                theme: archived.companionSpecies.theme,
-                journeyID: archived.journeyID,
-                waterSegmentsPerBar: archived.waterSegmentsPerBar,
-                stepsSegmentsPerBar: archived.stepsSegmentsPerBar,
-                startedAt: archived.startedAt,
-                completedAt: completionDate,
-                daysToComplete: daysToComplete,
-                totalSteps: max(0, state.lifetimeSteps),
-                totalWaterLogs: state.progression.computedWaterLogCount,
-                decorPlacements: archived.decorPlacements,
-                seed: UInt64(truncatingIfNeeded: archived.id.uuidString.hashValue)
-            )
-            state.$galleryRecords.withLock { $0.insert(record, at: 0) }
-
-            let isFirstTank = state.lifetimeTanksStarted == 1
-            let hasEnoughActiveDays = state.daysActive.count >= 3
-
-            let pushEffect: Effect<Action> = .run { [notificationsService] send in
-                await send(.milestoneScheduleResult(
-                    Result {
-                        try await notificationsService.scheduleMilestone(
-                            title: TankFeature.completionPushTitle,
-                            body: TankFeature.completionPushBody,
-                            after: 1
-                        )
-                    }
-                ))
-            }
-
-            let reviewEffect: Effect<Action> = (isFirstTank && hasEnoughActiveDays)
-                ? .run { [reviewPromptService] _ in
-                    await reviewPromptService.requestReview()
-                }
-                : .none
-
-            // Celebratory payoff buzz at the genuine completion moment.
-            // Fired here (not on every `.completedSceneAppeared`) so a
-            // tab-return / pop-back / relaunch replays the visual arrival
-            // burst without re-buzzing — matches the spec's "bloom
-            // celebration (haptic + visual flourish)" being the completion
-            // instant.
-            let hapticEffect: Effect<Action> = .run { [hapticsService] _ in
-                await hapticsService.celebrate()
-            }
-
-            let completedTank = state.currentTank ?? archived
-            // Switch ambient audio from the journey loop to the celebration
-            // loop now that the tank reads as completed. The journey id is
-            // unchanged at completion, so the view's journey-change reevaluate
-            // never fires — this reducer-level switch is the only thing that
-            // flips it. A no-op when sound is off or the scene isn't visible.
-            let audioEffect = updateAmbientAudio(state: &state)
-
-            // Freeze the per-tank breakdown (peak day + daily-effort chart).
-            // Runs off the completion path because per-day steps need a
-            // HealthKit query; the record is already inserted, so this patches
-            // its `dailyEffort` by `tankID` when it lands. A failure leaves
-            // `dailyEffort` empty and the breakdown simply hidden.
-            let dailyEffortEffect: Effect<Action> = .run {
-                [healthKitService, hydrationRepository,
-                 start = archived.startedAt, end = completionDate, tankID = archived.id] send in
-                await send(.dailyEffortComputed(tankID: tankID, Result {
-                    let (from, to) = Self.dailyEffortWindow(start: start, end: end)
-                    async let steps = healthKitService.dailySteps(from: from, to: to)
-                    async let water = hydrationRepository.dailyCounts(from: from, to: to)
-                    return Self.assembleDailyEffort(steps: try await steps, water: try await water)
-                }))
-            }
-
-            return .merge(
-                pushEffect,
-                reviewEffect,
-                hapticEffect,
-                audioEffect,
-                dailyEffortEffect,
-                // In-scene bloom. Covers the steps-bar-lands-second case
-                // (creature already mature, no fresh stage advance fires
-                // here); the water-bar-lands-second case already played the
-                // final stage transition and the simulation guards against
-                // double-firing.
-                .send(.simulation(.completionBloom)),
-                .send(.delegate(.tankCompleted(completedTank)))
-            )
+        case .progression(.delegate(.tankCompletedOnLaunch)):
+            // Reconciled at launch: the tank was already both-bars-full but had
+            // never been archived. Archive + show the completed scene, but never
+            // push — the user is opening the app to it, not being notified.
+            return archiveCompletedTank(state: &state, notify: false)
 
         case let .progression(.delegate(.creatureAdvanced(advance))):
             // Forward the authoritative stage-advance into the simulation
@@ -734,6 +645,122 @@ extension TankFeature {
         }
     }
 
+    /// Archives the active tank to the gallery and fires the completion payoff
+    /// (review prompt, haptic, celebration audio, in-scene bloom, daily-effort
+    /// freeze, parent broadcast). Shared by the live completion path and the
+    /// launch-reconcile path; `notify` is the only difference between them.
+    ///
+    /// When `notify` is true (live completion) the milestone push is scheduled
+    /// *only if the app is backgrounded* — read live via `applicationStateService`
+    /// rather than the view-driven `isForeground` flag, which defaults to `true`
+    /// and is never set on a UI-less HealthKit background relaunch. When `notify`
+    /// is false (launch reconcile) the push never fires: the user is opening the
+    /// app to the completed scene, so the in-scene celebration is the payoff.
+    private func archiveCompletedTank(state: inout State, notify: Bool) -> Effect<Action> {
+        guard let tank = state.currentTank else { return .none }
+        let completionDate = now
+        let daysToComplete = TankDayCounter.dayNumber(
+            startedAt: tank.startedAt,
+            now: completionDate
+        )
+
+        state.$currentTank.withLock { $0?.completedAt = completionDate }
+
+        let archived = state.currentTank ?? tank
+
+        let record = GalleryRecord(
+            id: uuid(),
+            tankID: archived.id,
+            tankOrdinal: archived.tankOrdinal,
+            creatureName: archived.companionName,
+            species: archived.companionSpecies,
+            theme: archived.companionSpecies.theme,
+            journeyID: archived.journeyID,
+            waterSegmentsPerBar: archived.waterSegmentsPerBar,
+            stepsSegmentsPerBar: archived.stepsSegmentsPerBar,
+            startedAt: archived.startedAt,
+            completedAt: completionDate,
+            daysToComplete: daysToComplete,
+            totalSteps: max(0, state.lifetimeSteps),
+            totalWaterLogs: state.progression.computedWaterLogCount,
+            decorPlacements: archived.decorPlacements,
+            seed: UInt64(truncatingIfNeeded: archived.id.uuidString.hashValue)
+        )
+        state.$galleryRecords.withLock { $0.insert(record, at: 0) }
+
+        let isFirstTank = state.lifetimeTanksStarted == 1
+        let hasEnoughActiveDays = state.daysActive.count >= 3
+
+        // Milestone push — only for a live completion the user didn't witness,
+        // and only while the app is genuinely backgrounded (`.inactive`, the
+        // launch transition, reads not-background so opening the app to a
+        // just-completed tank stays silent). The launch-reconcile path
+        // (`notify == false`) never schedules it.
+        let pushEffect: Effect<Action> = notify
+            ? .run { [notificationsService, applicationStateService] send in
+                guard await applicationStateService.isBackground() else { return }
+                await send(.milestoneScheduleResult(
+                    Result {
+                        try await notificationsService.scheduleMilestone(
+                            title: TankFeature.completionPushTitle,
+                            body: TankFeature.completionPushBody,
+                            after: 1
+                        )
+                    }
+                ))
+            }
+            : .none
+
+        let reviewEffect: Effect<Action> = (isFirstTank && hasEnoughActiveDays)
+            ? .run { [reviewPromptService] _ in
+                await reviewPromptService.requestReview()
+            }
+            : .none
+
+        // Celebratory payoff buzz at the completion moment. Fired here (not on
+        // every `.completedSceneAppeared`) so a tab-return / pop-back / relaunch
+        // replays the visual arrival burst without re-buzzing.
+        let hapticEffect: Effect<Action> = .run { [hapticsService] _ in
+            await hapticsService.celebrate()
+        }
+
+        let completedTank = state.currentTank ?? archived
+        // Switch ambient audio from the journey loop to the celebration loop now
+        // that the tank reads as completed. A no-op when sound is off or the
+        // scene isn't visible.
+        let audioEffect = updateAmbientAudio(state: &state)
+
+        // Freeze the per-tank breakdown (peak day + daily-effort chart). Runs off
+        // the completion path because per-day steps need a HealthKit query; the
+        // record is already inserted, so this patches its `dailyEffort` by
+        // `tankID` when it lands. A failure leaves `dailyEffort` empty and the
+        // breakdown simply hidden.
+        let dailyEffortEffect: Effect<Action> = .run {
+            [healthKitService, hydrationRepository,
+             start = archived.startedAt, end = completionDate, tankID = archived.id] send in
+            await send(.dailyEffortComputed(tankID: tankID, Result {
+                let (from, to) = Self.dailyEffortWindow(start: start, end: end)
+                async let steps = healthKitService.dailySteps(from: from, to: to)
+                async let water = hydrationRepository.dailyCounts(from: from, to: to)
+                return Self.assembleDailyEffort(steps: try await steps, water: try await water)
+            }))
+        }
+
+        return .merge(
+            pushEffect,
+            reviewEffect,
+            hapticEffect,
+            audioEffect,
+            dailyEffortEffect,
+            // In-scene bloom. Covers the steps-bar-lands-second case (creature
+            // already mature, no fresh stage advance fires here); the
+            // water-bar-lands-second case already played the final stage
+            // transition and the simulation guards against double-firing.
+            .send(.simulation(.completionBloom)),
+            .send(.delegate(.tankCompleted(completedTank)))
+        )
+    }
+
     /// Day-bucketed query window for a tank's lifecycle: from the start of the
     /// start day through the end of the completion day (exclusive `to` at the
     /// following midnight), so every active day — including the completion day —
@@ -807,7 +834,8 @@ extension TankFeature {
                 ]
             ))]
 
-        case .progression(.delegate(.tankCompleted)):
+        case .progression(.delegate(.tankCompleted)),
+             .progression(.delegate(.tankCompletedOnLaunch)):
             guard let tank = state.currentTank else { return [] }
             return [.track(.init(
                 id: .tankArchivedToGallery,

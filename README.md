@@ -151,7 +151,8 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
   3. **Mirror water logs to HealthKit.** The parent forwards `WaterLogFeature.delegate(.logged(entry))` into HealthSync's public `.waterLogged(entry)` action; HealthSync calls `healthKitService.writeWater(on:)`. Pixfin doesn't track per-log volume — logging is count-based (the user logs *that* they drank, not how much). Apple HealthKit's `dietaryWater` API requires a quantity for write samples, so `HealthKitServiceImpl` writes a fixed canonical 250 mL sample (~1 cup, ≈ a standard glass) on every log; the constant is a HealthKit-boundary detail, not a domain concept. Failures are swallowed silently — the user's hydration log lives in `HydrationRepository`, so a failed Apple Health write is a soft mirror miss, not data loss. HealthSync never imports `WaterLog`; the parent owns the wiring.
 - **Per-tank delta:** `Tank.tankStartStepsSnapshot` is captured at tank-creation; the steps bar renders `currentLifetimeSteps - tankStartStepsSnapshot` (per §3.7.1 ramp). HealthSync only owns the lifetime counter; the subtraction lives in `TankFeature`.
 - **Authorization signals — two, resolved separately.** Apple hides read-auth status for read-only types (privacy), so steps-read and water-write are distinct signals on `HealthKitService`. `isWaterWriteAuthorized()` reads `authorizationStatus(for: dietaryWater)` (the *write* type, reliably readable); `hasReadableSteps()` probes the only positive signal Apple gives a read-only type — a successful read, where any steps in the last 60 days prove access. The write status is deliberately **not** used as a steps proxy: the two are independent toggles in Health (granting steps-read while denying water-write, or vice versa, is possible), so the old single-proxy approach false-negatived on both surfaces. Settings shows each permission separately (§3.17); Stats gates its steps cards on `hasReadableSteps()` (§3.19). v1.0 requests **steps read + water write** only — water is read from the local hydration log, never from HealthKit, so it's not in the read set. Reads from a denied source return 0 silently.
-- **Delegate surface:** `Delegate.stepsUpdated(Int)` and `Delegate.healthAccessChanged(Bool)` — the parent reacts (e.g., schedule milestone notifications, surface a "reconnect Health" banner in Settings).
+- **Delegate surface:** `Delegate.stepsUpdated(Int)` and `Delegate.healthAccessChanged(Bool)`. The parent (`AppFeature`) forwards `stepsUpdated` into `TankFeature`'s `progression(.stepsChanged)`, so a step delivery that lands the final bar completes the tank (and fires the `stepsBarFilled` milestone) — and when that delivery arrives while the app is backgrounded (or on a HealthKit background relaunch of a terminated app), fires the completion push per §3.6. `healthAccessChanged` surfaces a "reconnect Health" banner in Settings.
+- **Background relaunch (terminated app).** The step observer is armed at **process launch** (the root store is created in the app delegate and dispatches `RootFeature.launch`, not from a view — see Conventions §9), so a HealthKit background delivery can relaunch a killed app and run the observer → `stepsChanged` → completion → push. The observer calls HealthKit's completion handler *after* the step read (not synchronously), so iOS keeps the process alive long enough to process the delivery. Best-effort and device-only-testable: bounded by HealthKit's ~hourly delivery cadence and iOS's background-execution budget (the backgrounded-but-alive case is more reliable than the fully-terminated case).
 - **Required Info.plist + entitlements:** `NSHealthShareUsageDescription` + `NSHealthUpdateUsageDescription` (localized in `App/Localization/InfoPlist.xcstrings` per Stack §3.3) and the `com.apple.developer.healthkit` entitlement on the iOS app target.
 
 ### 3.4 — Apple Watch companion
@@ -171,6 +172,7 @@ Pixfin uses a **3-tab bottom bar** on iPhone and a **`NavigationSplitView` sideb
 - **Source:** PP "please notify me when my plant blooms!" (multiple feature requests)
 - Bloom events (rare creature appears, tank completion, streak milestones)
 - User-toggleable per category (don't be annoying)
+- **Foreground-suppressed.** A milestone the user is watching needs no banner, so the tank-completion push fires **only when the app isn't active** — checked live at fire time via `applicationStateService.isBackground()` (`applicationState == .background`), not from a view-driven flag (which isn't set on a UI-less background relaunch). A completion detected in the foreground plays the in-scene bloom (§3.7.2) instead; one detected while backgrounded — including a HealthKit background relaunch of a terminated app finishing the steps bar — fires the notification. The launch reconcile (§3.7.1) never pushes: opening the app *is* the notification.
 
 ### 3.7 — Smooth visible progression
 - **Source:** PP "stages 3-6 look identical," "10k steps and plant barely changes" (most-cited PP pain)
@@ -210,7 +212,7 @@ This keeps the gameplay loop simple: every visible bar matters, no decorative ba
 **What happens at the moment of completion** (in this order):
 
 1. Whichever bar lands its **terminal segment second** triggers the **in-scene bloom celebration animation** (haptic + visual flourish) on the live tank scene, provided the other bar is already full. The creature is necessarily at `mature` by this point. If the water bar landed second, the bloom *is* the final stage transition (one segment per transition, `stageCount − 1` segments); if the steps bar landed second (creature already matured earlier), a one-shot completion bloom reusing the same glow + bubble vocabulary plays so completion always has its in-scene flourish.
-2. **Push notification** fires: *"Tank complete!"* — per §3.6 milestone notifications.
+2. **Push notification** fires *"Tank complete!"* (§3.6) — **but only when the app isn't on-screen.** A completion the user is watching gets the in-scene bloom, not a banner; one detected while backgrounded (or on a HealthKit background relaunch of a terminated app) fires the notification. Foreground state is read live (`applicationState == .background`) at fire time, not from a view flag, so a UI-less background relaunch still notifies.
 3. The completed tank state is **archived to the gallery** with the per-tank stats (days to complete, cumulative metrics) per §3.9.
 4. The Home tab's **lifetime "Creatures raised" pill** (§3.15) increments by 1.
 5. The **live tank scene stays mounted** — the mature creature keeps swimming in the now-thriving tank (no flat summary swap). It's framed by a single completed-scene screen: a header ("Tank complete!" + creature name + a species-named subtitle, e.g. *"Your goldfish has fully matured."*), the sustained aquatic celebration aura over the scene, the **per-tank stats grid** (days to complete · total steps · water logs, read from the just-archived `GalleryRecord`), the share affordance from §3.9, and a primary **"Start a new tank"** CTA. Everything lives on this one screen — there is no separate pushed celebration screen. **No auto-advance.**
@@ -323,6 +325,7 @@ The "tank ordinal" is the user's lifetime tank number (their 1st-ever / 2nd-ever
 - **Water bar completes long before the steps bar** — the water bar filling matures the creature (its terminal stage) and plays its own per-segment celebration, but tank archival is held back. The user sees `creature mature, water bar full, steps partial, tank still active` — they need to walk the rest to trigger the bloom. The mood line on the home screen reflects the missing piece ("Walk to complete this tank") so the held-back state isn't confusing.
 - **Steps bar never fills during the tank's lifecycle** — the tank does not complete. Pixfin targets walkers as a baseline assumption (Features §1) — steps is the activity backbone of the loop, so opting out of walking opts out of completing tanks. The creature can still mature visually (water-driven), but archival waits on walking. If reviews surface a meaningful low-mobility user cohort post-launch, an accessibility toggle in Settings ("Complete tanks via water alone") is a fast follow-up.
 - **User imports historical HealthKit data** that exceeds the steps budget on Day 1 — the steps bar instantly fills to 5/5 (terminal animation plays once), and the tank completes the moment the water bar also fills. This is fine — water is the manual side that paces the tank, and the historical-steps shortcut is just a nicer onboarding for active users.
+- **Both bars already full when the app opens** — e.g. steps crossed the budget in the background (or while the app was closed) while the water bar was already full, so the completion was never detected live. On the next open the tank is **reconciled**: `ProgressionFeature.start` emits a launch-completion (`tankCompletedOnLaunch`), the tank archives, and the completed-scene screen shows with the bloom — **no push** (the user is opening the app to it). This is the recovery path for any tank that reaches both-bars-full without the live completion check having run; guarded so an already-archived tank never re-fires. (Completion is no longer purely edge-triggered: the live `stepsChanged`/`waterLogged` checks AND this launch reconcile both lead to archival.)
 - **User changes theme mid-tank** — not allowed in v1.0; theme is locked at tank start. Reconsider in v1.1+ if reviews ask for it.
 - **Mid-tank abandonment** — **not allowed.** Once a tank is started, the user must run it to completion. There is no "delete this tank and start over" option in v1.0 — that path would invite users to gaming the species-picker (reroll until they get the species they want) and would conflict with §5 principle 1 (*never punish the user* — abandonment is a self-inflicted progress wipe). If a user genuinely picked a fish they regret, they can rename it any time per §3.12 to reframe the relationship. Reconsider in v1.1+ only if review evidence demands it.
 - **User uninstalls + reinstalls** — `currentTank` lives in `@Shared(.fileStorage)` inside the App Group container per Stack §2.3. Reinstall on the same Apple ID + iCloud restores it via CloudKit sync (§3.5). Reinstall on a fresh device with no iCloud restore = a new tank.
@@ -941,6 +944,7 @@ AmbientAudioService    // per-journey ambient soundscape (AVAudioEngine, gapless
 AnalyticsClient        // privacy-respecting events
 WidgetInfoService      // reads WidgetCenter.getCurrentConfigurations for widget-adoption analytics (§7)
 MailComposeService     // wraps MFMailComposeViewController for in-app feedback (Features §3.20); falls back to a mailto: link
+ApplicationStateService // reads UIApplication.applicationState live — isBackground() gates the tank-completion push to background-only (Features §3.6)
 ```
 
 `WatchSyncService` (§2.5) and the by-id snapshot stores `WatchSnapshotStore` / `WidgetSnapshotStore` (§7) round out the App-Group/WCSession surface; the latter two are plain static stores, not `@Dependency` clients. Not every `@Dependency` is a side-effect client: `AppInfo` is a pure value provider — app version + OS + a friendly-mapped device model + locale — feeding the in-app feedback diagnostics footer (Features §3.20).
@@ -1351,7 +1355,7 @@ Widget timeline reload + push notification if milestone hit
 
 **Permission strategy:** sequenced over onboarding, not bulk-requested. Each permission has its own value-justifying screen.
 
-**Background delivery:** uses `HKObserverQuery` + `enableBackgroundDelivery`. The observer fires an `Effect` that updates the shared state; that change fans out to the widget (via `WatchSyncFeature`, §7) and a milestone push if a threshold was crossed.
+**Background delivery:** uses `HKObserverQuery` + `enableBackgroundDelivery`. The observer fires an `Effect` that updates the shared step count; `HealthSyncFeature` emits `.delegate(.stepsUpdated)`, which the parent (`AppFeature`) forwards into `TankFeature.progression(.stepsChanged)` — so a step delivery that lands the final bar completes the tank, fans the new state to the widget (via `WatchSyncFeature`, §7), and fires the completion push **only when the app is backgrounded** (Features §3.6). The observer is armed at process launch (Conventions §9), and it calls HealthKit's completion handler *after* the step read, so a background-delivery relaunch of a terminated app has a window to detect completion and schedule the push before iOS suspends it — best-effort, device-only-testable.
 
 ---
 
@@ -1412,6 +1416,7 @@ TankWidgetView  → creature sprite (bundled SharedUI atlas, §5.3.1) + bars ove
 - `NotificationsClient` schedules milestone notifications when reducers detect threshold crossings (e.g., "tank 100% complete").
 - All notifications user-toggleable per category (`milestones`, `dailyReminders`, `streakAlerts`).
 - Reducer schedules → `UNUserNotificationCenter` → fires when triggered.
+- **Tank-completion push is foreground-gated** (Features §3.6): the `TankFeature` completion effect schedules it only when `applicationStateService.isBackground()` is true at fire time. A foreground completion shows the in-scene bloom instead; the launch reconcile (`tankCompletedOnLaunch`) never pushes.
 
 ---
 
@@ -2553,6 +2558,8 @@ public struct RootFeature {
 
 `RootFeature` decides `onboarding (if !hasSeenOnboarding) → app`. Onboarding completion flips the flag and swaps the screen in one reducer step. `AppFeature` owns the 3-tab `TabView` (or `NavigationSplitView` on iPad) per Features §3.0.
 
+**`RootFeature` also has a `case launch`**, dispatched by the app delegate at process start (§9). It forwards to `AppFeature.onLoad` *only when the app screen is mounted* (no-op during onboarding), so launch-time coordination (HealthKit observer arming, watch/cloud sync, widget configs, entitlement reconcile) runs even on a UI-less HealthKit background relaunch where no SwiftUI scene appears. `AppFeature.onLoad` is **idempotent** — guarded by a `didRunLaunch` flag — so the delegate's `.launch` and the app screen's view `.onLoad` (still fired on foreground / post-onboarding) collapse to a single run. Onboarding completion itself just swaps the screen and returns `.none`; the freshly-mounted app view's `.onLoad` arms coordination from there.
+
 > `hasSeenOnboarding` is `.appStorage` (default `false`) in **both** configurations: onboarding shows once on a clean install, then is skipped on every later launch. There is no DEBUG skip-onboarding shortcut — see §8.1 for the dev-state persistence convention.
 
 ### 8.1 Dev-state convention: local in DEBUG, CloudKit in RELEASE
@@ -2607,9 +2614,20 @@ import Root
 import SwiftUI
 
 class AppDelegate: NSObject, UIApplicationDelegate {
+    // The root store is created here (after bootstrap), not inside the
+    // WindowGroup, so it exists on every process launch — including a UI-less
+    // HealthKit background relaunch of a terminated app, where SwiftUI never
+    // builds the window content. `.launch` then arms launch-time coordination
+    // (HealthKit observer, watch/cloud sync, widget configs, entitlement
+    // reconcile) so a background step delivery can complete a tank + push.
+    var store: StoreOf<RootFeature>?
+
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: ...) -> Bool {
         AppLaunch.bootstrap()   // launch-time setup (crash reporting); the app target imports no SDKs
+        let store = Store(initialState: RootFeature.State(), reducer: { RootFeature() })
+        self.store = store
+        store.send(.launch)
         return true
     }
 }
@@ -2620,13 +2638,15 @@ struct EntryPoint: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(store: .init(initialState: .init(), reducer: { RootFeature() }))
+            if let store = delegate.store {
+                RootView(store: store)
+            }
         }
     }
 }
 ```
 
-No `.preferredColorScheme(...)` — Pixfin honors system Appearance per Stack §3.4. The entry point owns the global store. SDK bootstrapping stays out of it: crash reporting (Sentry) is started from each app's entry point — `AppLaunch.bootstrap()` (iOS) and `WatchLaunch.bootstrap()` (watch), both forwarding to `CrashReporter` in package targets — and analytics (TelemetryDeck) initializes lazily inside the live `AnalyticsService` provider, so neither app target imports an SDK directly. Everything below it is declared in package targets. The watch app's `PixfinWatchApp.swift` is the same shape — its `init()` calls `WatchLaunch.bootstrap()`, then it mounts `WatchAppView` from the `WatchUI` product; the complication's `PixfinWatchWidgetBundle.swift` mounts the `Widget` from `WatchComplications`.
+No `.preferredColorScheme(...)` — Pixfin honors system Appearance per Stack §3.4. The **app delegate** owns the global store: it's created in `didFinishLaunchingWithOptions` (after `bootstrap`, preserving the dependency-prep ordering) and sent a `.launch` action, then the `WindowGroup` just mounts `delegate.store`. This is deliberately *not* the usual `WindowGroup { RootView(store: .init(...)) }` shape — that closure doesn't run on a UI-less background launch, so the store (and thus the HealthKit observer) would never come up for a HealthKit background relaunch of a terminated app. Creating it in the delegate fixes that; `RootFeature.launch` forwards to `AppFeature.onLoad` (idempotent — see §8) to arm the launch cascade. SDK bootstrapping stays out of it: crash reporting (Sentry) is started from each app's entry point — `AppLaunch.bootstrap()` (iOS) and `WatchLaunch.bootstrap()` (watch), both forwarding to `CrashReporter` in package targets — and analytics (TelemetryDeck) initializes lazily inside the live `AnalyticsService` provider, so neither app target imports an SDK directly. Everything below it is declared in package targets. The watch app's `PixfinWatchApp.swift` is the same shape — its `init()` calls `WatchLaunch.bootstrap()`, then it mounts `WatchAppView` from the `WatchUI` product; the complication's `PixfinWatchWidgetBundle.swift` mounts the `Widget` from `WatchComplications`.
 
 ---
 
@@ -2746,6 +2766,7 @@ extension DependencyValues {
 | `HapticsClient` | `UINotificationFeedbackGenerator` |
 | `AmbientAudioService` | `AVAudioEngine` + `AVAudioPlayerNode` — per-journey ambient loop (gapless, `.ambient` session) |
 | `MailComposeService` | `MFMailComposeViewController` — presents the system mail composer for in-app feedback and returns a result (same "service drives a system sheet" shape as `SubscriptionService.purchase()`) |
+| `ApplicationStateService` | `UIApplication.applicationState` — `isBackground()`, read live to gate the tank-completion push to background-only (Features §3.6). Read at the decision point, not via a view-driven flag (which isn't set on a UI-less background relaunch) |
 
 (Stack §2.4 uses `*Client` for platform-API wrappers and this guide follows that — `*Service` and `*Client` are interchangeable in TCA literature, but pick one and apply consistently.)
 

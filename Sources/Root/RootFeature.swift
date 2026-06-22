@@ -35,6 +35,7 @@ public struct RootFeature {
     }
 
     public enum Action {
+        case launch
         case screen(Screen.Action)
         case openURL(URL)
     }
@@ -45,9 +46,23 @@ public struct RootFeature {
         }
         Reduce { state, action in
             switch action {
+            case .launch:
+                // Arm launch-time coordination (HealthKit step observer, watch +
+                // cloud sync, widget configs, entitlement reconcile) at process
+                // start — dispatched by the app delegate so it runs even on a
+                // UI-less HealthKit background relaunch, where no SwiftUI scene
+                // mounts to drive it. No-op during onboarding; once that finishes
+                // and the app screen mounts, the app screen's own view `.onLoad`
+                // arms coordination (the idempotent guard dedupes the two paths).
+                guard case .app = state.screen else { return .none }
+                return .send(.screen(.app(.onLoad)))
+
             case .screen(.onboarding(.delegate(.completed))):
                 state.$hasSeenOnboarding.withLock { $0 = true }
                 state.screen = .app(.init())
+                // No explicit onLoad dispatch: the app screen's view fires its
+                // own `.onLoad` when it appears (the idempotent guard makes that
+                // safe alongside the delegate's `.launch`).
                 return .none
 
             // Inbound deep links (widget tap-throughs today) belong to the app

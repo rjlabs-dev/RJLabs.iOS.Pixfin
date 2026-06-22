@@ -119,4 +119,21 @@ struct AppFeatureTests {
 
         #expect(await recorder.commands == [])
     }
+
+    // MARK: - HealthSync → Tank progression
+
+    @Test("healthSync stepsUpdated re-evaluates tank progression via progression.stepsChanged")
+    func healthSyncStepsUpdatedForwardsToProgression() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            // No active tank → progression.stepsChanged is a clean no-op, so this
+            // asserts only the forward edge without running the completion
+            // machinery (which needs the full Tank dependency set).
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+        }
+
+        await store.send(.healthSync(.delegate(.stepsUpdated(12_345))))
+        await store.receive(\.tank.tank.progression.stepsChanged)
+        await store.finish()
+    }
 }

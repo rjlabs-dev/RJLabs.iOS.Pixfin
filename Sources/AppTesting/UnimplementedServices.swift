@@ -294,3 +294,11 @@ public struct UnimplementedMailComposeService: MailComposeService {
         return .failed
     }
 }
+
+public struct UnimplementedApplicationStateService: ApplicationStateService {
+    public init() {}
+    public func isBackground() async -> Bool {
+        Issue.record("ApplicationStateService.isBackground should not be called in this test")
+        return false
+    }
+}

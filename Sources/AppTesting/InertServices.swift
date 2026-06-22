@@ -214,3 +214,10 @@ public struct InertMailComposeService: MailComposeService {
         await withCheckedContinuation { (_: CheckedContinuation<MailComposeResult, Never>) in }
     }
 }
+
+public struct InertApplicationStateService: ApplicationStateService {
+    public init() {}
+    public func isBackground() async -> Bool {
+        await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
+    }
+}

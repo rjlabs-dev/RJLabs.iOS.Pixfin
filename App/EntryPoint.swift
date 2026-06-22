@@ -10,21 +10,35 @@ import Root
 import SwiftUI
 
 class AppDelegate: NSObject, UIApplicationDelegate {
-    
+
+    /// The root store, created here (after `bootstrap`) rather than inside the
+    /// SwiftUI `WindowGroup` so it exists on every process launch — including a
+    /// UI-less HealthKit background relaunch of a terminated app, where SwiftUI
+    /// never builds the window content. `.launch` arms launch-time coordination
+    /// (the HealthKit step observer, watch + cloud sync, widget configs,
+    /// entitlement reconcile) at process start, so a background step delivery can
+    /// complete a tank and fire its milestone push even when the app was killed.
+    var store: StoreOf<RootFeature>?
+
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         AppLaunch.bootstrap()
+        let store = Store(initialState: RootFeature.State(), reducer: { RootFeature() })
+        self.store = store
+        store.send(.launch)
         return true
     }
 }
 
 @main
 struct EntryPoint: App {
-    
+
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
-    
+
     var body: some Scene {
         WindowGroup {
-            RootView(store: .init(initialState: .init(), reducer: { RootFeature() }))
+            if let store = delegate.store {
+                RootView(store: store)
+            }
         }
     }
 }
