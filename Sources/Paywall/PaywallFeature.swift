@@ -37,10 +37,10 @@ public struct PaywallFeature {
         /// (`.failed`); the prices themselves live in `productInfos`.
         var priceLoadState: PriceLoadState
         /// The legal screen pushed on the paywall's own navigation stack, or
-        /// `nil`. The footer Terms / Privacy buttons push the same native
-        /// `LegalDocumentView` from `SharedUI` that Settings uses; the system
-        /// back chevron clears this through the `navigationDestination(item:)`
-        /// binding.
+        /// `nil`. The footer Terms / Privacy buttons push the same
+        /// `LegalDocumentView` from `SharedUI` that Settings uses (a WebView over
+        /// the unlisted rjlabs.app/pixfin pages); the system back chevron clears
+        /// this through the `navigationDestination(item:)` binding.
         var legalDocument: LegalDocument?
 
         public init() {
@@ -356,8 +356,9 @@ public struct PaywallView: View {
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
                 }
             }
-            // Footer Terms / Privacy push the shared native legal screens onto
-            // the paywall's own stack (no web view — Pixfin hosts no legal URLs).
+            // Footer Terms / Privacy push the shared legal screen onto the
+            // paywall's own stack — an in-app WebView loading the unlisted
+            // rjlabs.app/pixfin pages.
             .navigationDestination(item: $store.legalDocument) { document in
                 LegalDocumentView(document: document)
             }

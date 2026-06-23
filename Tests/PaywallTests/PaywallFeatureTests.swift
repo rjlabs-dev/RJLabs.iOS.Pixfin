@@ -504,7 +504,7 @@ struct PaywallFeatureTests {
 
     // MARK: - Legal screens
 
-    @Test("termsTapped pushes the native Terms screen; tracks tap")
+    @Test("termsTapped pushes the in-app Terms web view; tracks tap")
     func termsTappedPushesTermsDocument() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: PaywallFeature.State()) {
@@ -523,7 +523,7 @@ struct PaywallFeatureTests {
         #expect(recorded == [.track(.init(id: .paywallTermsTapped))])
     }
 
-    @Test("privacyTapped pushes the native Privacy screen; tracks tap")
+    @Test("privacyTapped pushes the in-app Privacy web view; tracks tap")
     func privacyTappedPushesPrivacyDocument() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: PaywallFeature.State()) {

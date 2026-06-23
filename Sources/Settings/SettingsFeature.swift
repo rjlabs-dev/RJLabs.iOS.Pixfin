@@ -65,9 +65,9 @@ public struct SettingsFeature {
         /// `.manageSubscriptionsDismissed`.
         var isPresentingManageSubscriptions: Bool
         /// The legal screen currently pushed on the Settings stack, or `nil`.
-        /// Pixfin hosts no website, so Privacy Policy / Terms of Service are
-        /// rendered as native in-app screens. Set by `.privacyTapped` /
-        /// `.termsTapped`; cleared by the system back chevron via the
+        /// Privacy Policy / Terms of Service render in an in-app `WebView`
+        /// loading the unlisted rjlabs.app/pixfin pages. Set by `.privacyTapped`
+        /// / `.termsTapped`; cleared by the system back chevron via the
         /// `navigationDestination(item:)` binding (no close button, no
         /// delegate — it's a pushed read-only leaf).
         var legalDocument: LegalDocument?
@@ -451,9 +451,9 @@ public struct SettingsView: View {
             .background(.background)
             .accessibilityIdentifier(AccessibilityID.Settings.root)
             .navigationTitle(Text("Settings.Title", bundle: .module))
-            // Privacy Policy / Terms of Service are native pushed screens, not
-            // a web view — Pixfin hosts no legal URLs. The system back chevron
-            // clears `legalDocument` through this binding.
+            // Privacy Policy / Terms of Service push an in-app WebView screen
+            // loading the unlisted pages at rjlabs.app/pixfin. The system back
+            // chevron clears `legalDocument` through this binding.
             .navigationDestination(item: $store.legalDocument) { document in
                 LegalDocumentView(document: document)
             }

@@ -605,12 +605,12 @@ struct SettingsFeatureTests {
 
     // MARK: - Legal screens
 
-    @Test("privacyTapped pushes the native Privacy Policy screen (no URL opened); tracks tap")
+    @Test("privacyTapped pushes the in-app Privacy Policy web view (no external URL opened); tracks tap")
     func privacyTappedPushesPrivacyDocument() async {
         let recorder = RecordingAnalyticsProvider()
-        // Pixfin hosts no legal URL — the tap pushes a native screen instead
-        // of opening a browser. A recording openURL that's asserted empty
-        // locks in that the old web-view behavior is gone.
+        // The tap pushes an in-app WebView screen — it must NOT punt to an
+        // external browser. A recording openURL asserted empty locks in that
+        // the legal page stays inside the app.
         let opened = LockIsolated<[URL]>([])
         let store = TestStore(initialState: SettingsFeature.State()) {
             SettingsFeature()
@@ -635,7 +635,7 @@ struct SettingsFeatureTests {
         #expect(recorded == [.track(.init(id: .settingsPrivacyTapped))])
     }
 
-    @Test("termsTapped pushes the native Terms of Service screen (no URL opened); tracks tap")
+    @Test("termsTapped pushes the in-app Terms of Service web view (no external URL opened); tracks tap")
     func termsTappedPushesTermsDocument() async {
         let recorder = RecordingAnalyticsProvider()
         let opened = LockIsolated<[URL]>([])
