@@ -36,10 +36,34 @@ public protocol CloudSyncService: Sendable {
     func accountStatus() async -> CloudAccountStatus
     /// Upsert the slice's blob under `recordName` in the private DB
     /// (last-write-wins). Best-effort: errors are swallowed, never surfaced.
+    /// Used by the single-value slices (`currentTank`, `daysActive`,
+    /// `lifetimeTanksStarted`).
     func upsert(recordName: String, data: Data) async
     /// Fetch the slice's blob, or `nil` when there's no record yet (or iCloud
-    /// is unavailable). Used by first-launch restore.
+    /// is unavailable). Used by first-launch restore of the single-value slices.
     func fetch(recordName: String) async -> Data?
+    /// Upsert a batch of element records in a `collection` (one CloudKit record
+    /// per element, record type `MirroredElement`). Returns `true` on success;
+    /// the caller advances its last-known snapshot only on `true`, so a failed
+    /// push is retried on the next save. Used by collection slices (`hydrationLog`,
+    /// `galleryRecords`) so concurrent appends union instead of clobbering.
+    func upsertElements(collection: String, elements: [CloudElement]) async -> Bool
+    /// Delete element records by full record name. Returns `true` on success.
+    func deleteElements(recordNames: [String]) async -> Bool
+    /// Fetch every element record in a `collection` (paginated internally), or
+    /// `nil` when the query fails (e.g. iCloud unavailable / index not ready).
+    /// Used by the launch union-reconcile.
+    func fetchElements(collection: String) async -> [CloudElement]?
+}
+
+/// One mirrored element record: its full CloudKit record name and its JSON blob.
+public struct CloudElement: Sendable, Equatable {
+    public let recordName: String
+    public let data: Data
+    public init(recordName: String, data: Data) {
+        self.recordName = recordName
+        self.data = data
+    }
 }
 
 // MARK: - Live (CloudKit private database)
@@ -50,6 +74,11 @@ public final class CloudKitSyncService: CloudSyncService, @unchecked Sendable {
     /// app's `.entitlements`.
     public static let containerID = "iCloud.app.rjlabs.pixfin"
     private static let recordType = "MirroredValue"
+    /// Per-element record type for collection slices. Needs a Queryable index on
+    /// `collectionField` in the CloudKit dashboard so `fetchElements` can query
+    /// it (define in Development, deploy to Production before shipping).
+    private static let elementRecordType = "MirroredElement"
+    private static let collectionField = "collection"
     private static let dataField = "data"
 
     private let container: CKContainer
@@ -92,6 +121,75 @@ public final class CloudKitSyncService: CloudSyncService, @unchecked Sendable {
         return record?[Self.dataField] as? Data
     }
 
+    public func upsertElements(collection: String, elements: [CloudElement]) async -> Bool {
+        guard !elements.isEmpty else { return true }
+        let records = elements.map { element -> CKRecord in
+            let recordID = CKRecord.ID(recordName: element.recordName)
+            let record = CKRecord(recordType: Self.elementRecordType, recordID: recordID)
+            record[Self.collectionField] = collection as NSString
+            record[Self.dataField] = element.data as NSData
+            return record
+        }
+        do {
+            // `.changedKeys` writes our fields without requiring a matching change
+            // tag, so a create-or-overwrite of an element record never fails on
+            // `serverRecordChanged`. Elements are effectively immutable, so this
+            // is conflict-free in practice. Non-atomic: a partial batch still
+            // commits what it can.
+            _ = try await database.modifyRecords(
+                saving: records, deleting: [], savePolicy: .changedKeys, atomically: false
+            )
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    public func deleteElements(recordNames: [String]) async -> Bool {
+        guard !recordNames.isEmpty else { return true }
+        let ids = recordNames.map { CKRecord.ID(recordName: $0) }
+        do {
+            _ = try await database.modifyRecords(
+                saving: [], deleting: ids, savePolicy: .changedKeys, atomically: false
+            )
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    public func fetchElements(collection: String) async -> [CloudElement]? {
+        let query = CKQuery(
+            recordType: Self.elementRecordType,
+            predicate: NSPredicate(format: "%K == %@", Self.collectionField, collection)
+        )
+        var collected: [CloudElement] = []
+        do {
+            var response = try await database.records(matching: query)
+            collected.append(contentsOf: Self.elements(from: response.matchResults))
+            while let cursor = response.queryCursor {
+                response = try await database.records(continuingMatchFrom: cursor)
+                collected.append(contentsOf: Self.elements(from: response.matchResults))
+            }
+            return collected
+        } catch {
+            // Query failure (iCloud unavailable, index not yet deployed, …) →
+            // skip the reconcile this launch rather than surfacing an error.
+            return nil
+        }
+    }
+
+    private static func elements(
+        from matchResults: [(CKRecord.ID, Result<CKRecord, any Error>)]
+    ) -> [CloudElement] {
+        matchResults.compactMap { _, result in
+            guard case let .success(record) = result,
+                  let data = record[dataField] as? Data
+            else { return nil }
+            return CloudElement(recordName: record.recordID.recordName, data: data)
+        }
+    }
+
     private static func map(_ status: CKAccountStatus) -> CloudAccountStatus {
         switch status {
         case .available: return .available
@@ -113,6 +211,9 @@ struct NoopCloudSyncService: CloudSyncService {
     func accountStatus() async -> CloudAccountStatus { .noAccount }
     func upsert(recordName: String, data: Data) async {}
     func fetch(recordName: String) async -> Data? { nil }
+    func upsertElements(collection: String, elements: [CloudElement]) async -> Bool { true }
+    func deleteElements(recordNames: [String]) async -> Bool { true }
+    func fetchElements(collection: String) async -> [CloudElement]? { nil }
 }
 
 extension DependencyValues {

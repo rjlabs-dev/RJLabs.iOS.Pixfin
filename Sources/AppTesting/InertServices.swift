@@ -47,6 +47,15 @@ public struct InertCloudSyncService: CloudSyncService {
     public func fetch(recordName: String) async -> Data? {
         await withCheckedContinuation { (_: CheckedContinuation<Data?, Never>) in }
     }
+    public func upsertElements(collection: String, elements: [CloudElement]) async -> Bool {
+        await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
+    }
+    public func deleteElements(recordNames: [String]) async -> Bool {
+        await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
+    }
+    public func fetchElements(collection: String) async -> [CloudElement]? {
+        await withCheckedContinuation { (_: CheckedContinuation<[CloudElement]?, Never>) in }
+    }
 }
 
 public struct InertNotificationsService: NotificationsService {

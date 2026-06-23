@@ -12,20 +12,6 @@ struct CloudSyncFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
 
-    @Test("start: available + a hydration-log cloud record -> restores the hydration log")
-    func restoresHydrationLogWhenAvailable() async {
-        let entries = [HydrationEntry(id: Self.id1, loggedAt: Self.morning)]
-        let store = Self.makeStore(
-            records: ["hydrationLog": try! JSONEncoder().encode(entries)]
-        )
-
-        await store.send(.start)
-        await store.receive(\.restoredHydrationLog) {
-            $0.$hydrationLog.withLock { $0 = entries }
-        }
-        await store.finish()
-    }
-
     @Test("start: available + a lifetimeTanksStarted cloud record -> restores the tank ordinal")
     func restoresLifetimeTanksStartedWhenAvailable() async {
         let store = Self.makeStore(
@@ -43,13 +29,11 @@ struct CloudSyncFeatureTests {
     func skipsRestoreWhenNoAccount() async {
         let store = Self.makeStore(
             account: .noAccount,
-            records: ["hydrationLog": try! JSONEncoder().encode(
-                [HydrationEntry(id: Self.id1, loggedAt: Self.morning)]
-            )]
+            elements: ["hydrationLog": [Self.element(Self.entry(id: Self.id1, loggedAt: Self.morning))]]
         )
 
         await store.send(.start)
-        // The account gate stops the effect before any fetch -> no `.restored*`.
+        // The account gate stops the effect before any fetch -> no restore/reconcile.
         await store.finish()
     }
 
@@ -60,6 +44,57 @@ struct CloudSyncFeatureTests {
         await store.send(.start)
         await store.finish()
     }
+
+    // MARK: Per-element union reconcile
+
+    @Test("start: cloud hydration entries union into the local log")
+    func reconcilesHydrationLogUnion() async {
+        let local = Self.entry(id: Self.id1, loggedAt: Self.morning)
+        let cloud = Self.entry(id: Self.id2, loggedAt: Self.evening)
+        let store = Self.makeStore(
+            local: { $0.hydrationLog = Shared(value: [local]) },
+            elements: ["hydrationLog": [Self.element(cloud)]]
+        )
+
+        await store.send(.start)
+        await store.receive(\.reconciledHydrationLog) {
+            // Union by id, sorted by loggedAt — local kept, cloud-only appended.
+            $0.$hydrationLog.withLock { $0 = [local, cloud] }
+        }
+        await store.finish()
+    }
+
+    @Test("start: cloud gallery records union into the local roster")
+    func reconcilesGalleryRecordsUnion() async {
+        let local = Self.record(id: Self.id1, completedAt: Self.morning)
+        let cloud = Self.record(id: Self.id2, completedAt: Self.evening)
+        let store = Self.makeStore(
+            local: { $0.galleryRecords = Shared(value: [local]) },
+            elements: ["galleryRecords": [Self.element(cloud)]]
+        )
+
+        await store.send(.start)
+        await store.receive(\.reconciledGalleryRecords) {
+            $0.$galleryRecords.withLock { $0 = [local, cloud] }
+        }
+        await store.finish()
+    }
+
+    @Test("start: cloud set already a subset of local -> reconcile is a no-op write")
+    func reconcileIsNoopWhenNothingNew() async {
+        let local = Self.entry(id: Self.id1, loggedAt: Self.morning)
+        let store = Self.makeStore(
+            local: { $0.hydrationLog = Shared(value: [local]) },
+            // Cloud carries the same entry the device already has.
+            elements: ["hydrationLog": [Self.element(local)]]
+        )
+
+        await store.send(.start)
+        // Action still arrives, but the union adds nothing, so state is unchanged
+        // (the reducer guards the write on a count change).
+        await store.receive(\.reconciledHydrationLog)
+        await store.finish()
+    }
 }
 
 // MARK: - Helpers
@@ -67,28 +102,75 @@ struct CloudSyncFeatureTests {
 extension CloudSyncFeatureTests {
 
     fileprivate static let id1 = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+    fileprivate static let id2 = UUID(uuidString: "00000000-0000-0000-0000-000000000002")!
     fileprivate static let morning = Date(timeIntervalSince1970: 1_000)
+    fileprivate static let evening = Date(timeIntervalSince1970: 2_000)
+
+    fileprivate static func entry(id: UUID, loggedAt: Date) -> HydrationEntry {
+        HydrationEntry(id: id, loggedAt: loggedAt)
+    }
+
+    fileprivate static func record(id: UUID, completedAt: Date) -> GalleryRecord {
+        let species = BundledSpeciesRepository().species(id: "betta")!
+        return GalleryRecord(
+            id: id,
+            tankID: UUID(),
+            tankOrdinal: 1,
+            creatureName: "Goldie",
+            species: species,
+            theme: .freshwater,
+            journeyID: "freshwater-drift",
+            waterSegmentsPerBar: 4,
+            stepsSegmentsPerBar: 5,
+            startedAt: Date(timeIntervalSince1970: 0),
+            completedAt: completedAt,
+            daysToComplete: 5,
+            totalSteps: 50_000,
+            totalWaterLogs: 15,
+            seed: 1
+        )
+    }
+
+    fileprivate static func element<E: CloudSyncableElement>(_ value: E) -> CloudElement {
+        CloudElement(recordName: value.cloudRecordID, data: try! JSONEncoder().encode(value))
+    }
 
     /// All slices injected as `Shared(value:)` (value-backed) so `TestStore` can
     /// snapshot them for exhaustive before/after diffing — a keyed `@Shared` is
     /// a reference to its persisted store and can't be diffed that way.
     fileprivate static func makeStore(
         account: CloudAccountStatus = .available,
-        records: [String: Data] = [:]
+        records: [String: Data] = [:],
+        local: (inout SharedSlices) -> Void = { _ in },
+        elements: [String: [CloudElement]] = [:]
     ) -> TestStoreOf<CloudSyncFeature> {
-        TestStore(
+        var slices = SharedSlices()
+        local(&slices)
+        return TestStore(
             initialState: CloudSyncFeature.State(
-                currentTank: Shared(value: nil),
-                hydrationLog: Shared(value: []),
-                galleryRecords: Shared(value: []),
-                daysActive: Shared(value: []),
-                lifetimeTanksStarted: Shared(value: 0)
+                currentTank: slices.currentTank,
+                hydrationLog: slices.hydrationLog,
+                galleryRecords: slices.galleryRecords,
+                daysActive: slices.daysActive,
+                lifetimeTanksStarted: slices.lifetimeTanksStarted
             )
         ) {
             CloudSyncFeature()
         } withDependencies: {
-            $0.cloudSyncService = StubCloudSyncService(account: account, records: records)
+            $0.cloudSyncService = StubCloudSyncService(
+                account: account, records: records, elements: elements
+            )
         }
+    }
+
+    /// Value-backed shared slices the test can selectively override before
+    /// building the store.
+    fileprivate struct SharedSlices {
+        var currentTank = Shared<Tank?>(value: nil)
+        var hydrationLog = Shared<[HydrationEntry]>(value: [])
+        var galleryRecords = Shared<[GalleryRecord]>(value: [])
+        var daysActive = Shared<Set<DayKey>>(value: [])
+        var lifetimeTanksStarted = Shared<Int>(value: 0)
     }
 }
 
@@ -97,7 +179,11 @@ extension CloudSyncFeatureTests {
 private struct StubCloudSyncService: CloudSyncService {
     let account: CloudAccountStatus
     let records: [String: Data]
+    let elements: [String: [CloudElement]]
     func accountStatus() async -> CloudAccountStatus { account }
     func upsert(recordName: String, data: Data) async {}
     func fetch(recordName: String) async -> Data? { records[recordName] }
+    func upsertElements(collection: String, elements: [CloudElement]) async -> Bool { true }
+    func deleteElements(recordNames: [String]) async -> Bool { true }
+    func fetchElements(collection: String) async -> [CloudElement]? { elements[collection] }
 }

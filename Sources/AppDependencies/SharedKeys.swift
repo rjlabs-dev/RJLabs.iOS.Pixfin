@@ -16,11 +16,15 @@ import Sharing
 //     `galleryRecords` is in-memory in DEBUG (seeded with a 14-creature dev
 //     roster, resets each launch) so the gallery always opens onto a full set.
 //   • RELEASE — the irreplaceable slices (`currentTank`, `hydrationLog`,
-//     `galleryRecords`, `daysActive`, `lifetimeTanksStarted`) use
-//     `.cloudKitMirroredFileStorage`: local App Group persistence PLUS a mirror
-//     to the user's private CloudKit DB, so a delete + reinstall recovers them.
-//     `currentLifetimeSteps` re-derives from HealthKit and `iapEntitlements`
-//     from StoreKit, so those stay local.
+//     `galleryRecords`, `daysActive`, `lifetimeTanksStarted`) mirror to the
+//     user's private CloudKit DB on top of local App Group persistence, so a
+//     delete + reinstall recovers them. The single-value slices (`currentTank`,
+//     `daysActive`, `lifetimeTanksStarted`) use `.cloudKitMirroredFileStorage`
+//     (one blob record, last-write-wins). The append-collections (`hydrationLog`,
+//     `galleryRecords`) use `.cloudKitElementMirroredFileStorage` (one record
+//     per element) so two devices appending between syncs union instead of one
+//     clobbering the other's entries. `currentLifetimeSteps` re-derives from
+//     HealthKit and `iapEntitlements` from StoreKit, so those stay local.
 //
 // The split keeps the DEBUG path purely on-device (never the network) while
 // RELEASE syncs. Key identifiers and data shapes match across branches, so
@@ -137,18 +141,21 @@ extension SharedReaderKey where Self == FileStorageKey<Set<DayKey>>.Default {
     }
 }
 #else
-extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<[GalleryRecord]>.Default {
+extension SharedReaderKey where Self == CloudKitElementMirroredFileStorageKey<GalleryRecord>.Default {
 
     /// Lifetime gallery — every matured creature the user has raised, in
     /// archive order. Appended to when the active tank reaches its terminal
-    /// segments on both bars (AND-gated; Tank's archive flow ships
-    /// separately). File-backed in the App Group container (so widget + watch
-    /// can mirror the roster) and synced to the user's private CloudKit DB.
+    /// segments on both bars (AND-gated; Tank's archive flow ships separately).
+    /// File-backed in the App Group container (so widget + watch can mirror the
+    /// roster) and synced to the user's private CloudKit DB **one record per
+    /// creature** (`cloudKitElementMirroredFileStorage`), so a second device's
+    /// archived creatures union with this one's instead of clobbering a shared
+    /// blob. Append-only/immutable, so the union is exact.
     public static var galleryRecords: Self {
         Self[
-            .cloudKitMirroredFileStorage(
+            .cloudKitElementMirroredFileStorage(
                 AppGroup.containerURL.appending(path: "galleryRecords.json"),
-                recordName: "galleryRecords"
+                collection: "galleryRecords"
             ),
             default: []
         ]
@@ -246,7 +253,7 @@ extension SharedReaderKey where Self == FileStorageKey<[HydrationEntry]>.Default
     }
 }
 #else
-extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<[HydrationEntry]>.Default {
+extension SharedReaderKey where Self == CloudKitElementMirroredFileStorageKey<HydrationEntry>.Default {
 
     /// Lifetime hydration log — the union of every water log across all tanks,
     /// and the single source of truth for water (the per-tank water bar derives
@@ -255,13 +262,15 @@ extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<[Hydratio
     /// callers go through that repository, not this key directly.
     ///
     /// File-backed in the App Group container (so the widget can read it) and
-    /// mirrored to the user's private CloudKit DB, so hydration history
-    /// survives a delete + reinstall.
+    /// mirrored to the user's private CloudKit DB **one record per log entry**
+    /// (`cloudKitElementMirroredFileStorage`), so two devices logging water
+    /// between syncs union their entries instead of one clobbering the other's.
+    /// Deletes (the manage-logs screen) propagate as per-element record deletes.
     public static var hydrationLog: Self {
         Self[
-            .cloudKitMirroredFileStorage(
+            .cloudKitElementMirroredFileStorage(
                 AppGroup.containerURL.appending(path: "hydration-log.json"),
-                recordName: "hydrationLog"
+                collection: "hydrationLog"
             ),
             default: []
         ]

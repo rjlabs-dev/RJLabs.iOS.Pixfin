@@ -56,6 +56,18 @@ public struct UnimplementedCloudSyncService: CloudSyncService {
         Issue.record("CloudSyncService.fetch should not be called in this test")
         return nil
     }
+    public func upsertElements(collection: String, elements: [CloudElement]) async -> Bool {
+        Issue.record("CloudSyncService.upsertElements should not be called in this test")
+        return false
+    }
+    public func deleteElements(recordNames: [String]) async -> Bool {
+        Issue.record("CloudSyncService.deleteElements should not be called in this test")
+        return false
+    }
+    public func fetchElements(collection: String) async -> [CloudElement]? {
+        Issue.record("CloudSyncService.fetchElements should not be called in this test")
+        return nil
+    }
 }
 
 public struct UnimplementedNotificationsService: NotificationsService {
