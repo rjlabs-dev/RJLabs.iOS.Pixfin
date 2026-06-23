@@ -33,18 +33,28 @@ public struct HealthSyncFeature {
         /// `startedAt` so `lifetimeSteps` counts steps since this tank began.
         @Shared public var currentTank: Tank?
 
-        public var hasFunctionalAccess: Bool
+        /// Whether Pixfin can READ steps from Health, probed via
+        /// `hasReadableSteps()` — Apple hides read-auth status for read-only
+        /// types, so a successful read is the only positive signal. Gates the
+        /// step observer. Independent of water-write: denying water no longer
+        /// blocks steps (the bug this split fixes).
+        public var canReadSteps: Bool
+        /// Whether Pixfin can WRITE water to Health (`isWaterWriteAuthorized()`).
+        /// Gates the water mirror only — never the step observer.
+        public var canWriteWater: Bool
         public var isObserving: Bool
 
         public init(
             lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
             currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
-            hasFunctionalAccess: Bool = false,
+            canReadSteps: Bool = false,
+            canWriteWater: Bool = false,
             isObserving: Bool = false
         ) {
             self._lifetimeSteps = lifetimeSteps
             self._currentTank = currentTank
-            self.hasFunctionalAccess = hasFunctionalAccess
+            self.canReadSteps = canReadSteps
+            self.canWriteWater = canWriteWater
             self.isObserving = isObserving
         }
     }
@@ -52,7 +62,7 @@ public struct HealthSyncFeature {
     public enum Action: Sendable {
         case start
         case reanchor
-        case authorizationResult(Bool)
+        case authorizationResult(canReadSteps: Bool, canWriteWater: Bool)
         case stepObservationStarted
         case stepCountReceived(Int)
         case observationFinished
@@ -89,12 +99,19 @@ public struct HealthSyncFeature {
             switch action {
 
             case .start:
-                // Idempotent silent-retry on every launch: iOS won't re-show
-                // the system sheet for already-decided types, and in DEBUG the
-                // mock service answers without presenting one at all.
+                // Idempotent silent-retry on every launch: iOS won't re-show the
+                // system sheet for already-decided types. Present/refresh the
+                // sheet, then resolve the two access signals INDEPENDENTLY —
+                // steps-read via a probe read (Apple hides read-auth status) and
+                // water-write via its own status. The old code returned
+                // water-write status as a single "granted" flag and used it to
+                // gate the step observer, so denying water zeroed steps. The
+                // requestAuthorization() return is intentionally ignored here.
                 return .run { [healthKitService] send in
-                    let granted = (try? await healthKitService.requestAuthorization()) ?? false
-                    await send(.authorizationResult(granted))
+                    _ = try? await healthKitService.requestAuthorization()
+                    let canReadSteps = await healthKitService.hasReadableSteps()
+                    let canWriteWater = await healthKitService.isWaterWriteAuthorized()
+                    await send(.authorizationResult(canReadSteps: canReadSteps, canWriteWater: canWriteWater))
                 }
 
             case .reanchor:
@@ -102,36 +119,37 @@ public struct HealthSyncFeature {
                 // so `lifetimeSteps` counts steps since this tank, not the prior
                 // window. Fires for a user-created tank (`.tankStarted`) and for
                 // a tank restored from CloudKit after launch. No-op without
-                // functional access OR without a tank: a tankless observer
+                // steps-read access OR without a tank: a tankless observer
                 // anchors at `.distantPast` and pulls the whole device-lifetime
                 // step total into `lifetimeSteps`.
-                guard state.hasFunctionalAccess, state.currentTank != nil else { return .none }
+                guard state.canReadSteps, state.currentTank != nil else { return .none }
                 state.isObserving = true
                 return observeEffect(since: state.observationStartDate)
 
-            case .authorizationResult(let granted):
-                let changed = state.hasFunctionalAccess != granted
-                state.hasFunctionalAccess = granted
-                guard granted else {
-                    return changed
-                        ? .send(.delegate(.healthAccessChanged(false)))
-                        : .none
-                }
-                // Only observe once a tank exists — its `startedAt` is the
-                // observer's anchor. Arming while tankless queries from
-                // `.distantPast` and pulls the whole device-lifetime step total
-                // into `lifetimeSteps`. The tank arriving later (user creates
-                // one, or CloudKit restore seats one) drives `.reanchor`, which
-                // arms the observer at the right anchor then.
-                guard state.currentTank != nil, !state.isObserving else {
-                    return changed
-                        ? .send(.delegate(.healthAccessChanged(true)))
-                        : .none
+            case let .authorizationResult(canReadSteps, canWriteWater):
+                let stepsAccessChanged = state.canReadSteps != canReadSteps
+                state.canReadSteps = canReadSteps
+                state.canWriteWater = canWriteWater
+
+                // The "reconnect Health" signal tracks steps-read access — the
+                // load-bearing permission for the core loop. (No parent consumes
+                // it today; Settings reads status directly. Kept for the planned
+                // banner and emitted only on a real change.)
+                let accessDelegate: Effect<Action> = stepsAccessChanged
+                    ? .send(.delegate(.healthAccessChanged(canReadSteps)))
+                    : .none
+
+                // Arm the step observer only with steps-read access AND an active
+                // tank — its `startedAt` is the anchor; arming tankless queries
+                // from `.distantPast` and pulls the whole device-lifetime step
+                // total into `lifetimeSteps`. Water-write is deliberately NOT a
+                // condition here: it gates the water mirror (`.waterLogged`), not
+                // steps. The tank arriving later (user-created or CloudKit
+                // restore) drives `.reanchor`, which arms at the right anchor.
+                guard canReadSteps, state.currentTank != nil, !state.isObserving else {
+                    return accessDelegate
                 }
                 state.isObserving = true
-                let accessDelegate: Effect<Action> = changed
-                    ? .send(.delegate(.healthAccessChanged(true)))
-                    : .none
                 return .merge(accessDelegate, observeEffect(since: state.observationStartDate))
 
             case .stepObservationStarted:
@@ -150,7 +168,7 @@ public struct HealthSyncFeature {
                 return .none
 
             case .waterLogged(let entry):
-                guard state.hasFunctionalAccess else { return .none }
+                guard state.canWriteWater else { return .none }
                 return .run { [healthKitService] send in
                     do {
                         try await healthKitService.writeWater(on: entry.loggedAt)

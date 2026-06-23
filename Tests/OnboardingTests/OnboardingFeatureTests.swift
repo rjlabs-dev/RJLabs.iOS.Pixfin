@@ -55,13 +55,16 @@ struct OnboardingFeatureTests {
 
     // MARK: - HealthKit screen
 
-    @Test("connectHealthTapped → granted: marks connected, advances to notifications; tracks prompted then resolved(true)")
+    @Test("connectHealthTapped → steps readable: marks connected, advances to notifications; tracks prompted then resolved(true)")
     func connectHealthGrantedAdvances() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
-            $0.healthKitService = StubHealthKitService(result: .success(true))
+            // Sheet completes (result) AND steps are readable (cumulativeSteps>0)
+            // → healthKitConnected = true. Water-write stays false in the stub,
+            // proving it's no longer the connection signal.
+            $0.healthKitService = StubHealthKitService(result: .success(true), cumulativeStepsValue: 5_000)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -313,7 +316,7 @@ struct OnboardingFeatureTests {
         let store = TestStore(initialState: OnboardingFeature.State()) {
             OnboardingFeature()
         } withDependencies: {
-            $0.healthKitService = StubHealthKitService(result: .success(true))
+            $0.healthKitService = StubHealthKitService(result: .success(true), cumulativeStepsValue: 5_000)
             $0.notificationsService = StubNotificationsService(result: .success(true))
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -393,6 +396,11 @@ struct OnboardingFeatureTests {
 
 private struct StubHealthKitService: HealthKitService {
     let result: Result<Bool, StubError>
+    /// Drives `hasReadableSteps()` — the onboarding "connected" signal post-fix.
+    /// `requestAuthorization()`'s return is no longer the connection signal (it
+    /// only presents the sheet / may throw), so a positive value here is what
+    /// makes `healthKitConnected` true.
+    var cumulativeStepsValue: Int = 0
     func requestAuthorization() async throws -> Bool {
         switch result {
         case .success(let granted): return granted
@@ -400,7 +408,7 @@ private struct StubHealthKitService: HealthKitService {
         }
     }
     func isWaterWriteAuthorized() async -> Bool { false }
-    func cumulativeSteps(since startDate: Date) async throws -> Int { 0 }
+    func cumulativeSteps(since startDate: Date) async throws -> Int { cumulativeStepsValue }
     func writeWater(on date: Date) async throws {}
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
     func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }

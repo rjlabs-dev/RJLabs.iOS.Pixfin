@@ -16,7 +16,7 @@ struct HealthSyncFeatureTests {
 
     // MARK: - Authorization
 
-    @Test("start: granted -> hasFunctionalAccess true, observation begins, delegate fires")
+    @Test("start: steps readable -> canReadSteps true, observation begins, delegate fires")
     func startGrantedBeginsObservation() async {
         let recorder = RecordingAnalyticsProvider()
         let stream = AsyncStream<Int>.makeStream()
@@ -25,6 +25,8 @@ struct HealthSyncFeatureTests {
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(
                 authorize: .success(true),
+                cumulativeSteps: 5_000,
+                waterAuthorized: true,
                 stepUpdates: stream.stream
             )
             $0.date.now = Self.fixedNow
@@ -32,8 +34,9 @@ struct HealthSyncFeatureTests {
         }
 
         await store.send(.start)
-        await store.receive(\.authorizationResult, true) {
-            $0.hasFunctionalAccess = true
+        await store.receive(\.authorizationResult) {
+            $0.canReadSteps = true
+            $0.canWriteWater = true
             $0.isObserving = true
         }
         await store.receive(\.delegate.healthAccessChanged, true)
@@ -60,7 +63,7 @@ struct HealthSyncFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let stream = AsyncStream<Int>.makeStream()
         var initial = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: Self.tank))
-        initial.hasFunctionalAccess = true
+        initial.canReadSteps = true
         let store = TestStore(initialState: initial) {
             HealthSyncFeature()
         } withDependencies: {
@@ -96,7 +99,7 @@ struct HealthSyncFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.reanchor)   // hasFunctionalAccess == false → guarded no-op
+        await store.send(.reanchor)   // canReadSteps == false → guarded no-op
 
         await store.finish()
         let recorded = await recorder.commands
@@ -107,7 +110,7 @@ struct HealthSyncFeatureTests {
     func reanchorWithAccessButNoTankNoOp() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: nil))
-        initial.hasFunctionalAccess = true
+        initial.canReadSteps = true
         let store = TestStore(initialState: initial) {
             HealthSyncFeature()
         } withDependencies: {
@@ -131,14 +134,19 @@ struct HealthSyncFeatureTests {
         let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: nil))) {
             HealthSyncFeature()
         } withDependencies: {
-            $0.healthKitService = StubHealthKitService(authorize: .success(true))
+            $0.healthKitService = StubHealthKitService(
+                authorize: .success(true),
+                cumulativeSteps: 5_000,
+                waterAuthorized: true
+            )
             $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.start)
-        await store.receive(\.authorizationResult, true) {
-            $0.hasFunctionalAccess = true
+        await store.receive(\.authorizationResult) {
+            $0.canReadSteps = true
+            $0.canWriteWater = true
             // No `isObserving = true` — tankless, the observer stays unarmed.
         }
         await store.receive(\.delegate.healthAccessChanged, true)
@@ -156,19 +164,23 @@ struct HealthSyncFeatureTests {
         ])
     }
 
-    @Test("start: denied -> hasFunctionalAccess stays false, no observation")
+    @Test("start: steps not readable + water denied -> flags stay false, no observation")
     func startDeniedNoObservation() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: nil))) {
             HealthSyncFeature()
         } withDependencies: {
-            $0.healthKitService = StubHealthKitService(authorize: .success(false))
+            $0.healthKitService = StubHealthKitService(
+                authorize: .success(false),
+                cumulativeSteps: 0,
+                waterAuthorized: false
+            )
             $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.start)
-        await store.receive(\.authorizationResult, false)
+        await store.receive(\.authorizationResult)
         // No delegate emit because state didn't change (default is false)
 
         await store.finish()
@@ -176,19 +188,26 @@ struct HealthSyncFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("start: thrown error -> treated as denied, no crash")
+    @Test("start: requestAuthorization throws -> swallowed; probes (denied) decide, no crash")
     func startThrowingTreatedAsDenied() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: nil))) {
             HealthSyncFeature()
         } withDependencies: {
-            $0.healthKitService = StubHealthKitService(authorize: .failure(.boom))
+            // requestAuthorization() throws, but its result is ignored — the
+            // independent hasReadableSteps()/isWaterWriteAuthorized() probes
+            // (both denied here) determine access.
+            $0.healthKitService = StubHealthKitService(
+                authorize: .failure(.boom),
+                cumulativeSteps: 0,
+                waterAuthorized: false
+            )
             $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.start)
-        await store.receive(\.authorizationResult, false)
+        await store.receive(\.authorizationResult)
 
         await store.finish()
         let recorded = await recorder.commands
@@ -200,12 +219,15 @@ struct HealthSyncFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let stream = AsyncStream<Int>.makeStream()
         var initialState = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: Self.tank))
-        initialState.hasFunctionalAccess = true
+        initialState.canReadSteps = true
+        initialState.canWriteWater = true
         let store = TestStore(initialState: initialState) {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(
                 authorize: .success(true),
+                cumulativeSteps: 5_000,
+                waterAuthorized: true,
                 stepUpdates: stream.stream
             )
             $0.date.now = Self.fixedNow
@@ -213,10 +235,10 @@ struct HealthSyncFeatureTests {
         }
 
         await store.send(.start)
-        await store.receive(\.authorizationResult, true) {
+        await store.receive(\.authorizationResult) {
             $0.isObserving = true
         }
-        // No `.delegate.healthAccessChanged` — access did not change.
+        // No `.delegate.healthAccessChanged` — steps-read access did not change.
         await store.receive(\.stepObservationStarted)
 
         stream.continuation.finish()
@@ -282,7 +304,7 @@ struct HealthSyncFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let entry = HydrationEntry(id: Self.id1, loggedAt: Self.morning)
         var initialState = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: nil))
-        initialState.hasFunctionalAccess = true
+        initialState.canWriteWater = true
         let store = TestStore(initialState: initialState) {
             HealthSyncFeature()
         } withDependencies: {
@@ -324,7 +346,7 @@ struct HealthSyncFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let entry = HydrationEntry(id: Self.id1, loggedAt: Self.morning)
         var initialState = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: nil))
-        initialState.hasFunctionalAccess = true
+        initialState.canWriteWater = true
         let store = TestStore(initialState: initialState) {
             HealthSyncFeature()
         } withDependencies: {
@@ -392,15 +414,21 @@ private struct StubHealthKitService: HealthKitService {
     }
 
     let authorize: Result<Bool, StubError>
+    let cumulativeStepsValue: Int
+    let waterAuthorized: Bool
     let writeWater: WriteOutcome
     let stepUpdates: AsyncStream<Int>
 
     init(
         authorize: Result<Bool, StubError> = .success(false),
+        cumulativeSteps: Int = 0,
+        waterAuthorized: Bool = false,
         writeWater: WriteOutcome = .success,
         stepUpdates: AsyncStream<Int> = AsyncStream { _ in }
     ) {
         self.authorize = authorize
+        self.cumulativeStepsValue = cumulativeSteps
+        self.waterAuthorized = waterAuthorized
         self.writeWater = writeWater
         self.stepUpdates = stepUpdates
     }
@@ -412,11 +440,11 @@ private struct StubHealthKitService: HealthKitService {
         }
     }
 
-    func isWaterWriteAuthorized() async -> Bool {
-        (try? authorize.get()) ?? false
-    }
+    func isWaterWriteAuthorized() async -> Bool { waterAuthorized }
 
-    func cumulativeSteps(since startDate: Date) async throws -> Int { 0 }
+    // `hasReadableSteps()` (protocol extension) reads this — a positive value
+    // means steps are readable, the steps-read signal the feature now gates on.
+    func cumulativeSteps(since startDate: Date) async throws -> Int { cumulativeStepsValue }
 
     func writeWater(on date: Date) async throws {
         switch writeWater {
