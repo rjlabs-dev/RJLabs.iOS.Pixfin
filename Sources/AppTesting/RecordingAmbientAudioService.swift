@@ -1,4 +1,4 @@
-import AppDependencies
+import AudioServices
 import Foundation
 
 // MARK: - Recording ambient-audio service

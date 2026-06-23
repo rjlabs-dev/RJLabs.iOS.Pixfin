@@ -454,7 +454,7 @@ struct SpeciesDetailContent: View {
 
     @ViewBuilder
     private var heroArt: some View {
-        if let art = species.image(.photo) {
+        if let art = species.encyclopediaPhoto() {
             art
                 .resizable()
                 .scaledToFit()

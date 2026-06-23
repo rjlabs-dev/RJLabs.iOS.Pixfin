@@ -12,6 +12,7 @@ let package = Package(
         .library(name: "Models",              targets: ["Models"]),
         .library(name: "SharedUI",            targets: ["SharedUI"]),
         .library(name: "AppDependencies",     targets: ["AppDependencies"]),
+        .library(name: "AudioServices",       targets: ["AudioServices"]),
         .library(name: "AppTesting",          targets: ["AppTesting"]),
         .library(name: "Analytics",           targets: ["Analytics"]),
         .library(name: "Onboarding",          targets: ["Onboarding"]),
@@ -71,6 +72,18 @@ let package = Package(
                 // watch app; both link Sentry. Widget/complication extensions
                 // build AppDependencies too but never call it (linked, unused).
                 .product(name: "Sentry",        package: "sentry-cocoa", condition: .when(platforms: [.iOS, .watchOS])),
+            ]
+        ),
+
+        // Per-journey ambient loops + creature one-shot sound effects, isolated
+        // in their own target so the watch / widget / complication (which link
+        // AppDependencies but never play audio) don't bundle the ~8MB of `.m4a`.
+        // Leaf — only `Tank` consumes the services; depends on swift-dependencies
+        // alone, resolves its audio via `Bundle.module`.
+        .target(
+            name: "AudioServices",
+            dependencies: [
+                .product(name: "Dependencies", package: "swift-dependencies"),
             ],
             resources: [.process("Resources")]
         ),
@@ -81,6 +94,7 @@ let package = Package(
                 "Models",
                 "SharedUI",
                 "AppDependencies",
+                "AudioServices",
                 "Analytics",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),
@@ -275,6 +289,7 @@ let package = Package(
                 "Models",
                 "SharedUI",
                 "AppDependencies",
+                "AudioServices",
                 "Analytics",
                 "Progression",
                 "ThemePicker",
@@ -566,6 +581,7 @@ let package = Package(
                 "Models",
                 "SharedUI",
                 "AppDependencies",
+                "AudioServices",
                 "AppTesting",
                 "Analytics",
                 "Progression",

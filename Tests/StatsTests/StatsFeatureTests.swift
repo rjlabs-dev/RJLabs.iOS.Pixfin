@@ -307,7 +307,7 @@ struct StatsFeatureTests {
     func shareTappedSharesSummaryAndTracks() async {
         let recorder = RecordingAnalyticsProvider()
         let sharer = RecordingSharingService()
-        var initial = StatsFeature.State()
+        let initial = StatsFeature.State()
         initial.$entitlement.withLock { $0 = .notSubscribed }
         let store = TestStore(initialState: initial) {
             StatsFeature()
