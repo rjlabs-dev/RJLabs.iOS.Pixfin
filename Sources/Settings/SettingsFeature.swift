@@ -220,9 +220,9 @@ public struct SettingsFeature {
                     : Self.restoreEmptyMessage
                 return .none
 
-            case .restoreComplete(.failure):
+            case .restoreComplete(.failure(let error)):
                 state.isRestoring = false
-                state.restoreMessage = Self.restoreFailedMessage
+                state.restoreMessage = error.localizedDescription
                 return .none
 
             case .healthKitRowTapped:
