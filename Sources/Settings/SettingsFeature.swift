@@ -220,9 +220,11 @@ public struct SettingsFeature {
                     : Self.restoreEmptyMessage
                 return .none
 
-            case .restoreComplete(.failure(let error)):
+            case .restoreComplete(.failure):
                 state.isRestoring = false
-                state.restoreMessage = error.localizedDescription
+                // User-facing copy stays generic; the underlying error is tracked
+                // in analytics (settings_restore_failed.error_message) instead.
+                state.restoreMessage = Self.restoreFailedMessage
                 return .none
 
             case .healthKitRowTapped:
@@ -341,8 +343,11 @@ public struct SettingsFeature {
                     id: entitlement.isPremium ? .settingsRestoreSucceeded : .settingsRestoreEmpty
                 ))]
 
-            case .restoreComplete(.failure):
-                return [.track(.init(id: .settingsRestoreFailed))]
+            case let .restoreComplete(.failure(error)):
+                return [.track(.init(
+                    id: .settingsRestoreFailed,
+                    properties: [.errorMessage: .string(error.localizedDescription)]
+                ))]
 
             case .healthKitRowTapped:
                 // `granted` reports steps access — the core Health input. Water

@@ -239,6 +239,14 @@ public final class SubscriptionServiceImpl: SubscriptionService {
             try await AppStore.sync()
         } catch StoreKitError.userCancelled {
             throw SubscriptionError.cancelled
+        } catch {
+            // AppStore.sync() is flaky in sandbox/TestFlight (e.g. "Unable to
+            // Complete Request") and can blip in production. Don't fail outright —
+            // the transaction may already be synced to this device. Fall back to
+            // currentEntitlements and only surface the error if nothing is owned.
+            let entitlement = await publishedEntitlement()
+            if entitlement.isPremium { return entitlement }
+            throw error
         }
         return await publishedEntitlement()
     }

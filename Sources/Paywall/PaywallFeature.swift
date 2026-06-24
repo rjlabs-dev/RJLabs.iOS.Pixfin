@@ -277,8 +277,11 @@ public struct PaywallFeature {
                     id: entitlement.isPremium ? .paywallRestoreSucceeded : .paywallRestoreEmpty
                 ))]
 
-            case .restoreComplete(.failure):
-                return [.track(.init(id: .paywallRestoreFailed))]
+            case let .restoreComplete(.failure(error)):
+                return [.track(.init(
+                    id: .paywallRestoreFailed,
+                    properties: [.errorMessage: .string(error.localizedDescription)]
+                ))]
 
             case .termsTapped:
                 return [.track(.init(id: .paywallTermsTapped))]

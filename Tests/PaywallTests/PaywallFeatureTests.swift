@@ -478,7 +478,10 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .paywallRestoreTapped)),
-            .track(.init(id: .paywallRestoreFailed)),
+            .track(.init(
+                id: .paywallRestoreFailed,
+                properties: [.errorMessage: .string(StubError.boom.localizedDescription)]
+            )),
         ])
     }
 

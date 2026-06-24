@@ -178,6 +178,7 @@ public enum AnalyticsParameterId: String, Sendable {
     case feedbackMessageLength = "feedback_message_length"
     case outcome               = "outcome"
     case card                  = "card"
+    case errorMessage          = "error_message"
 }
 
 public enum AnalyticsScreen: String, Sendable {

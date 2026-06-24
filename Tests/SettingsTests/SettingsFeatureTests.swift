@@ -381,7 +381,10 @@ struct SettingsFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .settingsRestoreTapped)),
-            .track(.init(id: .settingsRestoreFailed)),
+            .track(.init(
+                id: .settingsRestoreFailed,
+                properties: [.errorMessage: .string(StubError().localizedDescription)]
+            )),
         ])
     }
 
