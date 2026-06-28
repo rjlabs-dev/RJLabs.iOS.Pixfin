@@ -204,7 +204,7 @@ extension TankFeatureSnapshotTests {
         }
         var state = TankFeature.State(
             currentTank: Shared(value: currentTank),
-            lifetimeSteps: Shared(value: 50_000),
+            lifetimeSteps: Shared(value: 40_000),
             hydrationLog: Shared(value: logs),
             lifetimeTanksStarted: Shared(value: 1),
             galleryRecords: Shared(value: galleryRecords),

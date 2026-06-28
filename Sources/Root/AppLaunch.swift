@@ -113,8 +113,8 @@ public enum AppLaunch {
             Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = seeded.tank.tankOrdinal }
             // Steps at the tank-#1 terminal (5/5). Set the shared counter AND the mock so
             // HealthSync's observer re-derives the same value rather than overwriting it toward 0.
-            Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 50_000 }
-            MockHealthKitService.setSteps(50_000)
+            Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 40_000 }
+            MockHealthKitService.setSteps(40_000)
         }
         // Mock the WaterLog history with 3 entries dated now (reminders already start empty from
         // the reset above, so the Reminders list is deterministic).

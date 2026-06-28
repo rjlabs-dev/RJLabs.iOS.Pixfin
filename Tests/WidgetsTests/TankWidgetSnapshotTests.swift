@@ -82,7 +82,7 @@ struct TankWidgetSnapshotTests {
             case .empty:     return .empty
             case .early:     return TankWidgetSnapshotTests.snapshot(logs: 2,  steps: 12_000, day: 1, completed: false)
             case .midGrowth: return TankWidgetSnapshotTests.snapshot(logs: 8,  steps: 28_000, day: 3, completed: false)
-            case .completed: return TankWidgetSnapshotTests.snapshot(logs: 15, steps: 50_000, day: 5, completed: true)
+            case .completed: return TankWidgetSnapshotTests.snapshot(logs: 15, steps: 40_000, day: 5, completed: true)
             }
         }
     }

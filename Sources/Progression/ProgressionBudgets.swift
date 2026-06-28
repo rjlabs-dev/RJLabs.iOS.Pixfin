@@ -36,9 +36,9 @@ public enum ProgressionBudgets {
     /// only the segment density (granularity of feedback) varies.
     public static func stepsBudget(forTankOrdinal n: Int) -> Int {
         switch n {
-        case 1:  return  50_000
-        case 2:  return  75_000
-        default: return 100_000
+        case 1:  return 40_000
+        case 2:  return 50_000
+        default: return 60_000
         }
     }
 
