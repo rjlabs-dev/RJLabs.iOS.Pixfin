@@ -21,7 +21,7 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 [bundle exec] fastlane ios beta
 ```
 
-Bump build number, commit, build a Release archive, and upload to TestFlight
+Build a Release archive, upload to TestFlight, then commit the build-number bump on success
 
 ----
 
