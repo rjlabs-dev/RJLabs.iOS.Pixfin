@@ -580,9 +580,10 @@ public struct StatsFeature {
     /// Steps at/above which a day counts toward the steps streak — the daily
     /// target pace, so a streak reads as "days in a row you hit your goal".
     static let stepsStreakThreshold = 10_000
-    /// Water logs at/above which a day counts toward the water streak — the
-    /// daily target pace (~3 logs/day), matching the steps "hit your goal" bar.
-    static let waterStreakThreshold = 3
+    /// Water logs at/above which a day counts toward the water streak — set to
+    /// 1 so any day the user logged water at all extends the streak. Logging is
+    /// the habit, so simply showing up counts; a gentler bar than the steps goal.
+    static let waterStreakThreshold = 1
 
     /// All-time daily-steps fetch for the personal-bests card.
     private func loadPersonalBestStepsEffect() -> Effect<Action> {

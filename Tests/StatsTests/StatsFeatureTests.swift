@@ -723,9 +723,8 @@ struct StatsFeatureTests {
         // 7 days, all in May. Best day = 6 logs on the 15th; the full 7-day
         // window totals 26 (starting the 13th); best month = all of May (26 too,
         // since the series is one ≤7-day month). A day counts toward the streak
-        // at ≥ 3 logs (the daily goal): the 1-log day on the 17th breaks the
-        // early 4-day run, so longest is 4 and the trailing 18th–19th run is the
-        // current streak (2).
+        // at ≥ 1 log (logging water at all): every day qualifies, so the longest
+        // and current streak are both 7 — the unbroken 13th–19th run.
         let days = [
             DayCount(day: DayKey(year: 2026, month: 5, day: 13), count: 5),
             DayCount(day: DayKey(year: 2026, month: 5, day: 14), count: 4),
@@ -753,10 +752,10 @@ struct StatsFeatureTests {
                 bestWeek: PersonalBest(value: 26, day: DayKey(year: 2026, month: 5, day: 13)),
                 bestMonth: PersonalBest(value: 26, day: DayKey(year: 2026, month: 5, day: 1)),
                 streak: StreakRecord(
-                    longest: 4,
-                    current: 2,
+                    longest: 7,
+                    current: 7,
                     longestStart: DayKey(year: 2026, month: 5, day: 13),
-                    longestEnd: DayKey(year: 2026, month: 5, day: 16)
+                    longestEnd: DayKey(year: 2026, month: 5, day: 19)
                 )
             )
         }

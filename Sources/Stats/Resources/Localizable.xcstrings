@@ -278,7 +278,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Longest streak: most days in a row you hit your goal (%@+ steps · %@+ logs)"
+            "value" : "Longest streak: most days in a row you hit your goal (%@+ steps · %@+ water logs)"
           }
         }
       }
