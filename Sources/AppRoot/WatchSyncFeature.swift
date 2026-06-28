@@ -50,6 +50,10 @@ public struct WatchSyncFeature {
 
     public enum Action: Sendable {
         case start
+        /// The real activation/observation work, dispatched a beat after `start`
+        /// so the WCSession + WidgetCenter calls land *after* the launch-critical
+        /// window (see `.start`).
+        case beginSync
         case sharedStateChanged
         case watchEvent(WatchSyncEvent)
         case delegate(Delegate)
@@ -64,8 +68,9 @@ public struct WatchSyncFeature {
 
     @Dependency(\.watchSyncService) var watchSyncService
     @Dependency(\.date.now) var now
+    @Dependency(\.continuousClock) var clock
 
-    private enum CancelID { case events, observation }
+    private enum CancelID { case deferredStart, events, observation }
 
     /// Fan the freshly-built projection to every glance surface from one place:
     /// the watch (over WCSession) and the iOS home-screen widget (cache the
@@ -87,6 +92,28 @@ public struct WatchSyncFeature {
             switch action {
 
             case .start:
+                // Defer every WCSession + WidgetCenter call past the launch-
+                // critical window. On a real device WCSession.activate() does a
+                // synchronous WatchConnectivity XPC handshake with `wcd`; run
+                // during app launch it stalls the main run loop and strands the
+                // main-actor cooperative executor's suspended continuations —
+                // every TCA .run effect armed at launch (creature animation,
+                // ambient audio, progression) never resumes, so the tank renders
+                // frozen and silent and taps do nothing. The simulator no-ops
+                // activate() (no paired-watch daemon), which is exactly why this
+                // only ever reproduced on device / TestFlight, never in DEBUG.
+                // Waiting a beat lets the launch run loop settle before the
+                // handshake runs; the watch resync is best-effort and the
+                // `reachabilityChanged` re-push below covers the later first
+                // snapshot. The delay is tunable — long enough to clear launch,
+                // short enough that the wrist syncs promptly.
+                return .run { [clock] send in
+                    try? await clock.sleep(for: .seconds(2))
+                    await send(.beginSync)
+                }
+                .cancellable(id: CancelID.deferredStart, cancelInFlight: true)
+
+            case .beginSync:
                 return .merge(
                     .run { [watchSyncService] _ in await watchSyncService.activate() },
                     .run { [watchSyncService] send in

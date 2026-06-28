@@ -61,6 +61,41 @@ struct WatchSyncFeatureTests {
         #expect(sync.calls.isEmpty)
     }
 
+    /// Launch-freeze fix: `.start` must NOT touch the `WCSession` synchronously.
+    /// Activating it during the launch-critical window ran a main-thread
+    /// WatchConnectivity XPC handshake that stalled the run loop and stranded the
+    /// main-actor cooperative executor's suspended continuations — the tank froze
+    /// and audio went silent on device. `.start` now only schedules `.beginSync`
+    /// a beat later, and the activation happens there, once the launch window has
+    /// settled. The stall itself is a device-only run-loop-timing effect that
+    /// `TestStore` can't reproduce (no real run loop here, and the simulator
+    /// no-ops `WCSession`); this test locks the *contract* that activation is
+    /// deferred, not synchronous.
+    @Test(".start defers WCSession activation to beginSync, past the launch window")
+    func startDefersActivation() async {
+        let clock = TestClock()
+        let sync = RecordingWatchSyncService()
+        let store = TestStore(initialState: WatchSyncFeature.State(currentLifetimeSteps: Shared(value: 0))) {
+            WatchSyncFeature()
+        } withDependencies: {
+            $0.watchSyncService = sync
+            $0.date.now = Date(timeIntervalSince1970: 1000)
+            $0.continuousClock = clock
+        }
+        // beginSync arms long-living observation (events stream + @Shared
+        // publisher) that never completes, so assert non-exhaustively and skip
+        // `store.finish()`.
+        store.exhaustivity = .off
+
+        // The whole fix: `.start` does not activate the session synchronously.
+        await store.send(.start)
+        #expect(sync.calls.isEmpty)
+
+        // Once the (simulated) launch window elapses, beginSync fires.
+        await clock.advance(by: .seconds(2))
+        await store.receive(\.beginSync)
+    }
+
     /// An inbound watch "log water" request is forwarded as a delegate so
     /// `AppFeature` can run Tank's canonical quick-add path.
     @Test("logWaterRequested forwards as a delegate")
