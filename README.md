@@ -425,6 +425,8 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 
 **v1.0 status.** `freshwater-drift` and `quiet-pond` ship with audio; the remaining six journeys are silent until their loops land (a missing file degrades to silence, never a crash) — a natural content-drop cadence. Sound is **not paywalled** — it's available on every journey the user's tier can reach.
 
+**Open question (2026-06-29 review refresh).** DWA's "satisfying water-pour sound" is a freq-4 praise theme ("the sound effects make it feel like I'm pouring water into the tank"), yet Pixfin's audio is opt-in and off by default — so the per-log pour cue is silent for most users out of the box. The off-by-default choice is deliberate (respect quiet/public contexts), but it may be silently forfeiting a *validated* delight + shareability moment. Evaluate whether the single per-log pour cue should default ON independently of the full ambient bed (which would stay opt-in). Not decided in v1.0.
+
 ### 3.9 — Creature gallery
 - **Source:** PP "collect fully bloomed plants in your digital gallery" (proven engagement loop), reframed for Pixfin as a **creature-roster collection** (each completed tank produces exactly one named creature — fish, octopus, jellyfish, seahorse, etc.; the gallery is the lifetime collection of those creatures, not a thumbnails-of-tanks archive).
 - **Why creature-only and not tank-scene thumbnails:** the named creature is the unique, recognizable artifact of each tank. Creature portraits are uniform, compact, and pack cleanly into a Pokedex-style grid that reinforces the "collect them all" loop — far better than composing variable full tank scenes into each row.
@@ -764,7 +766,7 @@ Each post-launch release pairs the new metric with:
 
 ### Deferred from v1.0 (specced, pulled, schema retained)
 
-- **[Strong] Tank decor** — the full decor feature (catalog, drag-to-place, premium/earnable items, soft-revoke) was specced for v1.0 but **cut to keep the launch surface tight**: the home tank scene is small and creature-dominated, leaving little room for per-item decor to read well. The persisted slot is retained empty so re-adding it needs no migration — `Tank.decorPlacements` / `GalleryRecord.decorPlacements` stay as `[DecorPlacement]` (always `[]`), and the `DecorPlacement` model ships now. There is no `DecorStoreFeature` in v1.0. Full preserved design + rationale live in §3.13; the related surfaces this removed (the decor quick-stat pill in §3.15, the paywall decor tile + copy in §3.16, premium/free decor unlock bullets in §4) all note the deferral. Reconsider once the tank scene gets a larger surface (e.g. a tap-to-expand full-screen tank) where drag-to-place has room.
+- **[Strong] Tank decor** — the full decor feature (catalog, drag-to-place, premium/earnable items, soft-revoke) was specced for v1.0 but **cut to keep the launch surface tight**: the home tank scene is small and creature-dominated, leaving little room for per-item decor to read well. The persisted slot is retained empty so re-adding it needs no migration — `Tank.decorPlacements` / `GalleryRecord.decorPlacements` stay as `[DecorPlacement]` (always `[]`), and the `DecorPlacement` model ships now. There is no `DecorStoreFeature` in v1.0. Full preserved design + rationale live in §3.13; the related surfaces this removed (the decor quick-stat pill in §3.15, the paywall decor tile + copy in §3.16, premium/free decor unlock bullets in §4) all note the deferral. Reconsider once the tank scene gets a larger surface (e.g. a tap-to-expand full-screen tank) where drag-to-place has room. *2026-06-29 review refresh re-validated the [Strong] tag:* an explicit DWA request (freq 3, "a little store from points earned and you can add decorations to the tank") plus PixelPot's praised custom pots + "show the special pot settings on share" asks — among the strongest-evidenced deferred items, not speculative.
 
 ### v2 backlog (unplanned, evidence-tagged)
 
@@ -779,9 +781,9 @@ Ordered by evidence strength, then estimated value:
 
 1. **[Medium] Auto-calculated hydration goals from weight + activity** — DWA: 1 explicit detailed request (CecretHdz): "When you update your weight it should tell you an update on the oz of water you drink." HealthKit makes this trivial to implement.
 
-2. **[Weak] Friend gardens / shared tanks** — PP: 1 vague review (Miiiiiiiiiiiiiiiiiiiis): "If I had to ask, I'd want to share with friends." DWA had zero social requests in 50 reviews. Would also require a remote DB (see Stack §5 — CloudKit Public DB or Supabase). **Defer until demand signal strengthens via TestFlight or post-launch review mining.**
+2. **[Medium] Friend gardens / shared tanks** — *promoted [Weak]→[Medium] on the 2026-06-29 review refresh:* this is **PixelPot's single most-requested feature** (freq 15 / 200 JP reviews — e.g. "I wish I could connect with friends and share how much we've each grown"). **The same refresh surfaced an explicit counter-signal**, though — multiple 5★ reviewers beg PixelPot to *stay simple* ("please don't add friends/items, the calm is the point"), so the deferral instinct is *confirmed, not reversed*: if it ships it must be opt-in and kept out of the calm core loop. Still requires a remote DB (see Stack §5 — CloudKit Public DB or Supabase). (Earlier 2026-04-25 signal: PP 1 vague review; DWA zero social requests.) **Defer until the demand can be reconciled with the keep-it-simple cohort.**
 
-3. **[Weak] Carryover / overflow progression** — surplus metrics from a completed tank roll into the first plant of the next tank instead of being lost. PP 5★ (音子ちゃんフレンズ): "Plant grow over goal carries to next plant — appreciation." Single explicit "this is appreciated" mention; small retention lift, low engineering effort, candidate for a fast post-launch update.
+3. **[Medium] Carryover / overflow progression** — surplus metrics from a completed tank roll into the next tank instead of being lost. *Promoted [Weak]→[Medium] on the 2026-06-29 review refresh:* PixelPot's forgotten-seed / capped-overflow waste is a recurring frustration ("carryover caps at 10k and the rest is discarded — and I keep forgetting to re-plant"), on top of the original appreciation signal (PP 5★ 音子ちゃんフレンズ: "grow over goal carries to next plant — appreciation"). Small retention lift, low engineering effort, candidate for a fast post-launch update.
 
 4. **[Weak] Toggle ambient effects** — Settings switch to hide background sparkles and light effects so the plant/fish stands alone for purist users. PP 5★ (E D A): "Wish to hide environmental effects so I can see the plant alone." Aesthetic preference, low impact.
 
@@ -797,7 +799,26 @@ Ordered by evidence strength, then estimated value:
 
 10. **[Inference] Monthly seasonal decor drops + early-access tiering** — premium decor catalog refreshes each month with new themed packs (e.g., October haunted shipwreck, December winter ice geode, summer kelp forest). Yearly subscribers see new drops first (e.g., 14 days before Monthly subscribers); the §3.15 "Days remaining in this seasonal pack" pill becomes a gentle scarcity nudge while a drop is in its limited-time window. **Deferred from v1.0** because (a) it requires either monthly App Store releases or a date-gated bundled catalog (~12 months of art shipped at launch), (b) it requires sustained content production cadence we haven't committed to, and (c) the "Monthly subscriber feels demoted" risk if Yearly users get new content first conflicts with §5 principle 1. Reconsider in v1.1+ once content production cadence is proven and we can decide whether early-access tiering is worth the Monthly-tier UX cost. **Depends on the base decor feature shipping first** — decor itself is deferred from v1.0 (see "Deferred from v1.0" above).
 
-**Stewardship rule:** before promoting any [Weak] or [Inference] item to an actual sprint, validate with TestFlight beta users or run fresh review mining (`mcp__appkittie__get_app_reviews` on Pixfin's own reviews once launched). Don't build features on assumed demand.
+### 2026-06-29 review-refresh additions
+
+New candidates and design cautions from the 2026-06-29 Apple-RSS review refresh (200 PixelPot JP + 117 DWA US reviews — see §9). These extend the ordered list above; they are dated separately rather than renumbered into it.
+
+11. **[Medium] Living-aquarium view** — an optional, read-only scene showing *all* of the user's collected creatures swimming together, beyond the per-tank star + Pokédex grid. DWA freq 2 ("please upgrade to show all the fish"). Compatible with one-creature-per-tank (a gallery payoff, not a mechanic change); a strong TikTok-shareable surface and a natural subscriber surface that compounds past the free-3 cap.
+12. **[Medium] Light creature-care interaction** — tap-to-feed / play that triggers a reaction animation, with **no hunger meter and no failure state**. DWA freq 3 ("feeding the fish and earning some plants"). Must stay additive-delight-only to honor §5 principle 1 (*never punish*) + family-safe — never "feed or the creature suffers."
+13. **[Medium] Concrete count readout on the tank screen** — show "7 / 15 logs" alongside the bar. DWA freq 2 ("shows the percent completed, but not the number of ounces"). Surface the **count Pixfin already has** — *not* ounces; this preserves the count-based / no-per-log-volume bet (§3.7.1) while answering the "give me a real number" need.
+14. **[Medium] Growth-record timeline** — let the user scrub the past growth stages of the current creature. PixelPot freq 2 ("a friend can't tell how far I've come without seeing earlier stages"); pairs with the share funnel.
+15. **[Medium · CONFLICTS] Log non-water beverages** — DWA freq 2 ("include coffee, juices, sodas… absorption weighting"). The requested *absorption weighting* is a volume/weighting model that **collides with Pixfin's count-based, no-per-log-volume bet** — a flat, unweighted "log a drink" is the only principle-compatible form. Needs a product decision; do not auto-build.
+
+**Design cautions (live in their home sections):**
+- **Effort-payoff proportionality** (§3.7.1 ramp) — PixelPot's high-step seeds draw a "walked 90,000 steps and got a tree that won't even bloom — so disappointing" backlash. Keep the terminal creature at the 60k steady-state target always reading as a *satisfying* bloom, never an anticlimax; the payoff must visibly scale with the effort the ramp demands.
+- **Preserve some surprise** (§3.7.1 species picker) — PixelPot's RNG "what will bloom?" mystery is a top-5 engagement driver (~23 reviews); Pixfin's deliberate user-picks-species flow trades it away, so keep *some* reveal alive via the journey/environment shift and the stage-transition anticipation.
+- **Audio default** — see §3.8.2: DWA's freq-4 loved "satisfying pour sound" is silent under Pixfin's opt-in/off-by-default audio for most users; evaluate defaulting the per-log pour cue ON independently of the ambient bed.
+
+**QA follow-ups (not features):**
+- Verify background-reminder reliability — DWA freq 2, "they just stop sending reminders."
+- Contrast-audit the tank / Stats number styling against the §3.11 accessibility baseline — DWA "with declining eyesight I'd love for the numbers to be darker."
+
+**Stewardship rule:** before promoting any [Weak] or [Inference] item to an actual sprint, validate with TestFlight beta users or run fresh review mining on Pixfin's own reviews once launched. (Note: AppKittie's `get_app_reviews` was non-functional as of 2026-06-29 — the working path is Apple's public RSS customer-reviews feed: `itunes.apple.com/<cc>/rss/customerreviews/page=N/id=<storeId>/sortby=mostrecent/json`.) Don't build features on assumed demand.
 
 ---
 
@@ -864,6 +885,8 @@ Every feature in this spec traces back to one of:
 - **Drink Water Aquarium review mining** — 50 US reviews via AppKittie `get_app_reviews` (2026-04-25 session)
 - **AppKittie keyword difficulty research** — US + GB markets, 10 keywords each (2026-04-25 session)
 - **AppKittie category exploration** — Health & Fitness, Lifestyle, Productivity, Sports, Utilities (2026-04-25 session)
+- **ASO + competitor refresh** — AppKittie keyword-difficulty sweep (20 terms × US + GB) + `get_app_detail` on PixelPot & DWA (2026-06-29 session); feeds the §7 metadata + the §1 competitive framing
+- **Competitor review refresh** — 200 PixelPot (JP) + 117 DWA (US) reviews via Apple's public RSS customer-reviews feed (2026-06-29 session); AppKittie `get_app_reviews` was non-functional, RSS used as the fallback. Feeds the §6 strengthenings (items 2, 3) + the 2026-06-29 additions (items 11–15) + the design cautions
 
 This document should be updated as new research lands or assumptions get tested in TestFlight beta.
 
