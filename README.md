@@ -844,6 +844,45 @@ US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syr
 - 5-second loop content: tank growth time-lapses, milestone moments, widget reveal videos
 - Position as "Tamagotchi for adults" / "your aquarium grows when you're healthy"
 
+### Influencer / creator outreach targets
+
+> Starter target list from the **2026-06-29 creator research** (AppKittie Creator & Influencer Tracker, driven via the web app, cross-checked with TikTok-hashtag discovery). These are real creators who posted videos about *comparable* apps — Finch (cozy self-care pet), Habitica (gamified habit RPG), Cal AI (health) — i.e. their audiences are Pixfin's buyers. **Method note:** AppKittie's per-app "100 creators" headline is mostly name-collision noise (bakeries, newspapers); the genuine signal is each app's `app_creators` (the "Social Videos" — creators with real app hashtags + video links). Handles are a research snapshot — re-verify each creator's current niche, follower count, and engagement before outreach.
+
+**Tier 1 — best fit (cozy self-care + gamified habits = Pixfin's exact lane):**
+
+| Creator | Platform | Angle / why relevant | Status |
+|---|---|---|---|
+| [@renduh](https://www.tiktok.com/@renduh) | TikTok | Official **#FinchPartner** — already runs paid cozy-self-care-app collabs | ⭐ warmest lead (proven app collaborator) |
+| [@myadhdcounselor](https://www.instagram.com/myadhdcounselor) | Instagram | "ADHD-Friendly Apps" review series (featured Habitica) | ⭐ gamified habits for ADHD = Pixfin's core hook |
+| [@itsmekirsti](https://www.instagram.com/itsmekirsti) | Instagram | "I have ADHD and my hyperfixation is productivity trackers" | ⭐ exact audience |
+| [@joecheeplays](https://www.tiktok.com/@joecheeplays) | TikTok | "Gamify your life with…" | gamification reviewer |
+| [@notionwithsafa](https://www.instagram.com/notionwithsafa) | Instagram | "Tracking your daily habits has never been so fun" | habit-tracking creator |
+| [@sapphicserendipity](https://www.tiktok.com/@sapphicserendipity) | TikTok | 2-year devoted Finch user (organic testimonial) | authentic micro-advocate |
+| [@evelinadavlieva](https://www.instagram.com/evelinadavlieva) | Instagram | med-student studying + habit apps | student/wellness |
+| [@sophisticat.sophi](https://www.instagram.com/sophisticat.sophi) | Instagram | "apps that helped me" roundups | wellness-app reviewer |
+| [@mentalica.io](https://www.instagram.com/mentalica.io) | Instagram | digital mental-health / wellness apps | wellness-app reviewer |
+
+**Finch community micro-creators (TikTok)** — small but make exactly the cozy-habit-app content Pixfin needs (friend-code / challenge videos): [@danimari0318](https://www.tiktok.com/@danimari0318), [@a.rainbow10](https://www.tiktok.com/@a.rainbow10), [@four_leaf_444](https://www.tiktok.com/@four_leaf_444), [@yeti21438](https://www.tiktok.com/@yeti21438).
+
+**Tier 2 — health-adjacent, proven app partners (broader, off-vibe — lower priority):** from Cal AI's roster; audience is diet/gym rather than cozy, but these are *proven paid app collaborators*:
+
+- [@giannattaylor](https://www.tiktok.com/@giannattaylor) (TikTok) — `#calaipartner` running her own promo code → does app deals
+- [@kaylamanousselis](https://www.tiktok.com/@kaylamanousselis) (TikTok) — Cal AI partner
+- [@piperrockelle](https://www.tiktok.com/@piperrockelle) (TikTok) — Cal AI partner, but a mega teen-influencer → likely too big/expensive; **not recommended** for a cozy launch
+- Broader Cal AI pool (gym/diet vibe, weaker fit): @patinprogress, @only_me_ashleymariee, @tivneetkaurr, @freddie.harrison05, @codewithdannie
+
+**Hashtag-discovery map** — AppKittie tracks **zero** creators for the cute/cozy games closest to Pixfin's *look* (AbyssRium, Walkr, Pikmin Bloom, Plant Nanny, Forest, Stoic, Fabulous all returned 0), so that cohort lives only on TikTok directly. Mine these:
+
+- TikTok hashtags/topics: `#selfcareapp` · `#cozyapp` · `#habittracker` · `#adhdapps` · `#watertracker` · `#widgetpet` · `#cozygames`
+- Study the brand account [@finchcare](https://www.tiktok.com/@finchcare) and the creators who duet/stitch it — that network is the target pool
+- Curated source: [Feedspot — Top Health & Fitness TikTok influencers](https://creators.feedspot.com/health_and_fitness_tiktok_influencers/)
+
+**Outreach guidance:**
+
+1. **Lead with the #Partner creators** (@renduh, @giannattaylor) — they already monetize app collabs, so they respond to a brief.
+2. **Prioritize micro-creators (10K–100K)** over mega — higher engagement, far cheaper, and authenticity matters more than raw reach for a cozy app.
+3. **Seed your own content first** — creators in this niche historically attach to *free novelty* (per the §1 JP indie-aquarium pattern), so offer each a free Lifetime tier + a unique creator code rather than expecting organic pickup. This pairs with the §4 ad-free / no-paid-acquisition stance: the budget goes to creator seeding, not Meta/Google ads.
+
 ### ASO metadata
 - **App name (App Store title field, ≤30 chars):** `Pixfin: Aquarium Step Tracker` (29 chars) — brand "Pixfin" + the highest-value winnable head terms, mirroring PixelPot's brand-led `PixelPot: Step Tracker Garden` format. Leading with **Step** is the deliberate wedge against Drink Water Aquarium (which owns the water+aquarium phrase set but has no steps axis). *Launch-aggressive alternative:* `Pixfin: Fish Tank Step Tracker` (30 chars) title-weights the most winnable term *fish tank* and demotes "aquarium" to the keyword field — better month-1 ranking, weaker on the category head term.
 - **Subtitle (≤30 chars):** `Walk & Drink Water, Grow Fish` (29 chars) — carries the water/steps mechanic and echoes the TikTok hook; "fish" here + "tank" in the keyword field recombine into the high-opportunity term *fish tank*.
