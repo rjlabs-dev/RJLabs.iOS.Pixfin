@@ -30,10 +30,12 @@ This product is a **copy-with-twist** synthesis of two independently-validated a
 
 | Reference | Mechanic | Proof point |
 |---|---|---|
-| **PixelPot: Step Tracker Garden** (2026, JP solo dev) | Steps → grow pixel garden, widget-driven | $173k MRR, 393k downloads in 60 days, organic SNS-driven growth |
+| **PixelPot: Step Tracker Garden** (2026, JP solo dev) | Steps → grow pixel garden, widget-driven | $173k MRR, 393k downloads in 60 days, organic SNS-driven growth *(launch-spike figures; normalized to ~$115k/mo on ~20k downloads/mo as of AppKittie 2026-06-29 — still EN-only, validating the §7 worldwide-availability/EN-only bet)* |
 | **Drink Water Aquarium** (2017, DE solo dev, Andreas Budde) | Water intake → grow aquarium | $16.9k MRR, 867k downloads, 9-year retention |
 
 **The gap:** no app combines step tracking with the aquarium-as-gamification mechanic. Pixfin owns this lane.
+
+> **Competitive-lane update (AppKittie, 2026-06-29):** generic *steps + water* dual-trackers now exist (e.g. `GO Club: Steps + Water`, `StepLite: Water & Step Tracker`, `Pedo — Step & Water tracker`), so "combines steps + water" is no longer an unclaimed lane on its own. But **none wrap those metrics in the aquarium-gamification mechanic** — the specific synthesis (steps + water → grow a named aquarium creature) still appears unclaimed. The moat is the gamified-aquarium framing, not the raw metric pairing; the pitch should lead with the framing, not "we combine two metrics."
 
 **The expansion:** Pixfin goes further than either reference by being **multi-metric** — steps, water intake, sleep, and mindful minutes all feed different parts of the tank ecosystem.
 
@@ -55,12 +57,15 @@ Multi-metric is the long-term vision but it's **unproven in this product categor
 - **Each new metric becomes a re-engagement event.** Adding sleep at v1.1 is a push notification + App Store update screenshot — better marketing than launching with everything at once and never having "what's new" copy.
 - **Onboarding shrinks.** v1 HealthKit screen requests 2 permissions (steps read + water write) instead of 4. Notifications screen unchanged. Sleep + mindful permissions deferred to in-app prompts when those features ship.
 
-**The differentiation argument still holds.** "Multi-metric vs single-metric" is the v1.2 framing. v1.0 differentiation lives in the rest of the stack — aquarium vs garden, fluid creature animation (fish + octopus + jellyfish + seahorse + giant squid), real-species educational layer, creature naming, Liquid Glass + light/dark + iPad-first chrome, ad-free + privacy-strong stance. That stack alone is substantially differentiated from PixelPot. Multi-metric is the icing, not the cake.
+**The differentiation argument still holds.** "Multi-metric vs single-metric" is the v1.2 framing. v1.0 differentiation lives in the rest of the stack — aquarium vs garden, fluid creature animation (fish + octopus + jellyfish + seahorse + giant squid), real-species educational layer, creature naming, Liquid Glass + light/dark + iPad-first chrome, ad-free + privacy-strong stance — a **4+** rating with no ads or tracking, vs Drink Water Aquarium's ad-driven **12+** (AppKittie 2026-06-29), a real family-safe App Store merchandising edge, not just a privacy nicety. That stack alone is substantially differentiated from PixelPot. Multi-metric is the icing, not the cake.
 
-**Validated demand (App Store keyword research, AppKittie):**
-- "virtual aquarium" — popularity 28 in both US + GB (cross-market signal)
-- "pixel aquarium" — popularity 17 GB / 18 US, low difficulty (~9) *[⚠ no longer applicable post-art-pivot — style is 2D cartoon, not pixel art; redo for cartoon-aquarium terms]*
-- "step tracker garden" — popularity 13 (PixelPot's category descriptor)
+**Validated demand (App Store keyword research — AppKittie, original 2026-04-25; refreshed 2026-06-29. Figures are popularity / difficulty, Apple App Store):**
+- "fish tank" — **44 / 22 US · 42 / 19 GB** — the standout: highest popularity of any low-difficulty on-theme term, and even easier to rank in GB. Drives the §7 keyword-field `tank` token (recombines with subtitle "fish").
+- "virtual aquarium" — **29 / 20 US** (re-confirms the prior ~28 cross-market signal)
+- "cartoon aquarium" — **22 / 18 US** — lowest-difficulty aquarium term and on-brand for the 2D-cartoon art. *Replaces the retired "pixel aquarium" line (17–18 popularity) — that term no longer applies post-art-pivot.*
+- "hydration tracker" — **43 / 24 US · 43 / 22 GB** — names the water mechanic at reachable difficulty in both markets.
+- "step tracker garden" — **16 / 12 US** — PixelPot's own category descriptor (they rank #1); a metadata mention to ride the competitor's term, not a headline target.
+- High-volume but launch-prohibitive difficulty (reached via cross-field recombination, **not** chased as ranking targets): *aquarium* 92 / 38, *water tracker* 87 / 37, *pedometer* 90 / 39, *habit tracker* 88 / 40.
 
 ---
 
@@ -654,8 +659,8 @@ ABOUT
 | **Lifetime** | $79.99 | None | Non-consumable one-time purchase |
 
 **Pricing rationale:**
-- **Yearly $29.99** undercuts DWA's $35/yr while staying competitive (positions Pixfin as premium-but-fair)
-- **Monthly $4.99** matches DWA's $4/mo within psychological rounding
+- **Yearly $29.99** undercuts DWA's $35.99/yr while staying competitive (positions Pixfin as premium-but-fair)
+- **Monthly $4.99** sits just above DWA's $3.99/mo — within psychological rounding (DWA prices confirmed via AppKittie, 2026-06-29; DWA also still sells a one-time Remove Ads at $2.99, a lever Pixfin has no equivalent for since it's ad-free)
 - ~50% effective discount on yearly vs 12 monthly = standard anchor
 - 7-day free trial on yearly reduces commitment friction
 - Below Calm / Headspace ($69.99/yr) — Pixfin is a habit tracker, not therapeutic
@@ -819,9 +824,13 @@ US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syr
 - Position as "Tamagotchi for adults" / "your aquarium grows when you're healthy"
 
 ### ASO metadata
-- **App name:** Pixfin
-- **Subtitle:** *TBD pending fresh ASO research for 2D cartoon aquarium terms* (was "Pixel Aquarium Habit Tracker" — old framing no longer applies post-art-pivot)
-- **Keywords:** virtual aquarium, step tracker, water tracker, sleep tracker, fish tank, habit tracker, health, fitness, hydration *[+ 1–2 cartoon-aquarium terms TBD pending fresh ASO research; "pixel art" dropped post-art-pivot]*
+- **App name (App Store title field, ≤30 chars):** `Pixfin: Aquarium Step Tracker` (29 chars) — brand "Pixfin" + the highest-value winnable head terms, mirroring PixelPot's brand-led `PixelPot: Step Tracker Garden` format. Leading with **Step** is the deliberate wedge against Drink Water Aquarium (which owns the water+aquarium phrase set but has no steps axis). *Launch-aggressive alternative:* `Pixfin: Fish Tank Step Tracker` (30 chars) title-weights the most winnable term *fish tank* and demotes "aquarium" to the keyword field — better month-1 ranking, weaker on the category head term.
+- **Subtitle (≤30 chars):** `Walk & Drink Water, Grow Fish` (29 chars) — carries the water/steps mechanic and echoes the TikTok hook; "fish" here + "tank" in the keyword field recombine into the high-opportunity term *fish tank*.
+- **Keyword field (100-char limit, comma-separated, **no spaces**, **distinct tokens only** — never repeating a title/subtitle word, since the App Store indexes title + subtitle + keyword field as one pool and recombines tokens into phrases):**
+  - `tank,hydration,virtual,cartoon,simulator,pet,game,habit,reminder,pedometer,counter,goldfish,daily` (97 chars)
+  - **Validated difficulty** (popularity / difficulty, US · GB, Apple App Store — AppKittie 2026-06-29): *fish tank* 44/22·42/19 ⭐ best opportunity · *hydration tracker* 43/24·43/22 · *virtual aquarium* 29/20 · *aquarium simulator* 24/20 · *cartoon aquarium* 22/18 · *pet fish* 25/22. High-volume but brutal-difficulty head terms (*aquarium* 92/38, *water tracker* 87/37, *pedometer* 90/39, *habit tracker* 88/40) are reached via cross-field recombination, **not** chased as launch ranking targets.
+  - The description is **not** indexed for App Store search (unlike Google Play) — it is conversion copy only, so it is not keyword real estate here.
+  - "sleep tracker" returns to the field when the v1.1 sleep metric ships (§1 phasing); it is out of the v1.0 set.
 - **Categories:** Health & Fitness (primary), Lifestyle (secondary)
 
 ### Pre-launch checklist
