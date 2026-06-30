@@ -7,8 +7,9 @@
 - **[Part I: Features](#part-i-features)** — the product: core mechanic, screens, monetization, roadmap.
 - **[Part II: Stack](#part-ii-stack)** — architecture (TCA), modules, persistence, widget/watch, observability, release tooling.
 - **[Part III: Conventions](#part-iii-conventions)** — how every feature is built: TCA patterns, navigation, dependencies, testing, localization.
+- **[Part IV: Marketing](#part-iv-marketing)** — go-to-market: the launch plan, the creative/messaging system, and the live competitive-marketing watch.
 
-Cross-references name the part (Features / Stack / Conventions) plus a section number scoped to that part — e.g. "Stack §3.4" is §3.4 within Part II. Section numbering restarts in each part.
+Cross-references name the part (Features / Stack / Conventions / Marketing) plus a section number scoped to that part — e.g. "Stack §3.4" is §3.4 within Part II. Section numbering restarts in each part.
 
 ---
 
@@ -30,16 +31,16 @@ This product is a **copy-with-twist** synthesis of two independently-validated a
 
 | Reference | Mechanic | Proof point |
 |---|---|---|
-| **PixelPot: Step Tracker Garden** (2026, JP solo dev) | Steps → grow pixel garden, widget-driven | $173k MRR, 393k downloads in 60 days, organic SNS-driven growth *(launch-spike figures; normalized to ~$115k/mo on ~20k downloads/mo as of AppKittie 2026-06-29 — still EN-only, validating the §7 worldwide-availability/EN-only bet)* |
+| **PixelPot: Step Tracker Garden** (2026, JP solo dev) | Steps → grow pixel garden, widget-driven | $173k MRR, 393k downloads in 60 days, organic SNS-driven growth *(launch-spike figures; normalized to ~$115k/mo on ~20k downloads/mo as of AppKittie 2026-06-29 — still EN-only, validating the Marketing §1 worldwide-availability/EN-only bet)* |
 | **Drink Water Aquarium** (2017, DE solo dev, Andreas Budde) | Water intake → grow aquarium | $16.9k MRR, 867k downloads, 9-year retention |
 
 **The gap:** no app combines step tracking with the aquarium-as-gamification mechanic. Pixfin owns this lane.
 
 > **Competitive-lane update (AppKittie, 2026-06-29):** generic *steps + water* dual-trackers now exist (e.g. `GO Club: Steps + Water`, `StepLite: Water & Step Tracker`, `Pedo — Step & Water tracker`), so "combines steps + water" is no longer an unclaimed lane on its own. But **none wrap those metrics in the aquarium-gamification mechanic** — the specific synthesis (steps + water → grow a named aquarium creature) still appears unclaimed. The moat is the gamified-aquarium framing, not the raw metric pairing; the pitch should lead with the framing, not "we combine two metrics."
 
-> **Deep competitive sweep (AppKittie, 2026-06-30 — 24 apps across 5 tiers, 8 deep profiles):** the bet holds — **no app holds all three of Pixfin's pillars** (aquarium framing · steps+water · a named, biologically-maturing, *collectible* creature). The three closest rivals each hold exactly one and miss the other two: **Drink Water Aquarium** (aquarium + water, *no steps, no growing/collected creature*; confirmed ~868k lifetime DL, ~$11k/mo, 4.64★, ad-driven 12+, paywalls Apple Watch + iCloud sync that Pixfin gives free); **Wokamon** (steps → collectible creature, *no aquarium, no water*; ~1.85M lifetime DL but only ~$13–15k/mo on a gem-grind F2P economy with heavy churn — the monetization anti-pattern Pixfin inverts); and the key new find, **`GO Club: Steps + Water`** (Arkade) — *the benchmark rival to watch.* GO Club monetizes the **exact** steps+water pairing **and** the exact Liquid-Glass / widget / Apple-Watch aesthetic Pixfin bet on, pulling **~$37.5k/mo on only ~11k downloads/mo** (a 3.4× revenue-per-download premium over any plain tracker), an **App Store Awards 2025 finalist**, scaling hard (+271% reviews / 90d), and running live price A/B tests ($19.99–$34.99/yr · $99.99–$174.99 lifetime — which independently validate Pixfin's $29.99/yr + $79.99 lifetime). But GO Club competes purely on stats/streaks and **structurally cannot show a growing creature**. The sharpened conclusion: the unclaimed lane is **not** "we combine steps + water" (GO Club owns that pitch and is winning) and **not** "water grows a fish" (commodity — hobby devs cloned it in Dec 2025: `Water log aquarium`, `Tankly`). It is specifically **the named creature that biologically matures and collects into a gallery, driven by steps + water.** Lead every asset with the *creature-attachment + collection loop*, never the metric pairing or the water-tracking utility. The window is narrowing as GO Club scales the aesthetic — plant the creature-gamification flag now. *(Ad audit: DWA and the water-aquarium clones run zero paid ads — this cozy lane is won organically, validating the §7 no-paid-ads / organic-social launch.)*
+> **Deep competitive sweep (AppKittie, 2026-06-30 — 24 apps across 5 tiers, 8 deep profiles):** the bet holds — **no app holds all three of Pixfin's pillars** (aquarium framing · steps+water · a named, biologically-maturing, *collectible* creature). The three closest rivals each hold exactly one and miss the other two: **Drink Water Aquarium** (aquarium + water, *no steps, no growing/collected creature*; confirmed ~868k lifetime DL, ~$11k/mo, 4.64★, ad-driven 12+, paywalls Apple Watch + iCloud sync that Pixfin gives free); **Wokamon** (steps → collectible creature, *no aquarium, no water*; ~1.85M lifetime DL but only ~$13–15k/mo on a gem-grind F2P economy with heavy churn — the monetization anti-pattern Pixfin inverts); and the key new find, **`GO Club: Steps + Water`** (Arkade) — *the benchmark rival to watch.* GO Club monetizes the **exact** steps+water pairing **and** the exact Liquid-Glass / widget / Apple-Watch aesthetic Pixfin bet on, pulling **~$37.5k/mo on only ~11k downloads/mo** (a 3.4× revenue-per-download premium over any plain tracker), an **App Store Awards 2025 finalist**, scaling hard (+271% reviews / 90d), and running live price A/B tests ($19.99–$34.99/yr · $99.99–$174.99 lifetime — which independently validate Pixfin's $29.99/yr + $79.99 lifetime). But GO Club competes purely on stats/streaks and **structurally cannot show a growing creature**. The sharpened conclusion: the unclaimed lane is **not** "we combine steps + water" (GO Club owns that pitch and is winning) and **not** "water grows a fish" (commodity — hobby devs cloned it in Dec 2025: `Water log aquarium`, `Tankly`). It is specifically **the named creature that biologically matures and collects into a gallery, driven by steps + water.** Lead every asset with the *creature-attachment + collection loop*, never the metric pairing or the water-tracking utility. The window is narrowing as GO Club scales the aesthetic — plant the creature-gamification flag now. *(Ad audit: DWA and the water-aquarium clones run zero paid ads — this cozy lane is won organically, validating the Marketing §1 no-paid-ads / organic-social launch.)*
 
-> **UA audit + cozy-leader teardown (AppKittie follow-up, 2026-06-30):** *The whole lane is won organically — paid user acquisition is not a competitive vector here.* Extending the prior DWA/clone ad scan, **`GO Club`, `Wokamon`, and `Aquarium Land` all run zero indexed paid ads** (per AppKittie's Meta + Google ad-library coverage). So even the **fastest-scaling, most-decorated rival — GO Club (+269% downloads / +271% reviews in 90 days, an App Store Awards finalist) — is scaling on pure organic + ASO**, with subscription revenue only switched on ~30 days before this sweep. This is the strongest confirmation yet of the §7 no-paid-ads / organic-social bet: the budget belongs in creator seeding + ASO, never Meta/Google. **Teardowns of the two cozy-self-care audience leaders** sharpen the organic funnel (both EN-only — re-validating the §7 EN-only metadata bet): **`Finch: Self-Care Pet`** (~$1.01M/mo, ~720k reviews, 4.95★, 5 years old) runs Pixfin's *exact* mechanic — "take care of your pet by taking care of yourself" — and wins on four moves Pixfin should copy: (a) it leads every store asset with the *emotional reframe* ("self-care finally feels rewarding"), never the mechanic; (b) it embeds user reviews as social proof inside the listing copy; (c) the pet's daily "adventures" (it goes exploring, returns with a story/souvenir) are a per-event shareable artifact; (d) it runs an owned community brand — "Finch Fam" (Discord + TikTok @finchcare + Instagram). **`Poco`** (a 6-week-old rocket: +4886% downloads / 14d) turns each completed real-world quest into an **AI "memory card"** (a custom illustrated image + a warm caption) and frames the Memories tab as *"your year, frame by frame… the thing you'll show someone when they ask what you've been up to"* — the share-artifact-as-product pattern, with an emotional mascot whose home-screen expression tracks progress and **no streak counter** (matching §5 principle 1). The Pixfin translation (folded into §7): lead with creature-attachment; make every milestone a captioned, collectible, shareable **card** — the §3.9 creature portrait card / completed-tank screen / gallery roster *are* that artifact, so design them as the show-off surface; foreground the §3.7.1 steps→swim→new-environment "open the app and your creature is somewhere new" moment as Pixfin's Finch-adventure analogue; embed reviews in the App Store description; and stand up an owned community handle/hub alongside the §7 creator seeding.
+> **UA audit + cozy-leader teardown (AppKittie follow-up, 2026-06-30):** *The whole lane is won organically — paid user acquisition is not a competitive vector here.* Extending the prior DWA/clone ad scan, **`GO Club`, `Wokamon`, and `Aquarium Land` all run zero indexed paid ads** (per AppKittie's Meta + Google ad-library coverage). So even the **fastest-scaling, most-decorated rival — GO Club (+269% downloads / +271% reviews in 90 days, an App Store Awards finalist) — is scaling on pure organic + ASO**, with subscription revenue only switched on ~30 days before this sweep. This is the strongest confirmation yet of the Marketing §1 no-paid-ads / organic-social bet: the budget belongs in creator seeding + ASO, never Meta/Google. **Teardowns of the two cozy-self-care audience leaders** sharpen the organic funnel (both EN-only — re-validating the Marketing §1 EN-only metadata bet): **`Finch: Self-Care Pet`** (~$1.01M/mo, ~720k reviews, 4.95★, 5 years old) runs Pixfin's *exact* mechanic — "take care of your pet by taking care of yourself" — and wins on four moves Pixfin should copy: (a) it leads every store asset with the *emotional reframe* ("self-care finally feels rewarding"), never the mechanic; (b) it embeds user reviews as social proof inside the listing copy; (c) the pet's daily "adventures" (it goes exploring, returns with a story/souvenir) are a per-event shareable artifact; (d) it runs an owned community brand — "Finch Fam" (Discord + TikTok @finchcare + Instagram). **`Poco`** (a 6-week-old rocket: +4886% downloads / 14d) turns each completed real-world quest into an **AI "memory card"** (a custom illustrated image + a warm caption) and frames the Memories tab as *"your year, frame by frame… the thing you'll show someone when they ask what you've been up to"* — the share-artifact-as-product pattern, with an emotional mascot whose home-screen expression tracks progress and **no streak counter** (matching §5 principle 1). The Pixfin translation (folded into Marketing §1): lead with creature-attachment; make every milestone a captioned, collectible, shareable **card** — the §3.9 creature portrait card / completed-tank screen / gallery roster *are* that artifact, so design them as the show-off surface; foreground the §3.7.1 steps→swim→new-environment "open the app and your creature is somewhere new" moment as Pixfin's Finch-adventure analogue; embed reviews in the App Store description; and stand up an owned community handle/hub alongside the Marketing §1 creator seeding.
 
 > **GO Club review mining (Apple RSS, ~200 recent US reviews, 2026-06-30 follow-up):** the benchmark rival's own users hand Pixfin its two sharpest wedges. **(1) Design is GO Club's #1 praise theme by a wide margin** — "best designed app," "clean UI," "a joy to open," "chef's kiss" recur far more than any feature mention — confirming the lane is won on *aesthetic fidelity*, exactly the §3.0 / §3.18 Liquid-Glass + light/dark bet. But **(2) its rawest nerve is paywalling the widget + Apple Watch**: "widgets behind a paywall 🙄," "even the watch complications are locked," "best app, just that the widgets aren't free 😔" are among its most frequent complaints — GO Club gates the precise glanceable-joy surface that drives its own praise. **Pixfin ships the home-screen widget (§3.1), the Apple Watch app + complications (§3.4), and iCloud sync (§3.5) all free** — a direct counter to GO Club's loudest friction (and a concrete reason the §4 free tier must keep the widget unpaywalled forever). Two further reads: a recurring **"looks nice but doesn't *do* much / water feels pointless / least Apple-like"** cohort is the **demand-side proof of the creature gap** — GO Club's stats-only loop leaves its design without an emotional payoff, which is exactly what Pixfin's maturing creature supplies; and persistent **"widget doesn't update in the background / won't sync to watch"** bug reports make widget-freshness + watch-sync reliability (Stack §6–§7, §2.5) a concrete quality bar Pixfin must clear, not just match. **Growth-curve read** (inferred from the get_app_detail growth-delta snapshot — a dedicated historicals tool isn't exposed in this MCP): GO Club ran **free while its organic download curve compounded over the prior quarter and only switched its subscription on ≈30 days before the sweep** (revenue 60-/90-day growth = 0, 30-day = +3020%), so the paywall-backlash reviews concentrate in the post-flip v1.3.x builds — the *build-audience-then-paywall-the-widget* sequence is precisely what Pixfin's free-widget-forever stance sidesteps. *(One GO Club differentiator Pixfin lacks: AI "Smart Walking Plans," praised in several reviews — noted, not adopted; goal-setting AI cuts against Pixfin's calm, no-pressure framing.)*
 
@@ -68,7 +69,7 @@ Multi-metric is the long-term vision but it's **unproven in this product categor
 **The differentiation argument still holds.** "Multi-metric vs single-metric" is the v1.2 framing. v1.0 differentiation lives in the rest of the stack — aquarium vs garden, fluid creature animation (fish + octopus + jellyfish + seahorse + giant squid), real-species educational layer, creature naming, Liquid Glass + light/dark + iPad-first chrome, ad-free + privacy-strong stance — a **4+** rating with no ads or tracking, vs Drink Water Aquarium's ad-driven **12+** (AppKittie 2026-06-29), a real family-safe App Store merchandising edge, not just a privacy nicety. That stack alone is substantially differentiated from PixelPot. Multi-metric is the icing, not the cake.
 
 **Validated demand (App Store keyword research — AppKittie, original 2026-04-25; refreshed 2026-06-29. Figures are popularity / difficulty, Apple App Store):**
-- "fish tank" — **44 / 22 US · 42 / 19 GB** — the standout: highest popularity of any low-difficulty on-theme term, and even easier to rank in GB. Drives the §7 keyword-field `tank` token (recombines with subtitle "fish").
+- "fish tank" — **44 / 22 US · 42 / 19 GB** — the standout: highest popularity of any low-difficulty on-theme term, and even easier to rank in GB. Drives the Marketing §1 keyword-field `tank` token (recombines with subtitle "fish").
 - "virtual aquarium" — **29 / 20 US** (re-confirms the prior ~28 cross-market signal)
 - "cartoon aquarium" — **22 / 18 US** — lowest-difficulty aquarium term and on-brand for the 2D-cartoon art. *Replaces the retired "pixel aquarium" line (17–18 popularity) — that term no longer applies post-art-pivot.*
 - "hydration tracker" — **43 / 24 US · 43 / 22 GB** — names the water mechanic at reachable difficulty in both markets.
@@ -715,7 +716,7 @@ The two recurring tiers (Yearly + Monthly) carry the bulk of monetization — th
 **Risks accepted by adding Lifetime in v1:**
 
 - **Some yearly cannibalization.** Users who would have picked Yearly may instead pick Lifetime. Mitigated by pricing Lifetime at ~2.67× yearly so the short-term math still favors yearly.
-- **Lifetime users expect free updates forever.** Mitigated by Pixfin shipping a finite, well-scoped feature set in v1; major v2 expansions (multiplayer, AR, etc. — see §8) can carry their own purchase if needed.
+- **Lifetime users expect free updates forever.** Mitigated by Pixfin shipping a finite, well-scoped feature set in v1; major v2 expansions (multiplayer, AR, etc. — see §7) can carry their own purchase if needed.
 - **Smaller compounding LTV.** Mitigated by routing the Lifetime card to a separate "Prefer to pay once?" section beneath the recurring tiers, so the default visual hierarchy still leads with Yearly.
 
 The single DWA review advocating for lifetime ("strictlyninja") was one data point but echoes a pattern visible across App Store reviews of subscription-only wellness apps: a non-trivial cohort who explicitly say they'd buy once but won't subscribe. Lifetime in v1 lets us earn from that cohort instead of losing them.
@@ -809,7 +810,7 @@ Ordered by evidence strength, then estimated value:
 
 ### 2026-06-29 review-refresh additions
 
-New candidates and design cautions from the 2026-06-29 Apple-RSS review refresh (200 PixelPot JP + 117 DWA US reviews — see §9). These extend the ordered list above; they are dated separately rather than renumbered into it.
+New candidates and design cautions from the 2026-06-29 Apple-RSS review refresh (200 PixelPot JP + 117 DWA US reviews — see §8). These extend the ordered list above; they are dated separately rather than renumbered into it.
 
 11. **[Medium] Living-aquarium view** — an optional, read-only scene showing *all* of the user's collected creatures swimming together, beyond the per-tank star + Pokédex grid. DWA freq 2 ("please upgrade to show all the fish"). Compatible with one-creature-per-tank (a gallery payoff, not a mechanic change); a strong TikTok-shareable surface and a natural subscriber surface that compounds past the free-3 cap.
 12. **[Medium] Light creature-care interaction** — tap-to-feed / play that triggers a reaction animation, with **no hunger meter and no failure state**. DWA freq 3 ("feeding the fish and earning some plants"). Must stay additive-delight-only to honor §5 principle 1 (*never punish*) + family-safe — never "feed or the creature suffers."
@@ -830,114 +831,7 @@ New candidates and design cautions from the 2026-06-29 Apple-RSS review refresh 
 
 ---
 
-## 7. Launch strategy
-
-### Markets
-
-| Dimension | Decision |
-|---|---|
-| **App Store availability** | Worldwide — all countries except **China mainland** (deliberately excluded to avoid stricter content review, ICP filing, and PIPL compliance burden) |
-| **Active marketing markets** | US (primary) + GB (secondary) — both validated for "virtual aquarium" demand at popularity ~28 |
-| **UI / content localization** | English (en-US) only at launch. Non-English users fall back to English without a rating penalty (no advertising in their markets) |
-| **App Store metadata language** | English (en-US) only — keyword research is already done for US + GB |
-| **Privacy compliance** | Worldwide-ready via UMP consent (EEA / UK), CCPA (US), and a globally-applicable privacy policy. No additional legal work needed to accept installs from other regions. |
-| **Future localization triggers** | Add Spanish if US Hispanic + LatAm organic installs cross 10% of the base; Portuguese if Brazil >5%; Japanese if Japan >5% (PixelPot's home market — likely strong organic). Decide post-launch with real data. |
-
-US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syria — App Store Connect handles this, no manual config required.
-
-**Why worldwide instead of US/GB-only:** distribution scope is independent of marketing scope. The marginal cost of accepting installs from other regions is zero (CloudKit, HealthKit, StoreKit all work globally; the privacy policy covers the legal surface; with no ad-network SDKs in the stack there is no UMP / GDPR consent flow to maintain). PixelPot launched in JP with English-only UI and reached global organic virality — same playbook applies here.
-
-**Cross-market keyword softness (AppKittie follow-up, 2026-06-30):** the proven aquarium/cozy terms rank *materially easier* in CA, AU, and IE than in the US, and at or below GB difficulty — so the *ASO metadata* "GB is the softer launch wedge" finding generalizes: **AU and IE are softer still** (full per-market matrix below). This does **not** change the US-primary / GB-secondary *marketing* decision, but it flags **AU + IE** — both English, both already inside the worldwide-availability set — as the natural first **organic-expansion** markets if early installs cluster there. (The one term that does *not* soften abroad is *hydration tracker* — IE is as hard as the US.)
-
-### Distribution channel
-- **Organic TikTok/Instagram** — PixelPot's proven channel ($0 ad spend → $173k MRR)
-- 5-second loop content: tank growth time-lapses, milestone moments, widget reveal videos
-- Position as "Tamagotchi for adults" / "your aquarium grows when you're healthy"
-- **Share-artifact funnel (from the §1 Finch + Poco teardowns):** the proven cozy-leader pattern is *each milestone becomes a captioned, collectible, shareable card* — Poco's AI "memory cards" ("your year, frame by frame… the thing you'll show someone"), Finch's pet adventures. Pixfin's §3.9 creature portrait card + completed-tank screen + gallery roster **are** that artifact — design the share render as the deliberate show-off surface, and make the §3.7.1 "open the app and your creature is somewhere new" journey moment a hero share clip.
-- **Lead with the emotional reframe, not the metric** — Finch ($1.01M/mo) opens every store asset with "self-care finally feels rewarding," never "we track steps + water." Pixfin's listing + creatives lead with the creature-attachment + collection loop (per §1), echoing the same move.
-- **Owned community + listing social proof** — Finch's "Finch Fam" (Discord + TikTok @finchcare) is an organic engine, and both Finch and PixelPot embed user review quotes directly in the listing copy. Treat the §7 social-handle reservation as a community hub to seed, not just defensive registration, and fold review quotes into the App Store description once TestFlight produces them.
-
-### Influencer / creator outreach targets
-
-> Starter target list from the **2026-06-29 creator research** (AppKittie Creator & Influencer Tracker, driven via the web app, cross-checked with TikTok-hashtag discovery). These are real creators who posted videos about *comparable* apps — Finch (cozy self-care pet), Habitica (gamified habit RPG), Cal AI (health) — i.e. their audiences are Pixfin's buyers. **Method note:** AppKittie's per-app "100 creators" headline is mostly name-collision noise (bakeries, newspapers); the genuine signal is each app's `app_creators` (the "Social Videos" — creators with real app hashtags + video links). Handles are a research snapshot — re-verify each creator's current niche, follower count, and engagement before outreach.
-
-**Tier 1 — best fit (cozy self-care + gamified habits = Pixfin's exact lane):**
-
-| Creator | Platform | Angle / why relevant | Status |
-|---|---|---|---|
-| [@renduh](https://www.tiktok.com/@renduh) | TikTok | Official **#FinchPartner** — already runs paid cozy-self-care-app collabs | ⭐ warmest lead (proven app collaborator) |
-| [@myadhdcounselor](https://www.instagram.com/myadhdcounselor) | Instagram | "ADHD-Friendly Apps" review series (featured Habitica) | ⭐ gamified habits for ADHD = Pixfin's core hook |
-| [@itsmekirsti](https://www.instagram.com/itsmekirsti) | Instagram | "I have ADHD and my hyperfixation is productivity trackers" | ⭐ exact audience |
-| [@joecheeplays](https://www.tiktok.com/@joecheeplays) | TikTok | "Gamify your life with…" | gamification reviewer |
-| [@notionwithsafa](https://www.instagram.com/notionwithsafa) | Instagram | "Tracking your daily habits has never been so fun" | habit-tracking creator |
-| [@sapphicserendipity](https://www.tiktok.com/@sapphicserendipity) | TikTok | 2-year devoted Finch user (organic testimonial) | authentic micro-advocate |
-| [@evelinadavlieva](https://www.instagram.com/evelinadavlieva) | Instagram | med-student studying + habit apps | student/wellness |
-| [@sophisticat.sophi](https://www.instagram.com/sophisticat.sophi) | Instagram | "apps that helped me" roundups | wellness-app reviewer |
-| [@mentalica.io](https://www.instagram.com/mentalica.io) | Instagram | digital mental-health / wellness apps | wellness-app reviewer |
-
-**Finch community micro-creators (TikTok)** — small but make exactly the cozy-habit-app content Pixfin needs (friend-code / challenge videos): [@danimari0318](https://www.tiktok.com/@danimari0318), [@a.rainbow10](https://www.tiktok.com/@a.rainbow10), [@four_leaf_444](https://www.tiktok.com/@four_leaf_444), [@yeti21438](https://www.tiktok.com/@yeti21438).
-
-**Tier 2 — health-adjacent, proven app partners (broader, off-vibe — lower priority):** from Cal AI's roster; audience is diet/gym rather than cozy, but these are *proven paid app collaborators*:
-
-- [@giannattaylor](https://www.tiktok.com/@giannattaylor) (TikTok) — `#calaipartner` running her own promo code → does app deals
-- [@kaylamanousselis](https://www.tiktok.com/@kaylamanousselis) (TikTok) — Cal AI partner
-- [@piperrockelle](https://www.tiktok.com/@piperrockelle) (TikTok) — Cal AI partner, but a mega teen-influencer → likely too big/expensive; **not recommended** for a cozy launch
-- Broader Cal AI pool (gym/diet vibe, weaker fit): @patinprogress, @only_me_ashleymariee, @tivneetkaurr, @freddie.harrison05, @codewithdannie
-
-**Hashtag-discovery map** — AppKittie tracks **zero** creators for the cute/cozy games closest to Pixfin's *look* (AbyssRium, Walkr, Pikmin Bloom, Plant Nanny, Forest, Stoic, Fabulous all returned 0), so that cohort lives only on TikTok directly. Mine these:
-
-- TikTok hashtags/topics: `#selfcareapp` · `#cozyapp` · `#habittracker` · `#adhdapps` · `#watertracker` · `#widgetpet` · `#cozygames`
-- Study the brand account [@finchcare](https://www.tiktok.com/@finchcare) and the creators who duet/stitch it — that network is the target pool
-- Curated source: [Feedspot — Top Health & Fitness TikTok influencers](https://creators.feedspot.com/health_and_fitness_tiktok_influencers/)
-
-**Outreach guidance:**
-
-1. **Lead with the #Partner creators** (@renduh, @giannattaylor) — they already monetize app collabs, so they respond to a brief.
-2. **Prioritize micro-creators (10K–100K)** over mega — higher engagement, far cheaper, and authenticity matters more than raw reach for a cozy app.
-3. **Seed your own content first** — creators in this niche historically attach to *free novelty* (per the §1 JP indie-aquarium pattern), so offer each a free Lifetime tier + a unique creator code rather than expecting organic pickup. This pairs with the §4 ad-free / no-paid-acquisition stance: the budget goes to creator seeding, not Meta/Google ads.
-
-### ASO metadata
-- **App name (App Store title field, ≤30 chars) — LOCKED:** `Pixfin: Fish Tank Pet Tracker` (29 chars). Reconciles keyword reach with the §1 *lead-with-the-creature* principle: it keeps the single highest-value winnable term *fish tank* (44/22), swaps the metric word "Step" for the companion word **Pet** (recombining into *pet fish* 25/22, *pet tracker*, *tank pet*), and keeps *Tracker* for utility-intent discovery — structurally mirroring Finch's `Self-Care Pet` (category word + **Pet**), where the old `…Step Tracker` led with the metric. The steps/water wedge against Drink Water Aquarium lives in the subtitle. **Token-dedup applied** to the keyword field below: `tank` + `pet` removed (the name now carries both — repeating a token across name/field wastes the 100-char pool), `aquarium` + `steps` added in their place. *Keyword-maximalist fallback considered and rejected:* `Pixfin: Fish Tank Step Tracker` (30 chars) keeps both *fish tank* and *step tracker* but is metric-led with no companion hook — the companion hook and the §1 lead-with-the-creature finding won. *(Both supersede the original `Pixfin: Aquarium Step Tracker`: "fish tank" 44/22 beats "aquarium" 92/38 on winnability.)*
-- **Subtitle (≤30 chars) — LOCKED (unchanged):** `Walk & Drink Water, Grow Fish` (29 chars) — keep it. With the companion hook now carried by the **name** (Pet), the subtitle stays keyword-rich: it holds the dual-metric wedge against Drink Water Aquarium (*walk* = the step axis DWA lacks; *drink water*) plus the TikTok hook, and recombines *walk*→*walking pet* (22/27). The pure-attachment line `A pet fish that grows with you` (30 chars) carries no metric tokens, so it is the **screenshot / PPO hook**, not the indexed subtitle (see the §7 conclusion — the title is *decided*, the visual hook is what's A/B-tested).
-- **Keyword field (100-char limit, comma-separated, **no spaces**, **distinct tokens only** — never repeating a title/subtitle word, since the App Store indexes title + subtitle + keyword field as one pool and recombines tokens into phrases):**
-  - `hydration,virtual,cartoon,simulator,aquarium,game,habit,reminder,widget,steps,counter,goldfish,relax` (100 chars) — *deduped against the locked name `Pixfin: Fish Tank Pet Tracker`: `tank` + `pet` were dropped (the name carries both, and repeating a token across name/field wastes the 100-char pool), and the reclaimed space went to `aquarium` (powers *aquarium pet* 27/20, *aquarium game*, *virtual/cartoon aquarium*) + `steps` (keeps *step tracker* 16/12 reachable now that the name no longer says "Step"). Earlier swaps folded in: `widget` — Pixfin's killer feature, unlocks *widget pet* 25/19 — replaced the dead `pedometer` (a 90/39 head term); `relax` — the 19/17 *relaxing fish* win + the calm-ambiance field — replaced the generic `daily`. Net: zero token repeats across name + subtitle + field, and every validated term is covered (fish tank · pet fish · aquarium pet · widget pet · hydration tracker · step tracker · relaxing fish · walking pet).*
-  - **Validated difficulty** (popularity / difficulty, US · GB, Apple App Store — AppKittie 2026-06-29): *fish tank* 44/22·42/19 ⭐ best opportunity · *hydration tracker* 43/24·43/22 · *virtual aquarium* 29/20 · *aquarium simulator* 24/20 · *cartoon aquarium* 22/18 · *pet fish* 25/22. High-volume but brutal-difficulty head terms (*aquarium* 92/38, *water tracker* 87/37, *pedometer* 90/39, *habit tracker* 88/40) are reached via cross-field recombination, **not** chased as launch ranking targets.
-  - **Game/cozy-angle sweep** (AppKittie 2026-06-30) — the under-explored game/cozy terms opened genuinely winnable lanes the utility-term set missed: *relaxing fish* **19/17 US** (lowest-difficulty on-theme term found; top results are passive ambiance apps with zero health-hook rivals — drives the new `relax` token) · *fish tank game* **18/21 US · 14/15 GB** (`game`+`tank`+subtitle "fish" recombine into it) · *aquarium game* **29/25 US · 25/17 GB** (Aquarium Land leads but with ~42k GB reviews vs ~297k US — far more beatable in GB; secondary target, not a headline) · *walking pet* **22/27 US** (closest term to the step-creature mechanic; rivals all tiny + difficulty inflated by dog-walking *services*, not true competitors — a sleeper). **Avoid as ranking targets** (positioning copy only): *cozy game* **38/47** (mega-franchise wall — "cozy" stays brand voice, never a keyword bet) · *water reminder* **82/35** (highest demand in the sweep but brutal; the existing *hydration tracker* 43/24 is the easier wedge into the same intent). **GB is the softer launch wedge** — the whole aquarium-game cluster runs ~17 difficulty in GB vs ~21–25 US, so expect easier GB ranking than the raw popularity numbers imply; prioritize *aquarium game* / *fish tank game* in GB metadata.
-  - **Cross-market extension to CA · AU · IE** (AppKittie follow-up, 2026-06-30; popularity / difficulty per market, Apple App Store) — the proven terms rank **easier in every other English market than in the US**, with AU and IE softest of all (lowest-difficulty cell per row in **bold**):
-
-    | Term | US | GB | CA | AU | IE |
-    |---|---|---|---|---|---|
-    | *fish tank* | 44/22 | 42/19 | 40/19 | 37/**16** | 35/17 |
-    | *relaxing fish* | 19/17 | — | 16/10 | 14/9 | 11/**6** |
-    | *fish tank game* | 18/21 | 14/15 | 15/14 | 14/10 | 10/**9** |
-    | *aquarium game* | 29/25 | 25/17 | 28/18 | 26/17 | 22/**15** |
-    | *hydration tracker* | 43/24 | 43/22 | 24/**17** | 34/19 | 44/23 |
-    | *walking pet* | 22/27 | — | 20/13 | 24/13 | 23/**11** |
-
-    Three takeaways: (1) **AU + IE are the softest English markets** across the whole aquarium/cozy cluster — *relaxing fish* falls to **9 (AU) / 6 (IE)** difficulty and *aquarium game* to **15 (IE)**, both well under US — extending the GB-softer-wedge note to *AU/IE-softer-still*; treat them as the first organic-expansion markets (per *Markets* above). (2) ***hydration tracker* is the exception** — it does **not** soften abroad (IE 44/23 ≈ US/GB; only CA is easy at 24/17), so water-tracking demand is a US/GB/IE strength, not a soft-market lane. (3) ***walking pet* is a sleeper in every market** (difficulty 11–13 in CA/AU/IE vs 27 US) — its difficulty is inflated only by dog-walking *services*, and a real cluster of tiny step-creature pet apps (`Walkmon`, `MochiStep`, `Stepets`, `Mochi Walk`, `Pawcer`, `StepDog`) confirms it as a nascent micro-category with no dominant player; it is the closest term to Pixfin's step-creature mechanic and worth watching as the §6 walking-pet lane matures.
-  - **Two more cozy/game terms checked (US), both off-target as ranking goals** (AppKittie follow-up, 2026-06-30): *relaxing aquarium* **19/16** is a genuine low-difficulty cozy lane that reinforces the `relax` token alongside *relaxing fish*; but *idle aquarium* **28/19** sits in the entrenched idle-*tycoon* genre (`Aquarium Land` ~297k reviews, `Terrarium: Garden Idle` ~262k) and *pet game* **67/60** is a mega-franchise head term (`Cats&Soup`, `My Talking Angela`/`Tom`, `Cat Game` — 170k–365k reviews each). Both confirm Pixfin must **avoid the "idle" and generic "pet game" framings** — they name different genres with brutal incumbents; hold the cozy-creature-habit framing instead.
-  - **Companion-forward terms — can Pixfin lead with the *creature* and still rank? Yes** (AppKittie follow-up, 2026-06-30; pop / difficulty). Tests whether a creature/companion-led title (the way the cozy leaders do — Finch "Self-Care **Pet**," Poco "your **pet**") stays rank-viable instead of the metric-led "Step Tracker":
-    - ***aquarium pet*** — **27/20 US · 21/12 GB** ✅ best fit: reachable, on-biome *and* companion-framed; results are genuinely aquarium-*pet* apps (Jellyfish Aquarium Pet Game, Virtual Pet Beluga, My Pet Aquarium).
-    - ***widget pet*** — **35/25 US · 32/19 GB** ✅ strong: reachable, and it leverages Pixfin's killer feature (the widget, §3.1) — results are Pixfin's exact neighbourhood (Pixel Pals, "Self-care pet widget," Mochi Pets, *Finch ranks here*, even `bigsmall – Fish. Cat. Widget.`). **Applied: `widget` now replaces `pedometer` in the keyword field above** (no token previously carried the word), unlocking *widget pet* + *pet widget* + *aquarium widget* at reachable difficulty; `pedometer` was a brutal 90/39 head term that never recombined into a launch-winnable phrase.
-    - ***pet fish*** **25/22 US** (already covered via `pet` + subtitle "fish") stays the reachable fish-companion variant; ***fish pet*** is the *harder* word order (**32/43 US** — pulled up by big pet-game franchises), so don't optimise the title for that order.
-    - ***virtual pet*** **91/48 US · 83/36 GB** — enormous demand but mega-franchise-walled (My Tamagotchi Forever, Widgetable ~373k reviews, My Talking Angela); keep it a recombination token (`virtual` + `pet` already cover it), never a headline.
-    - ***self care pet*** **28/19 US** — reachable **but a positioning trap**: it is Finch's owned fortress (~720k reviews + dozens of dedicated "Self-Care Pet" clones) *and* a mental-health / mood genre Pixfin is not in (steps + water fitness ≠ self-care). **Avoid** — don't borrow the "self care" framing; anchor the pet hook to Pixfin's real biome/feature (*aquarium pet* / *widget pet*) instead.
-    - **Conclusion — closes the keyword-vs-positioning tension:** a **companion-forward title/subtitle is rank-viable**, so Pixfin can lead with the creature the way the cozy leaders do *without* losing discoverability — by anchoring on *aquarium pet* + *widget pet* (not the generic *virtual pet* or off-genre *self care pet*). **Decide the title up front — it cannot be A/B-tested.** Apple's Product Page Optimization split-tests only the icon, screenshots, and preview video, **not** the app name / subtitle / keywords (those are metadata: change-and-measure on a later update, never a live split test). The locked pick is in the *App name* + *Subtitle* bullets above — **`Pixfin: Fish Tank Pet Tracker`** + **`Walk & Drink Water, Grow Fish`** — which keeps *fish tank* (44/22) while leading the name with the companion (*Pet*). What you **do** A/B at launch (via PPO) is the *visual* positioning hook — companion-led screenshots (e.g. `A pet fish that grows with you`) vs metric-led (`walk + drink water → grow your aquarium`) — which is where the conversion lift actually lives. The `widget` token was added to the keyword field regardless (done).
-  - The description is **not** indexed for App Store search (unlike Google Play) — it is conversion copy only, so it is not keyword real estate here.
-  - "sleep tracker" returns to the field when the v1.1 sleep metric ships (§1 phasing); it is out of the v1.0 set.
-- **Categories:** Health & Fitness (primary), Lifestyle (secondary)
-
-### Pre-launch checklist
-- [ ] Trademark search (USPTO + UK IPO + EUIPO)
-- [ ] Domain acquisition (pixfin.com / pixfin.app / getpixfin.com)
-- [ ] Social handle reservation (`@pixfin` on TikTok, IG, X, YouTube)
-- [ ] App Store Connect setup
-- [ ] TestFlight beta with 20-50 users (iOS dev community)
-- [ ] First TikTok content batch ready (5 videos pre-launch)
-
----
-
-## 8. Out-of-scope for v1
+## 7. Out-of-scope for v1
 
 To keep scope honest, these are explicit non-goals:
 
@@ -950,7 +844,7 @@ To keep scope honest, these are explicit non-goals:
 
 ---
 
-## 9. Source attribution
+## 8. Source attribution
 
 Every feature in this spec traces back to one of:
 
@@ -958,12 +852,13 @@ Every feature in this spec traces back to one of:
 - **Drink Water Aquarium review mining** — 50 US reviews via AppKittie `get_app_reviews` (2026-04-25 session)
 - **AppKittie keyword difficulty research** — US + GB markets, 10 keywords each (2026-04-25 session)
 - **AppKittie category exploration** — Health & Fitness, Lifestyle, Productivity, Sports, Utilities (2026-04-25 session)
-- **ASO + competitor refresh** — AppKittie keyword-difficulty sweep (20 terms × US + GB) + `get_app_detail` on PixelPot & DWA (2026-06-29 session); feeds the §7 metadata + the §1 competitive framing
+- **ASO + competitor refresh** — AppKittie keyword-difficulty sweep (20 terms × US + GB) + `get_app_detail` on PixelPot & DWA (2026-06-29 session); feeds the Marketing §1 metadata + the §1 competitive framing
 - **Competitor review refresh** — 200 PixelPot (JP) + 117 DWA (US) reviews via Apple's public RSS customer-reviews feed (2026-06-29 session); AppKittie `get_app_reviews` was non-functional, RSS used as the fallback. Feeds the §6 strengthenings (items 2, 3) + the 2026-06-29 additions (items 11–15) + the design cautions
-- **Competitive + market-intel sweep** — AppKittie `search_apps` discovery (24 apps across 5 tiers) + `get_app_detail` deep-dives on 8 competitors + `get_keyword_difficulty` game/cozy sweep (US + GB) + `search_ads` audit (2026-06-30 session); surfaced **GO Club: Steps + Water** as the key benchmark rival, confirmed the three-pillar intersection is unclaimed, and produced the §7 game/cozy keyword finds. Feeds the §1 competitive framing + §7 metadata. *(Run sequentially — the AppKittie server rate-limits parallel-burst requests.)*
-- **UA audit + cozy-leader teardown + cross-market keywords** — AppKittie `search_ads` ad-library scan on GO Club / Wokamon / Aquarium Land (all zero indexed paid ads), `get_app_detail` teardowns of `Finch: Self-Care Pet` + `Poco`, and `get_keyword_difficulty` across **CA · AU · IE** (6 proven terms each) plus 3 new US cozy/game terms, and a **~200-review Apple-RSS mining of GO Club** (its design-praise / paywalled-widget-resentment / creature-gap-demand themes + an inferred growth curve, since AppKittie's historicals + creator-roster tools are not exposed in this MCP connection) — all 2026-06-30 follow-up session. Confirms the lane is won organically by every scaling player, surfaces the free-widget/free-watch wedge, and feeds the §1 UA + teardown + GO-Club-review framing and the §7 cross-market keyword matrix + share-artifact funnel. *(Run sequentially — the AppKittie server rate-limits parallel-burst requests.)*
+- **Competitive + market-intel sweep** — AppKittie `search_apps` discovery (24 apps across 5 tiers) + `get_app_detail` deep-dives on 8 competitors + `get_keyword_difficulty` game/cozy sweep (US + GB) + `search_ads` audit (2026-06-30 session); surfaced **GO Club: Steps + Water** as the key benchmark rival, confirmed the three-pillar intersection is unclaimed, and produced the Marketing §1 game/cozy keyword finds. Feeds the §1 competitive framing + Marketing §1 metadata. *(Run sequentially — the AppKittie server rate-limits parallel-burst requests.)*
+- **UA audit + cozy-leader teardown + cross-market keywords** — AppKittie `search_ads` ad-library scan on GO Club / Wokamon / Aquarium Land (all zero indexed paid ads), `get_app_detail` teardowns of `Finch: Self-Care Pet` + `Poco`, and `get_keyword_difficulty` across **CA · AU · IE** (6 proven terms each) plus 3 new US cozy/game terms, and a **~200-review Apple-RSS mining of GO Club** (its design-praise / paywalled-widget-resentment / creature-gap-demand themes + an inferred growth curve, since AppKittie's historicals + creator-roster tools are not exposed in this MCP connection) — all 2026-06-30 follow-up session. Confirms the lane is won organically by every scaling player, surfaces the free-widget/free-watch wedge, and feeds the §1 UA + teardown + GO-Club-review framing and the Marketing §1 cross-market keyword matrix + share-artifact funnel. *(Run sequentially — the AppKittie server rate-limits parallel-burst requests.)*
 - **New-entrant scan** — AppKittie `search_apps` over 2026 releases across the aquarium / step-creature / steps+water lanes (sorted by growth) + a `get_app_detail` profile of `Fish Steps` (2026-06-30 follow-up). Confirms the 2026 aquarium flood is hobbyist tank-trackers, the "steps → creature" micro-category is exploding but steps-only / no-aquarium, and the closest convergence (`Fish Steps`) is a punishment-based, stalled solo project — the three-pillar moat is intact. Feeds the §1 new-entrant framing.
-- **Companion-forward keyword check** — `get_keyword_difficulty` on *aquarium pet*, *widget pet*, *virtual pet*, *fish pet*, *self care pet* (US + GB, 2026-06-30 follow-up), testing whether a creature-led title can rank instead of the metric-led one. Found *aquarium pet* (27/20 US) and *widget pet* (35/25 US) reachable and on-brand, *virtual pet* mega-franchise-walled, *self care pet* an off-genre trap — and surfaced the missing `widget` keyword token. Feeds the §7 ASO companion-forward bullet.
+- **Companion-forward keyword check** — `get_keyword_difficulty` on *aquarium pet*, *widget pet*, *virtual pet*, *fish pet*, *self care pet* (US + GB, 2026-06-30 follow-up), testing whether a creature-led title can rank instead of the metric-led one. Found *aquarium pet* (27/20 US) and *widget pet* (35/25 US) reachable and on-brand, *virtual pet* mega-franchise-walled, *self care pet* an off-genre trap — and surfaced the missing `widget` keyword token. Feeds the Marketing §1 ASO companion-forward bullet.
+- **Marketing creative + competitive watch** — AppKittie `search_apps` / `search_ads` + `get_ad_detail` / `get_app_detail` sweep (2026-06-30 follow-up) → the ad-creative hook bank (Marketing §2) plus the GO Club store/pricing/growth teardown, the companion-advertising-wave scan, and the aquarium-lane scan (Marketing §3). Confirmed GO Club's live price A/B and paywall-flip growth curve from `get_app_detail` deltas. *(MCP `get_app_reviews` still broken — the appId-forwarding bug; `list_creators` / `list_organic_content` / `get_app_historicals` not exposed via this MCP — creator + time-series work stays in the AppKittie web app. Run AppKittie calls sequentially — the server rate-limits parallel bursts.)*
 
 This document should be updated as new research lands or assumptions get tested in TestFlight beta.
 
@@ -1127,8 +1022,8 @@ The SKScene reads the latest TCA state via a `WeakStoreReference` and updates no
 - **Per-feature catalogs live inside their feature target as `Sources/<Feature>/Resources/Localizable.xcstrings`** (every feature target owns a file with the same name — they don't conflict because each is namespaced by its target's `Bundle.module`). Each feature target declares its catalog as a `.process` resource in `Package.swift`. Default to the global catalog at the app target level until a feature's strings clearly belong to it alone. Naming the file `Localizable.xcstrings` matches SwiftUI's default `tableName: nil` lookup, so call sites can stay terse: `Text("Some.Key", bundle: .module)` works without a `tableName:` argument.
 - All user-facing strings flow through `String(localized:)` (Swift) or `LocalizedStringKey` (SwiftUI) — Xcode auto-extracts keys into the catalog on each build
 - **Pluralization handled natively** by String Catalog plural variations (e.g., "1 creature" vs "2 creatures"). No `.stringsdict` files.
-- **Default + only language at launch:** English (en-US). Other languages fall back automatically with no rating penalty (per Features §7).
-- **Future locale additions** (Spanish / Portuguese / Japanese — triggers in Features §7) ship via standard Xcode `.xliff` export → human translator → `.xliff` import. No third-party translation SDK in v1.
+- **Default + only language at launch:** English (en-US). Other languages fall back automatically with no rating penalty (per Marketing §1).
+- **Future locale additions** (Spanish / Portuguese / Japanese — triggers in Marketing §1) ship via standard Xcode `.xliff` export → human translator → `.xliff` import. No third-party translation SDK in v1.
 - **Strict rule (enforced from day one):** zero hardcoded user-facing strings in code. Every string runs through the catalog even while only English is supported. SwiftLint custom rule flags any literal `String` passed to `Text(_:)`, `Label(_:)`, alert titles, etc. that's not a `LocalizedStringKey`. Prevents painful retrofitting when locales are added.
 
 ### 3.4 Light + dark mode
@@ -2612,7 +2507,7 @@ case .path(.element(let id, action: .themePicker(.delegate(.subscribePromptTappe
 
 ## 8. The `RootFeature` pattern (gating, not tabs)
 
-Above `AppFeature` sits a `RootFeature` whose only job is to decide which screen the app is showing right now — `onboarding` or `app`. There is no login screen because Pixfin has no auth (per Features §8).
+Above `AppFeature` sits a `RootFeature` whose only job is to decide which screen the app is showing right now — `onboarding` or `app`. There is no login screen because Pixfin has no auth (per Features §7).
 
 State is a **struct holding a `@Shared` gate flag plus a `screen: Screen` case-pathable enum**. The flag (`hasSeenOnboarding`) lives in `State` rather than at the reducer level so the persistence-derived value stays in the place TCA's tools (`TestStore`, observation, snapshots) already track. The screen enum holds the live child state for whichever flow is mounted.
 
@@ -3726,3 +3621,161 @@ If you find an existing Markdown citation in code, delete it or replace it with 
 ## 18. Maintenance
 
 This guide is the source of truth for TCA conventions in Pixfin. Update it whenever a convention changes — don't let the codebase drift from this document, or vice versa.
+
+---
+
+# Part IV: Marketing
+
+> How Pixfin gets found and chosen: the launch plan, the creative/messaging system, and the live competitive-marketing watch. Section numbering restarts here as in every part. **§1 Launch strategy was previously Features §7**; the Features §1 *Strategic context* that justifies the product (the copy-with-twist thesis, the three-pillar moat, the dated competitive sweeps) stays in Features as product rationale, cross-linked from here.
+
+---
+
+## 1. Launch strategy
+
+### Markets
+
+| Dimension | Decision |
+|---|---|
+| **App Store availability** | Worldwide — all countries except **China mainland** (deliberately excluded to avoid stricter content review, ICP filing, and PIPL compliance burden) |
+| **Active marketing markets** | US (primary) + GB (secondary) — both validated for "virtual aquarium" demand at popularity ~28 |
+| **UI / content localization** | English (en-US) only at launch. Non-English users fall back to English without a rating penalty (no advertising in their markets) |
+| **App Store metadata language** | English (en-US) only — keyword research is already done for US + GB |
+| **Privacy compliance** | Worldwide-ready via UMP consent (EEA / UK), CCPA (US), and a globally-applicable privacy policy. No additional legal work needed to accept installs from other regions. |
+| **Future localization triggers** | Add Spanish if US Hispanic + LatAm organic installs cross 10% of the base; Portuguese if Brazil >5%; Japanese if Japan >5% (PixelPot's home market — likely strong organic). Decide post-launch with real data. |
+
+US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syria — App Store Connect handles this, no manual config required.
+
+**Why worldwide instead of US/GB-only:** distribution scope is independent of marketing scope. The marginal cost of accepting installs from other regions is zero (CloudKit, HealthKit, StoreKit all work globally; the privacy policy covers the legal surface; with no ad-network SDKs in the stack there is no UMP / GDPR consent flow to maintain). PixelPot launched in JP with English-only UI and reached global organic virality — same playbook applies here.
+
+**Cross-market keyword softness (AppKittie follow-up, 2026-06-30):** the proven aquarium/cozy terms rank *materially easier* in CA, AU, and IE than in the US, and at or below GB difficulty — so the *ASO metadata* "GB is the softer launch wedge" finding generalizes: **AU and IE are softer still** (full per-market matrix below). This does **not** change the US-primary / GB-secondary *marketing* decision, but it flags **AU + IE** — both English, both already inside the worldwide-availability set — as the natural first **organic-expansion** markets if early installs cluster there. (The one term that does *not* soften abroad is *hydration tracker* — IE is as hard as the US.)
+
+### Distribution channel
+- **Organic TikTok/Instagram** — PixelPot's proven channel ($0 ad spend → $173k MRR)
+- 5-second loop content: tank growth time-lapses, milestone moments, widget reveal videos
+- Position as "Tamagotchi for adults" / "your aquarium grows when you're healthy"
+- **Share-artifact funnel (from the Features §1 Finch + Poco teardowns):** the proven cozy-leader pattern is *each milestone becomes a captioned, collectible, shareable card* — Poco's AI "memory cards" ("your year, frame by frame… the thing you'll show someone"), Finch's pet adventures. Pixfin's Features §3.9 creature portrait card + completed-tank screen + gallery roster **are** that artifact — design the share render as the deliberate show-off surface, and make the Features §3.7.1 "open the app and your creature is somewhere new" journey moment a hero share clip.
+- **Lead with the emotional reframe, not the metric** — Finch ($1.01M/mo) opens every store asset with "self-care finally feels rewarding," never "we track steps + water." Pixfin's listing + creatives lead with the creature-attachment + collection loop (per Features §1), echoing the same move.
+- **Owned community + listing social proof** — Finch's "Finch Fam" (Discord + TikTok @finchcare) is an organic engine, and both Finch and PixelPot embed user review quotes directly in the listing copy. Treat the social-handle reservation as a community hub to seed, not just defensive registration, and fold review quotes into the App Store description once TestFlight produces them.
+
+### Influencer / creator outreach targets
+
+> Starter target list from the **2026-06-29 creator research** (AppKittie Creator & Influencer Tracker, driven via the web app, cross-checked with TikTok-hashtag discovery). These are real creators who posted videos about *comparable* apps — Finch (cozy self-care pet), Habitica (gamified habit RPG), Cal AI (health) — i.e. their audiences are Pixfin's buyers. **Method note:** AppKittie's per-app "100 creators" headline is mostly name-collision noise (bakeries, newspapers); the genuine signal is each app's `app_creators` (the "Social Videos" — creators with real app hashtags + video links). Handles are a research snapshot — re-verify each creator's current niche, follower count, and engagement before outreach.
+
+**Tier 1 — best fit (cozy self-care + gamified habits = Pixfin's exact lane):**
+
+| Creator | Platform | Angle / why relevant | Status |
+|---|---|---|---|
+| [@renduh](https://www.tiktok.com/@renduh) | TikTok | Official **#FinchPartner** — already runs paid cozy-self-care-app collabs | ⭐ warmest lead (proven app collaborator) |
+| [@myadhdcounselor](https://www.instagram.com/myadhdcounselor) | Instagram | "ADHD-Friendly Apps" review series (featured Habitica) | ⭐ gamified habits for ADHD = Pixfin's core hook |
+| [@itsmekirsti](https://www.instagram.com/itsmekirsti) | Instagram | "I have ADHD and my hyperfixation is productivity trackers" | ⭐ exact audience |
+| [@joecheeplays](https://www.tiktok.com/@joecheeplays) | TikTok | "Gamify your life with…" | gamification reviewer |
+| [@notionwithsafa](https://www.instagram.com/notionwithsafa) | Instagram | "Tracking your daily habits has never been so fun" | habit-tracking creator |
+| [@sapphicserendipity](https://www.tiktok.com/@sapphicserendipity) | TikTok | 2-year devoted Finch user (organic testimonial) | authentic micro-advocate |
+| [@evelinadavlieva](https://www.instagram.com/evelinadavlieva) | Instagram | med-student studying + habit apps | student/wellness |
+| [@sophisticat.sophi](https://www.instagram.com/sophisticat.sophi) | Instagram | "apps that helped me" roundups | wellness-app reviewer |
+| [@mentalica.io](https://www.instagram.com/mentalica.io) | Instagram | digital mental-health / wellness apps | wellness-app reviewer |
+
+**Finch community micro-creators (TikTok)** — small but make exactly the cozy-habit-app content Pixfin needs (friend-code / challenge videos): [@danimari0318](https://www.tiktok.com/@danimari0318), [@a.rainbow10](https://www.tiktok.com/@a.rainbow10), [@four_leaf_444](https://www.tiktok.com/@four_leaf_444), [@yeti21438](https://www.tiktok.com/@yeti21438).
+
+**Tier 2 — health-adjacent, proven app partners (broader, off-vibe — lower priority):** from Cal AI's roster; audience is diet/gym rather than cozy, but these are *proven paid app collaborators*:
+
+- [@giannattaylor](https://www.tiktok.com/@giannattaylor) (TikTok) — `#calaipartner` running her own promo code → does app deals
+- [@kaylamanousselis](https://www.tiktok.com/@kaylamanousselis) (TikTok) — Cal AI partner
+- [@piperrockelle](https://www.tiktok.com/@piperrockelle) (TikTok) — Cal AI partner, but a mega teen-influencer → likely too big/expensive; **not recommended** for a cozy launch
+- Broader Cal AI pool (gym/diet vibe, weaker fit): @patinprogress, @only_me_ashleymariee, @tivneetkaurr, @freddie.harrison05, @codewithdannie
+
+**Hashtag-discovery map** — AppKittie tracks **zero** creators for the cute/cozy games closest to Pixfin's *look* (AbyssRium, Walkr, Pikmin Bloom, Plant Nanny, Forest, Stoic, Fabulous all returned 0), so that cohort lives only on TikTok directly. Mine these:
+
+- TikTok hashtags/topics: `#selfcareapp` · `#cozyapp` · `#habittracker` · `#adhdapps` · `#watertracker` · `#widgetpet` · `#cozygames`
+- Study the brand account [@finchcare](https://www.tiktok.com/@finchcare) and the creators who duet/stitch it — that network is the target pool
+- Curated source: [Feedspot — Top Health & Fitness TikTok influencers](https://creators.feedspot.com/health_and_fitness_tiktok_influencers/)
+
+**Outreach guidance:**
+
+1. **Lead with the #Partner creators** (@renduh, @giannattaylor) — they already monetize app collabs, so they respond to a brief.
+2. **Prioritize micro-creators (10K–100K)** over mega — higher engagement, far cheaper, and authenticity matters more than raw reach for a cozy app.
+3. **Seed your own content first** — creators in this niche historically attach to *free novelty* (per the Features §1 JP indie-aquarium pattern), so offer each a free Lifetime tier + a unique creator code rather than expecting organic pickup. This pairs with the Features §4 ad-free / no-paid-acquisition stance: the budget goes to creator seeding, not Meta/Google ads.
+
+### ASO metadata
+- **App name (App Store title field, ≤30 chars) — LOCKED:** `Pixfin: Fish Tank Pet Tracker` (29 chars). Reconciles keyword reach with the Features §1 *lead-with-the-creature* principle: it keeps the single highest-value winnable term *fish tank* (44/22), swaps the metric word "Step" for the companion word **Pet** (recombining into *pet fish* 25/22, *pet tracker*, *tank pet*), and keeps *Tracker* for utility-intent discovery — structurally mirroring Finch's `Self-Care Pet` (category word + **Pet**), where the old `…Step Tracker` led with the metric. The steps/water wedge against Drink Water Aquarium lives in the subtitle. **Token-dedup applied** to the keyword field below: `tank` + `pet` removed (the name now carries both — repeating a token across name/field wastes the 100-char pool), `aquarium` + `steps` added in their place. *Keyword-maximalist fallback considered and rejected:* `Pixfin: Fish Tank Step Tracker` (30 chars) keeps both *fish tank* and *step tracker* but is metric-led with no companion hook — the companion hook and the Features §1 lead-with-the-creature finding won. *(Both supersede the original `Pixfin: Aquarium Step Tracker`: "fish tank" 44/22 beats "aquarium" 92/38 on winnability.)*
+- **Subtitle (≤30 chars) — LOCKED (unchanged):** `Walk & Drink Water, Grow Fish` (29 chars) — keep it. With the companion hook now carried by the **name** (Pet), the subtitle stays keyword-rich: it holds the dual-metric wedge against Drink Water Aquarium (*walk* = the step axis DWA lacks; *drink water*) plus the TikTok hook, and recombines *walk*→*walking pet* (22/27). The pure-attachment line `A pet fish that grows with you` (30 chars) carries no metric tokens, so it is the **screenshot / PPO hook**, not the indexed subtitle (see the ASO conclusion below — the title is *decided*, the visual hook is what's A/B-tested).
+- **Keyword field (100-char limit, comma-separated, **no spaces**, **distinct tokens only** — never repeating a title/subtitle word, since the App Store indexes title + subtitle + keyword field as one pool and recombines tokens into phrases):**
+  - `hydration,virtual,cartoon,simulator,aquarium,game,habit,reminder,widget,steps,counter,goldfish,relax` (100 chars) — *deduped against the locked name `Pixfin: Fish Tank Pet Tracker`: `tank` + `pet` were dropped (the name carries both, and repeating a token across name/field wastes the 100-char pool), and the reclaimed space went to `aquarium` (powers *aquarium pet* 27/20, *aquarium game*, *virtual/cartoon aquarium*) + `steps` (keeps *step tracker* 16/12 reachable now that the name no longer says "Step"). Earlier swaps folded in: `widget` — Pixfin's killer feature, unlocks *widget pet* 25/19 — replaced the dead `pedometer` (a 90/39 head term); `relax` — the 19/17 *relaxing fish* win + the calm-ambiance field — replaced the generic `daily`. Net: zero token repeats across name + subtitle + field, and every validated term is covered (fish tank · pet fish · aquarium pet · widget pet · hydration tracker · step tracker · relaxing fish · walking pet).*
+  - **Validated difficulty** (popularity / difficulty, US · GB, Apple App Store — AppKittie 2026-06-29): *fish tank* 44/22·42/19 ⭐ best opportunity · *hydration tracker* 43/24·43/22 · *virtual aquarium* 29/20 · *aquarium simulator* 24/20 · *cartoon aquarium* 22/18 · *pet fish* 25/22. High-volume but brutal-difficulty head terms (*aquarium* 92/38, *water tracker* 87/37, *pedometer* 90/39, *habit tracker* 88/40) are reached via cross-field recombination, **not** chased as launch ranking targets.
+  - **Game/cozy-angle sweep** (AppKittie 2026-06-30) — the under-explored game/cozy terms opened genuinely winnable lanes the utility-term set missed: *relaxing fish* **19/17 US** (lowest-difficulty on-theme term found; top results are passive ambiance apps with zero health-hook rivals — drives the new `relax` token) · *fish tank game* **18/21 US · 14/15 GB** (`game`+`tank`+subtitle "fish" recombine into it) · *aquarium game* **29/25 US · 25/17 GB** (Aquarium Land leads but with ~42k GB reviews vs ~297k US — far more beatable in GB; secondary target, not a headline) · *walking pet* **22/27 US** (closest term to the step-creature mechanic; rivals all tiny + difficulty inflated by dog-walking *services*, not true competitors — a sleeper). **Avoid as ranking targets** (positioning copy only): *cozy game* **38/47** (mega-franchise wall — "cozy" stays brand voice, never a keyword bet) · *water reminder* **82/35** (highest demand in the sweep but brutal; the existing *hydration tracker* 43/24 is the easier wedge into the same intent). **GB is the softer launch wedge** — the whole aquarium-game cluster runs ~17 difficulty in GB vs ~21–25 US, so expect easier GB ranking than the raw popularity numbers imply; prioritize *aquarium game* / *fish tank game* in GB metadata.
+  - **Cross-market extension to CA · AU · IE** (AppKittie follow-up, 2026-06-30; popularity / difficulty per market, Apple App Store) — the proven terms rank **easier in every other English market than in the US**, with AU and IE softest of all (lowest-difficulty cell per row in **bold**):
+
+    | Term | US | GB | CA | AU | IE |
+    |---|---|---|---|---|---|
+    | *fish tank* | 44/22 | 42/19 | 40/19 | 37/**16** | 35/17 |
+    | *relaxing fish* | 19/17 | — | 16/10 | 14/9 | 11/**6** |
+    | *fish tank game* | 18/21 | 14/15 | 15/14 | 14/10 | 10/**9** |
+    | *aquarium game* | 29/25 | 25/17 | 28/18 | 26/17 | 22/**15** |
+    | *hydration tracker* | 43/24 | 43/22 | 24/**17** | 34/19 | 44/23 |
+    | *walking pet* | 22/27 | — | 20/13 | 24/13 | 23/**11** |
+
+    Three takeaways: (1) **AU + IE are the softest English markets** across the whole aquarium/cozy cluster — *relaxing fish* falls to **9 (AU) / 6 (IE)** difficulty and *aquarium game* to **15 (IE)**, both well under US — extending the GB-softer-wedge note to *AU/IE-softer-still*; treat them as the first organic-expansion markets (per *Markets* above). (2) ***hydration tracker* is the exception** — it does **not** soften abroad (IE 44/23 ≈ US/GB; only CA is easy at 24/17), so water-tracking demand is a US/GB/IE strength, not a soft-market lane. (3) ***walking pet* is a sleeper in every market** (difficulty 11–13 in CA/AU/IE vs 27 US) — its difficulty is inflated only by dog-walking *services*, and a real cluster of tiny step-creature pet apps (`Walkmon`, `MochiStep`, `Stepets`, `Mochi Walk`, `Pawcer`, `StepDog`) confirms it as a nascent micro-category with no dominant player; it is the closest term to Pixfin's step-creature mechanic and worth watching as the Features §6 walking-pet lane matures.
+  - **Two more cozy/game terms checked (US), both off-target as ranking goals** (AppKittie follow-up, 2026-06-30): *relaxing aquarium* **19/16** is a genuine low-difficulty cozy lane that reinforces the `relax` token alongside *relaxing fish*; but *idle aquarium* **28/19** sits in the entrenched idle-*tycoon* genre (`Aquarium Land` ~297k reviews, `Terrarium: Garden Idle` ~262k) and *pet game* **67/60** is a mega-franchise head term (`Cats&Soup`, `My Talking Angela`/`Tom`, `Cat Game` — 170k–365k reviews each). Both confirm Pixfin must **avoid the "idle" and generic "pet game" framings** — they name different genres with brutal incumbents; hold the cozy-creature-habit framing instead.
+  - **Companion-forward terms — can Pixfin lead with the *creature* and still rank? Yes** (AppKittie follow-up, 2026-06-30; pop / difficulty). Tests whether a creature/companion-led title (the way the cozy leaders do — Finch "Self-Care **Pet**," Poco "your **pet**") stays rank-viable instead of the metric-led "Step Tracker":
+    - ***aquarium pet*** — **27/20 US · 21/12 GB** ✅ best fit: reachable, on-biome *and* companion-framed; results are genuinely aquarium-*pet* apps (Jellyfish Aquarium Pet Game, Virtual Pet Beluga, My Pet Aquarium).
+    - ***widget pet*** — **35/25 US · 32/19 GB** ✅ strong: reachable, and it leverages Pixfin's killer feature (the widget, Features §3.1) — results are Pixfin's exact neighbourhood (Pixel Pals, "Self-care pet widget," Mochi Pets, *Finch ranks here*, even `bigsmall – Fish. Cat. Widget.`). **Applied: `widget` now replaces `pedometer` in the keyword field above** (no token previously carried the word), unlocking *widget pet* + *pet widget* + *aquarium widget* at reachable difficulty; `pedometer` was a brutal 90/39 head term that never recombined into a launch-winnable phrase.
+    - ***pet fish*** **25/22 US** (already covered via `pet` + subtitle "fish") stays the reachable fish-companion variant; ***fish pet*** is the *harder* word order (**32/43 US** — pulled up by big pet-game franchises), so don't optimise the title for that order.
+    - ***virtual pet*** **91/48 US · 83/36 GB** — enormous demand but mega-franchise-walled (My Tamagotchi Forever, Widgetable ~373k reviews, My Talking Angela); keep it a recombination token (`virtual` + `pet` already cover it), never a headline.
+    - ***self care pet*** **28/19 US** — reachable **but a positioning trap**: it is Finch's owned fortress (~720k reviews + dozens of dedicated "Self-Care Pet" clones) *and* a mental-health / mood genre Pixfin is not in (steps + water fitness ≠ self-care). **Avoid** — don't borrow the "self care" framing; anchor the pet hook to Pixfin's real biome/feature (*aquarium pet* / *widget pet*) instead.
+    - **Conclusion — closes the keyword-vs-positioning tension:** a **companion-forward title/subtitle is rank-viable**, so Pixfin can lead with the creature the way the cozy leaders do *without* losing discoverability — by anchoring on *aquarium pet* + *widget pet* (not the generic *virtual pet* or off-genre *self care pet*). **Decide the title up front — it cannot be A/B-tested.** Apple's Product Page Optimization split-tests only the icon, screenshots, and preview video, **not** the app name / subtitle / keywords (those are metadata: change-and-measure on a later update, never a live split test). The locked pick is in the *App name* + *Subtitle* bullets above — **`Pixfin: Fish Tank Pet Tracker`** + **`Walk & Drink Water, Grow Fish`** — which keeps *fish tank* (44/22) while leading the name with the companion (*Pet*). What you **do** A/B at launch (via PPO) is the *visual* positioning hook — companion-led screenshots (e.g. `A pet fish that grows with you`) vs metric-led (`walk + drink water → grow your aquarium`) — which is where the conversion lift actually lives. The `widget` token was added to the keyword field regardless (done).
+  - The description is **not** indexed for App Store search (unlike Google Play) — it is conversion copy only, so it is not keyword real estate here.
+  - "sleep tracker" returns to the field when the v1.1 sleep metric ships (Features §1 phasing); it is out of the v1.0 set.
+- **Categories:** Health & Fitness (primary), Lifestyle (secondary)
+
+### Pre-launch checklist
+- [ ] Trademark search (USPTO + UK IPO + EUIPO)
+- [ ] Domain acquisition (pixfin.com / pixfin.app / getpixfin.com)
+- [ ] Social handle reservation (`@pixfin` on TikTok, IG, X, YouTube)
+- [ ] App Store Connect setup
+- [ ] TestFlight beta with 20-50 users (iOS dev community)
+- [ ] First TikTok content batch ready (5 videos pre-launch)
+
+---
+
+## 2. Creative strategy & hook bank
+
+> Source: AppKittie `search_ads` creative mining (2026-06-30). Pixfin runs **no paid ads** (Features §4 / §5 principle 6) — these competitor creatives are studied only to direct Pixfin's own organic TikTok/Instagram content (Marketing §1 *Distribution channel*) and its App Store screenshot captions / PPO visual hook (Marketing §1 *ASO metadata*).
+
+**The thesis is competitor-validated.** A calorie tracker, **GlowMate**, is spending on Meta video whose hook *is* a virtual pet — *"Stay on Track with a Virtual Pet / POV: Your virtual pet actually helps you stay on track."* A habit app using a companion **as the ad hook** is exactly Pixfin's bet, now proven by a rival's ad budget. And **Furever — Pet in Heaven** monetizes pure pet-attachment at **~$57k/mo on ~9k downloads** (14 live Meta videos). Crucially, **none pair the companion with a real logged habit *and* an aquarium** — GlowMate is the only one tying a pet to a habit, and it's calories, not steps + water + a maturing fish. The specific synthesis stays open; the *companion-as-hook* approach is de-risked.
+
+**Messaging principle (locked):** every creative leads with **the creature that visibly thrives**, wrapped in a **no-stress / no-guesswork** reframe — never the metric, the number, or a quota. It's the Finch move (Features §1) applied to a collectible fish.
+
+**Hook bank** (competitor verbatim, currently-running ads → Pixfin adaptation):
+
+| Pattern | Competitor verbatim (live ad) | Pixfin adaptation |
+|---|---|---|
+| POV + habit-payoff | *"POV: Your virtual pet actually helps you stay on track."* (GlowMate) | *"POV: your fish only grows when you actually move and drink water."* |
+| "Meet your…" + Tamagotchi anchor | *"Meet your virtual Furbaby"* · *"a virtual pet without buying a Tamagotchi"* (Furever) | *"Meet your fish. It grows up when you do."* · *"A pet fish — minus the tank to clean."* |
+| Care-loop / "watch it grow" | *"feed it, play with it, and watch it grow 🐾"* (FurTwo) | *"Walk. Drink water. Watch it grow. 🐾"* |
+| Gentle accountability | *"…checked on the pet today. Did you? 👀"* (FurTwo) | *"Did you walk your fish today? 👀"* — kept light; no streak, no penalty |
+| Myth-bust opener | *"Most hydration apps tell you to drink 8 glasses. Your body doesn't work like that."* (perpHect) | *"Most water apps nag you about 8 glasses. Pixfin just grows a fish."* |
+| No-stress reframe | *"no overthinking, no guesswork"* · *"Consistency is the real glow-up."* (FitExGo) | *"No streaks to lose. No guilt. Just a fish that grows when you do."* |
+
+**Pre-launch 5-video batch** (fills the Marketing §1 checklist item *"First TikTok content batch ready"*): (1) the **POV** hook — open the app after a walk, the fish is somewhere new (the Features §3.7.1 steps→swim→new-environment moment); (2) a **stage-up time-lapse** — hatchling → mature in 5s; (3) the **"Meet your fish" naming** moment; (4) the **completed-tank / gallery-roster show-off card** (the Features §3.9 share artifact); (5) the **widget reveal** — *"it lives on my home screen."* All lead with the creature; the metric is shown, never narrated.
+
+**Do NOT copy** (these collide with Features §5 principle 1 and the count-based, no-per-log-volume model of Features §3.7.1):
+- Grief / death framing (Furever's "Pet in Heaven") and loneliness angles (Buddy: *"a friend to text when you don't know who else to message"*).
+- Grind / shame (*"the honeymoon phase is over," "keep grinding"*) and **streak-lock** (*"Day 2 of 30"*) tropes.
+- Volume / quota targets (*"4 liters minimum," "8 glasses"*) — Pixfin logs the *act*, not the ounces.
+
+---
+
+## 3. Competitive marketing watch (2026-06-30)
+
+**MCP tooling status** (what this watch can and can't pull): AppKittie's MCP exposes `search_apps`, `search_ads` / `get_ad_detail`, `get_app_detail`, and `get_keyword_difficulty`. It does **not** expose `list_creators` / `list_organic_content` (creator/influencer rosters) or `get_app_historicals` (download/revenue time-series) — those live only in the AppKittie web app, so creator discovery for Marketing §1 outreach must be driven there. `get_app_reviews` is **still broken** (the `appId`-forwarding bug from 2026-06-29) — Apple's public RSS feed remains the only review-mining path (Features §6 stewardship note). `batch_keyword_difficulty` is also unreliable; use single `get_keyword_difficulty`.
+
+**GO Club — benchmark-rival teardown (`get_app_detail`).** Three earlier inferences are now **measured, not assumed**:
+- **Screenshot script is stats-led.** Their App Store sequence (by screenshot filename) runs `hero → Steps → stats → hydration → stats2 → Goal → widgets` — a feature tour with **zero creature, zero narrative**. Pixfin's **companion-first** screenshot (frame 1 = the fish, not a chart) is the visible differentiator and the obvious **PPO visual-hook A/B** to run (Marketing §1 *ASO metadata*).
+- **Live price A/B confirmed.** Two ladders running at once — **$3.99 / $19.99 / $99.99** and **$6.99 / $34.99 / $174.99**. Pixfin's **$29.99/yr + $79.99 lifetime sits squarely in the tested band** — pricing (Features §4) validated, not guessed.
+- **Growth curve measured.** `revenue_growth` 30d **+3020%** with 60d/90d **= 0**: GO Club ran **free to compound an audience, then flipped the paywall ~30 days ago** — exactly the sequence Pixfin's free-widget-forever stance sidesteps. DAU/MAU +~260% / 90d, 4.53★, ~$37.5k/mo on ~11k downloads/mo. Studio brand: **@boxbox_club** (boxbox.club) — worth watching for sibling launches.
+
+**Companion-advertising wave (new competitive signal).** A cohort of 2025–26 virtual-pet apps is now **running paid Meta ads** — **Furever** (~$57k/mo, 14 ads), **FurTwo** (couples pet), **GlowMate** (calorie tracker + bolted-on pet), **Buddy**, **PetLive**. The "companion micro-category" Features §1 flagged is now **spending on UA**. Still **none hold Pixfin's three pillars** (aquarium + steps & water + a biologically-maturing, collectible creature) — the moat is intact, but the window is the same one GO Club is scaling into. *(These advertise; the direct aquarium / steps+water rivals — DWA, GO Club, Wokamon, Aquarium Land — still run zero paid ads, so the Features §1 organic-lane finding holds.)*
+
+**Aquarium-lane scan (`search_apps`, growth-sorted).** One breakout: **Goldfish – Aquarium Fish Tank** (Himitsu Lab, JP) — **+226% reviews / 90d, ~275k DL, ~$10k/mo**, a passive cozy aquarium. The rest is the expected hobbyist-utility set plus an **AI fish-ID scanner flood** (PetID, Fish Doc — zero traction). **No gamified steps+water aquarium entrant**, and the steps+water revenue ceiling is still GO Club (the big "steps+water" revenue results are diet/calorie whales, a different lane).
+
+**Keep watching:** (1) the companion-advertising cohort above — if one bolts on an aquarium or a logged habit, the lane tightens; (2) Goldfish – Aquarium Fish Tank's trajectory; (3) the boxbox.club / Arkade portfolio; (4) the *walking pet* micro-category (Features §6). A recurring monthly `search_apps` + `search_ads` sweep is the cheapest way to hold this watch.
