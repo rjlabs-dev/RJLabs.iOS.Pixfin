@@ -542,9 +542,9 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 
 - **Source / inspiration:** PixelPot paywall structure (educational explainer, visual gallery, recommended-tier highlighting) — adapted to Pixfin's subscription-only model from §4.
 - **Screen architecture (top to bottom):**
-  1. **Hero** — bold headline + emotional subhead. Starting copy: *"Your aquarium, customized."* / *"Subscribe to unlock premium themes, journeys, and the full marine roster."*
-  2. **"What's Included?" comparison** — three side-by-side cards (Free / Monthly / Yearly). Each card lists feature inclusions with check / dash icons. Yearly is visually emphasized (gold accent, "Recommended" badge, "7-day free trial" callout).
-  3. **Visual gallery strip** — horizontally scrollable preview tiles: premium theme samples (Tropical Reef, Deep Sea), **journey samples** (per-theme scripted scene-shift previews — see §3.8.1), the expanded paid-tier species roster (octopus, jellyfish, seahorse, giant squid, moray, etc.), and an **advanced-stats** tile (the premium Stats cards — §3.19). **Strongest selling element** — show, don't tell. Inspired by PixelPot's "Pots You Can Create with Gold" photo strip. Journey tiles double as a teaser for future complex-journey content drops (Titanic, kelp forest, etc.) — v1 already ships multiple journeys per theme (three each for Tropical Reef and Deep Sea), so the picker surface is real and the v1.1+ drops slot in without flow changes.
+  1. **Hero** — bold headline + emotional subhead that leads with the *creature-attachment* reframe, never the mechanic (the Finch move, per Marketing §4). Starting copy: *"Self-care that finally feels rewarding."* / *"Grow a fish as you walk and hydrate — then collect every creature you raise."* *(Supersedes the earlier "Your aquarium, customized" / "Subscribe to unlock premium themes, journeys, and the full marine roster", which led with **themes** — the 2026-06-30 monetization benchmark (Marketing §4) says lead with the named-creature **collection**: Pixfin's moat and the cohort's #2 conversion lever, never the metric or the theme catalog.)*
+  2. **"What's Included?" comparison** — three side-by-side cards (Free / Monthly / Yearly). Each card lists feature inclusions with check / dash icons. Yearly is visually emphasized (gold accent, "Recommended" badge, "7-day free trial" callout). **The Free card headlines what stays free *forever* — home-screen widget, Apple Watch app + complications, and iCloud sync** — a deliberate trust-conversion lever: the benchmark rival GO Club nets ~$3.37/download *while paywalling exactly those three surfaces* (its single loudest user complaint, per Marketing §3), so foregrounding "free forever" both converts on trust (Finch's engine) and turns the rival's friction into Pixfin's pitch (per Marketing §4).
+  3. **Visual gallery strip** — horizontally scrollable preview tiles, **ordered to lead with the proven conversion levers** (per Marketing §4): **(1) the expanded paid-tier species roster as the hero tile** (octopus, jellyfish, seahorse, giant squid, moray, etc. — the named-creature collection is Pixfin's moat *and* the cohort's #2 upgrade lever, e.g. DWA's own pitch *"unlock all fish immediately"*), then **(2) premium theme samples** (Tropical Reef, Deep Sea), **(3) journey samples** (per-theme scripted scene-shift previews — see §3.8.1), **(4) an "unlimited gallery" tile** ("keep every creature forever" vs the free 3-cap), and **(5) an advanced-stats** tile (the premium Stats cards — §3.19) as the utility closer. **Strongest selling element** — show, don't tell; inspired by PixelPot's "Pots You Can Create with Gold" photo strip. *(This reorders the earlier themes-first list — the 2026-06-30 benchmark says the collectible-creature roster, not the theme catalog, is the hero.)* Journey tiles double as a teaser for future complex-journey content drops (Titanic, kelp forest, etc.) — v1 already ships multiple journeys per theme (three each for Tropical Reef and Deep Sea), so the picker surface is real and the v1.1+ drops slot in without flow changes.
   4. **Subscription tier cards** (the actual purchase surface):
      - **Yearly $29.99 / yr** — gold-accented border, "Recommended" badge, 7-day free trial callout, primary CTA
      - **Monthly $4.99 / mo** — plain card, secondary CTA
@@ -676,6 +676,7 @@ ABOUT
 - 7-day free trial on yearly reduces commitment friction
 - Below Calm / Headspace ($69.99/yr) — Pixfin is a habit tracker, not therapeutic
 - **Lifetime $79.99** ≈ 2.67× yearly — cheap enough that anti-subscription users still convert, expensive enough that committed users still find yearly the better short-term offer. Sub-$80 stays inside impulse-purchase territory for a habit app.
+- **Benchmarked in-band (2026-06-30 AppKittie sweep — Marketing §4):** across a 10-app cozy/companion/habit cohort, $29.99/yr sits dead-center (above GO Club's $19.99 floor, below Finch's $34.99–$69.99 and DWA's $35.99); $4.99/mo is mid-band (GO Club $3.99–$6.99, Finch $5.99–$9.99); $79.99 lifetime **undercuts the only steps+water lifetime comp** (GO Club tests $99.99–$174.99) while clearing the impulse threshold; 7-day trial is the category standard (Finch + DWA both run 7-day). No price change indicated.
 
 **Apple fee math:** with the Small Business Program (under $1M/yr revenue → 15% fee):
 - Yearly subscribers net **~$25.49** per year
@@ -727,6 +728,7 @@ The single DWA review advocating for lifetime ("strictlyninja") was one data poi
 - ❌ Embed third-party tracking SDKs (no AdMob, no IDFA access, no UMP, no ATT prompt)
 - ❌ Auto-renewing without a one-tap cancellation path in Settings
 - ❌ Themed tank packs as separate IAPs — themes are included in every paid tier (Yearly, Monthly, or Lifetime), simpler messaging, avoids the "Plant Nanny got greedy" trap
+- ❌ **A weekly tier.** Validated against the 2026-06-30 benchmark (Marketing §4): a weekly impulse sub ($3.99–$7.99/wk) appears **only** in the churny AI-pet / consumable-currency apps (Furever, FurTwo, GlowMate) — every cozy-leader Pixfin models (Finch $1.01M/mo, GO Club, DWA) is annual-led with no weekly. Weekly belongs to the friction model Pixfin inverts, so its omission is deliberate, not an oversight.
 
 ### Lifetime tier — included in v1
 
@@ -859,6 +861,7 @@ Every feature in this spec traces back to one of:
 - **New-entrant scan** — AppKittie `search_apps` over 2026 releases across the aquarium / step-creature / steps+water lanes (sorted by growth) + a `get_app_detail` profile of `Fish Steps` (2026-06-30 follow-up). Confirms the 2026 aquarium flood is hobbyist tank-trackers, the "steps → creature" micro-category is exploding but steps-only / no-aquarium, and the closest convergence (`Fish Steps`) is a punishment-based, stalled solo project — the three-pillar moat is intact. Feeds the §1 new-entrant framing.
 - **Companion-forward keyword check** — `get_keyword_difficulty` on *aquarium pet*, *widget pet*, *virtual pet*, *fish pet*, *self care pet* (US + GB, 2026-06-30 follow-up), testing whether a creature-led title can rank instead of the metric-led one. Found *aquarium pet* (27/20 US) and *widget pet* (35/25 US) reachable and on-brand, *virtual pet* mega-franchise-walled, *self care pet* an off-genre trap — and surfaced the missing `widget` keyword token. Feeds the Marketing §1 ASO companion-forward bullet.
 - **Marketing creative + competitive watch** — AppKittie `search_apps` / `search_ads` + `get_ad_detail` / `get_app_detail` sweep (2026-06-30 follow-up) → the ad-creative hook bank (Marketing §2) plus the GO Club store/pricing/growth teardown, the companion-advertising-wave scan, and the aquarium-lane scan (Marketing §3). Confirmed GO Club's live price A/B and paywall-flip growth curve from `get_app_detail` deltas. *(MCP `get_app_reviews` still broken — the appId-forwarding bug; `list_creators` / `list_organic_content` / `get_app_historicals` not exposed via this MCP — creator + time-series work stays in the AppKittie web app. Run AppKittie calls sequentially — the server rate-limits parallel bursts.)*
+- **Monetization intelligence** — AppKittie `get_app_detail` (IAP ladders + gated-feature lists + revenue/downloads) across a 10-app cozy/companion/habit cohort + `search_ads` conversion-copy mining (2026-06-30 follow-up). Produced the pricing/tier benchmark, the revenue-per-download leaderboard, and the premium-feature value-ladder → Marketing §4, the Features §3.16 paywall reorder, and the Features §4 no-weekly-tier decision. *(Run sequentially — the AppKittie server rate-limits parallel bursts.)*
 
 This document should be updated as new research lands or assumptions get tested in TestFlight beta.
 
@@ -3763,6 +3766,15 @@ US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syr
 - Grind / shame (*"the honeymoon phase is over," "keep grinding"*) and **streak-lock** (*"Day 2 of 30"*) tropes.
 - Volume / quota targets (*"4 liters minimum," "8 glasses"*) — Pixfin logs the *act*, not the ounces.
 
+**Creative formats observed (poster-frame teardown).** Viewing the live ad frames — not just their copy — surfaced format lessons the text missed:
+- **Lead frame 1 with the creature, full-bleed.** GlowMate's own ad shows the gap: it opens on its food-scan *utility* and hides the pet in the app icon — the rival validating the habit+pet thesis under-sells the pet visually. Pixfin opens on the fish.
+- **The stage-up time-lapse is Pixfin's unique scroll-stopper** — hatchling→mature in ~5s. Every rival seen is a feed/pet care-loop or an AI-photo pet; *none* show a creature that biologically matures from a real habit, so this payoff has no equivalent in the set.
+- **UGC talking-head + screen-demo is the default format** (GlowMate, Furever); polished product/designed ads (Buddy) read *as ads* and lose.
+- **Targeting-via-set-dressing.** The cozy creatives stage real Tamagotchis, Pop-Mart blind-box shelves, cozy bedrooms, manicured hands (Furever) — the mise-en-scène pre-qualifies the cozy-collector audience. Shoot Pixfin clips the same way.
+- **Tamagotchi nostalgia cold-open** is directly borrowable (Furever opens on a real Tamagotchi) — Pixfin's tank creature is its descendant.
+- **The app icon is a real static-ad surface** — a hero creature on a cozy gradient (FurTwo's heart-pet icon is their static workhorse).
+- **Hard avoids, seen on screen:** sad-animal guilt (PetLive's *"He's totally starving 💀💔"*), visible streak counters (FurTwo), and borrowed IP (FurTwo's Zootopia wallpaper — a legal liability, not a model).
+
 ---
 
 ## 3. Competitive marketing watch (2026-06-30)
@@ -3770,7 +3782,7 @@ US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syr
 **MCP tooling status** (what this watch can and can't pull): AppKittie's MCP exposes `search_apps`, `search_ads` / `get_ad_detail`, `get_app_detail`, and `get_keyword_difficulty`. It does **not** expose `list_creators` / `list_organic_content` (creator/influencer rosters) or `get_app_historicals` (download/revenue time-series) — those live only in the AppKittie web app, so creator discovery for Marketing §1 outreach must be driven there. `get_app_reviews` is **still broken** (the `appId`-forwarding bug from 2026-06-29) — Apple's public RSS feed remains the only review-mining path (Features §6 stewardship note). `batch_keyword_difficulty` is also unreliable; use single `get_keyword_difficulty`.
 
 **GO Club — benchmark-rival teardown (`get_app_detail`).** Three earlier inferences are now **measured, not assumed**:
-- **Screenshot script is stats-led.** Their App Store sequence (by screenshot filename) runs `hero → Steps → stats → hydration → stats2 → Goal → widgets` — a feature tour with **zero creature, zero narrative**. Pixfin's **companion-first** screenshot (frame 1 = the fish, not a chart) is the visible differentiator and the obvious **PPO visual-hook A/B** to run (Marketing §1 *ASO metadata*).
+- **Screenshot strategy: authority-sandwiched, stats-led, creature-less** (verified by viewing the live 9-frame set, not just the filenames). It runs **credibility → features → credibility**: frames 1–2 lead with *App Store Awards 2025 Finalist · Editors' Choice · "Trusted by 100K Users" · press logos*; frames 3–7 are the feature tour (each a bold-lowercase keyword + emoji-pill + one-line subhead on a soft gradient — *step counter / now on your wrist / water reminder / 100% privacy / aesthetic widgets*); frame 8 **embeds a 5-star user review** (the Finch tactic) and frame 9 is a **12-badge Apple-editorial wall**. The hero headline is metric-led — *"steps & hydration made simple"* over a hand-holds-phone stat dashboard — with **no creature anywhere, by structural necessity.** Two reads for Pixfin: (1) a launch-day app **can't replicate that authority wall** (no awards / press / 100K / embedded reviews yet), so Pixfin must win **frame 1 on the maturing creature GO Club structurally can't show** — the companion-vs-metric **PPO A/B** (Marketing §1 *ASO metadata*); (2) **copy their caption grammar** (lowercase keyword + emoji-pill + plain subhead — on-brand for the Liquid-Glass aesthetic), reserve a frame for an **embedded launch review** (per the Marketing §1 review-quote note), and add a **"widget + watch + iCloud sync — all free"** frame as the direct wedge against GO Club's paywalled-widget friction. *(Their hydration frame tracks volume — a Stanley-cup fill, 2.2 L goal — which Pixfin's count-based log deliberately rejects; frame 7's dock even reveals the sibling **BoxBox Club** icon, confirming the boxbox.club portfolio to watch.)*
 - **Live price A/B confirmed.** Two ladders running at once — **$3.99 / $19.99 / $99.99** and **$6.99 / $34.99 / $174.99**. Pixfin's **$29.99/yr + $79.99 lifetime sits squarely in the tested band** — pricing (Features §4) validated, not guessed.
 - **Growth curve measured.** `revenue_growth` 30d **+3020%** with 60d/90d **= 0**: GO Club ran **free to compound an audience, then flipped the paywall ~30 days ago** — exactly the sequence Pixfin's free-widget-forever stance sidesteps. DAU/MAU +~260% / 90d, 4.53★, ~$37.5k/mo on ~11k downloads/mo. Studio brand: **@boxbox_club** (boxbox.club) — worth watching for sibling launches.
 
@@ -3779,3 +3791,68 @@ US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syr
 **Aquarium-lane scan (`search_apps`, growth-sorted).** One breakout: **Goldfish – Aquarium Fish Tank** (Himitsu Lab, JP) — **+226% reviews / 90d, ~275k DL, ~$10k/mo**, a passive cozy aquarium. The rest is the expected hobbyist-utility set plus an **AI fish-ID scanner flood** (PetID, Fish Doc — zero traction). **No gamified steps+water aquarium entrant**, and the steps+water revenue ceiling is still GO Club (the big "steps+water" revenue results are diet/calorie whales, a different lane).
 
 **Keep watching:** (1) the companion-advertising cohort above — if one bolts on an aquarium or a logged habit, the lane tightens; (2) Goldfish – Aquarium Fish Tank's trajectory; (3) the boxbox.club / Arkade portfolio; (4) the *walking pet* micro-category (Features §6). A recurring monthly `search_apps` + `search_ads` sweep is the cheapest way to hold this watch.
+
+---
+
+## 4. Monetization intelligence (2026-06-30)
+
+> Source: AppKittie `get_app_detail` (IAP ladders + gated-feature lists + revenue/downloads) across a 10-app cozy / companion / habit cohort + `search_ads` conversion-copy mining (2026-06-30 sweep). **Verdict: Pixfin's pricing is in-band — the conversion leverage is paywall *order* and turning the free tier into copy, not the numbers.** Drives the Features §3.16 paywall reorder + the Features §4 no-weekly decision.
+
+### Pricing & tier benchmark
+
+| App | Weekly | Monthly | Yearly | Lifetime | Trial |
+|---|---|---|---|---|---|
+| **Pixfin** | — | **$4.99** | **$29.99** | **$79.99** | **7-day** |
+| GO Club (steps+water) | — | $3.99 / $6.99\* | $19.99 / $34.99\* | $99.99 / $174.99\* | — |
+| Drink Water Aquarium | — | $3.99 | $35.99 | — (+$2.99 Remove Ads) | 7-day |
+| Finch (cozy leader) | — | $5.99 / $9.99\* | $34.99–$69.99\* | — | yes (annual) |
+| Furever ($57k/mo) | **$4.99** | $9.99–$29.99\* | $69.99 / $129.99\* | — (Treats $2.99/$6.99) | — |
+| FurTwo (couples pet) | **$7.99** | $9.99 | $29.99 / $59.99\* | — | — |
+| GlowMate (calorie+pet) | **$3.99** | — | $26.99 / $35.99\* | — (Coins $0.99–$9.99) | — |
+| Goldfish (cozy aquarium) | — | — | — | **$6.99** one-time | — |
+| Wokamon (steps→creature) | — | — | — | — (Topazes $0.99–$14.99) | — |
+| Aquarium Land (idle) | — | — | — | — (ad-supported) | — |
+
+\* = a live A/B price test (multiple SKUs of the same duration). Prices are US, ~June 2026.
+
+**Reads:** $29.99/yr is dead-center; $79.99 lifetime undercuts the only steps+water lifetime comp (GO Club); 7-day trial is the norm. **Weekly tier — don't add one:** it appears only in the AI-pet / consumable apps (Furever / FurTwo / GlowMate), never in the cozy-leaders Pixfin models (Finch / GO Club / DWA). Both reads are folded into Features §4.
+
+### Revenue-per-download leaderboard
+
+| App | Rev/mo | DL/mo | RPD | How it gates |
+|---|---|---|---|---|
+| **Furever** | $57.3k | 9.7k | **$5.93** | Everything behind tiered subs that refill "Treats"; paywall hits at first interaction — aggressive, high-churn |
+| **GO Club** | $37.5k | 11.1k | **$3.37** | Free app, organic audience, then a hard paywall on widget / watch / stats / themes — the surfaces Pixfin keeps free |
+| **Finch** | $1.01M | 304k | **$3.33** | Generous free tier, single annual-led sub, no weekly / consumables / lifetime — monetizes on trust + emotional retention |
+| Aquarium Land | $21k | 105k | $0.20 | ad-supported idle game |
+| Goldfish | $10.2k | 275k | $0.04 | one-time $6.99 unlock |
+| Drink Water Aquarium | $11k | 868k | $0.01 | $2.99 remove-ads + subs |
+| Wokamon | $15.2k | 1.85M | $0.01 | gacha gem-grind |
+
+**Finch is Pixfin's template** — same structure (generous free, annual-led, no weekly/consumables), monetizing on retention not friction. A similar RPD on a fraction of the downloads is the realistic v1 target; Furever's $5.93 is the churn-model ceiling Pixfin deliberately doesn't chase.
+
+### Premium-feature value-ladder
+
+Which gated feature is the *pitched* upgrade reason, ranked across the cohort's store/paywall copy:
+
+1. **No ads / cosmetic unlocks** — N/A for Pixfin (already ad-free; state *"ad-free forever"* as a trust signal, not a paid unlock).
+2. **More creatures / "unlock all fish"** (DWA: *"Option to unlock all fish immediately"*; Wokamon collection) → Pixfin's **expanded species roster (11 vs 3)** — the strongest emotional lever.
+3. **Themes / backgrounds / personalization** (GO Club: *"Exclusive themes and app personalisation"*) → Pixfin's **premium themes + journeys**.
+4. **Advanced statistics** (GO Club: *"Advanced statistics and insights"*) → Pixfin's **advanced Stats cards**.
+5. **Unlimited history / no cap** (GO Club: *"Unlimited activity history"*) → Pixfin's **unlimited gallery**.
+
+→ Paywall visual order (Features §3.16 gallery strip): **species roster → themes + journeys → unlimited gallery → encyclopedias → advanced stats.** This **flips themes and roster** from the earlier spec — the collectible creature is both the moat and the higher-ranked lever.
+
+### Trial / unlock copy bank (verbatim)
+
+*(The cozy/pet cohort runs almost no premium paid ads, so most lines are store/paywall copy, not ad copy.)*
+
+| Verbatim line | Source | Pixfin surface |
+|---|---|---|
+| *"self-care that finally feels rewarding"* | Finch | paywall hero (Features §3.16) |
+| *"Take care of your pet by taking care of yourself!"* | Finch | onboarding 1 / paywall subhead |
+| *"Option to unlock all fish immediately"* | DWA | species-roster tile label |
+| *"Exclusive themes and app personalisation"* | GO Club | themes tile |
+| *"Advanced statistics and insights"* · *"Unlimited activity history"* | GO Club | stats + gallery tiles |
+| *"Choose the plan that fits your journey."* | Furever | tier-card section header |
+| *"Cancel anytime."* | Furever | reassurance under the CTA |
