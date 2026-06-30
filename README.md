@@ -470,7 +470,7 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 
 | # | Screen | Headline | Subhead | CTA |
 |---|---|---|---|---|
-| 1 | Concept | **Your habits, your aquarium** | Drink water to grow the fish, octopus, jellyfish, or seahorse at the heart of your tank. Walking fills your daily steps progress. | Next |
+| 1 | Concept | **A fish that grows when you do** | Drink water and it grows up; walk and it explores. A real marine creature — fish, octopus, jellyfish, or seahorse — that thrives when you take care of yourself. | Next |
 | 2 | Surface | **Right on your home screen** | Watch your aquarium come to life on your home screen widget. | Next |
 | 3 | Depth | **Real species, real stories** | Tap any marine creature to learn its species and the world it lives in. | Next |
 | 4 | HealthKit | **Connect Health** | We'll read your steps from Apple Health and write your water intake back. We never share this data. | Connect → opens Apple's system sheet (toggles: Steps read + Water Intake write) |

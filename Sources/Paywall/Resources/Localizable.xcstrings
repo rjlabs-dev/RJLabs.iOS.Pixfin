@@ -1,6 +1,18 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Paywall.Comparison.Free.Badge" : {
+      "comment" : "Always-free badge on the Free comparison card — foregrounds that the widget, Watch, and sync stay free forever (the trust wedge vs rivals that paywall them)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always free"
+          }
+        }
+      }
+    },
     "Paywall.Comparison.Free.Features" : {
       "comment" : "Bullet list of features included in the Free tier",
       "extractionState" : "manual",
@@ -8,7 +20,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drink water to grow your fish · Freshwater theme · Home-screen widget · iCloud sync · Up to 3 raised fish · Freshwater encyclopedia"
+            "value" : "Home-screen widget, Apple Watch & iCloud sync — free forever · Freshwater theme & encyclopedia · Creature naming · Up to 3 raised fish · No ads"
           }
         }
       }
@@ -44,7 +56,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Everything in Free · Tropical Reef + Deep Sea themes · All 14 species — octopus, jellyfish, seahorse & more · Premium journeys · All 3 encyclopedias · Unlimited roster · Advanced stats & records"
+            "value" : "Everything in Free · All 14 species — octopus, jellyfish, seahorse & more · Tropical Reef + Deep Sea themes · Premium journeys · Unlimited roster · All 3 encyclopedias · Advanced stats & records"
           }
         }
       }
@@ -301,6 +313,18 @@
         }
       }
     },
+    "Paywall.Gallery.UnlimitedGallery" : {
+      "comment" : "Gallery tile label — unlimited creature gallery (keep every raised creature, vs the free 3-cap)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlimited gallery"
+          }
+        }
+      }
+    },
     "Paywall.OneTime.Header" : {
       "comment" : "Section header above the lifetime / one-time purchase card",
       "extractionState" : "manual",
@@ -440,7 +464,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Subscribe to unlock premium themes, journeys, and the full marine roster."
+            "value" : "Grow the full marine roster — octopus, jellyfish, seahorse, moray — across reef and deep-sea worlds, and keep every creature you raise, forever."
           }
         }
       }
@@ -452,7 +476,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your aquarium, customized."
+            "value" : "Raise every creature"
           }
         }
       }
