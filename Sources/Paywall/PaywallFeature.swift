@@ -427,7 +427,7 @@ struct PaywallScreenContent: View {
             ComparisonCard(
                 titleKey: "Paywall.Comparison.Free.Title",
                 featuresKey: "Paywall.Comparison.Free.Features",
-                badgeKey: nil,
+                badgeKey: "Paywall.Comparison.Free.Badge",
                 trialKey: nil,
                 isHighlighted: false
             )
@@ -456,8 +456,8 @@ struct PaywallScreenContent: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
-                    ForEach(galleryTiles, id: \.icon) { tile in
-                        PaywallGalleryTile(icon: tile.icon, titleKey: tile.titleKey)
+                    ForEach(galleryTiles) { tile in
+                        PaywallGalleryTile(content: tile.content, titleKey: tile.titleKey)
                     }
                 }
             }
@@ -465,13 +465,50 @@ struct PaywallScreenContent: View {
     }
 
     private var galleryTiles: [PaywallGalleryTileSpec] {
-        [
-            .init(icon: "paintpalette",  titleKey: "Paywall.Gallery.Themes"),
-            .init(icon: "map.fill",      titleKey: "Paywall.Gallery.Journeys"),
-            .init(icon: "fish.fill",     titleKey: "Paywall.Gallery.Species"),
-            .init(icon: "chart.bar.fill", titleKey: "Paywall.Gallery.Stats"),
+        // Ordered to lead with the proven conversion levers (the named-creature
+        // collection is the moat; themes rank below it): species → themes →
+        // journeys → unlimited gallery → stats. Each tile *shows* real content
+        // (creature sprites, theme gradients, a chart motif) rather than a flat
+        // SF Symbol — "show, don't tell".
+        let creatures = Self.showcaseSpecies
+        return [
+            .init(id: "species",
+                  content: .creatures(Array(creatures.prefix(4)), columns: 2),
+                  titleKey: "Paywall.Gallery.Species"),
+            .init(id: "themes",
+                  content: .gradientBands([
+                      SpeciesTheme.tropicalReef.galleryGradientColors,
+                      SpeciesTheme.deepSea.galleryGradientColors,
+                  ]),
+                  titleKey: "Paywall.Gallery.Themes"),
+            .init(id: "journeys",
+                  content: .journeyScene(
+                      colors: JourneyGradients.tropicalReefSwim,
+                      creature: Self.speciesRepo.species(id: "clownfish")
+                  ),
+                  titleKey: "Paywall.Gallery.Journeys"),
+            .init(id: "unlimited",
+                  content: .creatures(Array(creatures.prefix(9)), columns: 3),
+                  titleKey: "Paywall.Gallery.UnlimitedGallery"),
+            .init(id: "stats", content: .miniBars, titleKey: "Paywall.Gallery.Stats"),
         ]
     }
+
+    /// One bundled-catalog instance for resolving the strip's fixed showcase
+    /// content (not dynamic user data) — shared by the grids and the journey scene.
+    private static let speciesRepo = BundledSpeciesRepository()
+
+    /// Curated premium creatures for the preview grids, ordered + chosen for
+    /// square-cell fit (compact/round shapes first, measured by hero aspect ratio).
+    /// Viperfish (2.6:1) and the seahorse (tall & thin) are deliberately left out —
+    /// they shrink to nothing in a square cell. They still ship in-app; this is
+    /// only the paywall preview.
+    private static let showcaseSpecies: [Species] = [
+        // The prominent 2×2 Species tile (prefix 4) — highest fill + most variety:
+        "octopus", "jellyfish", "angelfish", "anglerfish",
+        // …rounded out for the 3×3 Unlimited-gallery tile (prefix 9):
+        "clownfish", "giant-squid", "gulper-eel", "snowflake-moray", "blue-tang",
+    ].compactMap { speciesRepo.species(id: $0) }
 
     private var subscriptionPlanCards: some View {
         VStack(spacing: 10) {
@@ -622,36 +659,246 @@ struct PaywallScreenContent: View {
 
 // MARK: - Subviews
 
-private struct PaywallGalleryTileSpec {
-    let icon: String
+private enum PaywallTileContent {
+    /// A grid of creature hero sprites (species roster 2×2, unlimited gallery 3×3).
+    case creatures([Species], columns: Int)
+    /// Stacked lit theme bands (the premium biomes).
+    case gradientBands([[Color]])
+    /// A composed underwater scene — a creature swimming through god rays — for
+    /// the journeys tile.
+    case journeyScene(colors: [Color], creature: Species?)
+    /// A decorative bar motif for the advanced-stats tile.
+    case miniBars
+}
+
+private struct PaywallGalleryTileSpec: Identifiable {
+    let id: String
+    let content: PaywallTileContent
     let titleKey: LocalizedStringKey
 }
 
 private struct PaywallGalleryTile: View {
 
-    let icon: String
+    let content: PaywallTileContent
     let titleKey: LocalizedStringKey
 
     var body: some View {
-        VStack(spacing: 16) {
-            Spacer()
-            Image(systemName: icon)
-                .font(.system(size: 48, weight: .light))
-                .foregroundStyle(.secondary)
-                .symbolRenderingMode(.hierarchical)
-                .accessibilityHidden(true)
-            Spacer()
+        VStack(spacing: 10) {
+            tileContent
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             Text(titleKey, bundle: .module)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(.primary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, 14)
         }
+        .padding(12)
         .frame(width: 140, height: 180)
         .background {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(.tertiary)
+        }
+        // The preview art is decorative; the title text carries the meaning, so
+        // collapse the tile to a single element labeled by its title.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(titleKey, bundle: .module))
+    }
+
+    @ViewBuilder
+    private var tileContent: some View {
+        switch content {
+        case let .creatures(species, columns):
+            PaywallCreatureGrid(species: species, columns: columns)
+        case let .gradientBands(bands):
+            PaywallGradientBands(bands: bands)
+        case let .journeyScene(colors, creature):
+            PaywallJourneyScene(colors: colors, creature: creature)
+        case .miniBars:
+            PaywallMiniBars()
+        }
+    }
+}
+
+/// A grid of creature hero sprites — the "show, don't tell" preview of the
+/// species roster and the unlimited gallery. Falls back to a species' SF Symbol
+/// when its hero imageset hasn't shipped.
+private struct PaywallCreatureGrid: View {
+
+    let species: [Species]
+    let columns: Int
+
+    var body: some View {
+        let cols = Array(repeating: GridItem(.flexible(), spacing: 4), count: columns)
+        LazyVGrid(columns: cols, spacing: 4) {
+            ForEach(species) { creature in
+                sprite(for: creature)
+                    .aspectRatio(1, contentMode: .fit)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func sprite(for creature: Species) -> some View {
+        if let art = creature.image(.hero) {
+            art.resizable().scaledToFit()
+        } else {
+            Image(systemName: creature.symbolPlaceholder)
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(.secondary)
+                .padding(4)
+        }
+    }
+}
+
+/// Stacked underwater-scene bands — previews the premium themes (two bands) and
+/// the flagship journey (one vivid band). Each band lifts a real palette out of a
+/// flat swatch with a surface light + drifting bubbles, so it reads as a lit
+/// scene rather than a dull rectangle.
+private struct PaywallGradientBands: View {
+
+    let bands: [[Color]]
+
+    var body: some View {
+        VStack(spacing: 4) {
+            ForEach(Array(bands.enumerated()), id: \.offset) { _, colors in
+                PaywallEnvironmentBand(colors: colors)
+            }
+        }
+    }
+}
+
+private struct PaywallEnvironmentBand: View {
+
+    let colors: [Color]
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom))
+            .overlay(alignment: .top) {
+                // A soft light from the surface lifts the flat gradient into a lit scene.
+                LinearGradient(
+                    colors: [.white.opacity(0.3), .clear],
+                    startPoint: .top,
+                    endPoint: .center
+                )
+            }
+            .overlay { bubbles }
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+    }
+
+    private var bubbles: some View {
+        GeometryReader { geo in
+            ForEach(Self.spots) { spot in
+                Circle()
+                    .fill(.white.opacity(spot.opacity))
+                    .frame(width: spot.size, height: spot.size)
+                    .position(x: geo.size.width * spot.x, y: geo.size.height * spot.y)
+            }
+        }
+    }
+
+    private struct Bubble: Identifiable {
+        let id: Int
+        let x, y, size, opacity: CGFloat
+    }
+
+    // Fixed positions — deterministic (no RNG), so snapshots stay stable.
+    private static let spots: [Bubble] = [
+        .init(id: 0, x: 0.22, y: 0.30, size: 4, opacity: 0.55),
+        .init(id: 1, x: 0.70, y: 0.20, size: 3, opacity: 0.45),
+        .init(id: 2, x: 0.52, y: 0.60, size: 5, opacity: 0.40),
+        .init(id: 3, x: 0.84, y: 0.74, size: 3, opacity: 0.50),
+        .init(id: 4, x: 0.34, y: 0.82, size: 4, opacity: 0.35),
+    ]
+}
+
+/// A composed underwater scene for the journeys tile — a creature swimming
+/// through god rays over the vivid reef-swim water, with a soft seabed below. The
+/// strip's third visual language (grids = collection, bands = biomes, scene =
+/// journey), so journeys reads as a *place you travel*, not a flat swatch.
+private struct PaywallJourneyScene: View {
+
+    let colors: [Color]
+    let creature: Species?
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom))
+            .overlay(alignment: .top) { surfaceLight }
+            .overlay { lightRays }
+            .overlay(alignment: .bottom) { seabed }
+            .overlay { swimmer }
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+    }
+
+    private var surfaceLight: some View {
+        LinearGradient(
+            colors: [.white.opacity(0.28), .clear],
+            startPoint: .top,
+            endPoint: .center
+        )
+    }
+
+    /// Diagonal light shafts from the surface — the "god rays" that turn the
+    /// water into a scene.
+    private var lightRays: some View {
+        GeometryReader { geo in
+            ForEach(Self.rayOffsets, id: \.self) { offset in
+                Rectangle()
+                    .fill(LinearGradient(
+                        colors: [.white.opacity(0.30), .white.opacity(0.03)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ))
+                    .frame(width: geo.size.width * 0.14, height: geo.size.height * 1.6)
+                    .rotationEffect(.degrees(18))
+                    .position(x: geo.size.width * offset, y: geo.size.height * 0.4)
+            }
+        }
+    }
+
+    private static let rayOffsets: [CGFloat] = [0.24, 0.54, 0.82]
+
+    /// A soft, blurred mound suggesting the seabed/scenery and adding depth.
+    private var seabed: some View {
+        Ellipse()
+            .fill(Color.black.opacity(0.22))
+            .frame(height: 44)
+            .blur(radius: 10)
+            .offset(y: 20)
+    }
+
+    @ViewBuilder
+    private var swimmer: some View {
+        if let art = creature?.image(.hero) {
+            art
+                .resizable()
+                .scaledToFit()
+                .frame(width: 60)
+                .rotationEffect(.degrees(-8))   // a gentle swim tilt
+                .shadow(color: .black.opacity(0.25), radius: 5, y: 2)
+                .offset(x: -4, y: 6)
+        }
+    }
+}
+
+/// A small bar motif evoking the premium Stats charts. Decorative — not real data.
+private struct PaywallMiniBars: View {
+
+    private let fractions: [CGFloat] = [0.45, 0.7, 0.35, 0.95, 0.6]
+
+    var body: some View {
+        GeometryReader { geo in
+            HStack(alignment: .bottom, spacing: 6) {
+                ForEach(Array(fractions.enumerated()), id: \.offset) { _, fraction in
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        .fill(Color.accentColor.opacity(0.85))
+                        .frame(height: max(4, geo.size.height * fraction))
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
     }
 }

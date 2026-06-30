@@ -35,3 +35,20 @@ extension SpeciesTheme {
         }
     }
 }
+
+/// Named gradient palettes not tied to a `SpeciesTheme` — for surfaces that want
+/// a vivid, journey-specific swatch (e.g. the paywall scene preview).
+public enum JourneyGradients {
+
+    /// The flagship tropical-reef-swim daytime palette — a vivid turquoise,
+    /// brighter than any theme's quiet gallery backdrop. Four stops, with Light
+    /// + Dark variants per the asset catalog.
+    public static var tropicalReefSwim: [Color] {
+        [
+            Color("Journey.TropicalReefSwim.Stop1", bundle: .module),
+            Color("Journey.TropicalReefSwim.Stop2", bundle: .module),
+            Color("Journey.TropicalReefSwim.Stop3", bundle: .module),
+            Color("Journey.TropicalReefSwim.Stop4", bundle: .module),
+        ]
+    }
+}
