@@ -1,13 +1,19 @@
 import SharedUI
 import SwiftUI
 
-/// Two quick-stat pills surfaced in the top-right of the home tab. Each
-/// pill is icon + count only — the inline label was dropped because
-/// label-bearing pills next to the mood label overflowed the row on
-/// standard-iPhone widths and SwiftUI compressed each pill's text into a
-/// single-character-per-line vertical strip. The descriptive label (e.g.
-/// "Creatures raised") remains as the button's accessibility label so
-/// VoiceOver still announces what each count represents.
+/// Two quick-stat pills in the top-right of the home tab. Each is an
+/// icon + count capsule with a short caption beneath it ("Creatures raised"
+/// / "Days active") so the number's meaning is clear at a glance — an
+/// icon + count alone read as ambiguous (a date? a streak?).
+///
+/// The caption sits *below* the capsule rather than inline: an earlier
+/// inline-label version widened the pills enough that a tight parent row
+/// compressed the count Text into a single-character-per-line vertical
+/// strip on narrow iPhones. A caption on its own line keeps each capsule at
+/// its natural narrow width while still labeling it, and the pills already
+/// live on their own right-aligned row (above the mood label), so the extra
+/// caption width never competes with the mood string. The caption doubles
+/// as the button's accessibility label.
 struct QuickStatPillsView: View {
 
     let creaturesRaised: Int
@@ -16,10 +22,10 @@ struct QuickStatPillsView: View {
     let onDaysTap: () -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(alignment: .top, spacing: 14) {
             pill(
                 count: creaturesRaised.formatted(),
-                accessibilityKey: "Tank.Pill.CreaturesRaised",
+                labelKey: "Tank.Pill.CreaturesRaised",
                 accessibilityID: AccessibilityID.Tank.creaturesPill,
                 icon: "fish.fill",
                 tint: .accentColor,
@@ -27,7 +33,7 @@ struct QuickStatPillsView: View {
             )
             pill(
                 count: daysActive.formatted(),
-                accessibilityKey: "Tank.Pill.DaysActive",
+                labelKey: "Tank.Pill.DaysActive",
                 accessibilityID: AccessibilityID.Tank.daysPill,
                 icon: "calendar",
                 tint: .orange,
@@ -38,36 +44,42 @@ struct QuickStatPillsView: View {
 
     private func pill(
         count: String,
-        accessibilityKey: LocalizedStringKey,
+        labelKey: LocalizedStringKey,
         accessibilityID: String,
         icon: String,
         tint: Color,
         onTap: @escaping () -> Void
     ) -> some View {
         Button(action: onTap) {
-            HStack(spacing: 6) {
-                Image(systemName: icon)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(tint)
-                Text(count)
-                    .font(.subheadline.weight(.bold).monospacedDigit())
-                    .foregroundStyle(.primary)
+            VStack(spacing: 4) {
+                HStack(spacing: 6) {
+                    Image(systemName: icon)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(tint)
+                    Text(count)
+                        .font(.subheadline.weight(.bold).monospacedDigit())
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background {
+                    Capsule(style: .continuous)
+                        .fill(.regularMaterial)
+                }
+                Text(labelKey, bundle: .module)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background {
-                Capsule(style: .continuous)
-                    .fill(.regularMaterial)
             }
         }
         .buttonStyle(.plain)
-        // Lock each pill to its natural width — without this the parent
-        // HStack can compress pills when its row is tight, which collapses
-        // the count Text into a single-character-per-line vertical strip.
+        // Lock each pill to its natural width — without this a tight parent
+        // row can compress the capsule and collapse the count Text into a
+        // single-character-per-line vertical strip.
         .fixedSize(horizontal: true, vertical: true)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(accessibilityKey, bundle: .module))
+        .accessibilityLabel(Text(labelKey, bundle: .module))
         .accessibilityValue(Text(verbatim: count))
         .accessibilityIdentifier(accessibilityID)
     }

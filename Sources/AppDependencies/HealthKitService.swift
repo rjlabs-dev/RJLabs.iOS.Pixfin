@@ -361,6 +361,22 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// `(to - from) / 1 day` exactly, mirroring the live impl's contract.
     public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
         let calendar = Calendar.current
+        // App Store screenshot mode (raw key mirrors `UITestLaunchArgument.screenshotStats` —
+        // this target can't import SharedUI): return a believable varied daily series so the
+        // weekly steps chart renders full bars (the normal mock fills only today's bar).
+        if UserDefaults.standard.bool(forKey: "uitest-screenshot-stats") {
+            let template = [8_300, 11_200, 6_900, 10_400, 9_600, 7_800, 12_100]
+            var out: [DayCount] = []
+            var cursor = from
+            var index = 0
+            while cursor < to {
+                out.append(DayCount(day: DayKey(cursor, calendar: calendar), count: template[index % template.count]))
+                guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+                cursor = next
+                index += 1
+            }
+            return out
+        }
         // Deny flag zeroes the series too (see `cumulativeSteps`).
         let total = UserDefaults.standard.bool(forKey: "uitest-deny-permissions")
             ? 0

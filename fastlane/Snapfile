@@ -1,0 +1,26 @@
+# fastlane snapshot — App Store screenshots from the ScreenshotUITests UI tests.
+#
+#   fastlane screenshots
+#
+# Captures on iPhone 16 Pro Max (6.9" — Apple's required size) in en-US, light mode.
+# Each of the five ScreenshotUITests functions seeds a deterministic state via a
+# `screenshot*` launch flag (see AppLaunch.seedScreenshotStateIfRequested) and calls
+# snapshot(...). Add the 6.5"/iPad devices or more languages below when needed.
+
+devices(["iPhone 16 Pro Max"])
+languages(["en-US"])
+
+# The app target's scheme. The screenshot suite lives in the PixfinUITests target, which is
+# in the UITests test plan (the AllTests plan stays the default ⌘U fast suite).
+scheme("Pixfin")
+testplan("UITests")
+only_testing(["PixfinUITests/ScreenshotUITests"])
+
+output_directory("./fastlane/screenshots")
+clear_previous_screenshots(true)
+
+# One simulator at a time keeps the seeded App-Group state deterministic across the five tests.
+concurrent_simulators(false)
+
+# Clean status bar (full battery, strong signal, fixed 9:41 time) for App Store polish.
+override_status_bar(true)

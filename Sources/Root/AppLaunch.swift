@@ -126,6 +126,115 @@ public enum AppLaunch {
         if UITestLaunchArgument.premiumEntitlement.isEnabled {
             Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .lifetime }
         }
+        seedScreenshotStateIfRequested()
+    }
+
+    /// Seed the polished, deterministic states the App Store screenshots capture
+    /// (`ScreenshotUITests` + fastlane snapshot). Each `screenshot*` flag seats a full
+    /// tank / gallery / stats state in the App-Group slices so the captured screen needs no
+    /// manual setup — mirroring a real experienced-user state (tank #3+ → 60k / 30 budgets, a
+    /// 14-creature roster, 132 active days). Runs only under `uiTestRun`, after the clean-slate
+    /// reset, so a normal dev launch is untouched.
+    private static func seedScreenshotStateIfRequested() {
+        let now = Date()
+        let cal = Calendar.current
+
+        func daysActive(_ n: Int) -> Set<DayKey> {
+            Set((0..<n).compactMap { cal.date(byAdding: .day, value: -$0, to: now).map { DayKey($0, calendar: cal) } })
+        }
+        // `count` water logs spread evenly across [start, now] (all at/after the tank's
+        // startedAt, so the per-tank water bar derives the full count).
+        func logs(_ count: Int, since start: Date) -> [HydrationEntry] {
+            guard count > 0 else { return [] }
+            let span = now.timeIntervalSince(start)
+            return (0..<count).map { i in
+                HydrationEntry(loggedAt: start.addingTimeInterval(span * Double(i) / Double(max(1, count - 1))))
+            }
+        }
+        func makeTank(_ speciesID: String, _ theme: SpeciesTheme, ordinal: Int, startedDaysAgo: Int,
+                      completed: Bool, name: String) -> Tank? {
+            guard let species = BundledSpeciesRepository().species(id: speciesID) else { return nil }
+            let journey = BundledJourneyRepository().defaultJourney(for: theme)
+            let startedAt = cal.date(byAdding: .day, value: -startedDaysAgo, to: now) ?? now
+            return Tank(
+                startedAt: startedAt,
+                tankStartStepsSnapshot: 0,
+                tankOrdinal: ordinal,
+                companionSpecies: species,
+                journeyID: journey.id,
+                waterSegmentsPerBar: max(1, species.stageCount - 1),
+                stepsSegmentsPerBar: journey.segmentsPerBar,
+                companionName: name,
+                completedAt: completed ? now : nil
+            )
+        }
+        func setTank(_ t: Tank?) { Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = t } }
+        func setLogs(_ e: [HydrationEntry]) { Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog).withLock { $0 = e } }
+        func setDays(_ s: Set<DayKey>) { Shared<Set<DayKey>>(wrappedValue: [], .daysActive).withLock { $0 = s } }
+        func setOrdinal(_ n: Int) { Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = n } }
+        // Set both the shared counter AND the mock so HealthSync's observer re-derives the same
+        // value rather than overwriting it toward 0.
+        func setSteps(_ n: Int) {
+            Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = n }
+            MockHealthKitService.setSteps(n)
+        }
+
+        // Screen 1 — Home hero: mature tank-#3+ goldfish, water 30/30, steps 4/5 of 60k, Day 10.
+        if UITestLaunchArgument.screenshotHome.isEnabled,
+           let tank = makeTank("goldfish", .freshwater, ordinal: 15, startedDaysAgo: 9, completed: false, name: "Goldie") {
+            setTank(tank); setOrdinal(15)
+            setLogs(logs(30, since: tank.startedAt))
+            setSteps(48_000)
+            setDays(daysActive(132))
+        }
+
+        // Screen 2 — Tank complete!: a completed goldfish + its archived record (so the
+        // celebration shows record-frozen stats and "creatures raised" reads 15).
+        if UITestLaunchArgument.screenshotCompleted.isEnabled,
+           let tank = makeTank("goldfish", .freshwater, ordinal: 15, startedDaysAgo: 10, completed: true, name: "Goldie") {
+            setTank(tank); setOrdinal(15)
+            setLogs(logs(30, since: tank.startedAt))
+            setSteps(60_000)
+            setDays(daysActive(132))
+            let goldie = GalleryRecord(
+                tankID: tank.id, tankOrdinal: 15, creatureName: "Goldie",
+                species: tank.companionSpecies, theme: .freshwater, journeyID: tank.journeyID,
+                waterSegmentsPerBar: tank.waterSegmentsPerBar, stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
+                startedAt: tank.startedAt, completedAt: now, daysToComplete: 10,
+                totalSteps: 60_000, totalWaterLogs: 30, seed: 1
+            )
+            Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords)
+                .withLock { $0 = MockGalleryRepository.seed + [goldie] }
+        }
+
+        // Screen 3 — Premium variety: a mature octopus in a Tropical Reef tank. The test pairs
+        // this with `premiumEntitlement` so the reef stays unlocked through the StoreKit reconcile.
+        if UITestLaunchArgument.screenshotReef.isEnabled,
+           let tank = makeTank("octopus", .tropicalReef, ordinal: 15, startedDaysAgo: 9, completed: false, name: "Inky") {
+            setTank(tank); setOrdinal(15)
+            setLogs(logs(30, since: tank.startedAt))
+            setSteps(48_000)
+            setDays(daysActive(132))
+        }
+
+        // Screen 4 — Gallery: lifetime-stats header atop the default 14-creature roster (seeded
+        // by `seedGalleryIfEmpty`, which runs after this and skips when the slice is non-empty —
+        // here it's untouched, so it seeds the 14).
+        if UITestLaunchArgument.screenshotGallery.isEnabled {
+            setDays(daysActive(132))
+            setLogs(logs(140, since: cal.date(byAdding: .day, value: -132, to: now) ?? now))
+        }
+
+        // Screen 5 — Stats: a week of water history + an active tank so the days pill opens the
+        // sheet. The varied weekly step series comes from `MockHealthKitService.dailySteps`
+        // reading the `screenshotStats` raw key.
+        if UITestLaunchArgument.screenshotStats.isEnabled,
+           let tank = makeTank("goldfish", .freshwater, ordinal: 15, startedDaysAgo: 6, completed: false, name: "Goldie") {
+            setTank(tank); setOrdinal(15)
+            setLogs(logs(18, since: cal.date(byAdding: .day, value: -6, to: now) ?? now))
+            setSteps(9_500)
+            setDays(daysActive(132))
+        }
     }
 
     /// Wipe every persisted `@Shared` slice back to its DEBUG default so no state survives from a

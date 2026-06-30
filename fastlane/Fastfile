@@ -89,6 +89,33 @@ platform :ios do
       message: "Bump build number to #{build_number}"
     )
   end
+
+  desc "Capture App Store screenshots (iPhone 6.9\", en-US) from the ScreenshotUITests UI tests"
+  lane :screenshots do
+    # The XCUITest accessibility loader times out ("Failed to initialize for UI testing —
+    # XCTDaemonErrorDomain Code=18: Timed out waiting for AX loaded notification") when the
+    # iOS 26.x simulator is cold-booted by the test run — the AX system takes >60s to come up
+    # on a cold boot of that runtime. The same simulator passes warm in Xcode. So fully boot
+    # and settle the target simulator FIRST, then let snapshot reuse it warm.
+    # iPhone 16 Pro Max (6.9" App Store size) on iOS 26.0 — the 26.5 runtime's duplicate AX
+    # bundle wedges the loader, so capture on 26.0 (Pixfin's minimum). Keep in sync with Snapfile.
+    device = "iPhone 16 Pro Max"
+    # The XCUITest "AX loaded" timeout (Code=18) hits when the simulator runs HEADLESS: a
+    # command-line `xcodebuild test` (what fastlane runs) boots the sim's daemons but never opens
+    # the Simulator app, and the accessibility bridge only fully comes up with that GUI running —
+    # which is why the same test passes in Xcode (it always shows the Simulator). So launch the
+    # Simulator app, boot the device into it, and let it settle before snapshot runs the tests.
+    UI.message("Launching the Simulator GUI + booting #{device} so the AX loader initializes…")
+    sh("open -a Simulator")                                 # GUI must be up or AX never loads
+    sh("xcrun simctl boot '#{device}' 2>/dev/null || true") # boot it (no-op if already booted)
+    sh("xcrun simctl bootstatus '#{device}'")               # block until fully booted
+    sleep(8)                                                 # let the accessibility daemons settle
+
+    # Reads fastlane/Snapfile — builds the Pixfin scheme, runs only PixfinUITests/ScreenshotUITests
+    # on the booted simulator, and collects the PNGs into fastlane/screenshots. Each test seeds its
+    # own state via a `screenshot*` launch flag.
+    capture_screenshots
+  end
 end
 
 # Absolute path to the project root. fastlane executes lanes with the working

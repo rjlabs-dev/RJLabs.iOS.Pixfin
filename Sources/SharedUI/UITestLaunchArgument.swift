@@ -74,6 +74,30 @@ public enum UITestLaunchArgument: String {
     /// arg's NSArgumentDomain) since `AppDependencies` can't import this enum — keep the key in sync.
     case denyPermissions = "uitest-deny-permissions"
 
+    // MARK: - Screenshot capture (fastlane snapshot)
+
+    /// Seed the App Store hero state: a mature tank-#3+ goldfish (ordinal 15 → 60k / 30 budgets),
+    /// water bar full (30 logs → mature), steps ~4/5, "Day 10", 132 days active. Captured by
+    /// `ScreenshotUITests.testScreenshot01Home`.
+    case screenshotHome = "uitest-screenshot-home"
+
+    /// Seed a completed goldfish tank plus its archived gallery record, so the "Tank complete!"
+    /// celebration scene shows with 10 days-to-complete / 60k steps / 30 logs and 15 creatures raised.
+    case screenshotCompleted = "uitest-screenshot-completed"
+
+    /// Seed a mature premium octopus (Tropical Reef) tank for the premium-variety screenshot.
+    /// Pair with `premiumEntitlement` so the entitlement survives the StoreKit reconcile.
+    case screenshotReef = "uitest-screenshot-reef"
+
+    /// Seed the lifetime-stats header (132 days active, big step + water totals) atop the default
+    /// 14-creature roster for the Gallery screenshot.
+    case screenshotGallery = "uitest-screenshot-gallery"
+
+    /// Seed a week of water history + an active tank for the Stats screenshot. Also read by
+    /// `MockHealthKitService.dailySteps` (via its raw key, since `AppDependencies` can't import this
+    /// enum) so it returns a varied 7-day step series and the weekly chart renders full bars.
+    case screenshotStats = "uitest-screenshot-stats"
+
     /// The `-<key> YES` pair to append to `XCUIApplication.launchArguments` (test side).
     public var launchArguments: [String] { ["-\(rawValue)", "YES"] }
 
