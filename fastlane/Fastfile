@@ -85,6 +85,17 @@ platform :ios do
       raise upload_error
     end
 
+    # pilot's own `changelog:` above applied nothing to our builds' "What to
+    # Test" (observed empty with skip_waiting both true and false), so set it
+    # directly via the App Store Connect API — and surface the reason if it
+    # fails. Non-fatal: the build already uploaded, so a failure here keeps the
+    # bump (reverting would collide the next upload) and only warns.
+    begin
+      set_what_to_test!(build_number: build_number, changelog: changelog)
+    rescue => whats_new_error
+      UI.important("Build #{build_number} uploaded, but couldn't set \"What to Test\": #{whats_new_error.message}")
+    end
+
     # Upload succeeded — record the bump now, so history only ever contains build
     # numbers that actually reached TestFlight.
     git_commit(
@@ -135,6 +146,53 @@ end
 def recent_commits_changelog(count)
   subjects = `git log -#{count} --pretty=format:%s`.strip
   subjects.split("\n").map { |line| "- #{line}" }.join("\n")
+end
+
+# Set the build's "What to Test" (the TestFlight beta build localization's
+# whatsNew) directly through the App Store Connect API. pilot's `changelog:`
+# option on upload_to_testflight silently applied nothing on our builds, so we
+# do it ourselves — mirroring pilot's own post/patch_beta_build_localizations
+# calls — and raise (loudly) rather than no-op when something is off.
+def set_what_to_test!(build_number:, changelog:, locale: "en-US")
+  require "spaceship"
+
+  app_identifier = CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
+  UI.user_error!("No app_identifier — check fastlane/Appfile") if app_identifier.to_s.empty?
+
+  Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.create(
+    key_id: ENV.fetch("ASC_KEY_ID"),
+    issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+    filepath: File.expand_path(ENV.fetch("ASC_KEY_FILEPATH"))
+  )
+
+  app = Spaceship::ConnectAPI::App.find(app_identifier)
+  UI.user_error!("App #{app_identifier} not found on App Store Connect") if app.nil?
+
+  # The build can lag the upload by a few minutes; What to Test can only be set
+  # once the build resource exists. `upload_to_testflight` already partially
+  # waits for it to appear, so this normally resolves on the first poll.
+  build = nil
+  40.times do |i|
+    build = app.get_builds(filter: { version: build_number.to_s }).first
+    break if build
+    UI.message("Waiting for build #{build_number} to appear on App Store Connect… (#{i + 1}/40)")
+    sleep(15)
+  end
+  UI.user_error!("Build #{build_number} never appeared on App Store Connect") if build.nil?
+
+  localization = build.get_beta_build_localizations.find { |loc| loc.locale == locale }
+  if localization
+    Spaceship::ConnectAPI.patch_beta_build_localizations(
+      localization_id: localization.id,
+      attributes: { whatsNew: changelog }
+    )
+  else
+    Spaceship::ConnectAPI.post_beta_build_localizations(
+      build_id: build.id,
+      attributes: { locale: locale, whatsNew: changelog }
+    )
+  end
+  UI.success("Set \"What to Test\" on build #{build_number}")
 end
 
 # Increment CURRENT_PROJECT_VERSION in the xcconfig at `path` and return the new
