@@ -67,11 +67,14 @@ platform :ios do
         ),
         # The last commit subject → the build's "What to Test" (Test Details).
         changelog: changelog,
-        # Must wait for processing to set the changelog: App Store Connect only
-        # accepts "What to Test" after the build finishes processing, so fastlane
-        # skips the changelog entirely when this is true. The tradeoff is the lane
-        # now blocks for a few minutes post-upload instead of returning right away.
-        skip_waiting_for_build_processing: false
+        # `true` + a changelog is the reliable way to set "What to Test": pilot
+        # partially waits for the build to *appear* on App Store Connect, applies
+        # the changelog, then skips the remaining processing wait — faster, and it
+        # actually sticks. (With `false` it waits for full processing and only then
+        # applies the changelog, which frequently no-ops silently and leaves the
+        # field empty.) This flag only disables external distribution, which we
+        # don't use; internal testers still receive the build.
+        skip_waiting_for_build_processing: true
       )
     rescue => upload_error
       # Build or upload failed — discard the uncommitted bump so the working tree
