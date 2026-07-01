@@ -35,8 +35,6 @@ struct TankComplicationSnapshotTests {
                 of: host,
                 as: .image(
                     on: ViewImageConfig(safeArea: .zero, size: family.size, traits: traits),
-                    precision: 0.99,
-                    perceptualPrecision: 0.98,
                     traits: traits
                 ),
                 named: "\(family.rawValue)-\(variant.rawValue)-\(theme.label)"

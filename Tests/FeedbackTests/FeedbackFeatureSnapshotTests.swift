@@ -42,8 +42,6 @@ struct FeedbackFeatureSnapshotTests {
                 of: host,
                 as: .image(
                     on: device.config,
-                    precision: 0.99,
-                    perceptualPrecision: 0.98,
                     traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                 ),
                 named: "\(variant.label)-\(theme.label)-\(device.label)"

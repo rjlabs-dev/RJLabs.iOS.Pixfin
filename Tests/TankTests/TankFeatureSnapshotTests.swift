@@ -32,8 +32,6 @@ struct TankFeatureSnapshotTests {
             assertSnapshot(
                 of: view,
                 as: .image(
-                    precision: 1,
-                    perceptualPrecision: 1,
                     layout: .fixed(width: device.width, height: 600),
                     traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                 ),
@@ -64,8 +62,6 @@ struct TankFeatureSnapshotTests {
             assertSnapshot(
                 of: view,
                 as: .image(
-                    precision: 0.99,
-                    perceptualPrecision: 0.98,
                     layout: .sizeThatFits,
                     traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                 ),
@@ -99,8 +95,6 @@ struct TankFeatureSnapshotTests {
             assertSnapshot(
                 of: view,
                 as: .image(
-                    precision: 0.99,
-                    perceptualPrecision: 0.98,
                     layout: .sizeThatFits,
                     traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                 ),

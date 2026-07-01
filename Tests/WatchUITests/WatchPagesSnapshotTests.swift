@@ -57,8 +57,6 @@ extension WatchPagesSnapshotTests {
         let traits = UITraitCollection(userInterfaceStyle: theme.uiStyle)
         return .image(
             on: ViewImageConfig(safeArea: .zero, size: watchSize, traits: traits),
-            precision: 0.99,
-            perceptualPrecision: 0.98,
             traits: traits
         )
     }

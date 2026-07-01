@@ -25,8 +25,6 @@ struct ShareCardSnapshotTests {
         assertSnapshot(
             of: view,
             as: .image(
-                precision: 0.99,
-                perceptualPrecision: 0.98,
                 layout: .sizeThatFits,
                 traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
             ),
@@ -43,8 +41,6 @@ struct ShareCardSnapshotTests {
         assertSnapshot(
             of: view,
             as: .image(
-                precision: 0.99,
-                perceptualPrecision: 0.98,
                 layout: .sizeThatFits,
                 traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
             ),

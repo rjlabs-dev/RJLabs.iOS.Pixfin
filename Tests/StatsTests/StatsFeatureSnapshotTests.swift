@@ -47,8 +47,6 @@ struct StatsFeatureSnapshotTests {
             assertSnapshot(
                 of: view,
                 as: .image(
-                    precision: 1,
-                    perceptualPrecision: 1,
                     layout: .sizeThatFits,
                     traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                 ),
