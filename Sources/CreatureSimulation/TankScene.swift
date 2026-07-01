@@ -65,6 +65,14 @@ final class TankScene: SKScene {
     /// flag (after `StageTransition.duration`) so a later advance animates.
     private var lastStageTransitionRunKey: String?
 
+    #if DEBUG
+    /// Screenshot capture: when set (via the `screenshotPose` launch flag), `applyCreature`
+    /// pins the creature to a centered, upright, resting pose so a captured frame is
+    /// deterministic rather than a random swim phase. Cached once in `didMove` — the flag
+    /// can't change mid-run.
+    private var poseForScreenshot = false
+    #endif
+
     // MARK: - Lifecycle
 
     override func didMove(to view: SKView) {
@@ -88,6 +96,12 @@ final class TankScene: SKScene {
 
         setupFarPlane()
         setupCreature()
+
+        #if DEBUG
+        // Cache the screenshot-pose flag once — a captured hero frame pins the creature to a
+        // resting centered pose (see `applyCreature`) instead of a random swim phase.
+        poseForScreenshot = UITestLaunchArgument.screenshotPose.isEnabled
+        #endif
 
         // All three creature gestures are UIKit recognizers on the SKView
         // (SKScene exposes neither double-tap nor long-press natively).
@@ -412,6 +426,18 @@ final class TankScene: SKScene {
         guard state.activeStageTransition == nil,
               state.activeReaction == nil
         else { return }
+
+        #if DEBUG
+        // Screenshot capture: pin the (already-mature, per the seed) creature to a resting hero
+        // pose — centered, upright, resting scale — so a grabbed frame is deterministic instead
+        // of a random point in the perpetual swim. Render-side only; no reducer surface.
+        if poseForScreenshot {
+            creatureNode.position = .zero
+            creatureNode.zRotation = 0
+            creatureNode.setScale(1.0)
+            return
+        }
+        #endif
 
         // Creatures render at a constant size for the whole tank — they do
         // NOT grow with the water bar. Stage progression is conveyed only by

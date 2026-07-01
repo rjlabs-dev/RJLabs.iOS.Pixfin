@@ -85,7 +85,8 @@ public enum UITestLaunchArgument: String {
 
     /// Seed the App Store hero state: a mature tank-#3+ goldfish (ordinal 15 → 60k / 30 budgets),
     /// water bar full (30 logs → mature), steps ~4/5, "Day 10", 132 days active. Captured by
-    /// `ScreenshotUITests.testScreenshot01Home`.
+    /// `ScreenshotUITests.testScreenshot01Hero`, paired with `screenshotPose` so the creature
+    /// lands centered and vibrant rather than mid-drift.
     case screenshotHome = "uitest-screenshot-home"
 
     /// Seed a completed goldfish tank plus its archived gallery record, so the "Tank complete!"
@@ -104,6 +105,21 @@ public enum UITestLaunchArgument: String {
     /// `MockHealthKitService.dailySteps` (via its raw key, since `AppDependencies` can't import this
     /// enum) so it returns a varied 7-day step series and the weekly chart renders full bars.
     case screenshotStats = "uitest-screenshot-stats"
+
+    /// Seed the "meet your fish" naming baseline: an experienced-user lifetime baseline (132 days
+    /// active) with NO active tank, so the Home tab shows the create-tank entry and
+    /// `ScreenshotUITests.testScreenshot02Meet` can walk the new-tank flow to the CreatureNaming
+    /// step. Also read (DEBUG) by `CreatureNamingScreenContent` to suppress the field auto-focus,
+    /// so the captured frame is keyboard-free — a clean hero + name + Confirm shot.
+    case screenshotMeet = "uitest-screenshot-meet"
+
+    /// Freeze the tank creature in a resting hero pose — centered, upright, resting scale — so a
+    /// grabbed frame lands the mature creature deterministically instead of a random swim phase.
+    /// On the completed scene it also suppresses the on-appearance bloom replay, which would
+    /// otherwise set `activeStageTransition` and block the freeze. Read (DEBUG) by `TankScene`
+    /// (the pose) + `TankFeature` (the bloom skip); passed by `testScreenshot01Hero`,
+    /// `testScreenshot03Completed`, and `testScreenshot04Reef`.
+    case screenshotPose = "uitest-screenshot-pose"
 
     /// The `-<key> YES` pair to append to `XCUIApplication.launchArguments` (test side).
     public var launchArguments: [String] { ["-\(rawValue)", "YES"] }

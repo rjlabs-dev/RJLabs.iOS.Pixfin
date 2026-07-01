@@ -356,6 +356,14 @@ extension TankFeature {
             return .none
 
         case .completedSceneAppeared:
+            #if DEBUG
+            // Screenshot capture (03_Completed): skip the transient bloom replay so the still-
+            // mounted creature settles into its frozen hero pose. The bloom sets
+            // `activeStageTransition`, which blocks the pose freeze in `TankScene` — without this
+            // the creature renders mid-animation. The sustained celebration aura (a SwiftUI
+            // overlay, not this SKScene transition) is unaffected.
+            if UITestLaunchArgument.screenshotPose.isEnabled { return .none }
+            #endif
             // Re-fire the in-scene bloom on every appearance of the
             // completed scene. CreatureSimulation guards against stacking
             // (`activeStageTransition == nil`), so the bloom fired at the
@@ -632,6 +640,13 @@ extension TankFeature {
     /// journey id selects which loops (a journey shipping no audio resolves to
     /// silence inside the service).
     fileprivate func updateAmbientAudio(state: inout State) -> Effect<Action> {
+        #if DEBUG
+        // UI-test / screenshot runs never emit ambient audio: the on-screen speaker toggle still
+        // reflects `soundEnabled` (the App Store hero frames seed it on), but automated capture
+        // stays silent. TestStore unit tests don't set `uiTestRun`, so their audio effects are
+        // unaffected — this only trips on a real XCUIApplication launch.
+        if UITestLaunchArgument.uiTestRun.isEnabled { return .none }
+        #endif
         let desired: String? = (state.soundEnabled && state.isSceneVisible && state.isForeground)
             ? state.currentTank.map { $0.isCompleted ? AmbientAudioID.tankComplete : $0.journeyID }
             : nil

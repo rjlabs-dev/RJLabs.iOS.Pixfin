@@ -3,9 +3,13 @@
 #   fastlane screenshots
 #
 # Captures on iPhone 16 Pro Max (6.9" — Apple's required size) in en-US, light mode.
-# Each of the five ScreenshotUITests functions seeds a deterministic state via a
-# `screenshot*` launch flag (see AppLaunch.seedScreenshotStateIfRequested) and calls
-# snapshot(...). Add the 6.5"/iPad devices or more languages below when needed.
+# Each of the six ScreenshotUITests functions (01_Hero, 02_Meet, 03_Completed, 04_Reef,
+# 05_Gallery, 06_Stats) seeds a deterministic state via a `screenshot*` launch flag (see
+# AppLaunch.seedScreenshotStateIfRequested) and calls snapshot(...). The remaining two frames
+# aren't XCUITest-reachable and are captured manually into fastlane/screenshots/en-US/: 07_Watch
+# (the watchOS-simulator tank glance) and 08_Widget (the home-screen widget) — re-add both after
+# each run, since clear_previous_screenshots wipes the directory. Add the 6.5"/iPad devices or
+# more languages below when needed.
 
 devices(["iPhone 16 Pro Max"])
 languages(["en-US"])
@@ -19,7 +23,7 @@ only_testing(["PixfinUITests/ScreenshotUITests"])
 output_directory("./fastlane/screenshots")
 clear_previous_screenshots(true)
 
-# One simulator at a time keeps the seeded App-Group state deterministic across the five tests.
+# One simulator at a time keeps the seeded App-Group state deterministic across the six tests.
 concurrent_simulators(false)
 
 # Clean status bar (full battery, strong signal, fixed 9:41 time) for App Store polish.

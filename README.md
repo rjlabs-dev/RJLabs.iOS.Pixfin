@@ -3737,6 +3737,14 @@ US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syr
   - "sleep tracker" returns to the field when the v1.1 sleep metric ships (Features §1 phasing); it is out of the v1.0 set.
 - **Categories:** Health & Fitness (primary), Lifestyle (secondary)
 
+### Screenshot pipeline (raw capture vs composition)
+
+The App Store screenshots follow the **companion-first order** from Marketing §2 / §3 — lead with the creature, demote stats to depth: **01_Hero** (the mature creature) · **02_Meet** (the "meet your fish" naming moment) · **03_Completed** (tank-complete celebration) · **04_Reef** (premium creature variety) · **05_Gallery** (the roster) · **06_Stats** (weekly charts) · **07_Watch** (the Apple Watch glance) · **08_Widget** (the home-screen widget). This inverts GO Club's stats-led, authority-sandwiched, creature-less set (§3), which a launch-day app can't match on authority — so Pixfin wins frame 1 on the maturing creature GO Club structurally can't show.
+
+- **Two layers, kept separate. Raw capture:** `fastlane screenshots` drives the `ScreenshotUITests` XCUITest suite to produce the six **raw device screens** (01–06), each seeded to a deterministic state via a `screenshot*` launch flag. **07_Watch** (watchOS-simulator glance) and **08_Widget** (home-screen widget) aren't XCUITest-reachable and are captured manually into the same folder. The raw suite emits *bare device screens only* — no captions, no frames, no marketing copy.
+- **Composition is a separate layer** (fastlane frameit / design), applied on top of the raw screens — **not** built into the XCUITest suite: the §3 caption grammar (lowercase keyword + emoji-pill + plain subhead), the gradient device framing, the **"widget + watch + iCloud sync — all free"** value-prop frame (the wedge against GO Club's paywalled widget, §3), and the **embedded-launch-review** frame (the Finch tactic, once TestFlight yields quotes). Keep these out of the raw pipeline.
+- **Known gap — light-only today, spec wants both.** The suite currently captures **light mode only** (`fastlane/Snapfile`). Features §3.18 + Marketing §1 call for **light *and* dark variants per locale** (and, later, the 6.5"/iPad size classes). Closing it means parameterizing the capture over color scheme (and device/language); tracked, not yet done.
+
 ### Pre-launch checklist
 - [ ] Trademark search (USPTO + UK IPO + EUIPO)
 - [ ] Domain acquisition (pixfin.com / pixfin.app / getpixfin.com)

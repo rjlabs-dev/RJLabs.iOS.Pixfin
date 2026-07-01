@@ -1,13 +1,34 @@
+import Models
 import SharedUI
 import XCTest
 
-/// App Store screenshot capture via fastlane `snapshot`.
+/// App Store screenshot capture via fastlane `snapshot` — companion-first order: lead with the
+/// creature, demote stats to depth. A launch-day app can't out-authority a stats-led rival
+/// (awards / press / embedded-review wall it doesn't have yet), so it wins frame 1 on the
+/// maturing creature such a rival structurally can't show.
 ///
 /// Each test seats a polished, deterministic state with a `screenshot*` launch flag (seeded
 /// app-side in `AppLaunch.seedScreenshotStateIfRequested`), navigates to the target screen, and
-/// calls `snapshot(_:)`. One independent test per App Store screen — the home-screen widget is
-/// captured manually. Run with `fastlane screenshots`, which drives these on iPhone 16 Pro Max
-/// (6.9") / en-US per `fastlane/Snapfile`; `snapshot(_:)` is a harmless no-op outside fastlane.
+/// calls `snapshot(_:)`. One independent test per XCUITest-reachable App Store screen. Run with
+/// `fastlane screenshots`, which drives these on iPhone 16 Pro Max (6.9") / en-US per
+/// `fastlane/Snapfile`; `snapshot(_:)` is a harmless no-op outside fastlane.
+///
+/// Frame order (companion-first):
+///   01_Hero      — the mature creature in a hero pose (frozen centered via `screenshotPose`)
+///   02_Meet      — the "meet your fish" naming step of the new-tank flow
+///   03_Completed — the "Tank complete!" celebration scene (creature frozen via `screenshotPose`)
+///   04_Reef      — premium creature variety (the octopus reef, frozen via `screenshotPose`)
+///   05_Gallery   — the creature roster grid + lifetime-stats header
+///   06_Stats     — weekly steps + water charts (depth, demoted from the lead)
+///
+/// Two frames are produced OUTSIDE this suite — neither is reachable by XCUITest (the widget is a
+/// separate extension; the watch is a separate watchOS target with no XCUITest/snapshot capture
+/// path). Capture each manually and drop it into `fastlane/screenshots/en-US/`; note that
+/// `clear_previous_screenshots` wipes that directory on every run, so re-add both after each run:
+///   07_Watch     — run the PixfinWatch app in the watchOS simulator, capture the tank glance,
+///                  save as `en-US-07_Watch.png`.
+///   08_Widget    — add the home-screen widget in the iOS simulator, capture it, save as
+///                  `en-US-08_Widget.png`.
 ///
 /// Needs `SnapshotHelper.swift` in this target (provides `setupSnapshot` / `snapshot`).
 final class ScreenshotUITests: PixfinUITestCase {
@@ -19,52 +40,78 @@ final class ScreenshotUITests: PixfinUITestCase {
         setupSnapshot(app)
     }
 
-    /// Screen 1 — Home hero: the mature tank-#3+ goldfish, both progress bars, the named pills.
-    func testScreenshot01Home() {
-        launchScreenshot(.screenshotHome)
+    /// 01_Hero — the companion-first lead: the mature tank-#3+ goldfish, both progress bars, the
+    /// named pills. `screenshotPose` freezes the creature centered + upright so the frame is a
+    /// deterministic, flattering hero shot rather than a random point in the perpetual swim.
+    func testScreenshot01Hero() {
+        launchScreenshot(.screenshotHome, .screenshotPose)
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 15),
                       "active tank scene never appeared")
-        snapshot("01_Home")
+        snapshot("01_Hero")
     }
 
-    /// Screen 2 — "Tank complete!" celebration scene (creature name, stats grid, Start-a-new-tank).
-    func testScreenshot02Completed() {
-        launchScreenshot(.screenshotCompleted)
+    /// 02_Meet — the "meet your fish" naming moment. Walks the new-tank flow (freshwater → betta)
+    /// to the CreatureNaming step, where the species hero + prefilled name + Confirm read as
+    /// meeting the creature. `screenshotMeet` seeds the empty-tank baseline (so the create-tank
+    /// entry is present to walk from) AND suppresses the field auto-focus (app-side, DEBUG) so no
+    /// keyboard crowds the frame.
+    func testScreenshot02Meet() {
+        launchScreenshot(.screenshotMeet)
+        // Walk entry → theme (freshwater, free) → journey (default) → species (betta) → naming.
+        tapButton(AccessibilityID.CreateTank.entry)
+        tapButton(AccessibilityID.CreateTank.theme(.freshwater))
+        tapButton(AccessibilityID.CreateTank.themeContinue)
+        tapButton(AccessibilityID.CreateTank.journey("freshwater-drift"))   // the default freshwater journey
+        tapButton(AccessibilityID.CreateTank.journeyContinue)
+        tapButton(AccessibilityID.CreateTank.species("betta"))
+        tapButton(AccessibilityID.CreateTank.speciesContinue)
+        XCTAssertTrue(app.textFields[AccessibilityID.CreateTank.nameField].waitForExistence(timeout: 15),
+                      "naming step never appeared")
+        snapshot("02_Meet")
+    }
+
+    /// 03_Completed — the "Tank complete!" celebration scene (creature name, stats grid,
+    /// Start-a-new-tank). `screenshotPose` freezes the still-mounted creature centered AND
+    /// suppresses the on-appearance bloom replay, so the celebration is a deterministic hero
+    /// frame rather than a mid-bloom animation.
+    func testScreenshot03Completed() {
+        launchScreenshot(.screenshotCompleted, .screenshotPose)
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: 15),
                       "completed-tank scene never appeared")
-        snapshot("02_Completed")
+        snapshot("03_Completed")
     }
 
-    /// Screen 3 — Premium variety: the octopus reef. `premiumEntitlement` keeps the entitlement
-    /// through the async StoreKit reconcile so the premium tank renders.
-    func testScreenshot03Reef() {
-        launchScreenshot(.screenshotReef, .premiumEntitlement)
+    /// 04_Reef — premium creature variety: the octopus reef. `premiumEntitlement` keeps the
+    /// entitlement through the async StoreKit reconcile so the premium tank renders;
+    /// `screenshotPose` freezes the octopus centered for a clean hero frame.
+    func testScreenshot04Reef() {
+        launchScreenshot(.screenshotReef, .premiumEntitlement, .screenshotPose)
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 15),
                       "reef tank scene never appeared")
-        snapshot("03_Reef")
+        snapshot("04_Reef")
     }
 
-    /// Screen 4 — Gallery: the creature roster grid + lifetime-stats header. `premiumEntitlement`
-    /// unlocks the full roster (the free tier caps at 3 and overlays a "Subscribe to keep" paywall).
-    func testScreenshot04Gallery() {
+    /// 05_Gallery — the creature roster grid + lifetime-stats header. `premiumEntitlement` unlocks
+    /// the full roster (the free tier caps at 3 and overlays a "Subscribe to keep" paywall).
+    func testScreenshot05Gallery() {
         launchScreenshot(.screenshotGallery, .premiumEntitlement)
         openTab(AccessibilityID.Tab.gallery, label: "Gallery")
         XCTAssertTrue(element(AccessibilityID.Gallery.root).waitForExistence(timeout: 15),
                       "gallery never appeared")
-        snapshot("04_Gallery")
+        snapshot("05_Gallery")
     }
 
-    /// Screen 5 — Stats: weekly steps + water charts, opened from the Days-active pill.
-    /// `premiumEntitlement` unlocks the advanced cards (otherwise they render locked "Unlock every
-    /// graph with Pixfin Premium" placeholders instead of the charts).
-    func testScreenshot05Stats() {
+    /// 06_Stats — weekly steps + water charts, opened from the Days-active pill (depth, demoted
+    /// from the lead). `premiumEntitlement` unlocks the advanced cards (otherwise they render
+    /// locked "Unlock every graph with Pixfin Premium" placeholders instead of the charts).
+    func testScreenshot06Stats() {
         launchScreenshot(.screenshotStats, .premiumEntitlement)
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 15),
                       "active tank scene never appeared")
         tapAny(AccessibilityID.Tank.daysPill)
         XCTAssertTrue(element(AccessibilityID.Stats.root).waitForExistence(timeout: 15),
                       "stats sheet never appeared")
-        snapshot("05_Stats")
+        snapshot("06_Stats")
     }
 
     // MARK: - Launch

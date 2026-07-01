@@ -150,6 +150,11 @@ struct CreatureNamingScreenContent: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 24)
         .onAppear {
+            #if DEBUG
+            // Screenshot capture ("meet your fish" frame): skip the auto-focus so no keyboard
+            // covers the Confirm CTA — the captured shot shows the full hero + name + CTA.
+            if UITestLaunchArgument.screenshotMeet.isEnabled { return }
+            #endif
             // Focus a beat after the push so the keyboard reliably animates in — setting
             // @FocusState mid-transition is dropped by SwiftUI on a freshly pushed screen.
             Task { @MainActor in

@@ -178,24 +178,33 @@ public enum AppLaunch {
             Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = n }
             MockHealthKitService.setSteps(n)
         }
+        // Light the in-scene speaker toggle for the frames that render it (01_Hero, 03_Completed,
+        // 04_Reef) — a lit speaker signals the ambient-soundscape feature. Actual playback is
+        // suppressed for UI-test runs (TankFeature.updateAmbientAudio), so capture stays silent.
+        func setSound(_ on: Bool) { Shared(wrappedValue: false, .soundEnabled).withLock { $0 = on } }
 
-        // Screen 1 — Home hero: mature tank-#3+ goldfish, water 30/30, steps 4/5 of 60k, Day 10.
+        // 01_Hero — the companion-first lead: mature tank-#3+ goldfish, water 30/30, steps 4/5 of
+        // 60k, Day 10. Paired test-side with `screenshotPose`, which freezes the creature centered.
         if UITestLaunchArgument.screenshotHome.isEnabled,
            let tank = makeTank("goldfish", .freshwater, ordinal: 15, startedDaysAgo: 9, completed: false, name: "Goldie") {
             setTank(tank); setOrdinal(15)
             setLogs(logs(30, since: tank.startedAt))
             setSteps(48_000)
             setDays(daysActive(132))
+            setSound(true)
         }
 
-        // Screen 2 — Tank complete!: a completed goldfish + its archived record (so the
-        // celebration shows record-frozen stats and "creatures raised" reads 15).
+        // 03_Completed — Tank complete!: a completed goldfish + its archived record (so the
+        // celebration shows record-frozen stats and "creatures raised" reads 15). Paired test-side
+        // with `screenshotPose`, which freezes the still-mounted creature centered and skips the
+        // bloom replay.
         if UITestLaunchArgument.screenshotCompleted.isEnabled,
            let tank = makeTank("goldfish", .freshwater, ordinal: 15, startedDaysAgo: 10, completed: true, name: "Goldie") {
             setTank(tank); setOrdinal(15)
             setLogs(logs(30, since: tank.startedAt))
             setSteps(60_000)
             setDays(daysActive(132))
+            setSound(true)
             let goldie = GalleryRecord(
                 tankID: tank.id, tankOrdinal: 15, creatureName: "Goldie",
                 species: tank.companionSpecies, theme: .freshwater, journeyID: tank.journeyID,
@@ -207,32 +216,43 @@ public enum AppLaunch {
                 .withLock { $0 = MockGalleryRepository.seed + [goldie] }
         }
 
-        // Screen 3 — Premium variety: a mature octopus in a Tropical Reef tank. The test pairs
-        // this with `premiumEntitlement` so the reef stays unlocked through the StoreKit reconcile.
+        // 04_Reef — Premium variety: a mature octopus in a Tropical Reef tank. The test pairs this
+        // with `premiumEntitlement` (reef stays unlocked through the StoreKit reconcile) and
+        // `screenshotPose` (the octopus is frozen centered for a clean hero frame).
         if UITestLaunchArgument.screenshotReef.isEnabled,
            let tank = makeTank("octopus", .tropicalReef, ordinal: 15, startedDaysAgo: 9, completed: false, name: "Inky") {
             setTank(tank); setOrdinal(15)
             setLogs(logs(30, since: tank.startedAt))
             setSteps(48_000)
             setDays(daysActive(132))
+            setSound(true)
         }
 
-        // Screen 4 — Gallery: lifetime-stats header atop the default 14-creature roster (seeded
-        // by `seedGalleryIfEmpty`, which runs after this and skips when the slice is non-empty —
+        // 05_Gallery — lifetime-stats header atop the default 14-creature roster (seeded by
+        // `seedGalleryIfEmpty`, which runs after this and skips when the slice is non-empty —
         // here it's untouched, so it seeds the 14).
         if UITestLaunchArgument.screenshotGallery.isEnabled {
             setDays(daysActive(132))
             setLogs(logs(140, since: cal.date(byAdding: .day, value: -132, to: now) ?? now))
         }
 
-        // Screen 5 — Stats: a week of water history + an active tank so the days pill opens the
-        // sheet. The varied weekly step series comes from `MockHealthKitService.dailySteps`
-        // reading the `screenshotStats` raw key.
+        // 06_Stats — a week of water history + an active tank so the days pill opens the sheet.
+        // The varied weekly step series comes from `MockHealthKitService.dailySteps` reading the
+        // `screenshotStats` raw key.
         if UITestLaunchArgument.screenshotStats.isEnabled,
            let tank = makeTank("goldfish", .freshwater, ordinal: 15, startedDaysAgo: 6, completed: false, name: "Goldie") {
             setTank(tank); setOrdinal(15)
             setLogs(logs(18, since: cal.date(byAdding: .day, value: -6, to: now) ?? now))
             setSteps(9_500)
+            setDays(daysActive(132))
+        }
+
+        // 02_Meet — Meet your fish: the CreatureNaming step of the new-tank flow. The test walks
+        // entry → freshwater → betta → naming, so `currentTank` is intentionally left nil (the
+        // reset default) — that's what makes the Home tab show the create-tank entry the walk
+        // starts from. Only the experienced-user lifetime baseline is seeded (invisible on the
+        // pushed naming screen, but keeps the framing consistent with the other captures).
+        if UITestLaunchArgument.screenshotMeet.isEnabled {
             setDays(daysActive(132))
         }
     }
