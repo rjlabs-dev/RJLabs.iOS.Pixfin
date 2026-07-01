@@ -35,13 +35,23 @@ public enum AccessibilityID {
         public static let surfaceNext = "onboarding.surface.next"
         public static let depthNext = "onboarding.depth.next"
 
-        /// HealthKit permission screen.
+        /// HealthKit permission screen. `healthKitContinue` is the forward button shown
+        /// instead of Connect when Health access is already granted (a replayed tour);
+        /// `healthKitOpenHealth` replaces Connect when access was already decided and the
+        /// system sheet won't reappear (routes to the Health app).
         public static let healthKitConnect = "onboarding.health-kit.connect"
         public static let healthKitSkip = "onboarding.health-kit.skip"
+        public static let healthKitContinue = "onboarding.health-kit.continue"
+        public static let healthKitOpenHealth = "onboarding.health-kit.open-health"
 
-        /// Notifications permission screen.
+        /// Notifications permission screen. `notificationsContinue` is the forward
+        /// button shown instead of Allow when notifications are already enabled;
+        /// `notificationsOpenSettings` replaces Allow when notifications were denied
+        /// (the system won't re-prompt, so it routes to iOS Settings).
         public static let notificationsAllow = "onboarding.notifications.allow"
         public static let notificationsSkip = "onboarding.notifications.skip"
+        public static let notificationsContinue = "onboarding.notifications.continue"
+        public static let notificationsOpenSettings = "onboarding.notifications.open-settings"
 
         /// Close button — present only when the tour is replayed from Settings; first-launch
         /// onboarding gates app entry and shows no close.

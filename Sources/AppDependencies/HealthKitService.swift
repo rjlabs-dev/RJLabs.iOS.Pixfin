@@ -14,6 +14,17 @@ private struct UncheckedSendableBox<Value>: @unchecked Sendable {
     init(_ value: Value) { self.value = value }
 }
 
+/// Whether the system would present the HealthKit authorization sheet for Pixfin's
+/// read/write set. Mirrors `HKAuthorizationRequestStatus`: `.shouldRequest` (something is
+/// still undecided — the sheet will show), `.unnecessary` (all decided — calling
+/// `requestAuthorization()` is a silent no-op, so a user who wants to change a denial must
+/// be routed to the Health app), `.unknown` (couldn't determine / HealthKit unavailable).
+public enum HealthAuthorizationRequestStatus: Sendable, Hashable {
+    case shouldRequest
+    case unnecessary
+    case unknown
+}
+
 public protocol HealthKitService: Sendable {
 
     /// Requests authorization for the v1.0 read/write set (steps read, water
@@ -21,6 +32,13 @@ public protocol HealthKitService: Sendable {
     /// decided types, so HealthSync calls this on every app launch (silent
     /// retry, per the v1.0 plan: tanks can't complete without steps).
     func requestAuthorization() async throws -> Bool
+
+    /// Whether requesting authorization would actually present the system sheet. Because
+    /// Apple hides read-auth status, this is the only way to tell "never asked" (the sheet
+    /// will show) from "already decided" (it won't — `requestAuthorization()` no-ops). The
+    /// onboarding Connect screen uses it to route an already-decided-but-not-readable user
+    /// to the Health app instead of a silently-failing prompt.
+    func requestStatusForAuthorization() async -> HealthAuthorizationRequestStatus
 
     /// Whether the user has granted *write* access to dietaryWater. (Steps-read
     /// authorization isn't surfaced — Apple hides readable status for read-only
@@ -71,6 +89,14 @@ public protocol HealthKitService: Sendable {
 
 public extension HealthKitService {
 
+    /// Default for conformances that don't model the request status (most test stubs):
+    /// `.shouldRequest`, i.e. the fresh-prompt path. The live impl and the DEBUG mock
+    /// override this; the onboarding "blocked → Open Health" route only triggers on
+    /// `.unnecessary`, so unaware stubs keep the original request behavior.
+    func requestStatusForAuthorization() async -> HealthAuthorizationRequestStatus {
+        .shouldRequest
+    }
+
     /// Whether Pixfin can actually *read* steps from Health — the signal both
     /// the Settings "Steps" status line and the Stats steps card gate on. Apple
     /// doesn't expose read-authorization status for a read-only type (privacy),
@@ -119,6 +145,26 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
         // as the functional-access signal — if water write is authorized,
         // the user went through the sheet, so steps read is also decided.
         return store.authorizationStatus(for: waterType) == .sharingAuthorized
+    }
+
+    public func requestStatusForAuthorization() async -> HealthAuthorizationRequestStatus {
+        guard HKHealthStore.isHealthDataAvailable() else { return .unknown }
+        let store = self.store
+        let waterType = self.waterType
+        let stepsType = self.stepsType
+        return await withCheckedContinuation { continuation in
+            store.getRequestStatusForAuthorization(
+                toShare: [waterType],
+                read: [stepsType]
+            ) { status, _ in
+                switch status {
+                case .shouldRequest: continuation.resume(returning: .shouldRequest)
+                case .unnecessary:   continuation.resume(returning: .unnecessary)
+                case .unknown:       continuation.resume(returning: .unknown)
+                @unknown default:    continuation.resume(returning: .unknown)
+                }
+            }
+        }
     }
 
     public func isWaterWriteAuthorized() async -> Bool {
@@ -331,6 +377,14 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     }
 
     public func requestAuthorization() async throws -> Bool { true }
+
+    /// `.unnecessary` when the UI-test `denyPermissions` flag is set — simulates "already
+    /// decided", so onboarding's Connect tap reaches the blocked → Open Health route rather
+    /// than a fresh prompt. `.shouldRequest` otherwise (the normal prompt path). Raw key
+    /// mirrors `UITestLaunchArgument.denyPermissions` (this target can't import `SharedUI`).
+    public func requestStatusForAuthorization() async -> HealthAuthorizationRequestStatus {
+        UserDefaults.standard.bool(forKey: "uitest-deny-permissions") ? .unnecessary : .shouldRequest
+    }
 
     /// `true` unless the UI-test `denyPermissions` flag is set, which flips this to `false` so the
     /// denied-permission UI becomes reachable (Stats' "Connect Apple Health" prompt, the Settings

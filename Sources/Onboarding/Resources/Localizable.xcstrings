@@ -1,6 +1,30 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Onboarding.Common.Continue" : {
+      "comment" : "Forward CTA on a permission screen whose access is already granted (replayed tour) — advances to the next screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        }
+      }
+    },
+    "Onboarding.Common.Done" : {
+      "comment" : "Forward CTA on the final (notifications) permission screen whose access is already granted — completes the tour",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
     "Onboarding.Common.Next" : {
       "comment" : "Primary CTA on onboarding pitch screens",
       "extractionState" : "manual",
@@ -121,6 +145,42 @@
         }
       }
     },
+    "Onboarding.HealthKit.Disabled" : {
+      "comment" : "Explanation shown on the HealthKit screen when access was already decided and the system sheet won't reappear — the user must enable it in the Health app",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health access is off. Open Health, then allow access under Profile › Apps › Pixfin."
+          }
+        }
+      }
+    },
+    "Onboarding.HealthKit.OpenHealth" : {
+      "comment" : "CTA on the HealthKit screen shown when access was denied — opens the Health app so the user can re-enable Pixfin's access",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Health"
+          }
+        }
+      }
+    },
+    "Onboarding.HealthKit.Connected" : {
+      "comment" : "Confirmation shown on the HealthKit screen when Health access is already granted (replayed tour), in place of the Connect CTA",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health is already connected"
+          }
+        }
+      }
+    },
     "Onboarding.HealthKit.Connect" : {
       "comment" : "Primary CTA on the HealthKit screen — opens the system permission sheet",
       "extractionState" : "manual",
@@ -157,6 +217,30 @@
         }
       }
     },
+    "Onboarding.Notifications.Disabled" : {
+      "comment" : "Explanation shown on the notifications screen when notifications were previously denied — the system won't re-prompt, so the user must enable them in iOS Settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are turned off. Turn them on in Settings to get a tap when something blooms."
+          }
+        }
+      }
+    },
+    "Onboarding.Notifications.Enabled" : {
+      "comment" : "Confirmation shown on the notifications screen when notifications are already enabled (replayed tour), in place of the Allow CTA",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are already on"
+          }
+        }
+      }
+    },
     "Onboarding.Notifications.Allow" : {
       "comment" : "Primary CTA on the notifications screen — requests notification permission",
       "extractionState" : "manual",
@@ -165,6 +249,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allow"
+          }
+        }
+      }
+    },
+    "Onboarding.Notifications.OpenSettings" : {
+      "comment" : "CTA on the notifications screen shown when notifications were denied — opens iOS Settings so the user can re-enable them",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
           }
         }
       }

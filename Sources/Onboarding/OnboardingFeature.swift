@@ -4,6 +4,9 @@ import ComposableArchitecture
 import Foundation
 import SharedUI
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 @Reducer
 public struct OnboardingFeature {
@@ -28,7 +31,16 @@ public struct OnboardingFeature {
     public struct State: Hashable {
         var step: Step
         var healthKitConnected: Bool
-        var notificationsAllowed: Bool
+        /// True when Health access is already decided but steps still aren't readable (i.e. the
+        /// Connect sheet won't show — denied, or the rare granted-but-no-data case). Drives the
+        /// "Open Health" CTA instead of a Connect button that would silently no-op. Detected on
+        /// the appear/foreground probe (Apple hides read-auth, so it can't be read directly —
+        /// `requestStatusForAuthorization` reports whether the sheet would appear).
+        var healthKitAccessBlocked: Bool
+        /// Three-valued so the notifications screen can pick the right CTA: `.notDetermined`
+        /// → "Allow" (prompt), `.denied` → "Open Settings" (the system won't re-show the
+        /// prompt once denied), `.authorized` → "already on" confirmation.
+        var notificationsStatus: NotificationAuthorization
         var isRequestingPermission: Bool
         var errorAlert: ErrorAlert.State
         /// Shows a close button so the user can dismiss the tour without completing it. True only
@@ -39,7 +51,8 @@ public struct OnboardingFeature {
         public init(showsCloseButton: Bool = false) {
             self.step = .concept
             self.healthKitConnected = false
-            self.notificationsAllowed = false
+            self.healthKitAccessBlocked = false
+            self.notificationsStatus = .notDetermined
             self.isRequestingPermission = false
             self.errorAlert = ErrorAlert.State()
             self.showsCloseButton = showsCloseButton
@@ -49,13 +62,34 @@ public struct OnboardingFeature {
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
+        /// Re-probe permission status — sent when the app returns to the foreground, so a
+        /// user who enabled notifications in iOS Settings sees the screen update on return.
+        case refreshPermissionStatus
+        /// Result of a permission probe — seeds `healthKitConnected` / `healthKitAccessBlocked`
+        /// / `notificationsStatus` so a replayed tour reflects already-granted (or denied) access.
+        case permissionStatusResolved(
+            healthKitConnected: Bool,
+            healthBlocked: Bool,
+            notifications: NotificationAuthorization
+        )
         case nextTapped
+        /// Forward from a permission screen whose access is already granted —
+        /// advances (HealthKit → Notifications) or completes (Notifications), with
+        /// no system sheet and without the "skip" connotation.
+        case continueTapped
         case skipTapped
         case closeTapped
         case connectHealthTapped
         case healthAuthResponse(Result<Bool, Error>)
+        /// Health access was previously decided, so `requestAuthorization()` can't re-prompt —
+        /// open the Health app (the only place to re-enable; iOS Settings has no Health pane).
+        /// Sent from the blocked-state CTA.
+        case openHealthSettingsTapped
         case allowNotificationsTapped
         case notificationsAuthResponse(Result<Bool, Error>)
+        /// Notifications were previously denied, so `requestAuthorization()` can't re-prompt —
+        /// open iOS Settings (the only place to re-enable). Sent from the denied-state CTA.
+        case openNotificationSettingsTapped
         case errorAlert(ErrorAlert.Action)
         case delegate(Delegate)
     }
@@ -70,6 +104,7 @@ public struct OnboardingFeature {
 
     @Dependency(\.healthKitService)     var healthKitService
     @Dependency(\.notificationsService) var notificationsService
+    @Dependency(\.openURL)              var openURL
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -81,7 +116,39 @@ public struct OnboardingFeature {
             case .binding:
                 return .none
 
-            case .onLoad:
+            case .onLoad, .refreshPermissionStatus:
+                // Seed/refresh permission status so a *replayed* tour (Settings → Replay)
+                // shows an "already connected / on" confirmation, and a denied user sees the
+                // "Open Settings" route, instead of a misleading Connect / Allow CTA. On a
+                // clean first launch both reads are not-granted, so the action buttons render
+                // as expected. `.refreshPermissionStatus` (on foreground) re-reads so a user
+                // who just enabled notifications in iOS Settings sees the screen update on
+                // return. Steps use the readable-steps probe (Apple hides read-auth status);
+                // notifications use the three-valued authorization status.
+                return .run { [healthKitService, notificationsService] send in
+                    async let stepsReadableTask = healthKitService.hasReadableSteps()
+                    async let healthRequestStatusTask = healthKitService.requestStatusForAuthorization()
+                    async let notificationsTask = notificationsService.authorizationStatus()
+                    let stepsReadable = await stepsReadableTask
+                    let healthRequestStatus = await healthRequestStatusTask
+                    // Blocked = the sheet won't show AND steps still aren't readable. `.shouldRequest`
+                    // (never asked) keeps the Connect button; readable steps mean we're connected.
+                    let healthBlocked = !stepsReadable && healthRequestStatus == .unnecessary
+                    await send(.permissionStatusResolved(
+                        healthKitConnected: stepsReadable,
+                        healthBlocked: healthBlocked,
+                        notifications: await notificationsTask
+                    ))
+                }
+
+            case let .permissionStatusResolved(healthKitConnected, healthBlocked, notifications):
+                // HealthKit: only upgrade false → true (never downgrade a grant the user just
+                // completed in-session). Blocked only applies while not connected — a readable
+                // grant clears it. Notifications: take the latest read — this is also the
+                // foreground-refresh path, where a denied → authorized transition must apply.
+                state.healthKitConnected = state.healthKitConnected || healthKitConnected
+                state.healthKitAccessBlocked = state.healthKitConnected ? false : healthBlocked
+                state.notificationsStatus = notifications
                 return .none
 
             case .nextTapped:
@@ -92,6 +159,19 @@ public struct OnboardingFeature {
                     break
                 }
                 return .none
+
+            case .continueTapped:
+                // Reached only from a permission screen that's already granted —
+                // advance like a forward step, never the system sheet or a skip.
+                switch state.step {
+                case .healthKit:
+                    state.step = .notifications
+                    return .none
+                case .notifications:
+                    return .send(.delegate(.completed(state.makeResult())))
+                case .concept, .surface, .depth:
+                    return .none
+                }
 
             case .skipTapped:
                 switch state.step {
@@ -139,6 +219,15 @@ public struct OnboardingFeature {
                     message: OnboardingFeature.healthKitErrorMessage
                 )))
 
+            case .openHealthSettingsTapped:
+                // Access is already decided, so the sheet won't reappear — send the user to the
+                // Health app (iOS Settings has no per-app Health pane). The foreground refresh
+                // re-checks readability and clears the blocked state if they grant it and return.
+                return .run { [openURL] _ in
+                    guard let url = URL(string: "x-apple-health://") else { return }
+                    _ = await openURL(url)
+                }
+
             case .allowNotificationsTapped:
                 guard !state.isRequestingPermission else { return .none }
                 state.isRequestingPermission = true
@@ -150,7 +239,10 @@ public struct OnboardingFeature {
 
             case .notificationsAuthResponse(.success(let granted)):
                 state.isRequestingPermission = false
-                state.notificationsAllowed = granted
+                // The prompt only shows from `.notDetermined`; the user's answer resolves it
+                // to authorized or denied. Either way onboarding completes (declining is a
+                // valid choice we never punish the user for), and a later replay reflects it.
+                state.notificationsStatus = granted ? .authorized : .denied
                 return .send(.delegate(.completed(state.makeResult())))
 
             case .notificationsAuthResponse(.failure):
@@ -159,6 +251,15 @@ public struct OnboardingFeature {
                     title: OnboardingFeature.errorTitle,
                     message: OnboardingFeature.notificationsErrorMessage
                 )))
+
+            case .openNotificationSettingsTapped:
+                // Notifications were denied, so the system won't re-show the prompt — the only
+                // way to enable is iOS Settings. Don't complete the tour: the foreground
+                // refresh updates the screen if the user flips it on and returns.
+                return .run { [openURL] _ in
+                    guard let url = URL(string: OnboardingFeature.systemSettingsURLString) else { return }
+                    _ = await openURL(url)
+                }
 
             case .errorAlert:
                 return .none
@@ -209,6 +310,12 @@ public struct OnboardingFeature {
                 default:             return []
                 }
 
+            case .openHealthSettingsTapped:
+                return [.track(.init(id: .onboardingHealthKitSettingsOpened))]
+
+            case .openNotificationSettingsTapped:
+                return [.track(.init(id: .onboardingNotificationsSettingsOpened))]
+
             case let .delegate(.completed(result)):
                 return [.track(.init(
                     id: .onboardingCompleted,
@@ -255,6 +362,16 @@ extension OnboardingFeature {
         localized: "Onboarding.Error.Notifications",
         bundle: .module
     )
+
+    /// The URL that opens this app's page in iOS Settings — where a user whose
+    /// notifications are denied can re-enable them (the system won't re-prompt).
+    static var systemSettingsURLString: String {
+        #if canImport(UIKit)
+        return UIApplication.openSettingsURLString
+        #else
+        return "app-settings:"
+        #endif
+    }
 }
 
 extension OnboardingFeature.State {
@@ -276,7 +393,7 @@ extension OnboardingFeature.State {
     func makeResult() -> OnboardingFeature.OnboardingResult {
         OnboardingFeature.OnboardingResult(
             healthKitGranted: healthKitConnected,
-            notificationsGranted: notificationsAllowed
+            notificationsGranted: notificationsStatus == .authorized
         )
     }
 }
@@ -290,6 +407,10 @@ public struct OnboardingView: View {
     /// Moves VoiceOver focus to the current page's title when the step changes, so
     /// advancing the pager announces the new screen instead of leaving focus behind.
     @AccessibilityFocusState private var focusedStep: OnboardingFeature.Step?
+
+    /// Re-probe permission status when the app returns to the foreground, so a user who
+    /// enabled notifications in iOS Settings (from the denied-state CTA) sees the screen update.
+    @Environment(\.scenePhase) private var scenePhase
 
     public init(store: StoreOf<OnboardingFeature>) {
         self.store = store
@@ -370,6 +491,11 @@ public struct OnboardingView: View {
         .onChange(of: store.step) { _, newStep in
             // Move VoiceOver focus to the newly shown screen's title on page change.
             focusedStep = newStep
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            // Returning from iOS Settings (e.g. the user enabled notifications) re-reads
+            // permission status so the screen reflects it.
+            if newPhase == .active { store.send(.refreshPermissionStatus) }
         }
         .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
         .onLoad { store.send(.onLoad) }
@@ -460,33 +586,78 @@ private struct OnboardingHealthKitScreen: View {
 
             Spacer()
 
-            VStack(spacing: 12) {
-                Button {
-                    store.send(.connectHealthTapped)
-                } label: {
-                    if store.isRequestingPermission {
-                        ProgressView().frame(maxWidth: .infinity)
-                    } else {
-                        Text("Onboarding.HealthKit.Connect", bundle: .module)
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
+            Group {
+                if store.healthKitConnected {
+                    // Already granted (e.g. a Settings → Replay run): confirm the
+                    // connection and offer a plain Continue instead of a Connect CTA.
+                    OnboardingGrantedControls(
+                        statusKey: "Onboarding.HealthKit.Connected",
+                        continueKey: "Onboarding.Common.Continue",
+                        continueID: AccessibilityID.Onboarding.healthKitContinue,
+                        action: { store.send(.continueTapped) }
+                    )
+                } else if store.healthKitAccessBlocked {
+                    // Access was decided earlier and steps aren't readable, so the system sheet
+                    // won't reappear — a plain "Connect" would silently no-op. Explain and route
+                    // to the Health app. The foreground refresh updates this screen on return.
+                    VStack(spacing: 12) {
+                        Text("Onboarding.HealthKit.Disabled", bundle: .module)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        Button {
+                            store.send(.openHealthSettingsTapped)
+                        } label: {
+                            Text("Onboarding.HealthKit.OpenHealth", bundle: .module)
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitOpenHealth)
+
+                        Button {
+                            store.send(.skipTapped)
+                        } label: {
+                            Text("Onboarding.Common.NotNow", bundle: .module)
+                                .font(.subheadline)
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitSkip)
+                    }
+                } else {
+                    VStack(spacing: 12) {
+                        Button {
+                            store.send(.connectHealthTapped)
+                        } label: {
+                            if store.isRequestingPermission {
+                                ProgressView().frame(maxWidth: .infinity)
+                            } else {
+                                Text("Onboarding.HealthKit.Connect", bundle: .module)
+                                    .font(.headline)
+                                    .frame(maxWidth: .infinity)
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .disabled(store.isRequestingPermission)
+                        .accessibilityLabel(Text("Onboarding.HealthKit.Connect", bundle: .module))
+                        .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitConnect)
+
+                        Button {
+                            store.send(.skipTapped)
+                        } label: {
+                            Text("Onboarding.Common.NotNow", bundle: .module)
+                                .font(.subheadline)
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitSkip)
                     }
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .disabled(store.isRequestingPermission)
-                .accessibilityLabel(Text("Onboarding.HealthKit.Connect", bundle: .module))
-                .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitConnect)
-
-                Button {
-                    store.send(.skipTapped)
-                } label: {
-                    Text("Onboarding.Common.NotNow", bundle: .module)
-                        .font(.subheadline)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
-                .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitSkip)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 56)
@@ -525,36 +696,118 @@ private struct OnboardingNotificationsScreen: View {
 
             Spacer()
 
-            VStack(spacing: 12) {
-                Button {
-                    store.send(.allowNotificationsTapped)
-                } label: {
-                    if store.isRequestingPermission {
-                        ProgressView().frame(maxWidth: .infinity)
-                    } else {
-                        Text("Onboarding.Notifications.Allow", bundle: .module)
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
+            Group {
+                switch store.notificationsStatus {
+                case .authorized:
+                    // Already granted (e.g. a Settings → Replay run): confirm
+                    // notifications are on and offer Done instead of an Allow CTA.
+                    OnboardingGrantedControls(
+                        statusKey: "Onboarding.Notifications.Enabled",
+                        continueKey: "Onboarding.Common.Done",
+                        continueID: AccessibilityID.Onboarding.notificationsContinue,
+                        action: { store.send(.continueTapped) }
+                    )
+
+                case .denied:
+                    // Previously denied: iOS won't re-show the prompt, so a plain "Allow" would
+                    // silently no-op. Explain the state and route to Settings, the only place
+                    // to re-enable. The foreground refresh updates this screen on return.
+                    VStack(spacing: 12) {
+                        Text("Onboarding.Notifications.Disabled", bundle: .module)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        Button {
+                            store.send(.openNotificationSettingsTapped)
+                        } label: {
+                            Text("Onboarding.Notifications.OpenSettings", bundle: .module)
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsOpenSettings)
+
+                        Button {
+                            store.send(.skipTapped)
+                        } label: {
+                            Text("Onboarding.Common.NotNow", bundle: .module)
+                                .font(.subheadline)
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsSkip)
+                    }
+
+                case .notDetermined:
+                    VStack(spacing: 12) {
+                        Button {
+                            store.send(.allowNotificationsTapped)
+                        } label: {
+                            if store.isRequestingPermission {
+                                ProgressView().frame(maxWidth: .infinity)
+                            } else {
+                                Text("Onboarding.Notifications.Allow", bundle: .module)
+                                    .font(.headline)
+                                    .frame(maxWidth: .infinity)
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .disabled(store.isRequestingPermission)
+                        .accessibilityLabel(Text("Onboarding.Notifications.Allow", bundle: .module))
+                        .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsAllow)
+
+                        Button {
+                            store.send(.skipTapped)
+                        } label: {
+                            Text("Onboarding.Common.NotNow", bundle: .module)
+                                .font(.subheadline)
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsSkip)
                     }
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .disabled(store.isRequestingPermission)
-                .accessibilityLabel(Text("Onboarding.Notifications.Allow", bundle: .module))
-                .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsAllow)
-
-                Button {
-                    store.send(.skipTapped)
-                } label: {
-                    Text("Onboarding.Common.NotNow", bundle: .module)
-                        .font(.subheadline)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
-                .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsSkip)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 56)
+        }
+    }
+}
+
+/// The CTA block shown on a permission screen whose access is **already granted** —
+/// a green confirmation line plus a single forward button. Replaces the
+/// request-permission + "Not now" pair so a replayed tour doesn't prompt for access
+/// the user has already given.
+private struct OnboardingGrantedControls: View {
+
+    let statusKey: LocalizedStringKey
+    let continueKey: LocalizedStringKey
+    let continueID: String
+    let action: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Label {
+                Text(statusKey, bundle: .module)
+                    .foregroundStyle(.primary)
+            } icon: {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+            }
+            .font(.headline)
+
+            Button(action: action) {
+                Text(continueKey, bundle: .module)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .accessibilityIdentifier(continueID)
         }
     }
 }

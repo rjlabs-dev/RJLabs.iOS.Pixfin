@@ -26,15 +26,20 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// First-launch onboarding completed by skipping both permission prompts.
+    /// `notificationsNotDetermined` keeps notifications in the never-asked state so the "Allow" +
+    /// "Not now" CTAs show (the mock otherwise reports authorized → the "already on" confirmation).
+    /// Health shows "Connect" because steps are unseeded (reads not-connected).
     func testOnboardingSkipPath() {
-        launch(onboardingSeen: false)
+        launch(onboardingSeen: false, notificationsNotDetermined: true)
         completeBySkipping()
         assertOnboardingDismissed()
     }
 
     /// First-launch onboarding completed by granting both permissions (mocked in DEBUG).
+    /// `notificationsNotDetermined` forces the never-asked state so the "Allow" CTA renders and
+    /// the prompt path runs (the mock's `requestAuthorization` returns true).
     func testOnboardingGrantPath() {
-        launch(onboardingSeen: false)
+        launch(onboardingSeen: false, notificationsNotDetermined: true)
         walkPitchScreens()
 
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
@@ -42,6 +47,68 @@ final class OnboardingUITests: PixfinUITestCase {
 
         XCTAssertTrue(notificationsAllow.waitForExistence(timeout: 5), "Notifications screen not shown after granting HealthKit")
         notificationsAllow.tap()
+
+        assertOnboardingDismissed()
+    }
+
+    /// When Health access was previously denied, the system sheet won't reappear — so the
+    /// HealthKit screen replaces "Connect" with "Open Health" (the Health app is the only place
+    /// to re-enable). `denyPermissions` makes the mock report `.unnecessary` + not-readable.
+    /// (The button isn't tapped: it would background the app to the Health app.)
+    func testHealthDeniedShowsOpenHealth() {
+        launch(onboardingSeen: false, denyPermissions: true)
+        walkPitchScreens()
+
+        let openHealth = app.buttons[AccessibilityID.Onboarding.healthKitOpenHealth]
+        XCTAssertTrue(openHealth.waitForExistence(timeout: 5),
+                      "Denied Health should show the 'Open Health' CTA")
+        XCTAssertFalse(healthKitConnect.exists,
+                       "The Connect CTA must not show when access was denied (it would silently no-op)")
+    }
+
+    /// When notifications were previously denied, iOS won't re-show the prompt — so the
+    /// notifications screen replaces "Allow" with "Open Settings" (the only place to re-enable).
+    /// `denyPermissions` makes the mock report `.denied`. Health is also denied under this flag, so
+    /// reach notifications via "Not now". (Neither Open-button is tapped: they leave the app.)
+    func testNotificationsDeniedShowsOpenSettings() {
+        launch(onboardingSeen: false, denyPermissions: true)
+        walkPitchScreens()
+
+        // Health is blocked under denyPermissions (shows "Open Health"); skip to notifications.
+        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.healthKitSkip].waitForExistence(timeout: 5),
+                      "HealthKit screen not shown")
+        app.buttons[AccessibilityID.Onboarding.healthKitSkip].tap()
+
+        let openSettings = app.buttons[AccessibilityID.Onboarding.notificationsOpenSettings]
+        XCTAssertTrue(openSettings.waitForExistence(timeout: 5),
+                      "Denied notifications should show the 'Open Settings' CTA")
+        XCTAssertFalse(notificationsAllow.exists,
+                       "The Allow CTA must not show when notifications were denied (it would silently no-op)")
+    }
+
+    /// Replaying the tour when permissions are already granted: each permission screen
+    /// confirms access and offers a forward button instead of the request CTA. `seedNearCompleteTank`
+    /// seeds the HealthKit step mock (40k → Health reads connected) and the DEBUG notifications mock
+    /// reports authorized by default, so both screens land in the "already granted" state.
+    func testPermissionsAlreadyGrantedShowContinue() {
+        launch(onboardingSeen: false, seedNearCompleteTank: true)
+        walkPitchScreens()
+
+        // HealthKit already connected → Continue, not Connect / Not now.
+        let healthKitContinue = app.buttons[AccessibilityID.Onboarding.healthKitContinue]
+        XCTAssertTrue(healthKitContinue.waitForExistence(timeout: 5),
+                      "HealthKit screen should confirm the connection with a Continue button")
+        XCTAssertFalse(healthKitConnect.exists,
+                       "The Connect CTA must not show when Health is already connected")
+        healthKitContinue.tap()
+
+        // Notifications already on → Done, not Allow / Not now.
+        let notificationsContinue = app.buttons[AccessibilityID.Onboarding.notificationsContinue]
+        XCTAssertTrue(notificationsContinue.waitForExistence(timeout: 5),
+                      "Notifications screen should confirm the enabled state with a Done button")
+        XCTAssertFalse(notificationsAllow.exists,
+                       "The Allow CTA must not show when notifications are already enabled")
+        notificationsContinue.tap()
 
         assertOnboardingDismissed()
     }

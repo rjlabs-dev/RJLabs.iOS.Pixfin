@@ -14,10 +14,12 @@ public enum AnalyticsEventId: String, Sendable {
     case onboardingHealthKitResolved       = "onboarding_health_kit_resolved"
     case onboardingHealthKitFailed         = "onboarding_health_kit_failed"
     case onboardingHealthKitSkipped        = "onboarding_health_kit_skipped"
+    case onboardingHealthKitSettingsOpened = "onboarding_health_kit_settings_opened"
     case onboardingNotificationsPrompted   = "onboarding_notifications_prompted"
     case onboardingNotificationsResolved   = "onboarding_notifications_resolved"
     case onboardingNotificationsFailed     = "onboarding_notifications_failed"
     case onboardingNotificationsSkipped    = "onboarding_notifications_skipped"
+    case onboardingNotificationsSettingsOpened = "onboarding_notifications_settings_opened"
     case onboardingCompleted               = "onboarding_completed"
 
     // MARK: Encyclopedia

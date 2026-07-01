@@ -15,6 +15,10 @@ import Testing
 
 public struct UnimplementedHealthKitService: HealthKitService {
     public init() {}
+    public func requestStatusForAuthorization() async -> HealthAuthorizationRequestStatus {
+        Issue.record("HealthKitService.requestStatusForAuthorization should not be called in this test")
+        return .unknown
+    }
     public func requestAuthorization() async throws -> Bool {
         Issue.record("HealthKitService.requestAuthorization should not be called in this test")
         return false

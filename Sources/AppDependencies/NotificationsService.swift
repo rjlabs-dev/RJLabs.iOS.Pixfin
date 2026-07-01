@@ -3,9 +3,23 @@ import Foundation
 import Models
 import UserNotifications
 
+/// The app-facing notification authorization state, collapsed to the three cases
+/// onboarding needs to pick a CTA: prompt (`.notDetermined`), route the user to iOS
+/// Settings (`.denied` — the system silently no-ops `requestAuthorization()` once
+/// denied), or confirm already-on (`.authorized`).
+public enum NotificationAuthorization: Sendable, Hashable {
+    case notDetermined
+    case denied
+    case authorized
+}
+
 public protocol NotificationsService: Sendable {
     func requestAuthorization() async throws -> Bool
     func isAuthorized() async -> Bool
+    /// The current authorization state, three-valued. `isAuthorized()` only answers
+    /// yes/no; this distinguishes "never asked" (can still prompt) from "denied"
+    /// (must send the user to iOS Settings — `requestAuthorization()` would no-op).
+    func authorizationStatus() async -> NotificationAuthorization
     func scheduleReminders(
         _ reminders: [HydrationReminder],
         title: String,
@@ -21,6 +35,16 @@ public protocol NotificationsService: Sendable {
         body: String,
         after delay: TimeInterval
     ) async throws
+}
+
+public extension NotificationsService {
+    /// Default for conformances that only model a yes/no (most test stubs): treats
+    /// authorized as `.authorized` and everything else as `.notDetermined`. The live
+    /// impl and the DEBUG mock override this to surface the real `.denied` state —
+    /// the case that makes onboarding route to iOS Settings instead of a no-op prompt.
+    func authorizationStatus() async -> NotificationAuthorization {
+        await isAuthorized() ? .authorized : .notDetermined
+    }
 }
 
 public struct NotificationsServiceImpl: NotificationsService {
@@ -42,14 +66,20 @@ public struct NotificationsServiceImpl: NotificationsService {
     }
 
     public func isAuthorized() async -> Bool {
+        await authorizationStatus() == .authorized
+    }
+
+    public func authorizationStatus() async -> NotificationAuthorization {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         switch settings.authorizationStatus {
         case .authorized, .provisional, .ephemeral:
-            return true
-        case .denied, .notDetermined:
-            return false
+            return .authorized
+        case .denied:
+            return .denied
+        case .notDetermined:
+            return .notDetermined
         @unknown default:
-            return false
+            return .denied
         }
     }
 
@@ -135,11 +165,20 @@ public struct MockNotificationsService: NotificationsService {
 
     public func requestAuthorization() async throws -> Bool { true }
 
-    /// `true` unless the UI-test `denyPermissions` flag is set, which flips this to `false` so the
-    /// Settings "Disabled" row is reachable. Raw key mirrors `UITestLaunchArgument.denyPermissions`
-    /// (this target can't import `SharedUI`), so keep the string in sync.
     public func isAuthorized() async -> Bool {
-        !UserDefaults.standard.bool(forKey: "uitest-deny-permissions")
+        await authorizationStatus() == .authorized
+    }
+
+    /// Three-state for UI tests. `.denied` when the `denyPermissions` flag is set (the
+    /// Settings "Disabled" row + onboarding's "Open Settings" CTA); `.notDetermined`
+    /// when the `notificationsNotDetermined` flag is set (onboarding's "Allow" prompt
+    /// path); `.authorized` by default (dev + the Settings "Enabled" row). Raw keys
+    /// mirror `UITestLaunchArgument` (this target can't import `SharedUI`), so keep
+    /// the strings in sync.
+    public func authorizationStatus() async -> NotificationAuthorization {
+        if UserDefaults.standard.bool(forKey: "uitest-deny-permissions") { return .denied }
+        if UserDefaults.standard.bool(forKey: "uitest-notifications-not-determined") { return .notDetermined }
+        return .authorized
     }
 
     public func scheduleReminders(

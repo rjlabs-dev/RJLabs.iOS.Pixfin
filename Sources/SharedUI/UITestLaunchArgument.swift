@@ -74,6 +74,13 @@ public enum UITestLaunchArgument: String {
     /// arg's NSArgumentDomain) since `AppDependencies` can't import this enum — keep the key in sync.
     case denyPermissions = "uitest-deny-permissions"
 
+    /// Make the DEBUG notifications mock report `.notDetermined` (never asked) so onboarding shows
+    /// the "Allow" prompt CTA. Without it the mock defaults to `.authorized` (which onboarding now
+    /// renders as the "already on" confirmation). Distinct from `denyPermissions`, which reports
+    /// `.denied` and drives onboarding's "Open Settings" CTA. Read via its raw key from
+    /// `UserDefaults.standard` by `MockNotificationsService` (which can't import this enum).
+    case notificationsNotDetermined = "uitest-notifications-not-determined"
+
     // MARK: - Screenshot capture (fastlane snapshot)
 
     /// Seed the App Store hero state: a mature tank-#3+ goldfish (ordinal 15 → 60k / 30 budgets),
