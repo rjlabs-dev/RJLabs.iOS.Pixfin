@@ -22,6 +22,7 @@ public enum AppLaunch {
         #if DEBUG
         applyUITestOverrides()
         seedGalleryIfEmpty()
+        seedWidgetScreenshotIfRequested()
         #endif
     }
 
@@ -292,6 +293,53 @@ public enum AppLaunch {
         let gallery = Shared(wrappedValue: [], .galleryRecords)
         guard gallery.wrappedValue.isEmpty else { return }
         gallery.withLock { $0 = MockGalleryRepository.seed }
+    }
+
+    /// Manual App Store widget-screenshot capture (08_Widget). The home-screen widget renders a
+    /// static snapshot from the App Group file `widget-snapshot.json`, which the app writes from
+    /// `currentTank` via `WatchSyncFeature` (a plain cross-process file write — no WCSession). The
+    /// widget extension is spawned by the OS, so it can't be seeded directly; instead this seeds
+    /// the Goldie hero `currentTank` state (same as `screenshotHome`/01_Hero) on the app, and
+    /// `WatchSyncFeature` then writes the matching snapshot on launch — so a widget placed on the
+    /// home screen renders Goldie rather than the `.empty` placeholder. Seeding `currentTank` (vs.
+    /// writing the widget file directly) is deliberate: it's what stops `WatchSyncFeature`'s launch
+    /// push from immediately overwriting a hand-written file with the real tank's state.
+    ///
+    /// Read as a single-token presence flag (set by hand on the Pixfin scheme, not appended by an
+    /// `XCUIApplication`), and NOT gated on `uiTestRun` — the capture is a normal app launch, not
+    /// an XCUITest run. During `fastlane screenshots` the flag isn't passed, so this no-ops there.
+    ///
+    /// Capture: Pixfin scheme → Run → Arguments → add `-uitest-screenshot-widget`; run on the iOS
+    /// sim; add the Pixfin widget to the home screen; capture the home screen; save
+    /// `en-US-08_Widget.png`. NOTE: this writes `currentTank` locally — use a screenshot sim.
+    private static func seedWidgetScreenshotIfRequested() {
+        let flag = "-" + UITestLaunchArgument.screenshotWidget.rawValue
+        guard ProcessInfo.processInfo.arguments.contains(flag),
+              let goldfish = BundledSpeciesRepository().species(id: "goldfish") else { return }
+
+        let journey = BundledJourneyRepository().defaultJourney(for: .freshwater)
+        let now = Date()
+        let startedAt = Calendar.current.date(byAdding: .day, value: -9, to: now) ?? now
+        let tank = Tank(
+            startedAt: startedAt,
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 15,
+            companionSpecies: goldfish,
+            journeyID: journey.id,
+            waterSegmentsPerBar: max(1, goldfish.stageCount - 1),
+            stepsSegmentsPerBar: journey.segmentsPerBar,
+            companionName: "Goldie"
+        )
+        // Hero state matching 01_Hero: water full (30 of the tank-#15 budget → mature), steps ~4/5
+        // of 60k, "Day 10". `WatchSyncFeature` derives the widget snapshot from these on launch.
+        Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
+        Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 15 }
+        Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog)
+            .withLock { $0 = (0..<30).map { _ in HydrationEntry(loggedAt: now) } }
+        // Set the shared counter AND the mock so HealthSync's observer re-derives the same value
+        // rather than overwriting it toward 0 (which would empty the widget's steps bar).
+        Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 48_000 }
+        MockHealthKitService.setSteps(48_000)
     }
 
     /// A fresh, active (un-completed) tank for the `seedActiveTank` UI-test hook —

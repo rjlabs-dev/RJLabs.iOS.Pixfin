@@ -25,10 +25,13 @@ import XCTest
 /// separate extension; the watch is a separate watchOS target with no XCUITest/snapshot capture
 /// path). Capture each manually and drop it into `fastlane/screenshots/en-US/`; note that
 /// `clear_previous_screenshots` wipes that directory on every run, so re-add both after each run:
-///   07_Watch     — run the PixfinWatch app in the watchOS simulator, capture the tank glance,
+///   07_Watch     — run the PixfinWatch app on the Apple Watch Series 11 (46mm) / watchOS 26 sim
+///                  with `-uitest-screenshot-watch` in the scheme's Run arguments (the sim has no
+///                  phone sync, so this seeds a demo tank glance — see `WatchLaunch`); capture and
 ///                  save as `en-US-07_Watch.png`.
-///   08_Widget    — add the home-screen widget in the iOS simulator, capture it, save as
-///                  `en-US-08_Widget.png`.
+///   08_Widget    — run the Pixfin app scheme with `-uitest-screenshot-widget` (seeds the Goldie
+///                  hero tank so the widget the app writes renders it — see `AppLaunch`), add the
+///                  widget to the home screen, capture, save as `en-US-08_Widget.png`.
 ///
 /// Needs `SnapshotHelper.swift` in this target (provides `setupSnapshot` / `snapshot`).
 final class ScreenshotUITests: PixfinUITestCase {

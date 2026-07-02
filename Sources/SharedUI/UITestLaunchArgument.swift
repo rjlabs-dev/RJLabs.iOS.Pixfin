@@ -121,6 +121,25 @@ public enum UITestLaunchArgument: String {
     /// `testScreenshot03Completed`, and `testScreenshot04Reef`.
     case screenshotPose = "uitest-screenshot-pose"
 
+    /// Manual watch-screenshot capture (07_Watch). WCSession doesn't sync in the simulator, so a
+    /// standalone watch sim has no cached snapshot and `TankGlancePage` shows its empty state.
+    /// Passing this seeds a curated active-tank `WatchTankSnapshot` into the App Group file the
+    /// watch reads on launch (`WatchLaunch`, DEBUG), so the glance renders a real tank. Unlike the
+    /// iOS flags (which `XCUIApplication` appends as the two-token `-key YES` argument-domain
+    /// form), this is set BY HAND in the PixfinWatch scheme and read as a single-token presence
+    /// flag — add one Run-argument row `-uitest-screenshot-watch` (no `YES`).
+    case screenshotWatch = "uitest-screenshot-watch"
+
+    /// Manual widget-screenshot capture (08_Widget). The home-screen widget renders a static
+    /// snapshot from the App Group file `widget-snapshot.json`, which the *app* writes from
+    /// `currentTank` (`WatchSyncFeature`) — the widget extension is spawned by the OS and can't be
+    /// seeded directly. So this seeds the Goldie hero `currentTank` state on the *app* (Pixfin)
+    /// scheme; `WatchSyncFeature` then writes the matching snapshot and a placed widget renders it.
+    /// Like `screenshotWatch`, it's set by hand and read as a single-token presence flag — add one
+    /// Run-argument row `-uitest-screenshot-widget`. (It writes `currentTank` locally, so run it on
+    /// a throwaway screenshot sim.)
+    case screenshotWidget = "uitest-screenshot-widget"
+
     /// The `-<key> YES` pair to append to `XCUIApplication.launchArguments` (test side).
     public var launchArguments: [String] { ["-\(rawValue)", "YES"] }
 
