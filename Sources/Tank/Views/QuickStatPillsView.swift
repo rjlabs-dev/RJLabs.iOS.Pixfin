@@ -21,6 +21,17 @@ struct QuickStatPillsView: View {
     let onCreaturesTap: () -> Void
     let onDaysTap: () -> Void
 
+    // Pins both capsules to one content height. The two icons ("fish.fill"
+    // vs "calendar") render at different intrinsic heights at the same font,
+    // so without this the calendar capsule is taller than the fish one and,
+    // because each pill is a VStack of [capsule, caption], the taller capsule
+    // pushes its caption down and the two titles no longer share a baseline.
+    // Fixing the content height makes the capsules equal-height and lands both
+    // captions on the same baseline. `.frame(height:)` never clips, so a glyph
+    // taller than this just draws symmetrically into the padding. Scales with
+    // Dynamic Type via @ScaledMetric.
+    @ScaledMetric(relativeTo: .subheadline) private var pillContentHeight: CGFloat = 22
+
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             pill(
@@ -61,6 +72,7 @@ struct QuickStatPillsView: View {
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                 }
+                .frame(height: pillContentHeight)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .background {
