@@ -30,6 +30,11 @@ final class TankScene: SKScene {
 
     private var creatureNode: SKSpriteNode!
 
+    /// Intrinsic (unscaled) sprite size of the current creature texture,
+    /// before the tank-size scale is applied. Stored so the displayed size can
+    /// be recomputed when the scene resizes without re-resolving the texture.
+    private var creatureIntrinsicSize: CGSize = .zero
+
     /// Procedural far-plane depth layer (no art): a few faint blobs that
     /// slide as `stepsFraction` grows + drift perpetually, so the journey
     /// reads as "the world is moving past me" while the creature itself
@@ -155,6 +160,35 @@ final class TankScene: SKScene {
     /// water bar (no size growth by design).
     private static let creatureSpriteMaxDimension: CGFloat = 220
 
+    /// Scene short-side (points) the base sprite dimension is tuned against —
+    /// the compact iPhone tank. At or below this the creature stays at its
+    /// base size; a larger tank scales it up so it reads at a comparable
+    /// proportion instead of looking lost in the roomy iPad canvas.
+    private static let creatureScaleReferenceExtent: CGFloat = 320
+
+    /// Fraction of the tank's growth-past-reference applied to the creature.
+    /// Sub-linear (< 1) so the creature grows noticeably but the tank still
+    /// reads as "more water around a bigger fish", not "fish fills the tank".
+    private static let creatureScaleDamping: CGFloat = 0.5
+
+    /// Upper bound on the tank-size scale, so a very large iPad tank can't
+    /// blow the creature up past 2× its compact-tank size.
+    private static let creatureMaxScale: CGFloat = 2.0
+
+    /// The tank-size scale for the creature: 1 on a compact iPhone tank,
+    /// rising (sub-linearly, capped at `creatureMaxScale`) as the tank grows
+    /// to fill a larger canvas. Depends ONLY on the scene size, never the
+    /// water bar — so the creature's on-screen size is still constant across
+    /// every growth stage (the no-size-growth-per-stage rule). Uses the
+    /// scene's short side so a wide-but-short tank can't over-scale it.
+    static func creatureSceneScale(for sceneSize: CGSize) -> CGFloat {
+        let extent = min(sceneSize.width, sceneSize.height)
+        guard extent > 0 else { return 1 }
+        let raw = extent / creatureScaleReferenceExtent
+        let damped = 1 + max(0, raw - 1) * creatureScaleDamping
+        return min(creatureMaxScale, max(1, damped))
+    }
+
     /// Peak horizontal particle "current" (scene-points/sec², applied as
     /// `xAcceleration`) at full steps progress. Negative = leftward flow =
     /// creature reads as moving rightward. Tuned subtle on purpose.
@@ -175,10 +209,25 @@ final class TankScene: SKScene {
                 size: Self.creatureTextureRenderSize
             )
         )
-        creatureNode.size = Self.creatureSpriteSize
         creatureNode.zPosition = 10
         creatureNode.position = .zero
+        creatureIntrinsicSize = Self.creatureSpriteSize
+        applyCreatureDisplaySize()
         addChild(creatureNode)
+    }
+
+    /// Sets the creature node's on-screen size to its intrinsic sprite size
+    /// scaled by the tank-size factor (`creatureSceneScale`). Applied through
+    /// `size` — not `setScale`, which the per-frame pulse owns — and re-run on
+    /// every scene resize so the creature tracks the tank growing to fill the
+    /// canvas (a fixed-point creature looks lost in the larger iPad tank).
+    private func applyCreatureDisplaySize() {
+        guard creatureIntrinsicSize != .zero else { return }
+        let scale = Self.creatureSceneScale(for: size)
+        creatureNode.size = CGSize(
+            width: creatureIntrinsicSize.width * scale,
+            height: creatureIntrinsicSize.height * scale
+        )
     }
 
     /// Builds the procedural far-plane: a handful of large, very-low-alpha
@@ -223,6 +272,11 @@ final class TankScene: SKScene {
         // sizes have drifted. No-op when they already match.
         if let view, size != view.bounds.size {
             size = view.bounds.size
+            // Rescale the creature to the new tank size — it grows with the
+            // tank as it fills the iPad canvas (a fixed-point creature would
+            // look lost in it). Stage-invariant, so it never changes size
+            // between growth stages.
+            applyCreatureDisplaySize()
         }
 
         guard let state = store?.state else { return }
@@ -402,7 +456,8 @@ final class TankScene: SKScene {
                 // `setScale`. Reset alpha in case a prior transition was
                 // interrupted mid-fade.
                 creatureNode.texture = texture
-                creatureNode.size = baseSize
+                creatureIntrinsicSize = baseSize
+                applyCreatureDisplaySize()
                 creatureNode.alpha = 1
             }
             lastSpeciesId = species.id
@@ -620,7 +675,12 @@ final class TankScene: SKScene {
     private func runStageTransition(texture: SKTexture, baseSize: CGSize, theme: SpeciesTheme) {
         let center = creatureNode.position
         let tint = Self.transitionTint(for: theme)
-        let radius = max(baseSize.width, baseSize.height) * 0.55
+        // Scale the incoming stage sprite to the current tank size (the same
+        // factor the resting creature uses) so the glow ring frames it at its
+        // true on-screen size on a larger iPad tank.
+        let scale = Self.creatureSceneScale(for: size)
+        let displaySize = CGSize(width: baseSize.width * scale, height: baseSize.height * scale)
+        let radius = max(displaySize.width, displaySize.height) * 0.55
 
         // Beat 1 — soft glow ring (expands + fades) behind the creature.
         let glow = SKShapeNode(circleOfRadius: radius)
@@ -659,7 +719,8 @@ final class TankScene: SKScene {
         let swap = SKAction.run { [weak self] in
             guard let self else { return }
             self.creatureNode.texture = texture
-            self.creatureNode.size = baseSize
+            self.creatureIntrinsicSize = baseSize
+            self.applyCreatureDisplaySize()
         }
         creatureNode.run(.sequence([
             .fadeAlpha(to: 0.15, duration: 0.40),
