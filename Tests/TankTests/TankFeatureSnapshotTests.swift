@@ -102,6 +102,77 @@ struct TankFeatureSnapshotTests {
             )
         }
     }
+
+    /// iPad-fill layout (active) — when a real viewport height is threaded in
+    /// via `minContentHeight`, the scene card flexes to consume the leftover
+    /// vertical space instead of floating at its ~280pt ideal with the lower
+    /// canvas empty. Rendered on a fixed tall canvas (the iPad case the change
+    /// targets) with the pin matching the canvas so the fill path is exercised;
+    /// the bars + buttons should sit at the bottom under a much taller scene.
+    @Test(arguments: Theme.allCases)
+    func snapshotActiveStateFillsCanvas(theme: Theme) {
+        let width = DeviceConfig.iPad.width
+        let height: CGFloat = 1180
+        let tank = Self.activeTank()
+        let store = Self.store(currentTank: tank)
+        let view = ActiveTankScreenContent(
+            store: store,
+            tank: tank,
+            now: Self.fixedNow,
+            minContentHeight: height
+        ) {
+            ScenePlaceholder()
+        }
+        .frame(width: width)
+        .background(.background)
+        .preferredColorScheme(theme.colorScheme)
+        .environment(\.colorScheme, theme.colorScheme)
+
+        assertSnapshot(
+            of: view,
+            as: .image(
+                layout: .fixed(width: width, height: height),
+                traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+            ),
+            named: "active-filled-\(theme.label)-iPad"
+        )
+    }
+
+    /// iPad-fill layout (completed) — same flex behavior on the celebration
+    /// screen: the framed scene card grows to fill the tall canvas while the
+    /// header, stats grid, and CTAs keep their natural size. `reduceMotion` so
+    /// the entrance + gleam animations render settled.
+    @Test(arguments: Theme.allCases)
+    func snapshotCompletedStateFillsCanvas(theme: Theme) {
+        let width = DeviceConfig.iPad.width
+        let height: CGFloat = 1180
+        let tank = Self.completedTank()
+        let store = Self.store(
+            currentTank: tank,
+            galleryRecords: [Self.galleryRecord(for: tank)],
+            reduceMotion: true
+        )
+        let view = CompletedTankScreenContent(
+            store: store,
+            tank: tank,
+            minContentHeight: height
+        ) {
+            ScenePlaceholder()
+        }
+        .frame(width: width)
+        .background(.background)
+        .preferredColorScheme(theme.colorScheme)
+        .environment(\.colorScheme, theme.colorScheme)
+
+        assertSnapshot(
+            of: view,
+            as: .image(
+                layout: .fixed(width: width, height: height),
+                traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+            ),
+            named: "completed-filled-\(theme.label)-iPad"
+        )
+    }
 }
 
 // MARK: - Fixtures

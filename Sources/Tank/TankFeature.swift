@@ -1068,6 +1068,38 @@ private struct TankSoundToggle: View {
     }
 }
 
+/// Height frame for a tank scene card. When `fill` is true the card may grow
+/// past its 280pt ideal to fill a stretched layout (`maxHeight: .infinity`);
+/// otherwise it keeps the fixed min/ideal. The gate matters for snapshots: the
+/// `.sizeThatFits` path measures the content's intrinsic height, and a flexible
+/// (`maxHeight: .infinity`) height there renders at size 0 — so the fixed
+/// branch is byte-identical to the pre-fill layout and keeps those baselines.
+private struct TankSceneHeight: ViewModifier {
+    let fill: Bool
+    func body(content: Content) -> some View {
+        if fill {
+            content.frame(minHeight: 240, idealHeight: 280, maxHeight: .infinity)
+        } else {
+            content.frame(minHeight: 240, idealHeight: 280)
+        }
+    }
+}
+
+/// Pins content to at least the viewport height so a flexible scene card can
+/// fill the canvas. Identity when the height is unknown (`<= 0`) — the value
+/// snapshot tests / previews pass when rendering the content directly — so no
+/// flexible height leaks into the `.sizeThatFits` intrinsic-size measurement.
+private struct ViewportFill: ViewModifier {
+    let minHeight: CGFloat
+    func body(content: Content) -> some View {
+        if minHeight > 0 {
+            content.frame(minHeight: minHeight)
+        } else {
+            content
+        }
+    }
+}
+
 struct ActiveTankContent: View {
 
     @Bindable var store: StoreOf<TankFeature>
@@ -1076,18 +1108,31 @@ struct ActiveTankContent: View {
     @Dependency(\.date.now) private var now
 
     var body: some View {
-        ScrollView {
-            ActiveTankScreenContent(store: store, tank: tank, now: now) {
-                // SpriteKit scene wrapper. Reads stage / keyframe / swim
-                // targets from the simulation reducer's state; tap +
-                // long-press are handled inside the SKScene and dispatch
-                // to the simulation store directly.
-                CreatureSimulationView(
-                    store: store.scope(\.simulation, action: \.simulation)
-                )
+        // GeometryReader hands the content the live viewport height so the
+        // scene card can flex to fill it. A fixed ~280pt scene leaves the
+        // lower half of a tall canvas empty (conspicuous on iPad); pinning the
+        // content to at least the viewport height lets the tank use the whole
+        // canvas. When the natural content is taller than the viewport (small
+        // iPhones), the pin is just a floor the ScrollView scrolls past.
+        GeometryReader { proxy in
+            ScrollView {
+                ActiveTankScreenContent(
+                    store: store,
+                    tank: tank,
+                    now: now,
+                    minContentHeight: proxy.size.height
+                ) {
+                    // SpriteKit scene wrapper. Reads stage / keyframe / swim
+                    // targets from the simulation reducer's state; tap +
+                    // long-press are handled inside the SKScene and dispatch
+                    // to the simulation store directly.
+                    CreatureSimulationView(
+                        store: store.scope(\.simulation, action: \.simulation)
+                    )
+                }
             }
+            .accessibilityIdentifier(AccessibilityID.Tank.root)
         }
-        .accessibilityIdentifier(AccessibilityID.Tank.root)
     }
 }
 
@@ -1104,12 +1149,26 @@ struct ActiveTankScreenContent<Scene: View>: View {
     let store: StoreOf<TankFeature>
     let tank: Tank
     let now: Date
+    /// Live viewport height from the enclosing `GeometryReader`, or `0` when
+    /// this content is rendered directly (snapshot tests / previews via
+    /// `.sizeThatFits`). When positive it pins the layout to at least the
+    /// viewport height so the scene card flexes to fill the leftover space; at
+    /// `0` every fill modifier degrades to a no-op and the content keeps its
+    /// natural, idealHeight-driven size — so snapshot baselines are unchanged.
+    let minContentHeight: CGFloat
     let scene: Scene
 
-    init(store: StoreOf<TankFeature>, tank: Tank, now: Date, @ViewBuilder scene: () -> Scene) {
+    init(
+        store: StoreOf<TankFeature>,
+        tank: Tank,
+        now: Date,
+        minContentHeight: CGFloat = 0,
+        @ViewBuilder scene: () -> Scene
+    ) {
         self.store = store
         self.tank = tank
         self.now = now
+        self.minContentHeight = minContentHeight
         self.scene = scene()
     }
 
@@ -1118,7 +1177,11 @@ struct ActiveTankScreenContent<Scene: View>: View {
             topRow
             scene
                 .frame(maxWidth: .infinity)
-                .frame(minHeight: 240, idealHeight: 280)
+                // The scene is the only flexible row, so when `ViewportFill`
+                // stretches the VStack to the viewport height all the surplus
+                // lands here — the tank grows; the pills, bars, and buttons
+                // keep their size.
+                .modifier(TankSceneHeight(fill: minContentHeight > 0))
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .overlay(alignment: .bottomTrailing) { TankSoundToggle(store: store) }
             bars
@@ -1126,6 +1189,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
+        .modifier(ViewportFill(minHeight: minContentHeight))
     }
 
     // Pills sit on their own row right-aligned above the mood label so the
@@ -1196,19 +1260,25 @@ struct CompletedTankContent: View {
     let tank: Tank
 
     var body: some View {
-        ScrollView {
-            CompletedTankScreenContent(store: store, tank: tank) {
-                CreatureSimulationView(
-                    store: store.scope(\.simulation, action: \.simulation)
-                )
+        GeometryReader { proxy in
+            ScrollView {
+                CompletedTankScreenContent(
+                    store: store,
+                    tank: tank,
+                    minContentHeight: proxy.size.height
+                ) {
+                    CreatureSimulationView(
+                        store: store.scope(\.simulation, action: \.simulation)
+                    )
+                }
             }
+            .accessibilityIdentifier(AccessibilityID.Tank.completedRoot)
+            // Replay the in-scene bloom each time the completed scene appears.
+            // Lives here (with the real scene) rather than inside the extracted
+            // content so a snapshot of that content triggers no store mutation
+            // and renders deterministically.
+            .onAppear { store.send(.completedSceneAppeared) }
         }
-        .accessibilityIdentifier(AccessibilityID.Tank.completedRoot)
-        // Replay the in-scene bloom each time the completed scene appears.
-        // Lives here (with the real scene) rather than inside the extracted
-        // content so a snapshot of that content triggers no store mutation
-        // and renders deterministically.
-        .onAppear { store.send(.completedSceneAppeared) }
     }
 }
 
@@ -1224,6 +1294,11 @@ struct CompletedTankScreenContent<Scene: View>: View {
 
     let store: StoreOf<TankFeature>
     let tank: Tank
+    /// Live viewport height from the enclosing `GeometryReader`, or `0` under
+    /// snapshot tests / previews (see `ActiveTankScreenContent.minContentHeight`).
+    /// Lets the completed scene card flex to fill the canvas; a no-op at `0` so
+    /// baselines are unchanged.
+    let minContentHeight: CGFloat
     let scene: Scene
 
     /// One-shot header entrance + the looping trophy-border gleam. Both are
@@ -1237,9 +1312,15 @@ struct CompletedTankScreenContent<Scene: View>: View {
     // above would otherwise make the synthesized memberwise init private and
     // unreachable from snapshot tests) and pins `scene` as the trailing
     // closure regardless of the `@State` declarations that follow.
-    init(store: StoreOf<TankFeature>, tank: Tank, @ViewBuilder scene: () -> Scene) {
+    init(
+        store: StoreOf<TankFeature>,
+        tank: Tank,
+        minContentHeight: CGFloat = 0,
+        @ViewBuilder scene: () -> Scene
+    ) {
         self.store = store
         self.tank = tank
+        self.minContentHeight = minContentHeight
         self.scene = scene()
     }
 
@@ -1288,7 +1369,7 @@ struct CompletedTankScreenContent<Scene: View>: View {
                 .accessibilityHidden(true)
             }
             .frame(maxWidth: .infinity)
-            .frame(minHeight: 240, idealHeight: 280)
+            .modifier(TankSceneHeight(fill: minContentHeight > 0))
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .overlay(alignment: .bottomTrailing) { TankSoundToggle(store: store) }
             .background {
@@ -1340,6 +1421,9 @@ struct CompletedTankScreenContent<Scene: View>: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
+        // Scene card is the only flexible row, so it absorbs the surplus when
+        // `ViewportFill` stretches the VStack to the viewport height.
+        .modifier(ViewportFill(minHeight: minContentHeight))
         .onAppear {
             // Only the header + gleam animation seeding lives here — the
             // scene-bloom `completedSceneAppeared` send is on the outer
