@@ -40,7 +40,16 @@ final class ScreenshotUITests: PixfinUITestCase {
         try super.setUpWithError()
         // fastlane snapshot: configure the shared `app` so `snapshot(_:)` saves into the capture
         // directory. MUST run before `app.launch()`.
-        setupSnapshot(app)
+        //
+        // SnapshotHelper (v1.30+) marks `setupSnapshot`/`snapshot` `@MainActor`, but this UI-test
+        // target is nonisolated by default (Swift 5, no MainActor default isolation) — like every
+        // other suite here. XCUITest runs its lifecycle + test bodies on the main thread, so
+        // bridge to the main actor with `MainActor.assumeIsolated` rather than annotating the
+        // class/methods `@MainActor` (which would be the only isolated suite in the target and
+        // would change the isolation of this `setUpWithError` override).
+        MainActor.assumeIsolated {
+            setupSnapshot(app)
+        }
     }
 
     /// 01_Hero — the companion-first lead: the mature tank-#3+ goldfish, both progress bars, the
@@ -50,7 +59,7 @@ final class ScreenshotUITests: PixfinUITestCase {
         launchScreenshot(.screenshotHome, .screenshotPose)
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 15),
                       "active tank scene never appeared")
-        snapshot("01_Hero")
+        MainActor.assumeIsolated { snapshot("01_Hero") }
     }
 
     /// 02_Meet — the "meet your fish" naming moment. Walks the new-tank flow (freshwater → betta)
@@ -70,7 +79,7 @@ final class ScreenshotUITests: PixfinUITestCase {
         tapButton(AccessibilityID.CreateTank.speciesContinue)
         XCTAssertTrue(app.textFields[AccessibilityID.CreateTank.nameField].waitForExistence(timeout: 15),
                       "naming step never appeared")
-        snapshot("02_Meet")
+        MainActor.assumeIsolated { snapshot("02_Meet") }
     }
 
     /// 03_Completed — the "Tank complete!" celebration scene (creature name, stats grid,
@@ -81,7 +90,7 @@ final class ScreenshotUITests: PixfinUITestCase {
         launchScreenshot(.screenshotCompleted, .screenshotPose)
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: 15),
                       "completed-tank scene never appeared")
-        snapshot("03_Completed")
+        MainActor.assumeIsolated { snapshot("03_Completed") }
     }
 
     /// 04_Reef — premium creature variety: the octopus reef. `premiumEntitlement` keeps the
@@ -91,7 +100,7 @@ final class ScreenshotUITests: PixfinUITestCase {
         launchScreenshot(.screenshotReef, .premiumEntitlement, .screenshotPose)
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 15),
                       "reef tank scene never appeared")
-        snapshot("04_Reef")
+        MainActor.assumeIsolated { snapshot("04_Reef") }
     }
 
     /// 05_Gallery — the creature roster grid + lifetime-stats header. `premiumEntitlement` unlocks
@@ -101,7 +110,7 @@ final class ScreenshotUITests: PixfinUITestCase {
         openTab(AccessibilityID.Tab.gallery, label: "Gallery")
         XCTAssertTrue(element(AccessibilityID.Gallery.root).waitForExistence(timeout: 15),
                       "gallery never appeared")
-        snapshot("05_Gallery")
+        MainActor.assumeIsolated { snapshot("05_Gallery") }
     }
 
     /// 06_Stats — weekly steps + water charts, opened from the Days-active pill (depth, demoted
@@ -114,7 +123,7 @@ final class ScreenshotUITests: PixfinUITestCase {
         tapAny(AccessibilityID.Tank.daysPill)
         XCTAssertTrue(element(AccessibilityID.Stats.root).waitForExistence(timeout: 15),
                       "stats sheet never appeared")
-        snapshot("06_Stats")
+        MainActor.assumeIsolated { snapshot("06_Stats") }
     }
 
     // MARK: - Launch
