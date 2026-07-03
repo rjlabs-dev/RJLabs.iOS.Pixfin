@@ -29,7 +29,7 @@ Build a Release archive, upload to TestFlight, then commit the build-number bump
 [bundle exec] fastlane ios screenshots
 ```
 
-Capture App Store screenshots (iPhone 6.9", en-US) from the ScreenshotUITests UI tests
+Capture App Store screenshots (iPhone 6.9" + iPad 13", en-US) from the ScreenshotUITests UI tests
 
 ----
 

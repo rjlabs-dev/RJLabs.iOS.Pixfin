@@ -2,16 +2,31 @@
 #
 #   fastlane screenshots
 #
-# Captures on iPhone 16 Pro Max (6.9" — Apple's required size) in en-US, light mode.
+# Captures on iPhone 16 Pro Max (6.9") + iPad Pro 13-inch (M4) (13") — Apple's two required
+# App Store display sizes, since Pixfin ships iPad — in en-US, light mode. snapshot runs the whole
+# ScreenshotUITests suite once per device and writes the PNGs separated by device into
+# fastlane/screenshots/en-US/, each filename getting a per-device prefix (e.g.
+# "iPhone 16 Pro Max-01_Hero.png" / "iPad Pro 13-inch (M4)-01_Hero.png") — so nothing collides.
+#
 # Each of the six ScreenshotUITests functions (01_Hero, 02_Meet, 03_Completed, 04_Reef,
 # 05_Gallery, 06_Stats) seeds a deterministic state via a `screenshot*` launch flag (see
 # AppLaunch.seedScreenshotStateIfRequested) and calls snapshot(...). The remaining two frames
 # aren't XCUITest-reachable and are captured manually into fastlane/screenshots/en-US/: 07_Watch
 # (the watchOS-simulator tank glance) and 08_Widget (the home-screen widget) — re-add both after
-# each run, since clear_previous_screenshots wipes the directory. Add the 6.5"/iPad devices or
-# more languages below when needed.
+# each run, since clear_previous_screenshots wipes the directory. Add more languages below, or a
+# dark-mode pass (dark_mode is a single boolean — see the Fastfile), when needed.
+#
+# Every name here must resolve to exactly ONE installed simulator (as the iPhone does today), so the
+# Fastfile's warm-boot isn't ambiguous. Verify with:
+#   xcrun simctl list devices available | grep -iE 'iPhone 16 Pro Max|iPad Pro 13-inch'
+# If "iPad Pro 13-inch (M4)" collides across the installed iOS 26.0 runtimes, swap it for
+# "iPad Pro (12.9-inch) (6th generation)" (also a 13"-class App Store display). Keep this list in
+# sync with the `devices` array in the Fastfile's `screenshots` lane.
 
-devices(["iPhone 16 Pro Max"])
+devices([
+  "iPhone 16 Pro Max",     # 6.9" — required iPhone display
+  "iPad Pro 13-inch (M4)", # 13"  — required iPad display
+])
 languages(["en-US"])
 
 # The app target's scheme. The screenshot suite lives in the PixfinUITests target, which is
@@ -23,8 +38,23 @@ only_testing(["PixfinUITests/ScreenshotUITests"])
 output_directory("./fastlane/screenshots")
 clear_previous_screenshots(true)
 
+# Don't retry a failed test. snapshot defaults to number_of_retries: 1, so a single failure is
+# re-run once — which, on an environment/setup failure like the AX-loaded timeout (not a flaky
+# assertion), just runs the whole ~80s xcodebuild pass a second time and fails identically before
+# giving up, doubling the time to a red result. 0 = fail fast on the first error.
+number_of_retries(0)
+
 # One simulator at a time keeps the seeded App-Group state deterministic across the six tests.
 concurrent_simulators(false)
+
+# Run WITH the Simulator GUI. snapshot defaults to headless (headless: true) and never opens the
+# Simulator app for its own xcodebuild run — but a windowless simulator is the classic cause of the
+# XCUITest "Timed out waiting for AX loaded notification" (XCTDaemonErrorDomain Code=18) failure,
+# because the accessibility bridge only fully initializes with the Simulator app hosting the device
+# UI. headless(false) makes snapshot `open` the active Xcode's Simulator.app as part of its managed
+# launch (Helper.xcode_path/Applications/Simulator.app), which is what actually lets AX load. The
+# Fastfile's warm-boot complements this (a cold iOS 26 runtime's AX can take >60s).
+headless(false)
 
 # Clean status bar (full battery, strong signal, fixed 9:41 time) for App Store polish.
 override_status_bar(true)

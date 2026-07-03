@@ -10,8 +10,10 @@ import XCTest
 /// Each test seats a polished, deterministic state with a `screenshot*` launch flag (seeded
 /// app-side in `AppLaunch.seedScreenshotStateIfRequested`), navigates to the target screen, and
 /// calls `snapshot(_:)`. One independent test per XCUITest-reachable App Store screen. Run with
-/// `fastlane screenshots`, which drives these on iPhone 16 Pro Max (6.9") / en-US per
-/// `fastlane/Snapfile`; `snapshot(_:)` is a harmless no-op outside fastlane.
+/// `fastlane screenshots`, which drives these once per device — iPhone 16 Pro Max (6.9") + iPad Pro
+/// 13-inch (M4) (13") — in en-US per `fastlane/Snapfile`; `snapshot(_:)` is a harmless no-op
+/// outside fastlane. The tests are device-agnostic: they navigate by accessibility id and snapshot,
+/// so the same six functions produce both the iPhone and iPad sets with no per-device branching.
 ///
 /// Frame order (companion-first):
 ///   01_Hero      — the mature creature in a hero pose (frozen centered via `screenshotPose`)
