@@ -242,15 +242,6 @@ struct TankFeatureTests {
 
     // MARK: - Pill taps
 
-    @Test("galleryPillTapped emits delegate.openGallery")
-    func galleryPillEmitsDelegate() async {
-        let store = Self.makeStore(currentTank: Self.activeTank())
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.galleryPillTapped)
-        await store.receive(\.delegate.openGallery)
-    }
-
     @Test("daysPillTapped presents the weekly stats sheet; tracks tankPillDaysTapped")
     func daysPillPresentsStats() async {
         let recorder = RecordingAnalyticsProvider()
@@ -346,6 +337,51 @@ struct TankFeatureTests {
                     .speciesId:   .string(record.species.id),
                     .theme:       .string(record.theme.analyticsName),
                     .tankOrdinal: .int(record.tankOrdinal),
+                ]
+            )),
+        ])
+    }
+
+    @Test("shareCompletionTapped still shares (a tank-derived record) when the archived record isn't in galleryRecords")
+    func shareCompletionFallsBackToTankDerivedRecord() async {
+        let completed = Self.activeTank(completedAt: Self.fixedNow)
+        let sharer = RecordingSharingService()
+        let recorder = RecordingAnalyticsProvider()
+        // No archived record for this tank — mirrors DEBUG's in-memory gallery
+        // resetting to its seed on relaunch while the completed tank persists.
+        let store = Self.makeStore(
+            currentTank: completed,
+            lifetimeTanksStarted: 1,
+            galleryRecords: [],
+            sharingService: sharer,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        // Precondition: the archived record is unresolvable, so the old
+        // `completedRecord` guard would have made Share a silent no-op.
+        #expect(store.state.completedRecord == nil)
+
+        await store.send(.shareCompletionTapped)
+        await store.finish()
+
+        let shared = await sharer.shared
+        #expect(shared.count == 1)
+        guard case let .creaturePortrait(record, stageIndex) = shared.first else {
+            Issue.record("expected a creaturePortrait share")
+            return
+        }
+        #expect(record.tankID == completed.id)
+        #expect(record.creatureName == completed.companionName)
+        #expect(record.species == completed.companionSpecies)
+        #expect(stageIndex == completed.companionSpecies.growthStages.count - 1)
+        // Analytics fires off the same derived record.
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .tankCompletionShareTapped,
+                properties: [
+                    .speciesId:   .string(completed.companionSpecies.id),
+                    .theme:       .string(completed.companionSpecies.theme.analyticsName),
+                    .tankOrdinal: .int(completed.tankOrdinal),
                 ]
             )),
         ])

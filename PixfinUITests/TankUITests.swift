@@ -31,20 +31,12 @@ final class TankUITests: PixfinUITestCase {
         assertLabelChanges(waterBar, from: before)
     }
 
-    /// The "Today's hydration" button opens the WaterLog sheet.
+    /// The "Today's hydration" pill opens the WaterLog sheet.
     func testTodaysHydrationOpensWaterLogSheet() {
         launchActiveTank()
-        tapButton(AccessibilityID.Tank.todaysHydration)
+        tapAny(AccessibilityID.Tank.todaysHydration)
         XCTAssertTrue(element(AccessibilityID.WaterLog.root).waitForExistence(timeout: 5),
                       "Today's hydration did not open the WaterLog sheet")
-    }
-
-    /// The "creatures raised" pill switches to the Gallery tab.
-    func testCreaturesPillOpensGallery() {
-        launchActiveTank()
-        tapAny(AccessibilityID.Tank.creaturesPill)
-        XCTAssertTrue(element(AccessibilityID.Gallery.root).waitForExistence(timeout: 5),
-                      "Creatures pill did not switch to the Gallery tab")
     }
 
     /// The in-scene speaker toggles ambient sound — its accessibility label flips

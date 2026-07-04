@@ -298,7 +298,7 @@ struct FeedbackContent: View {
                     .frame(maxWidth: .infinity)
             }
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.glassProminent)
         .controlSize(.large)
         // The label swaps to a spinner while sending, which would leave the button nameless for
         // VoiceOver — pin a stable name; the `.disabled` trait already conveys the busy state.

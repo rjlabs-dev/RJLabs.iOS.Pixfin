@@ -17,29 +17,11 @@ struct QuickAddWaterButton: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 4)
         }
-        .buttonStyle(.borderedProminent)
+        // Prominent Liquid Glass CTA (iOS 26) — the glass equivalent of
+        // `.borderedProminent`; keeps the blue via `.tint` while reading as
+        // glass, matching the top-row pills.
+        .buttonStyle(.glassProminent)
         .controlSize(.large)
         .tint(.blue)
-    }
-}
-
-/// Secondary action — opens the WaterLog sheet for viewing / managing today's
-/// log entries (delete, see history). Less prominent than the primary CTA.
-struct ViewLogsButton: View {
-
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: 8) {
-                Image(systemName: "list.bullet")
-                    .font(.subheadline.weight(.semibold))
-                Text("Tank.ViewLogs.Label", bundle: .module)
-                    .font(.subheadline.weight(.semibold))
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.bordered)
-        .controlSize(.regular)
     }
 }

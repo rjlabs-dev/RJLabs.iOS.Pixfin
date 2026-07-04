@@ -1,10 +1,16 @@
 import SharedUI
 import SwiftUI
 
-/// Two quick-stat pills in the top-right of the home tab. Each is an
-/// icon + count capsule with a short caption beneath it ("Creatures raised"
-/// / "Days active") so the number's meaning is clear at a glance — an
-/// icon + count alone read as ambiguous (a date? a streak?).
+/// Quick-stat pills in the top-right of the tank screens. Each is an
+/// icon (+ optional count) capsule with a short caption beneath it
+/// ("Today's hydration" / "Days active" / "Share") so its meaning is clear at
+/// a glance — an icon alone reads as ambiguous.
+///
+/// "Days active" is always shown; two pills are optional so one component
+/// serves both tank screens: the leading "Today's hydration" pill (today's
+/// water-log count — active screen only) and a trailing "Share" action pill
+/// (completed screen only; no count, just the share icon + caption). An
+/// optional pill renders only when its closure is non-nil.
 ///
 /// The caption sits *below* the capsule rather than inline: an earlier
 /// inline-label version widened the pills enough that a tight parent row
@@ -16,14 +22,24 @@ import SwiftUI
 /// as the button's accessibility label.
 struct QuickStatPillsView: View {
 
-    let creaturesRaised: Int
     let daysActive: Int
-    let onCreaturesTap: () -> Void
     let onDaysTap: () -> Void
 
-    // Pins both capsules to one content height. The two icons ("fish.fill"
-    // vs "calendar") render at different intrinsic heights at the same font,
-    // so without this the calendar capsule is taller than the fish one and,
+    /// Today's water-log count for the optional leading "Today's hydration"
+    /// pill; tapping it opens the water-log sheet. `nil` on the completed
+    /// screen (no hydration logging there) so only the Days-active pill shows.
+    var hydrationCount: Int? = nil
+    var onHydrationTap: (() -> Void)? = nil
+
+    /// Optional trailing "Share" action pill (completed screen only) — shares
+    /// the matured-creature card. Count-less (just the share icon + caption),
+    /// rendered through the same pill style as the stat pills so it matches
+    /// them exactly. `nil` on the active screen.
+    var onShareTap: (() -> Void)? = nil
+
+    // Pins the capsules to one content height. The icons ("drop.fill" vs
+    // "calendar") render at different intrinsic heights at the same font,
+    // so without this the calendar capsule is taller than the drop one and,
     // because each pill is a VStack of [capsule, caption], the taller capsule
     // pushes its caption down and the two titles no longer share a baseline.
     // Fixing the content height makes the capsules equal-height and lands both
@@ -33,28 +49,46 @@ struct QuickStatPillsView: View {
     @ScaledMetric(relativeTo: .subheadline) private var pillContentHeight: CGFloat = 22
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            pill(
-                count: creaturesRaised.formatted(),
-                labelKey: "Tank.Pill.CreaturesRaised",
-                accessibilityID: AccessibilityID.Tank.creaturesPill,
-                icon: "fish.fill",
-                tint: .accentColor,
-                onTap: onCreaturesTap
-            )
-            pill(
-                count: daysActive.formatted(),
-                labelKey: "Tank.Pill.DaysActive",
-                accessibilityID: AccessibilityID.Tank.daysPill,
-                icon: "calendar",
-                tint: .orange,
-                onTap: onDaysTap
-            )
+        // Group the pills' glass in one container so the system samples and
+        // renders them together (the recommended pattern for several nearby
+        // Liquid Glass shapes). No `spacing:` argument — that keeps the pills as
+        // distinct capsules rather than letting them morph into one blob.
+        GlassEffectContainer {
+            HStack(alignment: .top, spacing: 14) {
+                if let hydrationCount, let onHydrationTap {
+                    pill(
+                        count: hydrationCount.formatted(),
+                        labelKey: "Tank.ViewLogs.Label",
+                        accessibilityID: AccessibilityID.Tank.todaysHydration,
+                        icon: "drop.fill",
+                        tint: .blue,
+                        onTap: onHydrationTap
+                    )
+                }
+                pill(
+                    count: daysActive.formatted(),
+                    labelKey: "Tank.Pill.DaysActive",
+                    accessibilityID: AccessibilityID.Tank.daysPill,
+                    icon: "calendar",
+                    tint: .orange,
+                    onTap: onDaysTap
+                )
+                if let onShareTap {
+                    pill(
+                        count: nil,
+                        labelKey: "Tank.Completion.CTA.Share",
+                        accessibilityID: AccessibilityID.Tank.shareCompletion,
+                        icon: "square.and.arrow.up",
+                        tint: .accentColor,
+                        onTap: onShareTap
+                    )
+                }
+            }
         }
     }
 
     private func pill(
-        count: String,
+        count: String?,
         labelKey: LocalizedStringKey,
         accessibilityID: String,
         icon: String,
@@ -67,23 +101,31 @@ struct QuickStatPillsView: View {
                     Image(systemName: icon)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(tint)
-                    Text(count)
-                        .font(.subheadline.weight(.bold).monospacedDigit())
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
+                    // Stat pills carry a count; the Share action pill is
+                    // icon-only (no number), just a glass capsule + caption.
+                    if let count {
+                        Text(count)
+                            .font(.subheadline.weight(.bold).monospacedDigit())
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                    }
                 }
                 .frame(height: pillContentHeight)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background {
-                    Capsule(style: .continuous)
-                        .fill(.regularMaterial)
-                }
+                // Liquid Glass capsule (iOS 26). `.interactive()` gives each
+                // pill the press-reactive glass response since it's a Button;
+                // replaces the flat `.regularMaterial` fill.
+                .glassEffect(.regular.interactive(), in: Capsule())
                 Text(labelKey, bundle: .module)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
+            // Whole pill (capsule + caption) is tappable — the glass capsule
+            // provides no hit region, so without this only the icon/count/caption
+            // glyphs registered taps, leaving dead zones in the capsule padding.
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         // Lock each pill to its natural width — without this a tight parent
@@ -92,7 +134,8 @@ struct QuickStatPillsView: View {
         .fixedSize(horizontal: true, vertical: true)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(labelKey, bundle: .module))
-        .accessibilityValue(Text(verbatim: count))
+        // Count-less action pills (Share) expose no value — label only.
+        .accessibilityValue(Text(verbatim: count ?? ""))
         .accessibilityIdentifier(accessibilityID)
     }
 }

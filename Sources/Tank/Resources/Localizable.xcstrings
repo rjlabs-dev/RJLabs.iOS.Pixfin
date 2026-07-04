@@ -303,18 +303,6 @@
         }
       }
     },
-    "Tank.Pill.CreaturesRaised" : {
-      "comment" : "VoiceOver label for the lifetime-creatures-raised pill (icon + count visually); the value is read alongside the count.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creatures raised"
-          }
-        }
-      }
-    },
     "Tank.Pill.DaysActive" : {
       "comment" : "VoiceOver label for the days-active pill (icon + count visually); the value is read alongside the count.",
       "extractionState" : "manual",
@@ -508,7 +496,7 @@
       }
     },
     "Tank.ViewLogs.Label" : {
-      "comment" : "Label of the secondary view-logs button on the home tab",
+      "comment" : "Caption of the 'Today's hydration' quick-stat pill on the home tab (also its VoiceOver label); tapping opens the water-log sheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

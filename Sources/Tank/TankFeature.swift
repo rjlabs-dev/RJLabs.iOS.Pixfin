@@ -149,6 +149,39 @@ public struct TankFeature {
             guard let tank = currentTank, tank.isCompleted else { return nil }
             return galleryRecords.first { $0.tankID == tank.id }
         }
+
+        /// The gallery record to Share for the completed tank: the archived
+        /// record if it's resolvable in `galleryRecords`, otherwise one derived
+        /// from `currentTank`. Mirrors `stats`' defensive fallback so Share
+        /// works even when the archived record can't be found — e.g. DEBUG's
+        /// in-memory gallery resets to its seed on relaunch while the completed
+        /// tank persists, so `completedRecord` is nil while the completed scene
+        /// (and its Share pill) are still on screen. The derived record is
+        /// render-only, never persisted: `id`/`seed` key off the tank id and
+        /// `dailyEffort` stays empty (the portrait card doesn't use it).
+        public var shareableRecord: GalleryRecord? {
+            if let completedRecord { return completedRecord }
+            guard let tank = currentTank, tank.isCompleted else { return nil }
+            let completedAt = tank.completedAt ?? tank.startedAt
+            return GalleryRecord(
+                id: tank.id,
+                tankID: tank.id,
+                tankOrdinal: tank.tankOrdinal,
+                creatureName: tank.companionName,
+                species: tank.companionSpecies,
+                theme: tank.companionSpecies.theme,
+                journeyID: tank.journeyID,
+                waterSegmentsPerBar: tank.waterSegmentsPerBar,
+                stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
+                startedAt: tank.startedAt,
+                completedAt: completedAt,
+                daysToComplete: TankDayCounter.dayNumber(startedAt: tank.startedAt, now: completedAt),
+                totalSteps: max(0, lifetimeSteps),
+                totalWaterLogs: progression.computedWaterLogCount,
+                decorPlacements: tank.decorPlacements,
+                seed: UInt64(truncatingIfNeeded: tank.id.uuidString.hashValue)
+            )
+        }
     }
 
     @CasePathable
@@ -178,7 +211,6 @@ public struct TankFeature {
         case startNewTankTapped
         case quickAddWaterTapped(WaterLogSource)
         case viewWaterLogsTapped
-        case galleryPillTapped
         case daysPillTapped
         case shareCompletionTapped
 
@@ -232,8 +264,6 @@ public struct TankFeature {
         /// the gallery already auto-mirrors via @Shared but its on-screen
         /// list might want a refresh).
         case tankCompleted(Tank)
-        /// Pill tap — switch the tab view to Gallery.
-        case openGallery
         /// Parent (TankNavigationStack) should push the new-tank flow
         /// (`ThemePickerFeature` → `SpeciesPickerFeature` → `CreatureNamingFeature`)
         /// onto its path, starting with the theme step. Emitted by both the
@@ -506,9 +536,6 @@ extension TankFeature {
 
         // MARK: Pill taps
 
-        case .galleryPillTapped:
-            return .send(.delegate(.openGallery))
-
         case .daysPillTapped:
             state.stats = StatsFeature.State()
             return .none
@@ -518,8 +545,10 @@ extension TankFeature {
         case .shareCompletionTapped:
             // Share the matured creature portrait of the just-completed tank.
             // Fire-and-forget — no follow-up action; analytics is tracked in
-            // `mapAnalytics`.
-            guard let record = state.completedRecord else { return .none }
+            // `mapAnalytics`. `shareableRecord` (archived record, or a
+            // tank-derived fallback) means Share works even when the archived
+            // record isn't resolvable — see its doc comment.
+            guard let record = state.shareableRecord else { return .none }
             return .run { [sharingService] _ in
                 let matureIndex = max(0, record.species.growthStages.count - 1)
                 await sharingService.share(.creaturePortrait(record, stageIndex: matureIndex))
@@ -829,9 +858,6 @@ extension TankFeature {
         case .viewWaterLogsTapped:
             return [.track(.init(id: .tankViewLogsTapped))]
 
-        case .galleryPillTapped:
-            return [.track(.init(id: .tankPillCreaturesTapped))]
-
         case .daysPillTapped:
             return [.track(.init(id: .tankPillDaysTapped))]
 
@@ -869,7 +895,7 @@ extension TankFeature {
             return [.track(.init(id: .tankCompletionPushFailed))]
 
         case .shareCompletionTapped:
-            guard let record = state.completedRecord else { return [] }
+            guard let record = state.shareableRecord else { return [] }
             return [.track(.init(
                 id: .tankCompletionShareTapped,
                 properties: [
@@ -1057,7 +1083,14 @@ private struct TankSoundToggle: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .frame(width: 34, height: 34)
-                .background(.regularMaterial, in: Circle())
+                // Liquid Glass circle (iOS 26) — replaces the flat material fill
+                // so the in-scene sound toggle matches the app's glass controls.
+                .glassEffect(.regular.interactive(), in: Circle())
+                // Whole circle is tappable — the glass fill (unlike the old
+                // material) provides no hit region, so without this only the
+                // icon glyph registered taps (worst for the thin "slash" glyph
+                // in the off state).
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .padding(12)
@@ -1192,6 +1225,17 @@ struct ActiveTankScreenContent<Scene: View>: View {
         .modifier(ViewportFill(minHeight: minContentHeight))
     }
 
+    /// Water logs recorded today (same calendar day as `now`) — the number on
+    /// the leftmost "Today's hydration" pill; tapping the pill opens the
+    /// water-log sheet. Derived from the lifetime hydration log threaded through
+    /// Progression. View-only display value (no reducer surface); deterministic
+    /// under snapshot because `now` is injected.
+    private var todayWaterCount: Int {
+        store.progression.hydrationLog
+            .filter { Calendar.current.isDate($0.loggedAt, inSameDayAs: now) }
+            .count
+    }
+
     // Pills sit on their own row right-aligned above the mood label so the
     // mood string and pills never compete for horizontal space. Putting them
     // on the same row used to compress pills below their natural width on
@@ -1201,10 +1245,10 @@ struct ActiveTankScreenContent<Scene: View>: View {
             HStack {
                 Spacer()
                 QuickStatPillsView(
-                    creaturesRaised: store.galleryRecords.count,
                     daysActive: store.daysActive.count,
-                    onCreaturesTap: { store.send(.galleryPillTapped) },
-                    onDaysTap:     { store.send(.daysPillTapped) }
+                    onDaysTap:     { store.send(.daysPillTapped) },
+                    hydrationCount: todayWaterCount,
+                    onHydrationTap: { store.send(.viewWaterLogsTapped) }
                 )
             }
             MoodLabelView(
@@ -1238,17 +1282,14 @@ struct ActiveTankScreenContent<Scene: View>: View {
         }
     }
 
+    // Only the primary "Log water" CTA lives here now — the "Today's hydration"
+    // view-logs affordance moved up into the top-row quick-stat pills (its tap
+    // still sends `viewWaterLogsTapped`).
     private var actions: some View {
-        VStack(spacing: 12) {
-            QuickAddWaterButton {
-                store.send(.quickAddWaterTapped(.phone))
-            }
-            .accessibilityIdentifier(AccessibilityID.Tank.quickAddWater)
-            ViewLogsButton {
-                store.send(.viewWaterLogsTapped)
-            }
-            .accessibilityIdentifier(AccessibilityID.Tank.todaysHydration)
+        QuickAddWaterButton {
+            store.send(.quickAddWaterTapped(.phone))
         }
+        .accessibilityIdentifier(AccessibilityID.Tank.quickAddWater)
     }
 }
 
@@ -1448,11 +1489,13 @@ struct CompletedTankScreenContent<Scene: View>: View {
     private var topRow: some View {
         HStack {
             Spacer()
+            // Days-active stat pill + the Share pill, grouped and right-aligned.
+            // Both render through QuickStatPillsView so the Share pill matches
+            // the stat pill exactly (icon capsule + caption beneath).
             QuickStatPillsView(
-                creaturesRaised: store.galleryRecords.count,
                 daysActive: store.daysActive.count,
-                onCreaturesTap: { store.send(.galleryPillTapped) },
-                onDaysTap:     { store.send(.daysPillTapped) }
+                onDaysTap:  { store.send(.daysPillTapped) },
+                onShareTap: { store.send(.shareCompletionTapped) }
             )
         }
     }
@@ -1521,34 +1564,20 @@ struct CompletedTankScreenContent<Scene: View>: View {
         }
     }
 
+    // Only the primary "Start a new tank" CTA lives here now — Share moved up
+    // into the top row as a Liquid Glass pill.
     private var actions: some View {
-        VStack(spacing: 8) {
-            Button {
-                store.send(.startNewTankTapped)
-            } label: {
-                Text("Tank.Completion.CTA.StartNew", bundle: .module)
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 4)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .accessibilityIdentifier(AccessibilityID.Tank.startNewTank)
-
-            Button {
-                store.send(.shareCompletionTapped)
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "square.and.arrow.up")
-                        .accessibilityHidden(true)
-                    Text("Tank.Completion.CTA.Share", bundle: .module)
-                }
+        Button {
+            store.send(.startNewTankTapped)
+        } label: {
+            Text("Tank.Completion.CTA.StartNew", bundle: .module)
+                .font(.headline)
                 .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.regular)
-            .accessibilityIdentifier(AccessibilityID.Tank.shareCompletion)
+                .padding(.vertical, 4)
         }
+        .buttonStyle(.glassProminent)
+        .controlSize(.large)
+        .accessibilityIdentifier(AccessibilityID.Tank.startNewTank)
     }
 }
 

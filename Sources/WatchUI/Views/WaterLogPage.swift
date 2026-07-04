@@ -50,7 +50,7 @@ struct WaterLogPage: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
             .tint(.cyan)
 
             if store.lastDelivery == .queued {

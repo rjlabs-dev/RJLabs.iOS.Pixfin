@@ -131,12 +131,6 @@ public struct AppFeature {
             case .tank(.tank(.delegate(.tankCompleted))):
                 return .none
 
-            // Gallery pill tap inside Tank routes through the AppFeature
-            // tab switcher (Tank doesn't own the tab selector).
-            case .tank(.tank(.delegate(.openGallery))):
-                state.selectedTab = .gallery
-                return .none
-
             // New tank created → re-anchor HealthSync's step observer at the
             // new tank's startedAt so steps count per-tank (not the previous
             // tank's window).

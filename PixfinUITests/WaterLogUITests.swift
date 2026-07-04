@@ -99,11 +99,11 @@ final class WaterLogUITests: PixfinUITestCase {
     }
 
     /// Launches into the seeded active tank with a mocked hydration log, then opens the WaterLog
-    /// sheet via the Tank's "Today's hydration" button.
+    /// sheet via the Tank's "Today's hydration" pill.
     @discardableResult
     private func openWaterLog(file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         launch(onboardingSeen: true, seedActiveTank: true, seedWaterLog: true)
-        tapButton(AccessibilityID.Tank.todaysHydration, file: file, line: line)
+        tapAny(AccessibilityID.Tank.todaysHydration, file: file, line: line)
         let sheet = element(AccessibilityID.WaterLog.root)
         XCTAssertTrue(sheet.waitForExistence(timeout: 5), "WaterLog sheet did not open", file: file, line: line)
         return sheet

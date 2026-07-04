@@ -586,7 +586,7 @@ struct PaywallScreenContent: View {
                 .font(.headline)
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.glassProminent)
         .controlSize(.large)
         .disabled(store.isLoading || store.isRestoring)
         .accessibilityIdentifier(AccessibilityID.Paywall.subscribe)
@@ -938,10 +938,9 @@ private struct ComparisonCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(.regularMaterial)
-        }
+        // Liquid Glass card (iOS 26); the highlight stroke overlay marks the
+        // recommended tier. Non-interactive (display only), so plain `.regular`.
+        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(isHighlighted ? Color.accentColor : Color.clear, lineWidth: 2)
@@ -985,10 +984,9 @@ private struct PlanCard: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(.regularMaterial)
-            }
+            // Liquid Glass card (iOS 26); the selection stroke overlay below
+            // marks the chosen plan.
+            .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(
@@ -996,6 +994,10 @@ private struct PlanCard: View {
                         lineWidth: isSelected ? 2 : 0.5
                     )
             }
+            // Full-card hit region — the glass fill (unlike the old opaque
+            // material background) isn't hit-testable across the empty part of
+            // the full-width frame, so a tap off the text would otherwise miss.
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(AccessibilityID.Paywall.plan(plan))

@@ -186,7 +186,7 @@ struct SpeciesPickerScreenContent: View {
                 .font(.headline)
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.glassProminent)
         .controlSize(.large)
         .disabled(!store.canContinue)
         .accessibilityIdentifier(AccessibilityID.CreateTank.speciesContinue)
@@ -227,10 +227,9 @@ private struct SpeciesCell: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(.regularMaterial)
-            }
+            // Liquid Glass card (iOS 26) — the selection stroke overlay below
+            // still marks the chosen species.
+            .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(
@@ -238,6 +237,10 @@ private struct SpeciesCell: View {
                         lineWidth: isSelected ? 2 : 0.5
                     )
             }
+            // Full-card hit region — the glass fill (unlike the old opaque
+            // material background) isn't hit-testable across the empty part of
+            // the full-width frame, so a tap off the text would otherwise miss.
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

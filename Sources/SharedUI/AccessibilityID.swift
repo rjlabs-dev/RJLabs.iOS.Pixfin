@@ -122,7 +122,8 @@ public enum AccessibilityID {
         public static let root = "tank.active"
         /// Primary "Log water" CTA (quick-add, count-based).
         public static let quickAddWater = "tank.quick-add-water"
-        /// The "Today's hydration" button (internally `ViewLogsButton`) — opens the WaterLog sheet.
+        /// The "Today's hydration" quick-stat pill (leftmost in the top row) — opens the
+        /// WaterLog sheet. A combined a11y element, so query it with `tapAny`, not `tapButton`.
         public static let todaysHydration = "tank.todays-hydration"
         /// The water / steps progress bars. Each is a combined element whose label
         /// carries the "N / M" count, so a test reads `.label` to assert progress moved.
@@ -130,8 +131,7 @@ public enum AccessibilityID {
         public static let stepsBar = "tank.bar.steps"
         /// In-scene speaker toggle (ambient sound on/off).
         public static let soundToggle = "tank.sound-toggle"
-        /// Top-right quick-stat pills.
-        public static let creaturesPill = "tank.pill.creatures"
+        /// Top-right "Days active" quick-stat pill — opens the Stats sheet.
         public static let daysPill = "tank.pill.days"
         /// The SpriteKit creature scene (an `.isImage` a11y element). A test presses it to
         /// long-press the creature (hit-test relaxed under the `creatureLongPressAnywhere` flag).
