@@ -18,6 +18,17 @@ BASE_BUNDLE_ID = app.rjlabs.pixfin
 // Group identifier prefix — Debug appends ".dev"; Release uses BASE_GROUP as-is.
 BASE_GROUP = group.app.rjlabs.pixfin
 
+// MARK: Export compliance
+//
+// Pixfin uses only the standard encryption built into iOS — HTTPS/TLS for its
+// network calls (CloudKit, TelemetryDeck, Sentry, the in-app legal web view) —
+// and no proprietary or non-standard cryptography, so it qualifies for the
+// Category 5 Part 2 export exemption. Declaring NO bakes
+// ITSAppUsesNonExemptEncryption into every target's synthesized Info.plist, so
+// App Store Connect stops asking for export-compliance docs on each upload.
+
+INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
+
 // MARK: Code signing — shared across App + Widget + Watch via this include.
 
 DEVELOPMENT_TEAM = X7M6HT33YR
