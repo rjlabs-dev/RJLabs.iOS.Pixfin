@@ -35,7 +35,7 @@ struct WaterLogFeatureSnapshotTests {
                         title: WaterLogFeature.errorTitle,
                         message: WaterLogFeature.logFailedMessage
                     ))
-                    .preferredColorScheme(theme.colorScheme)
+                    .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
             )
             host.overrideUserInterfaceStyle = theme.uiStyle
 

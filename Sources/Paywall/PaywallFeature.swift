@@ -586,7 +586,7 @@ struct PaywallScreenContent: View {
                 .font(.headline)
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.glassProminent)
+        .glassProminentButtonStyle()
         .controlSize(.large)
         .disabled(store.isLoading || store.isRestoring)
         .accessibilityIdentifier(AccessibilityID.Paywall.subscribe)
@@ -940,7 +940,7 @@ private struct ComparisonCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // Liquid Glass card (iOS 26); the highlight stroke overlay marks the
         // recommended tier. Non-interactive (display only), so plain `.regular`.
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(isHighlighted ? Color.accentColor : Color.clear, lineWidth: 2)
@@ -986,7 +986,7 @@ private struct PlanCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             // Liquid Glass card (iOS 26); the selection stroke overlay below
             // marks the chosen plan.
-            .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true)
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(

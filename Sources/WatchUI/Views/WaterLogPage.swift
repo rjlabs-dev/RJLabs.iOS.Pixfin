@@ -1,6 +1,7 @@
 import AppDependencies
 import ComposableArchitecture
 import Models
+import SharedUI
 import SwiftUI
 
 /// The wrist's primary action — one tap logs a glass of water. Shows today's
@@ -50,7 +51,7 @@ struct WaterLogPage: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.glassProminent)
+            .glassProminentButtonStyle()
             .tint(.cyan)
 
             if store.lastDelivery == .queued {

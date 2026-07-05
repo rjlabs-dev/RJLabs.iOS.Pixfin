@@ -1413,7 +1413,7 @@ struct ConnectAppleHealthPrompt: View {
                     .font(.body.weight(.semibold))
                     .padding(.horizontal, 12)
             }
-            .buttonStyle(.glassProminent)
+            .glassProminentButtonStyle()
             .controlSize(.regular)
             .padding(.top, 4)
             .accessibilityIdentifier(AccessibilityID.Stats.connectHealth)
@@ -1476,7 +1476,7 @@ struct LockedStatCard: View {
                 .font(.body.weight(.semibold))
                 .padding(.horizontal, 12)
             }
-            .buttonStyle(.glassProminent)
+            .glassProminentButtonStyle()
             .controlSize(.regular)
             .padding(.top, 4)
             .accessibilityIdentifier(unlockAccessibilityID)

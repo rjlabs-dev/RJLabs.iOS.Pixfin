@@ -305,7 +305,7 @@ struct WaterLogContent: View {
             // Prominent Liquid Glass CTA (iOS 26) — matches the Tank tab's
             // "Log water" button; the glass equivalent of `.borderedProminent`,
             // keeping the accent-blue fill while reading as glass.
-            .buttonStyle(.glassProminent)
+            .glassProminentButtonStyle()
             .controlSize(.large)
             .disabled(store.isLoading)
             .accessibilityIdentifier(AccessibilityID.WaterLog.logButton)

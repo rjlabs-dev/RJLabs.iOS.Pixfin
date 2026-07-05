@@ -186,7 +186,7 @@ struct SpeciesPickerScreenContent: View {
                 .font(.headline)
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.glassProminent)
+        .glassProminentButtonStyle()
         .controlSize(.large)
         .disabled(!store.canContinue)
         .accessibilityIdentifier(AccessibilityID.CreateTank.speciesContinue)
@@ -208,28 +208,31 @@ private struct SpeciesCell: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text(verbatim: species.displayName)
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                        Spacer()
-                        Image(systemName: isSelected ? "circle.inset.filled" : "circle")
-                            .font(.title2)
-                            .foregroundStyle(isSelected ? Color.accentColor : .secondary)
-                            .accessibilityHidden(true)
-                    }
+                    Text(verbatim: species.displayName)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
                     Text(species.scientificName)
                         .font(.subheadline.italic())
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
+
+                // Radio lives in the outer HStack (not the title row) so it's
+                // vertically centered against the whole card. The scientific-name
+                // line's `maxWidth: .infinity` keeps the text column filling the
+                // width, pushing this to the trailing edge; the HStack's default
+                // `.center` alignment centers it.
+                Image(systemName: isSelected ? "circle.inset.filled" : "circle")
+                    .font(.title2)
+                    .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                    .accessibilityHidden(true)
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             // Liquid Glass card (iOS 26) — the selection stroke overlay below
             // still marks the chosen species.
-            .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true)
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(

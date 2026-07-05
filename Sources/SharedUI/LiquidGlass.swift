@@ -1,0 +1,97 @@
+import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
+
+// MARK: - Glass enablement (the snapshot-test seam)
+
+private struct PixfinGlassEnabledKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+public extension EnvironmentValues {
+    /// Whether Liquid Glass surfaces render as glass (`true` in the app).
+    ///
+    /// Snapshot tests set this `false` so glass falls back to an opaque
+    /// material. Liquid Glass doesn't render in the offscreen snapshot path —
+    /// `.glassProminent` / `.glassEffect` blank the `UIHostingController`
+    /// capture — and `accessibilityReduceTransparency` (the real "make glass
+    /// opaque" lever) is a *read-only* environment value a test can't inject.
+    /// This writable key is the test seam; the helpers below also honor Reduce
+    /// Transparency for real users, so an accessibility-minded user gets the
+    /// same opaque fallback the snapshots do.
+    var pixfinGlassEnabled: Bool {
+        get { self[PixfinGlassEnabledKey.self] }
+        set { self[PixfinGlassEnabledKey.self] = newValue }
+    }
+}
+
+// MARK: - Prominent glass button style (with opaque fallback)
+
+private struct GlassProminentButtonStyleModifier: ViewModifier {
+    @Environment(\.pixfinGlassEnabled) private var glassEnabled
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if glassEnabled && !reduceTransparency {
+            content.buttonStyle(.glassProminent)
+        } else {
+            content.buttonStyle(.borderedProminent)
+        }
+    }
+}
+
+// MARK: - Glass fill in a shape (with opaque fallback)
+
+private struct GlassSurfaceModifier<S: Shape>: ViewModifier {
+    let shape: S
+    let interactive: Bool
+    @Environment(\.pixfinGlassEnabled) private var glassEnabled
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        // `.glassEffect` is iOS/iPadOS; guard it out of the watch build (which
+        // links SharedUI but never uses `glassSurface`) so this compiles there.
+        #if os(watchOS)
+        // Never reached — no watch view calls `glassSurface`; a plain opaque
+        // fill just keeps SharedUI compiling for the watch target.
+        content.background(Color.gray.opacity(0.2), in: shape)
+        #else
+        if glassEnabled && !reduceTransparency {
+            if interactive {
+                content.glassEffect(.regular.interactive(), in: shape)
+            } else {
+                content.glassEffect(.regular, in: shape)
+            }
+        } else {
+            // Opaque fallback — deliberately NOT `.regularMaterial`. Materials
+            // render transparent in the offscreen snapshot path, and the
+            // vibrancy `.secondary` text sitting on a material drops out under
+            // `ImageRenderer` — so cards came out backgroundless with missing
+            // feature text (titles survived; secondary body/features didn't). An
+            // opaque system background renders reliably and gives that text
+            // proper contrast; it's also the correct Reduce-Transparency
+            // treatment for real users (fully opaque, no translucency).
+            content.background(Color(uiColor: .secondarySystemBackground), in: shape)
+        }
+        #endif
+    }
+}
+
+public extension View {
+    /// Prominent Liquid Glass button style, falling back to `.borderedProminent`
+    /// when glass is disabled (snapshot tests) or Reduce Transparency is on.
+    /// Drop-in for `.buttonStyle(.glassProminent)`.
+    func glassProminentButtonStyle() -> some View {
+        modifier(GlassProminentButtonStyleModifier())
+    }
+
+    /// Liquid Glass fill in `shape`, falling back to a `.regularMaterial`
+    /// background when glass is disabled (snapshot tests) or Reduce Transparency
+    /// is on. Drop-in for `.glassEffect(.regular[.interactive()], in: shape)`.
+    func glassSurface<S: Shape>(in shape: S, interactive: Bool = false) -> some View {
+        modifier(GlassSurfaceModifier(shape: shape, interactive: interactive))
+    }
+}

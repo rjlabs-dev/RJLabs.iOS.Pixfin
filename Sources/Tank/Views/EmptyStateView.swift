@@ -49,7 +49,7 @@ struct EmptyStateView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 4)
         }
-        .buttonStyle(.glassProminent)
+        .glassProminentButtonStyle()
         .controlSize(.large)
         .accessibilityIdentifier(AccessibilityID.CreateTank.entry)
         .padding(.horizontal, 12)

@@ -48,7 +48,7 @@ struct WatchPagesSnapshotTests {
 extension WatchPagesSnapshotTests {
 
     static func host(_ page: some View, theme: Theme) -> UIViewController {
-        let host = UIHostingController(rootView: page.preferredColorScheme(theme.colorScheme))
+        let host = UIHostingController(rootView: page.preferredColorScheme(theme.colorScheme).snapshotGlassDisabled())
         host.overrideUserInterfaceStyle = theme.uiStyle
         return host
     }

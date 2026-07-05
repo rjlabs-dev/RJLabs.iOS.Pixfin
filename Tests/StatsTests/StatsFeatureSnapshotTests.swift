@@ -41,7 +41,7 @@ struct StatsFeatureSnapshotTests {
                     title: StatsFeature.errorTitle,
                     message: StatsFeature.waterLoadFailedMessage
                 ))
-                .preferredColorScheme(theme.colorScheme)
+                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
                 .environment(\.colorScheme, theme.colorScheme)
 
             assertSnapshot(

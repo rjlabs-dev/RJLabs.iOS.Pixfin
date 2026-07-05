@@ -457,7 +457,7 @@ struct WaterRemindersContent: View {
             }
             // Prominent Liquid Glass CTA (iOS 26) — matches the WaterLog + Tank
             // "Log water" buttons.
-            .buttonStyle(.glassProminent)
+            .glassProminentButtonStyle()
             .controlSize(.large)
             .disabled(store.isRequestingAuth)
         }

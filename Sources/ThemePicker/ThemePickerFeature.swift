@@ -195,7 +195,7 @@ struct ThemePickerScreenContent: View {
                 .font(.headline)
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.glassProminent)
+        .glassProminentButtonStyle()
         .controlSize(.large)
         .disabled(!store.canContinue)
         .accessibilityIdentifier(AccessibilityID.CreateTank.themeContinue)
@@ -222,14 +222,9 @@ private struct ThemeCell: View {
                     }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text(nameKey, bundle: .module)
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                        Spacer()
-                        trailingIndicator
-                            .accessibilityHidden(true)
-                    }
+                    Text(nameKey, bundle: .module)
+                        .font(.headline)
+                        .foregroundStyle(.primary)
                     Text(subtitleKey, bundle: .module)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -242,12 +237,20 @@ private struct ThemeCell: View {
                             .padding(.top, 2)
                     }
                 }
+
+                // Radio / lock lives in the outer HStack (not the title row) so
+                // it's vertically centered against the whole card rather than
+                // pinned to the title. The subtitle's `maxWidth: .infinity` keeps
+                // the text column filling the width, pushing this to the trailing
+                // edge; the HStack's default `.center` alignment centers it.
+                trailingIndicator
+                    .accessibilityHidden(true)
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             // Liquid Glass card (iOS 26) — the selection stroke overlay below
             // still marks the chosen theme.
-            .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true)
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(strokeColor, lineWidth: strokeWidth)

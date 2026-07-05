@@ -1085,7 +1085,7 @@ private struct TankSoundToggle: View {
                 .frame(width: 34, height: 34)
                 // Liquid Glass circle (iOS 26) — replaces the flat material fill
                 // so the in-scene sound toggle matches the app's glass controls.
-                .glassEffect(.regular.interactive(), in: Circle())
+                .glassSurface(in: Circle(), interactive: true)
                 // Whole circle is tappable — the glass fill (unlike the old
                 // material) provides no hit region, so without this only the
                 // icon glyph registered taps (worst for the thin "slash" glyph
@@ -1575,7 +1575,7 @@ struct CompletedTankScreenContent<Scene: View>: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 4)
         }
-        .buttonStyle(.glassProminent)
+        .glassProminentButtonStyle()
         .controlSize(.large)
         .accessibilityIdentifier(AccessibilityID.Tank.startNewTank)
     }

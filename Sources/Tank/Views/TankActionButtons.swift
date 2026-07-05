@@ -1,3 +1,4 @@
+import SharedUI
 import SwiftUI
 
 /// Primary water-log CTA — one tap fires `quickAddWaterTapped`. No volume
@@ -20,7 +21,7 @@ struct QuickAddWaterButton: View {
         // Prominent Liquid Glass CTA (iOS 26) — the glass equivalent of
         // `.borderedProminent`; keeps the blue via `.tint` while reading as
         // glass, matching the top-row pills.
-        .buttonStyle(.glassProminent)
+        .glassProminentButtonStyle()
         .controlSize(.large)
         .tint(.blue)
     }

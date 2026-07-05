@@ -222,7 +222,7 @@ struct CreatureNamingScreenContent: View {
                 .font(.headline)
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.glassProminent)
+        .glassProminentButtonStyle()
         .controlSize(.large)
         .disabled(!store.canConfirm)
         .accessibilityIdentifier(AccessibilityID.CreateTank.nameConfirm)

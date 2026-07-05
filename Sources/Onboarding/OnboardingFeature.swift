@@ -546,7 +546,7 @@ private struct OnboardingPitchScreen: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.glassProminent)
+            .glassProminentButtonStyle()
             .controlSize(.large)
             .accessibilityIdentifier(primaryID)
             .padding(.horizontal, 24)
@@ -614,7 +614,7 @@ private struct OnboardingHealthKitScreen: View {
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.glassProminent)
+                        .glassProminentButtonStyle()
                         .controlSize(.large)
                         .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitOpenHealth)
 
@@ -641,7 +641,7 @@ private struct OnboardingHealthKitScreen: View {
                                     .frame(maxWidth: .infinity)
                             }
                         }
-                        .buttonStyle(.glassProminent)
+                        .glassProminentButtonStyle()
                         .controlSize(.large)
                         .disabled(store.isRequestingPermission)
                         .accessibilityLabel(Text("Onboarding.HealthKit.Connect", bundle: .module))
@@ -726,7 +726,7 @@ private struct OnboardingNotificationsScreen: View {
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.glassProminent)
+                        .glassProminentButtonStyle()
                         .controlSize(.large)
                         .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsOpenSettings)
 
@@ -754,7 +754,7 @@ private struct OnboardingNotificationsScreen: View {
                                     .frame(maxWidth: .infinity)
                             }
                         }
-                        .buttonStyle(.glassProminent)
+                        .glassProminentButtonStyle()
                         .controlSize(.large)
                         .disabled(store.isRequestingPermission)
                         .accessibilityLabel(Text("Onboarding.Notifications.Allow", bundle: .module))
@@ -805,7 +805,7 @@ private struct OnboardingGrantedControls: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.glassProminent)
+            .glassProminentButtonStyle()
             .controlSize(.large)
             .accessibilityIdentifier(continueID)
         }

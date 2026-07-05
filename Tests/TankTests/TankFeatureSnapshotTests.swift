@@ -26,7 +26,7 @@ struct TankFeatureSnapshotTests {
             let view = EmptyStateView(onCreateTapped: {})
                 .frame(width: device.width)
                 .background(.background)
-                .preferredColorScheme(theme.colorScheme)
+                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
                 .environment(\.colorScheme, theme.colorScheme)
 
             assertSnapshot(
@@ -56,7 +56,7 @@ struct TankFeatureSnapshotTests {
             }
             .frame(width: device.width)
             .background(.background)
-            .preferredColorScheme(theme.colorScheme)
+            .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
             .environment(\.colorScheme, theme.colorScheme)
 
             assertSnapshot(
@@ -89,7 +89,7 @@ struct TankFeatureSnapshotTests {
             }
             .frame(width: device.width)
             .background(.background)
-            .preferredColorScheme(theme.colorScheme)
+            .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
             .environment(\.colorScheme, theme.colorScheme)
 
             assertSnapshot(
@@ -125,7 +125,7 @@ struct TankFeatureSnapshotTests {
         }
         .frame(width: width)
         .background(.background)
-        .preferredColorScheme(theme.colorScheme)
+        .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
         .environment(\.colorScheme, theme.colorScheme)
 
         assertSnapshot(
@@ -161,7 +161,7 @@ struct TankFeatureSnapshotTests {
         }
         .frame(width: width)
         .background(.background)
-        .preferredColorScheme(theme.colorScheme)
+        .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
         .environment(\.colorScheme, theme.colorScheme)
 
         assertSnapshot(

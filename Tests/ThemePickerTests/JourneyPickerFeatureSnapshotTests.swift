@@ -29,7 +29,7 @@ struct JourneyPickerFeatureSnapshotTests {
             let view = JourneyPickerScreenContent(store: store)
                 .frame(width: device.width)
                 .background(.background)
-                .preferredColorScheme(theme.colorScheme)
+                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
                 .environment(\.colorScheme, theme.colorScheme)
 
             assertSnapshot(

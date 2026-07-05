@@ -116,7 +116,7 @@ struct QuickStatPillsView: View {
                 // Liquid Glass capsule (iOS 26). `.interactive()` gives each
                 // pill the press-reactive glass response since it's a Button;
                 // replaces the flat `.regularMaterial` fill.
-                .glassEffect(.regular.interactive(), in: Capsule())
+                .glassSurface(in: Capsule(), interactive: true)
                 Text(labelKey, bundle: .module)
                     .font(.caption2)
                     .foregroundStyle(.secondary)

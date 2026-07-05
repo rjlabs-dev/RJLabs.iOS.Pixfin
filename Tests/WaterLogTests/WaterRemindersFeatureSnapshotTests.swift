@@ -36,7 +36,7 @@ struct WaterRemindersFeatureSnapshotTests {
                         title: WaterRemindersFeature.errorTitle,
                         message: WaterRemindersFeature.scheduleFailedMessage
                     ))
-                    .preferredColorScheme(theme.colorScheme)
+                    .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
             )
             host.overrideUserInterfaceStyle = theme.uiStyle
 

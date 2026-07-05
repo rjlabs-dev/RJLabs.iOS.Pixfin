@@ -35,6 +35,7 @@ struct FeedbackFeatureSnapshotTests {
                         message: FeedbackFeature.noMailMessage
                     ))
                     .preferredColorScheme(theme.colorScheme)
+                    .snapshotGlassDisabled()
             )
             host.overrideUserInterfaceStyle = theme.uiStyle
 
