@@ -23,10 +23,18 @@ struct TankFeatureSnapshotTests {
     @Test(arguments: Theme.allCases)
     func snapshotEmptyState(theme: Theme) {
         for device in DeviceConfig.allCases {
-            let view = EmptyStateView(onCreateTapped: {})
+            // reduceMotion: true freezes the CTA's attention pulse to a static
+            // rim so the baseline is deterministic (the repeatForever breath
+            // has no stable frame to capture offscreen).
+            let view = EmptyStateView(onCreateTapped: {}, reduceMotion: true)
                 .frame(width: device.width)
                 .background(.background)
-                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                .preferredColorScheme(theme.colorScheme)
+                .snapshotGlassDisabled()
+                // The Still Water scene's ambient bubbles are a SpriteKit layer
+                // that doesn't render offscreen — drop it so the gradient-only
+                // backdrop captures deterministically.
+                .snapshotTankParticlesDisabled()
                 .environment(\.colorScheme, theme.colorScheme)
 
             assertSnapshot(

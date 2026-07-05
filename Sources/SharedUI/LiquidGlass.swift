@@ -256,6 +256,17 @@ public extension View {
         )
     }
 
+    /// Declares directly whether the scene behind this subtree's over-water
+    /// chrome is **bright in Light mode**, for standalone scenes that aren't a
+    /// registered journey (e.g. the empty tank's ad-hoc "Still Water" backdrop,
+    /// which follows system luminance — pale in Light, deep in Dark — and has no
+    /// journey id). Same effect as `sceneOverlayBackdrop(journeyID:)`: `true`
+    /// makes descendant `sceneOverlayForegroundStyle` / `sceneOverlayNavigationBarStyle`
+    /// render **dark** text in Light mode and **white** in Dark mode.
+    func sceneOverlayBackdrop(brightInLightMode: Bool) -> some View {
+        environment(\.sceneOverlayBackdropIsBrightInLight, brightInLightMode)
+    }
+
     /// Full-width translucent Liquid Glass capsule CTA — the tank "Start a new
     /// tank" button's look, reusable on any screen sitting over the water. White
     /// label over clear glass; opaque capsule + adaptive text fallback for Reduce

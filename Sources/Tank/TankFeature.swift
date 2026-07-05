@@ -1019,7 +1019,8 @@ public struct TankView: View {
             switch store.phase {
             case .empty:
                 EmptyStateView(
-                    onCreateTapped: { store.send(.createFirstTankTapped) }
+                    onCreateTapped: { store.send(.createFirstTankTapped) },
+                    reduceMotion: store.reduceMotion
                 )
             case .active:
                 if let tank = store.currentTank {
