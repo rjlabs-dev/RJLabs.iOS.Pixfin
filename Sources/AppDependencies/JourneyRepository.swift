@@ -190,7 +190,8 @@ extension BundledJourneyRepository {
                 hueRamp: { Double($0) * -3.0 },          // 0/-3/-6/-9/-12/-15 — gentle cool drift as night deepens (subtler than biolum-drift's -10 ramp)
                 particle: .moonlight,                    // silvery moonlight glints, not the abyssal cyan glow
                 intensityRamp: { progress in 0.18 + progress * 0.27 },  // 0.18 → 0.45 — sparse, calm shimmer; understated vs the abyssal biolum field
-                particleSpeed: 0.5                        // slow, suspended drift
+                particleSpeed: 0.5,                       // slow, suspended drift
+                lightRays: .moonlight                     // silver moonlight shafts slanting in from the upper-left
             ),
             isPremium: true,
             displayNameKey: "Journey.MoonlitReef.Name",
@@ -202,11 +203,17 @@ extension BundledJourneyRepository {
             id: JourneyID.deepSeaDescent,
             theme: .deepSea,
             keyframes: Self.makeKeyframes(
-                gradientColorIDs: Self.deepSeaStops,
-                hueRamp: { Double($0) * 8.0 },           // 0/8/16/24/32/40
-                particle: .bubbles,
-                intensityRamp: { progress in 0.10 + progress * 0.50 },
-                particleSpeed: 1.0
+                // Dedicated twilight-zone palette — a cyan-blue column, lit
+                // enough up top that a dark creature (e.g. gulper eel) still
+                // reads, deepening to navy — plus downwelling `.twilight` light
+                // shafts. Distinct from Bioluminescent Drift (warm near-black +
+                // cyan glow) and Marine Snow (cold slate + falling snow).
+                gradientColorIDs: Self.deepSeaDescentStops,
+                hueRamp: { Double($0) * -2.0 },          // 0/-2/-4/-6/-8/-10 — a gentle cool deepening as you sink
+                particle: .bubbles,                      // sparse, slow rising bubbles — the "sinking past them" cue, under the shafts
+                intensityRamp: { progress in 0.06 + progress * 0.20 },  // 0.06 → 0.26 — kept sparse so the light shafts read as the signature
+                particleSpeed: 0.7,
+                lightRays: .twilight
             ),
             isPremium: true,
             displayNameKey: "Journey.DeepSeaDescent.Name",
@@ -230,15 +237,16 @@ extension BundledJourneyRepository {
             id: JourneyID.marineSnow,
             theme: .deepSea,
             keyframes: Self.makeKeyframes(
-                // Reuses the dark Deep Sea stops; the distinct look comes from
-                // the marine-snow particle (pale detritus drifting down) over a
-                // near-neutral palette, setting it apart from Descent (warm
-                // bubbles) and Bioluminescent Drift (violet glow).
-                gradientColorIDs: Self.deepSeaStops,
-                hueRamp: { Double($0) * -3.0 },          // 0/-3/-6/-9/-12/-15 — barely-there cool deepening
-                particle: .marineSnow,                   // pale organic detritus, slow steady fall
-                intensityRamp: { progress in 0.40 + progress * 0.30 },  // 0.40 → 0.70 — present from day 1, gently thickening
-                particleSpeed: 0.5                        // slow, suspended drift
+                // Dedicated cold slate blue-gray palette (desaturated,
+                // medium-dark so the falling snow reads crisply and a dark
+                // creature stays visible) + a denser, cooler marine-snow fall.
+                // Distinct from Descent (cyan-blue + light shafts) and
+                // Bioluminescent Drift (warm near-black + cyan glow).
+                gradientColorIDs: Self.marineSnowStops,
+                hueRamp: { Double($0) * -2.0 },          // 0/-2/-4/-6/-8/-10 — barely-there cool deepening
+                particle: .marineSnow,                   // cool-white detritus, a real downward snowfall
+                intensityRamp: { progress in 0.50 + progress * 0.30 },  // 0.50 → 0.80 — a heavier fall than before, present from day 1
+                particleSpeed: 0.6                        // steady fall
             ),
             isPremium: true,
             displayNameKey: "Journey.MarineSnow.Name",
@@ -294,6 +302,28 @@ extension BundledJourneyRepository {
         "Theme.DeepSea.Stop4",
     ]
 
+    /// Deep Sea Descent ships its own cyan-blue twilight-zone palette (lit at
+    /// the top, deepening to navy) instead of the shared warm-near-black Deep
+    /// Sea stops, so the three deep-sea journeys read as three distinct scenes
+    /// rather than one gradient. Bioluminescent Drift keeps the
+    /// `Theme.DeepSea.*` stops — its warm-black abyss is unchanged.
+    private static let deepSeaDescentStops = [
+        "Journey.DeepSeaDescent.Stop1",
+        "Journey.DeepSeaDescent.Stop2",
+        "Journey.DeepSeaDescent.Stop3",
+        "Journey.DeepSeaDescent.Stop4",
+    ]
+
+    /// Marine Snow ships a cold, desaturated slate blue-gray palette so its
+    /// falling snow reads crisply and the scene is distinct from Descent's
+    /// saturated blue and the Bioluminescent Drift abyss.
+    private static let marineSnowStops = [
+        "Journey.MarineSnow.Stop1",
+        "Journey.MarineSnow.Stop2",
+        "Journey.MarineSnow.Stop3",
+        "Journey.MarineSnow.Stop4",
+    ]
+
     /// Builds the `segmentsPerBar + 1` keyframe sequence shared by every v1
     /// journey. Callers supply the gradient stops, per-segment hue ramp,
     /// particle kind, intensity ramp, and particle speed; all other keyframe
@@ -307,6 +337,7 @@ extension BundledJourneyRepository {
         particle: ParticleKind,
         intensityRamp: (Double) -> Double,
         particleSpeed: Double,
+        lightRays: LightRays? = nil,
         segmentsPerBar: Int = 5
     ) -> [Keyframe] {
         let segments = max(1, segmentsPerBar)
@@ -320,7 +351,8 @@ extension BundledJourneyRepository {
                     kind: particle,
                     intensity: intensityRamp(progress),
                     speed: particleSpeed
-                )
+                ),
+                lightRays: lightRays
             )
         }
     }

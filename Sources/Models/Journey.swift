@@ -234,6 +234,15 @@ public struct Keyframe: Hashable, Codable, Sendable {
     /// this to tint the ambient light. v1 placeholder ignores it.
     public let lightingHint: LightingHint?
 
+    /// Decorative "light through water" overlay for this segment — soft
+    /// crepuscular shafts drawn over the gradient. `nil` = none. Distinct from
+    /// `lightingHint` (a coarse ambient-tint cue reserved for the future
+    /// SpriteKit lighting pass): this drives the SwiftUI ray overlay in
+    /// `TankBackground` today. Moonlit reef uses `.moonlight` (silver, slanting
+    /// in from the upper-left); the deep-sea descent uses `.twilight` (cool
+    /// blue light welling down from the surface).
+    public let lightRays: LightRays?
+
     public init(
         segment: Int,
         gradientColorIDs: [String],
@@ -241,7 +250,8 @@ public struct Keyframe: Hashable, Codable, Sendable {
         particleConfig: ParticleConfig? = nil,
         sceneryAssetIDs: [String] = [],
         parallaxLayerIDs: [String] = [],
-        lightingHint: LightingHint? = nil
+        lightingHint: LightingHint? = nil,
+        lightRays: LightRays? = nil
     ) {
         self.segment = segment
         self.gradientColorIDs = gradientColorIDs
@@ -250,6 +260,7 @@ public struct Keyframe: Hashable, Codable, Sendable {
         self.sceneryAssetIDs = sceneryAssetIDs
         self.parallaxLayerIDs = parallaxLayerIDs
         self.lightingHint = lightingHint
+        self.lightRays = lightRays
     }
 
     /// Last-resort fallback used by `Journey.keyframe(at:)` when a malformed
@@ -294,4 +305,26 @@ public enum LightingHint: String, Hashable, Codable, Sendable, CaseIterable {
 
     /// Glowing, low-key. Bioluminescent organisms light the scene.
     case bioluminescent
+}
+
+// MARK: - LightRays
+
+/// A soft "light through water" overlay drawn over a journey's gradient — the
+/// crepuscular light shafts that give a scene a sense of light filtering in.
+///
+/// Rendered by `TankBackground`'s SwiftUI ray layer (a `Canvas`, not a particle
+/// field), so it composes over the gradient and under the particle emitter.
+/// Stored on `Keyframe` so a journey declares it per segment; v1 journeys use a
+/// single value across the whole journey. Kept separate from `ParticleKind` on
+/// purpose — the rays are a lighting feature, not a particle species, and two
+/// journeys with the same particle can want different (or no) rays.
+public enum LightRays: String, Hashable, Codable, Sendable, CaseIterable {
+
+    /// Silver moonlight slanting in from the upper-left — the moonlit-reef
+    /// night scene.
+    case moonlight
+
+    /// Cool blue light welling down from the surface — the deep-sea descent's
+    /// twilight zone, where the last of the surface light still reaches.
+    case twilight
 }

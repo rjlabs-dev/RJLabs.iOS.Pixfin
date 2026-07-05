@@ -29,6 +29,7 @@ public struct TankBackgroundView: View {
     let palette: [Color]
     let hueShiftDegrees: Double
     let particle: ParticleConfig?
+    let lightRays: LightRays?
     let progress: Double
     let reduceMotion: Bool
 
@@ -39,6 +40,8 @@ public struct TankBackgroundView: View {
     ///     `Color`s). Empty falls back to a flat teal tint.
     ///   - hueShiftDegrees: Hue rotation applied on top of the gradient.
     ///   - particle: The ambient particle layer; `nil` renders gradient only.
+    ///   - lightRays: Optional crepuscular light-shaft overlay (moonlight /
+    ///     twilight); `nil` renders no rays.
     ///   - progress: Steps fraction (0…1) driving the particle density/flow ramp.
     ///     Screens with no live progress pass a constant.
     ///   - reduceMotion: When `true`, the particle layer clamps to a low
@@ -47,12 +50,14 @@ public struct TankBackgroundView: View {
         palette: [Color],
         hueShiftDegrees: Double = 0,
         particle: ParticleConfig? = nil,
+        lightRays: LightRays? = nil,
         progress: Double = 0,
         reduceMotion: Bool = false
     ) {
         self.palette = palette
         self.hueShiftDegrees = hueShiftDegrees
         self.particle = particle
+        self.lightRays = lightRays
         self.progress = progress
         self.reduceMotion = reduceMotion
     }
@@ -60,13 +65,13 @@ public struct TankBackgroundView: View {
     public var body: some View {
         ZStack {
             TankWaterGradient(palette: palette, hueShiftDegrees: hueShiftDegrees)
-            // Moonlight shafts filtering down through the night water — only on
-            // the moonlit-reef scene, keyed off its `.moonlight` particle so
-            // the rays and the silver glints read as one light. Layered over
-            // the gradient but under the particle field. Pure SwiftUI (Canvas),
-            // so it renders on device AND through the offscreen snapshot path.
-            if particle?.kind == .moonlight {
-                MoonlightRaysView()
+            // Crepuscular light shafts filtering through the water — moonlight
+            // on the moonlit reef, cool downwelling twilight on the deep-sea
+            // descent. Layered over the gradient but under the particle field.
+            // Pure SwiftUI (Canvas), so it renders on device AND through the
+            // offscreen snapshot path.
+            if let lightRays {
+                LightRaysView(style: lightRays)
             }
             #if canImport(SpriteKit)
             if let particle {
@@ -82,66 +87,55 @@ public struct TankBackgroundView: View {
     }
 }
 
-// MARK: - Moonlight rays
+// MARK: - Light rays
 
-/// Soft moonlight shafts (crepuscular rays) fanning down from an off-screen
-/// "moon" above the top-left corner — the decorative light layer of the
-/// moonlit-reef scene, drawn over the water gradient so the reef reads as
-/// moonlight filtering down through night water.
+/// Soft crepuscular light shafts (a `Canvas` overlay) that give a scene the
+/// sense of light filtering down through the water. Two styles:
+///   - `.moonlight` — silver light slanting in from the upper-left (moonlit reef).
+///   - `.twilight` — cool blue light welling straight down from the surface
+///     (deep-sea descent's twilight zone), broader and more symmetric.
 ///
-/// Pure SwiftUI (`Canvas`), so it renders both on device and through the
-/// offscreen snapshot path (unlike the SpriteKit particle layer). Static — the
-/// shafts don't move — so there's no vection to suppress under Reduce Motion
-/// (the ambient shimmer is carried by the `.moonlight` particle field, which
-/// already honors Reduce Motion via `TankParticleDriver`).
-struct MoonlightRaysView: View {
+/// Pure SwiftUI, so it renders both on device and through the offscreen snapshot
+/// path (unlike the SpriteKit particle layer). Static — the shafts don't move —
+/// so there's no vection to suppress under Reduce Motion (ambient motion is
+/// carried by the particle field, which already honors it via `TankParticleDriver`).
+struct LightRaysView: View {
 
-    /// Silvery moonlight tint — matches the `.moonlight` particle color so the
-    /// shafts and the glints read as one light. Mode-invariant by design
-    /// (moonlight is silver in light and dark alike), like the particle tints.
-    private let ray = Color(red: 0.82, green: 0.88, blue: 1.0)
+    let style: LightRays
 
     var body: some View {
+        let p = Params(style: style)
         Canvas { context, size in
             let w = size.width
             let h = size.height
-            // The "moon" sits just above the top edge, left of centre; every
-            // shaft fans out from this single source point.
-            let source = CGPoint(x: w * 0.32, y: -h * 0.10)
+            // The light source sits just above the top edge; every shaft fans
+            // out from this single point.
+            let source = CGPoint(x: w * p.sourceX, y: h * p.sourceY)
 
-            // Faint moon glow bleeding in at the top.
+            // Faint glow where the light enters at the top.
             context.fill(
                 Path(ellipseIn: CGRect(
                     x: source.x - w * 0.45, y: source.y - h * 0.18,
                     width: w * 0.9, height: h * 0.55
                 )),
                 with: .radialGradient(
-                    Gradient(colors: [ray.opacity(0.18), .clear]),
+                    Gradient(colors: [p.tint.opacity(p.glow), .clear]),
                     center: source, startRadius: 0, endRadius: h * 0.42
                 )
             )
 
-            // Shafts: (tilt from vertical°, angular half-width°, peak opacity).
-            // Asymmetric fan so it reads as natural light, not a symmetric
-            // starburst; the vertical fade is shared so all shafts dim with depth.
-            let shafts: [(tilt: Double, half: Double, peak: Double)] = [
-                (-19, 2.0, 0.11),
-                (-8,  3.0, 0.17),
-                (3,   2.2, 0.12),
-                (13,  3.4, 0.16),
-                (24,  2.4, 0.10),
-            ]
+            // Shared vertical fade so all shafts dim with depth.
             let reach = h * 2.4
             let fade = GraphicsContext.Shading.linearGradient(
                 Gradient(stops: [
-                    .init(color: ray, location: 0.0),
-                    .init(color: ray.opacity(0.45), location: 0.4),
+                    .init(color: p.tint, location: 0.0),
+                    .init(color: p.tint.opacity(0.45), location: 0.4),
                     .init(color: .clear, location: 0.9),
                 ]),
                 startPoint: CGPoint(x: source.x, y: 0),
                 endPoint: CGPoint(x: source.x, y: h)
             )
-            for shaft in shafts {
+            for shaft in p.shafts {
                 let center = shaft.tilt * .pi / 180
                 let half = shaft.half * .pi / 180
                 func far(_ angle: Double) -> CGPoint {
@@ -158,6 +152,51 @@ struct MoonlightRaysView: View {
             }
         }
         .allowsHitTesting(false)
+    }
+
+    /// Per-style geometry + tint. Colors are mode-invariant (light through
+    /// water is the same silver / cool-blue in light and dark), matching the
+    /// particle tints they sit beside. Shafts: (tilt from vertical°, angular
+    /// half-width°, peak opacity).
+    private struct Params {
+        let tint: Color
+        let sourceX: Double
+        let sourceY: Double
+        let glow: Double
+        let shafts: [(tilt: Double, half: Double, peak: Double)]
+
+        init(style: LightRays) {
+            switch style {
+            case .moonlight:
+                // Silver moonlight from the upper-left — an asymmetric fan.
+                tint = Color(red: 0.82, green: 0.88, blue: 1.0)
+                sourceX = 0.32
+                sourceY = -0.10
+                glow = 0.18
+                shafts = [
+                    (-19, 2.0, 0.11),
+                    (-8,  3.0, 0.17),
+                    (3,   2.2, 0.12),
+                    (13,  3.4, 0.16),
+                    (24,  2.4, 0.10),
+                ]
+            case .twilight:
+                // Cool blue light welling down from a centred surface source —
+                // broader and more symmetric than the moonlight fan.
+                tint = Color(red: 0.55, green: 0.76, blue: 0.98)
+                sourceX = 0.50
+                sourceY = -0.14
+                glow = 0.16
+                shafts = [
+                    (-27, 2.8, 0.09),
+                    (-15, 3.4, 0.13),
+                    (-5,  2.6, 0.11),
+                    (5,   2.6, 0.12),
+                    (15,  3.4, 0.14),
+                    (27,  2.8, 0.10),
+                ]
+            }
+        }
     }
 }
 
@@ -177,6 +216,7 @@ public extension TankBackgroundView {
             palette: TankBackgroundView.resolvePalette(keyframe.gradientColorIDs),
             hueShiftDegrees: keyframe.hueShiftDegrees,
             particle: keyframe.particleConfig,
+            lightRays: keyframe.lightRays,
             progress: progress,
             reduceMotion: reduceMotion
         )
@@ -194,6 +234,7 @@ public extension TankBackgroundView {
             palette: TankBackgroundView.resolvePalette(keyframe?.gradientColorIDs ?? []),
             hueShiftDegrees: keyframe?.hueShiftDegrees ?? 0,
             particle: keyframe?.particleConfig,
+            lightRays: keyframe?.lightRays,
             progress: progress,
             reduceMotion: reduceMotion
         )
@@ -297,6 +338,24 @@ extension TankBackgroundView {
         progress: 0.5
     )
     .preferredColorScheme(.dark)
+    .ignoresSafeArea()
+}
+
+#Preview("Deep sea descent · light") {
+    TankBackgroundView(
+        journey: BundledJourneyRepository().journey(id: BundledJourneyRepository.JourneyID.deepSeaDescent)!,
+        progress: 0.5
+    )
+    .preferredColorScheme(.light)
+    .ignoresSafeArea()
+}
+
+#Preview("Marine snow · light") {
+    TankBackgroundView(
+        journey: BundledJourneyRepository().journey(id: BundledJourneyRepository.JourneyID.marineSnow)!,
+        progress: 0.7
+    )
+    .preferredColorScheme(.light)
     .ignoresSafeArea()
 }
 

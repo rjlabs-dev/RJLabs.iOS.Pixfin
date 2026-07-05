@@ -124,24 +124,26 @@ enum AmbientEmitterConfig {
         e.xAcceleration = 3           // Gentle current pushes them sideways.
     }
 
-    /// Marine snow — slow-falling organic detritus. Pale, slow, steady
-    /// downward drift. Reserved for deep-sea journeys.
+    /// Marine snow — falling organic detritus, the signature of the marine-snow
+    /// journey. A cool-white, wide-size-range snowfall over the cold slate
+    /// palette: bigger, denser, and a touch faster than a suspended drift so it
+    /// reads as real snow rather than a few pale specks.
     private static func configureMarineSnow(_ e: SKEmitterNode) {
-        e.particleColor = UIColor(white: 0.9, alpha: 1.0)
+        e.particleColor = UIColor(red: 0.88, green: 0.92, blue: 1.0, alpha: 1.0)  // cool white, matches the slate palette.
         e.particleColorBlendFactor = 1.0
         e.particleBlendMode = .alpha
-        e.particleAlpha = 0.4
-        e.particleAlphaRange = 0.15
-        e.particleAlphaSpeed = -0.05
-        e.particleScale = 0.25
-        e.particleScaleRange = 0.1
-        e.particleSpeed = 8
-        e.particleSpeedRange = 3
+        e.particleAlpha = 0.55
+        e.particleAlphaRange = 0.2
+        e.particleAlphaSpeed = -0.04
+        e.particleScale = 0.3         // Bigger flakes...
+        e.particleScaleRange = 0.22   // ...with a wide size spread so it reads as real snowfall.
+        e.particleSpeed = 11
+        e.particleSpeedRange = 6
         e.emissionAngle = -.pi / 2    // Strictly downward.
-        e.emissionAngleRange = .pi / 12
-        e.particleLifetime = 12.0
+        e.emissionAngleRange = .pi / 8   // A little lateral variance so flakes aren't a rigid column.
+        e.particleLifetime = 11.0
         e.particleLifetimeRange = 4.0
-        e.yAcceleration = -3          // Very slow sink — feels suspended.
+        e.yAcceleration = -5          // A touch heavier sink than a suspended drift.
     }
 
     /// Glowing motes — bioluminescent plankton. Cyan tint, additive blend
