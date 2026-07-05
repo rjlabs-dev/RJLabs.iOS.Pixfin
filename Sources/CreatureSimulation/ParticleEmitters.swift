@@ -44,6 +44,8 @@ enum ParticleEmitters {
             configureMarineSnow(emitter)
         case .bioluminescence:
             configureBioluminescence(emitter)
+        case .moonlight:
+            configureMoonlight(emitter)
         case .dust:
             configureDust(emitter)
         }
@@ -140,7 +142,7 @@ enum ParticleEmitters {
     /// Glowing motes — bioluminescent plankton. Cyan tint, additive blend
     /// over the soft `glowTexture` so each particle reads as a halo with
     /// falloff rather than a discrete bright dot. Used by the
-    /// `bioluminescent-drift` and `moonlit-reef` journeys.
+    /// `bioluminescent-drift` journey.
     private static func configureBioluminescence(_ e: SKEmitterNode) {
         // Override the default `sharedDotTexture` with the radial-gradient
         // glow sprite. Under `.add` blend mode the falloff is what produces
@@ -165,6 +167,32 @@ enum ParticleEmitters {
         e.emissionAngleRange = 2 * .pi   // All directions.
         e.particleLifetime = 5.0
         e.particleLifetimeRange = 2.0
+    }
+
+    /// Cool moonlight glints — pale silver-white motes catching the light on
+    /// a reef after dark. Shares the soft `glowTexture` + additive blend of
+    /// `.bioluminescence` so it reads as a gentle glow, but a silver-white
+    /// (near-white with a faint blue cast) tint instead of cyan, dimmer,
+    /// smaller, and slower — so the moonlit reef is clearly not the abyssal
+    /// bioluminescent drift. Used by the `moonlit-reef` journey.
+    private static func configureMoonlight(_ e: SKEmitterNode) {
+        e.particleTexture = Self.glowTexture
+        e.particleColor = UIColor(red: 0.82, green: 0.88, blue: 1.0, alpha: 1.0)  // silver-white, faint blue cast.
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .add       // Additive glow, like moonlight catching motes.
+        e.particleAlpha = 0.55           // Softer than biolum's 0.8 — glints, not bright plankton.
+        e.particleAlphaRange = 0.25
+        e.particleAlphaSpeed = -0.15
+        e.particleScale = 0.22           // Smaller, tighter glints than the biolum halo.
+        e.particleScaleRange = 0.15
+        e.particleScaleSpeed = 0.02      // Barely grow over lifetime.
+        e.particleSpeed = 7              // Slow, suspended shimmer.
+        e.particleSpeedRange = 4
+        e.emissionAngle = 0
+        e.emissionAngleRange = 2 * .pi   // Drift in all directions.
+        e.particleLifetime = 7.0         // Linger longer than biolum for a calm feel.
+        e.particleLifetimeRange = 2.5
+        e.yAcceleration = -1             // The faintest settling drift.
     }
 
     /// Kicked-up silt and debris — fine particulate clouds. Reserved for

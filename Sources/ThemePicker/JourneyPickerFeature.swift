@@ -334,6 +334,7 @@ private struct JourneyCell: View {
         case .bubbles:          return "bubbles.and.sparkles.fill"
         case .pollen:           return "leaf.fill"
         case .bioluminescence:  return "sparkles"
+        case .moonlight:        return "moon.stars.fill"
         case .marineSnow:       return "snowflake"
         case .rust:             return "smoke.fill"
         case .dust:             return "wind"

@@ -1,4 +1,5 @@
 import AppDependencies
+import Foundation
 import Models
 import SharedUI
 import SwiftUI
@@ -59,6 +60,14 @@ public struct TankBackgroundView: View {
     public var body: some View {
         ZStack {
             TankWaterGradient(palette: palette, hueShiftDegrees: hueShiftDegrees)
+            // Moonlight shafts filtering down through the night water — only on
+            // the moonlit-reef scene, keyed off its `.moonlight` particle so
+            // the rays and the silver glints read as one light. Layered over
+            // the gradient but under the particle field. Pure SwiftUI (Canvas),
+            // so it renders on device AND through the offscreen snapshot path.
+            if particle?.kind == .moonlight {
+                MoonlightRaysView()
+            }
             #if canImport(SpriteKit)
             if let particle {
                 TankParticleLayer(
@@ -70,6 +79,85 @@ public struct TankBackgroundView: View {
             #endif
         }
         .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Moonlight rays
+
+/// Soft moonlight shafts (crepuscular rays) fanning down from an off-screen
+/// "moon" above the top-left corner — the decorative light layer of the
+/// moonlit-reef scene, drawn over the water gradient so the reef reads as
+/// moonlight filtering down through night water.
+///
+/// Pure SwiftUI (`Canvas`), so it renders both on device and through the
+/// offscreen snapshot path (unlike the SpriteKit particle layer). Static — the
+/// shafts don't move — so there's no vection to suppress under Reduce Motion
+/// (the ambient shimmer is carried by the `.moonlight` particle field, which
+/// already honors Reduce Motion via `TankParticleDriver`).
+struct MoonlightRaysView: View {
+
+    /// Silvery moonlight tint — matches the `.moonlight` particle color so the
+    /// shafts and the glints read as one light. Mode-invariant by design
+    /// (moonlight is silver in light and dark alike), like the particle tints.
+    private let ray = Color(red: 0.82, green: 0.88, blue: 1.0)
+
+    var body: some View {
+        Canvas { context, size in
+            let w = size.width
+            let h = size.height
+            // The "moon" sits just above the top edge, left of centre; every
+            // shaft fans out from this single source point.
+            let source = CGPoint(x: w * 0.32, y: -h * 0.10)
+
+            // Faint moon glow bleeding in at the top.
+            context.fill(
+                Path(ellipseIn: CGRect(
+                    x: source.x - w * 0.45, y: source.y - h * 0.18,
+                    width: w * 0.9, height: h * 0.55
+                )),
+                with: .radialGradient(
+                    Gradient(colors: [ray.opacity(0.18), .clear]),
+                    center: source, startRadius: 0, endRadius: h * 0.42
+                )
+            )
+
+            // Shafts: (tilt from vertical°, angular half-width°, peak opacity).
+            // Asymmetric fan so it reads as natural light, not a symmetric
+            // starburst; the vertical fade is shared so all shafts dim with depth.
+            let shafts: [(tilt: Double, half: Double, peak: Double)] = [
+                (-19, 2.0, 0.11),
+                (-8,  3.0, 0.17),
+                (3,   2.2, 0.12),
+                (13,  3.4, 0.16),
+                (24,  2.4, 0.10),
+            ]
+            let reach = h * 2.4
+            let fade = GraphicsContext.Shading.linearGradient(
+                Gradient(stops: [
+                    .init(color: ray, location: 0.0),
+                    .init(color: ray.opacity(0.45), location: 0.4),
+                    .init(color: .clear, location: 0.9),
+                ]),
+                startPoint: CGPoint(x: source.x, y: 0),
+                endPoint: CGPoint(x: source.x, y: h)
+            )
+            for shaft in shafts {
+                let center = shaft.tilt * .pi / 180
+                let half = shaft.half * .pi / 180
+                func far(_ angle: Double) -> CGPoint {
+                    CGPoint(x: source.x + reach * sin(angle),
+                            y: source.y + reach * cos(angle))
+                }
+                var path = Path()
+                path.move(to: source)
+                path.addLine(to: far(center - half))
+                path.addLine(to: far(center + half))
+                path.closeSubpath()
+                context.opacity = shaft.peak
+                context.fill(path, with: fade)
+            }
+        }
+        .allowsHitTesting(false)
     }
 }
 
@@ -189,6 +277,24 @@ extension TankBackgroundView {
     TankBackgroundView(
         journey: BundledJourneyRepository().journey(id: BundledJourneyRepository.JourneyID.bioluminescentDrift)!,
         progress: 0.8
+    )
+    .preferredColorScheme(.dark)
+    .ignoresSafeArea()
+}
+
+#Preview("Moonlit reef · light") {
+    TankBackgroundView(
+        journey: BundledJourneyRepository().journey(id: BundledJourneyRepository.JourneyID.moonlitReef)!,
+        progress: 0.5
+    )
+    .preferredColorScheme(.light)
+    .ignoresSafeArea()
+}
+
+#Preview("Moonlit reef · dark") {
+    TankBackgroundView(
+        journey: BundledJourneyRepository().journey(id: BundledJourneyRepository.JourneyID.moonlitReef)!,
+        progress: 0.5
     )
     .preferredColorScheme(.dark)
     .ignoresSafeArea()

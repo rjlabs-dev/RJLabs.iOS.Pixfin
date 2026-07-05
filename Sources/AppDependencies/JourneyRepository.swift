@@ -178,16 +178,19 @@ extension BundledJourneyRepository {
             id: JourneyID.moonlitReef,
             theme: .tropicalReef,
             keyframes: Self.makeKeyframes(
-                // Reuses the Deep Sea gradient stops: a moonlit reef is dark
-                // night-blue water, not the bright daytime teal, and
-                // borrowing existing dark stops keeps the v1 "no new color
-                // assets" rule intact. Theme stays .tropicalReef so the reef
-                // species roster is what's offered.
-                gradientColorIDs: Self.deepSeaStops,
-                hueRamp: { Double($0) * -5.0 },          // 0/-5/-10/-15/-20/-25 — slight cool drift as night deepens
-                particle: .bioluminescence,              // glowing cyan plankton = reef after dark
-                intensityRamp: { progress in 0.15 + progress * 0.45 },  // 0.15 → 0.60 — ambient night glow, deliberately understated vs the abyssal biolum scene
-                particleSpeed: 0.4                        // slow pulse
+                // Dedicated moonlit palette — a luminous silver-blue surface
+                // deepening to indigo navy — so this night reef reads as its
+                // own scene, not a recolor of the deep-sea abyss. It used to
+                // borrow the warm near-black Deep Sea stops + the cyan
+                // `.bioluminescence` particle, which made it nearly identical
+                // to `bioluminescent-drift`; the dedicated palette + the
+                // silvery `.moonlight` glow are what separate the two. Theme
+                // stays .tropicalReef so the reef species roster is offered.
+                gradientColorIDs: Self.moonlitReefStops,
+                hueRamp: { Double($0) * -3.0 },          // 0/-3/-6/-9/-12/-15 — gentle cool drift as night deepens (subtler than biolum-drift's -10 ramp)
+                particle: .moonlight,                    // silvery moonlight glints, not the abyssal cyan glow
+                intensityRamp: { progress in 0.18 + progress * 0.27 },  // 0.18 → 0.45 — sparse, calm shimmer; understated vs the abyssal biolum field
+                particleSpeed: 0.5                        // slow, suspended drift
             ),
             isPremium: true,
             displayNameKey: "Journey.MoonlitReef.Name",
@@ -260,14 +263,28 @@ extension BundledJourneyRepository {
     /// Reef Swim ships its own vivid turquoise palette instead of the shared
     /// teal theme stops, so the default tropical scene reads as clear,
     /// distinct daytime water and calm white bubbles stay visible against it.
-    /// Sunset Reef keeps the warm theme gradient; Moonlit Reef borrows the
-    /// Deep Sea stops. The `Theme.TropicalReef.*` stops stay the theme's
-    /// gallery / theme-picker identity color, untouched.
+    /// Sunset Reef keeps the warm theme gradient; Moonlit Reef ships its own
+    /// dedicated moonlit palette (below). The `Theme.TropicalReef.*` stops
+    /// stay the theme's gallery / theme-picker identity color, untouched.
     private static let tropicalReefSwimStops = [
         "Journey.TropicalReefSwim.Stop1",
         "Journey.TropicalReefSwim.Stop2",
         "Journey.TropicalReefSwim.Stop3",
         "Journey.TropicalReefSwim.Stop4",
+    ]
+
+    /// Moonlit Reef ships its own night-water palette — a luminous silver-blue
+    /// surface deepening to indigo navy — instead of borrowing the warm
+    /// near-black Deep Sea stops. That reuse made the scene almost
+    /// indistinguishable from `bioluminescent-drift` (same dark gradient +
+    /// same cyan glow); this cool-blue palette, paired with the silvery
+    /// `.moonlight` particle, is what makes the moonlit reef its own scene
+    /// while `bioluminescent-drift` stays the warm-black abyss.
+    private static let moonlitReefStops = [
+        "Journey.MoonlitReef.Stop1",
+        "Journey.MoonlitReef.Stop2",
+        "Journey.MoonlitReef.Stop3",
+        "Journey.MoonlitReef.Stop4",
     ]
 
     private static let deepSeaStops = [

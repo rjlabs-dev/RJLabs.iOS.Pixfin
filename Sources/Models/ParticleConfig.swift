@@ -35,18 +35,18 @@ public struct ParticleConfig: Hashable, Codable, Sendable {
 
 /// The visual species of a particle layer.
 ///
-/// Cases beyond `.bubbles` are reserved for future journeys — declaring
-/// them up front (rather than adding cases later) keeps `Codable` payloads
-/// of archived tanks stable: a `GalleryRecord` archived in v1.x can be
-/// re-rendered in v2.x even after we ship a `bioluminescence` journey,
-/// because the JSON enum value `"bioluminescence"` was always reachable
-/// in the type. Adding a case to a `Codable` enum after the fact would
-/// reject older payloads under strict decoding.
+/// Most kinds were declared up front so future journeys could adopt them
+/// without churn. Adding a *new* case is nonetheless safe: a `ParticleKind`
+/// value is never serialized into any persisted store — tanks persist only
+/// their journey `id` (`Tank.journeyID` / `GalleryRecord.journeyID`) and the
+/// journey (and thus its keyframes' particle configs) is re-resolved from the
+/// bundled catalog at render time. So an archived tank decodes fine even
+/// after we ship a new kind; the enum's raw values only ever live in the
+/// in-memory catalog. `.moonlight` was added post-v1 on exactly this basis.
 ///
 /// Renderers fall back to a no-op when they don't know how to draw a
-/// particular kind; that keeps the v1 placeholder scene from crashing if
-/// a future journey somehow ends up referenced (it shouldn't, since the
-/// catalog is closed in v1, but defense-in-depth is cheap here).
+/// particular kind; that keeps the placeholder scene from crashing if a
+/// journey somehow ends up referencing a kind the renderer hasn't tuned.
 public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
 
     /// Rising spherical bubbles. The v1-only kind, used by the three default
@@ -64,6 +64,13 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
     /// Reserved for deep-sea / abyssal journeys: glowing motes of plankton
     /// or microbes, slow-pulsing.
     case bioluminescence
+
+    /// Cool, silvery moonlight glints — pale motes catching the light on a
+    /// reef after dark. Renders with the same soft additive glow as
+    /// `.bioluminescence` but a silver-white (not cyan) tint, sparser and
+    /// slower, so the moonlit reef reads distinctly from the abyssal
+    /// bioluminescent drift. Used by the `moonlit-reef` journey.
+    case moonlight
 
     /// Reserved for freshwater / pond journeys: pollen dots drifting on
     /// surface currents.
