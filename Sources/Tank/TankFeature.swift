@@ -1069,32 +1069,6 @@ public struct TankView: View {
 
 // MARK: - Active tank content
 
-/// Soft top + bottom scrims that darken the full-bleed scene just behind the
-/// floating chrome so glass surfaces and text stay legible over bright water.
-/// Decorative and non-interactive.
-private struct SceneLegibilityScrims: View {
-    var body: some View {
-        VStack(spacing: 0) {
-            LinearGradient(
-                colors: [.black.opacity(0.18), .clear],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: 150)
-            Spacer(minLength: 0)
-            LinearGradient(
-                colors: [.clear, .black.opacity(0.28)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: 260)
-        }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
 /// Sizes the full-bleed active layout. In the running app (`fixedHeight <= 0`)
 /// it fills its container so the scene can bleed past the safe area; snapshot
 /// tests pass the device height so the otherwise-unbounded ZStack has a
@@ -1201,9 +1175,6 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 .onGeometryChange(for: CGFloat.self) {
                     $0.frame(in: .global).midY
                 } action: { sceneMidY = $0; pushCreatureOffset() }
-            // Soft darkening behind the top chrome and the bottom controls so
-            // glass + text stay readable over bright daytime water.
-            SceneLegibilityScrims()
             floatingChrome
         }
         .modifier(CanvasFill(fixedHeight: minContentHeight))
@@ -1305,21 +1276,34 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 onSoundTap: { store.send(.soundToggled) }
             )
         }
+        // Only the TOP chrome adapts to the scene: the water gradient is bright
+        // at the top (dark text needed over a bright scene in Light mode) but
+        // dark at the bottom on EVERY journey, so the bottom bars stay white
+        // (their default) — a single scene-wide color can't serve both ends.
+        .sceneOverlayBackdrop(journeyID: tank.journeyID)
     }
 
     private var bars: some View {
-        VStack(spacing: 14) {
+        // The bars are bottom chrome (white text over the always-dark bottom),
+        // but the empty-segment TRACK needs the scene classification so it goes
+        // light over the dark scenes / Dark mode and dark over a bright scene in
+        // Light mode — the bars aren't under the scene backdrop env (that would
+        // wrongly darken their text), so the flag is passed explicitly.
+        let backdropIsBright = SceneOverlay.isBrightInLightMode(journeyID: tank.journeyID)
+        return VStack(spacing: 14) {
             WaterBarView(
                 segment: store.progression.computedWaterSegment,
                 logCount: store.progression.computedWaterLogCount,
                 logBudget: ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal),
-                segmentsPerBar: tank.waterSegmentsPerBar
+                segmentsPerBar: tank.waterSegmentsPerBar,
+                backdropIsBright: backdropIsBright
             )
             StepsBarView(
                 segment: store.progression.computedStepsSegment,
                 stepDelta: store.progression.stepDelta,
                 stepBudget: ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal),
-                segmentsPerBar: tank.stepsSegmentsPerBar
+                segmentsPerBar: tank.stepsSegmentsPerBar,
+                backdropIsBright: backdropIsBright
             )
         }
         .padding(16)
@@ -1446,9 +1430,6 @@ struct CompletedTankScreenContent<Scene: View>: View {
                 )
             }
             .ignoresSafeArea()
-            // Soft darkening behind the header + stats so they stay legible over
-            // the bright celebration water.
-            SceneLegibilityScrims()
             floatingChrome
         }
         .modifier(CanvasFill(fixedHeight: minContentHeight))
@@ -1471,8 +1452,14 @@ struct CompletedTankScreenContent<Scene: View>: View {
     /// or the tab bar.
     private var floatingChrome: some View {
         VStack(spacing: 16) {
-            topRow
-            header
+            // Only the TOP chrome adapts to the scene (dark text over a bright
+            // scene in Light mode); the bottom stats grid + CTA stay white,
+            // because the water gradient's bottom stop is dark on EVERY journey.
+            VStack(spacing: 16) {
+                topRow
+                header
+            }
+            .sceneOverlayBackdrop(journeyID: tank.journeyID)
             Spacer(minLength: 8)
             statsGrid
             actions

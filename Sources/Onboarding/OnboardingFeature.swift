@@ -531,6 +531,12 @@ public struct OnboardingView: View {
             pageBackground(for: store.step)
                 .ignoresSafeArea()
         }
+        // Declare the current page's scene so its over-water text adapts: dark
+        // in Light mode over the bright pages (concept → freshwater-drift,
+        // surface → tropical-reef-swim), white over the dark pages and in Dark
+        // mode. Keyed to `store.step` like the background, so it re-tints as the
+        // pager swaps scenes.
+        .sceneOverlayBackdrop(journeyID: journeyID(for: store.step))
         .accessibilityIdentifier(AccessibilityID.Onboarding.root)
         .onChange(of: store.step) { _, newStep in
             // Move VoiceOver focus to the newly shown screen's title on page change.

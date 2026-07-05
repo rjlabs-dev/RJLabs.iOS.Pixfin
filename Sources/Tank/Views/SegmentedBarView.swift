@@ -24,8 +24,26 @@ struct SegmentedBarView: View {
 
     let tint: Color
 
+    /// Whether the scene behind the bar is bright in Light mode. The bar sits at
+    /// the tank's (always-dark) bottom, so the empty-segment track is **light**
+    /// over a dark backdrop (Dark mode, or a dark scene in Light mode) and
+    /// **dark** over a bright scene in Light mode — mirroring the over-water text
+    /// rule so the empty segments stay visible either way.
+    let backdropIsBright: Bool
+
+    @Environment(\.colorScheme) private var colorScheme
+
     private var clampedTotal: Int { max(1, totalSegments) }
     private var clampedFilled: Int { max(0, min(clampedTotal, filledSegments)) }
+
+    /// Empty-segment fill: dark only in Light mode over a bright scene; light
+    /// otherwise (Dark mode, or a dark scene in Light mode — where a dark track
+    /// would vanish into the dark water).
+    private var trackColor: Color {
+        (colorScheme == .light && backdropIsBright)
+            ? Color.secondary.opacity(0.18)
+            : Color.white.opacity(0.25)
+    }
 
     var body: some View {
         // Spacing scales down at higher segment counts so a 10-segment bar
@@ -42,7 +60,7 @@ struct SegmentedBarView: View {
 
     private func segment(filled: Bool) -> some View {
         RoundedRectangle(cornerRadius: 4, style: .continuous)
-            .fill(filled ? AnyShapeStyle(tint) : AnyShapeStyle(Color.secondary.opacity(0.18)))
+            .fill(filled ? AnyShapeStyle(tint) : AnyShapeStyle(trackColor))
             .frame(maxWidth: .infinity)
     }
 }
@@ -58,6 +76,7 @@ struct WaterBarView: View {
     let logCount: Int
     let logBudget: Int
     let segmentsPerBar: Int
+    let backdropIsBright: Bool
 
     var body: some View {
         HStack(spacing: 12) {
@@ -83,7 +102,8 @@ struct WaterBarView: View {
                 SegmentedBarView(
                     filledSegments: segment,
                     totalSegments: segmentsPerBar,
-                    tint: .blue
+                    tint: .blue,
+                    backdropIsBright: backdropIsBright
                 )
             }
         }
@@ -106,6 +126,7 @@ struct StepsBarView: View {
     let stepDelta: Int
     let stepBudget: Int
     let segmentsPerBar: Int
+    let backdropIsBright: Bool
 
     var body: some View {
         HStack(spacing: 12) {
@@ -129,7 +150,8 @@ struct StepsBarView: View {
                 SegmentedBarView(
                     filledSegments: segment,
                     totalSegments: segmentsPerBar,
-                    tint: .green
+                    tint: .green,
+                    backdropIsBright: backdropIsBright
                 )
             }
         }
