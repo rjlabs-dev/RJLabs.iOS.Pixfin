@@ -23,8 +23,13 @@ struct MoodLabelView: View {
             "Tank.Mood.Line \(dayNumber) \(stageName)",
             bundle: .module
         )
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
+        // Bold to match the quick-stat pills' in-pill count weight.
+        .font(.subheadline.weight(.bold))
+        // White over the live glass/water, adaptive over the opaque fallback
+        // (Reduce Transparency / snapshots) — the same treatment as the
+        // quick-stat pill captions, so the mood line reads over the tank water
+        // instead of staying muted gray.
+        .sceneOverlayForegroundStyle(secondary: true)
         // The "Day N · Stage" caption is the active tank's top textual anchor —
         // expose it as a heading so VoiceOver users can orient via the rotor.
         .accessibilityAddTraits(.isHeader)

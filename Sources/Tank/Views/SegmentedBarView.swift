@@ -69,11 +69,16 @@ struct WaterBarView: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text("Tank.Bar.Water.Label", bundle: .module)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.bold))
+                        // White over the live glass/water, adaptive over the
+                        // opaque fallback (Reduce Transparency / snapshots) —
+                        // matches the quick-stat pills so the label reads over
+                        // the tank water instead of staying dark.
+                        .sceneOverlayForegroundStyle()
                     Spacer()
                     Text("\(logCount) / \(logBudget)")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .sceneOverlayForegroundStyle(secondary: true)
                 }
                 SegmentedBarView(
                     filledSegments: segment,
@@ -112,11 +117,14 @@ struct StepsBarView: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text("Tank.Bar.Steps.Label", bundle: .module)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.bold))
+                        // Adaptive over the tank water (white on glass, .primary
+                        // on the opaque fallback), matching WaterBarView + the pills.
+                        .sceneOverlayForegroundStyle()
                     Spacer()
                     Text("\(stepDelta.formatted()) / \(stepBudget.formatted())")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .sceneOverlayForegroundStyle(secondary: true)
                 }
                 SegmentedBarView(
                     filledSegments: segment,
