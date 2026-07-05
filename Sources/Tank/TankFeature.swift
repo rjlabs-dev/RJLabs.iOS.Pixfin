@@ -1068,73 +1068,6 @@ public struct TankView: View {
 
 // MARK: - Active tank content
 
-/// Speaker toggle overlaid on the tank scene — the in-scene mute control.
-/// Ambient audio is opt-in (off by default), so this is the discoverable place
-/// to switch the soundscape on or off, right where the sound lives.
-private struct TankSoundToggle: View {
-
-    let store: StoreOf<TankFeature>
-
-    var body: some View {
-        Button {
-            store.send(.soundToggled)
-        } label: {
-            Image(systemName: store.soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .frame(width: 34, height: 34)
-                // Clear Liquid Glass circle (iOS 26) — high transparency so the
-                // tank scene reads through it, matching the water FAB + pills.
-                .glassSurface(in: Circle(), interactive: true, clear: true)
-                // Whole circle is tappable — the glass fill (unlike the old
-                // material) provides no hit region, so without this only the
-                // icon glyph registered taps (worst for the thin "slash" glyph
-                // in the off state).
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        // No padding here — the toggle is just its 34pt circle so it can sit
-        // flush-right with the progress bars on the active screen. Call sites
-        // that need an inset (the completed card's corner) add their own.
-        .accessibilityLabel(
-            Text(store.soundEnabled ? "Mute ambient sound" : "Play ambient sound", bundle: .module)
-        )
-        .accessibilityIdentifier(AccessibilityID.Tank.soundToggle)
-    }
-}
-
-/// Height frame for a tank scene card. When `fill` is true the card may grow
-/// past its 280pt ideal to fill a stretched layout (`maxHeight: .infinity`);
-/// otherwise it keeps the fixed min/ideal. The gate matters for snapshots: the
-/// `.sizeThatFits` path measures the content's intrinsic height, and a flexible
-/// (`maxHeight: .infinity`) height there renders at size 0 — so the fixed
-/// branch is byte-identical to the pre-fill layout and keeps those baselines.
-private struct TankSceneHeight: ViewModifier {
-    let fill: Bool
-    func body(content: Content) -> some View {
-        if fill {
-            content.frame(minHeight: 240, idealHeight: 280, maxHeight: .infinity)
-        } else {
-            content.frame(minHeight: 240, idealHeight: 280)
-        }
-    }
-}
-
-/// Pins content to at least the viewport height so a flexible scene card can
-/// fill the canvas. Identity when the height is unknown (`<= 0`) — the value
-/// snapshot tests / previews pass when rendering the content directly — so no
-/// flexible height leaks into the `.sizeThatFits` intrinsic-size measurement.
-private struct ViewportFill: ViewModifier {
-    let minHeight: CGFloat
-    func body(content: Content) -> some View {
-        if minHeight > 0 {
-            content.frame(minHeight: minHeight)
-        } else {
-            content
-        }
-    }
-}
-
 /// Soft top + bottom scrims that darken the full-bleed scene just behind the
 /// floating chrome so glass surfaces and text stay legible over bright water.
 /// Decorative and non-interactive.
@@ -1398,29 +1331,23 @@ struct CompletedTankContent: View {
     let tank: Tank
 
     var body: some View {
-        GeometryReader { proxy in
-            ScrollView {
-                CompletedTankScreenContent(
-                    store: store,
-                    tank: tank,
-                    minContentHeight: proxy.size.height
-                ) {
-                    CreatureSimulationView(
-                        store: store.scope(\.simulation, action: \.simulation)
-                    )
-                }
-            }
-            .accessibilityIdentifier(AccessibilityID.Tank.completedRoot)
-            // Replay the in-scene bloom each time the completed scene appears.
-            // Lives here (with the real scene) rather than inside the extracted
-            // content so a snapshot of that content triggers no store mutation
-            // and renders deterministically.
-            .onAppear {
-                store.send(.completedSceneAppeared)
-                // The active screen offsets the creature up into its water band;
-                // the completed card centers the creature, so clear the offset.
-                store.send(.simulation(.setCreatureVerticalOffset(0)))
-            }
+        // Full-bleed like the active screen — the scene fills the canvas and the
+        // celebration chrome floats over it. No ScrollView / GeometryReader.
+        CompletedTankScreenContent(store: store, tank: tank) {
+            CreatureSimulationView(
+                store: store.scope(\.simulation, action: \.simulation)
+            )
+        }
+        // Replay the in-scene bloom + reset the creature offset each time the
+        // completed scene appears. Lives here (with the real scene) rather than
+        // inside the extracted content so a snapshot of that content triggers no
+        // store mutation and renders deterministically.
+        .onAppear {
+            store.send(.completedSceneAppeared)
+            // The active screen offsets the creature up into its water band; the
+            // completed screen keeps it at scene center (≈ the completed band's
+            // center, since the top / bottom chrome are roughly balanced).
+            store.send(.simulation(.setCreatureVerticalOffset(0)))
         }
     }
 }
@@ -1444,12 +1371,10 @@ struct CompletedTankScreenContent<Scene: View>: View {
     let minContentHeight: CGFloat
     let scene: Scene
 
-    /// One-shot header entrance + the looping trophy-border gleam. Both are
-    /// re-seeded on every appearance (see `.onAppear`) and suppressed under
-    /// Reduce Motion (pure chrome polish — the header text + static border
-    /// still carry all the information).
+    /// One-shot header entrance animation, re-seeded on every appearance (see
+    /// `.onAppear`) and suppressed under Reduce Motion (pure polish — the header
+    /// text still carries all the information).
     @State private var headerIn = false
-    @State private var sheenAngle: Double = 0
 
     // Explicit init keeps the initializer `internal` (the private `@State`
     // above would otherwise make the synthesized memberwise init private and
@@ -1465,13 +1390,6 @@ struct CompletedTankScreenContent<Scene: View>: View {
         self.tank = tank
         self.minContentHeight = minContentHeight
         self.scene = scene()
-    }
-
-    /// Theme flavor for the persistent completed-scene glow. The lightest
-    /// gallery-gradient stop is an asset-catalog color (Light + Dark
-    /// variants) so there are no raw RGB literals in code.
-    private var completedTint: Color {
-        tank.companionSpecies.theme.galleryGradientColors.first ?? .white
     }
 
     /// Localized common name for the matured creature's species (e.g.
@@ -1493,16 +1411,11 @@ struct CompletedTankScreenContent<Scene: View>: View {
     }
 
     var body: some View {
-        VStack(spacing: 20) {
-            topRow
-            header
-            // The live scene stays mounted — the matured creature keeps
-            // swimming in the now-thriving tank — but a sustained
-            // aquatic celebration aura (radiant glow + rising bubbles,
-            // Reduce-Motion-safe) is held over it so the screen reads as
-            // a celebration, not a mid-game tank. The transient in-scene
-            // bloom (replayed on appearance via `.onAppear` below) layers
-            // on top of this; the halo + bright border frames the card.
+        ZStack {
+            // Full-bleed celebration scene — the matured creature keeps swimming
+            // under a sustained aquatic aura (radiant glow + rising bubbles,
+            // Reduce-Motion-safe) held over the whole tank. The transient
+            // in-scene bloom (replayed on appearance) layers on top.
             ZStack {
                 scene
                 CompletionAuraView(
@@ -1511,95 +1424,54 @@ struct CompletedTankScreenContent<Scene: View>: View {
                 )
                 .accessibilityHidden(true)
             }
-            .frame(maxWidth: .infinity)
-            .modifier(TankSceneHeight(fill: minContentHeight > 0))
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            // `.padding(12)` insets the toggle from the framed card's corner
-            // (the toggle carries no padding of its own so it can sit
-            // flush-right with the bars on the active screen).
-            .overlay(alignment: .bottomTrailing) { TankSoundToggle(store: store).padding(12) }
-            .background {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(completedTint.opacity(0.55))
-                    .blur(radius: 18)
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [
-                                .white.opacity(0.75),
-                                completedTint.opacity(0.65),
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 2
-                    )
-            }
-            .overlay {
-                // Trophy-frame gleam: a narrow bright sector that orbits
-                // the border as `sheenAngle` sweeps 0→360. Pure chrome
-                // flourish — absent under Reduce Motion (the static
-                // gradient border above remains the frame).
-                if !store.reduceMotion {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .strokeBorder(
-                            AngularGradient(
-                                gradient: Gradient(stops: [
-                                    .init(color: .clear, location: 0.00),
-                                    .init(color: .clear, location: 0.42),
-                                    .init(color: .white.opacity(0.85), location: 0.50),
-                                    .init(color: .clear, location: 0.58),
-                                    .init(color: .clear, location: 1.00),
-                                ]),
-                                center: .center,
-                                angle: .degrees(sheenAngle)
-                            ),
-                            lineWidth: 2
-                        )
-                        .blendMode(.screen)
-                        .allowsHitTesting(false)
-                }
-            }
-            statsGrid
-            actions
+            .ignoresSafeArea()
+            // Soft darkening behind the header + stats so they stay legible over
+            // the bright celebration water.
+            SceneLegibilityScrims()
+            floatingChrome
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 16)
-        // Scene card is the only flexible row, so it absorbs the surplus when
-        // `ViewportFill` stretches the VStack to the viewport height.
-        .modifier(ViewportFill(minHeight: minContentHeight))
+        .modifier(CanvasFill(fixedHeight: minContentHeight))
         .onAppear {
-            // Only the header + gleam animation seeding lives here — the
-            // scene-bloom `completedSceneAppeared` send is on the outer
-            // `CompletedTankContent` wrapper, so a snapshot of this extracted
-            // content mutates no store state. Skipped under Reduce Motion
-            // (how snapshots drive it): the layer renders settled, not
-            // animating, with nothing seeded.
+            // Header entrance only — the scene-bloom `completedSceneAppeared`
+            // send is on the outer `CompletedTankContent` wrapper, so a snapshot
+            // of this extracted content mutates no store state. Skipped under
+            // Reduce Motion (how snapshots drive it): the header renders settled.
             guard !store.reduceMotion else { return }
-            // Re-seed then play so both replay on every appearance
-            // (tab return, pop-back from Celebrate, relaunch).
             headerIn = false
             withAnimation(.spring(response: 0.5, dampingFraction: 0.72)) {
                 headerIn = true
             }
-            sheenAngle = 0
-            withAnimation(.linear(duration: 3.6).repeatForever(autoreverses: false)) {
-                sheenAngle = 360
-            }
         }
+    }
+
+    /// The floating celebration chrome — pills + header pinned to the top, stats
+    /// grid + CTA to the bottom, the water (and swimming creature) visible
+    /// between. Respects the safe area so nothing collides with the status bar
+    /// or the tab bar.
+    private var floatingChrome: some View {
+        VStack(spacing: 16) {
+            topRow
+            header
+            Spacer(minLength: 8)
+            statsGrid
+            actions
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .padding(.bottom, 30)
     }
 
     private var topRow: some View {
         HStack {
             Spacer()
-            // Days-active stat pill + the Share pill, grouped and right-aligned.
-            // Both render through QuickStatPillsView so the Share pill matches
-            // the stat pill exactly (icon capsule + caption beneath).
+            // Days active · Sound · Share, grouped and right-aligned. All render
+            // through QuickStatPillsView so the Sound + Share pills match the
+            // stat pill exactly (icon capsule + caption beneath).
             QuickStatPillsView(
                 daysActive: store.daysActive.count,
                 onDaysTap:  { store.send(.daysPillTapped) },
+                soundEnabled: store.soundEnabled,
+                onSoundTap: { store.send(.soundToggled) },
                 onShareTap: { store.send(.shareCompletionTapped) }
             )
         }
@@ -1609,14 +1481,22 @@ struct CompletedTankScreenContent<Scene: View>: View {
         VStack(spacing: 6) {
             Text("Tank.Completion.Hero", bundle: .module)
                 .font(.title.bold())
+                // White over the live glass/water, adaptive over the opaque
+                // snapshot / Reduce-Transparency fallback.
+                .sceneOverlayForegroundStyle()
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
+                // Doubles as the completed screen's XCUITest root anchor — a
+                // single Text leaf, so the id lands on it alone (can't leak onto
+                // the pills / stats / CTA). Replaces the old ScrollView anchor.
+                .accessibilityIdentifier(AccessibilityID.Tank.completedRoot)
             Text(verbatim: tank.companionName)
                 .font(.title2.weight(.semibold))
-                .foregroundStyle(.tint)
+                // Was `.tint` (blue) — unreadable over blue water; white reads.
+                .sceneOverlayForegroundStyle()
             Text("Tank.Completion.Subtitle \(speciesDisplayName)", bundle: .module)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .sceneOverlayForegroundStyle(secondary: true)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -1677,11 +1557,20 @@ struct CompletedTankScreenContent<Scene: View>: View {
         } label: {
             Text("Tank.Completion.CTA.StartNew", bundle: .module)
                 .font(.headline)
+                // White over the live glass/water, adaptive over the opaque
+                // fallback (Reduce Transparency / snapshots).
+                .sceneOverlayForegroundStyle()
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 4)
+                .padding(.vertical, 16)
+                // Clear Liquid Glass CTA (iOS 26) — translucent so the
+                // celebration water reads through it, matching the pills / FAB /
+                // stats glass (was a solid prominent fill).
+                .glassSurface(in: Capsule(), interactive: true, clear: true)
+                // Glass fill provides no hit region, so make the whole capsule
+                // tappable (the Liquid Glass hit-testing gotcha).
+                .contentShape(Capsule())
         }
-        .glassProminentButtonStyle()
-        .controlSize(.large)
+        .buttonStyle(.plain)
         .accessibilityIdentifier(AccessibilityID.Tank.startNewTank)
     }
 }
@@ -1699,15 +1588,18 @@ private struct CompletionStatCell: View {
             Text(verbatim: value)
                 .font(.title2.bold())
                 .monospacedDigit()
+                .sceneOverlayForegroundStyle()
             Text(labelKey, bundle: .module)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .sceneOverlayForegroundStyle(secondary: true)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        // Clear Liquid Glass panel (iOS 26) so the celebration water reads
+        // through it, matching the active screen's bars + pills.
+        .glassSurface(in: RoundedRectangle(cornerRadius: 12, style: .continuous), clear: true)
         // One element ("5, Days") instead of value + label as two VoiceOver stops.
         .accessibilityElement(children: .combine)
     }

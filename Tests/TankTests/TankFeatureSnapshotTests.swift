@@ -77,21 +77,27 @@ struct TankFeatureSnapshotTests {
         }
     }
 
-    /// Completed state — matured creature, celebration header, framed scene
-    /// card, the per-tank stats grid, and the "Start a new tank" / share CTAs.
-    /// Rendered with `reduceMotion: true` so the entrance + trophy-gleam
-    /// animations are settled (deterministic) and the static scene placeholder
-    /// stands in for the live scene.
+    /// Completed state — matured creature, celebration header, glass stats grid,
+    /// and the "Start a new tank" / share CTAs, full-bleed like the active
+    /// screen. Rendered with `reduceMotion: true` so the header entrance is
+    /// settled (deterministic) and the static scene placeholder stands in for
+    /// the live scene. The full-bleed layout has no intrinsic height, so it
+    /// renders at a fixed device-sized canvas.
     @Test(arguments: Theme.allCases)
     func snapshotCompletedState(theme: Theme) {
         for device in DeviceConfig.allCases {
+            let height: CGFloat = device.width > 500 ? 1366 : 844
             let tank = Self.completedTank()
             let store = Self.store(
                 currentTank: tank,
                 galleryRecords: [Self.galleryRecord(for: tank)],
                 reduceMotion: true
             )
-            let view = CompletedTankScreenContent(store: store, tank: tank) {
+            let view = CompletedTankScreenContent(
+                store: store,
+                tank: tank,
+                minContentHeight: height
+            ) {
                 ScenePlaceholder()
             }
             .frame(width: device.width)
@@ -102,48 +108,12 @@ struct TankFeatureSnapshotTests {
             assertSnapshot(
                 of: view,
                 as: .image(
-                    layout: .sizeThatFits,
+                    layout: .fixed(width: device.width, height: height),
                     traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                 ),
                 named: "completed-\(theme.label)-\(device.label)"
             )
         }
-    }
-
-    /// iPad-fill layout (completed) — same flex behavior on the celebration
-    /// screen: the framed scene card grows to fill the tall canvas while the
-    /// header, stats grid, and CTAs keep their natural size. `reduceMotion` so
-    /// the entrance + gleam animations render settled.
-    @Test(arguments: Theme.allCases)
-    func snapshotCompletedStateFillsCanvas(theme: Theme) {
-        let width = DeviceConfig.iPad.width
-        let height: CGFloat = 1180
-        let tank = Self.completedTank()
-        let store = Self.store(
-            currentTank: tank,
-            galleryRecords: [Self.galleryRecord(for: tank)],
-            reduceMotion: true
-        )
-        let view = CompletedTankScreenContent(
-            store: store,
-            tank: tank,
-            minContentHeight: height
-        ) {
-            ScenePlaceholder()
-        }
-        .frame(width: width)
-        .background(.background)
-        .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
-        .environment(\.colorScheme, theme.colorScheme)
-
-        assertSnapshot(
-            of: view,
-            as: .image(
-                layout: .fixed(width: width, height: height),
-                traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-            ),
-            named: "completed-filled-\(theme.label)-iPad"
-        )
     }
 }
 

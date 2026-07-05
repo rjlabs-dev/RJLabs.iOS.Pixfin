@@ -21,12 +21,6 @@
         }
       }
     },
-    "Mute ambient sound" : {
-
-    },
-    "Play ambient sound" : {
-
-    },
     "Tank.Bar.Steps.Label" : {
       "comment" : "Label above the per-tank steps progress bar",
       "extractionState" : "manual",
@@ -231,18 +225,6 @@
         }
       }
     },
-    "Tank.Mood.Thriving" : {
-      "comment" : "Mood warm-tag at water segment 3 (creature-agnostic); follows '{Stage}, ' in Tank.Mood.Line",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "really thriving"
-          }
-        }
-      }
-    },
     "Tank.Mood.Line %lld %@" : {
       "comment" : "Day-counter line above the tank scene. %1$lld = 1-based calendar day; %2$@ = localized current growth-stage name (e.g. 'Hatchling')",
       "extractionState" : "manual",
@@ -303,6 +285,18 @@
         }
       }
     },
+    "Tank.Mood.Thriving" : {
+      "comment" : "Mood warm-tag at water segment 3 (creature-agnostic); follows '{Stage}, ' in Tank.Mood.Line",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "really thriving"
+          }
+        }
+      }
+    },
     "Tank.Pill.DaysActive" : {
       "comment" : "VoiceOver label for the days-active pill (icon + count visually); the value is read alongside the count.",
       "extractionState" : "manual",
@@ -335,6 +329,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sound on"
+          }
+        }
+      }
+    },
+    "Tank.Pill.Water" : {
+      "comment" : "Caption of the water quick-stat pill on the home tab (also its VoiceOver label); shows today's water-log count, and tapping opens the water-log sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water"
           }
         }
       }
@@ -515,18 +521,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "viperfish"
-          }
-        }
-      }
-    },
-    "Tank.Pill.Water" : {
-      "comment" : "Caption of the water quick-stat pill on the home tab (also its VoiceOver label); shows today's water-log count, and tapping opens the water-log sheet",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Water"
           }
         }
       }

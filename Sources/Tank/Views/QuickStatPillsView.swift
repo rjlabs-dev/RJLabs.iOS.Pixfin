@@ -31,18 +31,19 @@ struct QuickStatPillsView: View {
     var hydrationCount: Int? = nil
     var onHydrationTap: (() -> Void)? = nil
 
+    /// Optional "Sound" toggle pill — mutes / unmutes the ambient soundscape.
+    /// Count-less; its icon (speaker wave vs slash), caption ("Sound on" /
+    /// "Sound off"), and tint all flip with state. Rightmost on the active
+    /// screen; second (before Share) on the completed screen. Declared before
+    /// `onShareTap` so both screens' call-site argument order is valid.
+    var soundEnabled: Bool? = nil
+    var onSoundTap: (() -> Void)? = nil
+
     /// Optional trailing "Share" action pill (completed screen only) — shares
     /// the matured-creature card. Count-less (just the share icon + caption),
     /// rendered through the same pill style as the stat pills so it matches
     /// them exactly. `nil` on the active screen.
     var onShareTap: (() -> Void)? = nil
-
-    /// Optional trailing "Sound" toggle pill (active screen only) — mutes /
-    /// unmutes the ambient soundscape. Count-less; its icon (speaker wave vs
-    /// slash), caption ("Sound on" / "Sound off"), and tint all flip with the
-    /// state. `nil` where there's no ambient-audio surface (completed screen).
-    var soundEnabled: Bool? = nil
-    var onSoundTap: (() -> Void)? = nil
 
     // Pins the capsules to one content height. The icons ("drop.fill" vs
     // "calendar") render at different intrinsic heights at the same font,
@@ -80,19 +81,11 @@ struct QuickStatPillsView: View {
                     tint: .orange,
                     onTap: onDaysTap
                 )
-                if let onShareTap {
-                    pill(
-                        count: nil,
-                        labelKey: "Tank.Completion.CTA.Share",
-                        accessibilityID: AccessibilityID.Tank.shareCompletion,
-                        icon: "square.and.arrow.up",
-                        tint: .accentColor,
-                        onTap: onShareTap
-                    )
-                }
-                // Rightmost: the sound toggle. Icon + caption + tint all flip
-                // with state — speaker-wave / "Sound on" / vibrant when on,
-                // speaker-slash / "Sound off" / muted when off.
+                // Sound toggle — rightmost on the active screen (no Share pill),
+                // second (between Days active and Share) on the completed screen.
+                // Icon + caption + tint all flip with state: speaker-wave /
+                // "Sound on" / vibrant when on, speaker-slash / "Sound off" /
+                // muted when off.
                 if let soundEnabled, let onSoundTap {
                     pill(
                         count: nil,
@@ -101,6 +94,16 @@ struct QuickStatPillsView: View {
                         icon: soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill",
                         tint: soundEnabled ? .indigo : .secondary,
                         onTap: onSoundTap
+                    )
+                }
+                if let onShareTap {
+                    pill(
+                        count: nil,
+                        labelKey: "Tank.Completion.CTA.Share",
+                        accessibilityID: AccessibilityID.Tank.shareCompletion,
+                        icon: "square.and.arrow.up",
+                        tint: .accentColor,
+                        onTap: onShareTap
                     )
                 }
             }
@@ -126,7 +129,9 @@ struct QuickStatPillsView: View {
                     if let count {
                         Text(count)
                             .font(.subheadline.weight(.bold).monospacedDigit())
-                            .foregroundStyle(.primary)
+                            // White over the live glass/water, adaptive over the
+                            // opaque fallback (Reduce Transparency / snapshots).
+                            .sceneOverlayForegroundStyle()
                             .lineLimit(1)
                     }
                 }
@@ -140,7 +145,7 @@ struct QuickStatPillsView: View {
                 .glassSurface(in: Capsule(), interactive: true, clear: true)
                 Text(labelKey, bundle: .module)
                     .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .sceneOverlayForegroundStyle(secondary: true)
                     .lineLimit(1)
             }
             // Whole pill (capsule + caption) is tappable — the glass capsule

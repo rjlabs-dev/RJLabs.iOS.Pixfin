@@ -82,6 +82,29 @@ private struct GlassSurfaceModifier<S: Shape>: ViewModifier {
     }
 }
 
+// MARK: - Text/icon color over the tank scene (white on glass, adaptive on the fallback)
+
+private struct SceneOverlayForegroundModifier: ViewModifier {
+    let secondary: Bool
+    @Environment(\.pixfinGlassEnabled) private var glassEnabled
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        switch (glassEnabled && !reduceTransparency, secondary) {
+        // Over live glass the backdrop is the dark-ish tank water, so fixed
+        // white reads regardless of the system light/dark setting.
+        case (true, false):  content.foregroundStyle(.white)
+        case (true, true):   content.foregroundStyle(.white.opacity(0.75))
+        // The opaque fallback panel (Reduce Transparency / snapshots) is a light
+        // `.secondarySystemBackground`, where white would vanish — pair it with
+        // the adaptive semantic colors instead.
+        case (false, false): content.foregroundStyle(.primary)
+        case (false, true):  content.foregroundStyle(.secondary)
+        }
+    }
+}
+
 public extension View {
     /// Prominent Liquid Glass button style, falling back to `.borderedProminent`
     /// when glass is disabled (snapshot tests) or Reduce Transparency is on.
@@ -96,5 +119,14 @@ public extension View {
     /// for the high-transparency `.clear` variant (controls over vibrant content).
     func glassSurface<S: Shape>(in shape: S, interactive: Bool = false, clear: Bool = false) -> some View {
         modifier(GlassSurfaceModifier(shape: shape, interactive: interactive, clear: clear))
+    }
+
+    /// Foreground for text/icons over the tank scene — directly or on a Liquid
+    /// Glass surface. White when the glass renders (the water backdrop is
+    /// dark-ish in both light + dark appearances), and adaptive `.primary` /
+    /// `.secondary` over the opaque fallback (Reduce Transparency / snapshots),
+    /// which is light. Pass `secondary: true` for caption-weight text.
+    func sceneOverlayForegroundStyle(secondary: Bool = false) -> some View {
+        modifier(SceneOverlayForegroundModifier(secondary: secondary))
     }
 }
