@@ -29,7 +29,9 @@ struct OnboardingFeatureSnapshotTests {
             }
             let host = UIHostingController(
                 rootView: OnboardingView(store: store)
-                    .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                    .preferredColorScheme(theme.colorScheme)
+                    .snapshotGlassDisabled()
+                    .snapshotTankParticlesDisabled()
             )
             host.overrideUserInterfaceStyle = theme.uiStyle
 
@@ -64,7 +66,9 @@ struct OnboardingFeatureSnapshotTests {
                 }
                 let host = UIHostingController(
                     rootView: OnboardingView(store: store)
-                        .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                        .preferredColorScheme(theme.colorScheme)
+                    .snapshotGlassDisabled()
+                    .snapshotTankParticlesDisabled()
                 )
                 host.overrideUserInterfaceStyle = theme.uiStyle
 

@@ -42,6 +42,34 @@ private struct GlassProminentButtonStyleModifier: ViewModifier {
     }
 }
 
+// MARK: - Translucent glass CTA button style
+
+/// A full-width, translucent (clear) Liquid Glass capsule CTA — the reusable
+/// form of the tank's "Start a new tank" completion button. A white label over
+/// clear glass so the scene behind reads through; both `glassSurface` and the
+/// scene foreground fall back to an opaque capsule + adaptive text under Reduce
+/// Transparency and in snapshots. Reusable on any screen sitting over the water
+/// (tank completion, onboarding, …). The label passed in is just the content
+/// (a `Text` or a `ProgressView`) — this style owns the font / color / width /
+/// padding / glass, so callers keep `.disabled(...)` and `.accessibilityIdentifier(...)`
+/// on the `Button` itself.
+public struct GlassButtonStyle: ButtonStyle {
+
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline)
+            .sceneOverlayForegroundStyle()
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+            .glassSurface(in: Capsule(), interactive: true, clear: true)
+            // The glass fill provides no hit region — make the whole capsule
+            // tappable (the Liquid Glass hit-testing gotcha).
+            .contentShape(Capsule())
+    }
+}
+
 // MARK: - Glass fill in a shape (with opaque fallback)
 
 private struct GlassSurfaceModifier<S: Shape>: ViewModifier {
@@ -111,6 +139,15 @@ public extension View {
     /// Drop-in for `.buttonStyle(.glassProminent)`.
     func glassProminentButtonStyle() -> some View {
         modifier(GlassProminentButtonStyleModifier())
+    }
+
+    /// Full-width translucent Liquid Glass capsule CTA — the tank "Start a new
+    /// tank" button's look, reusable on any screen sitting over the water. White
+    /// label over clear glass; opaque capsule + adaptive text fallback for Reduce
+    /// Transparency / snapshots. The style owns the label's font / width /
+    /// padding, so pass a bare `Text` (or `ProgressView`) as the button label.
+    func glassButtonStyle() -> some View {
+        buttonStyle(GlassButtonStyle())
     }
 
     /// Liquid Glass fill in `shape`, falling back to an opaque background when

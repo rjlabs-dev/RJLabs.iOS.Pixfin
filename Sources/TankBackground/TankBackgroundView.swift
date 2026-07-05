@@ -62,6 +62,11 @@ public struct TankBackgroundView: View {
         self.reduceMotion = reduceMotion
     }
 
+    /// Snapshot seam — `false` (set via `snapshotTankParticlesDisabled()`) drops
+    /// the Metal particle layer so offscreen captures render gradient (+ light
+    /// rays) only. `true` everywhere in the app.
+    @Environment(\.pixfinTankParticlesEnabled) private var particlesEnabled
+
     public var body: some View {
         ZStack {
             TankWaterGradient(palette: palette, hueShiftDegrees: hueShiftDegrees)
@@ -74,7 +79,7 @@ public struct TankBackgroundView: View {
                 LightRaysView(style: lightRays)
             }
             #if canImport(SpriteKit)
-            if let particle {
+            if let particle, particlesEnabled {
                 TankParticleLayer(
                     config: particle,
                     progress: progress,

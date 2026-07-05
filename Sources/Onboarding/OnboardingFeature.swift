@@ -2,8 +2,10 @@ import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Foundation
+import Models
 import SharedUI
 import SwiftUI
+import TankBackground
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -412,6 +414,11 @@ public struct OnboardingView: View {
     /// enabled notifications in iOS Settings (from the denied-state CTA) sees the screen update.
     @Environment(\.scenePhase) private var scenePhase
 
+    /// Observed here and threaded into each page's `TankBackgroundView` so the
+    /// ambient particle layer honors Reduce Motion. Render-side only — the water
+    /// background is decorative, so there's no reducer surface for it.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     public init(store: StoreOf<OnboardingFeature>) {
         self.store = store
     }
@@ -437,6 +444,36 @@ public struct OnboardingView: View {
             .presentationSizing(.page)
         } else {
             pager
+        }
+    }
+
+    /// Resolves a bundled journey by id for a page's water background. Pure
+    /// bundled data (no I/O, no side effects), so it's read directly rather than
+    /// through `@Dependency`.
+    private func sceneJourney(_ id: String) -> Journey? {
+        BundledJourneyRepository().journey(id: id)
+    }
+
+    /// The journey whose scene each onboarding page swims in.
+    private func journeyID(for step: OnboardingFeature.Step) -> String {
+        switch step {
+        case .concept:       BundledJourneyRepository.JourneyID.freshwaterDrift
+        case .surface:       BundledJourneyRepository.JourneyID.tropicalReefSwim
+        case .depth:         BundledJourneyRepository.JourneyID.moonlitReef
+        case .healthKit:     BundledJourneyRepository.JourneyID.bioluminescentDrift
+        case .notifications: BundledJourneyRepository.JourneyID.deepSeaDescent
+        }
+    }
+
+    /// The full-screen water background for a page, at a fixed calm progress
+    /// (`0.6` = a tank with its steps bar 3/5 filled). Rendered behind the whole
+    /// `TabView` (not per page) so it bleeds edge-to-edge under the status bar and
+    /// home indicator — a `.page` TabView clips `.ignoresSafeArea()` inside its
+    /// pages, so a per-page background can't reach the screen edges.
+    @ViewBuilder
+    private func pageBackground(for step: OnboardingFeature.Step) -> some View {
+        if let journey = sceneJourney(journeyID(for: step)) {
+            TankBackgroundView(journey: journey, progress: 0.6, reduceMotion: reduceMotion)
         }
     }
 
@@ -486,7 +523,14 @@ public struct OnboardingView: View {
         }
         .tabViewStyle(.page(indexDisplayMode: .always))
         .indexViewStyle(.page(backgroundDisplayMode: .always))
-        .background(.background)
+        // The water background lives BEHIND the whole pager, keyed to the current
+        // page, so it bleeds edge-to-edge (a `.page` TabView clips a per-page
+        // `.ignoresSafeArea()`). The pages are transparent, so it shows through;
+        // it swaps scene as `store.step` changes.
+        .background {
+            pageBackground(for: store.step)
+                .ignoresSafeArea()
+        }
         .accessibilityIdentifier(AccessibilityID.Onboarding.root)
         .onChange(of: store.step) { _, newStep in
             // Move VoiceOver focus to the newly shown screen's title on page change.
@@ -528,13 +572,14 @@ private struct OnboardingPitchScreen: View {
             VStack(spacing: 12) {
                 Text(titleKey, bundle: .module)
                     .font(.largeTitle.bold())
+                    .sceneOverlayForegroundStyle()
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused(focusedStep, equals: step)
 
                 Text(subtitleKey, bundle: .module)
                     .font(.body)
-                    .foregroundStyle(.secondary)
+                    .sceneOverlayForegroundStyle(secondary: true)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
             }
@@ -546,7 +591,7 @@ private struct OnboardingPitchScreen: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
-            .glassProminentButtonStyle()
+            .glassButtonStyle()
             .controlSize(.large)
             .accessibilityIdentifier(primaryID)
             .padding(.horizontal, 24)
@@ -573,13 +618,14 @@ private struct OnboardingHealthKitScreen: View {
             VStack(spacing: 12) {
                 Text("Onboarding.HealthKit.Title", bundle: .module)
                     .font(.largeTitle.bold())
+                    .sceneOverlayForegroundStyle()
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused(focusedStep, equals: .healthKit)
 
                 Text("Onboarding.HealthKit.Subtitle", bundle: .module)
                     .font(.body)
-                    .foregroundStyle(.secondary)
+                    .sceneOverlayForegroundStyle(secondary: true)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
             }
@@ -603,7 +649,7 @@ private struct OnboardingHealthKitScreen: View {
                     VStack(spacing: 12) {
                         Text("Onboarding.HealthKit.Disabled", bundle: .module)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .sceneOverlayForegroundStyle(secondary: true)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -614,7 +660,7 @@ private struct OnboardingHealthKitScreen: View {
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                         }
-                        .glassProminentButtonStyle()
+                        .glassButtonStyle()
                         .controlSize(.large)
                         .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitOpenHealth)
 
@@ -625,7 +671,7 @@ private struct OnboardingHealthKitScreen: View {
                                 .font(.subheadline)
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
+                        .sceneOverlayForegroundStyle(secondary: true)
                         .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitSkip)
                     }
                 } else {
@@ -641,7 +687,7 @@ private struct OnboardingHealthKitScreen: View {
                                     .frame(maxWidth: .infinity)
                             }
                         }
-                        .glassProminentButtonStyle()
+                        .glassButtonStyle()
                         .controlSize(.large)
                         .disabled(store.isRequestingPermission)
                         .accessibilityLabel(Text("Onboarding.HealthKit.Connect", bundle: .module))
@@ -654,7 +700,7 @@ private struct OnboardingHealthKitScreen: View {
                                 .font(.subheadline)
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
+                        .sceneOverlayForegroundStyle(secondary: true)
                         .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitSkip)
                     }
                 }
@@ -683,13 +729,14 @@ private struct OnboardingNotificationsScreen: View {
             VStack(spacing: 12) {
                 Text("Onboarding.Notifications.Title", bundle: .module)
                     .font(.largeTitle.bold())
+                    .sceneOverlayForegroundStyle()
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused(focusedStep, equals: .notifications)
 
                 Text("Onboarding.Notifications.Subtitle", bundle: .module)
                     .font(.body)
-                    .foregroundStyle(.secondary)
+                    .sceneOverlayForegroundStyle(secondary: true)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
             }
@@ -715,7 +762,7 @@ private struct OnboardingNotificationsScreen: View {
                     VStack(spacing: 12) {
                         Text("Onboarding.Notifications.Disabled", bundle: .module)
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .sceneOverlayForegroundStyle(secondary: true)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -726,7 +773,7 @@ private struct OnboardingNotificationsScreen: View {
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                         }
-                        .glassProminentButtonStyle()
+                        .glassButtonStyle()
                         .controlSize(.large)
                         .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsOpenSettings)
 
@@ -737,7 +784,7 @@ private struct OnboardingNotificationsScreen: View {
                                 .font(.subheadline)
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
+                        .sceneOverlayForegroundStyle(secondary: true)
                         .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsSkip)
                     }
 
@@ -754,7 +801,7 @@ private struct OnboardingNotificationsScreen: View {
                                     .frame(maxWidth: .infinity)
                             }
                         }
-                        .glassProminentButtonStyle()
+                        .glassButtonStyle()
                         .controlSize(.large)
                         .disabled(store.isRequestingPermission)
                         .accessibilityLabel(Text("Onboarding.Notifications.Allow", bundle: .module))
@@ -767,7 +814,7 @@ private struct OnboardingNotificationsScreen: View {
                                 .font(.subheadline)
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
+                        .sceneOverlayForegroundStyle(secondary: true)
                         .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsSkip)
                     }
                 }
@@ -793,7 +840,7 @@ private struct OnboardingGrantedControls: View {
         VStack(spacing: 16) {
             Label {
                 Text(statusKey, bundle: .module)
-                    .foregroundStyle(.primary)
+                    .sceneOverlayForegroundStyle()
             } icon: {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(.green)
@@ -805,7 +852,7 @@ private struct OnboardingGrantedControls: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
-            .glassProminentButtonStyle()
+            .glassButtonStyle()
             .controlSize(.large)
             .accessibilityIdentifier(continueID)
         }

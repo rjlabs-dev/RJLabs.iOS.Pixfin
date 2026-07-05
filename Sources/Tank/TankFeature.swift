@@ -1573,25 +1573,15 @@ struct CompletedTankScreenContent<Scene: View>: View {
     // Only the primary "Start a new tank" CTA lives here now — Share moved up
     // into the top row as a Liquid Glass pill.
     private var actions: some View {
+        // The reusable translucent glass CTA (this button is its reference
+        // shape). Same clear-glass capsule + white label, now shared with
+        // onboarding and any other over-water screen.
         Button {
             store.send(.startNewTankTapped)
         } label: {
             Text("Tank.Completion.CTA.StartNew", bundle: .module)
-                .font(.headline)
-                // White over the live glass/water, adaptive over the opaque
-                // fallback (Reduce Transparency / snapshots).
-                .sceneOverlayForegroundStyle()
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                // Clear Liquid Glass CTA (iOS 26) — translucent so the
-                // celebration water reads through it, matching the pills / FAB /
-                // stats glass (was a solid prominent fill).
-                .glassSurface(in: Capsule(), interactive: true, clear: true)
-                // Glass fill provides no hit region, so make the whole capsule
-                // tappable (the Liquid Glass hit-testing gotcha).
-                .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .glassButtonStyle()
         .accessibilityIdentifier(AccessibilityID.Tank.startNewTank)
     }
 }
