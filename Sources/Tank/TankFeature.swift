@@ -11,6 +11,7 @@ import SharedUI
 import Sharing
 import Stats
 import SwiftUI
+import TankBackground
 import WaterLog
 
 /// Where a `quickAddWaterTapped` originated. Both entry points funnel through
@@ -1124,12 +1125,21 @@ struct ActiveTankContent: View {
         // No ScrollView / GeometryReader — the layout is one fixed screen with
         // the water filling everything behind the floating controls.
         ActiveTankScreenContent(store: store, tank: tank, now: now) {
-            // SpriteKit scene wrapper. Reads stage / keyframe / swim targets
-            // from the simulation reducer's state; tap + long-press are handled
+            // The full-bleed tank visual, split into two layers: the reusable
+            // `TankBackgroundView` (themed gradient + ambient particles, fed from
+            // the same simulation keyframe the scene used to read) behind, and the
+            // creature-only SpriteKit scene on top. Tap + long-press are handled
             // inside the SKScene and dispatch to the simulation store directly.
-            CreatureSimulationView(
-                store: store.scope(\.simulation, action: \.simulation)
-            )
+            ZStack {
+                TankBackgroundView(
+                    keyframe: store.simulation.activeKeyframe,
+                    progress: store.simulation.stepsFraction,
+                    reduceMotion: store.simulation.reduceMotion
+                )
+                CreatureSimulationView(
+                    store: store.scope(\.simulation, action: \.simulation)
+                )
+            }
         }
     }
 }
@@ -1334,9 +1344,19 @@ struct CompletedTankContent: View {
         // Full-bleed like the active screen — the scene fills the canvas and the
         // celebration chrome floats over it. No ScrollView / GeometryReader.
         CompletedTankScreenContent(store: store, tank: tank) {
-            CreatureSimulationView(
-                store: store.scope(\.simulation, action: \.simulation)
-            )
+            // Same split composition as the active screen: the shared background
+            // behind the creature-only scene. The celebration aura layers over
+            // this inside `CompletedTankScreenContent`.
+            ZStack {
+                TankBackgroundView(
+                    keyframe: store.simulation.activeKeyframe,
+                    progress: store.simulation.stepsFraction,
+                    reduceMotion: store.simulation.reduceMotion
+                )
+                CreatureSimulationView(
+                    store: store.scope(\.simulation, action: \.simulation)
+                )
+            }
         }
         // Replay the in-scene bloom + reset the creature offset each time the
         // completed scene appears. Lives here (with the real scene) rather than
@@ -1418,11 +1438,12 @@ struct CompletedTankScreenContent<Scene: View>: View {
             // in-scene bloom (replayed on appearance) layers on top.
             ZStack {
                 scene
-                CompletionAuraView(
-                    theme: tank.companionSpecies.theme,
+                // Foreground celebration overlay (the shared, palette-driven
+                // aura). Self-hides for accessibility; renders over the creature.
+                TankAuraView(
+                    palette: tank.companionSpecies.theme.galleryGradientColors,
                     reduceMotion: store.reduceMotion
                 )
-                .accessibilityHidden(true)
             }
             .ignoresSafeArea()
             // Soft darkening behind the header + stats so they stay legible over

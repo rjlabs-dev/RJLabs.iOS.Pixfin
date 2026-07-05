@@ -5,20 +5,19 @@ import SharedUI
 import SpriteKit
 import SwiftUI
 
-/// SwiftUI wrapper that embeds the SpriteKit `TankScene` over a
-/// SwiftUI-rendered gradient backdrop and bridges the scoped
-/// `CreatureSimulationFeature` store down to the scene's weak ref.
+/// SwiftUI wrapper that embeds the creature-only SpriteKit `TankScene` and
+/// bridges the scoped `CreatureSimulationFeature` store down to the scene's
+/// weak ref.
 ///
-/// **Why the gradient lives in SwiftUI, not SpriteKit.** SwiftUI's
-/// `LinearGradient` handles vertical-gradient rendering deterministically
-/// across device orientations and refresh cycles. Generating the same
-/// gradient via `CGContext.drawLinearGradient` + `SKTexture` produced
-/// orientation/aspect artifacts (the gradient appeared rotated and
-/// flickered between frames) because SpriteKit's texture coordinate
-/// origin and UIKit's image origin disagree. Splitting the layers keeps
-/// SpriteKit responsible only for the dynamic content (creature node,
-/// particle emitters, future scenery + parallax) where its render loop
-/// shines, and SwiftUI handles the static-per-keyframe backdrop.
+/// **Transparent by design.** The scene renders only the far-plane depth layer
+/// and the central creature over a clear background; the themed gradient +
+/// ambient particle field live in `TankBackgroundView`, which the Tank feature
+/// composites *behind* this view. So this view is a transparent overlay — never
+/// mount it without a background beneath it. (The gradient stays in SwiftUI, not
+/// SpriteKit, because `LinearGradient` renders vertical gradients
+/// deterministically across orientations where a `CGContext` + `SKTexture` route
+/// produced rotation/flicker artifacts; that gradient now lives in the shared
+/// `TankBackgroundView` component.)
 ///
 /// Owns the long-press detail sheet presentation — `.sheet(item:)` scopes
 /// through `state.creatureDetail`, the `@Presents` slot inside the
@@ -38,20 +37,16 @@ public struct CreatureSimulationView: View {
     }
 
     public var body: some View {
-        ZStack {
-            backdrop
-            SpriteView(
-                scene: scene,
-                preferredFramesPerSecond: 60,
-                options: [.shouldCullNonVisibleNodes, .allowsTransparency]
-            )
-            // `.allowsTransparency` MUST be in the options at init time —
-            // setting `view.allowsTransparency` after the fact in
-            // `didMove(to:)` is too late and the SpriteView renders
-            // opaque-black, hiding the SwiftUI gradient underneath.
-            // The scene's `backgroundColor = .clear` then lets the
-            // gradient show through.
-        }
+        SpriteView(
+            scene: scene,
+            preferredFramesPerSecond: 60,
+            options: [.shouldCullNonVisibleNodes, .allowsTransparency]
+        )
+        // `.allowsTransparency` MUST be in the options at init time — setting
+        // `view.allowsTransparency` after the fact in `didMove(to:)` is too late
+        // and the SpriteView renders opaque-black, hiding the `TankBackgroundView`
+        // gradient + particles beneath it. The scene's `backgroundColor = .clear`
+        // then lets that background show through.
         .onAppear {
             // Wire the store the first time the view appears. The
             // scene's weak `store` ref means re-appearance after a
@@ -71,30 +66,6 @@ public struct CreatureSimulationView: View {
         ) { childStore in
             CreatureDetailView(store: childStore)
         }
-    }
-
-    /// SwiftUI vertical gradient driven by the active keyframe's gradient
-    /// stops + hue shift. Falls back to a flat tint if no keyframe is
-    /// available (no journey loaded yet — brief window during state
-    /// transitions).
-    private var backdrop: some View {
-        LinearGradient(
-            colors: backdropColors,
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .hueRotation(.degrees(store.activeKeyframe?.hueShiftDegrees ?? 0))
-    }
-
-    /// Resolves the keyframe's gradient color asset ids against the
-    /// SharedUI bundle. The ids are asset-catalog names like
-    /// `Theme.Freshwater.Stop1`; SharedUI ships every theme's stops with
-    /// both light and dark variants so this lookup is mode-aware.
-    private var backdropColors: [Color] {
-        guard let ids = store.activeKeyframe?.gradientColorIDs, !ids.isEmpty else {
-            return [Color.teal.opacity(0.4), Color.teal.opacity(0.2)]
-        }
-        return ids.map { Color($0, bundle: .sharedUI) }
     }
 
     /// Compose a meaningful accessibility label from the active tank's

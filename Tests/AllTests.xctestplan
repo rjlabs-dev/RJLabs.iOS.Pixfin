@@ -141,6 +141,13 @@
     {
       "target" : {
         "containerPath" : "container:",
+        "identifier" : "TankBackgroundTests",
+        "name" : "TankBackgroundTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
         "identifier" : "CreatureDetailTests",
         "name" : "CreatureDetailTests"
       }

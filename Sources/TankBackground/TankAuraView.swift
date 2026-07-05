@@ -1,47 +1,55 @@
-import Models
-import SharedUI
 import SwiftUI
 
-/// Sustained aquatic celebration layered over the completed tank scene so
-/// the screen reads unmistakably as a celebration rather than a mid-game
-/// tank. Three jobs:
+/// Sustained aquatic celebration layered **over** the creature (foreground) so a
+/// tank reads unmistakably as a celebration rather than a mid-game scene. The
+/// reusable, store-less generalization of the tank's completion aura — it takes
+/// a resolved `palette` (top→bottom gradient stops) instead of a theme, so any
+/// screen can compose it. Three jobs:
 ///
-/// 1. **Stage lighting** — deepens the surround and vignettes the edges so
-///    the centered creature reads as the bright hero in a spotlight (the
-///    very center stays clear so the sprite is never fogged).
-/// 2. **Caustic light** — soft drifting god-ray shafts from the "surface"
-///    plus twinkling glints, the calm-but-rich beauty of a sunlit tank.
-/// 3. **Aquatic celebration** — a livelier rising bubble stream + a tinted
-///    rim halo. Pixfin's celebration vocabulary, never paper confetti
-///    (the one-visual-language rule).
+/// 1. **Stage lighting** — deepens the surround and vignettes the edges so the
+///    centered creature reads as the bright hero in a spotlight (the very center
+///    stays clear so the sprite is never fogged).
+/// 2. **Caustic light** — soft drifting god-ray shafts from the "surface" plus
+///    twinkling glints, the calm-but-rich beauty of a sunlit tank.
+/// 3. **Aquatic celebration** — a livelier rising bubble stream + a tinted rim
+///    halo. The one aquatic celebration vocabulary, never paper confetti.
 ///
-/// Reduce Motion: the pulse / drift / rise / twinkle are coherent optical
-/// flow, so under RM every animated layer collapses to an equally rich
-/// *static* composition — RM users still get the full sunlit-sparkling-
-/// bubbly "this is a celebration" read, just frozen. All colors are system
-/// (`.white`/`.black`/`.clear`) or asset-catalog gradient stops — no raw
-/// RGB/hex literals.
-struct CompletionAuraView: View {
+/// This is a **foreground overlay**, not a background: it renders over the
+/// creature (screen/vignette layers assume something bright beneath). Compose it
+/// as `ZStack { TankBackgroundView(...); creature; TankAuraView(...) }`.
+///
+/// Reduce Motion: the pulse / drift / rise / twinkle are coherent optical flow,
+/// so under RM every animated layer collapses to an equally rich *static*
+/// composition — RM users still get the full sunlit-sparkling-bubbly "this is a
+/// celebration" read, just frozen. All colors are system (`.white`/`.black`/
+/// `.clear`) or the caller-supplied palette stops — no raw RGB/hex literals.
+/// Decorative, so it's `.accessibilityHidden` and never hit-testable.
+public struct TankAuraView: View {
 
-    let theme: SpeciesTheme
+    let palette: [Color]
     let reduceMotion: Bool
+
+    public init(palette: [Color], reduceMotion: Bool = false) {
+        self.palette = palette
+        self.reduceMotion = reduceMotion
+    }
 
     @State private var animating = false
     @State private var burst = false
 
-    /// Theme flavor from the gallery-gradient stops (asset-catalog colors
-    /// with Light + Dark variants — no RGB literals in code).
-    private var stops: [Color] { theme.galleryGradientColors }
+    /// Theme flavor from the caller-supplied gradient stops (asset-catalog
+    /// colors with Light + Dark variants — no RGB literals in code).
+    private var stops: [Color] { palette }
     private var lightTint: Color { stops.first ?? .white }
     private var deepTint: Color { stops.last ?? .black }
 
-    var body: some View {
+    public var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
             let dim = min(w, h)
             ZStack {
-                // 1a. Deepen toward the theme's dark stop so the pale
+                // 1a. Deepen toward the palette's dark stop so the pale
                 //     in-progress palette becomes richer "celebration water".
                 LinearGradient(
                     colors: [.clear, deepTint.opacity(0.42)],
@@ -83,11 +91,11 @@ struct CompletionAuraView: View {
                 sparkles(width: w, height: h)
 
                 // 4. One-shot arrival burst: an expanding ring + central
-                //    flash that plays once each time the completed scene
-                //    appears, then fades into the sustained aura. Pure
-                //    transient flourish — under Reduce Motion it's absent
-                //    entirely (the static aura already carries the
-                //    "celebration" read), so it lives behind the gate.
+                //    flash that plays once each time the aura appears, then
+                //    fades into the sustained aura. Pure transient flourish —
+                //    under Reduce Motion it's absent entirely (the static aura
+                //    already carries the "celebration" read), so it lives
+                //    behind the gate.
                 if !reduceMotion {
                     RadialGradient(
                         colors: [.white.opacity(0.75), .white.opacity(0.12), .clear],
@@ -123,13 +131,14 @@ struct CompletionAuraView: View {
                     animating = true
                 }
                 // Re-seed then fire the one-shot so it replays on every
-                // appearance (tab return, pop-back from Celebrate, relaunch).
+                // appearance (tab return, pop-back, relaunch).
                 burst = false
                 withAnimation(.easeOut(duration: 0.9)) {
                     burst = true
                 }
             }
         }
+        .accessibilityHidden(true)
     }
 
     // MARK: God-rays
@@ -298,9 +307,9 @@ struct CompletionAuraView: View {
     ]
 }
 
-/// A small 4-point light glint — two crossed soft arms + a bright core,
-/// all system `.white`. Self-sizes to `size`; the parent applies the
-/// twinkle scale/opacity. `compositingGroup` so opacity is uniform.
+/// A small 4-point light glint — two crossed soft arms + a bright core, all
+/// system `.white`. Self-sizes to `size`; the parent applies the twinkle
+/// scale/opacity. `compositingGroup` so opacity is uniform.
 private struct SparkleGlyph: View {
 
     let size: CGFloat

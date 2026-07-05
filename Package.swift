@@ -27,6 +27,7 @@ let package = Package(
         .library(name: "HealthSync",          targets: ["HealthSync"]),
         .library(name: "Progression",         targets: ["Progression"]),
         .library(name: "CreatureSimulation",  targets: ["CreatureSimulation"]),
+        .library(name: "TankBackground",      targets: ["TankBackground"]),
         .library(name: "CreatureDetail",      targets: ["CreatureDetail"]),
         .library(name: "Tank",                targets: ["Tank"]),
         .library(name: "AppRoot",             targets: ["AppRoot"]),
@@ -270,6 +271,20 @@ let package = Package(
             resources: [.process("Resources")]
         ),
 
+        // Reusable water background — a themed gradient + the same SpriteKit
+        // ambient particle field the live tank renders + a store-less
+        // celebration aura overlay. Purely additive: no existing target depends
+        // on it yet. Ships its own faithful copy of the emitter tuning + driver
+        // math (to be de-duplicated with CreatureSimulation in a later step).
+        .target(
+            name: "TankBackground",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+            ]
+        ),
+
         .target(
             name: "CreatureDetail",
             dependencies: [
@@ -297,6 +312,7 @@ let package = Package(
                 "Stats",
                 "Paywall",
                 "CreatureSimulation",
+                "TankBackground",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -559,6 +575,17 @@ let package = Package(
                 "AppTesting",
                 "CreatureDetail",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+            ]
+        ),
+        .testTarget(
+            name: "TankBackgroundTests",
+            dependencies: [
+                "TankBackground",
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "AppTesting",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),
         .testTarget(
