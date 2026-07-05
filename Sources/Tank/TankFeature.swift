@@ -1314,7 +1314,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
-        .padding(.bottom, 40)
+        .padding(.bottom, 30)
     }
 
     /// Water logs recorded today (same calendar day as `now`) — the number on
@@ -1379,11 +1379,13 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 segmentsPerBar: tank.stepsSegmentsPerBar
             )
         }
-        // No background panel — the bars float directly over the water so the
-        // scene (rising bubbles, light, the creature) reads straight through
-        // them. The bottom scrim keeps the labels + counts legible over bright
-        // water; the filled segments (blue / green) carry the state and the
-        // faint unfilled track no longer needs a card to sit on.
+        .padding(16)
+        // Clear Liquid Glass panel (iOS 26, high transparency) — a translucent
+        // backing that still lets the water + bubbles read through it, matching
+        // the pills / FAB glass. Non-interactive (display only), so no
+        // `.contentShape`; falls back to an opaque fill under Reduce
+        // Transparency / in snapshots via the SharedUI helper.
+        .glassSurface(in: RoundedRectangle(cornerRadius: 20, style: .continuous), clear: true)
     }
 
 }
