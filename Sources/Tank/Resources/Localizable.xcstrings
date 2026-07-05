@@ -243,14 +243,14 @@
         }
       }
     },
-    "Tank.Mood.Line %lld %@ %@" : {
-      "comment" : "Day-counter line above the tank scene. %1$lld = 1-based calendar day; %2$@ = localized current growth-stage name (e.g. 'Hatchling'); %3$@ = a Tank.Mood.* warm tag",
+    "Tank.Mood.Line %lld %@" : {
+      "comment" : "Day-counter line above the tank scene. %1$lld = 1-based calendar day; %2$@ = localized current growth-stage name (e.g. 'Hatchling')",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Day %1$lld · %2$@, %3$@"
+            "value" : "Day %1$lld · %2$@"
           }
         }
       }
@@ -311,6 +311,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Days active"
+          }
+        }
+      }
+    },
+    "Tank.Pill.SoundOff" : {
+      "comment" : "Caption + VoiceOver label for the sound pill when ambient audio is off; tapping turns it on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound off"
+          }
+        }
+      }
+    },
+    "Tank.Pill.SoundOn" : {
+      "comment" : "Caption + VoiceOver label for the sound pill when ambient audio is on; tapping turns it off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound on"
           }
         }
       }
@@ -495,14 +519,14 @@
         }
       }
     },
-    "Tank.ViewLogs.Label" : {
-      "comment" : "Caption of the 'Today's hydration' quick-stat pill on the home tab (also its VoiceOver label); tapping opens the water-log sheet",
+    "Tank.Pill.Water" : {
+      "comment" : "Caption of the water quick-stat pill on the home tab (also its VoiceOver label); shows today's water-log count, and tapping opens the water-log sheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Today's hydration"
+            "value" : "Water"
           }
         }
       }

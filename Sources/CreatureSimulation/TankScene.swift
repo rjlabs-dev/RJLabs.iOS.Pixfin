@@ -512,7 +512,10 @@ final class TankScene: SKScene {
             ? CGFloat(sin(t * (2.0 * .pi / max(0.1, p.scalePulsePeriod))) * Double(p.scalePulseAmplitude))
             : 0
 
-        creatureNode.position = CGPoint(x: p.baseX + dx, y: dy)
+        // `creatureVerticalOffset` shifts the resting/swim center up so the
+        // creature sits centered in the visible water band between the pills
+        // and the progress bars, not at the full-bleed scene's center.
+        creatureNode.position = CGPoint(x: p.baseX + dx, y: state.creatureVerticalOffset + dy)
         creatureNode.zRotation = CGFloat(tilt * .pi / 180)
         creatureNode.setScale(baseScale + pulse)
     }

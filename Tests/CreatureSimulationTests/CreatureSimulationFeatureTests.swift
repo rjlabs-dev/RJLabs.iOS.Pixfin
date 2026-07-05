@@ -791,6 +791,27 @@ struct CreatureSimulationFeatureTests {
             $0.creatureDetail = nil
         }
     }
+
+    // MARK: - .setCreatureVerticalOffset
+
+    @Test("setCreatureVerticalOffset stores the offset for the scene; not tracked")
+    func setCreatureVerticalOffsetStoresValue() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: CreatureSimulationFeature.State()) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = ImmediateClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.setCreatureVerticalOffset(42)) {
+            $0.creatureVerticalOffset = 42
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
 }
 
 // MARK: - Fixtures

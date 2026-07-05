@@ -1,28 +1,34 @@
 import SharedUI
 import SwiftUI
 
-/// Primary water-log CTA — one tap fires `quickAddWaterTapped`. No volume
-/// confirmation or sheet; the count-based logging model means a tap = a log.
+/// Primary water-log action — a circular drop FAB. One tap fires
+/// `quickAddWaterTapped`; no volume confirmation or sheet, since the
+/// count-based logging model means a tap = a log. It's a small floating circle
+/// rather than a full-width bar so it doesn't stack as a second heavy slab over
+/// the glass tab bar (see `floatingChrome`).
 struct QuickAddWaterButton: View {
 
     let onTap: () -> Void
 
     var body: some View {
         Button(action: onTap) {
-            HStack(spacing: 10) {
-                Image(systemName: "drop.fill")
-                    .font(.title3.weight(.semibold))
-                Text("Tank.QuickAdd.Label", bundle: .module)
-                    .font(.headline)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
+            Image(systemName: "drop.fill")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(.blue)
+                .frame(width: 56, height: 56)
+                // Translucent Liquid Glass circle — NOT a solid prominent fill —
+                // so the water + bubbles read through it, with the blue drop
+                // sitting on top. Matches the glass pills. Because the visible
+                // circle IS the frame (the prominent style padded its circle
+                // inside a larger frame, which broke right-alignment), the FAB
+                // now sits flush-right with the progress bars.
+                .glassSurface(in: Circle(), interactive: true)
+                // The glass fill provides no hit region, so make the whole
+                // circle tappable (the Liquid Glass hit-testing gotcha).
+                .contentShape(Circle())
         }
-        // Prominent Liquid Glass CTA (iOS 26) — the glass equivalent of
-        // `.borderedProminent`; keeps the blue via `.tint` while reading as
-        // glass, matching the top-row pills.
-        .glassProminentButtonStyle()
-        .controlSize(.large)
-        .tint(.blue)
+        .buttonStyle(.plain)
+        // Icon-only, so the "Log water" label is exposed to VoiceOver.
+        .accessibilityLabel(Text("Tank.QuickAdd.Label", bundle: .module))
     }
 }

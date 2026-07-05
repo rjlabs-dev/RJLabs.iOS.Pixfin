@@ -40,6 +40,15 @@ public struct CreatureSimulationFeature {
         public var journey: Journey?
         public var reduceMotion: Bool
 
+        /// Vertical offset (points, up-positive) applied to the creature's
+        /// resting/swim center so it sits centered in the visible water band
+        /// between the top pills and the bottom progress bars — not at the
+        /// full-bleed scene's center. Measured + pushed by the Tank view via
+        /// `setCreatureVerticalOffset`; 0 until the view reports the band
+        /// geometry, and reset to 0 on the completed screen (which frames the
+        /// scene as a centered card).
+        public var creatureVerticalOffset: CGFloat
+
         // MARK: Derived targets (recomputed in `recomputeTargets()`)
 
         /// Steps progress on `[0, 1]`. Drives keyframe interpolation + swim
@@ -103,6 +112,7 @@ public struct CreatureSimulationFeature {
             self.stepsSegment = 0
             self.journey = nil
             self.reduceMotion = false
+            self.creatureVerticalOffset = 0
             self.stepsFraction = 0
             self.waterFraction = 0
             self.stageIndex = 0
@@ -228,6 +238,12 @@ public struct CreatureSimulationFeature {
         /// idling. Self-cancels once the tank is no longer completed or
         /// Reduce Motion is enabled.
         case celebrationBeat
+
+        /// Pushed by the Tank view when the on-screen water band (the gap
+        /// between the top pills and the bottom progress bars) changes, so the
+        /// creature centers within it instead of at the full-bleed scene's
+        /// center. Payload is the vertical offset in points (up-positive).
+        case setCreatureVerticalOffset(CGFloat)
 
         /// Sheet plumbing for the long-press detail.
         case creatureDetail(PresentationAction<CreatureDetailFeature.Action>)
@@ -386,6 +402,12 @@ public struct CreatureSimulationFeature {
                     try? await clock.sleep(for: duration)
                     await send(.reactionFinished)
                 }
+
+            case let .setCreatureVerticalOffset(offset):
+                // View-measured layout value — just store it for the scene to
+                // read on its next tick. No effect.
+                state.creatureVerticalOffset = offset
+                return .none
 
             case .creatureLongPressed:
                 // Defensive: long-press without an active tank shouldn't be

@@ -40,18 +40,25 @@ struct TankFeatureSnapshotTests {
         }
     }
 
-    /// Active state — a first tank in progress: quick-stat pills, mood line,
-    /// scene card, water + steps bars, and the action buttons. The live
-    /// SpriteKit scene is replaced by a static placeholder (Metal doesn't
-    /// render through the snapshot path), and the extracted
-    /// `ActiveTankScreenContent` snapshots via `.sizeThatFits` so the full
-    /// `ScrollView` content is captured at each device width.
+    /// Active state — a first tank in progress: the full-bleed scene with the
+    /// floating quick-stat pills, mood line, glass water + steps bars, and the
+    /// Log-water CTA. The live SpriteKit scene is replaced by a static
+    /// placeholder (Metal doesn't render through the snapshot path). The
+    /// full-bleed layout has no intrinsic height, so it renders at a fixed
+    /// device-sized canvas (iPhone 13 Pro / iPad Pro 12.9 portrait) with
+    /// `minContentHeight` set to that height so the ZStack fills it.
     @Test(arguments: Theme.allCases)
     func snapshotActiveState(theme: Theme) {
         for device in DeviceConfig.allCases {
+            let height: CGFloat = device.width > 500 ? 1366 : 844
             let tank = Self.activeTank()
             let store = Self.store(currentTank: tank)
-            let view = ActiveTankScreenContent(store: store, tank: tank, now: Self.fixedNow) {
+            let view = ActiveTankScreenContent(
+                store: store,
+                tank: tank,
+                now: Self.fixedNow,
+                minContentHeight: height
+            ) {
                 ScenePlaceholder()
             }
             .frame(width: device.width)
@@ -62,7 +69,7 @@ struct TankFeatureSnapshotTests {
             assertSnapshot(
                 of: view,
                 as: .image(
-                    layout: .sizeThatFits,
+                    layout: .fixed(width: device.width, height: height),
                     traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                 ),
                 named: "active-\(theme.label)-\(device.label)"
@@ -101,41 +108,6 @@ struct TankFeatureSnapshotTests {
                 named: "completed-\(theme.label)-\(device.label)"
             )
         }
-    }
-
-    /// iPad-fill layout (active) — when a real viewport height is threaded in
-    /// via `minContentHeight`, the scene card flexes to consume the leftover
-    /// vertical space instead of floating at its ~280pt ideal with the lower
-    /// canvas empty. Rendered on a fixed tall canvas (the iPad case the change
-    /// targets) with the pin matching the canvas so the fill path is exercised;
-    /// the bars + buttons should sit at the bottom under a much taller scene.
-    @Test(arguments: Theme.allCases)
-    func snapshotActiveStateFillsCanvas(theme: Theme) {
-        let width = DeviceConfig.iPad.width
-        let height: CGFloat = 1180
-        let tank = Self.activeTank()
-        let store = Self.store(currentTank: tank)
-        let view = ActiveTankScreenContent(
-            store: store,
-            tank: tank,
-            now: Self.fixedNow,
-            minContentHeight: height
-        ) {
-            ScenePlaceholder()
-        }
-        .frame(width: width)
-        .background(.background)
-        .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
-        .environment(\.colorScheme, theme.colorScheme)
-
-        assertSnapshot(
-            of: view,
-            as: .image(
-                layout: .fixed(width: width, height: height),
-                traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-            ),
-            named: "active-filled-\(theme.label)-iPad"
-        )
     }
 
     /// iPad-fill layout (completed) — same flex behavior on the celebration

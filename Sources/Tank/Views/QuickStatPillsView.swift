@@ -37,6 +37,13 @@ struct QuickStatPillsView: View {
     /// them exactly. `nil` on the active screen.
     var onShareTap: (() -> Void)? = nil
 
+    /// Optional trailing "Sound" toggle pill (active screen only) — mutes /
+    /// unmutes the ambient soundscape. Count-less; its icon (speaker wave vs
+    /// slash), caption ("Sound on" / "Sound off"), and tint all flip with the
+    /// state. `nil` where there's no ambient-audio surface (completed screen).
+    var soundEnabled: Bool? = nil
+    var onSoundTap: (() -> Void)? = nil
+
     // Pins the capsules to one content height. The icons ("drop.fill" vs
     // "calendar") render at different intrinsic heights at the same font,
     // so without this the calendar capsule is taller than the drop one and,
@@ -58,7 +65,7 @@ struct QuickStatPillsView: View {
                 if let hydrationCount, let onHydrationTap {
                     pill(
                         count: hydrationCount.formatted(),
-                        labelKey: "Tank.ViewLogs.Label",
+                        labelKey: "Tank.Pill.Water",
                         accessibilityID: AccessibilityID.Tank.todaysHydration,
                         icon: "drop.fill",
                         tint: .blue,
@@ -81,6 +88,19 @@ struct QuickStatPillsView: View {
                         icon: "square.and.arrow.up",
                         tint: .accentColor,
                         onTap: onShareTap
+                    )
+                }
+                // Rightmost: the sound toggle. Icon + caption + tint all flip
+                // with state — speaker-wave / "Sound on" / vibrant when on,
+                // speaker-slash / "Sound off" / muted when off.
+                if let soundEnabled, let onSoundTap {
+                    pill(
+                        count: nil,
+                        labelKey: soundEnabled ? "Tank.Pill.SoundOn" : "Tank.Pill.SoundOff",
+                        accessibilityID: AccessibilityID.Tank.soundToggle,
+                        icon: soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill",
+                        tint: soundEnabled ? .indigo : .secondary,
+                        onTap: onSoundTap
                     )
                 }
             }

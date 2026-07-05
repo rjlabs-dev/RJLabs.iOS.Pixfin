@@ -1093,7 +1093,9 @@ private struct TankSoundToggle: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .padding(12)
+        // No padding here — the toggle is just its 34pt circle so it can sit
+        // flush-right with the progress bars on the active screen. Call sites
+        // that need an inset (the completed card's corner) add their own.
         .accessibilityLabel(
             Text(store.soundEnabled ? "Mute ambient sound" : "Play ambient sound", bundle: .module)
         )
@@ -1133,6 +1135,49 @@ private struct ViewportFill: ViewModifier {
     }
 }
 
+/// Soft top + bottom scrims that darken the full-bleed scene just behind the
+/// floating chrome so glass surfaces and text stay legible over bright water.
+/// Decorative and non-interactive.
+private struct SceneLegibilityScrims: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            LinearGradient(
+                colors: [.black.opacity(0.18), .clear],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: 150)
+            Spacer(minLength: 0)
+            LinearGradient(
+                colors: [.clear, .black.opacity(0.28)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: 260)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Sizes the full-bleed active layout. In the running app (`fixedHeight <= 0`)
+/// it fills its container so the scene can bleed past the safe area; snapshot
+/// tests pass the device height so the otherwise-unbounded ZStack has a
+/// concrete canvas to render into.
+private struct CanvasFill: ViewModifier {
+    let fixedHeight: CGFloat
+    func body(content: Content) -> some View {
+        if fixedHeight > 0 {
+            content
+                .frame(maxWidth: .infinity)
+                .frame(height: fixedHeight)
+        } else {
+            content.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+}
+
 struct ActiveTankContent: View {
 
     @Bindable var store: StoreOf<TankFeature>
@@ -1141,55 +1186,51 @@ struct ActiveTankContent: View {
     @Dependency(\.date.now) private var now
 
     var body: some View {
-        // GeometryReader hands the content the live viewport height so the
-        // scene card can flex to fill it. A fixed ~280pt scene leaves the
-        // lower half of a tall canvas empty (conspicuous on iPad); pinning the
-        // content to at least the viewport height lets the tank use the whole
-        // canvas. When the natural content is taller than the viewport (small
-        // iPhones), the pin is just a floor the ScrollView scrolls past.
-        GeometryReader { proxy in
-            ScrollView {
-                ActiveTankScreenContent(
-                    store: store,
-                    tank: tank,
-                    now: now,
-                    minContentHeight: proxy.size.height
-                ) {
-                    // SpriteKit scene wrapper. Reads stage / keyframe / swim
-                    // targets from the simulation reducer's state; tap +
-                    // long-press are handled inside the SKScene and dispatch
-                    // to the simulation store directly.
-                    CreatureSimulationView(
-                        store: store.scope(\.simulation, action: \.simulation)
-                    )
-                }
-            }
-            .accessibilityIdentifier(AccessibilityID.Tank.root)
+        // The tank scene is now the screen's full-bleed background; the chrome
+        // (pills, mood line, progress bars, CTA) floats over it on Liquid Glass.
+        // No ScrollView / GeometryReader — the layout is one fixed screen with
+        // the water filling everything behind the floating controls.
+        ActiveTankScreenContent(store: store, tank: tank, now: now) {
+            // SpriteKit scene wrapper. Reads stage / keyframe / swim targets
+            // from the simulation reducer's state; tap + long-press are handled
+            // inside the SKScene and dispatch to the simulation store directly.
+            CreatureSimulationView(
+                store: store.scope(\.simulation, action: \.simulation)
+            )
         }
     }
 }
 
-/// The active tank's full vertical layout — everything inside the
-/// `ScrollView`. Extracted from `ActiveTankContent` so snapshot tests can
-/// render it via `.image(layout: .sizeThatFits)` without fighting
-/// `ScrollView`'s missing intrinsic content size, and can pass a static
-/// stand-in for the live SpriteKit scene (Metal content doesn't render
-/// through the snapshot path). `internal` so `@testable import` reaches it;
-/// `now` is injected rather than read from `@Dependency(\.date.now)` so the
-/// mood-label day count is deterministic under test.
+/// The active tank as a full-bleed scene with floating Liquid Glass chrome: the
+/// scene is the background layer (edge to edge, under the status bar and behind
+/// the floating tab bar); the pills, mood line, progress bars, and CTA float
+/// over it on glass, kept legible by soft top/bottom scrims.
+///
+/// Extracted from `ActiveTankContent` so snapshot tests can render it at a fixed
+/// device-sized canvas — the full-bleed ZStack has no intrinsic height, so
+/// `.sizeThatFits` would render at 0; snapshots pass `minContentHeight` = the
+/// device height and capture via `.image(layout: .fixed)`, with a static
+/// stand-in for the live SpriteKit scene (Metal doesn't render through the
+/// snapshot path). `internal` so `@testable import` reaches it; `now` is
+/// injected rather than read from `@Dependency(\.date.now)` so the mood-label
+/// day count is deterministic under test.
 struct ActiveTankScreenContent<Scene: View>: View {
 
     let store: StoreOf<TankFeature>
     let tank: Tank
     let now: Date
-    /// Live viewport height from the enclosing `GeometryReader`, or `0` when
-    /// this content is rendered directly (snapshot tests / previews via
-    /// `.sizeThatFits`). When positive it pins the layout to at least the
-    /// viewport height so the scene card flexes to fill the leftover space; at
-    /// `0` every fill modifier degrades to a no-op and the content keeps its
-    /// natural, idealHeight-driven size — so snapshot baselines are unchanged.
+    /// Canvas height to pin the full-bleed layout to. `0` in the running app —
+    /// the layout fills its container and the scene bleeds past the safe area;
+    /// snapshot tests pass the device height so the unbounded ZStack renders.
     let minContentHeight: CGFloat
     let scene: Scene
+
+    // Measured band geometry (global points): the pills' bottom edge, the bars'
+    // top edge, and the full-bleed scene's vertical center. `pushCreatureOffset()`
+    // turns these into the offset that centers the creature between them.
+    @State private var sceneMidY: CGFloat = 0
+    @State private var pillsBottomY: CGFloat = 0
+    @State private var barsTopY: CGFloat = 0
 
     init(
         store: StoreOf<TankFeature>,
@@ -1206,23 +1247,74 @@ struct ActiveTankScreenContent<Scene: View>: View {
     }
 
     var body: some View {
-        VStack(spacing: 20) {
-            topRow
+        ZStack {
+            // Full-bleed water — the scene extends under the status bar /
+            // Dynamic Island and behind the floating tab bar.
             scene
-                .frame(maxWidth: .infinity)
-                // The scene is the only flexible row, so when `ViewportFill`
-                // stretches the VStack to the viewport height all the surplus
-                // lands here — the tank grows; the pills, bars, and buttons
-                // keep their size.
-                .modifier(TankSceneHeight(fill: minContentHeight > 0))
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .overlay(alignment: .bottomTrailing) { TankSoundToggle(store: store) }
+                .ignoresSafeArea()
+                // Scene's vertical center (global) = the creature's default
+                // resting Y, i.e. where "screen center" is relative to the
+                // pills + bars.
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.frame(in: .global).midY
+                } action: { sceneMidY = $0; pushCreatureOffset() }
+            // Soft darkening behind the top chrome and the bottom controls so
+            // glass + text stay readable over bright daytime water.
+            SceneLegibilityScrims()
+            floatingChrome
+        }
+        .modifier(CanvasFill(fixedHeight: minContentHeight))
+    }
+
+    /// Centers the creature in the visible water band. The scene is full-bleed,
+    /// so the creature rests at screen center — but the usable water is the gap
+    /// between the pills' bottom and the bars' top (the bottom cluster is taller
+    /// than the top pills, so that gap sits above screen center). Pushes the
+    /// offset (scene center − band center, global points) to the simulation,
+    /// which shifts the creature's swim center up by it. Guarded so a partial /
+    /// inverted measurement is ignored; `onGeometryChange` re-fires and corrects
+    /// as each edge settles.
+    private func pushCreatureOffset() {
+        guard sceneMidY > 0, pillsBottomY > 0, barsTopY > pillsBottomY else { return }
+        let bandCenter = (pillsBottomY + barsTopY) / 2
+        store.send(.simulation(.setCreatureVerticalOffset(sceneMidY - bandCenter)))
+    }
+
+    /// The floating chrome respects the safe area so nothing collides with the
+    /// status bar or the tab bar; the scene behind it does not. A greedy
+    /// `Spacer` pins the top row to the top and the control cluster to the
+    /// bottom, leaving the water visible between them.
+    private var floatingChrome: some View {
+        VStack(spacing: 12) {
+            topRow
+                // Pills' bottom edge (global) = the top of the creature's band.
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.frame(in: .global).maxY
+                } action: { pillsBottomY = $0; pushCreatureOffset() }
+            Spacer(minLength: 8)
+            // Primary Log-water action: a circular drop FAB floating
+            // bottom-right in the water above the bars. A small floating circle
+            // rather than a full-width CTA, so it doesn't stack as a second
+            // heavy slab over the glass tab bar — the full-width bars stay the
+            // one calm element above the tab bar. (The sound toggle now lives
+            // as the rightmost pill in the top row.)
+            HStack {
+                Spacer()
+                QuickAddWaterButton {
+                    store.send(.quickAddWaterTapped(.phone))
+                }
+                .accessibilityIdentifier(AccessibilityID.Tank.quickAddWater)
+            }
+            .padding(.bottom, 12)
             bars
-            actions
+                // Bars' top edge (global) = the bottom of the creature's band.
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.frame(in: .global).minY
+                } action: { barsTopY = $0; pushCreatureOffset() }
         }
         .padding(.horizontal, 20)
-        .padding(.vertical, 16)
-        .modifier(ViewportFill(minHeight: minContentHeight))
+        .padding(.top, 8)
+        .padding(.bottom, 40)
     }
 
     /// Water logs recorded today (same calendar day as `now`) — the number on
@@ -1236,26 +1328,38 @@ struct ActiveTankScreenContent<Scene: View>: View {
             .count
     }
 
-    // Pills sit on their own row right-aligned above the mood label so the
-    // mood string and pills never compete for horizontal space. Putting them
-    // on the same row used to compress pills below their natural width on
-    // narrower iPhones, which collapsed the count text into a vertical strip.
+    // Mood line and quick-stat pills share one row: the mood string on the
+    // left, pills on the right. The pills lock to their natural width
+    // (`.fixedSize` inside QuickStatPillsView), so the mood text is the
+    // flexible element — it wraps to a second line, rather than compressing
+    // the pills into a vertical strip (the failure the old stacked
+    // layout avoided). `.top` alignment pins the mood string's top edge to the
+    // pills' top edge (the capsule tops), so it reads as a header row with the
+    // pill captions hanging below.
     private var topRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Spacer()
-                QuickStatPillsView(
-                    daysActive: store.daysActive.count,
-                    onDaysTap:     { store.send(.daysPillTapped) },
-                    hydrationCount: todayWaterCount,
-                    onHydrationTap: { store.send(.viewWaterLogsTapped) }
-                )
-            }
+        HStack(alignment: .top) {
             MoodLabelView(
                 dayNumber: TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now),
                 species: tank.companionSpecies,
-                waterSegment: store.progression.computedWaterSegment,
-                waterSegmentsPerBar: tank.waterSegmentsPerBar
+                waterSegment: store.progression.computedWaterSegment
+            )
+            // Wrap to a second line when "Day N · Stage" doesn't fit beside the
+            // pills, instead of shrinking or truncating it on one line.
+            .lineLimit(2)
+            // The mood label doubles as the active screen's XCUITest root
+            // anchor: it's a single Text leaf, so the id lands on it alone and
+            // can't leak onto the pills / bars / CTA the way an id on the
+            // enclosing container would. Replaces the old ScrollView anchor,
+            // gone now that the full-bleed layout has no scroll container.
+            .accessibilityIdentifier(AccessibilityID.Tank.root)
+            Spacer(minLength: 12)
+            QuickStatPillsView(
+                daysActive: store.daysActive.count,
+                onDaysTap:     { store.send(.daysPillTapped) },
+                hydrationCount: todayWaterCount,
+                onHydrationTap: { store.send(.viewWaterLogsTapped) },
+                soundEnabled: store.soundEnabled,
+                onSoundTap: { store.send(.soundToggled) }
             )
         }
     }
@@ -1275,22 +1379,13 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 segmentsPerBar: tank.stepsSegmentsPerBar
             )
         }
-        .padding(16)
-        .background {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(.regularMaterial)
-        }
+        // No background panel — the bars float directly over the water so the
+        // scene (rising bubbles, light, the creature) reads straight through
+        // them. The bottom scrim keeps the labels + counts legible over bright
+        // water; the filled segments (blue / green) carry the state and the
+        // faint unfilled track no longer needs a card to sit on.
     }
 
-    // Only the primary "Log water" CTA lives here now — the "Today's hydration"
-    // view-logs affordance moved up into the top-row quick-stat pills (its tap
-    // still sends `viewWaterLogsTapped`).
-    private var actions: some View {
-        QuickAddWaterButton {
-            store.send(.quickAddWaterTapped(.phone))
-        }
-        .accessibilityIdentifier(AccessibilityID.Tank.quickAddWater)
-    }
 }
 
 // MARK: - Completed tank content
@@ -1318,7 +1413,12 @@ struct CompletedTankContent: View {
             // Lives here (with the real scene) rather than inside the extracted
             // content so a snapshot of that content triggers no store mutation
             // and renders deterministically.
-            .onAppear { store.send(.completedSceneAppeared) }
+            .onAppear {
+                store.send(.completedSceneAppeared)
+                // The active screen offsets the creature up into its water band;
+                // the completed card centers the creature, so clear the offset.
+                store.send(.simulation(.setCreatureVerticalOffset(0)))
+            }
         }
     }
 }
@@ -1412,7 +1512,10 @@ struct CompletedTankScreenContent<Scene: View>: View {
             .frame(maxWidth: .infinity)
             .modifier(TankSceneHeight(fill: minContentHeight > 0))
             .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay(alignment: .bottomTrailing) { TankSoundToggle(store: store) }
+            // `.padding(12)` insets the toggle from the framed card's corner
+            // (the toggle carries no padding of its own so it can sit
+            // flush-right with the bars on the active screen).
+            .overlay(alignment: .bottomTrailing) { TankSoundToggle(store: store).padding(12) }
             .background {
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .fill(completedTint.opacity(0.55))
