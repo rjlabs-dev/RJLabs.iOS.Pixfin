@@ -16,13 +16,14 @@ struct QuickAddWaterButton: View {
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(.blue)
                 .frame(width: 56, height: 56)
-                // Translucent Liquid Glass circle — NOT a solid prominent fill —
-                // so the water + bubbles read through it, with the blue drop
-                // sitting on top. Matches the glass pills. Because the visible
+                // Clear Liquid Glass circle (high transparency, minimal blur) —
+                // NOT a solid prominent fill — so the water + bubbles read
+                // through it with the blue drop on top, matching iOS's own clear
+                // glass controls (the Camera capture button). Because the visible
                 // circle IS the frame (the prominent style padded its circle
                 // inside a larger frame, which broke right-alignment), the FAB
-                // now sits flush-right with the progress bars.
-                .glassSurface(in: Circle(), interactive: true)
+                // sits flush-right with the progress bars.
+                .glassSurface(in: Circle(), interactive: true, clear: true)
                 // The glass fill provides no hit region, so make the whole
                 // circle tappable (the Liquid Glass hit-testing gotcha).
                 .contentShape(Circle())

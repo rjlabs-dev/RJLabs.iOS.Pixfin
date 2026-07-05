@@ -47,6 +47,11 @@ private struct GlassProminentButtonStyleModifier: ViewModifier {
 private struct GlassSurfaceModifier<S: Shape>: ViewModifier {
     let shape: S
     let interactive: Bool
+    /// `.clear` Liquid Glass (high transparency, minimal blur) instead of the
+    /// default `.regular` frosted variant — for controls sitting over media-rich
+    /// / vibrant content (the water FAB over the tank), matching iOS's own clear
+    /// glass controls (e.g. the Camera capture button).
+    let clear: Bool
     @Environment(\.pixfinGlassEnabled) private var glassEnabled
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -60,11 +65,8 @@ private struct GlassSurfaceModifier<S: Shape>: ViewModifier {
         content.background(Color.gray.opacity(0.2), in: shape)
         #else
         if glassEnabled && !reduceTransparency {
-            if interactive {
-                content.glassEffect(.regular.interactive(), in: shape)
-            } else {
-                content.glassEffect(.regular, in: shape)
-            }
+            let base: Glass = clear ? .clear : .regular
+            content.glassEffect(interactive ? base.interactive() : base, in: shape)
         } else {
             // Opaque fallback — deliberately NOT `.regularMaterial`. Materials
             // render transparent in the offscreen snapshot path, and the
@@ -88,10 +90,11 @@ public extension View {
         modifier(GlassProminentButtonStyleModifier())
     }
 
-    /// Liquid Glass fill in `shape`, falling back to a `.regularMaterial`
-    /// background when glass is disabled (snapshot tests) or Reduce Transparency
-    /// is on. Drop-in for `.glassEffect(.regular[.interactive()], in: shape)`.
-    func glassSurface<S: Shape>(in shape: S, interactive: Bool = false) -> some View {
-        modifier(GlassSurfaceModifier(shape: shape, interactive: interactive))
+    /// Liquid Glass fill in `shape`, falling back to an opaque background when
+    /// glass is disabled (snapshot tests) or Reduce Transparency is on. Drop-in
+    /// for `.glassEffect(.regular[.interactive()], in: shape)`. Pass `clear: true`
+    /// for the high-transparency `.clear` variant (controls over vibrant content).
+    func glassSurface<S: Shape>(in shape: S, interactive: Bool = false, clear: Bool = false) -> some View {
+        modifier(GlassSurfaceModifier(shape: shape, interactive: interactive, clear: clear))
     }
 }

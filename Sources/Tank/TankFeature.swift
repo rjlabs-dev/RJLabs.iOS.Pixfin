@@ -1083,9 +1083,9 @@ private struct TankSoundToggle: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .frame(width: 34, height: 34)
-                // Liquid Glass circle (iOS 26) — replaces the flat material fill
-                // so the in-scene sound toggle matches the app's glass controls.
-                .glassSurface(in: Circle(), interactive: true)
+                // Clear Liquid Glass circle (iOS 26) — high transparency so the
+                // tank scene reads through it, matching the water FAB + pills.
+                .glassSurface(in: Circle(), interactive: true, clear: true)
                 // Whole circle is tappable — the glass fill (unlike the old
                 // material) provides no hit region, so without this only the
                 // icon glyph registered taps (worst for the thin "slash" glyph

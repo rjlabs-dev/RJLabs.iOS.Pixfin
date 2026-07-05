@@ -133,10 +133,11 @@ struct QuickStatPillsView: View {
                 .frame(height: pillContentHeight)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                // Liquid Glass capsule (iOS 26). `.interactive()` gives each
-                // pill the press-reactive glass response since it's a Button;
-                // replaces the flat `.regularMaterial` fill.
-                .glassSurface(in: Capsule(), interactive: true)
+                // Clear Liquid Glass capsule (iOS 26) — high transparency so the
+                // tank water reads through it, matching the water FAB; the top
+                // scrim keeps the count legible. `.interactive()` gives each pill
+                // the press-reactive glass response since it's a Button.
+                .glassSurface(in: Capsule(), interactive: true, clear: true)
                 Text(labelKey, bundle: .module)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
