@@ -164,17 +164,33 @@ public struct JourneyPickerView: View {
 
     @Bindable var store: StoreOf<JourneyPickerFeature>
 
+    /// Observed here and threaded into the water background so its ambient
+    /// particle layer honors Reduce Motion. Render-side only — the backdrop is
+    /// decorative, so there's no reducer surface for it.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     public init(store: StoreOf<JourneyPickerFeature>) {
         self.store = store
     }
 
     public var body: some View {
-        ScrollView {
+        // The *selected* scene, resolved once for both the backdrop and the
+        // text-color decision — tapping a scene swaps the water AND re-tints the
+        // chrome live. Falls back to the theme's default before a selection
+        // resolves (the parent seeds it, so this is defensive).
+        let journey = store.selectedJourney ?? NewTankFlowScene.journey(forTheme: store.theme)
+        return ScrollView {
             JourneyPickerScreenContent(store: store)
         }
-        .background(.background)
-        .navigationTitle(Text("JourneyPicker.Title", bundle: .module))
-        .navigationBarTitleDisplayMode(.large)
+        .background {
+            NewTankFlowBackground(journey: journey, reduceMotion: reduceMotion)
+        }
+        // Title lives in the content (below) as a `sceneOverlayForegroundStyle`
+        // Text — the large nav title can't be recolored over the water. The bar
+        // keeps just the back chevron.
+        .navigationBarTitleDisplayMode(.inline)
+        .sceneOverlayNavigationBarStyle()
+        .sceneOverlayBackdrop(journeyID: journey.id)
         .onLoad { store.send(.onLoad) }
     }
 }
@@ -194,12 +210,22 @@ struct JourneyPickerScreenContent: View {
     }
 
     private var header: some View {
-        Text("JourneyPicker.Subtitle", bundle: .module)
-            .font(.body)
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
+        // Screen title moved out of the nav bar so it runs through
+        // `sceneOverlayForegroundStyle` (the large nav title couldn't be
+        // recolored over the water).
+        VStack(spacing: 12) {
+            Text("JourneyPicker.Title", bundle: .module)
+                .font(.largeTitle.bold())
+                .sceneOverlayForegroundStyle()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            Text("JourneyPicker.Subtitle", bundle: .module)
+                .font(.body)
+                .sceneOverlayForegroundStyle(secondary: true)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+        }
     }
 
     private var journeyList: some View {
@@ -216,15 +242,14 @@ struct JourneyPickerScreenContent: View {
     }
 
     private var continueButton: some View {
+        // Translucent clear-glass CTA over the water (the style owns the
+        // font / width / padding / white label).
         Button {
             store.send(.continueTapped)
         } label: {
             Text("JourneyPicker.CTA.Continue", bundle: .module)
-                .font(.headline)
-                .frame(maxWidth: .infinity)
         }
-        .glassProminentButtonStyle()
-        .controlSize(.large)
+        .glassButtonStyle()
         .disabled(!store.canContinue)
         .accessibilityIdentifier(AccessibilityID.CreateTank.journeyContinue)
     }
@@ -252,10 +277,10 @@ private struct JourneyCell: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(LocalizedStringKey(journey.displayNameKey), bundle: .module)
                         .font(.headline)
-                        .foregroundStyle(.primary)
+                        .sceneOverlayForegroundStyle()
                     Text(LocalizedStringKey(journey.descriptionKey), bundle: .module)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .sceneOverlayForegroundStyle(secondary: true)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if isLocked {
@@ -276,9 +301,10 @@ private struct JourneyCell: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Liquid Glass card (iOS 26) — the selection stroke overlay below
-            // still marks the chosen scene.
-            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true)
+            // Translucent clear Liquid Glass (iOS 26) over the water — matches
+            // the tank's bars/pills so the scene reads through the card; the
+            // selection stroke overlay below still marks the chosen scene.
+            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true, clear: true)
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(strokeColor, lineWidth: strokeWidth)
@@ -308,10 +334,16 @@ private struct JourneyCell: View {
             Image(systemName: "lock.fill")
                 .font(.title3)
                 .foregroundStyle(.tint)
-        } else {
-            Image(systemName: isSelected ? "circle.inset.filled" : "circle")
+        } else if isSelected {
+            Image(systemName: "circle.inset.filled")
                 .font(.title2)
-                .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                .foregroundStyle(Color.accentColor)
+        } else {
+            // Unselected radio adapts to the scene like the over-water text —
+            // white over the dark scenes, dark over the bright ones.
+            Image(systemName: "circle")
+                .font(.title2)
+                .sceneOverlayForegroundStyle(secondary: true)
         }
     }
 

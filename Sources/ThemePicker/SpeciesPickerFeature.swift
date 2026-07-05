@@ -128,17 +128,30 @@ public struct SpeciesPickerView: View {
 
     @Bindable var store: StoreOf<SpeciesPickerFeature>
 
+    /// Observed here and threaded into the water background so its ambient
+    /// particle layer honors Reduce Motion. Render-side only — the backdrop is
+    /// decorative, so there's no reducer surface for it.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     public init(store: StoreOf<SpeciesPickerFeature>) {
         self.store = store
     }
 
     public var body: some View {
+        // The scene chosen earlier in the flow — rides along in this step's
+        // state, and drives both the backdrop and the over-water text color.
         ScrollView {
             SpeciesPickerScreenContent(store: store)
         }
-        .background(.background)
-        .navigationTitle(Text("ThemePicker.Step.Species.Title", bundle: .module))
-        .navigationBarTitleDisplayMode(.large)
+        .background {
+            NewTankFlowBackground(journey: store.journey, reduceMotion: reduceMotion)
+        }
+        // Title lives in the content (below) as a `sceneOverlayForegroundStyle`
+        // Text — the large nav title can't be recolored over the water. The bar
+        // keeps just the back chevron.
+        .navigationBarTitleDisplayMode(.inline)
+        .sceneOverlayNavigationBarStyle()
+        .sceneOverlayBackdrop(journeyID: store.journey.id)
         .onLoad { store.send(.onLoad) }
     }
 }
@@ -158,12 +171,22 @@ struct SpeciesPickerScreenContent: View {
     }
 
     private var header: some View {
-        Text("ThemePicker.Step.Species.Subtitle", bundle: .module)
-            .font(.body)
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
+        // Screen title moved out of the nav bar so it runs through
+        // `sceneOverlayForegroundStyle` (the large nav title couldn't be
+        // recolored over the water).
+        VStack(spacing: 12) {
+            Text("ThemePicker.Step.Species.Title", bundle: .module)
+                .font(.largeTitle.bold())
+                .sceneOverlayForegroundStyle()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            Text("ThemePicker.Step.Species.Subtitle", bundle: .module)
+                .font(.body)
+                .sceneOverlayForegroundStyle(secondary: true)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+        }
     }
 
     private var speciesList: some View {
@@ -179,15 +202,14 @@ struct SpeciesPickerScreenContent: View {
     }
 
     private var continueButton: some View {
+        // Translucent clear-glass CTA over the water (the style owns the
+        // font / width / padding / white label).
         Button {
             store.send(.continueTapped)
         } label: {
             Text("ThemePicker.CTA.SpeciesContinue", bundle: .module)
-                .font(.headline)
-                .frame(maxWidth: .infinity)
         }
-        .glassProminentButtonStyle()
-        .controlSize(.large)
+        .glassButtonStyle()
         .disabled(!store.canContinue)
         .accessibilityIdentifier(AccessibilityID.CreateTank.speciesContinue)
     }
@@ -210,10 +232,10 @@ private struct SpeciesCell: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: species.displayName)
                         .font(.headline)
-                        .foregroundStyle(.primary)
+                        .sceneOverlayForegroundStyle()
                     Text(species.scientificName)
                         .font(.subheadline.italic())
-                        .foregroundStyle(.secondary)
+                        .sceneOverlayForegroundStyle(secondary: true)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -222,17 +244,27 @@ private struct SpeciesCell: View {
                 // vertically centered against the whole card. The scientific-name
                 // line's `maxWidth: .infinity` keeps the text column filling the
                 // width, pushing this to the trailing edge; the HStack's default
-                // `.center` alignment centers it.
-                Image(systemName: isSelected ? "circle.inset.filled" : "circle")
-                    .font(.title2)
-                    .foregroundStyle(isSelected ? Color.accentColor : .secondary)
-                    .accessibilityHidden(true)
+                // `.center` alignment centers it. Unselected adapts to the scene
+                // like the over-water text (white over dark scenes, dark over the
+                // bright ones); selected stays the accent tint.
+                Group {
+                    if isSelected {
+                        Image(systemName: "circle.inset.filled")
+                            .foregroundStyle(Color.accentColor)
+                    } else {
+                        Image(systemName: "circle")
+                            .sceneOverlayForegroundStyle(secondary: true)
+                    }
+                }
+                .font(.title2)
+                .accessibilityHidden(true)
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Liquid Glass card (iOS 26) — the selection stroke overlay below
-            // still marks the chosen species.
-            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true)
+            // Translucent clear Liquid Glass (iOS 26) over the water — matches
+            // the tank's bars/pills so the scene reads through the card; the
+            // selection stroke overlay below still marks the chosen species.
+            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true, clear: true)
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(

@@ -136,17 +136,37 @@ public struct ThemePickerView: View {
 
     @Bindable var store: StoreOf<ThemePickerFeature>
 
+    /// Observed here and threaded into the water background so its ambient
+    /// particle layer honors Reduce Motion. Render-side only — the backdrop is
+    /// decorative, so there's no reducer surface for it.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     public init(store: StoreOf<ThemePickerFeature>) {
         self.store = store
     }
 
     public var body: some View {
-        ScrollView {
+        // The theme's chosen scene (Freshwater → freshwater-drift, Tropical Reef
+        // → tropical-reef-swim, Deep Sea → deep-sea-descent), resolved once and
+        // used for both the backdrop and the over-water text-color decision, so
+        // tapping a theme swaps the water AND re-tints the chrome live.
+        let journey = NewTankFlowScene.journey(forTheme: store.selectedTheme)
+        return ScrollView {
             ThemePickerScreenContent(store: store)
         }
-        .background(.background)
-        .navigationTitle(Text("ThemePicker.Title", bundle: .module))
-        .navigationBarTitleDisplayMode(.large)
+        .background {
+            NewTankFlowBackground(journey: journey, reduceMotion: reduceMotion)
+        }
+        // No nav large title: `toolbarColorScheme` doesn't recolor the large
+        // title over the water (it stays black), so the screen title lives in
+        // the content below as a `sceneOverlayForegroundStyle` Text. The bar
+        // keeps just the back chevron, whose color the nav-style modifier does
+        // control.
+        .navigationBarTitleDisplayMode(.inline)
+        .sceneOverlayNavigationBarStyle()
+        // Outside the nav-style modifier so the chevron reads the same backdrop
+        // as the content.
+        .sceneOverlayBackdrop(journeyID: journey.id)
         .onLoad { store.send(.onLoad) }
     }
 }
@@ -166,12 +186,22 @@ struct ThemePickerScreenContent: View {
     }
 
     private var header: some View {
-        Text("ThemePicker.Subtitle", bundle: .module)
-            .font(.body)
-            .foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
+        // Screen title moved out of the nav bar so it runs through
+        // `sceneOverlayForegroundStyle` (white over dark scenes, dark over the
+        // bright ones) — the large nav title couldn't be recolored over the water.
+        VStack(spacing: 12) {
+            Text("ThemePicker.Title", bundle: .module)
+                .font(.largeTitle.bold())
+                .sceneOverlayForegroundStyle()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            Text("ThemePicker.Subtitle", bundle: .module)
+                .font(.body)
+                .sceneOverlayForegroundStyle(secondary: true)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+        }
     }
 
     private var themeList: some View {
@@ -188,15 +218,15 @@ struct ThemePickerScreenContent: View {
     }
 
     private var continueButton: some View {
+        // Translucent clear-glass CTA over the water (the style owns the
+        // font / width / padding / white label), matching the tank bars and the
+        // completed-tank / onboarding CTAs.
         Button {
             store.send(.continueTapped)
         } label: {
             Text("ThemePicker.CTA.Continue", bundle: .module)
-                .font(.headline)
-                .frame(maxWidth: .infinity)
         }
-        .glassProminentButtonStyle()
-        .controlSize(.large)
+        .glassButtonStyle()
         .disabled(!store.canContinue)
         .accessibilityIdentifier(AccessibilityID.CreateTank.themeContinue)
     }
@@ -224,10 +254,10 @@ private struct ThemeCell: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(nameKey, bundle: .module)
                         .font(.headline)
-                        .foregroundStyle(.primary)
+                        .sceneOverlayForegroundStyle()
                     Text(subtitleKey, bundle: .module)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .sceneOverlayForegroundStyle(secondary: true)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if isLocked {
@@ -248,9 +278,10 @@ private struct ThemeCell: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Liquid Glass card (iOS 26) — the selection stroke overlay below
-            // still marks the chosen theme.
-            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true)
+            // Translucent clear Liquid Glass (iOS 26) over the water — matches
+            // the tank's bars/pills so the scene reads through the card; the
+            // selection stroke overlay below still marks the chosen theme.
+            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true, clear: true)
             .overlay {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(strokeColor, lineWidth: strokeWidth)
@@ -280,10 +311,16 @@ private struct ThemeCell: View {
             Image(systemName: "lock.fill")
                 .font(.title3)
                 .foregroundStyle(.tint)
-        } else {
-            Image(systemName: isSelected ? "circle.inset.filled" : "circle")
+        } else if isSelected {
+            Image(systemName: "circle.inset.filled")
                 .font(.title2)
-                .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                .foregroundStyle(Color.accentColor)
+        } else {
+            // Unselected radio adapts to the scene like the over-water text —
+            // white over the dark scenes, dark over the bright ones.
+            Image(systemName: "circle")
+                .font(.title2)
+                .sceneOverlayForegroundStyle(secondary: true)
         }
     }
 

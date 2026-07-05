@@ -119,17 +119,30 @@ public struct CreatureNamingView: View {
 
     @Bindable var store: StoreOf<CreatureNamingFeature>
 
+    /// Observed here and threaded into the water background so its ambient
+    /// particle layer honors Reduce Motion. Render-side only — the backdrop is
+    /// decorative, so there's no reducer surface for it.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     public init(store: StoreOf<CreatureNamingFeature>) {
         self.store = store
     }
 
     public var body: some View {
+        // The scene chosen earlier in the flow — rides along in this step's
+        // state, and drives both the backdrop and the over-water text color.
         ScrollView {
             CreatureNamingScreenContent(store: store)
         }
-        .background(.background)
-        .navigationTitle(Text("ThemePicker.Step.Naming.Title", bundle: .module))
-        .navigationBarTitleDisplayMode(.large)
+        .background {
+            NewTankFlowBackground(journey: store.journey, reduceMotion: reduceMotion)
+        }
+        // Title lives in the content (below) as a `sceneOverlayForegroundStyle`
+        // Text — the large nav title can't be recolored over the water. The bar
+        // keeps just the back chevron.
+        .navigationBarTitleDisplayMode(.inline)
+        .sceneOverlayNavigationBarStyle()
+        .sceneOverlayBackdrop(journeyID: store.journey.id)
         .onLoad { store.send(.onLoad) }
     }
 }
@@ -143,6 +156,7 @@ struct CreatureNamingScreenContent: View {
 
     var body: some View {
         VStack(spacing: 28) {
+            title
             header
             nameField
             confirmButton
@@ -164,15 +178,26 @@ struct CreatureNamingScreenContent: View {
         }
     }
 
+    // Screen title moved out of the nav bar so it runs through
+    // `sceneOverlayForegroundStyle` (the large nav title couldn't be recolored
+    // over the water).
+    private var title: some View {
+        Text("ThemePicker.Step.Naming.Title", bundle: .module)
+            .font(.largeTitle.bold())
+            .sceneOverlayForegroundStyle()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+
     private var header: some View {
         VStack(spacing: 16) {
             creatureImage
             Text(store.species.scientificName)
                 .font(.subheadline.italic())
-                .foregroundStyle(.secondary)
+                .sceneOverlayForegroundStyle(secondary: true)
             Text("ThemePicker.Step.Naming.Subtitle", bundle: .module)
                 .font(.body)
-                .foregroundStyle(.secondary)
+                .sceneOverlayForegroundStyle(secondary: true)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -215,15 +240,14 @@ struct CreatureNamingScreenContent: View {
     }
 
     private var confirmButton: some View {
+        // Translucent clear-glass CTA over the water (the style owns the
+        // font / width / padding / white label).
         Button {
             store.send(.confirmTapped)
         } label: {
             Text("ThemePicker.CTA.Confirm", bundle: .module)
-                .font(.headline)
-                .frame(maxWidth: .infinity)
         }
-        .glassProminentButtonStyle()
-        .controlSize(.large)
+        .glassButtonStyle()
         .disabled(!store.canConfirm)
         .accessibilityIdentifier(AccessibilityID.CreateTank.nameConfirm)
     }

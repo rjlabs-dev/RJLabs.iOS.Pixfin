@@ -58,6 +58,20 @@ public struct GlassButtonStyle: ButtonStyle {
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
+        // Wrapped in a `View` so it can read `@Environment(\.isEnabled)` — a
+        // `ButtonStyle` can't hold `@Environment` directly, and a custom style
+        // (unlike `.borderedProminent`) gets NO automatic disabled dimming, so
+        // a `.disabled(...)` button would otherwise render fully lit.
+        GlassButtonStyleBody(configuration: configuration)
+    }
+}
+
+private struct GlassButtonStyleBody: View {
+
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
         configuration.label
             .font(.headline)
             .sceneOverlayForegroundStyle()
@@ -67,6 +81,9 @@ public struct GlassButtonStyle: ButtonStyle {
             // The glass fill provides no hit region — make the whole capsule
             // tappable (the Liquid Glass hit-testing gotcha).
             .contentShape(Capsule())
+            // Disabled reads as inert; enabled resting stays at 1.0 so
+            // enabled-state snapshots don't move. Subtle press feedback too.
+            .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.4)
     }
 }
 
@@ -110,26 +127,102 @@ private struct GlassSurfaceModifier<S: Shape>: ViewModifier {
     }
 }
 
+// MARK: - Which scene the over-water chrome sits on
+
+private struct SceneOverlayBrightInLightKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+public extension EnvironmentValues {
+    /// Whether the scene behind over-water chrome is **bright in Light mode**
+    /// (its gradient is near-white at the top in Light appearance). When it is,
+    /// `sceneOverlayForegroundStyle` / `sceneOverlayNavigationBarStyle` render
+    /// **dark** text in Light mode instead of white — every scene is dark enough
+    /// for white in Dark mode. Set per screen via `sceneOverlayBackdrop(journeyID:)`.
+    /// Default `false` keeps the always-white behavior, so the tank (which darkens
+    /// its water behind chrome with legibility scrims, not this flag) is unchanged.
+    var sceneOverlayBackdropIsBrightInLight: Bool {
+        get { self[SceneOverlayBrightInLightKey.self] }
+        set { self[SceneOverlayBrightInLightKey.self] = newValue }
+    }
+}
+
+/// The single place that decides which journey scenes are **bright in Light
+/// mode**, so over-water text/chrome flips to dark there. The four below use
+/// light gradients (freshwater / turquoise reef-swim / warm sunset); every other
+/// journey is a dark palette that reads white in both appearances. Kept next to
+/// the chrome helpers that consume it so the light/dark text decision lives in
+/// one spot. Ids are the stable, permanent journey ids.
+public enum SceneOverlay {
+    static let brightInLightJourneyIDs: Set<String> = [
+        "freshwater-drift",
+        "quiet-pond",
+        "tropical-reef-swim",
+        "sunset-reef",
+    ]
+
+    public static func isBrightInLightMode(journeyID: String) -> Bool {
+        brightInLightJourneyIDs.contains(journeyID)
+    }
+}
+
 // MARK: - Text/icon color over the tank scene (white on glass, adaptive on the fallback)
 
 private struct SceneOverlayForegroundModifier: ViewModifier {
     let secondary: Bool
     @Environment(\.pixfinGlassEnabled) private var glassEnabled
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.sceneOverlayBackdropIsBrightInLight) private var brightInLight
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        switch (glassEnabled && !reduceTransparency, secondary) {
-        // Over live glass the backdrop is the dark-ish tank water, so fixed
-        // white reads regardless of the system light/dark setting.
-        case (true, false):  content.foregroundStyle(.white)
-        case (true, true):   content.foregroundStyle(.white.opacity(0.75))
-        // The opaque fallback panel (Reduce Transparency / snapshots) is a light
-        // `.secondarySystemBackground`, where white would vanish — pair it with
-        // the adaptive semantic colors instead.
-        case (false, false): content.foregroundStyle(.primary)
-        case (false, true):  content.foregroundStyle(.secondary)
+        let live = glassEnabled && !reduceTransparency
+        // Dark (adaptive semantic) text when the opaque fallback is showing
+        // (snapshots / Reduce Transparency → a light panel), OR when live glass
+        // sits over a scene that's bright in Light mode while in Light mode.
+        // Otherwise white: Dark mode (every scene is dark), or a dark scene in
+        // Light mode.
+        let useDark = !live || (colorScheme == .light && brightInLight)
+        switch (useDark, secondary) {
+        case (true, false):  content.foregroundStyle(.primary)
+        case (true, true):   content.foregroundStyle(.secondary)
+        case (false, false): content.foregroundStyle(.white)
+        case (false, true):  content.foregroundStyle(.white.opacity(0.75))
         }
+    }
+}
+
+// MARK: - Navigation-bar chrome over the tank scene
+
+private struct SceneOverlayNavigationBarModifier: ViewModifier {
+    @Environment(\.pixfinGlassEnabled) private var glassEnabled
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.sceneOverlayBackdropIsBrightInLight) private var brightInLight
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        // `toolbarColorScheme(_:for: .navigationBar)` is iOS/iPadOS — the watch
+        // never puts a picker over the water, so no-op there to keep SharedUI
+        // compiling for the watch target.
+        #if os(iOS)
+        let live = glassEnabled && !reduceTransparency
+        // Same rule as `sceneOverlayForegroundStyle`, applied to the large title
+        // + back chevron: force white over the water, EXCEPT in Light mode over a
+        // scene that's bright in Light mode — there the default adaptive chrome
+        // (dark title) reads and white would wash out.
+        if live && !(colorScheme == .light && brightInLight) {
+            content.toolbarColorScheme(.dark, for: .navigationBar)
+        } else {
+            // Default adaptive chrome: a dark title in Light mode (correct over
+            // the bright scene AND the opaque snapshot / Reduce-Transparency
+            // panel), white in Dark mode.
+            content
+        }
+        #else
+        content
+        #endif
     }
 }
 
@@ -139,6 +232,28 @@ public extension View {
     /// Drop-in for `.buttonStyle(.glassProminent)`.
     func glassProminentButtonStyle() -> some View {
         modifier(GlassProminentButtonStyleModifier())
+    }
+
+    /// Renders navigation-bar chrome (large title + system back chevron) white
+    /// over the water scene, matching `sceneOverlayForegroundStyle` — including
+    /// its Light-mode-over-a-bright-scene exception (dark title there). Falls back
+    /// to the default adaptive chrome under Reduce Transparency / snapshots.
+    /// iOS-only; a no-op on watchOS.
+    func sceneOverlayNavigationBarStyle() -> some View {
+        modifier(SceneOverlayNavigationBarModifier())
+    }
+
+    /// Declares the scene (by journey id) behind this subtree's over-water
+    /// chrome, so descendant `sceneOverlayForegroundStyle` /
+    /// `sceneOverlayNavigationBarStyle` pick **dark** text in Light mode for the
+    /// bright scenes (freshwater / pond / reef-swim / sunset) and **white**
+    /// otherwise. Apply on the screen root, OUTSIDE `sceneOverlayNavigationBarStyle()`
+    /// so the title reads the same value the content does.
+    func sceneOverlayBackdrop(journeyID: String) -> some View {
+        environment(
+            \.sceneOverlayBackdropIsBrightInLight,
+            SceneOverlay.isBrightInLightMode(journeyID: journeyID)
+        )
     }
 
     /// Full-width translucent Liquid Glass capsule CTA — the tank "Start a new
