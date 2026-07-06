@@ -5,6 +5,7 @@ import Foundation
 import Models
 import SharedUI
 import SwiftUI
+import TankBackground
 
 @Reducer
 public struct PaywallFeature {
@@ -341,7 +342,11 @@ public struct PaywallView: View {
             ScrollView {
                 PaywallScreenContent(store: store)
             }
-            .background(.background)
+            .background(PaywallBackdrop())
+            // The reef scene is bright in Light mode, so declare it: the over-water
+            // glass CTA's label flips to dark in Light mode (and stays white in Dark)
+            // instead of washing out on the pale turquoise.
+            .sceneOverlayBackdrop(brightInLightMode: true)
             .accessibilityIdentifier(AccessibilityID.Paywall.root)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -382,6 +387,10 @@ public struct PaywallView: View {
 struct PaywallScreenContent: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
+
+    // Drives the pay button's attention pulse; freezes it to a static ring under
+    // Reduce Motion. View-only, so read the environment here directly.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 28) {
@@ -578,16 +587,24 @@ struct PaywallScreenContent: View {
         }
     }
 
+    /// Warm rim for the subscribe CTA — the default `.subtle` accent-blue rim sits
+    /// too close to the cool turquoise reef and washes out, so re-hue it warm to pop
+    /// (a complementary contrast that also echoes the reef's coral / clownfish
+    /// palette). Same soft shape as `.subtle`, just a warmer, slightly brighter rim.
+    private static let subscribePulse = AttentionPulseStyle(
+        color: .orange,
+        peakOpacity: 1.0
+    )
+
     private var primaryAction: some View {
         Button {
             store.send(.subscribeTapped)
         } label: {
+            // Bare Text — glassButtonStyle owns the font / width / padding / label color.
             Text(primaryCTAKey, bundle: .module)
-                .font(.headline)
-                .frame(maxWidth: .infinity)
         }
-        .glassProminentButtonStyle()
-        .controlSize(.large)
+        .glassButtonStyle()
+        .attentionPulse(reduceMotion: reduceMotion, style: Self.subscribePulse)
         .disabled(store.isLoading || store.isRestoring)
         .accessibilityIdentifier(AccessibilityID.Paywall.subscribe)
     }
@@ -616,7 +633,9 @@ struct PaywallScreenContent: View {
     private var disclosure: some View {
         Text(disclosureKey, bundle: .module)
             .font(.caption2)
-            .foregroundStyle(.tertiary)
+            // Match the Restore Purchases label (.secondary); .tertiary washes out
+            // over the reef backdrop.
+            .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 8)
@@ -658,6 +677,61 @@ struct PaywallScreenContent: View {
 }
 
 // MARK: - Subviews
+
+/// Soft depth wash behind the whole paywall. The paywall is the one screen
+/// deliberately *not* over the live water scene, so this is a lightweight bespoke
+/// backdrop in the same spirit as `PaywallJourneyScene`: an opaque system-background
+/// floor with a gentle reef-tinted glow up top that fades out before the dense
+/// comparison + legal copy. It stays light enough that the existing dark/white
+/// content text reads unchanged in both appearances, and it gives the glass cards
+/// near the top some color to refract — so they read as glass rather than flat
+/// panels over plain white. Applied at the `PaywallView` level (behind the
+/// `ScrollView`), so it's pinned to the viewport and the content scrolls over it,
+/// exactly like a system sheet's fixed backdrop.
+private struct PaywallBackdrop: View {
+
+    // Respect Reduce Motion: TankBackgroundView freezes its bubble drift + parallax
+    // when this is set. View-only animation input, so read it here directly.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The Tropical Reef Swim journey scene (turquoise gradient + rising bubble
+    /// particles), resolved once from the bundled catalog — pure in-app data, the
+    /// same way the gallery strip resolves its showcase species.
+    private static let reefSwim = BundledJourneyRepository().defaultJourney(for: .tropicalReef)
+
+    var body: some View {
+        ZStack {
+            // Opaque floor — nothing behind the sheet ever bleeds through, so the
+            // dense comparison text + legal fine print stay fully legible. Same
+            // `.background` ShapeStyle the paywall used before.
+            Rectangle().fill(.background)
+
+            // The live reef-swim scene (turquoise gradient + swimming bubbles),
+            // full-screen behind the sheet. The mask holds its alpha below 1
+            // everywhere — richest behind the hero, eased (but still present) over
+            // the dense content — so the bright turquoise never overwhelms the text:
+            // the glass cards frost the scene beneath them, and the bare hero /
+            // section / legal text stays legible over the knocked-back wash.
+            // progress 0.6 matches onboarding / the new-tank pickers (mid-intensity
+            // bubbles). Tune the stops to taste (raise all three toward 1 for a
+            // fully uniform, more immersive fill).
+            TankBackgroundView(journey: Self.reefSwim, progress: 0.6, reduceMotion: reduceMotion)
+                .mask(
+                    LinearGradient(
+                        stops: [
+                            .init(color: .white.opacity(0.72), location: 0.0),
+                            .init(color: .white.opacity(0.45), location: 0.30),
+                            .init(color: .white.opacity(0.32), location: 1.0),
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+}
 
 private enum PaywallTileContent {
     /// A grid of creature hero sprites (species roster 2×2, unlimited gallery 3×3).
