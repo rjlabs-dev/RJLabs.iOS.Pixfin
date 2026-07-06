@@ -242,7 +242,13 @@ extension TankFeatureSnapshotTests {
             $0.ambientAudioService  = InertAmbientAudioService()
             $0.soundEffectService   = InertSoundEffectService()
             $0.speciesRepository    = UnimplementedSpeciesRepository()
-            $0.journeyRepository    = UnimplementedJourneyRepository()
+            // The active/completed render resolves the tank's journey for the
+            // simulation via `pushSimulationInputs` (runs after every action), so
+            // this must be the live catalog — Unimplemented records a spurious
+            // "should not be called" issue. Matches the reducer tests' setup; the
+            // resolved journey only feeds the placeholder-rendered scene, so no
+            // baseline changes.
+            $0.journeyRepository    = BundledJourneyRepository()
             $0.analyticsService     = InertAnalyticsService()
         } operation: {
             Store(initialState: state) { TankFeature() }
