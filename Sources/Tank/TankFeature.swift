@@ -1570,6 +1570,7 @@ struct CompletedTankScreenContent<Scene: View>: View {
             Text("Tank.Completion.CTA.StartNew", bundle: .module)
         }
         .glassButtonStyle()
+        .attentionPulse(reduceMotion: store.reduceMotion, style: .prominent)
         .accessibilityIdentifier(AccessibilityID.Tank.startNewTank)
     }
 }
