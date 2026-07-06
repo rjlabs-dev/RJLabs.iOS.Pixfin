@@ -3,10 +3,9 @@ import SwiftUI
 // MARK: - Attention pulse (the celebration rim, reused as a "tap me" cue)
 
 /// The look of an ``View/attentionPulse(reduceMotion:style:)`` ring — color,
-/// weight, spread, and how bright it breathes. Configurable so the same cue can
-/// be a soft accent rim on a quiet screen or a bright glowing rim on a
-/// celebratory one. Two presets cover the app's cases; build a custom value for
-/// anything else.
+/// weight, spread, how bright it breathes, and how far it scales between its
+/// hidden-at-rest and bloomed-out states. The app ships one standard preset,
+/// ``ping``; build a custom value for anything else.
 public struct AttentionPulseStyle: Equatable, Sendable {
 
     /// Ring color. Defaults to the app accent (matching a `.tint` foreground).
@@ -27,6 +26,15 @@ public struct AttentionPulseStyle: Equatable, Sendable {
     /// glows over dark media (the celebration water); `.normal` is a flat rim.
     public var blendMode: BlendMode
 
+    /// Scale at the dim/resting end of the breath. `< 1` shrinks the ring *inside*
+    /// the control silhouette so it hides behind it (pair with a low `restingOpacity`
+    /// for a "ping out from behind the button" effect); `1` keeps it concentric at the
+    /// spread-outside edge (always covering — the tank CTAs).
+    public var restScale: CGFloat
+    /// Scale at the bright/exposed end of the breath — how far the halo blooms out
+    /// past the control edge.
+    public var peakScale: CGFloat
+
     public init(
         color: Color = .accentColor,
         lineWidth: CGFloat = 4,
@@ -35,7 +43,9 @@ public struct AttentionPulseStyle: Equatable, Sendable {
         restingOpacity: Double = 0.45,
         peakOpacity: Double = 0.9,
         staticOpacity: Double = 0.55,
-        blendMode: BlendMode = .normal
+        blendMode: BlendMode = .normal,
+        restScale: CGFloat = 1.0,
+        peakScale: CGFloat = 1.06
     ) {
         self.color = color
         self.lineWidth = lineWidth
@@ -45,24 +55,28 @@ public struct AttentionPulseStyle: Equatable, Sendable {
         self.peakOpacity = peakOpacity
         self.staticOpacity = staticOpacity
         self.blendMode = blendMode
+        self.restScale = restScale
+        self.peakScale = peakScale
     }
 
-    /// Soft accent rim for a quiet screen (the empty-tank CTA).
-    public static let subtle = AttentionPulseStyle()
-
-    /// Brighter, wider, additively-glowing rim for a celebratory / high-emphasis
-    /// surface (the tank-completion "Start a new tank" CTA). White + `.screen`
-    /// so it reads over the dark completion water, where the accent-blue subtle
-    /// rim washes out.
-    public static let prominent = AttentionPulseStyle(
-        color: .white,
+    /// The standard attention cue used by every CTA in the app — a "ping": the ring
+    /// shrinks behind the button and fades to nothing at rest, then blooms into a full
+    /// glowing halo past the rounded ends. Green reads as a "go / proceed" cue for the
+    /// start / subscribe CTAs; `.normal` blend. Its hue sits closer to the cyan water
+    /// scenes than a complementary color would, so the shrink-and-bloom *motion* does
+    /// most of the attention-drawing. Reduce Motion collapses the breath to a static
+    /// visible rim (`staticOpacity`).
+    public static let ping = AttentionPulseStyle(
+        color: .green,
         lineWidth: 6,
         spread: 10,
-        blur: 9,
-        restingOpacity: 0.6,
+        blur: 10,
+        restingOpacity: 0.0,
         peakOpacity: 1.0,
-        staticOpacity: 0.75,
-        blendMode: .screen
+        staticOpacity: 0.7,
+        blendMode: .normal,
+        restScale: 0.7,
+        peakScale: 1.10
     )
 }
 
@@ -72,7 +86,7 @@ public struct AttentionPulseStyle: Equatable, Sendable {
 /// `.background` so it adds no hit region, and never intercepts taps.
 ///
 /// The motion is the same idiom the celebration aura uses — a single
-/// `.easeInOut(duration: 1.9).repeatForever(autoreverses: true)` breath on scale
+/// `.easeInOut(duration: 2.3).repeatForever(autoreverses: true)` breath on scale
 /// and opacity — frozen to a static rim under Reduce Motion (which also makes it
 /// deterministic in the offscreen snapshot path). Appearance is driven by
 /// ``AttentionPulseStyle``.
@@ -90,7 +104,12 @@ private struct AttentionPulseModifier<RingShape: Shape>: ViewModifier {
                 .stroke(style.color, lineWidth: style.lineWidth)
                 .padding(-style.spread)                 // sit outside the control edge
                 .blur(radius: style.blur)
-                .scaleEffect(reduceMotion ? 1.0 : (animating ? 1.06 : 0.94))
+                // Reduce Motion shows a static, covering rim (scale 1.0 = concentric,
+                // `spread` outside). Otherwise breathe between the style's rest and peak
+                // scales: a `restScale` below 1 tucks the ring inside the control
+                // silhouette (hidden behind it) so it pings outward into a full halo,
+                // while a `restScale` of 1 keeps it always covering (the tank CTAs).
+                .scaleEffect(reduceMotion ? 1.0 : (animating ? style.peakScale : style.restScale))
                 .opacity(
                     reduceMotion
                         ? style.staticOpacity
@@ -102,7 +121,7 @@ private struct AttentionPulseModifier<RingShape: Shape>: ViewModifier {
                 .onAppear {
                     guard !reduceMotion else { return }
                     withAnimation(
-                        .easeInOut(duration: 1.9).repeatForever(autoreverses: true)
+                        .easeInOut(duration: 2.3).repeatForever(autoreverses: true)
                     ) {
                         animating = true
                     }
@@ -114,15 +133,13 @@ private struct AttentionPulseModifier<RingShape: Shape>: ViewModifier {
 public extension View {
 
     /// Draws a breathing ring behind this view to draw attention to it (e.g. a
-    /// primary CTA on an otherwise-quiet screen), using a `Capsule` silhouette to
-    /// match a prominent / glass button. Pass the current Reduce Motion flag;
-    /// under it the ring renders as a static rim instead of pulsing. Pass a
-    /// `style` to change the ring's color / weight / brightness (default
-    /// ``AttentionPulseStyle/subtle``; use ``AttentionPulseStyle/prominent`` for
-    /// a bright glow over dark media).
+    /// primary CTA), using a `Capsule` silhouette to match a prominent / glass
+    /// button. Pass the current Reduce Motion flag; under it the ring renders as a
+    /// static rim instead of pulsing. Defaults to the app-standard
+    /// ``AttentionPulseStyle/ping``; pass a custom `style` for a different look.
     func attentionPulse(
         reduceMotion: Bool,
-        style: AttentionPulseStyle = .subtle
+        style: AttentionPulseStyle = .ping
     ) -> some View {
         attentionPulse(reduceMotion: reduceMotion, in: Capsule(), style: style)
     }
@@ -132,7 +149,7 @@ public extension View {
     func attentionPulse(
         reduceMotion: Bool,
         in shape: some Shape,
-        style: AttentionPulseStyle = .subtle
+        style: AttentionPulseStyle = .ping
     ) -> some View {
         modifier(AttentionPulseModifier(reduceMotion: reduceMotion, ringShape: shape, style: style))
     }

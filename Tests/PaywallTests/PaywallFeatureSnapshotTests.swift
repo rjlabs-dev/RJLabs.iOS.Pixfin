@@ -26,7 +26,12 @@ struct PaywallFeatureSnapshotTests {
                     reducer: { PaywallFeature() }
                 )
             }
-            let view = PaywallScreenContent(store: store)
+            // reduceMotion: true freezes the subscribe CTA's attention pulse to its
+            // deterministic static rim — the repeatForever breath has no stable
+            // offscreen frame, and .ping's rest state is invisible (restingOpacity 0,
+            // shrunk behind the button). Injected as a value because the
+            // accessibilityReduceMotion environment key is read-only. Mirrors the Tank suite.
+            let view = PaywallScreenContent(store: store, reduceMotion: true)
                 .frame(width: device.width)
                 .background(.background)
                 .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()

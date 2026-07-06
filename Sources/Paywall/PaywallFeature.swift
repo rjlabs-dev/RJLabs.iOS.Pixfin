@@ -332,6 +332,11 @@ extension PaywallFeature {
 public struct PaywallView: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
+    // Observed once here and passed down to PaywallScreenContent. The
+    // accessibilityReduceMotion environment value is read-only, so passing it as a
+    // value (rather than having the child read the environment) is what lets snapshot
+    // tests inject it — mirrors EmptyStateView.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(store: StoreOf<PaywallFeature>) {
         self.store = store
@@ -340,7 +345,7 @@ public struct PaywallView: View {
     public var body: some View {
         NavigationStack {
             ScrollView {
-                PaywallScreenContent(store: store)
+                PaywallScreenContent(store: store, reduceMotion: reduceMotion)
             }
             .background(PaywallBackdrop())
             // The reef scene is bright in Light mode, so declare it: the over-water
@@ -389,8 +394,10 @@ struct PaywallScreenContent: View {
     @Bindable var store: StoreOf<PaywallFeature>
 
     // Drives the pay button's attention pulse; freezes it to a static ring under
-    // Reduce Motion. View-only, so read the environment here directly.
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    // Reduce Motion. Received as a value from PaywallView (which observes the
+    // environment) rather than read here, so snapshot tests can inject it — the
+    // accessibilityReduceMotion environment value is read-only and can't be overridden.
+    let reduceMotion: Bool
 
     var body: some View {
         VStack(spacing: 28) {
@@ -587,15 +594,6 @@ struct PaywallScreenContent: View {
         }
     }
 
-    /// Warm rim for the subscribe CTA — the default `.subtle` accent-blue rim sits
-    /// too close to the cool turquoise reef and washes out, so re-hue it warm to pop
-    /// (a complementary contrast that also echoes the reef's coral / clownfish
-    /// palette). Same soft shape as `.subtle`, just a warmer, slightly brighter rim.
-    private static let subscribePulse = AttentionPulseStyle(
-        color: .orange,
-        peakOpacity: 1.0
-    )
-
     private var primaryAction: some View {
         Button {
             store.send(.subscribeTapped)
@@ -604,7 +602,7 @@ struct PaywallScreenContent: View {
             Text(primaryCTAKey, bundle: .module)
         }
         .glassButtonStyle()
-        .attentionPulse(reduceMotion: reduceMotion, style: Self.subscribePulse)
+        .attentionPulse(reduceMotion: reduceMotion)
         .disabled(store.isLoading || store.isRestoring)
         .accessibilityIdentifier(AccessibilityID.Paywall.subscribe)
     }
