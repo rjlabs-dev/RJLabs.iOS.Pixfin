@@ -316,6 +316,18 @@
         }
       }
     },
+    "Legal.Loading" : {
+      "comment" : "Accessibility label for the progress bar shown while a legal document page loads",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading page"
+          }
+        }
+      }
+    },
     "Legal.Privacy.Title" : {
       "comment" : "Navigation-bar title for the Privacy Policy screen",
       "extractionState" : "manual",

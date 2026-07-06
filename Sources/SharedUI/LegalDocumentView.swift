@@ -1,3 +1,4 @@
+import Foundation
 import SwiftUI
 #if os(iOS)
 import WebKit
@@ -48,6 +49,15 @@ public struct LegalDocumentView: View {
 
     let document: LegalDocument
 
+    #if os(iOS)
+    /// The observable web-content model (iOS 26 WebKit-for-SwiftUI). Driving the
+    /// `WebView` with an explicit `WebPage` — rather than `WebView(url:)` — is
+    /// what exposes `isLoading` / `estimatedProgress`, the state the top
+    /// progress bar reads. Loaded once via `.onLoad` so a re-appearance of the
+    /// same pushed screen doesn't reload the page.
+    @State private var page = WebPage()
+    #endif
+
     public init(document: LegalDocument) {
         self.document = document
     }
@@ -63,8 +73,23 @@ public struct LegalDocumentView: View {
     @ViewBuilder
     private var content: some View {
         #if os(iOS)
-        WebView(url: document.url)
+        WebView(page)
             .accessibilityIdentifier(AccessibilityID.Legal.root)
+            // A Safari-style determinate bar flush under the nav bar: it fills
+            // with `estimatedProgress` while the page loads, then fades out when
+            // loading completes. Overlaid (not stacked) so the web content never
+            // shifts as the bar appears/disappears.
+            .overlay(alignment: .top) {
+                if page.isLoading {
+                    ProgressView(value: page.estimatedProgress)
+                        .progressViewStyle(.linear)
+                        .animation(.linear(duration: 0.15), value: page.estimatedProgress)
+                        .transition(.opacity)
+                        .accessibilityLabel(Text("Legal.Loading", bundle: .module))
+                }
+            }
+            .animation(.default, value: page.isLoading)
+            .onLoad { _ = page.load(URLRequest(url: document.url)) }
         #else
         // `SharedUI` also compiles for watchOS, where WebKit's `WebView` is
         // unavailable. The legal screen is never presented there; this keeps the
