@@ -149,6 +149,7 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "Analytics",
+                "TankBackground",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],

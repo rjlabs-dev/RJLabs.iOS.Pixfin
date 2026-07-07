@@ -5,6 +5,7 @@ import Foundation
 import Models
 import SharedUI
 import SwiftUI
+import TankBackground
 
 @Reducer
 public struct EncyclopediaFeature {
@@ -158,10 +159,21 @@ public struct EncyclopediaView: View {
             EncyclopediaScreenContent(store: store)
                 .containerRelativeFrame(.horizontal)
         }
-        .background(.background)
+        // Ambient "Kelp Garden" backdrop behind the whole catalog. Mounted on the
+        // ScrollView (not the content) so it fills the viewport and stays put while
+        // the list scrolls over it. `sceneOverlayBackdrop(brightInLightMode:)` is
+        // applied outermost so both the scrolling content AND the navigation title
+        // read the same brightness signal — dark chrome in Light mode over the
+        // bright scene, white in Dark mode over the deep scene.
+        .background {
+            EncyclopediaBackground()
+                .ignoresSafeArea()
+        }
         .accessibilityIdentifier(AccessibilityID.Encyclopedia.root)
         .navigationTitle(Text("Encyclopedia.Title", bundle: .module))
         .navigationBarTitleDisplayMode(.large)
+        .sceneOverlayNavigationBarStyle()
+        .sceneOverlayBackdrop(brightInLightMode: true)
         .onLoad { store.send(.onLoad) }
     }
 }
@@ -185,6 +197,7 @@ struct EncyclopediaScreenContent: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(themeHeaderKey(for: theme), bundle: .module)
                 .font(.title3.bold())
+                .sceneOverlayForegroundStyle()
                 .accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -224,6 +237,51 @@ struct EncyclopediaScreenContent: View {
     }
 }
 
+// MARK: - Background
+
+/// The Encyclopedia's ambient "Kelp Garden" backdrop — a sunlit green water
+/// column (calm rising bubbles + a soft downwelling light shaft) that follows
+/// system luminance: pale sunlit jade in Light so dark captions read, deep kelp
+/// green in Dark so white captions read.
+///
+/// Deliberately none of the eight journeys and none of the other standalone
+/// scenes (Still Water aqua, Open Water blue). Green is the one hue the scene
+/// family lacks, and it reads as the naturalist / field-guide surface the
+/// encyclopedia is. Theme-neutral on purpose — the catalog lists species from
+/// every biome, so the backdrop belongs to none; the clear-glass species cards
+/// sit over it with the scene breathing through.
+///
+/// Store-less and render-only. There's no live "steps" metric here, so a low
+/// constant `progress` keeps the drift a gentle ambience rather than a journey
+/// current; Reduce Motion drops the current and clamps particle density inside
+/// `TankBackgroundView`. It observes `accessibilityReduceMotion` in the view and
+/// mutates no reducer state, so there's no unit/snapshot surface for the motion
+/// path — verify it manually with Reduce Motion toggled.
+struct EncyclopediaBackground: View {
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Kelp Garden gradient stops (top → bottom), Light + Dark variants in
+    /// SharedUI's asset catalog.
+    private static let palette: [Color] = (1...4).map {
+        Color("Scene.KelpGarden.Stop\($0)", bundle: .sharedUI)
+    }
+
+    var body: some View {
+        TankBackgroundView(
+            palette: Self.palette,
+            // Calm, slow rising bubbles — the same particle behaviour as the
+            // Gallery "Open Water" and empty-tank "Still Water" scenes.
+            particle: ParticleConfig(kind: .bubbles, intensity: 0.3, speed: 0.6),
+            // A soft downwelling shaft — dappled sunlight through the kelp.
+            lightRays: .twilight,
+            // Gentle ambient drift — no live "steps" metric, so a low constant.
+            progress: 0.45,
+            reduceMotion: reduceMotion
+        )
+    }
+}
+
 // MARK: - Species cell
 
 private struct SpeciesCell: View {
@@ -243,10 +301,10 @@ private struct SpeciesCell: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Name"))
                     .font(.headline)
-                    .foregroundStyle(.primary)
+                    .sceneOverlayForegroundStyle()
                 Text(verbatim: species.scientificName)
                     .font(.subheadline.italic())
-                    .foregroundStyle(.secondary)
+                    .sceneOverlayForegroundStyle(secondary: true)
                 ConservationBadge(status: species.conservationStatus)
                     .padding(.top, 2)
             }
@@ -254,15 +312,17 @@ private struct SpeciesCell: View {
 
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(.tertiary)
+                .sceneOverlayForegroundStyle(secondary: true)
                 .accessibilityHidden(true)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(.regularMaterial)
-        }
+        // Translucent clear Liquid Glass over the Kelp Garden scene — matches the
+        // "Choose a theme" cards + Gallery tiles. A glass fill is render-only, so
+        // the `.contentShape` restores a full-card hit region for the wrapping
+        // Button (without it only the drawn glyphs would tap).
+        .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true, clear: true)
+        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     @ViewBuilder
@@ -302,10 +362,10 @@ private struct LockedSectionCell: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(titleKey, bundle: .module)
                     .font(.headline)
-                    .foregroundStyle(.primary)
+                    .sceneOverlayForegroundStyle()
                 Text(subtitleKey, bundle: .module)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .sceneOverlayForegroundStyle(secondary: true)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -317,14 +377,15 @@ private struct LockedSectionCell: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(.regularMaterial)
-        }
+        // Same translucent clear glass as the species cells, with the accent hairline
+        // preserved as the "premium" cue. `.contentShape` restores the full-card hit
+        // region the render-only glass fill doesn't provide.
+        .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true, clear: true)
         .overlay {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(Color.accentColor.opacity(0.5), lineWidth: 1)
         }
+        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var titleKey: LocalizedStringKey {

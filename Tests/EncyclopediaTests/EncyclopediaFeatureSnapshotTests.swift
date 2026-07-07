@@ -31,6 +31,10 @@ struct EncyclopediaFeatureSnapshotTests {
                 .background(.background)
                 .preferredColorScheme(theme.colorScheme)
                 .environment(\.colorScheme, theme.colorScheme)
+                // The species + locked cells now use clear Liquid Glass, which
+                // can't render offscreen — swap it for the opaque fallback so the
+                // baseline captures layout/content, not the glass appearance.
+                .snapshotGlassDisabled()
 
             assertSnapshot(
                 of: view,
