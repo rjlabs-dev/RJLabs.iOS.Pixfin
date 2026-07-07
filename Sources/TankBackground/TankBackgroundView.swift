@@ -32,6 +32,7 @@ public struct TankBackgroundView: View {
     let lightRays: LightRays?
     let progress: Double
     let reduceMotion: Bool
+    let showsDepthLayer: Bool
 
     /// The primitive initializer — everything resolved by the caller.
     ///
@@ -46,13 +47,19 @@ public struct TankBackgroundView: View {
     ///     Screens with no live progress pass a constant.
     ///   - reduceMotion: When `true`, the particle layer clamps to a low
     ///     intensity ceiling and drops the step-driven flow current.
+    ///   - showsDepthLayer: When `true`, renders the procedural far-plane depth
+    ///     blobs (the large soft "bubble" the live tank draws behind its
+    ///     creature). Off by default — the active/completed tank already gets
+    ///     this from its creature scene, so only creature-less screens that want
+    ///     the depth cue (onboarding) opt in, and no screen doubles it.
     public init(
         palette: [Color],
         hueShiftDegrees: Double = 0,
         particle: ParticleConfig? = nil,
         lightRays: LightRays? = nil,
         progress: Double = 0,
-        reduceMotion: Bool = false
+        reduceMotion: Bool = false,
+        showsDepthLayer: Bool = false
     ) {
         self.palette = palette
         self.hueShiftDegrees = hueShiftDegrees
@@ -60,12 +67,22 @@ public struct TankBackgroundView: View {
         self.lightRays = lightRays
         self.progress = progress
         self.reduceMotion = reduceMotion
+        self.showsDepthLayer = showsDepthLayer
     }
 
     /// Snapshot seam — `false` (set via `snapshotTankParticlesDisabled()`) drops
     /// the Metal particle layer so offscreen captures render gradient (+ light
     /// rays) only. `true` everywhere in the app.
     @Environment(\.pixfinTankParticlesEnabled) private var particlesEnabled
+
+    /// Whether to draw the far-plane depth blobs. The caller opts in via
+    /// `showsDepthLayer`, but they're suppressed whenever the scene has light
+    /// rays: rays and the blobs both convey depth/atmosphere, and stacking both
+    /// reads busy (the crepuscular shafts are that scene's signature). So a
+    /// ray scene shows rays, a ray-less scene that opts in shows the blobs.
+    private var rendersDepthLayer: Bool {
+        showsDepthLayer && lightRays == nil
+    }
 
     public var body: some View {
         ZStack {
@@ -79,11 +96,16 @@ public struct TankBackgroundView: View {
                 LightRaysView(style: lightRays)
             }
             #if canImport(SpriteKit)
-            if let particle, particlesEnabled {
+            // Mount the SpriteKit layer when there's a particle field OR the
+            // far-plane depth blobs are wanted (or both). Both live behind the
+            // `particlesEnabled` snapshot seam, so offscreen captures render
+            // gradient (+ light rays) only — same as before.
+            if particlesEnabled, particle != nil || rendersDepthLayer {
                 TankParticleLayer(
                     config: particle,
                     progress: progress,
-                    reduceMotion: reduceMotion
+                    reduceMotion: reduceMotion,
+                    showsDepthLayer: rendersDepthLayer
                 )
             }
             #endif
@@ -215,7 +237,12 @@ public extension TankBackgroundView {
     /// a specific journey's backdrop, because 3 journeys override the theme
     /// palette (`tropical-reef-swim`, `moonlit-reef`, `marine-snow`), so the
     /// keyframe's own `gradientColorIDs` — not the theme stops — are correct.
-    init(journey: Journey, progress: Double = 0, reduceMotion: Bool = false) {
+    init(
+        journey: Journey,
+        progress: Double = 0,
+        reduceMotion: Bool = false,
+        showsDepthLayer: Bool = false
+    ) {
         let keyframe = journey.keyframe(atProgress: progress)
         self.init(
             palette: TankBackgroundView.resolvePalette(keyframe.gradientColorIDs),
@@ -223,7 +250,8 @@ public extension TankBackgroundView {
             particle: keyframe.particleConfig,
             lightRays: keyframe.lightRays,
             progress: progress,
-            reduceMotion: reduceMotion
+            reduceMotion: reduceMotion,
+            showsDepthLayer: showsDepthLayer
         )
     }
 
@@ -234,14 +262,20 @@ public extension TankBackgroundView {
     /// for the active/completed tank, which already holds the derived
     /// `activeKeyframe`, so the background renders pixel-identically to the old
     /// in-scene backdrop + ambient particle layer.
-    init(keyframe: Keyframe?, progress: Double = 0, reduceMotion: Bool = false) {
+    init(
+        keyframe: Keyframe?,
+        progress: Double = 0,
+        reduceMotion: Bool = false,
+        showsDepthLayer: Bool = false
+    ) {
         self.init(
             palette: TankBackgroundView.resolvePalette(keyframe?.gradientColorIDs ?? []),
             hueShiftDegrees: keyframe?.hueShiftDegrees ?? 0,
             particle: keyframe?.particleConfig,
             lightRays: keyframe?.lightRays,
             progress: progress,
-            reduceMotion: reduceMotion
+            reduceMotion: reduceMotion,
+            showsDepthLayer: showsDepthLayer
         )
     }
 
@@ -249,27 +283,29 @@ public extension TankBackgroundView {
     /// — the calm starting scene for that biome. Uses the bundled catalog so
     /// the palette/particle exactly match the default journey the tank flow
     /// would seed for the theme (no duplicated catalog data).
-    init(theme: SpeciesTheme, reduceMotion: Bool = false) {
+    init(theme: SpeciesTheme, reduceMotion: Bool = false, showsDepthLayer: Bool = false) {
         self.init(
             journey: BundledJourneyRepository().defaultJourney(for: theme),
             progress: 0,
-            reduceMotion: reduceMotion
+            reduceMotion: reduceMotion,
+            showsDepthLayer: showsDepthLayer
         )
     }
 
     /// Optional-theme convenience for screens where the theme isn't chosen yet
     /// (e.g. a theme picker before the first tap): `nil` renders a defined
     /// default palette (the Freshwater theme stops, gradient only).
-    init(theme: SpeciesTheme?, reduceMotion: Bool = false) {
+    init(theme: SpeciesTheme?, reduceMotion: Bool = false, showsDepthLayer: Bool = false) {
         if let theme {
-            self.init(theme: theme, reduceMotion: reduceMotion)
+            self.init(theme: theme, reduceMotion: reduceMotion, showsDepthLayer: showsDepthLayer)
         } else {
             self.init(
                 palette: SpeciesTheme.freshwater.galleryGradientColors,
                 hueShiftDegrees: 0,
                 particle: nil,
                 progress: 0,
-                reduceMotion: reduceMotion
+                reduceMotion: reduceMotion,
+                showsDepthLayer: showsDepthLayer
             )
         }
     }

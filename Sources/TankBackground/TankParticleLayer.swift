@@ -4,23 +4,34 @@ import SpriteKit
 import SwiftUI
 
 /// The ambient particle layer of the reusable water background: a `SpriteView`
-/// over a minimal, **creature-less** `SKScene` that renders only the journey's
-/// particle field (bubbles / pollen / marine snow / bioluminescence / …).
+/// over a minimal, **creature-less** `SKScene` that renders the journey's
+/// particle field (bubbles / pollen / marine snow / bioluminescence / …) and,
+/// optionally, the procedural far-plane depth layer (the large soft "bubble"
+/// blobs that read behind the creature on the live tank).
 ///
 /// One-way data flow mirrors the creature scene: the SwiftUI props
-/// (`config` / `progress` / `reduceMotion`) are pushed into the scene on appear
-/// and whenever they change; the scene reads them each `update(_:)` tick and
-/// drives the emitter through `TankParticleDriver` (density ramp + parallax).
+/// (`config` / `progress` / `reduceMotion` / `showsDepthLayer`) are pushed into
+/// the scene on appear and whenever they change; the scene reads them each
+/// `update(_:)` tick and drives the emitter through `TankParticleDriver`
+/// (density ramp + parallax) plus the far-plane slide.
 ///
 /// Metal doesn't render through the offscreen snapshot path, so this layer is
 /// intentionally absent from snapshot baselines — the gradient (`TankWaterGradient`)
 /// and aura (`TankAuraView`) are the snapshot-verified pieces; the particle look
-/// is verified in previews / on device. Decorative and never interactive.
+/// (and the far-plane blobs) is verified in previews / on device. Decorative and
+/// never interactive.
 struct TankParticleLayer: View {
 
-    let config: ParticleConfig
+    /// The ambient particle field. `nil` renders no emitter — used when the
+    /// caller wants *only* the far-plane depth layer (`showsDepthLayer`).
+    let config: ParticleConfig?
     let progress: Double
     let reduceMotion: Bool
+    /// When `true`, the scene also renders the procedural far-plane — a few
+    /// large, very-low-alpha additive blobs behind the particles that give the
+    /// water depth (the same "huge bubble" the live tank's creature scene
+    /// draws). Off by default so only screens that opt in (onboarding) get it.
+    let showsDepthLayer: Bool
 
     /// `@State` holds the scene across redraws so we don't recreate the
     /// SpriteKit world on every SwiftUI update — `SpriteView(scene:)` receives
@@ -42,6 +53,7 @@ struct TankParticleLayer: View {
         .onChange(of: config) { _, _ in push() }
         .onChange(of: progress) { _, _ in push() }
         .onChange(of: reduceMotion) { _, _ in push() }
+        .onChange(of: showsDepthLayer) { _, _ in push() }
         .allowsHitTesting(false)
     }
 
@@ -54,20 +66,42 @@ struct TankParticleLayer: View {
         scene.config = config
         scene.stepsFraction = progress
         scene.reduceMotion = reduceMotion
+        scene.showsDepthLayer = showsDepthLayer
     }
 }
 
-/// Minimal `SKScene` that renders the ambient particle field only — no
-/// creature, no far-plane, no touch handling. Reads its inputs from plain
-/// stored properties the SwiftUI wrapper pushes into it, and re-derives the
-/// emitter each tick through `TankParticleDriver`.
+/// Minimal `SKScene` that renders the ambient particle field and (optionally)
+/// the far-plane depth layer — no creature, no touch handling. Reads its inputs
+/// from plain stored properties the SwiftUI wrapper pushes into it, and
+/// re-derives the emitter each tick through `TankParticleDriver`.
 final class TankParticleScene: SKScene {
 
     var config: ParticleConfig?
     var stepsFraction: Double = 0
     var reduceMotion: Bool = false
+    /// Built lazily on the first tick it's `true`, torn down when it flips
+    /// back to `false` (see `updateFarPlane`).
+    var showsDepthLayer: Bool = false
 
     private let driver = TankParticleDriver()
+
+    /// The procedural far-plane container (a **faithful copy** of the creature
+    /// scene's far-plane — same blob layout, alpha, additive blend, and drift —
+    /// so an onboarding scene draws the identical "huge bubble" the live tank
+    /// does). Duplicated across the module boundary the same way the emitter
+    /// factory / driver are; any change to the tank's far-plane look must be
+    /// mirrored here. `nil` until `showsDepthLayer` first turns on.
+    private var farPlaneNode: SKNode?
+
+    /// Captured on the first `update(_:)` so the far-plane's drift uses
+    /// elapsed-since-start rather than absolute timestamps (which produce
+    /// unstable phase across SpriteKit pause/resume).
+    private var startTime: TimeInterval?
+
+    /// How far (scene points) the far-plane slides between 0 and full steps
+    /// progress — the journey-displacement cue. Matches the creature scene's
+    /// value so the depth motion reads the same on both surfaces.
+    private static let farPlaneTravel: CGFloat = 160
 
     override func didMove(to view: SKView) {
         // SwiftUI's `SpriteView` does NOT auto-resize the scene to match its
@@ -76,7 +110,8 @@ final class TankParticleScene: SKScene {
         size = view.bounds.size
         scaleMode = .resizeFill
         // Centered anchor so the driver's `particlePositionRange == size`
-        // covers [-size/2, +size/2] on both axes (edge-to-edge fill).
+        // covers [-size/2, +size/2] on both axes (edge-to-edge fill), and the
+        // far-plane's centered blob layout matches the creature scene's.
         anchorPoint = CGPoint(x: 0.5, y: 0.5)
         // Clear background — the SwiftUI gradient renders underneath this
         // SpriteView; transparency is gated by `.allowsTransparency` in the
@@ -86,6 +121,8 @@ final class TankParticleScene: SKScene {
     }
 
     override func update(_ currentTime: TimeInterval) {
+        if startTime == nil { startTime = currentTime }
+        let elapsed = currentTime - (startTime ?? currentTime)
         // Defensive resize: keep the scene's coordinate space synced to the
         // view's bounds. SwiftUI's `SpriteView` doesn't reliably propagate
         // bounds changes into the scene's `size` even with `.resizeFill`, so
@@ -94,11 +131,73 @@ final class TankParticleScene: SKScene {
         if let view, size != view.bounds.size {
             size = view.bounds.size
         }
+        updateFarPlane(elapsed: elapsed)
         driver.apply(
             config,
             stepsFraction: stepsFraction,
             reduceMotion: reduceMotion,
             in: self
+        )
+    }
+
+    // MARK: - Far-plane depth layer
+
+    /// Builds the far-plane once when it's first requested, tears it down when
+    /// the flag turns off, and slides it each frame while it's on. Kept off the
+    /// hot path when unused: no node is allocated until `showsDepthLayer` is set.
+    private func updateFarPlane(elapsed: TimeInterval) {
+        if showsDepthLayer {
+            if farPlaneNode == nil { setupFarPlane() }
+            applyFarPlane(elapsed: elapsed)
+        } else if let node = farPlaneNode {
+            node.removeFromParent()
+            farPlaneNode = nil
+        }
+    }
+
+    /// A handful of large, very-low-alpha soft blobs (shape nodes — no
+    /// texture/asset) sitting behind the particle emitter (`zPosition` -5 < the
+    /// emitter's -1) and above the SwiftUI gradient (outside the scene). Layout
+    /// / alpha / blend match the creature scene's far-plane verbatim.
+    private func setupFarPlane() {
+        let container = SKNode()
+        container.zPosition = -5
+        // Spread blobs wider than any phone/iPad width so the small per-frame
+        // shift never slides an edge into view.
+        let layout: [(x: CGFloat, y: CGFloat, r: CGFloat)] = [
+            (-360, 120, 200),
+            (40, -140, 240),
+            (380, 60, 180),
+        ]
+        for spec in layout {
+            let blob = SKShapeNode(ellipseOf: CGSize(width: spec.r * 2, height: spec.r * 2))
+            blob.fillColor = SKColor.white
+            blob.strokeColor = .clear
+            blob.alpha = 0.06          // Depth hint, not visible "shapes".
+            blob.blendMode = .add      // Reads as faint light on darker themes.
+            blob.position = CGPoint(x: spec.x, y: spec.y)
+            container.addChild(blob)
+        }
+        farPlaneNode = container
+        addChild(container)
+    }
+
+    /// Slides the far-plane leftward as `stepsFraction` grows (journey
+    /// displacement) plus a slow perpetual sine drift so the depth layer still
+    /// breathes at a constant step count. Position is set absolutely each frame
+    /// (no accumulation), so changing steps can never produce a speed spike.
+    /// Under Reduce Motion the layer is parked fully static — the
+    /// journey-progress motion cue is suppressed. Mirrors the creature scene.
+    private func applyFarPlane(elapsed: TimeInterval) {
+        guard let farPlaneNode else { return }
+        if reduceMotion {
+            farPlaneNode.position = .zero
+            return
+        }
+        let f = CGFloat(max(0, min(1, stepsFraction)))
+        farPlaneNode.position = CGPoint(
+            x: -f * Self.farPlaneTravel + CGFloat(sin(elapsed * 0.12)) * 14,
+            y: CGFloat(sin(elapsed * 0.08)) * 6
         )
     }
 }

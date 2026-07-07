@@ -465,15 +465,33 @@ public struct OnboardingView: View {
         }
     }
 
-    /// The full-screen water background for a page, at a fixed calm progress
-    /// (`0.6` = a tank with its steps bar 3/5 filled). Rendered behind the whole
-    /// `TabView` (not per page) so it bleeds edge-to-edge under the status bar and
-    /// home indicator — a `.page` TabView clips `.ignoresSafeArea()` inside its
-    /// pages, so a per-page background can't reach the screen edges.
+    /// The full-screen water background for a page, at `progress: 0` — the
+    /// just-started-tank state (steps bar 0/5). Progress drives the particle
+    /// "current": at 0 there's NO steps-driven sideways parallax, so the ambient
+    /// particles rise slowly and straight up at the same calm speed a
+    /// freshly-created tank shows, instead of the fast sideways streaming a
+    /// mid-progress (0.6) scene had. `showsDepthLayer: true` (see below) adds the
+    /// large soft far-plane "bubble" the live tank draws behind its creature.
+    /// Rendered behind the whole `TabView` (not per page) so it bleeds
+    /// edge-to-edge under the status bar and home indicator — a `.page` TabView
+    /// clips `.ignoresSafeArea()` inside its pages, so a per-page background can't
+    /// reach the screen edges.
     @ViewBuilder
     private func pageBackground(for step: OnboardingFeature.Step) -> some View {
         if let journey = sceneJourney(journeyID(for: step)) {
-            TankBackgroundView(journey: journey, progress: 0.6, reduceMotion: reduceMotion)
+            // `showsDepthLayer` draws the same large soft far-plane "bubble" the
+            // live tank renders behind its creature — the tank gets it from its
+            // creature scene, which onboarding doesn't mount, so we opt the
+            // reusable background into the depth layer here to match. It's opted
+            // in for every page, but the background suppresses it on pages with
+            // light rays (depth / notifications), where the rays are the scene's
+            // signature and the blobs would just read busy.
+            TankBackgroundView(
+                journey: journey,
+                progress: 0,
+                reduceMotion: reduceMotion,
+                showsDepthLayer: true
+            )
         }
     }
 
