@@ -270,6 +270,7 @@ public enum AppLaunch {
         Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 0 }
         Shared<Set<DayKey>>(wrappedValue: [], .daysActive).withLock { $0 = [] }
         Shared(wrappedValue: false, .soundEnabled).withLock { $0 = false }
+        Shared(wrappedValue: .system, .appearanceMode).withLock { $0 = .system }
         Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .notSubscribed }
         Shared(wrappedValue: false, .entitlementResolved).withLock { $0 = false }
         Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog).withLock { $0 = [] }

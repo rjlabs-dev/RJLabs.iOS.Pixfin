@@ -54,6 +54,41 @@ final class SettingsUITests: PixfinUITestCase {
         XCTAssertEqual(result, .completed, "Sound toggle did not turn on")
     }
 
+    /// The Appearance section is a single-select group (System / Light / Dark). System is selected
+    /// after the launch reset (the default), and tapping Light or Dark moves the selection there —
+    /// exposed to XCUITest as the `.isSelected` accessibility trait on each row `Button`. (The
+    /// resulting app-wide light/dark rendering is a snapshot/manual concern; here we assert the
+    /// selection contract that drives it.)
+    func testAppearanceSelectionSwitchesMode() {
+        openSettings()
+
+        let system = app.buttons[AccessibilityID.Settings.appearanceSystem]
+        let light = app.buttons[AccessibilityID.Settings.appearanceLight]
+        let dark = app.buttons[AccessibilityID.Settings.appearanceDark]
+
+        // Default after the launch reset: System selected, the other two clear.
+        XCTAssertTrue(system.waitForExistence(timeout: 5), "Appearance rows missing")
+        scrollIntoView(system)
+        XCTAssertTrue(system.isSelected, "System should be the default appearance selection")
+        XCTAssertFalse(light.isSelected, "Light should not be selected by default")
+        XCTAssertFalse(dark.isSelected, "Dark should not be selected by default")
+
+        // Pick Dark → it becomes selected and System clears (single-select group).
+        tapButton(AccessibilityID.Settings.appearanceDark)
+        assertSelected(dark)
+        XCTAssertFalse(system.isSelected, "System should clear once Dark is picked")
+
+        // Pick Light → selection moves again.
+        tapButton(AccessibilityID.Settings.appearanceLight)
+        assertSelected(light)
+        XCTAssertFalse(dark.isSelected, "Dark should clear once Light is picked")
+
+        // Back to System.
+        tapButton(AccessibilityID.Settings.appearanceSystem)
+        assertSelected(system)
+        XCTAssertFalse(light.isSelected, "Light should clear once System is re-picked")
+    }
+
     /// The "How to add widget" row opens the instructional sheet; its close button dismisses it.
     func testWidgetGuideOpensAndCloses() {
         openSettings()
@@ -136,6 +171,17 @@ final class SettingsUITests: PixfinUITestCase {
     }
 
     // MARK: - Helpers
+
+    /// Waits until `element` reports the `.isSelected` accessibility trait — selection settles
+    /// asynchronously after a tap round-trips through the reducer + the shared `appearanceMode`
+    /// slice, so a synchronous read right after the tap can race the re-render.
+    private func assertSelected(_ element: XCUIElement, timeout: TimeInterval = 5,
+                                file: StaticString = #filePath, line: UInt = #line) {
+        let predicate = NSPredicate(format: "isSelected == YES")
+        let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)],
+                                      timeout: timeout)
+        XCTAssertEqual(result, .completed, "element never became selected", file: file, line: line)
+    }
 
     /// Launches past onboarding, switches to the Settings tab, and asserts it appeared.
     /// `restorePremium` swaps in the mock whose "Restore Purchases" recovers a premium entitlement;
