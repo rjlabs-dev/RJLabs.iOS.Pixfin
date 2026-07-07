@@ -152,6 +152,37 @@ public enum AppLaunch {
                 HydrationEntry(loggedAt: start.addingTimeInterval(span * Double(i) / Double(max(1, count - 1))))
             }
         }
+        // A trailing-12-month daily water series off the single hydration log, so BOTH the
+        // weekly (last 7 days) and the premium monthly-average (12 months) water charts render
+        // as populated, gently-varied bars — the water analogue of the mocked steps series
+        // (water is log-derived, so it's seeded here rather than mocked at the source). Each
+        // month's daily-average comes from `monthAvg` (oldest → newest); a weekday jitter that
+        // sums to 0 over a week varies the weekly bars without shifting the monthly average.
+        func statsWaterSeries() -> [HydrationEntry] {
+            let monthAvg = [3, 2, 3, 4, 3, 2, 4, 3, 3, 4, 3, 3]   // logs/day per month, ~2–4
+            let weekdayJitter = [0, 1, 0, -1, 0, 1, -1]           // Σ = 0 over a week
+            let nowYM = cal.dateComponents([.year, .month], from: now)
+            let startOfThisMonth = cal.dateInterval(of: .month, for: now)?.start ?? now
+            // Start of the month 11 months back — matches the Stats monthly window exactly.
+            let start = cal.date(byAdding: .month, value: -11, to: startOfThisMonth) ?? startOfThisMonth
+            func monthIndex(_ date: Date) -> Int {
+                let ym = cal.dateComponents([.year, .month], from: date)
+                let monthsBack = ((nowYM.year ?? 0) - (ym.year ?? 0)) * 12 + ((nowYM.month ?? 0) - (ym.month ?? 0))
+                return max(0, min(11, 11 - monthsBack))           // 0 = oldest month, 11 = current
+            }
+            var entries: [HydrationEntry] = []
+            var cursor = cal.startOfDay(for: start)
+            while cursor < now {
+                let weekday = cal.component(.weekday, from: cursor) - 1   // 0 (Sun) … 6 (Sat)
+                let count = max(0, monthAvg[monthIndex(cursor)] + weekdayJitter[weekday])
+                for j in 0..<count {
+                    entries.append(HydrationEntry(loggedAt: cursor.addingTimeInterval(Double(j) * 3_600)))
+                }
+                guard let next = cal.date(byAdding: .day, value: 1, to: cursor) else { break }
+                cursor = next
+            }
+            return entries
+        }
         func makeTank(_ speciesID: String, _ theme: SpeciesTheme, ordinal: Int, startedDaysAgo: Int,
                       completed: Bool, name: String) -> Tank? {
             guard let species = BundledSpeciesRepository().species(id: speciesID) else { return nil }
@@ -237,13 +268,14 @@ public enum AppLaunch {
             setLogs(logs(140, since: cal.date(byAdding: .day, value: -132, to: now) ?? now))
         }
 
-        // 06_Stats — a week of water history + an active tank so the days pill opens the sheet.
-        // The varied weekly step series comes from `MockHealthKitService.dailySteps` reading the
-        // `screenshotStats` raw key.
+        // 06_Stats — a trailing-12-month water history + an active tank so the days pill opens the
+        // sheet. The water series populates both the weekly and the premium monthly-average water
+        // charts; the varied weekly + monthly step series come from `MockHealthKitService`'s
+        // `dailySteps` (reading the `screenshotStats` raw key) + `monthlyAverageSteps`.
         if UITestLaunchArgument.screenshotStats.isEnabled,
            let tank = makeTank("goldfish", .freshwater, ordinal: 15, startedDaysAgo: 6, completed: false, name: "Goldie") {
             setTank(tank); setOrdinal(15)
-            setLogs(logs(18, since: cal.date(byAdding: .day, value: -6, to: now) ?? now))
+            setLogs(statsWaterSeries())
             setSteps(9_500)
             setDays(daysActive(132))
         }
