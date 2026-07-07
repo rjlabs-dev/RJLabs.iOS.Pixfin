@@ -74,6 +74,13 @@ public struct LegalDocumentView: View {
     private var content: some View {
         #if os(iOS)
         WebView(page)
+            // Before the HTML paints, the web view's own backing is opaque white
+            // — a jarring flash in Dark Mode. Hide that natural background and
+            // put a semantic one behind it: `systemBackground` is white in Light
+            // / black in Dark, matching the hosted page's own body color in both
+            // modes, so the pre-load frame blends into the loaded page.
+            .webViewContentBackground(.hidden)
+            .background(Color(.systemBackground))
             .accessibilityIdentifier(AccessibilityID.Legal.root)
             // A Safari-style determinate bar flush under the nav bar: it fills
             // with `estimatedProgress` while the page loads, then fades out when
