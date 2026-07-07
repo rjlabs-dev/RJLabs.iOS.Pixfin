@@ -286,6 +286,11 @@ public enum AccessibilityID {
         public static let notificationsRow = "settings.notifications"
         /// The ambient-sound toggle row (whole row is the button; it wraps a read-only switch).
         public static let soundToggle = "settings.sound-toggle"
+        /// Appearance-section rows — force Light/Dark or follow the System setting.
+        /// Each is a `Button` carrying `.isSelected` when it's the active mode.
+        public static let appearanceSystem = "settings.appearance-system"
+        public static let appearanceLight = "settings.appearance-light"
+        public static let appearanceDark = "settings.appearance-dark"
         /// Help-section rows.
         public static let widgetGuideRow = "settings.widget-guide"
         public static let replayOnboardingRow = "settings.replay-onboarding"

@@ -5,9 +5,11 @@
 //  Created by Rokas on 27/04/2026.
 //
 
+import AppDependencies
 import AppRoot
 import ComposableArchitecture
 import Foundation
+import Models
 import Onboarding
 import SwiftUI
 
@@ -25,6 +27,12 @@ public struct RootFeature {
     @ObservableState
     public struct State: Equatable {
         @Shared(.appStorage("hasSeenOnboarding")) public var hasSeenOnboarding: Bool = false
+        /// The user's app-wide Light/Dark override (Settings → Appearance),
+        /// shared through the `.appearanceMode` key. `RootView` reads it to drive
+        /// `.preferredColorScheme` at the window root, so a change in Settings
+        /// re-tints every surface live. `.system` (the default) follows the
+        /// device Appearance.
+        @Shared(.appearanceMode) public var appearanceMode: AppearanceMode
         public var screen: Screen.State
 
         public init() {
@@ -102,5 +110,20 @@ public struct RootView: View {
             }
         }
         .onOpenURL { store.send(.openURL($0)) }
+        // Applied once at the window root so it overrides the color scheme for
+        // every SwiftUI surface and propagates the trait to the hosted SpriteKit
+        // scene. Reading `store.appearanceMode` here re-evaluates this on any
+        // change written from Settings.
+        .preferredColorScheme(preferredColorScheme)
+    }
+
+    /// The forced scheme for the app-wide appearance override, or `nil` to
+    /// follow the device's system Appearance (the `.system` default).
+    private var preferredColorScheme: ColorScheme? {
+        switch store.appearanceMode {
+        case .system: return nil
+        case .light:  return .light
+        case .dark:   return .dark
+        }
     }
 }

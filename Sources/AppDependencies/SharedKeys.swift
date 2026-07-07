@@ -203,6 +203,21 @@ extension SharedReaderKey where Self == AppStorageKey<Bool>.Default {
 }
 #endif
 
+// Identical in both configs (no DEBUG/#else split): appearance is a
+// device-local UI preference, not user progress, so it's plain AppStorage and
+// never CloudKit-mirrored (it shouldn't cross the device boundary, and it
+// re-derives to the harmless `.system` default on a fresh install).
+extension SharedReaderKey where Self == AppStorageKey<AppearanceMode>.Default {
+
+    /// The app-wide Light/Dark override, chosen in Settings. `.system` (the
+    /// default) defers to the device Appearance; `.light` / `.dark` force a
+    /// scheme app-wide via `.preferredColorScheme` at the window root. Stored
+    /// as the enum's `String` raw value.
+    public static var appearanceMode: Self {
+        Self[.appStorage("appearanceMode"), default: .system]
+    }
+}
+
 // `iapEntitlements` is a *cache of StoreKit's truth*, not primary progress: the
 // launch reconcile re-derives it from `Transaction.currentEntitlements` every
 // launch, so it never needs CloudKit (StoreKit restores purchases across

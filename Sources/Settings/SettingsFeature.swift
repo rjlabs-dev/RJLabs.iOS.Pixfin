@@ -44,6 +44,11 @@ public struct SettingsFeature {
         /// speaker toggle through the shared `.soundEnabled` key — flipping it
         /// here updates the tank's toggle and vice versa.
         @Shared var soundEnabled: Bool
+        /// The app-wide Light/Dark override. `.system` (the default) follows the
+        /// device Appearance; `.light` / `.dark` force a scheme. Shared through
+        /// the `.appearanceMode` key so the write here reaches `RootFeature`,
+        /// which applies it via `.preferredColorScheme` at the window root.
+        @Shared var appearanceMode: AppearanceMode
         var isRestoring: Bool
         var restoreMessage: String?
         @Presents var paywall: PaywallFeature.State?
@@ -73,9 +78,11 @@ public struct SettingsFeature {
         var legalDocument: LegalDocument?
 
         public init(
-            soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled)
+            soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled),
+            appearanceMode: Shared<AppearanceMode> = Shared(wrappedValue: .system, .appearanceMode)
         ) {
             self._soundEnabled = soundEnabled
+            self._appearanceMode = appearanceMode
             self.stepsAccessible = false
             self.waterWriteAuthorized = false
             self.notificationsAuthorized = false
@@ -112,6 +119,7 @@ public struct SettingsFeature {
         case writeReviewRowTapped
 
         case soundToggled
+        case appearanceModeSelected(AppearanceMode)
 
         case paywall(PresentationAction<PaywallFeature.Action>)
         case onboarding(PresentationAction<OnboardingFeature.Action>)
@@ -281,6 +289,14 @@ public struct SettingsFeature {
                 state.$soundEnabled.withLock { $0.toggle() }
                 return .none
 
+            case let .appearanceModeSelected(mode):
+                // Writing the shared slice is the whole effect — `RootFeature`
+                // reads the same `.appearanceMode` key and re-applies
+                // `.preferredColorScheme` at the window root, so the app-wide
+                // scheme switches live with no further wiring here.
+                state.$appearanceMode.withLock { $0 = mode }
+                return .none
+
             case .paywall(.presented(.delegate(.subscribed))):
                 // Entitlement already published to the shared slice by the
                 // service — just dismiss the sheet.
@@ -366,6 +382,12 @@ public struct SettingsFeature {
 
             case .widgetGuideRowTapped:
                 return [.track(.init(id: .settingsWidgetGuideTapped))]
+
+            case let .appearanceModeSelected(mode):
+                return [.track(.init(
+                    id: .settingsAppearanceChanged,
+                    properties: [.mode: .string(mode.rawValue)]
+                ))]
 
             case .replayOnboardingRowTapped:
                 return [.track(.init(id: .settingsReplayOnboardingTapped))]
@@ -504,6 +526,7 @@ struct SettingsScreenContent: View {
         VStack(spacing: 24) {
             subscriptionSection
             permissionsSection
+            appearanceSection
             soundSection
             helpSection
             aboutSection
@@ -668,6 +691,34 @@ struct SettingsScreenContent: View {
                 .foregroundStyle(store.notificationsAuthorized ? .green : .secondary)
             }
             .accessibilityIdentifier(AccessibilityID.Settings.notificationsRow)
+        }
+    }
+
+    // MARK: Appearance
+
+    private var appearanceSection: some View {
+        SettingsSection(headerKey: "Settings.Section.Appearance") {
+            SettingsSelectionRow(
+                icon: "circle.lefthalf.filled",
+                titleKey: "Settings.Appearance.System",
+                isSelected: store.appearanceMode == .system,
+                onSelect: { store.send(.appearanceModeSelected(.system)) }
+            )
+            .accessibilityIdentifier(AccessibilityID.Settings.appearanceSystem)
+            SettingsSelectionRow(
+                icon: "sun.max.fill",
+                titleKey: "Settings.Appearance.Light",
+                isSelected: store.appearanceMode == .light,
+                onSelect: { store.send(.appearanceModeSelected(.light)) }
+            )
+            .accessibilityIdentifier(AccessibilityID.Settings.appearanceLight)
+            SettingsSelectionRow(
+                icon: "moon.fill",
+                titleKey: "Settings.Appearance.Dark",
+                isSelected: store.appearanceMode == .dark,
+                onSelect: { store.send(.appearanceModeSelected(.dark)) }
+            )
+            .accessibilityIdentifier(AccessibilityID.Settings.appearanceDark)
         }
     }
 
@@ -892,6 +943,46 @@ struct SettingsToggleRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// A settings row that reads as one option in a single-select group: a leading
+/// icon, a title, and a trailing checkmark shown only when it's the active
+/// choice. The whole row is the tap target (`onSelect`); selection is announced
+/// to VoiceOver via the `.isSelected` trait rather than the (decorative)
+/// checkmark glyph. Used for the Appearance section's System / Light / Dark rows.
+struct SettingsSelectionRow: View {
+
+    let icon: String
+    let titleKey: LocalizedStringKey
+    let isSelected: Bool
+    let onSelect: () -> Void
+
+    var body: some View {
+        Button(action: onSelect) {
+            HStack(spacing: 16) {
+                Image(systemName: icon)
+                    .font(.title3)
+                    .foregroundStyle(.tint)
+                    .frame(width: 28)
+                    .accessibilityHidden(true)
+                Text(titleKey, bundle: .module)
+                    .font(.body)
+                    .foregroundStyle(.primary)
+                Spacer()
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

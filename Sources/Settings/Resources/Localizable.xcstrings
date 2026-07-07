@@ -256,6 +256,54 @@
         }
       }
     },
+    "Settings.Appearance.Dark" : {
+      "comment" : "Appearance option forcing Dark mode",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        }
+      }
+    },
+    "Settings.Appearance.Light" : {
+      "comment" : "Appearance option forcing Light mode",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        }
+      }
+    },
+    "Settings.Appearance.System" : {
+      "comment" : "Appearance option that follows the device's system Light/Dark setting (the default)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        }
+      }
+    },
+    "Settings.Section.Appearance" : {
+      "comment" : "Section header above the Light/Dark/System appearance options",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        }
+      }
+    },
     "Settings.Section.Sound" : {
       "comment" : "Section header above the ambient-sound toggle",
       "extractionState" : "manual",

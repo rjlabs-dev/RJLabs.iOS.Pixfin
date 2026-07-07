@@ -746,6 +746,31 @@ struct SettingsFeatureTests {
         await store.send(.soundToggled)
         #expect(sound.wrappedValue == false)
     }
+
+    @Test("appearanceModeSelected writes the shared appearance mode and tracks each change")
+    func appearanceModeSelectionPersistsAndTracks() async {
+        let recorder = RecordingAnalyticsProvider()
+        let appearance = Shared(value: AppearanceMode.system)
+        let store = TestStore(initialState: SettingsFeature.State(appearanceMode: appearance)) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off
+
+        await store.send(.appearanceModeSelected(.dark))
+        #expect(appearance.wrappedValue == .dark)
+
+        await store.send(.appearanceModeSelected(.system))
+        #expect(appearance.wrappedValue == .system)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .settingsAppearanceChanged, properties: [.mode: .string("dark")])),
+            .track(.init(id: .settingsAppearanceChanged, properties: [.mode: .string("system")])),
+        ])
+    }
 }
 
 // MARK: - Stubs

@@ -581,6 +581,7 @@ PERMISSIONS & PRIVACY
 └── Notifications            · 4 enabled    → per-category toggles screen
 
 APPEARANCE
+├── Appearance          · System            → in-app System / Light / Dark selector (default System — follows the device); persisted via @Shared(.appStorage("appearanceMode")), applied app-wide by RootFeature via .preferredColorScheme (§3.18)
 └── Theme                                   → routes to ThemePickerFeature (§3.8)
 
 SOUND
@@ -637,7 +638,7 @@ ABOUT
 ### 3.18 — Light + dark mode support
 
 - **Source:** standard iOS HIG expectation; system-wide Appearance preference users expect every well-built app to honor.
-- **Default behavior:** Pixfin follows the user's **system Appearance setting** (Light / Dark / Auto). No in-app override toggle in v1 — respecting the system setting is the HIG-compliant baseline.
+- **Default behavior:** Pixfin follows the user's **system Appearance setting** (Light / Dark) by default — the HIG-compliant baseline. **Settings → Appearance** adds an in-app override: a **System / Light / Dark** selector (default **System**, which defers to the device). The pick persists via `@Shared(.appStorage("appearanceMode"))` (an `AppearanceMode` enum, device-local — not CloudKit-mirrored) and is applied app-wide by `RootFeature` through a single `.preferredColorScheme` at the window root, so it drives every SwiftUI surface (chrome, sheets, the SwiftUI water backdrops) and propagates the trait to the SpriteKit scene. No per-app-appearance auto behavior beyond honoring this pick.
 - **Every surface verified in both modes:**
   - Chrome (tab bar, toolbars, sheets, buttons, lists, alerts) — automatic via SwiftUI semantic colors
   - Liquid Glass material adapts automatically (Apple system behavior on iOS 26)
@@ -1071,7 +1072,7 @@ Being store-less and SwiftUI-hostable, the **same** backdrop now renders behind 
 
 ### 3.4 Light + dark mode
 
-- Pixfin follows the user's **system Appearance** — no in-app override toggle in v1. Per Features §3.18.
+- Pixfin follows the user's **system Appearance** by default, with an optional in-app **Settings → Appearance** override (System / Light / Dark; default System) applied via `.preferredColorScheme` at the window root. Per Features §3.18.
 - **Color sourcing rules (enforced in code review):**
   - SwiftUI semantic colors only: `.primary`, `.secondary`, `.tertiary`, `.accentColor`, `.background`, `Color(.systemBackground)`, etc.
   - Custom colors live as named entries in `Assets.xcassets/*.colorset` with both *Any Appearance* and *Dark* variants set
