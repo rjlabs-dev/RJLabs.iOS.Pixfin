@@ -71,11 +71,11 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// keyboard crowds the frame.
     func testScreenshot02Meet() {
         launchScreenshot(.screenshotMeet)
-        // Walk entry → theme (freshwater, free) → journey (default) → species (betta) → naming.
+        // Walk entry → theme (freshwater, free) → journey (quiet-pond) → species (betta) → naming.
         tapButton(AccessibilityID.CreateTank.entry)
         tapButton(AccessibilityID.CreateTank.theme(.freshwater))
         tapButton(AccessibilityID.CreateTank.themeContinue)
-        tapButton(AccessibilityID.CreateTank.journey("freshwater-drift"))   // the default freshwater journey
+        tapButton(AccessibilityID.CreateTank.journey("quiet-pond"))   // the alternate freshwater journey (free)
         tapButton(AccessibilityID.CreateTank.journeyContinue)
         tapButton(AccessibilityID.CreateTank.species("betta"))
         tapButton(AccessibilityID.CreateTank.speciesContinue)
