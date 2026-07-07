@@ -106,40 +106,24 @@ platform :ios do
 
   desc "Capture App Store screenshots (iPhone 6.9\" + iPad 13\", en-US) from the ScreenshotUITests UI tests"
   lane :screenshots do
-    # The XCUITest accessibility loader times out ("Failed to initialize for UI testing —
-    # XCTDaemonErrorDomain Code=18: Timed out waiting for AX loaded notification") when an
-    # iOS 26.x simulator is cold-booted by the test run — the AX system takes >60s to come up
-    # on a cold boot of that runtime. The same simulator passes warm in Xcode. So fully boot
-    # and settle EVERY target simulator FIRST, then let snapshot reuse them warm.
+    # Reads fastlane/Snapfile — builds the Pixfin scheme, runs only
+    # PixfinUITests/ScreenshotUITests once per device (iPhone 16 Pro Max 6.9" +
+    # iPad Pro 13-inch (M4)), and collects the PNGs into fastlane/screenshots with
+    # per-device filename prefixes. Each test seeds its own state via a
+    # `screenshot*` launch flag. The device list + status-bar override all live in
+    # the Snapfile, so there's nothing to keep in sync here.
     #
-    # snapshot runs the suite once per device, so this list must match fastlane/Snapfile's
-    # devices([...]). iPhone 16 Pro Max (6.9") + iPad Pro 13-inch (M4) (13") on iOS 26.0 — the 26.5
-    # runtime's duplicate AX bundle wedges the loader, so capture on 26.0 (Pixfin's minimum).
-    devices = ["iPhone 16 Pro Max", "iPad Pro 13-inch (M4)"]
-
-    # The XCUITest "AX loaded" timeout (Code=18) hits when the simulator runs HEADLESS: a
-    # command-line `xcodebuild test` (what fastlane runs) boots the sim's daemons but never opens
-    # the Simulator app, and the accessibility bridge only fully comes up with that GUI running —
-    # which is why the same test passes in Xcode (it always shows the Simulator).
+    # No manual simulator pre-warming — snapshot boots and manages the simulators
+    # itself. The one anti-timeout fix that matters lives in the Snapfile:
+    # `headless(false)`, which keeps the Simulator GUI attached so the XCUITest
+    # accessibility bridge loads (a windowless sim is the classic cause of "Timed
+    # out waiting for AX loaded notification", XCTDaemonErrorDomain Code=18).
     #
-    # The operative fix lives in the Snapfile: `headless(false)`. snapshot defaults to headless
-    # (headless: true) and, per its simulator_launcher_base, only `open`s the active Xcode's
-    # Simulator.app when headless is false — so without it, snapshot runs windowless no matter what
-    # we boot here. The manual `open -a Simulator` + warm-boot below just PRE-warm each target so the
-    # cold iOS 26 AX (>60s) is ready by the time snapshot launches; `headless(false)` is what keeps
-    # the GUI attached for snapshot's own run.
-    UI.message("Launching the Simulator GUI…")
-    sh("open -a Simulator")  # pre-warm the GUI (headless(false) reopens the right one)
-    devices.each do |device|
-      UI.message("Warm-booting #{device} so its AX loader initializes…")
-      sh("xcrun simctl boot '#{device}' 2>/dev/null || true") # boot it (no-op if already booted)
-      sh("xcrun simctl bootstatus '#{device}'")               # block until fully booted
-    end
-    sleep(8)  # let the accessibility daemons settle on every booted device
-
-    # Reads fastlane/Snapfile — builds the Pixfin scheme, runs only PixfinUITests/ScreenshotUITests
-    # on each booted simulator, and collects the PNGs into fastlane/screenshots (per-device
-    # filenames). Each test seeds its own state via a `screenshot*` launch flag.
+    # If a truly cold iOS 26 simulator ever reintroduces that timeout, re-add a
+    # pre-warm pass before this call — `open -a Simulator`, then `simctl boot` +
+    # `simctl bootstatus` per device — to finish the slow cold-boot AX init before
+    # xcodebuild starts the test clock. The previous block is in git history
+    # (commit 692e09c) if you need to restore it verbatim.
     capture_screenshots
   end
 end
