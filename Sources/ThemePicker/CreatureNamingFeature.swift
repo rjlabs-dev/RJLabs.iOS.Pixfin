@@ -41,6 +41,17 @@ public struct CreatureNamingFeature {
             // "Giant Squid"), so use it verbatim — the prefilled name starts
             // with a capital letter.
             self.creatureName = species.displayName
+            #if DEBUG
+            // App Store "meet your fish" capture (02_Meet): show a chosen name rather than the
+            // species default, so the frame reads as a personalized creature. The naming
+            // ScrollView has no scroll-to-dismiss, so typing the name in the UI test would leave
+            // the keyboard covering the Confirm CTA — prefilling here (under the same flag that
+            // already suppresses auto-focus) keeps the frame clean and deterministic. Only ever
+            // set during that single scripted screenshot run.
+            if UITestLaunchArgument.screenshotMeet.isEnabled {
+                self.creatureName = "Azure"
+            }
+            #endif
         }
 
         var canConfirm: Bool {

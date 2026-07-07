@@ -226,26 +226,26 @@ public enum AppLaunch {
             setSound(true)
         }
 
-        // 03_Completed — Tank complete!: a completed goldfish + its archived record (so the
+        // 03_Completed — Tank complete!: a completed betta + its archived record (so the
         // celebration shows record-frozen stats and "creatures raised" reads 15). Paired test-side
         // with `screenshotPose`, which freezes the still-mounted creature centered and skips the
         // bloom replay.
         if UITestLaunchArgument.screenshotCompleted.isEnabled,
-           let tank = makeTank("goldfish", .freshwater, ordinal: 15, startedDaysAgo: 10, completed: true, name: "Goldie") {
+           let tank = makeTank("betta", .freshwater, ordinal: 15, startedDaysAgo: 10, completed: true, name: "Sunny") {
             setTank(tank); setOrdinal(15)
             setLogs(logs(30, since: tank.startedAt))
             setSteps(60_000)
             setDays(daysActive(132))
             setSound(true)
-            let goldie = GalleryRecord(
-                tankID: tank.id, tankOrdinal: 15, creatureName: "Goldie",
+            let sunny = GalleryRecord(
+                tankID: tank.id, tankOrdinal: 15, creatureName: "Sunny",
                 species: tank.companionSpecies, theme: .freshwater, journeyID: tank.journeyID,
                 waterSegmentsPerBar: tank.waterSegmentsPerBar, stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
                 startedAt: tank.startedAt, completedAt: now, daysToComplete: 10,
                 totalSteps: 60_000, totalWaterLogs: 30, seed: 1
             )
             Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords)
-                .withLock { $0 = MockGalleryRepository.seed + [goldie] }
+                .withLock { $0 = MockGalleryRepository.seed + [sunny] }
         }
 
         // 04_Reef — Premium variety: a mature octopus in a Tropical Reef tank. The test pairs this
@@ -281,10 +281,11 @@ public enum AppLaunch {
         }
 
         // 02_Meet — Meet your fish: the CreatureNaming step of the new-tank flow. The test walks
-        // entry → freshwater → betta → naming, so `currentTank` is intentionally left nil (the
-        // reset default) — that's what makes the Home tab show the create-tank entry the walk
-        // starts from. Only the experienced-user lifetime baseline is seeded (invisible on the
-        // pushed naming screen, but keeps the framing consistent with the other captures).
+        // entry → Tropical Reef → Sunset Reef → blue tang → naming (premium seeded by the test's
+        // `premiumEntitlement` flag), so `currentTank` is intentionally left nil (the reset
+        // default) — that's what makes the Home tab show the create-tank entry the walk starts
+        // from. Only the experienced-user lifetime baseline is seeded (invisible on the pushed
+        // naming screen, but keeps the framing consistent with the other captures).
         if UITestLaunchArgument.screenshotMeet.isEnabled {
             setDays(daysActive(132))
         }

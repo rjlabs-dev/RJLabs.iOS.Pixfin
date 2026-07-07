@@ -64,20 +64,22 @@ final class ScreenshotUITests: PixfinUITestCase {
         MainActor.assumeIsolated { snapshot("01_Hero") }
     }
 
-    /// 02_Meet — the "meet your fish" naming moment. Walks the new-tank flow (freshwater → betta)
-    /// to the CreatureNaming step, where the species hero + prefilled name + Confirm read as
-    /// meeting the creature. `screenshotMeet` seeds the empty-tank baseline (so the create-tank
-    /// entry is present to walk from) AND suppresses the field auto-focus (app-side, DEBUG) so no
-    /// keyboard crowds the frame.
+    /// 02_Meet — the "meet your fish" naming moment. Walks the new-tank flow (Tropical Reef →
+    /// Sunset Reef → blue tang) to the CreatureNaming step, where the species hero + name + Confirm
+    /// read as meeting the creature. `premiumEntitlement` unlocks the Tropical Reef theme + Sunset
+    /// Reef journey (both premium) so the walk advances rather than hitting the paywall.
+    /// `screenshotMeet` seeds the empty-tank baseline (so the create-tank entry is present to walk
+    /// from), names the creature "Azure" (app-side, DEBUG), AND suppresses the field auto-focus so
+    /// no keyboard crowds the frame.
     func testScreenshot02Meet() {
-        launchScreenshot(.screenshotMeet)
-        // Walk entry → theme (freshwater, free) → journey (quiet-pond) → species (betta) → naming.
+        launchScreenshot(.screenshotMeet, .premiumEntitlement)
+        // Walk entry → theme (Tropical Reef, premium) → journey (Sunset Reef) → species (blue tang) → naming.
         tapButton(AccessibilityID.CreateTank.entry)
-        tapButton(AccessibilityID.CreateTank.theme(.freshwater))
+        tapButton(AccessibilityID.CreateTank.theme(.tropicalReef))
         tapButton(AccessibilityID.CreateTank.themeContinue)
-        tapButton(AccessibilityID.CreateTank.journey("quiet-pond"))   // the alternate freshwater journey (free)
+        tapButton(AccessibilityID.CreateTank.journey("sunset-reef"))
         tapButton(AccessibilityID.CreateTank.journeyContinue)
-        tapButton(AccessibilityID.CreateTank.species("betta"))
+        tapButton(AccessibilityID.CreateTank.species("blue-tang"))
         tapButton(AccessibilityID.CreateTank.speciesContinue)
         XCTAssertTrue(app.textFields[AccessibilityID.CreateTank.nameField].waitForExistence(timeout: 15),
                       "naming step never appeared")
