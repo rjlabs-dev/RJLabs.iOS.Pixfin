@@ -1,4 +1,5 @@
 import Models
+import SharedUI
 import SwiftUI
 
 /// Lifetime-stats header at the top of the Gallery tab.
@@ -52,16 +53,23 @@ private struct StatPill: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+                .sceneOverlayForegroundStyle()
             Text(labelKey, bundle: .module)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .sceneOverlayForegroundStyle(secondary: true)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
         .padding(.horizontal, 8)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        // Translucent clear Liquid Glass over the water — the same `clear: true`
+        // treatment as the new-tank flow's theme/species cards, so the scene
+        // reads through the pill rather than sitting behind a frosted panel
+        // (falls back to an opaque panel under Reduce Transparency / in
+        // snapshots). Display-only — the header pills aren't tappable, so no
+        // `.contentShape` hit-region is needed.
+        .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), clear: true)
         // Merge the number and its label so VoiceOver reads "1,234, Days active" as one element —
         // the bare value is meaningless read on its own.
         .accessibilityElement(children: .combine)

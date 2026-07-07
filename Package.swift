@@ -174,6 +174,7 @@ let package = Package(
             dependencies: [
                 "Models",
                 "SharedUI",
+                "TankBackground",
                 "AppDependencies",
                 "Analytics",
                 "Encyclopedia",

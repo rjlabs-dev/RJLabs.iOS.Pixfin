@@ -80,19 +80,30 @@ struct GalleryCell: View {
 
     private var cellArtwork: some View {
         ZStack {
+            // Soft biome tint so the cell still reads as its theme (Freshwater
+            // green / Reef turquoise / Deep-Sea indigo), but translucent so the
+            // clear glass beneath — and the Gallery water scene through it —
+            // read through the tile rather than an opaque gradient.
             LinearGradient(
                 colors: record.theme.galleryGradientColors,
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
+            .opacity(0.5)
+
             if !isLocked {
                 // Hide the creature sprite when the locked overlay is on top
                 // — the lock + "Subscribe to keep" CTA reads cleanly against
-                // the gradient alone, without the fish silhouette poking
+                // the tinted glass alone, without the fish silhouette poking
                 // through the translucent material.
                 creatureSprite
             }
         }
+        // Translucent clear Liquid Glass base (matches the stats pills + theme
+        // cards) so the Gallery water scene reads through the tinted tile. The
+        // whole cell's tap region comes from the outer `.contentShape(Rectangle())`
+        // in `body`, so this non-hit-testable glass fill needs no contentShape.
+        .glassSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous), clear: true)
     }
 
     /// The matured-stage sprite over the gradient. Falls back to the

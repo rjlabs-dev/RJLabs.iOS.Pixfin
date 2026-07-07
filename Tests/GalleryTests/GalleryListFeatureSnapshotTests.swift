@@ -3,6 +3,7 @@ import AppDependencies
 import AppTesting
 import ComposableArchitecture
 import Models
+import SharedUI
 import SnapshotTesting
 import SwiftUI
 import Testing
@@ -27,11 +28,20 @@ struct GalleryListFeatureSnapshotTests {
                     reducer: { GalleryListFeature() }
                 )
             }
+            // Render the content over the same "Open Water" backdrop the live
+            // ScrollView mounts, so baselines catch the scene + over-water
+            // caption colors. Particles are gated off (SKScene is
+            // nondeterministic offscreen) — only the gradient + twilight rays
+            // render — and glass falls back to its opaque panel; the
+            // `sceneOverlayBackdrop` flag drives the dark/light caption choice.
             let view = GalleryListContent(store: store)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 24)
                 .frame(width: device.width)
-                .background(.background)
+                .background { GalleryBackground() }
+                .sceneOverlayBackdrop(brightInLightMode: true)
+                .snapshotTankParticlesDisabled()
+                .snapshotGlassDisabled()
                 .preferredColorScheme(theme.colorScheme)
                 .environment(\.colorScheme, theme.colorScheme)
 

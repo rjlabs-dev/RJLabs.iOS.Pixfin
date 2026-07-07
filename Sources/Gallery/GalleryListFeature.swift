@@ -5,6 +5,7 @@ import Foundation
 import Models
 import SharedUI
 import SwiftUI
+import TankBackground
 
 /// Root of the Gallery tab — the matured-creature roster + lifetime stats
 /// header + "Browse all species" link.
@@ -199,9 +200,20 @@ public struct GalleryListView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 24)
         }
-        .background(.background)
+        // Ambient "Open Water" backdrop behind the whole roster. Mounted on the
+        // ScrollView (not the content) so it fills the viewport and stays put
+        // while the grid scrolls over it. `sceneOverlayBackdrop(brightInLightMode:)`
+        // is applied outermost so both the scrolling content AND the navigation
+        // title read the same brightness signal — dark chrome in Light mode over
+        // the bright scene, white in Dark mode over the deep scene.
+        .background {
+            GalleryBackground()
+                .ignoresSafeArea()
+        }
         .accessibilityIdentifier(AccessibilityID.Gallery.root)
         .navigationTitle(Text("Gallery.Title", bundle: .module))
+        .sceneOverlayNavigationBarStyle()
+        .sceneOverlayBackdrop(brightInLightMode: true)
         .onLoad { store.send(.onLoad) }
     }
 }
@@ -248,5 +260,51 @@ struct GalleryListContent: View {
             }
             .accessibilityIdentifier(AccessibilityID.Gallery.browseAllSpecies)
         }
+    }
+}
+
+// MARK: - Background
+
+/// The Gallery tab's ambient "Open Water" backdrop — a theme-neutral ocean-blue
+/// water column (calm rising bubbles + a soft downwelling light shaft) that
+/// follows system luminance: pale sunlit blue in Light so dark captions read,
+/// deep ocean navy in Dark so white captions read.
+///
+/// Deliberately none of the eight journeys, and distinct from the empty-tank
+/// "Still Water" scene. The gallery holds matured creatures from every theme
+/// (Freshwater green, Tropical turquoise, Deep-Sea indigo) and each cell already
+/// carries its own biome tint, so the backdrop belongs to no single biome — a
+/// clean neutral blue lets the theme-tinted cells sit on top without competing,
+/// and only breathes through the grid gaps + behind the glass stats pills.
+///
+/// Store-less and render-only. There is no live "steps" metric here, so a low
+/// constant `progress` keeps the drift a gentle ambience rather than a journey
+/// current; Reduce Motion drops the current and clamps particle density inside
+/// `TankBackgroundView`. Because it observes `accessibilityReduceMotion` in the
+/// view and mutates no reducer state, there's no unit/snapshot surface for the
+/// motion path — verify it manually with Reduce Motion toggled.
+struct GalleryBackground: View {
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Open Water gradient stops (top → bottom), Light + Dark variants in
+    /// SharedUI's asset catalog.
+    private static let palette: [Color] = (1...4).map {
+        Color("Scene.OpenWater.Stop\($0)", bundle: .sharedUI)
+    }
+
+    var body: some View {
+        TankBackgroundView(
+            palette: Self.palette,
+            // Calm, slow rising bubbles — the same particle behaviour as the
+            // empty-tank "Still Water" scene (low density, slow drift), rather
+            // than the busier falling marine-snow.
+            particle: ParticleConfig(kind: .bubbles, intensity: 0.3, speed: 0.6),
+            lightRays: .twilight,
+            // Gentle drift current — no live "steps" metric here, so a low
+            // constant matching the empty tank's.
+            progress: 0.45,
+            reduceMotion: reduceMotion
+        )
     }
 }
