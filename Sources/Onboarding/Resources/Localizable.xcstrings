@@ -181,18 +181,6 @@
         }
       }
     },
-    "Onboarding.HealthKit.Connect" : {
-      "comment" : "Primary CTA on the HealthKit screen — opens the system permission sheet",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connect"
-          }
-        }
-      }
-    },
     "Onboarding.HealthKit.Subtitle" : {
       "comment" : "Onboarding screen 4 — subhead. Mentions the canonical 250 mL sample size so users see in Apple Health what each Pixfin water log writes (volume isn't tracked in-app, but HealthKit's `dietaryWater` API requires a quantity).",
       "extractionState" : "manual",

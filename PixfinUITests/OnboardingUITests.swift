@@ -25,10 +25,12 @@ final class OnboardingUITests: PixfinUITestCase {
                        "First-launch onboarding must not show a close button")
     }
 
-    /// First-launch onboarding completed by skipping both permission prompts.
-    /// `notificationsNotDetermined` keeps notifications in the never-asked state so the "Allow" +
-    /// "Not now" CTAs show (the mock otherwise reports authorized → the "already on" confirmation).
-    /// Health shows "Connect" because steps are unseeded (reads not-connected).
+    /// First-launch onboarding where notifications are skipped. HealthKit no longer offers an
+    /// in-app skip on its pre-request screen (App Store Guideline 5.1.1(iv) — the user must always
+    /// reach the system sheet), so Health proceeds via "Continue" (mocked grant in DEBUG); only
+    /// notifications is declined via "Not now". `notificationsNotDetermined` keeps notifications in
+    /// the never-asked state so the "Allow" + "Not now" CTAs show (the mock otherwise reports
+    /// authorized → the "already on" confirmation).
     func testOnboardingSkipPath() {
         launch(onboardingSeen: false, notificationsNotDetermined: true)
         completeBySkipping()
@@ -129,11 +131,13 @@ final class OnboardingUITests: PixfinUITestCase {
         tapButton(AccessibilityID.Onboarding.depthNext)
     }
 
-    /// From the first onboarding screen, completes onboarding by skipping both permissions.
+    /// From the first onboarding screen, proceeds through HealthKit via "Continue" (its
+    /// pre-request screen has no in-app skip — the system sheet always shows, mocked as a grant in
+    /// DEBUG) and then declines notifications via "Not now".
     private func completeBySkipping() {
         walkPitchScreens()
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
-        app.buttons[AccessibilityID.Onboarding.healthKitSkip].tap()
+        healthKitConnect.tap()
         XCTAssertTrue(notificationsAllow.waitForExistence(timeout: 5), "Notifications screen not shown")
         app.buttons[AccessibilityID.Onboarding.notificationsSkip].tap()
     }

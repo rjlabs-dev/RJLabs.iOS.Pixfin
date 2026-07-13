@@ -10,10 +10,11 @@ import WidgetKit
 /// AppRoot) and runs invisibly for the lifetime of the app.
 ///
 /// Owns three responsibilities:
-///  1. Silent-retry HealthKit authorization on every launch. iOS won't
-///     re-show the system sheet for already-decided types, so dispatching
-///     `.start` on each launch is idempotent — picks up state changes the
-///     user made in Settings without nagging anyone.
+///  1. Probe HealthKit access on every launch and arm the step observer.
+///     The permission *request* lives in onboarding (shown before the app is
+///     reachable), so `.start` never presents the sheet — it reads the current
+///     steps-read / water-write status and picks up changes the user made in
+///     the Health app.
 ///  2. Subscribe to `HKObserverQuery` step updates → write the latest
 ///     cumulative count into `@Shared(.appStorage) currentLifetimeSteps` →
 ///     reload widget timelines so the home-screen widget reflects the walk.
@@ -99,16 +100,15 @@ public struct HealthSyncFeature {
             switch action {
 
             case .start:
-                // Idempotent silent-retry on every launch: iOS won't re-show the
-                // system sheet for already-decided types. Present/refresh the
-                // sheet, then resolve the two access signals INDEPENDENTLY —
-                // steps-read via a probe read (Apple hides read-auth status) and
-                // water-write via its own status. The old code returned
-                // water-write status as a single "granted" flag and used it to
-                // gate the step observer, so denying water zeroed steps. The
-                // requestAuthorization() return is intentionally ignored here.
+                // Probe Health access on every launch, then arm the step observer.
+                // The permission *request* is NOT made here — onboarding presents
+                // the Health sheet before the app is reachable, so access is always
+                // decided by the time this runs. Resolve the two signals
+                // INDEPENDENTLY — steps-read via a probe read (Apple hides read-auth
+                // status) and water-write via its own status — so denying water
+                // never zeroes steps. A user who declined re-enables in the Health
+                // app (surfaced via Settings → Apple Health), not a launch re-prompt.
                 return .run { [healthKitService] send in
-                    _ = try? await healthKitService.requestAuthorization()
                     let canReadSteps = await healthKitService.hasReadableSteps()
                     let canWriteWater = await healthKitService.isWaterWriteAuthorized()
                     await send(.authorizationResult(canReadSteps: canReadSteps, canWriteWater: canWriteWater))

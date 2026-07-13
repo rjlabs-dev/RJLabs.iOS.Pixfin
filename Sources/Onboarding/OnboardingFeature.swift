@@ -668,8 +668,10 @@ private struct OnboardingHealthKitScreen: View {
                     )
                 } else if store.healthKitAccessBlocked {
                     // Access was decided earlier and steps aren't readable, so the system sheet
-                    // won't reappear — a plain "Connect" would silently no-op. Explain and route
-                    // to the Health app. The foreground refresh updates this screen on return.
+                    // won't reappear — the "Continue" request CTA would silently no-op. Explain and
+                    // route to the Health app. The foreground refresh updates this screen on return.
+                    // (This recovery state is post-request, so a "Not now" here is fine — it isn't a
+                    // pre-request message, which is what Guideline 5.1.1(iv) governs.)
                     VStack(spacing: 12) {
                         Text("Onboarding.HealthKit.Disabled", bundle: .module)
                             .font(.subheadline)
@@ -699,34 +701,30 @@ private struct OnboardingHealthKitScreen: View {
                         .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitSkip)
                     }
                 } else {
-                    VStack(spacing: 12) {
-                        Button {
-                            store.send(.connectHealthTapped)
-                        } label: {
-                            if store.isRequestingPermission {
-                                ProgressView().frame(maxWidth: .infinity)
-                            } else {
-                                Text("Onboarding.HealthKit.Connect", bundle: .module)
-                                    .font(.headline)
-                                    .frame(maxWidth: .infinity)
-                            }
+                    // A single neutral "Continue" that ALWAYS leads to Apple's Health
+                    // permission sheet — no "Connect"/"Allow" verb on the button and no
+                    // skip/exit affordance on this pre-request message, so the user always
+                    // reaches the system request (App Store Review Guideline 5.1.1(iv)).
+                    // Declining still happens — in Apple's own sheet ("Don't Allow") — and
+                    // healthAuthResponse advances the flow to notifications either way, so
+                    // Health stays optional without an in-app skip. Do NOT re-add a "Not now"
+                    // button here: it was the exact thing App Review rejected.
+                    Button {
+                        store.send(.connectHealthTapped)
+                    } label: {
+                        if store.isRequestingPermission {
+                            ProgressView().frame(maxWidth: .infinity)
+                        } else {
+                            Text("Onboarding.Common.Continue", bundle: .module)
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
                         }
-                        .glassButtonStyle()
-                        .controlSize(.large)
-                        .disabled(store.isRequestingPermission)
-                        .accessibilityLabel(Text("Onboarding.HealthKit.Connect", bundle: .module))
-                        .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitConnect)
-
-                        Button {
-                            store.send(.skipTapped)
-                        } label: {
-                            Text("Onboarding.Common.NotNow", bundle: .module)
-                                .font(.subheadline)
-                        }
-                        .buttonStyle(.plain)
-                        .sceneOverlayForegroundStyle(secondary: true)
-                        .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitSkip)
                     }
+                    .glassButtonStyle()
+                    .controlSize(.large)
+                    .disabled(store.isRequestingPermission)
+                    .accessibilityLabel(Text("Onboarding.Common.Continue", bundle: .module))
+                    .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitConnect)
                 }
             }
             .padding(.horizontal, 24)

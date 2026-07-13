@@ -24,7 +24,6 @@ struct HealthSyncFeatureTests {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(
-                authorize: .success(true),
                 cumulativeSteps: 5_000,
                 waterAuthorized: true,
                 stepUpdates: stream.stream
@@ -68,7 +67,6 @@ struct HealthSyncFeatureTests {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(
-                authorize: .success(true),
                 stepUpdates: stream.stream
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -135,7 +133,6 @@ struct HealthSyncFeatureTests {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(
-                authorize: .success(true),
                 cumulativeSteps: 5_000,
                 waterAuthorized: true
             )
@@ -171,7 +168,6 @@ struct HealthSyncFeatureTests {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(
-                authorize: .success(false),
                 cumulativeSteps: 0,
                 waterAuthorized: false
             )
@@ -182,32 +178,6 @@ struct HealthSyncFeatureTests {
         await store.send(.start)
         await store.receive(\.authorizationResult)
         // No delegate emit because state didn't change (default is false)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
-    }
-
-    @Test("start: requestAuthorization throws -> swallowed; probes (denied) decide, no crash")
-    func startThrowingTreatedAsDenied() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: nil))) {
-            HealthSyncFeature()
-        } withDependencies: {
-            // requestAuthorization() throws, but its result is ignored — the
-            // independent hasReadableSteps()/isWaterWriteAuthorized() probes
-            // (both denied here) determine access.
-            $0.healthKitService = StubHealthKitService(
-                authorize: .failure(.boom),
-                cumulativeSteps: 0,
-                waterAuthorized: false
-            )
-            $0.date.now = Self.fixedNow
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.start)
-        await store.receive(\.authorizationResult)
 
         await store.finish()
         let recorded = await recorder.commands
@@ -225,7 +195,6 @@ struct HealthSyncFeatureTests {
             HealthSyncFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(
-                authorize: .success(true),
                 cumulativeSteps: 5_000,
                 waterAuthorized: true,
                 stepUpdates: stream.stream
@@ -413,20 +382,17 @@ private struct StubHealthKitService: HealthKitService {
         case failure(StubError)
     }
 
-    let authorize: Result<Bool, StubError>
     let cumulativeStepsValue: Int
     let waterAuthorized: Bool
     let writeWater: WriteOutcome
     let stepUpdates: AsyncStream<Int>
 
     init(
-        authorize: Result<Bool, StubError> = .success(false),
         cumulativeSteps: Int = 0,
         waterAuthorized: Bool = false,
         writeWater: WriteOutcome = .success,
         stepUpdates: AsyncStream<Int> = AsyncStream { _ in }
     ) {
-        self.authorize = authorize
         self.cumulativeStepsValue = cumulativeSteps
         self.waterAuthorized = waterAuthorized
         self.writeWater = writeWater
@@ -434,10 +400,10 @@ private struct StubHealthKitService: HealthKitService {
     }
 
     func requestAuthorization() async throws -> Bool {
-        switch authorize {
-        case .success(let granted): return granted
-        case .failure(let error):   throw error
-        }
+        // HealthSync no longer requests HealthKit authorization — onboarding owns
+        // the permission request. A call from any HealthSync path is a regression.
+        Issue.record("HealthSyncFeature must not call requestAuthorization()")
+        return false
     }
 
     func isWaterWriteAuthorized() async -> Bool { waterAuthorized }
