@@ -145,6 +145,25 @@ public struct AppFeature {
             case .cloudSync(.restoredCurrentTank):
                 return .send(.healthSync(.reanchor))
 
+            // CloudKit restored the hydration log. This is a *collection* fetch,
+            // so it lands well after the single-record `currentTank` (seconds
+            // later for a large log) — and, critically, writing @Shared(.hydrationLog)
+            // directly fires no TankFeature action, so nothing re-derives the
+            // creature's water-driven growth stage. Without this nudge the
+            // SpriteKit creature stays frozen at whatever stage it had when the
+            // tank was seated with an empty log (a stage-1 hatchling on reinstall),
+            // even though the live-derived water bar + mood caption read correctly.
+            // Re-run progression's launch coordination: `.start` re-syncs crossing
+            // memory and runs the launch-completion reconcile, and the reducer's
+            // post-action `pushSimulationInputs` re-pushes the now-correct water
+            // segment so the sprite jumps to the restored stage. Forwarded straight
+            // to `progression(.start)` (not `.onLoad`) to avoid re-emitting the
+            // `screen(.tank)` analytics event on every restore. Restore-only —
+            // `.reconciledHydrationLog` is dispatched solely from CloudSync's launch
+            // restore, never from a normal in-app water log.
+            case .cloudSync(.reconciledHydrationLog):
+                return .send(.tank(.tank(.progression(.start))))
+
             // Watch → phone: a wrist water-log request runs the canonical
             // quick-add path (persist → progression → stage / completion →
             // HealthKit mirror), exactly like tapping "Log" on the phone —

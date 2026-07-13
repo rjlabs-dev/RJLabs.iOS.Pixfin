@@ -3,6 +3,7 @@ import AppDependencies
 import AppTesting
 import ComposableArchitecture
 import Foundation
+import Models
 import Testing
 
 @testable import AppRoot
@@ -134,6 +135,34 @@ struct AppFeatureTests {
 
         await store.send(.healthSync(.delegate(.stepsUpdated(12_345))))
         await store.receive(\.tank.tank.progression.stepsChanged)
+        await store.finish()
+    }
+
+    // MARK: - CloudSync → Tank progression (reinstall stage-restore)
+
+    @Test("cloudSync reconciledHydrationLog re-runs progression.start so the restored creature stage re-derives")
+    func cloudSyncHydrationRestoreForwardsToProgressionStart() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            // No active tank → progression.start is a clean no-op, so this asserts
+            // only the forward edge without running the completion machinery.
+            //
+            // Regression: on delete + reinstall, CloudKit restores the hydration
+            // log (a collection fetch) AFTER the single-record currentTank, and
+            // seating @Shared(.hydrationLog) fires no TankFeature action — so the
+            // SpriteKit creature stayed frozen at its stage-1 hatchling sprite
+            // even though the live-derived water bar + mood caption read correctly.
+            // Forwarding progression.start re-derives the water segment + re-pushes
+            // the simulation so the sprite jumps to the restored stage.
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+        }
+
+        // Payload content is irrelevant to the forward edge (AppFeature intercepts
+        // the action itself); an empty array keeps CloudSync's shared-log write out
+        // of the test. `.reconciledHydrationLog` is dispatched only from CloudSync's
+        // launch restore, so this forward never fires on a normal in-app water log.
+        await store.send(.cloudSync(.reconciledHydrationLog([])))
+        await store.receive(\.tank.tank.progression.start)
         await store.finish()
     }
 }
