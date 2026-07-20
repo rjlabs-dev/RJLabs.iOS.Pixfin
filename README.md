@@ -3817,6 +3817,32 @@ The App Store screenshots follow the **companion-first order** from Marketing §
 - **Composition is a separate layer** (a standalone design tool), applied on top of the raw screens — **not** built into the XCUITest suite: the §3 caption grammar (lowercase keyword + emoji-pill + plain subhead), the gradient device framing, the **"widget + watch + iCloud sync — all free"** value-prop frame (the wedge against GO Club's paywalled widget, §3), and the **embedded-launch-review** frame (the Finch tactic, once TestFlight yields quotes). Keep these out of the raw pipeline.
 - **Known gap — light-only today, spec wants both.** The suite now captures **both required App Store sizes** (iPhone 6.9" + iPad 13") but still **light mode only** (`fastlane/Snapfile`). Features §3.18 + Marketing §1 call for **light *and* dark variants per locale**. snapshot's appearance control is a single boolean (`dark_mode: true/false`), *not* an array, so closing this means a **second `capture_screenshots` pass** with `dark_mode: true` into a separate output dir (or a lane loop over `[false, true]`); tracked, not yet done.
 
+### Video-clip pipeline (marketing shorts)
+
+Short-form clips (TikTok / Reels / Shorts) are **real screen-recordings of the app**, captured the same deterministic way as the screenshots: `fastlane clips` drives the `VideoUITests` XCUITest suite — each test seeds a state via a launch flag, waits for the tank, then *paces* the on-screen action with deliberate holds — while `xcrun simctl io … recordVideo` records the simulator alongside it. XCUITest can't record video itself, so the lane brackets each shot with the recorder; the accessibility tree is used only to *drive* the app, never to assert on the scene. Unlike the stills, video captures the live SpriteKit scene — the swimming creature, the drop-ripple, the stage-up morph, the completion bloom. Output (gitignored) lands in `marketing/clips/`.
+
+Three shots ship, all starring the hero goldfish "Goldie" with the ambient-sound toggle lit:
+
+| Shot               | Seeded state                        | What it captures                                              |
+| ------------------ | ----------------------------------- | ------------------------------------------------------------- |
+| `hero-swim`        | Mature goldfish, full tank          | The creature-lead scroll-stopper — no interaction, just the fish |
+| `stage-up`         | Water 14/15, steps partial          | One water log morphs the creature to **mature**; the AND-gate holds the tank open, so no completion screen cuts in |
+| `completion-bloom` | Water 14/15, steps already terminal | One water log trips the AND-gate → the bloom + celebration screen |
+
+**Recorded audio is silent by design** — ambient audio is suppressed under `uiTestRun`, so the music bed (a trending sound, picked at upload time) and the app's own SFX are layered on in the edit.
+
+**Manual capture — the scheme's *Arguments Passed On Launch*.** The same DEBUG seeds drive a by-hand capture, which is how you record on a **physical device** (a real GPU renders the animation-heavy moments at a solid 60fps where the simulator drops frames) or grab a one-off shot. Set them in **Xcode → Edit Scheme → Run → Arguments → "Arguments Passed On Launch"**, run, then tap **Log water** yourself while recording — the seed only puts the app in position; nothing drives the tap without XCUITest.
+
+| Argument                              | Role                                                               |
+| ------------------------------------- | ------------------------------------------------------------------ |
+| `-uitest-run YES`                     | Required — gates the seeding, and wipes every persisted slice first |
+| `-uitest-complete-onboarding YES`     | Required — skips the first-run pager so the app lands on the tank   |
+| `-uitest-video-completion-bloom YES`  | Seeds the completion-bloom state (one tap completes the tank)       |
+| `-uitest-video-goldfish-stage-up YES` | Seeds the stage-up state (one tap matures the creature)             |
+| `-uitest-screenshot-home YES`         | Seeds the mature hero tank (no interaction needed)                  |
+
+Pass the two required flags plus exactly one seed. Each row can be written as `-key YES` — Xcode splits it on the space into the two argument-domain tokens the app reads. **Remove them when finished:** `-uitest-run` resets the app's persisted state on *every* launch, so a forgotten flag keeps wiping normal dev runs. Debug builds install under the `.dev` bundle id, side-by-side with any real Pixfin, so a seeded run can never touch real tank data.
+
 ### Pre-launch checklist
 - [ ] Trademark search (USPTO + UK IPO + EUIPO)
 - [ ] Domain acquisition (pixfin.com / pixfin.app / getpixfin.com)

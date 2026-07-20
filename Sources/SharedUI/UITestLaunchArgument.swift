@@ -140,6 +140,27 @@ public enum UITestLaunchArgument: String {
     /// a throwaway screenshot sim.)
     case screenshotWidget = "uitest-screenshot-widget"
 
+    // MARK: - Marketing video capture (fastlane clips)
+
+    /// Seed a LIVE goldfish stage-up shot for `VideoUITests` + the fastlane `clips` lane: a
+    /// tank-#1 goldfish at 14 of its 15-log water budget (water bar one segment short of MATURE)
+    /// with PARTIAL steps (20k of the 40k tank-#1 budget). A single scripted quick-add water
+    /// crosses the final water segment, so the creature morphs to its mature form on camera —
+    /// while the AND-gate holds the tank open (steps not full), so no completion screen interrupts
+    /// the growth shot. Unlike the `screenshot*` seeds it does NOT freeze the pose (no
+    /// `screenshotPose`), so the goldfish keeps swimming through the morph. Read app-side in
+    /// `AppLaunch.seedVideoStateIfRequested`; passed test-side by `VideoUITests.testShotStageUp`.
+    case videoGoldfishStageUp = "uitest-video-goldfish-stage-up"
+
+    /// Seed a LIVE goldfish completion-bloom shot for `VideoUITests` + the `clips` lane: a tank-#1
+    /// goldfish at 14 of its 15-log water budget WITH steps already terminal (40k of 40k), so a
+    /// single scripted quick-add water trips the AND-gate — the completion bloom plays over the
+    /// scene and the tank archives on camera. A brand-consistent (goldfish "Goldie", sound toggle
+    /// lit) sibling to the functional `seedNearCompleteTank` seed, kept separate so the completion
+    /// e2e's seed stays untouched. Read app-side in `AppLaunch.seedVideoStateIfRequested`; passed
+    /// test-side by `VideoUITests.testShotCompletionBloom`.
+    case videoCompletionBloom = "uitest-video-completion-bloom"
+
     /// The `-<key> YES` pair to append to `XCUIApplication.launchArguments` (test side).
     public var launchArguments: [String] { ["-\(rawValue)", "YES"] }
 

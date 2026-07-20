@@ -128,6 +128,7 @@ public enum AppLaunch {
             Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .lifetime }
         }
         seedScreenshotStateIfRequested()
+        seedVideoStateIfRequested()
     }
 
     /// Seed the polished, deterministic states the App Store screenshots capture
@@ -288,6 +289,111 @@ public enum AppLaunch {
         // naming screen, but keeps the framing consistent with the other captures).
         if UITestLaunchArgument.screenshotMeet.isEnabled {
             setDays(daysActive(132))
+        }
+    }
+
+    /// Seed the deterministic states the marketing VIDEO shots capture (`VideoUITests` + the
+    /// fastlane `clips` lane). Unlike the screenshot seeds (frozen hero poses), these seat a LIVE,
+    /// swimming creature mid-progress so a scripted quick-add water triggers a visible stage-up on
+    /// camera. Runs only under `uiTestRun`, after the clean-slate reset.
+    private static func seedVideoStateIfRequested() {
+        let now = Date()
+        let cal = Calendar.current
+
+        // Seat a lifetime active-day history, so the "Days active" quick-stat pill reads a real
+        // number on camera instead of the 1 the launch reset otherwise leaves behind (which reads
+        // as broken next to a multi-day "days to complete").
+        func setDaysActive(_ count: Int) {
+            let days = Set((0..<count).compactMap {
+                cal.date(byAdding: .day, value: -$0, to: now).map { DayKey($0, calendar: cal) }
+            })
+            Shared<Set<DayKey>>(wrappedValue: [], .daysActive).withLock { $0 = days }
+        }
+
+        // Goldfish stage-up shot: a tank-#1 goldfish at 14 of its 15-log water budget — the water
+        // bar sits one segment short of its terminal, so a single quick-add water crosses the
+        // final segment and morphs the creature to its MATURE form on camera. Steps are seeded
+        // PARTIAL (20k of the 40k tank-#1 budget), so the AND-gate holds the tank open (no
+        // completion screen interrupts the growth shot). No `screenshotPose`, so the goldfish
+        // keeps swimming through the morph.
+        if UITestLaunchArgument.videoGoldfishStageUp.isEnabled,
+           let species = BundledSpeciesRepository().species(id: "goldfish") {
+            let journey = BundledJourneyRepository().defaultJourney(for: .freshwater)
+            let startedAt = cal.date(byAdding: .day, value: -4, to: now) ?? now
+            let tank = Tank(
+                startedAt: startedAt,
+                tankStartStepsSnapshot: 0,
+                tankOrdinal: 1,
+                companionSpecies: species,
+                journeyID: journey.id,
+                waterSegmentsPerBar: max(1, species.stageCount - 1),
+                stepsSegmentsPerBar: journey.segmentsPerBar,
+                companionName: "Goldie"
+            )
+            Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
+            Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 1 }
+            // 14 of the 15-log budget, all dated at/after startedAt so the per-tank water bar
+            // derives 14/15 (one quick-add reaches 15 → mature).
+            Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog)
+                .withLock { $0 = (0..<14).map { HydrationEntry(loggedAt: startedAt.addingTimeInterval(Double($0))) } }
+            // Steps partial (~2.5/5 of the 40k budget). Set the shared counter AND the mock so
+            // HealthSync's observer re-derives the same value rather than overwriting it toward 0.
+            Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 20_000 }
+            MockHealthKitService.setSteps(20_000)
+            // Light the in-scene speaker toggle so the clip shows the ambient-sound feature on
+            // (actual playback stays suppressed under uiTestRun — sound is added in the edit).
+            Shared(wrappedValue: false, .soundEnabled).withLock { $0 = true }
+            setDaysActive(12)
+        }
+
+        // Goldfish completion-bloom shot: a tank-#1 goldfish at 14 of its 15-log water budget WITH
+        // steps already terminal (40k of 40k), so a single quick-add water fills the last water
+        // segment while steps are already full — the AND-gate trips, the completion bloom plays,
+        // and the tank archives on camera. Mirrors `seededNearCompleteTank` but goldfish (brand
+        // consistency) with the speaker lit; kept separate so the functional completion e2e seed
+        // stays untouched.
+        if UITestLaunchArgument.videoCompletionBloom.isEnabled,
+           let species = BundledSpeciesRepository().species(id: "goldfish") {
+            let journey = BundledJourneyRepository().defaultJourney(for: .freshwater)
+            // Back-date the start so the celebration reads a believable "4 days to complete".
+            // `daysToComplete` is the day counter (calendar-day delta + 1) evaluated at the moment
+            // of completion, so a tank started *today* would archive as "1 day" — which is what a
+            // `startedAt: now` seed produced, and reads as a bug on camera.
+            let startedAt = cal.date(byAdding: .day, value: -3, to: now) ?? now
+            let tank = Tank(
+                startedAt: startedAt,
+                tankStartStepsSnapshot: 0,
+                tankOrdinal: 1,
+                companionSpecies: species,
+                journeyID: journey.id,
+                waterSegmentsPerBar: max(1, species.stageCount - 1),
+                stepsSegmentsPerBar: journey.segmentsPerBar,
+                companionName: "Goldie"
+            )
+            Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
+            // Deliberately NOT 1. Completing a tank fires `SKStoreReviewController.requestReview()`
+            // when `lifetimeTanksStarted == 1` AND at least 3 days are active — so with the active
+            // days seeded below, a first-ever tank would pop the App Store rating dialog straight
+            // over the completion bloom, ruining the take. The tank's OWN ordinal stays 1 (budgets
+            // read `tank.tankOrdinal`, so the 15-log / 40k-step targets and the 14-logs-plus-one-tap
+            // math are untouched); only this lifetime counter moves, purely to suppress the prompt.
+            Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 2 }
+            // 14 of the 15-log budget, spread evenly across the tank's life (all at/after
+            // `startedAt`, so the per-tank water bar counts every one); one quick-add reaches 15
+            // → mature. Spreading them also keeps the archived per-day effort breakdown sane,
+            // rather than stacking a whole tank's hydration onto the final day.
+            let span = now.timeIntervalSince(startedAt)
+            Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog).withLock {
+                $0 = (0..<14).map { HydrationEntry(loggedAt: startedAt.addingTimeInterval(span * Double($0) / 14.0)) }
+            }
+            // Steps already terminal (5/5 of the 40k tank-#1 budget), so the single water log
+            // completes the AND-gate. Set the counter AND the mock so HealthSync keeps the value.
+            Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 40_000 }
+            MockHealthKitService.setSteps(40_000)
+            Shared(wrappedValue: false, .soundEnabled).withLock { $0 = true }
+            // Comfortably more than the tank's 4-day life, so the pill and the celebration's
+            // "days to complete" read consistently.
+            setDaysActive(12)
         }
     }
 

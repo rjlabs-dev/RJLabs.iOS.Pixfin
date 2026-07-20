@@ -77,3 +77,6 @@ fastlane/test_output
 
 # App Store screenshot studio — vendored Next.js editor (ParthJadhav/app-store-screenshots), local-only
 /tools/screenshots-studio/
+
+# AI-generated marketing clips (fal renders) — large binaries, local-only
+marketing/clips/

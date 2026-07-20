@@ -18,7 +18,7 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 ### ios beta
 
 ```sh
-[bundle exec] fastlane ios beta
+fastlane ios beta
 ```
 
 Build a Release archive, upload to TestFlight, then commit the build-number bump on success
@@ -26,10 +26,18 @@ Build a Release archive, upload to TestFlight, then commit the build-number bump
 ### ios screenshots
 
 ```sh
-[bundle exec] fastlane ios screenshots
+fastlane ios screenshots
 ```
 
 Capture App Store screenshots (iPhone 6.9" + iPad 13", en-US) from the ScreenshotUITests UI tests
+
+### ios clips
+
+```sh
+fastlane ios clips
+```
+
+Record marketing video clips (scripted screen-recordings from VideoUITests) into marketing/clips/
 
 ----
 
