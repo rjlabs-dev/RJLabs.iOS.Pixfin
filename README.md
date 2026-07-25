@@ -3750,7 +3750,7 @@ US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syr
 **The method (repeatable, cheap).** TopYappers MCP, `search_creators` (**free**, returns ids) → `get_creator_profiles` (**1 credit each**) → `search_videos` (**1 credit per video**, to verify the compliment before writing). The 2026-07-25 run cost **~84 credits of 30,000** for 94 candidates across 12 searches, plus ~8 per creator for video verification.
 
 - **`nichesToPromote` is the only filter that matters, and it is AND-logic** - pass exactly ONE keyword per call and merge across runs. Productive keywords: **`cozy games`**, **`life simulation games`**, **`virtual pet`**, `self care`, `app recommendations`. Pair with `emailExists: true`, `followersMin/Max`, `language: english`.
-- **Four dead niches, confirmed:** `hydration` returns **skincare** hydration, not water intake · `walking` returns local walking clubs and charity walks · `aquarium` returns physical-tank fishkeepers (the wrong audience per Features §1) · `mobile games` returns competitive esports (MLBB, PUBG, Honor of Kings). `habit tracker` returns nothing at all.
+- **Dead niches, confirmed:** `hydration` returns **skincare** hydration, not water intake · `walking` returns local walking clubs and charity walks · `aquarium` returns physical-tank fishkeepers (the wrong audience per Features §1) · `mobile games` returns competitive esports (MLBB, PUBG, Honor of Kings) · `simulation games` means **vehicle** sims (trucking, sim racing, eFootball, motocross), not life sims. `habit tracker` and `nintendo switch` (with a view floor) return nothing at all. The productive cozy keywords are `cozy games` · `cozy gaming` · `life simulation games` · `stardew valley` · `animal crossing` · `indie games` · `virtual pet` · `collectibles` · `mindfulness`.
 - **Demographic fields are garbage - never use them.** `body_complexion: "hulk"` on nearly every profile, an `age: "0-2"`, `race` visibly wrong against the avatars, and `gender` contradicting the creator's own name. Rank on followers / avg views / avg comments / `promotions_count` only.
 - **`avg_likes` can exceed `avg_views`** (one profile: 3,625 views, 10,773 likes) and `engagement_rate` is an inconsistent fraction. Treat both as unreliable; verify by eye before paying.
 - **Always verify the compliment with `search_videos` before sending.** The platform's own AI drafter picked a creator's *worst* post (1,331 views) when a 38,900-view post on the same feed carried a far better hook. It has not hallucinated a video yet, but it does not rank by performance.
@@ -3765,6 +3765,64 @@ US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syr
 4. **Flat $50 + Lifetime on the house, never commission.** 25% of a $29.99 app is a few dollars for a nano creator and reads as an insult; Lifetime premium costs nothing and buys goodwill. Offer a promo code where the creator already runs them. This pairs with the Features §4 ad-free / no-paid-acquisition stance: budget goes to creator seeding, not Meta/Google ads.
 5. **No em dashes, no middots.** They are the machine-written tell that undoes point 3. Spaced hyphens only.
 6. **Never bulk-send to scraped addresses.** A scraped personal email is personal data under GDPR and RJ Labs is an EU entity (see the `project_business_entity` note); the seeding pitch is also the product's first impression. Every send is reviewed by a human.
+
+**The email template (the shape all four 2026-07-25 sends used).** Subject: `Cozy fish tank app - paid collab?`. Five short paragraphs, in this order, never longer than fits on a phone screen without scrolling:
+
+1. **A verified compliment, quoting them.** One specific line from a real high-performing post of theirs, pulled with `search_videos` and quoted close to verbatim. Never their *worst* post (the platform's own AI drafter picked a 1,331-view post when a 38,900-view one was available). Never a paraphrase of their bio.
+2. **Who you are.** Verbatim: `I'm Rokas, solo dev of Pixfin (just launched on iOS).`
+3. **What it is, creature-first.** The named creature, the species list (goldfish, octopus, jellyfish, seahorse), the biological growth stages, and that water advances stages while walking moves it through a scene. Close on the no-punishment line: *"No streaks, no guilt, nothing dies if you skip a day."* Never open on steps and water.
+4. **The bridge.** One sentence tying their content to the product - *"closer to a cozy game than a fitness app, which is why I thought of you."*
+5. **The offer, then an easy out.** `$50 for one video (30-60s, your style - the hatchling-to-mature time-lapse is the shot that plays best), plus Lifetime premium on the house`, a promo code if they already run them, then the permissive distribution line: *"Post it wherever you normally do - if that's Reels or Shorts as well as TikTok, even better. And if you're happy for me to reshare it on Pixfin's own account with credit, that helps a lot too."* Then the App Store link, then *"Interested? No worries either way."* Sign `Rokas, RJ Labs`.
+
+**Why the distribution line is phrased permissively:** *"post it wherever you normally do"* costs the creator nothing and reads as flexibility, where *"$50 for a TikTok AND a Reel AND a Short"* reads as a shrinking rate and invites a counter-offer. Same for the reshare: asking up front is easy, asking after the clip exists is awkward, and a creator's clip outperforms brand-made footage on Pixfin's own new account.
+
+**Worked example** (the @itsmochiemy send, with the distribution line that was added after these four went out). The compliment quotes two real posts: a Giant Chopper model-kit build series, and a cozy-Switch-games video whose voiceover says *"Cozy Grove is perfect for daily play, real time tasks, and slow progression"* - which is the product description in the creator's own words, and is why this email opens where it does.
+
+```
+To:      collabwithemy@gmail.com
+Subject: Cozy fish tank app - paid collab?
+
+Hi Emy,
+
+The Giant Chopper build series was great, especially splitting the head and the
+chest into their own parts instead of one big reveal. But the line that actually
+made me write was in your cozy Switch video: "Cozy Grove is perfect for daily
+play, real time tasks, and slow progression." That is exactly the thing I've been
+trying to build.
+
+I'm Rokas, solo dev of Pixfin (just launched on iOS). You pick a marine creature
+- goldfish, octopus, jellyfish, seahorse - name it, and it grows through real
+biological stages: hatchling, fry, juvenile, sub-adult, mature. Slow progression,
+real time, a little each day, driven by walking and drinking water. When one
+finishes growing it goes into a gallery, so raised creatures collect up the way a
+display shelf does.
+
+No streaks, no guilt, nothing dies if you skip a day. Closer to a cozy game than
+a fitness app, which is why I thought of you.
+
+The offer: $50 for one video (30-60s, your style - the hatchling-to-mature
+time-lapse is the shot that plays best), plus Lifetime premium on the house, and
+a promo code for your audience like your MOCHI_EMY one if you want it. Post it
+wherever you normally do - if that's Reels or Shorts as well as TikTok, even
+better. And if you're happy for me to reshare it on Pixfin's own account with
+credit, that helps a lot too. If it does well I'd like to make it recurring.
+
+Free here: https://apps.apple.com/app/id6778206531
+
+Interested? No worries either way.
+
+Rokas, RJ Labs
+```
+
+Note what is personalised and what is boilerplate: paragraph 1, the *"display shelf"* metaphor in paragraph 3, and the `MOCHI_EMY` promo-code reference are all specific to this creator and came from reading their actual posts. Everything else is the template verbatim. That ratio - roughly three tailored touches per email - is what keeps it from reading as a merge while staying fast to write.
+
+**Style rules, all of them load-bearing:**
+
+- **Spaced hyphens only.** No em dashes, no en dashes, no middots - each is a machine-written tell that undoes the solo-dev framing the whole email rests on. Sign-off is `Rokas, RJ Labs`, never `Rokas · RJ Labs`.
+- **Capitalise their name** even when they style it lowercase (`Hi Liz`, not `Hi liz`) - lowercase reads as a merge-field bug rather than as matching their aesthetic.
+- **Every draft carries the recipient address** next to the subject and body, so a personalised email can never land on the wrong creator.
+- **Never** add deadlines, licensing or usage-rights paragraphs, required hashtags, or a named link to post. All of that is brief-stage detail once they say yes; at pitch stage it turns a favour into a job and kills the register.
+- **Watch the address, not the handle.** @couldntbesweeter's email is `couldntbsweeter@gmail.com`, with no `e` after the `b`.
 
 **The friend-code seeding format (the tactic to copy).** Finch's entire organic engine is creator **"add me" / friend-code videos** (*"friendship code JX8G9VQP3Q #finch #finchfamily"*) - the ready-made shape for Pixfin's creator-code plan (Outreach guidance point 4): hand each seeded creator a unique **creature-code** and let them run the identical video. **The roster gap that blocked this is now closed** - the TopYappers roster above is *audience* creators whose followers do the installing, so the wave is staffable for the first time. The per-creator shot to brief is the **hatchling-to-mature time-lapse** (Features §3.7.2), which no competitor can film.
 
