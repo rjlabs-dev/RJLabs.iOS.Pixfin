@@ -3904,6 +3904,87 @@ Three shots ship, all starring the hero goldfish "Goldie" with the ambient-sound
 
 Pass the two required flags plus exactly one seed. Each row can be written as `-key YES` — Xcode splits it on the space into the two argument-domain tokens the app reads. **Remove them when finished:** `-uitest-run` resets the app's persisted state on *every* launch, so a forgotten flag keeps wiping normal dev runs. Debug builds install under the `.dev` bundle id, side-by-side with any real Pixfin, so a seeded run can never touch real tank data.
 
+### AI film pipeline (the Florida shorts)
+
+A second, separate video route: a **fully AI-generated short film** in which animal-headed people inhabit a faded-Kodachrome Florida, and the app appears on phones inside that world. Distinct from the `clips` lane above, which records the real app. Built 2026-07-26; first film is a 30s cut plus a 5.3s end card (`marketing/clips/pilot/`, gitignored).
+
+**Why it exists.** The reference for the form is the surreal-montage genre that performs organically on TikTok - roughly 1.5s per shot, deadpan staging, no narration, one unbroken music bed welding disconnected images together. Pixfin's version keeps that engine and swaps the setting to Gulf-Coast Americana, because the marketed markets are US primary / GB secondary (Marketing §1) and cultural specificity only works when it is the *audience's* culture.
+
+#### Model and cost
+
+| Purpose | Endpoint | Price |
+| --------------- | ------------------------------------------ | ------------: |
+| Video           | `fal-ai/kling-video/v3/pro/text-to-video`  | $0.14 / s |
+| Music           | `sonilo/v1.1/text-to-music`                | $0.0025 / s |
+| Voiceover       | `xai/tts/v1`, voice `ara`                  | negligible |
+
+Clips are generated at **4s** and cut down to the beat length needed. A 30s film is 18 shots, so **~$14 of video** at a clean pass; the first build came to **~$37** including retries, music, TTS and one job lost to a fal outage.
+
+**Do not economise on the model.** The first pilot used Kling 2.5 Turbo Pro at $0.07/s and it cannot render legible text at all - every attempt produced garbage ("Pixfn", "REAL PAIS", "STRIOJ"). Kling v3 Pro and Veo 3.1 Fast both render text correctly. The price gap between the tier that works and the tier that does not is about 8 cents per second.
+
+**Hit rate is ~1 keeper per generation** for ordinary shots. Budget 1.5-2x only for shots with a hand holding a phone.
+
+#### The prompt rules
+
+These were each learned by failing first. They generalise.
+
+1. **Describe the correct state positively. Negatives alone never worked.** Every fix this session came from saying what the frame *should* contain, with negatives only as backup. This applies to signage, phone hardware, anatomy and screen content alike.
+2. **Never let the model write text.** Even at the good tier the wordmark came out right roughly one time in three. All on-screen type is composited afterwards (see below).
+3. **Remove sign-bearing objects rather than forbidding text.** A motel facade and a snack-cart canopy *carry* signage in the training data, so they produce gibberish lettering no matter what the negative prompt says. Blank stucco walls, bare steel counters and open sky produce none.
+4. **Say "Apple iPhone… small black notch at the very top centre of the screen".** A bare "smartphone" returns an Android roughly one time in four, and a hole-punch camera is instantly visible.
+5. **Fill the frame with the subject.** Empty water invites a second, unwanted fish; empty floor makes adults read as children. Both were fixed by composition, not by negatives.
+6. **State "grown adult" explicitly**, plus `children, kids, small bodies, short people` in the negatives.
+7. **Anatomy needs naming.** A seahorse arrived with a detached tail until the prompt said the tail is "fully attached to its body in one continuous unbroken curve".
+
+#### Phone screens
+
+Every screen is **real live-action underwater footage, full-bleed**: one creature, no UI, no chrome. Prompt for `photorealistic documentary nature footage` and negate `3D animation, CGI, cartoon, illustration`, plus every chrome element by name - `status bar, navigation bar, tab bar, toolbar, home indicator, white bar, white space, letterbox, borders`.
+
+Two approaches were tried and rejected before this one:
+
+- **Compositing an app screenshot onto the phone.** Fails regardless of alignment: a pin-sharp Liquid-Glass UI cannot inherit the plate's grain, glare or motion blur, so it always reads as a sticker. Grading, softening and glare get it maybe 40% of the way.
+- **Baking the screenshot into an image-to-video seed frame.** Genuinely better - the model then renders the screen with correct scene lighting - but the UI degrades within ~2s because the model does not know it is an interface.
+
+The wordmark is rendered as real vector type from a system font and composited, sized at **55% of the screen width, 9% of screen height from the top**. It only goes on shots where the phone is **motionless** (propped on a surface); on a hand-held phone a static overlay slides against the moving screen and looks worse than no wordmark at all.
+
+#### Music and beat lock
+
+**Verify the tempo; do not trust the prompt.** Sonilo was asked for 140 BPM on every generation and delivered ~120 every time. Cutting to an assumed tempo means every cut lands off-grid.
+
+`marketing/clips/pilot/src/beatgrid.py` high-passes the track to isolate percussive transients, builds an onset-strength envelope, then brute-forces tempo x phase over 100-180 BPM and snaps a set of even cut boundaries to the nearest detected beat.
+
+For the first film this produced a repeating **3, 4, 3 beat** figure (1.5s, 2.0s, 1.5s at 120 BPM) cycling six times to exactly 30s - a lilt rather than a metronome, and a happy accident of the snap rather than a design choice. Two of the four app beats landed on the long slots, giving the product extra dwell for free.
+
+#### Structure
+
+Two rules carry the whole film:
+
+**Adjacency manufactures causality.** Three consecutive cuts - feet walking, a glass of water, then a creature on a phone - state the product's mechanic with no caption and no voiceover. Scattered through the film those same three shots read as random surrealism. This was the single highest-value edit made, and it cost nothing.
+
+**Show the app sparingly and spread it out.** Six appearances in 20s felt like an advert; **three to four across 30s**, never adjacent, each a different creature, reads as a world that happens to contain the app. Close on the largest, most mature creature so the growth mechanic lands from scale alone.
+
+#### End card
+
+5.3s: pale water gradient sampled from the app icon's own blues and lifted toward white (`#F2FBFE` → `#CFE8F5`), the rounded icon, and three lines in dark navy - **Pixfin** / *A pet fish that grows when you do* / *Free on iOS* - with a dry female read over a ducked music bed. Cross-dissolves from the film's last frame; a slow 4% push-in keeps it from reading as a frozen title card.
+
+Deliberately **not** white: the app's identity is water and glass, and pure white reads as generic App Store.
+
+**Ship two versions.** The 30s film loops almost seamlessly (it opens and closes on the same character at the same wall), and replays are a strong TikTok signal - so post the loop there with the CTA in the caption, and the end-carded cut to Reels, Shorts and the App Store preview.
+
+#### Tooling
+
+Three dependency-free scripts live in `marketing/clips/pilot/src/`:
+
+| Script            | Purpose |
+| ----------------- | ---------------------------------------------------------------------- |
+| `detect.py`       | Finds a dark phone screen in a frame (flood-fill on near-black regions) |
+| `detect_blue.py`  | Finds a lit phone screen (saturated-blue regions) |
+| `beatgrid.py`     | Tempo + phase detection, then snaps cut boundaries to detected beats |
+
+They exist because eyeballing screen positions off a drawn grid was wrong every time, and because cutting against an unverified tempo is guesswork. `ffmpeg` here has **no `drawtext`**, and the system Python has no Pillow (PEP 668 blocks `pip`), so type is rendered through a venv with Pillow.
+
+**Operational note:** a fal job can report `COMPLETED` while its result endpoint returns HTTP 500 indefinitely. The render is billed and unrecoverable; the only remedy is resubmission.
+
 ### Pre-launch checklist
 - [ ] Trademark search (USPTO + UK IPO + EUIPO)
 - [ ] Domain acquisition (pixfin.com / pixfin.app / getpixfin.com)
