@@ -867,6 +867,7 @@ Every feature in this spec traces back to one of:
 - **Monetization intelligence** — AppKittie `get_app_detail` (IAP ladders + gated-feature lists + revenue/downloads) across a 10-app cozy/companion/habit cohort + `search_ads` conversion-copy mining (2026-06-30 follow-up). Produced the pricing/tier benchmark, the revenue-per-download leaderboard, and the premium-feature value-ladder → Marketing §4, the Features §3.16 paywall reorder, and the Features §4 no-weekly-tier decision. *(Run sequentially — the AppKittie server rate-limits parallel bursts.)*
 - **Creator-outreach sweep — RETIRED 2026-07-17, findings withdrawn.** AppKittie `list_creators` + `list_organic_content` across 8 comparable apps (Finch, Habitica, Cal AI, Wokamon, POCO, DWA, GO Club, Furever), 2026-07-01. It claimed to validate 13/15 hand-built handles and set a sourcing rule; review found the resulting handles unusable, so **the roster, the ~8 net-new targets, and the sourcing rule are all withdrawn** — see Marketing §1. What the sweep actually measured was adjacency to comparable apps, not whether a creator is worth contacting. Retained only as a negative result: AppKittie's creator endpoints are not a usable outreach source for Pixfin.
 - **TikTok creator sourcing (TopYappers)** — `search_creators` (free) → `get_creator_profiles` (1 credit) → `search_videos` (1 credit) over the cozy-gaming / life-sim / virtual-pet niches, 2026-07-25. Produced the four-creator roster in Marketing §1 (kept from 94 candidates) and four sends the same day, for ~84 credits of 30,000. Supersedes the retired AppKittie creator-sourcing method. Server is **read-only** (14 search/list tools, no send — sending is the web app's Outreach Agent), and its demographic fields are unusable. Full method, dead niches, and gotchas in Marketing §1.
+- **First-post analytics + same-genre creative teardown** - Instagram Reel-insights readings for both published posts, plus a local measurement pass over a viral `@doopiidoo` reel in the same AI-surreal-montage genre (2026-07-27). Tools were all local: `ffmpeg` scene detection for cut timings, frame extraction for the shot inventory, and the `audio-analyzer` MCP for loudness / dynamics / spectral-band / stereo / tempo data on the reel, its 6s opener, and `pixfin-final.mp4` side by side. Produced Marketing §1 *Published-post performance* (the Iran-audience invalidation, the 47%-at-5s retention read, the 0% share rate), the Marketing §2 *Surreal-montage teardown* (the 11.3x-vs-1.33x cadence spread, the three-drops/two-breakdowns audio architecture, the verbs-with-consequences and recurring-cast rules), and the Marketing §1 corrections to the AI-film *Music and beat lock* and *Structure* subsections. **No paid API and no MCP credits were spent** - the whole pass is reproducible offline from the files in `marketing/clips/`.
 
 This document should be updated as new research lands or assumptions get tested in TestFlight beta.
 
@@ -3953,15 +3954,23 @@ The wordmark is rendered as real vector type from a system font and composited, 
 
 `marketing/clips/pilot/src/beatgrid.py` high-passes the track to isolate percussive transients, builds an onset-strength envelope, then brute-forces tempo x phase over 100-180 BPM and snaps a set of even cut boundaries to the nearest detected beat.
 
-For the first film this produced a repeating **3, 4, 3 beat** figure (1.5s, 2.0s, 1.5s at 120 BPM) cycling six times to exactly 30s - a lilt rather than a metronome, and a happy accident of the snap rather than a design choice. Two of the four app beats landed on the long slots, giving the product extra dwell for free.
+For the first film this produced a repeating **3, 4, 3 beat** figure (1.5s, 2.0s, 1.5s at 120 BPM) cycling six times to exactly 30s. Two of the four app beats landed on the long slots, giving the product extra dwell for free.
+
+**Correction (2026-07-27): that figure is a metronome, and it is the pilot's biggest structural flaw.** It was originally recorded here as "a lilt rather than a metronome" - measurement says otherwise. The film has **exactly two shot lengths** (1.5s and 2.0s), a **1.33x** spread, zero shots under 1.0s and zero over 2.5s. The `doopiidoo` teardown in §2 measures **39 shots ranging 0.53s to 5.97s - an 11.3x spread** at a near-identical *mean* (1.53s vs ours 1.65s). So we are not cutting too slowly; we are cutting **evenly**, and evenness is what the eye reads as a slideshow.
+
+**The fix is a density curve, not a faster grid.** `beatgrid.py` currently distributes cut boundaries *evenly* across the detected beats. It should instead take a per-section **beats-per-shot** curve (e.g. 2 / 1 / 4 / 1 / 2) so cuts still land on-grid while the intervals vary. Target a **median near 1.1s** with sub-second runs at peak energy and two long 4-6s shots parked in the quiet passages (see §2's audio-visual coupling).
 
 #### Structure
 
-Two rules carry the whole film:
+Four rules carry the whole film. The first two came from building the pilot; the last two came from measuring a viral reel in the same genre against it (§2).
 
 **Adjacency manufactures causality.** Three consecutive cuts - feet walking, a glass of water, then a creature on a phone - state the product's mechanic with no caption and no voiceover. Scattered through the film those same three shots read as random surrealism. This was the single highest-value edit made, and it cost nothing.
 
 **Show the app sparingly and spread it out.** Six appearances in 20s felt like an advert; **three to four across 30s**, never adjacent, each a different creature, reads as a world that happens to contain the app. Close on the largest, most mature creature so the growth mechanic lands from scale alone.
+
+**Every shot needs a verb with a consequence.** The pilot's shots are nouns and states - a figure at a wall, feet walking, a glass of water, a phone on a surface. Nothing in its 35 seconds has a *consequence*. The reference reel puts a completed physical event in nearly every shot: fires a shotgun and gets launched backwards, dives into a pond, saws a creature in half, sets a barrel alight, flies through frame with a shovel. **The audit is mechanical: read the shot list and check each line has a verb whose outcome is visible.** An animal head is the *premise*; the premise is not the gag.
+
+**Give the world a recurring cast.** The reference reel survives 60 seconds because it has running characters - a Soviet policeman recurs at least four times (frisking two different animal-headed suspects, giant-plugging-in a house, dancing mid-air), the giant-scale gag fires twice, the boombox twice, and symmetrical two- and three-person formations recur throughout. Late shots pay off early ones. In our pilot the **app is the only recurring element, and it is a prop, not a character.** Pick two or three recurring Florida figures and bring them back escalated - cheaper than 39 unique concepts, and it is what makes a 30-60s runtime hold.
 
 #### End card
 
@@ -3969,7 +3978,9 @@ Two rules carry the whole film:
 
 Deliberately **not** white: the app's identity is water and glass, and pure white reads as generic App Store.
 
-**Ship two versions.** The 30s film loops almost seamlessly (it opens and closes on the same character at the same wall), and replays are a strong TikTok signal - so post the loop there with the CTA in the caption, and the end-carded cut to Reels, Shorts and the App Store preview.
+**Ship two versions.** The 30s film loops almost seamlessly (it opens and closes on the same character at the same wall), and replays are a strong TikTok signal - so post the loop there with the CTA in the caption, and the end-carded cut to Reels, Shorts and the App Store preview. **Canonical runtimes are locked at 7s and 30s** - see §1 *Runtime decision*.
+
+**Revision (2026-07-27): the end card is App-Store-only.** First-post analytics (§1 *Published-post performance*) measured **~3% of viewers reaching the end of the 35.3s cut**, so on a feed post the end card is **15% of runtime carrying a CTA nobody sees** - and its 5.3s tail also breaks the seamless loop that makes replays work. Keep it **only on the App Store preview**, where a terminal CTA is correctly placed. Every feed cut (Reels, Shorts, TikTok) ships **end-card-free** with the App Store link in a **pinned comment**, not just the caption. This is the only runtime cut the data supports; the film's length is otherwise not the problem (§1 has the skip-rate argument).
 
 #### Tooling
 
@@ -3985,6 +3996,61 @@ They exist because eyeballing screen positions off a drawn grid was wrong every 
 
 **Operational note:** a fal job can report `COMPLETED` while its result endpoint returns HTTP 500 indefinitely. The render is billed and unrecoverable; the only remedy is resubmission.
 
+### Published-post performance (Instagram, first two posts, 2026-07-27)
+
+The first two organic posts on `@pixfin.app`. **n=2 on a cold account, so nothing here is statistically meaningful** - these are directional signals only, and the creative direction should not be tuned on them (see the geography finding).
+
+|                                   | Bottle ad (13.5s) |            AI film (35.3s) |
+| --------------------------------- | ----------------: | -------------------------: |
+| Views                             |                52 |                        153 |
+| Accounts reached                  |                35 |                        125 |
+| Avg watch time                    |                9s |                        13s |
+| **Share of video watched**        |           **67%** |                    **37%** |
+| **Skip rate** (first 3s only)     |         **67.5%** | **35.5%** *(flagged "Lower")* |
+| Likes / saves / shares / comments |     0 / 0 / 0 / 0 |              0 / 0 / 0 / 0 |
+| Follows                           |                 0 |                          0 |
+| Reels tab / Explore / Profile     |     69 / 8 / 24%  |              49 / 46 / 5% |
+
+**Read the metric definitions before drawing conclusions from them** (Instagram's own, from the insights info sheet):
+
+- **Skip rate = "the percentage of views from people who skipped during the first 3 seconds of your reel."** It is a **pure hook score, measured in a 3-second window, and therefore completely independent of runtime.** This is the most useful single number we get, and it is the KPI to iterate the opening against.
+- **Rate metrics** (share / like / save / repost / comment) are "the number of views that resulted in an interaction divided by the total number of **initial views**," where an initial view is "when your reel starts to play for the **first time** in a reel session." So **replays do not inflate the denominator** - our 0.0% is genuinely zero interactions across ~125-150 first plays, not a rounding artifact. It also means a tight looping cut adds Views and dwell **without** diluting engagement rates.
+- All rate metrics are **estimated**, per Instagram.
+
+**The geography finding invalidates the rest.** The film's audience was **69.7% Iran**, plus Uzbekistan 5.9%, Morocco 4.6%, Turkiye 2.6% - and Lithuania 5.3% (the studio's own circle). Marketed markets are US + GB, and **Iran is excluded from the App Store by US sanctions, so the largest slice of that audience cannot install Pixfin at all.** A cold account with no follower base and no engagement history gets handed the cheapest inventory Meta has. So 153 views is not 153 units of demand signal. The film's favourable skip rate is the one number that mostly survives this - a hook either holds a thumb or it does not, fairly independently of purchase intent - but it was still benchmarked against an audience that could never convert, so read it as *the opening works* and **not** as *the creative converts*. Audience shape was otherwise plausible: 25-44 = 71%, though 65.6% men runs against the female-skewing cozy-companion lane the product targets.
+
+**"The 35s film is too long" is not supported by this data - and skip rate is what rules it out.** The 13.5s ad was skipped by **67.5%** in its first three seconds; the 35.3s film by **35.5%**. Both videos are the same length inside the window the metric covers, so **runtime cannot explain a 32-point gap.** The film's opening holds attention roughly twice as well as the short ad's. Being short did not rescue the ad, and being long did not sink the film. Do **not** reach for duration as the fix - it is the cheapest lever to pull, which is exactly why it invites being pulled first.
+
+**Distribution vs attention are different things.** The film won distribution because Meta rewards **absolute dwell** - 13s vs 9s. But as a fraction of its own length the 13.5s ad held **67% against the film's 37%**. The two pull in opposite directions, so there is no single "correct" runtime: a 10s cut holding 60% banks only 6s of dwell, *worse* distribution than the film managed at 37%. Shorter wins on dwell only if it loops enough to make the seconds back (which the initial-view denominator above permits).
+
+#### Runtime decision - 7s and 30s (LOCKED, 2026-07-27)
+
+**Two lengths, not one, and the middle is a trap.**
+
+| Cut                | Job                                                                                                                                                   | Share of posts | Channel emphasis                            | Success metric         |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------: | ------------------------------------------- | ---------------------- |
+| **7s**             | **Volume workhorse + hook lab.** One shot, one action, one payoff. Iterate openings against **skip rate**; loops hard.                                 |         **70%** | TikTok first (rewards completion + rewatch) | skip rate, then shares |
+| **30s**            | **Dwell anchor.** The pilot **minus the end card** (lands at ~30.0s and loops back to its opening shot), rebuilt with §2's drops and breakdowns.       |         **30%** | Reels first (rewards watch time)            | avg watch time         |
+| **35s + end card** | **Store asset only.** The one place a terminal CTA is correctly placed.                                                                                |              - | App Store preview                           | n/a                    |
+
+**Why 7s is the build-against number:** it is what the §2 reference hook actually is (6.26s), it is the cheapest length at which to test skip rate, and **a hook that cannot hold 7 seconds will not hold 30** - so the short cut is also the qualifying gate for the long one.
+
+**Why 30s survives:** it is the only asset that has *measurably* earned distribution - 13s of dwell, 3x the views, the best skip rate recorded. Cutting it shorter discards the one thing Meta actually rewarded.
+
+**Do not ship a 15-20s cut.** Run the retention curve against it: 15-20s holds roughly 45-50%, which is **~8-9s of dwell - less than the 30s cut's 13s** - and it is too long to accumulate the replays a 7s cut gets. **It loses on dwell to the 30s and on loops to the 7s; middle lengths are dominated on both axes.** This supersedes an earlier "15-20s" suggestion in this section, which was the wrong read. "Just shorten it a bit" feels like the safe move and is the one option beaten by both alternatives.
+
+**The honest caveat on 7s:** the 30s cut earns its 13s of dwell **without anyone looping** (37% completion means most viewers leave before the end). A 7s cut needs roughly **1.6 full plays** to match that. Strong loops clear it comfortably, mediocre ones do not - so 7s is the higher-ceiling, higher-variance bet, not a free win. That is why the mix keeps a 30% allocation to the anchor rather than going all-short.
+
+**The hook is our best-performing asset, not the broken part.** 35.5% is the only metric across either post that Instagram benchmarked favourably ("Lower" than typical). The opening still deserves the §2 treatment - the retention graph shows the bleed continuing just past the skip window (100% → **47% at 0:05** → 10% at 0:30 → 3% at the end) - but "our hook is failing" overstates it. The real failures are downstream: zero engagement, an audience that cannot install, and a CTA at a depth almost nobody reaches.
+
+**The end card is the one length cut the data actually justifies.** It is 5.3s - **15% of runtime** - reached by roughly **3%** of viewers. In a feed post that is dead weight carrying a CTA nobody sees. Cut it from the feed versions (the film then loops cleanly back to its opening shot), keep it only on the App Store preview, and **put the App Store link in a pinned comment**. Separately, the fish and the phone should be in frame inside ~2 seconds; the pilot currently spreads the app across shots 8-10+.
+
+**Zero engagement across ~205 views is the metric to worry about.** Share rate 0.0% on both, and shares are the organic lever - the reference reel in §2 has **176K shares against 112K likes**, i.e. shares *exceeding* likes. People forward a joke they can send to someone, not a mood piece. Instagram labels our 0.0% "Typical" at this volume, which is Meta politely saying the sample is too small to judge.
+
+**There is no owned distribution yet.** 100% non-followers; Profile is 5.2% of the film's views. The views-over-time curve is flat for ~9h, one algorithmic push to ~110, then plateau - nothing compounded because engagement was zero, so no second push came.
+
+**What this changes, in order:** (1) fix geography before creative - post at US primetime, English on-screen text, US trending audio and hashtags, and lean on the four seeded US creators, whose audiences are the correct sample; (2) ship the five-video batch and post daily - two posts is not a test; (3) cut the end card from the feed versions and move the link to a pinned comment; (4) iterate openings at 6-8s against **skip rate**, and only tune runtime once the opening is settled - **duration is a conclusion, not a premise**; (5) remember TikTok is the primary channel and this is the secondary one - do not let two IG reels set creative direction for the channel that matters.
+
 ### Pre-launch checklist
 - [ ] Trademark search (USPTO + UK IPO + EUIPO)
 - [ ] Domain acquisition (pixfin.com / pixfin.app / getpixfin.com)
@@ -3997,7 +4063,7 @@ They exist because eyeballing screen positions off a drawn grid was wrong every 
 
 ## 2. Creative strategy & hook bank
 
-> Source: AppKittie `search_ads` creative mining (2026-06-30). Pixfin runs **no paid ads** (Features §4 / §5 principle 6) — these competitor creatives are studied only to direct Pixfin's own organic TikTok/Instagram content (Marketing §1 *Distribution channel*) and its App Store screenshot captions / PPO visual hook (Marketing §1 *ASO metadata*).
+> Source: AppKittie `search_ads` creative mining (2026-06-30), plus the local frame-and-audio teardown of a viral same-genre organic reel (2026-07-27, at the end of this section). Pixfin runs **no paid ads** (Features §4 / §5 principle 6) — these competitor creatives are studied only to direct Pixfin's own organic TikTok/Instagram content (Marketing §1 *Distribution channel*) and its App Store screenshot captions / PPO visual hook (Marketing §1 *ASO metadata*).
 
 **The thesis is competitor-validated.** A calorie tracker, **GlowMate**, is spending on Meta video whose hook *is* a virtual pet — *"Stay on Track with a Virtual Pet / POV: Your virtual pet actually helps you stay on track."* A habit app using a companion **as the ad hook** is exactly Pixfin's bet, now proven by a rival's ad budget. And **Furever — Pet in Heaven** monetizes pure pet-attachment at **~$57k/mo on ~9k downloads** (14 live Meta videos). Crucially, **none pair the companion with a real logged habit *and* an aquarium** — GlowMate is the only one tying a pet to a habit, and it's calories, not steps + water + a maturing fish. The specific synthesis stays open; the *companion-as-hook* approach is de-risked.
 
@@ -4014,7 +4080,7 @@ They exist because eyeballing screen positions off a drawn grid was wrong every 
 | Myth-bust opener | *"Most hydration apps tell you to drink 8 glasses. Your body doesn't work like that."* (perpHect) | *"Most water apps nag you about 8 glasses. Pixfin just grows a fish."* |
 | No-stress reframe | *"no overthinking, no guesswork"* · *"Consistency is the real glow-up."* (FitExGo) | *"No streaks to lose. No guilt. Just a fish that grows when you do."* |
 
-**Pre-launch 5-video batch** (fills the Marketing §1 checklist item *"First TikTok content batch ready"*): (1) the **POV** hook — open the app after a walk, the fish is somewhere new (the Features §3.7.1 steps→swim→new-environment moment); (2) a **stage-up time-lapse** — hatchling → mature in 5s; (3) the **"Meet your fish" naming** moment; (4) the **completed-tank / gallery-roster show-off card** (the Features §3.9 share artifact); (5) the **widget reveal** — *"it lives on my home screen."* All lead with the creature; the metric is shown, never narrated.
+**Pre-launch 5-video batch** (fills the Marketing §1 checklist item *"First TikTok content batch ready"*): (1) the **POV** hook — open the app after a walk, the fish is somewhere new (the Features §3.7.1 steps→swim→new-environment moment); (2) a **stage-up time-lapse** — hatchling → mature in 5s; (3) the **"Meet your fish" naming** moment; (4) the **completed-tank / gallery-roster show-off card** (the Features §3.9 share artifact); (5) the **widget reveal** — *"it lives on my home screen."* All lead with the creature; the metric is shown, never narrated. **Cut all five at 7s** per the §1 *Runtime decision* - one action, one payoff, looping - so the batch doubles as the skip-rate test set.
 
 **Do NOT copy** (these collide with Features §5 principle 1 and the count-based, no-per-log-volume model of Features §3.7.1):
 - Grief / death framing (Furever's "Pet in Heaven") and loneliness angles (Buddy: *"a friend to text when you don't know who else to message"*).
@@ -4036,6 +4102,61 @@ They exist because eyeballing screen positions off a drawn grid was wrong every 
 - **ADHD / executive-function utility** — *"ADHD-Friendly Apps," "my hyperfixation is productivity tools," #executivedysfunction* — a high-engagement lane whose "fun, low-pressure" framing is Pixfin's pitch verbatim.
 - **Ranked app-roundups** — "best gamified apps, ranked," student iPad-app lists; Pixfin lands as a slot.
 - **Collectible-attachment loop** — Finch's *"I love the pins, can't wait for the next release"* = the emotional driver Pixfin's creature-collection mirrors.
+
+### Surreal-montage teardown - `@doopiidoo`, 2026-07-27
+
+> **Why this one.** It is **the same genre as the Pixfin pilot** - AI-generated animal-headed people in rural Eastern-European settings, surreal montage, no narration, one unbroken music bed. Same bet, different execution, and it did **112K likes · 2,419 comments · 6,648 reposts · 176K shares** (shares *exceeding* likes) against our 0.0% share rate. Frames and audio measured locally with ffmpeg scene detection and the audio-analyzer MCP; the 6s opener and the full 59.8s reel were analysed separately.
+
+**Cadence - the finding that reframes ours.** The reel runs **39 shots in 59.8s**:
+
+|                    |  `doopiidoo` reel |               pixfin-final |
+| ------------------ | ----------------: | -------------------------: |
+| Shots              |   **39** in 59.8s |   17 in 28.5s (+ end card) |
+| Mean shot          |             1.53s |                      1.65s |
+| Median shot        |         **1.13s** |                      1.50s |
+| Shortest → longest | **0.53s → 5.97s** |          **1.5s → 2.0s** |
+| Spread             |         **11.3x** |                 **1.33x** |
+| Shots under 1.0s   |            **11** |                     **0** |
+| Shots over 2.5s    |             **5** |                     **0** |
+
+Near-identical *mean*, opposite *variance*. This is what drives the §1 `beatgrid.py` density-curve correction.
+
+**Audio architecture - three drops, two breakdowns.** Their 60s is arranged in acts; ours is one bed:
+
+| Time       | Audio                                                                      | Visual                                            |
+| ---------- | -------------------------------------------------------------------------- | ------------------------------------------------- |
+| 0.0-1.95s  | near-silent ambience, RMS 0.021, **zero energy below 250 Hz**               | the gun comes up                                  |
+| **2.00s**  | **DROP** - RMS x9, bass x12, snaps to near-mono                            | gunshot + recoil launch, **same frame**           |
+| 2-28.6s    | full level, RMS ~0.155                                                     | 19 shots, median ~1.1s                            |
+| 28.6-32.5s | **breakdown** - RMS 0.156 → 0.094 → **0.062**, sub-bass 0.010 → 0.000      | the two longest mid-film shots (2.74s, **3.59s**) |
+| **~32.9s** | **DROP #2**                                                                | fastest run in the film - 0.53 / 0.59 / 0.57s     |
+| 33-49.5s   | full level                                                                 | 17 shots                                          |
+| 49.7-55.5s | **breakdown to near-silence**, RMS **0.017**                               | the **5.97s** shot                                |
+| **~56.3s** | final burst, phase correlation **1.000**, width **0.004** (perfectly mono) | closing shot, 4.33s                               |
+
+**Shot length is inversely coupled to audio energy** - loud passages get sub-second cutting, the two quietest passages hold the two longest shots. That is the breathing our pilot lacks: one unbroken bed, **zero** detected section boundaries in its first 6s, 17 identically-spaced cuts, no release and nothing to return from.
+
+**Mix numbers worth copying.** Both files read **~113 BPM** (detectors report 56.8 doubled / 224.7 halved) in **A minor**; theirs is **-14.1 LUFS integrated with 21.1 dB of range**, balance -0.006 (**dead centre**), mono compatibility 0.964. Ours is **A major** at 120 BPM, starts at full level on frame one (RMS 0.105 at 0.12s and flat thereafter), is **harmony-dominated** (percussive ratio 0.287 vs their 0.459), carries **4.6x less sub-bass**, and is **left-heavy through the whole opening** (balance -0.19 to -0.28, mono compatibility down to 0.514) - which on a phone's single mono speaker means quiet *and* diffuse at exactly the moment that needs to be loud and centred.
+
+**Follow-up correction (2026-07-28): the audio variables that matter are dynamic range and beat clarity - not brightness.** An initial read of this teardown blamed a dull mix, since the pilot's bed measured a third darker than the reference (centroid 2043 Hz vs 3138 Hz) and nine Sonilo generations were then steered toward brighter top end. Testing that against a track a human judged genuinely catchy (LNRT "Call Me", trending on Instagram) **refuted it**: that track is *darker than anything rejected* - centroid **1001 Hz**, 3x the reference's sub-bass - yet it beats every AI candidate on **beat clarity (0.2019 vs 0.1068)** and **loudness range (30.8 dB vs 17.5)**. Brightness was a coincidence of one reference. **Judge a candidate bed on dynamic range and rhythmic definition; treat brightness as taste.**
+
+**Platform trending audio - viable on feed cuts, with three hard constraints.** Riding a trending sound is a real distribution lever and the video-clip pipeline already assumed it, but it carries rules worth writing down once:
+
+1. **Never bake a commercial track into the export.** Meta and TikTok fingerprint audio; a baked copy gets the post muted or pulled and repeat strikes land on the launch account. Export **SFX-only** and add the sound through the in-app picker, which licenses it for organic use.
+2. **Verify availability on the actual account before designing around a track.** @pixfin.app is a **Business** account (chosen for the clickable bio link), and business/professional accounts get reduced catalogs - TikTok Business is limited to the Commercial Music Library outright. It is a 30-second check in the audio picker and it gates every downstream decision. *("Call Me" was confirmed available, 2026-07-28.)*
+3. **The App Store preview cut cannot use platform-licensed audio at all** - Apple requires owned or licensed music. A film built on a trending sound therefore needs a **second audio version** for the store, which is a reason to keep generating AI beds even when a trending track wins the feed.
+
+**A trending track can also supply the envelope for free.** Rather than carving silence-drop-breakdown into a flat bed, find a 30s window whose own dynamics match: "Call Me" yielded a window where the drop, the breakdown onset and the second drop all land within **51 ms** of the marks derived from this teardown, with musical decays and a pre-drop stutter no gain automation would have invented. Check a candidate's section boundaries and per-second energy before assuming a carve is needed.
+
+**Content - what fills 39 shots.** Nearly every one is a physical event or a situation, never a pose: fires a shotgun and is launched backwards · dives into a lily pond · pours a bucket of milk mid-dance · saws a creature with a handsaw · sets a barrel of newspapers alight · flies through frame kicking, holding a shovel · three dog-headed men carry a rolled carpet with legs out of it · a mantis ballerina dances on the bonnet of a *moving* Lada · an animal-headed suspect is frisked against a wall (twice, different species). Two shots are **direct address** - two bear-headed men aim pistols **at the lens**, and a moth-creature photographs *you*. Two are **scale gags** with the same giant policeman. **Not one shot is a person standing and looking**, which is most of ours.
+
+**The three Pixfin translations** (all compatible with Features §5 principle 1 and the 4+ rating - the violence is not the transferable part):
+
+1. **Silence-then-drop is a mix change on audio we already own.** Duck the first ~1.8s to ambient-only around -34 dBFS with everything under 250 Hz filtered out, then hard-cut (no ramp) to full level with sub-bass present **on the payoff frame**. Pull the opening to dead centre and check mono.
+2. **One opening shot, 2-3s, one completed action ending in a physical payoff, product in frame at the drop.** The strongest version keeps the causality that *is* the product: a fish-headed man in a Florida diner **chugs** an enormous glass of water; hard cut on the swallow, music drops, and the goldfish on the phone beside him has visibly advanced a stage. Water in, growth out, one causal joke, ~2.5s. Variants: a gallon jug over the head with the drop on the splash; a whip-pan from a jogger's feet to the phone where the fish is *keeping pace*; direct address, where the character looks down the lens and holds the phone **at** camera on the drop.
+3. **Budget generations against the payoff frame.** Their physical comedy - recoil, splash, pour - is the hardest thing to get out of a video model and is the only frame that matters. §1 budgets ~1 keeper per generation and 1.5-2x for hands-holding-phones; an **action-payoff shot needs 4-6 generations**. Our pilot's shots are static partly because static is what these models return reliably: that is a cost line, not a creative limit.
+
+**One caveat on runtime.** Their 60s works partly because there is **no product, no CTA and no end card** - an art account can simply stop. We still need the link somewhere a viewer reaches, and at 10% retention past 30s that is not the end card (§1 *Published-post performance*). Borrow the **architecture** from the 60s reel, not the runtime: the 6-8s hook cut plus a pinned-comment link remains the better shape for us.
 
 ---
 
