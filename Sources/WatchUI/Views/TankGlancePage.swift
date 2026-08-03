@@ -32,12 +32,18 @@ struct TankGlancePage: View {
             tankOrdinal: tank.tankOrdinal,
             segmentsPerBar: tank.waterSegmentsPerBar
         )
-        let stepsSegment = ProgressionBudgets.stepsSegment(
-            stepDelta: lifetimeSteps - tank.tankStartStepsSnapshot,
-            tankOrdinal: tank.tankOrdinal,
-            segmentsPerBar: tank.stepsSegmentsPerBar
-        )
         let stage = species.growthStage(forWaterSegment: waterSegment)
+        // Rings fill continuously rather than in whole-segment jumps, so a
+        // single log or a short walk still moves them. The segment value above
+        // remains the milestone (it picks the growth stage).
+        let waterFraction = ProgressionBudgets.waterFraction(
+            logCount: waterLogCount,
+            tankOrdinal: tank.tankOrdinal
+        )
+        let stepsFraction = ProgressionBudgets.stepsFraction(
+            stepDelta: lifetimeSteps - tank.tankStartStepsSnapshot,
+            tankOrdinal: tank.tankOrdinal
+        )
 
         return VStack(spacing: 6) {
             sprite(species: species, stage: stage)
@@ -49,8 +55,8 @@ struct TankGlancePage: View {
                 .minimumScaleFactor(0.7)
 
             HStack(spacing: 16) {
-                ring(value: waterSegment, total: tank.waterSegmentsPerBar, icon: "drop.fill", tint: .cyan)
-                ring(value: stepsSegment, total: tank.stepsSegmentsPerBar, icon: "figure.walk", tint: .green)
+                ring(value: waterFraction, icon: "drop.fill", tint: .cyan)
+                ring(value: stepsFraction, icon: "figure.walk", tint: .green)
             }
 
             caption(stage: stage, dayNumber: dayNumber)
@@ -70,8 +76,8 @@ struct TankGlancePage: View {
         }
     }
 
-    private func ring(value: Int, total: Int, icon: String, tint: Color) -> some View {
-        Gauge(value: Double(value), in: 0...Double(max(1, total))) {
+    private func ring(value: Double, icon: String, tint: Color) -> some View {
+        Gauge(value: value, in: 0...1) {
             Image(systemName: icon)
         }
         .gaugeStyle(.accessoryCircularCapacity)

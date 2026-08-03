@@ -1293,14 +1293,12 @@ struct ActiveTankScreenContent<Scene: View>: View {
         let backdropIsBright = SceneOverlay.isBrightInLightMode(journeyID: tank.journeyID)
         return VStack(spacing: 14) {
             WaterBarView(
-                segment: store.progression.computedWaterSegment,
                 logCount: store.progression.computedWaterLogCount,
                 logBudget: ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal),
                 segmentsPerBar: tank.waterSegmentsPerBar,
                 backdropIsBright: backdropIsBright
             )
             StepsBarView(
-                segment: store.progression.computedStepsSegment,
                 stepDelta: store.progression.stepDelta,
                 stepBudget: ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal),
                 segmentsPerBar: tank.stepsSegmentsPerBar,

@@ -322,11 +322,6 @@ struct TankWidgetView: View {
             segmentsPerBar: tank.waterSegmentsPerBar
         )
         let stepDelta = max(0, entry.snapshot.currentLifetimeSteps - tank.tankStartStepsSnapshot)
-        let stepsSegment = ProgressionBudgets.stepsSegment(
-            stepDelta: stepDelta,
-            tankOrdinal: tank.tankOrdinal,
-            segmentsPerBar: tank.stepsSegmentsPerBar
-        )
         let stage = tank.companionSpecies.growthStage(forWaterSegment: waterSegment)
         let waterBudget = ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal)
         let stepsBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)
@@ -340,8 +335,17 @@ struct TankWidgetView: View {
             name: tank.companionName.isEmpty ? tank.companionSpecies.displayName : tank.companionName,
             dayNumber: entry.snapshot.dayNumber,
             todayWaterCount: entry.snapshot.todayWaterCount,
-            waterFraction: Double(waterSegment) / Double(max(1, tank.waterSegmentsPerBar)),
-            stepsFraction: Double(stepsSegment) / Double(max(1, tank.stepsSegmentsPerBar)),
+            // Continuous, not segment-quantized: the widget's bars are plain
+            // progress fills, so every log / step should move them. The segment
+            // values above still drive the growth stage.
+            waterFraction: ProgressionBudgets.waterFraction(
+                logCount: entry.snapshot.tankWaterLogCount,
+                tankOrdinal: tank.tankOrdinal
+            ),
+            stepsFraction: ProgressionBudgets.stepsFraction(
+                stepDelta: stepDelta,
+                tankOrdinal: tank.tankOrdinal
+            ),
             waterTrailing: "\(entry.snapshot.tankWaterLogCount)/\(waterBudget)",
             stepsTrailing: "\(stepDelta.formatted(.number.notation(.compactName)))/\(stepsBudget.formatted(.number.notation(.compactName)))",
             theme: tank.companionSpecies.theme,

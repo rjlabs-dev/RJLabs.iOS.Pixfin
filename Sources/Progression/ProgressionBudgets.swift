@@ -93,6 +93,31 @@ public enum ProgressionBudgets {
         return min(raw, segments)
     }
 
+    // MARK: - Continuous progress
+
+    /// Water progress across the *whole* bar as a `0...1` fraction — the
+    /// un-quantized companion to `waterSegment`. Segment crossings are the
+    /// milestone events (they advance the creature's stage), but the bar
+    /// itself renders from this so every single log moves something visibly:
+    /// 2 of 30 logs shows a sliver inside the first segment rather than an
+    /// untouched bar. `floor(fraction * segmentsPerBar)` reproduces
+    /// `waterSegment` exactly, so the two never disagree.
+    public static func waterFraction(logCount: Int, tankOrdinal: Int) -> Double {
+        let budget = waterLogsBudget(forTankOrdinal: tankOrdinal)
+        guard budget > 0 else { return 0 }
+        return min(1, max(0, Double(logCount) / Double(budget)))
+    }
+
+    /// Steps progress across the whole bar as a `0...1` fraction — the
+    /// un-quantized companion to `stepsSegment`, on the same rationale as
+    /// `waterFraction`. Clamped on both ends so an imported HealthKit history
+    /// can't overflow and a negative delta can't underflow.
+    public static func stepsFraction(stepDelta: Int, tankOrdinal: Int) -> Double {
+        let budget = stepsBudget(forTankOrdinal: tankOrdinal)
+        guard budget > 0 else { return 0 }
+        return min(1, max(0, Double(stepDelta) / Double(budget)))
+    }
+
     // MARK: - Stage derivation
 
     /// Maps a water-bar segment count to the growth stage the species is

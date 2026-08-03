@@ -11,11 +11,20 @@ import SwiftUI
 /// is per-tank now (water = species's growth-stage count, steps = journey's
 /// segment count), no longer a global constant.
 ///
+/// Fills **continuously**, not in whole-segment jumps: the segment the user is
+/// currently inside is partially filled by the leftover fraction, so every log
+/// / step moves the bar. A tank at 2 of 30 logs shows a sliver of the first
+/// segment instead of an untouched bar. Whole-segment crossings remain the
+/// milestone events (they advance the creature's stage) — this only makes the
+/// travel between them visible.
+///
 /// No animation — segment fills update with the underlying state, snap-style.
 struct SegmentedBarView: View {
 
-    /// Number of fully-filled segments. Renderer clamps in `[0, totalSegments]`.
-    let filledSegments: Int
+    /// Progress across the whole bar, `0...1` (renderer clamps). Segment `i` is
+    /// full when `progress ≥ (i+1)/totalSegments`; the segment straddling the
+    /// value renders the remainder.
+    let progress: Double
 
     /// Total segments to render. Per-tank value: a 5-stage species → 5
     /// water-bar segments; a 10-segment Titanic descent journey → 10
@@ -34,7 +43,12 @@ struct SegmentedBarView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     private var clampedTotal: Int { max(1, totalSegments) }
-    private var clampedFilled: Int { max(0, min(clampedTotal, filledSegments)) }
+
+    /// How much of segment `index` is filled, in `0...1`.
+    private func fill(forSegment index: Int) -> Double {
+        let clamped = min(1, max(0, progress))
+        return min(1, max(0, clamped * Double(clampedTotal) - Double(index)))
+    }
 
     /// Empty-segment fill: dark only in Light mode over a bright scene; light
     /// otherwise (Dark mode, or a dark scene in Light mode — where a dark track
@@ -52,16 +66,31 @@ struct SegmentedBarView: View {
         let spacing: CGFloat = max(2, 4 - CGFloat(clampedTotal - 5) * 0.4)
         HStack(spacing: spacing) {
             ForEach(0..<clampedTotal, id: \.self) { index in
-                segment(filled: index < clampedFilled)
+                segment(fill: fill(forSegment: index))
             }
         }
         .frame(height: 14)
     }
 
-    private func segment(filled: Bool) -> some View {
-        RoundedRectangle(cornerRadius: 4, style: .continuous)
-            .fill(filled ? AnyShapeStyle(tint) : AnyShapeStyle(trackColor))
-            .frame(maxWidth: .infinity)
+    private func segment(fill: Double) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
+        return GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                shape.fill(trackColor)
+                if fill > 0 {
+                    shape
+                        .fill(tint)
+                        // A barely-started segment still needs to read as
+                        // *something* — floor the sliver at 4pt so the first
+                        // log of a 30-log tank is visible rather than sub-pixel.
+                        .frame(width: max(4, geo.size.width * fill))
+                }
+            }
+            // The partial fill is clipped to the segment's rounded shape so the
+            // 4pt minimum can't spill past a segment's rounded left edge.
+            .clipShape(shape)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -72,7 +101,6 @@ struct SegmentedBarView: View {
 /// segments; the species's biology dictates how many.
 struct WaterBarView: View {
 
-    let segment: Int
     let logCount: Int
     let logBudget: Int
     let segmentsPerBar: Int
@@ -100,7 +128,7 @@ struct WaterBarView: View {
                         .sceneOverlayForegroundStyle(secondary: true)
                 }
                 SegmentedBarView(
-                    filledSegments: segment,
+                    progress: logBudget > 0 ? Double(logCount) / Double(logBudget) : 0,
                     totalSegments: segmentsPerBar,
                     tint: .blue,
                     backdropIsBright: backdropIsBright
@@ -122,7 +150,6 @@ struct WaterBarView: View {
 /// "3/5"; a 10-segment "Titanic Descent" reads "3/10".
 struct StepsBarView: View {
 
-    let segment: Int
     let stepDelta: Int
     let stepBudget: Int
     let segmentsPerBar: Int
@@ -148,7 +175,7 @@ struct StepsBarView: View {
                         .sceneOverlayForegroundStyle(secondary: true)
                 }
                 SegmentedBarView(
-                    filledSegments: segment,
+                    progress: stepBudget > 0 ? Double(max(0, stepDelta)) / Double(stepBudget) : 0,
                     totalSegments: segmentsPerBar,
                     tint: .green,
                     backdropIsBright: backdropIsBright

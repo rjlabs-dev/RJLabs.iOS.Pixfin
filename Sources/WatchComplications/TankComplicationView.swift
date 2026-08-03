@@ -111,22 +111,20 @@ struct TankComplicationView: View {
 
     private var metrics: Metrics? {
         guard let tank = entry.snapshot.tank else { return nil }
-        let waterSegment = ProgressionBudgets.waterSegment(
-            logCount: entry.snapshot.tankWaterLogCount,
-            tankOrdinal: tank.tankOrdinal,
-            segmentsPerBar: tank.waterSegmentsPerBar
-        )
-        let stepsSegment = ProgressionBudgets.stepsSegment(
-            stepDelta: entry.snapshot.currentLifetimeSteps - tank.tankStartStepsSnapshot,
-            tankOrdinal: tank.tankOrdinal,
-            segmentsPerBar: tank.stepsSegmentsPerBar
-        )
         return Metrics(
             name: tank.companionName.isEmpty ? tank.companionSpecies.displayName : tank.companionName,
             dayNumber: entry.snapshot.dayNumber,
             todayWaterCount: entry.snapshot.todayWaterCount,
-            waterFraction: Double(waterSegment) / Double(max(1, tank.waterSegmentsPerBar)),
-            stepsFraction: Double(stepsSegment) / Double(max(1, tank.stepsSegmentsPerBar))
+            // Continuous fills — the gauge / bars move on every log and walk
+            // instead of only at whole-segment milestones.
+            waterFraction: ProgressionBudgets.waterFraction(
+                logCount: entry.snapshot.tankWaterLogCount,
+                tankOrdinal: tank.tankOrdinal
+            ),
+            stepsFraction: ProgressionBudgets.stepsFraction(
+                stepDelta: entry.snapshot.currentLifetimeSteps - tank.tankStartStepsSnapshot,
+                tankOrdinal: tank.tankOrdinal
+            )
         )
     }
 }
