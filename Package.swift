@@ -37,12 +37,12 @@ let package = Package(
         .library(name: "Widgets",             targets: ["Widgets"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.26.0"),
-        .package(url: "https://github.com/pointfreeco/swift-sharing",                 from: "2.9.0"),
+        .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.26.1"),
+        .package(url: "https://github.com/pointfreeco/swift-sharing",                 from: "2.9.1"),
         .package(url: "https://github.com/pointfreeco/swift-dependencies",            from: "1.14.1"),
-        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing",        from: "1.19.2"),
-        .package(url: "https://github.com/TelemetryDeck/SwiftSDK",                    from: "2.14.1"),
-        .package(url: "https://github.com/getsentry/sentry-cocoa",                    from: "9.18.0"),
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing",        from: "1.19.4"),
+        .package(url: "https://github.com/TelemetryDeck/SwiftSDK",                    from: "2.14.2"),
+        .package(url: "https://github.com/getsentry/sentry-cocoa",                    from: "9.24.0"),
     ],
     targets: [
         // MARK: Foundation
