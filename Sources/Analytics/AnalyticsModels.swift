@@ -119,6 +119,7 @@ public enum AnalyticsEventId: String, Sendable {
     case tankCompletionPushFailed          = "tank_completion_push_failed"
     case tankReviewPromptRequested         = "tank_review_prompt_requested"
     case tankCompletionShareTapped         = "tank_completion_share_tapped"
+    case tankProgressShareTapped           = "tank_progress_share_tapped"
 
     // MARK: WaterReminders
     case waterRemindersAuthRequested       = "water_reminders_auth_requested"
@@ -135,6 +136,7 @@ public enum AnalyticsEventId: String, Sendable {
     case galleryViewed                     = "gallery_viewed"
     case galleryRecordTapped               = "gallery_record_tapped"
     case galleryShareTapped                = "gallery_share_tapped"
+    case galleryRosterShareTapped   = "gallery_roster_share_tapped"
     case galleryFreeCapOverlayTapped       = "gallery_free_cap_overlay_tapped"
     case galleryBrowseSpeciesTapped        = "gallery_browse_species_tapped"
     case galleryEntryViewed                = "gallery_entry_viewed"
@@ -163,6 +165,7 @@ public enum AnalyticsParameterId: String, Sendable {
     case speciesId             = "species_id"
     case journeyId             = "journey_id"
     case isPremium             = "is_premium"
+    case creatureCount         = "creature_count"
     case plan                  = "plan"
     case todayCount            = "today_count"
     case tankOrdinal           = "tank_ordinal"
@@ -171,6 +174,7 @@ public enum AnalyticsParameterId: String, Sendable {
     case waterSegment          = "water_segment"
     case stepsSegment          = "steps_segment"
     case waterLogCount         = "water_log_count"
+    case dayNumber             = "day_number"
     case stepDelta             = "step_delta"
     case recordsCount          = "records_count"
     case freeCapApplies        = "free_cap_applies"

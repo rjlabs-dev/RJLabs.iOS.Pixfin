@@ -1,0 +1,206 @@
+#if os(iOS)
+import Foundation
+import Models
+import Testing
+import UIKit
+
+@testable import SharedUI
+
+/// The share payload is text + image, and the text is the higher-leverage half:
+/// a composer that opens pre-filled is one the user posts from, where a blank
+/// one gets abandoned. These lock the caption's contract.
+///
+/// Assertions are structural (does it resolve, does it name the creature, does
+/// it carry the brand tag) rather than exact-string. Pinning the English
+/// sentence would turn the first added locale into a test failure, while the
+/// "didn't come back as the raw key" check is what actually catches a missing
+/// or misspelled catalog entry — the real failure mode.
+@Suite
+struct ShareCaptionTests {
+
+    @Test("the in-progress caption resolves, names the creature, and carries the brand hashtag")
+    func progressCaption() {
+        let caption = SharingServiceImpl.caption(for: .tankProgress(Self.progressData))
+
+        #expect(caption.contains("Goldie"))
+        #expect(caption.contains("#Pixfin"))
+        // The day number is what makes it a progress report rather than a
+        // generic post — it has to survive interpolation.
+        #expect(caption.contains("3"))
+        #expect(!caption.contains("Share.Caption"), "caption fell through to the raw key")
+    }
+
+    @Test("the completion caption resolves, names the creature, and carries the brand hashtag")
+    func completionCaption() {
+        let caption = SharingServiceImpl.caption(
+            for: .creaturePortrait(Self.record, stageIndex: 4)
+        )
+
+        #expect(caption.contains("Goldie"))
+        #expect(caption.contains("#Pixfin"))
+        #expect(!caption.contains("Share.Caption"), "caption fell through to the raw key")
+    }
+
+    @Test("the roster caption resolves, states the lifetime total, and carries the brand hashtag")
+    func rosterCaption() {
+        let caption = SharingServiceImpl.caption(
+            for: .creatureRoster(
+                creatures: [RosterShareCreature(id: UUID(), name: "Goldie", species: Self.goldfish)],
+                total: 42
+            )
+        )
+
+        // The TOTAL is the claim, not the number of cells the card drew.
+        #expect(caption.contains("42"))
+        #expect(caption.contains("#Pixfin"))
+        #expect(!caption.contains("Share.Caption"), "caption fell through to the raw key")
+    }
+
+    @Test("the stats caption resolves and carries the brand hashtag")
+    func statsCaption() {
+        let caption = SharingServiceImpl.caption(
+            for: .statsSummary(StatsShareData(steps: [], water: [], windowStart: .now, windowEnd: .now))
+        )
+
+        #expect(caption.contains("#Pixfin"))
+        #expect(!caption.contains("Share.Caption"), "caption fell through to the raw key")
+    }
+
+    @Test("no caption smuggles in a URL — a link would let some share targets swap the card for an unfurl")
+    func captionsCarryNoURL() {
+        let captions = [
+            SharingServiceImpl.caption(for: .tankProgress(Self.progressData)),
+            SharingServiceImpl.caption(for: .creaturePortrait(Self.record, stageIndex: 4)),
+            SharingServiceImpl.caption(
+                for: .creatureRoster(
+                    creatures: [RosterShareCreature(id: UUID(), name: "Goldie", species: Self.goldfish)],
+                    total: 42
+                )
+            ),
+            SharingServiceImpl.caption(
+                for: .statsSummary(StatsShareData(steps: [], water: [], windowStart: .now, windowEnd: .now))
+            ),
+        ]
+        for caption in captions {
+            #expect(!caption.lowercased().contains("http"))
+            #expect(!caption.lowercased().contains("apps.apple.com"))
+        }
+    }
+
+    // MARK: Renders
+
+    @Test("every share content renders an image in both aspects, at 1080 px wide")
+    @MainActor
+    func rendersBothFormats() {
+        let contents: [ShareContent] = [
+            .tankProgress(Self.progressData),
+            .creaturePortrait(Self.record, stageIndex: 4),
+            .creatureRoster(
+                creatures: (0..<6).map {
+                    RosterShareCreature(id: UUID(), name: "Creature \($0)", species: Self.goldfish)
+                },
+                total: 6
+            ),
+        ]
+        for content in contents {
+            for format in ShareCardFormat.allCases {
+                guard let image = SharingServiceImpl.renderImage(for: content, format: format) else {
+                    Issue.record("no image rendered for \(content) at \(format)")
+                    continue
+                }
+                // Authored in points, rendered at scale 3.
+                #expect(image.size.width == format.size.width)
+                #expect(image.size.height == format.size.height)
+                #expect(image.scale == 3)
+            }
+        }
+    }
+
+    // MARK: Share-sheet payload
+
+    @Test("the activity payload leads with a metadata-carrying image source, then the caption")
+    @MainActor
+    func activityItemsLeadWithTheCard() {
+        let image = UIImage(systemName: "fish.fill")!
+        let items = SharingServiceImpl.activityItems(image: image, caption: "Goldie is all grown up #Pixfin")
+
+        #expect(items.count == 2)
+        // Order is the fix, not a detail: the share sheet builds its header
+        // from the first item that can describe itself, and a bare String
+        // can't — a caption-first payload showed a generic text-document icon
+        // instead of the card.
+        #expect(items.first is ShareCardItemSource)
+        #expect(items.last as? String == "Goldie is all grown up #Pixfin")
+    }
+
+    @Test("the image source advertises an image (not text) and carries link metadata with the card")
+    @MainActor
+    func activityItemSourceSuppliesMetadata() {
+        let image = UIImage(systemName: "fish.fill")!
+        let source = ShareCardItemSource(image: image, title: "3 creatures raised in Pixfin #Pixfin")
+        // `UIActivityViewController` is never presented — the source's contract
+        // is what the sheet reads, and it's callable directly.
+        let controller = UIActivityViewController(activityItems: [], applicationActivities: nil)
+
+        // The placeholder decides which activities get offered, so it has to be
+        // the image's type rather than the caption's.
+        #expect(source.activityViewControllerPlaceholderItem(controller) is UIImage)
+        #expect(source.activityViewController(controller, itemForActivityType: nil) is UIImage)
+
+        let metadata = source.activityViewControllerLinkMetadata(controller)
+        #expect(metadata?.title == "3 creatures raised in Pixfin #Pixfin")
+        // Both providers: which one the header reads has moved between iOS
+        // versions, so a missing one is a silently blank preview.
+        #expect(metadata?.imageProvider != nil)
+        #expect(metadata?.iconProvider != nil)
+    }
+
+    // MARK: Fixtures
+
+    static let goldfish = Species(
+        id: "goldfish",
+        theme: .freshwater,
+        scientificName: "Carassius auratus",
+        conservationStatus: .leastConcern,
+        growthStages: [
+            GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
+            GrowthStage(id: "fry",       nameKey: "GrowthStage.Fry"),
+            GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
+            GrowthStage(id: "sub-adult", nameKey: "GrowthStage.SubAdult"),
+            GrowthStage(id: "mature",    nameKey: "GrowthStage.Mature"),
+        ],
+        symbolPlaceholder: "fish.fill"
+    )
+
+    static let progressData = TankProgressShareData(
+        creatureName: "Goldie",
+        species: goldfish,
+        theme: .freshwater,
+        stageIndex: 2,
+        dayNumber: 3,
+        waterLogCount: 7,
+        waterBudget: 15,
+        waterSegmentsPerBar: 5,
+        stepDelta: 16_052,
+        stepBudget: 40_000,
+        stepsSegmentsPerBar: 5,
+        todayWaterLogs: 3,
+        todaySteps: 5_888
+    )
+
+    static let record = GalleryRecord(
+        id: UUID(uuidString: "FECA0000-0000-0000-0000-000000000011")!,
+        tankID: UUID(uuidString: "FECA0000-0000-0000-0000-0000000000B1")!,
+        tankOrdinal: 1,
+        creatureName: "Goldie",
+        species: goldfish,
+        theme: .freshwater,
+        startedAt: Date(timeIntervalSince1970: 1_778_025_600),
+        completedAt: Date(timeIntervalSince1970: 1_778_025_600),
+        daysToComplete: 5,
+        totalSteps: 52_000,
+        totalWaterLogs: 15,
+        seed: 0
+    )
+}
+#endif

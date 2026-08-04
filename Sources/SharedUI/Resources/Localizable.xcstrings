@@ -1,552 +1,680 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "Bar" : {
-
-    },
-    "Common.Alert.OK" : {
-      "comment" : "Default OK button on alert",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
+  "sourceLanguage": "en",
+  "strings": {
+    "Bar": {},
+    "Common.Alert.OK": {
+      "comment": "Default OK button on alert",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         }
       }
     },
-    "GrowthStage.Adult" : {
-      "comment" : "Terminal life stage of species that don't have a 'mature' phase distinct from adulthood (octopus, gulper eel, giant squid)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adult"
+    "GrowthStage.Adult": {
+      "comment": "Terminal life stage of species that don't have a 'mature' phase distinct from adulthood (octopus, gulper eel, giant squid)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adult"
           }
         }
       }
     },
-    "GrowthStage.Elver" : {
-      "comment" : "Eel small just-pigmented juvenile stage between glass eel and full juvenile",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elver"
+    "GrowthStage.Elver": {
+      "comment": "Eel small just-pigmented juvenile stage between glass eel and full juvenile",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elver"
           }
         }
       }
     },
-    "GrowthStage.Ephyra" : {
-      "comment" : "Cnidarian (jellyfish) free-swimming juvenile stage budded from the strobila",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ephyra"
+    "GrowthStage.Ephyra": {
+      "comment": "Cnidarian (jellyfish) free-swimming juvenile stage budded from the strobila",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ephyra"
           }
         }
       }
     },
-    "GrowthStage.Fry" : {
-      "comment" : "Egg-laying fish early free-swimming juvenile (post-hatchling)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fry"
+    "GrowthStage.Fry": {
+      "comment": "Egg-laying fish early free-swimming juvenile (post-hatchling)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fry"
           }
         }
       }
     },
-    "GrowthStage.GlassEel" : {
-      "comment" : "Eel transparent post-metamorphosis stage between leptocephalus and elver",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glass eel"
+    "GrowthStage.GlassEel": {
+      "comment": "Eel transparent post-metamorphosis stage between leptocephalus and elver",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glass eel"
           }
         }
       }
     },
-    "GrowthStage.Hatchling" : {
-      "comment" : "Egg-laying fish stage immediately after hatching",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hatchling"
+    "GrowthStage.Hatchling": {
+      "comment": "Egg-laying fish stage immediately after hatching",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hatchling"
           }
         }
       }
     },
-    "GrowthStage.Juvenile" : {
-      "comment" : "Mid-life immature stage shared across most species",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Juvenile"
+    "GrowthStage.Juvenile": {
+      "comment": "Mid-life immature stage shared across most species",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juvenile"
           }
         }
       }
     },
-    "GrowthStage.Larva" : {
-      "comment" : "Distinct planktonic larval stage of species that have one (blue tang, anglerfish, viperfish)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larva"
+    "GrowthStage.Larva": {
+      "comment": "Distinct planktonic larval stage of species that have one (blue tang, anglerfish, viperfish)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva"
           }
         }
       }
     },
-    "GrowthStage.Leptocephalus" : {
-      "comment" : "Eel-specific transparent ribbon-like or leaf-shaped larva (gulper eel, moray eel)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leptocephalus"
+    "GrowthStage.Leptocephalus": {
+      "comment": "Eel-specific transparent ribbon-like or leaf-shaped larva (gulper eel, moray eel)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leptocephalus"
           }
         }
       }
     },
-    "GrowthStage.Mature" : {
-      "comment" : "Terminal stage of species with a sustained reproductive adulthood (most fish)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mature"
+    "GrowthStage.Mature": {
+      "comment": "Terminal stage of species with a sustained reproductive adulthood (most fish)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mature"
           }
         }
       }
     },
-    "GrowthStage.Medusa" : {
-      "comment" : "Jellyfish terminal stage — the free-swimming bell-shaped adult",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medusa"
+    "GrowthStage.Medusa": {
+      "comment": "Jellyfish terminal stage — the free-swimming bell-shaped adult",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medusa"
           }
         }
       }
     },
-    "GrowthStage.Newborn" : {
-      "comment" : "Livebearer fish stage — born live, fully formed (guppy)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Newborn"
+    "GrowthStage.Newborn": {
+      "comment": "Livebearer fish stage — born live, fully formed (guppy)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Newborn"
           }
         }
       }
     },
-    "GrowthStage.Paralarva" : {
-      "comment" : "Cephalopod (octopus, squid) post-hatch larval stage",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paralarva"
+    "GrowthStage.Paralarva": {
+      "comment": "Cephalopod (octopus, squid) post-hatch larval stage",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paralarva"
           }
         }
       }
     },
-    "GrowthStage.Polyp" : {
-      "comment" : "Cnidarian sessile early stage (jellyfish lifecycle)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polyp"
+    "GrowthStage.Polyp": {
+      "comment": "Cnidarian sessile early stage (jellyfish lifecycle)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polyp"
           }
         }
       }
     },
-    "GrowthStage.Strobila" : {
-      "comment" : "Jellyfish segmenting stage that buds off ephyrae",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strobila"
+    "GrowthStage.Strobila": {
+      "comment": "Jellyfish segmenting stage that buds off ephyrae",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strobila"
           }
         }
       }
     },
-    "GrowthStage.SubAdult" : {
-      "comment" : "Pre-mature stage shared across fish, octopus, squid",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sub-adult"
+    "GrowthStage.SubAdult": {
+      "comment": "Pre-mature stage shared across fish, octopus, squid",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sub-adult"
           }
         }
       }
     },
-    "GrowthStage.SubAdultMedusa" : {
-      "comment" : "Jellyfish near-mature medusa stage",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sub-adult medusa"
+    "GrowthStage.SubAdultMedusa": {
+      "comment": "Jellyfish near-mature medusa stage",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sub-adult medusa"
           }
         }
       }
     },
-    "GrowthStage.YolkSacLarva" : {
-      "comment" : "Eel earliest post-hatch larval stage with attached yolk sac, barely mobile",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yolk-sac larva"
+    "GrowthStage.YolkSacLarva": {
+      "comment": "Eel earliest post-hatch larval stage with attached yolk sac, barely mobile",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yolk-sac larva"
           }
         }
       }
     },
-    "GrowthStage.YoungMedusa" : {
-      "comment" : "Jellyfish early free-swimming medusa stage",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Young medusa"
+    "GrowthStage.YoungMedusa": {
+      "comment": "Jellyfish early free-swimming medusa stage",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Young medusa"
           }
         }
       }
     },
-    "Journey.DeepSeaDescent.Description" : {
-      "comment" : "One-line description of the deep-sea-descent journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sink toward the abyss as your tank matures."
+    "Journey.DeepSeaDescent.Description": {
+      "comment": "One-line description of the deep-sea-descent journey",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sink toward the abyss as your tank matures."
           }
         }
       }
     },
-    "Journey.DeepSeaDescent.Name" : {
-      "comment" : "Display name for the deep-sea-descent journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deep Sea Descent"
+    "Journey.DeepSeaDescent.Name": {
+      "comment": "Display name for the deep-sea-descent journey",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep Sea Descent"
           }
         }
       }
     },
-    "Journey.FreshwaterDrift.Description" : {
-      "comment" : "One-line description of the freshwater-drift journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A calm pond, drifting alongside your day."
+    "Journey.FreshwaterDrift.Description": {
+      "comment": "One-line description of the freshwater-drift journey",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A calm pond, drifting alongside your day."
           }
         }
       }
     },
-    "Journey.FreshwaterDrift.Name" : {
-      "comment" : "Display name for the freshwater-drift journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Freshwater Drift"
+    "Journey.FreshwaterDrift.Name": {
+      "comment": "Display name for the freshwater-drift journey",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freshwater Drift"
           }
         }
       }
     },
-    "Journey.TropicalReefSwim.Description" : {
-      "comment" : "One-line description of the tropical-reef-swim journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glide across a sun-warmed reef."
+    "Journey.TropicalReefSwim.Description": {
+      "comment": "One-line description of the tropical-reef-swim journey",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glide across a sun-warmed reef."
           }
         }
       }
     },
-    "Journey.TropicalReefSwim.Name" : {
-      "comment" : "Display name for the tropical-reef-swim journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tropical Reef Swim"
+    "Journey.TropicalReefSwim.Name": {
+      "comment": "Display name for the tropical-reef-swim journey",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tropical Reef Swim"
           }
         }
       }
     },
-    "Legal.Loading" : {
-      "comment" : "Accessibility label for the progress bar shown while a legal document page loads",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loading page"
+    "Legal.Loading": {
+      "comment": "Accessibility label for the progress bar shown while a legal document page loads",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading page"
           }
         }
       }
     },
-    "Legal.Privacy.Title" : {
-      "comment" : "Navigation-bar title for the Privacy Policy screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privacy Policy"
+    "Legal.Privacy.Title": {
+      "comment": "Navigation-bar title for the Privacy Policy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
           }
         }
       }
     },
-    "Legal.Terms.Title" : {
-      "comment" : "Navigation-bar title for the Terms of Service screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terms of Service"
+    "Legal.Terms.Title": {
+      "comment": "Navigation-bar title for the Terms of Service screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms of Service"
           }
         }
       }
     },
-    "Share.Stats.AllTime" : {
-      "comment" : "Section header above the all-time records on the premium stats share card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All-time"
+    "Share.Caption.Completion %@": {
+      "comment": "Pre-filled share-sheet caption for the completed-creature portrait card. %@ is the creature's name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is all grown up 🐠 #Pixfin"
           }
         }
       }
     },
-    "Share.Stats.DateRange %@ %@" : {
-      "comment" : "Date range header on the shareable weekly-stats card. %1$@ = window start (e.g. \"May 13\"), %2$@ = window end inclusive (e.g. \"May 19\").",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ – %2$@"
+    "Share.Caption.Progress %lld %@": {
+      "comment": "Pre-filled share-sheet caption for the in-progress tank card. %1 is the tank day number, %2 the creature's name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day %1$lld raising %2$@ 🐠 #Pixfin"
           }
         }
       }
     },
-    "Species.angelfish.Name" : {
-      "comment" : "Display name for the angelfish species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Angelfish"
+    "Share.Caption.Roster %lld": {
+      "comment": "Pre-filled share-sheet caption for the creature-roster card. %lld is the lifetime creatures-raised count.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld creatures raised in Pixfin 🐠 #Pixfin"
           }
         }
       }
     },
-    "Species.anglerfish.Name" : {
-      "comment" : "Display name for the anglerfish species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anglerfish"
+    "Share.Caption.Stats": {
+      "comment": "Pre-filled share-sheet caption for the weekly stats card.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My week in Pixfin 🐠 #Pixfin"
           }
         }
       }
     },
-    "Species.betta.Name" : {
-      "comment" : "Display name (casual) for the betta species — shown wherever a species is labelled. The Encyclopedia keeps the formal 'Siamese Fighting Fish'.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Betta"
+    "Share.Portrait.FullyGrown": {
+      "comment": "Banner above a matured creature on the completion share card.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fully grown"
           }
         }
       }
     },
-    "Species.blue-tang.Name" : {
-      "comment" : "Display name for the blue-tang species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blue Tang"
+    "Share.Progress.Day %lld": {
+      "comment": "Headline day counter on the in-progress share card.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day %lld"
           }
         }
       }
     },
-    "Species.clownfish.Name" : {
-      "comment" : "Display name for the clownfish species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clownfish"
+    "Share.Progress.Today": {
+      "comment": "Label above today's step + water contribution on the in-progress share card.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
           }
         }
       }
     },
-    "Species.giant-squid.Name" : {
-      "comment" : "Display name for the giant-squid species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giant Squid"
+    "Share.Roster.Raised": {
+      "comment": "Caption under the lifetime creature count on the marketing roster card.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creatures raised"
           }
         }
       }
     },
-    "Species.goldfish.Name" : {
-      "comment" : "Display name for the goldfish species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Goldfish"
+    "Share.Stat.Days": {
+      "comment": "Caption under the days-to-complete stat on the completion share card.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days"
           }
         }
       }
     },
-    "Species.gulper-eel.Name" : {
-      "comment" : "Display name for the gulper-eel species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gulper Eel"
+    "Share.Stat.Steps": {
+      "comment": "Caption under the total-steps stat on the completion share card.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps"
           }
         }
       }
     },
-    "Species.guppy.Name" : {
-      "comment" : "Display name for the guppy species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guppy"
+    "Share.Stat.Water": {
+      "comment": "Caption under the total-water-logs stat on the completion share card.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water"
           }
         }
       }
     },
-    "Species.jellyfish.Name" : {
-      "comment" : "Display name for the jellyfish species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moon Jellyfish"
+    "Share.Stats.AllTime": {
+      "comment": "Section header above the all-time records on the premium stats share card",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All-time"
           }
         }
       }
     },
-    "Species.octopus.Name" : {
-      "comment" : "Display name for the octopus species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Octopus"
+    "Share.Stats.DateRange %@ %@": {
+      "comment": "Date range header on the shareable weekly-stats card. %1$@ = window start (e.g. \"May 13\"), %2$@ = window end inclusive (e.g. \"May 19\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %2$@"
           }
         }
       }
     },
-    "Species.seahorse.Name" : {
-      "comment" : "Display name for the seahorse species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seahorse"
+    "Species.angelfish.Name": {
+      "comment": "Display name for the angelfish species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angelfish"
           }
         }
       }
     },
-    "Species.snowflake-moray.Name" : {
-      "comment" : "Display name for the snowflake-moray species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snowflake Moray"
+    "Species.anglerfish.Name": {
+      "comment": "Display name for the anglerfish species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anglerfish"
           }
         }
       }
     },
-    "Species.viperfish.Name" : {
-      "comment" : "Display name for the viperfish species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Viperfish"
+    "Species.betta.Name": {
+      "comment": "Display name (casual) for the betta species — shown wherever a species is labelled. The Encyclopedia keeps the formal 'Siamese Fighting Fish'.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betta"
           }
         }
       }
     },
-    "Value" : {
-
-    }
+    "Species.blue-tang.Name": {
+      "comment": "Display name for the blue-tang species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blue Tang"
+          }
+        }
+      }
+    },
+    "Species.clownfish.Name": {
+      "comment": "Display name for the clownfish species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clownfish"
+          }
+        }
+      }
+    },
+    "Species.giant-squid.Name": {
+      "comment": "Display name for the giant-squid species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giant Squid"
+          }
+        }
+      }
+    },
+    "Species.goldfish.Name": {
+      "comment": "Display name for the goldfish species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goldfish"
+          }
+        }
+      }
+    },
+    "Species.gulper-eel.Name": {
+      "comment": "Display name for the gulper-eel species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gulper Eel"
+          }
+        }
+      }
+    },
+    "Species.guppy.Name": {
+      "comment": "Display name for the guppy species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guppy"
+          }
+        }
+      }
+    },
+    "Species.jellyfish.Name": {
+      "comment": "Display name for the jellyfish species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moon Jellyfish"
+          }
+        }
+      }
+    },
+    "Species.octopus.Name": {
+      "comment": "Display name for the octopus species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Octopus"
+          }
+        }
+      }
+    },
+    "Species.seahorse.Name": {
+      "comment": "Display name for the seahorse species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seahorse"
+          }
+        }
+      }
+    },
+    "Species.snowflake-moray.Name": {
+      "comment": "Display name for the snowflake-moray species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snowflake Moray"
+          }
+        }
+      }
+    },
+    "Species.viperfish.Name": {
+      "comment": "Display name for the viperfish species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viperfish"
+          }
+        }
+      }
+    },
+    "Value": {}
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

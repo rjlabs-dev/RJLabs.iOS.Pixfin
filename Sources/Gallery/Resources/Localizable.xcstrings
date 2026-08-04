@@ -1,282 +1,294 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "Gallery.BrowseAllSpecies.Subtitle" : {
-      "comment" : "Subtitle on the row beneath the gallery grid that opens the species encyclopedia",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See every fish, octopus, jellyfish and seahorse in Pixfin."
+  "sourceLanguage": "en",
+  "strings": {
+    "Gallery.BrowseAllSpecies.Subtitle": {
+      "comment": "Subtitle on the row beneath the gallery grid that opens the species encyclopedia",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See every fish, octopus, jellyfish and seahorse in Pixfin."
           }
         }
       }
     },
-    "Gallery.BrowseAllSpecies.Title" : {
-      "comment" : "Title on the row beneath the gallery grid that opens the species encyclopedia",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Browse all species"
+    "Gallery.BrowseAllSpecies.Title": {
+      "comment": "Title on the row beneath the gallery grid that opens the species encyclopedia",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse all species"
           }
         }
       }
     },
-    "Gallery.Cell.ContextMenu.Share" : {
-      "comment" : "Long-press context menu item on a gallery cell that triggers share-image rendering",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Share"
+    "Gallery.CTA.ShareRoster": {
+      "comment": "Accessibility label for the Gallery toolbar button that shares the whole creature roster as a card.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share roster"
           }
         }
       }
     },
-    "Gallery.Cell.SpeciesAndDays %@ %lld" : {
-      "comment" : "Caption beneath each gallery cell. %1$@ = species display name, %2$lld = days to complete",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$lld days"
+    "Gallery.Cell.ContextMenu.Share": {
+      "comment": "Long-press context menu item on a gallery cell that triggers share-image rendering",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
           }
         }
       }
     },
-    "Gallery.EmptyState.Subtitle" : {
-      "comment" : "Empty-state body — encourages action with the v1.0 metric set (steps + water)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep walking and hydrating — your first creature is growing."
+    "Gallery.Cell.SpeciesAndDays %@ %lld": {
+      "comment": "Caption beneath each gallery cell. %1$@ = species display name, %2$lld = days to complete",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$lld days"
           }
         }
       }
     },
-    "Gallery.EmptyState.Title" : {
-      "comment" : "Empty-state title shown above the gallery grid when the user has no completed creatures",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your reef awaits"
+    "Gallery.EmptyState.Subtitle": {
+      "comment": "Empty-state body — encourages action with the v1.0 metric set (steps + water)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep walking and hydrating — your first creature is growing."
           }
         }
       }
     },
-    "Gallery.Entry.Breakdown.Peak %lld" : {
-      "comment" : "Per-tank breakdown: callout marking the peak day of a metric. Placeholder is the day number (1-based).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peak · Day %lld"
+    "Gallery.EmptyState.Title": {
+      "comment": "Empty-state title shown above the gallery grid when the user has no completed creatures",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your reef awaits"
           }
         }
       }
     },
-    "Gallery.Entry.Breakdown.Steps" : {
-      "comment" : "Per-tank breakdown: heading above the daily-steps bar row",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Steps"
+    "Gallery.Entry.Breakdown.Peak %lld": {
+      "comment": "Per-tank breakdown: callout marking the peak day of a metric. Placeholder is the day number (1-based).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peak · Day %lld"
           }
         }
       }
     },
-    "Gallery.Entry.Breakdown.Title" : {
-      "comment" : "Section header above the per-tank breakdown (how the tank's effort was spread across its days)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tank breakdown"
+    "Gallery.Entry.Breakdown.Steps": {
+      "comment": "Per-tank breakdown: heading above the daily-steps bar row",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps"
           }
         }
       }
     },
-    "Gallery.Entry.Breakdown.Water" : {
-      "comment" : "Per-tank breakdown: heading above the daily-water bar row",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Water"
+    "Gallery.Entry.Breakdown.Title": {
+      "comment": "Section header above the per-tank breakdown (how the tank's effort was spread across its days)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tank breakdown"
           }
         }
       }
     },
-    "Gallery.Entry.Share" : {
-      "comment" : "Accessibility label / title for the Share button in the gallery-entry detail toolbar (renders icon-only).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Share"
+    "Gallery.Entry.Breakdown.Water": {
+      "comment": "Per-tank breakdown: heading above the daily-water bar row",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water"
           }
         }
       }
     },
-    "Gallery.Entry.Stages.Caption %@ %lld %lld" : {
-      "comment" : "Caption above the growth-stage slider on the gallery-entry detail view. %1$@ = localized stage name (e.g. \"Polyp\"), %2$lld = current stage index (1-based), %3$lld = total stage count.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · Stage %2$lld of %3$lld"
+    "Gallery.Entry.Share": {
+      "comment": "Accessibility label / title for the Share button in the gallery-entry detail toolbar (renders icon-only).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
           }
         }
       }
     },
-    "Gallery.Entry.Stages.SliderLabel" : {
-      "comment" : "Accessibility label for the growth-stage slider on the gallery-entry detail view (the slider itself is unlabeled visually).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Growth stage"
+    "Gallery.Entry.Stages.Caption %@ %lld %lld": {
+      "comment": "Caption above the growth-stage slider on the gallery-entry detail view. %1$@ = localized stage name (e.g. \"Polyp\"), %2$lld = current stage index (1-based), %3$lld = total stage count.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · Stage %2$lld of %3$lld"
           }
         }
       }
     },
-    "Gallery.Entry.Stats.Days" : {
-      "comment" : "Stat label under the days-to-complete value on the gallery-entry detail view",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Days"
+    "Gallery.Entry.Stages.SliderLabel": {
+      "comment": "Accessibility label for the growth-stage slider on the gallery-entry detail view (the slider itself is unlabeled visually).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Growth stage"
           }
         }
       }
     },
-    "Gallery.Entry.Stats.Steps" : {
-      "comment" : "Stat label under the total-steps value on the gallery-entry detail view",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Steps"
+    "Gallery.Entry.Stats.Days": {
+      "comment": "Stat label under the days-to-complete value on the gallery-entry detail view",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days"
           }
         }
       }
     },
-    "Gallery.Entry.Stats.WaterLogs" : {
-      "comment" : "Stat label under the total-water-logs value on the gallery-entry detail view",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Water logs"
+    "Gallery.Entry.Stats.Steps": {
+      "comment": "Stat label under the total-steps value on the gallery-entry detail view",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps"
           }
         }
       }
     },
-    "Gallery.FreeCap.Subscribe.Subtitle" : {
-      "comment" : "Subtitle inside the free-tier cap overlay placed over older gallery cells",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap to keep your full roster."
+    "Gallery.Entry.Stats.WaterLogs": {
+      "comment": "Stat label under the total-water-logs value on the gallery-entry detail view",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water logs"
           }
         }
       }
     },
-    "Gallery.FreeCap.Subscribe.Title" : {
-      "comment" : "Headline inside the free-tier cap overlay placed over older gallery cells",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subscribe to keep"
+    "Gallery.FreeCap.Subscribe.Subtitle": {
+      "comment": "Subtitle inside the free-tier cap overlay placed over older gallery cells",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to keep your full roster."
           }
         }
       }
     },
-    "Gallery.Stats.Steps" : {
-      "comment" : "Caption under the lifetime-steps stat in the gallery header (steps contributed across all tanks)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Steps"
+    "Gallery.FreeCap.Subscribe.Title": {
+      "comment": "Headline inside the free-tier cap overlay placed over older gallery cells",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscribe to keep"
           }
         }
       }
     },
-    "Gallery.Stats.WaterLogs" : {
-      "comment" : "Caption under the lifetime-water-logs stat in the gallery header (water logs contributed across all tanks)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Water logs"
+    "Gallery.Stats.CreaturesRaised": {
+      "comment": "Caption under the creatures-raised stat in the gallery header (lifetime count of matured creatures)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creatures raised"
           }
         }
       }
     },
-    "Gallery.Stats.CreaturesRaised" : {
-      "comment" : "Caption under the creatures-raised stat in the gallery header (lifetime count of matured creatures)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creatures raised"
+    "Gallery.Stats.DaysActive": {
+      "comment": "Caption under the days-active stat in the gallery header (lifetime calendar days with tracked activity)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days active"
           }
         }
       }
     },
-    "Gallery.Stats.DaysActive" : {
-      "comment" : "Caption under the days-active stat in the gallery header (lifetime calendar days with tracked activity)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Days active"
+    "Gallery.Stats.Steps": {
+      "comment": "Caption under the lifetime-steps stat in the gallery header (steps contributed across all tanks)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps"
           }
         }
       }
     },
-    "Gallery.Title" : {
-      "comment" : "Navigation title at the top of the Gallery tab",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gallery"
+    "Gallery.Stats.WaterLogs": {
+      "comment": "Caption under the lifetime-water-logs stat in the gallery header (water logs contributed across all tanks)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water logs"
+          }
+        }
+      }
+    },
+    "Gallery.Title": {
+      "comment": "Navigation title at the top of the Gallery tab",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gallery"
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

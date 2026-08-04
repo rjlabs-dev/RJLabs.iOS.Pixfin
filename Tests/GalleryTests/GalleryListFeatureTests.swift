@@ -217,6 +217,90 @@ struct GalleryListFeatureTests {
         ])
     }
 
+    // MARK: - shareRosterTapped
+
+    @Test("shareRosterTapped (premium): shares the whole roster, newest first, with the true total")
+    func shareRosterSharesEverything() async {
+        let sharer = RecordingSharingService()
+        let recorder = RecordingAnalyticsProvider()
+        let records = Self.roster(count: 5)
+        let store = Self.makeStore(
+            records: records,
+            entitlement: .lifetime,
+            sharingService: sharer,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.shareRosterTapped)
+        await store.finish()
+
+        let shared = await sharer.shared
+        guard case let .creatureRoster(creatures, total) = shared.first else {
+            Issue.record("expected a creatureRoster share")
+            return
+        }
+        #expect(creatures.count == 5)
+        #expect(total == 5)
+        // Newest first — same order the gallery grid renders.
+        #expect(creatures.map(\.name) == store.state.sortedRecords.map(\.creatureName))
+
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .galleryRosterShareTapped,
+                properties: [.creatureCount: .int(5), .isPremium: .bool(true)]
+            )),
+        ])
+    }
+
+    @Test("shareRosterTapped (free tier): shares only the 3 the gallery lets them see, not the locked ones")
+    func shareRosterRespectsFreeCap() async {
+        let sharer = RecordingSharingService()
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            records: Self.roster(count: 7),
+            entitlement: .notSubscribed,
+            sharingService: sharer,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.shareRosterTapped)
+        await store.finish()
+
+        guard case let .creatureRoster(creatures, total) = (await sharer.shared).first else {
+            Issue.record("expected a creatureRoster share")
+            return
+        }
+        // The four past the cap are locked behind the paywall in-app, so they
+        // must not leak into a shared image either — and the headline states
+        // what's shown rather than the 7 they can't see.
+        #expect(creatures.count == 3)
+        #expect(total == 3)
+        #expect(creatures.map(\.name) == store.state.sortedRecords.prefix(3).map(\.creatureName))
+
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .galleryRosterShareTapped,
+                properties: [.creatureCount: .int(3), .isPremium: .bool(false)]
+            )),
+        ])
+    }
+
+    @Test("shareRosterTapped with an empty gallery is a no-op and tracks nothing")
+    func shareRosterNoOpWhenEmpty() async {
+        let sharer = RecordingSharingService()
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(records: [], sharingService: sharer, recorder: recorder)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.shareRosterTapped)
+        await store.finish()
+
+        #expect(await sharer.shared.isEmpty)
+        #expect(await recorder.commands == [])
+    }
+
     // MARK: - shareTapped
 
     @Test("shareTapped: requests a creature-portrait share and tracks galleryShareTapped with species + theme + ordinal")
@@ -252,6 +336,51 @@ struct GalleryListFeatureTests {
                 ]
             )),
         ])
+    }
+
+    // MARK: - Roster-share helpers
+
+    /// A store seeded with `records` already loaded (no fetch) and a chosen
+    /// entitlement — the two inputs `shareableRoster` reads.
+    fileprivate static func makeStore(
+        records: [GalleryRecord],
+        entitlement: Entitlement = .notSubscribed,
+        sharingService: any SharingService & Sendable = InertSharingService(),
+        recorder: RecordingAnalyticsProvider? = nil
+    ) -> TestStoreOf<GalleryListFeature> {
+        var initial = GalleryListFeature.State()
+        initial.records = records
+        initial.$entitlement.withLock { $0 = entitlement }
+        return TestStore(initialState: initial) {
+            GalleryListFeature()
+        } withDependencies: {
+            $0.galleryRepository = UnimplementedGalleryRepository()
+            $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
+            $0.sharingService = sharingService
+            $0.analyticsService = AnalyticsServiceImpl(providers: recorder.map { [$0] } ?? [])
+        }
+    }
+
+    /// `count` archived creatures with strictly increasing completion dates, so
+    /// `sortedRecords` (newest first) has a deterministic order to assert.
+    fileprivate static func roster(count: Int) -> [GalleryRecord] {
+        let base = MockGalleryRepository.seed[0]
+        return (0..<count).map { index in
+            GalleryRecord(
+                id: UUID(uuidString: "DDDD0000-0000-0000-0000-\(String(format: "%012d", index))")!,
+                tankID: UUID(uuidString: "DDDD1111-0000-0000-0000-\(String(format: "%012d", index))")!,
+                tankOrdinal: index + 1,
+                creatureName: "Creature \(index)",
+                species: base.species,
+                theme: base.theme,
+                startedAt: base.startedAt,
+                completedAt: base.completedAt.addingTimeInterval(TimeInterval(index) * 86_400),
+                daysToComplete: 5,
+                totalSteps: 40_000,
+                totalWaterLogs: 15,
+                seed: 0
+            )
+        }
     }
 
     // MARK: - State helpers

@@ -6,6 +6,7 @@ import ComposableArchitecture
 import CreatureSimulation
 import Foundation
 import Models
+import Progression
 import SharedUI
 import Sharing
 import Testing
@@ -844,6 +845,155 @@ struct TankFeatureTests {
         await store.finish()
         #expect(await audio.calls == [.play(journeyID: active.journeyID), .stop])
     }
+
+    // MARK: - Progress share (active tank)
+
+    @Test("shareProgressTapped on an active tank → shares a day-N progress card built from the same values the bars render; tracks tankProgressShareTapped")
+    func shareProgressSharesDayNCard() async {
+        let active = Self.activeTank()             // started 1 day before `fixedNow` → Day 2
+        // 6 logs after the tank started, 2 of them today, so the card's
+        // tank-cumulative count and its "Today" line differ — the whole point
+        // of showing both.
+        let earlier = Self.waterEntries(4, after: active.startedAt)
+        let today = (0..<2).map { i in
+            HydrationEntry(
+                id: UUID(uuidString: "BB000000-0000-0000-0000-\(String(format: "%012d", i))")!,
+                loggedAt: Self.fixedNow.addingTimeInterval(TimeInterval(i + 1) * 60)
+            )
+        }
+        let sharer = RecordingSharingService()
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: active,
+            lifetimeSteps: 16_052,
+            hydrationLog: Shared(value: earlier + today),
+            lifetimeTanksStarted: 1,
+            healthKitService: StubTodayStepsHealthKitService(todaySteps: 5_888),
+            sharingService: sharer,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.shareProgressTapped)
+        await store.finish()
+
+        let shared = await sharer.shared
+        #expect(shared.count == 1)
+        guard case let .tankProgress(data) = shared.first else {
+            Issue.record("expected a tankProgress share")
+            return
+        }
+        #expect(data.creatureName == active.companionName)
+        #expect(data.species == active.companionSpecies)
+        #expect(data.theme == active.companionSpecies.theme)
+        #expect(data.dayNumber == 2)
+        #expect(data.waterLogCount == 6)
+        // Tank #1 budgets, and the per-tank segment counts snapshotted on the
+        // tank — the exact values the Home tab's bars use.
+        #expect(data.waterBudget == ProgressionBudgets.waterLogsBudget(forTankOrdinal: 1))
+        #expect(data.stepBudget == ProgressionBudgets.stepsBudget(forTankOrdinal: 1))
+        #expect(data.waterSegmentsPerBar == active.waterSegmentsPerBar)
+        #expect(data.stepsSegmentsPerBar == active.stepsSegmentsPerBar)
+        #expect(data.stepDelta == 16_052)
+        #expect(data.todayWaterLogs == 2)
+        #expect(data.todaySteps == 5_888)
+        // 6 of 15 logs → segment 2 of the 5-segment bar → the juvenile sprite.
+        #expect(data.stageIndex == ProgressionBudgets.growthStageIndex(
+            forWaterSegment: 2,
+            species: active.companionSpecies
+        ))
+
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .tankProgressShareTapped,
+                properties: [
+                    .speciesId:     .string(active.companionSpecies.id),
+                    .theme:         .string(active.companionSpecies.theme.analyticsName),
+                    .tankOrdinal:   .int(active.tankOrdinal),
+                    .dayNumber:     .int(2),
+                    .waterLogCount: .int(6),
+                ]
+            )),
+        ])
+    }
+
+    @Test("shareProgressTapped drops today's steps when the Health read fails, rather than sharing a false zero")
+    func shareProgressOmitsTodayStepsOnFailedRead() async {
+        let sharer = RecordingSharingService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeTanksStarted: 1,
+            healthKitService: StubTodayStepsHealthKitService(todaySteps: nil),
+            sharingService: sharer
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.shareProgressTapped)
+        await store.finish()
+
+        guard case let .tankProgress(data) = (await sharer.shared).first else {
+            Issue.record("expected a tankProgress share")
+            return
+        }
+        #expect(data.todaySteps == nil)
+    }
+
+    @Test("shareProgressTapped is a no-op on a completed tank (that screen shares the trophy portrait instead); tracks nothing")
+    func shareProgressNoOpWhenCompleted() async {
+        let sharer = RecordingSharingService()
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            lifetimeTanksStarted: 1,
+            healthKitService: UnimplementedHealthKitService(),
+            sharingService: sharer,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.shareProgressTapped)
+        await store.finish()
+
+        #expect(await sharer.shared.isEmpty)
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("shareProgressTapped is a no-op with no tank at all")
+    func shareProgressNoOpWhenEmpty() async {
+        let sharer = RecordingSharingService()
+        let store = Self.makeStore(
+            currentTank: nil,
+            healthKitService: UnimplementedHealthKitService(),
+            sharingService: sharer
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.shareProgressTapped)
+        await store.finish()
+
+        #expect(await sharer.shared.isEmpty)
+    }
+
+    @Test("todayWaterLogCount counts only entries on the same calendar day as `now`")
+    func todayWaterLogCountFiltersToToday() {
+        let active = Self.activeTank()
+        let state = TankFeature.State(
+            currentTank: Shared(value: active),
+            lifetimeSteps: Shared(value: 0),
+            hydrationLog: Shared(value: [
+                HydrationEntry(id: UUID(uuidString: "CC000000-0000-0000-0000-000000000001")!,
+                               loggedAt: Self.fixedNow.addingTimeInterval(-86_400)),   // yesterday
+                HydrationEntry(id: UUID(uuidString: "CC000000-0000-0000-0000-000000000002")!,
+                               loggedAt: Self.fixedNow),                               // today
+                HydrationEntry(id: UUID(uuidString: "CC000000-0000-0000-0000-000000000003")!,
+                               loggedAt: Self.fixedNow.addingTimeInterval(3_600)),     // today
+            ]),
+            lifetimeTanksStarted: Shared(value: 1),
+            galleryRecords: Shared(value: []),
+            daysActive: Shared(value: [])
+        )
+        #expect(state.todayWaterLogCount(now: Self.fixedNow) == 2)
+    }
 }
 
 // MARK: - Fixtures
@@ -1054,6 +1204,27 @@ private struct PassthroughNotificationsService: NotificationsService {
         body: String,
         after delay: TimeInterval
     ) async throws {}
+}
+
+/// Scripted "steps since midnight" for the progress-share tests. Only
+/// `cumulativeSteps` is modelled — the share effect is the sole caller — and a
+/// `nil` script makes it throw, which is how a denied or failing Health read
+/// reaches the card as "no today's steps" rather than a false zero. Every other
+/// member is unreachable in these tests and returns a neutral value rather than
+/// suspending, so `store.finish()` can't hang on an accidental call.
+private struct StubTodayStepsHealthKitService: HealthKitService, Sendable {
+    let todaySteps: Int?
+
+    func requestAuthorization() async throws -> Bool { true }
+    func isWaterWriteAuthorized() async -> Bool { true }
+    func cumulativeSteps(since startDate: Date) async throws -> Int {
+        guard let todaySteps else { throw StubError.boom }
+        return todaySteps
+    }
+    func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
+    func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
+    func writeWater(on date: Date) async throws {}
+    func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { $0.finish() } }
 }
 
 /// Deterministic app foreground/background for completion tests — the push gate

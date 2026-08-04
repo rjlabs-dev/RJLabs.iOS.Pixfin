@@ -143,6 +143,10 @@ public enum AccessibilityID {
         public static let completedRoot = "tank.completed"
         public static let startNewTank = "tank.start-new-tank"
         public static let shareCompletion = "tank.share-completion"
+        /// Share pill on the ACTIVE tank screen — shares the day-N progress
+        /// card. Distinct from `shareCompletion` so a UI test can target the
+        /// in-progress share without ambiguity.
+        public static let shareProgress = "tank.share-progress"
     }
 
     /// `WaterLogFeature` — the hydration sheet opened from the Tank's "Today's hydration" button.
@@ -217,6 +221,9 @@ public enum AccessibilityID {
         public static let lockedCell = "gallery.locked-cell"
         /// The "Browse all species" row beneath the grid — pushes the encyclopedia.
         public static let browseAllSpecies = "gallery.browse-all-species"
+        /// Toolbar button sharing the whole roster as one card — distinct from
+        /// a cell's single-creature share.
+        public static let shareRoster = "gallery.share-roster"
         /// The empty-roster state (shown only when there are no archived creatures).
         public static let emptyState = "gallery.empty-state"
     }

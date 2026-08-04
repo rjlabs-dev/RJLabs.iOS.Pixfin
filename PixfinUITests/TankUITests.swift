@@ -31,6 +31,19 @@ final class TankUITests: PixfinUITestCase {
         assertLabelChanges(waterBar, from: before)
     }
 
+    /// The active tank carries its own Share pill (the day-N progress card), distinct from the
+    /// completed screen's trophy-portrait Share. Existence + hittability only: tapping it presents
+    /// the system share sheet, which is out-of-process and not worth the flake — the reducer test
+    /// covers what the tap actually shares.
+    func testActiveTankShowsProgressSharePill() {
+        launchActiveTank()
+        let share = element(AccessibilityID.Tank.shareProgress)
+        XCTAssertTrue(share.waitForExistence(timeout: 5), "Progress Share pill missing on the active tank")
+        XCTAssertTrue(share.isHittable, "Progress Share pill is not tappable")
+        XCTAssertFalse(element(AccessibilityID.Tank.shareCompletion).exists,
+                       "Completion Share pill should not appear on an in-progress tank")
+    }
+
     /// The "Today's hydration" pill opens the WaterLog sheet.
     func testTodaysHydrationOpensWaterLogSheet() {
         launchActiveTank()

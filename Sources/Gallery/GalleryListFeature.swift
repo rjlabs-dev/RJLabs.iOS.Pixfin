@@ -58,6 +58,19 @@ public struct GalleryListFeature {
 
         static let freeCapLimit: Int = 3
 
+        /// The creatures the roster share card draws: newest first, and for a
+        /// free user only the three the gallery actually shows them. Sharing a
+        /// creature the app has locked behind the paywall would put content in
+        /// a post that the user can't reach in the app.
+        var shareableRoster: [RosterShareCreature] {
+            let visible = entitlement.isPremium
+                ? sortedRecords
+                : Array(sortedRecords.prefix(Self.freeCapLimit))
+            return visible.map {
+                RosterShareCreature(id: $0.id, name: $0.creatureName, species: $0.species)
+            }
+        }
+
         /// True when the cell at `index` (in `sortedRecords`) should render
         /// the locked overlay. Always false for premium users.
         func isLocked(atIndex index: Int) -> Bool {
@@ -73,6 +86,9 @@ public struct GalleryListFeature {
         case capOverlayTapped
         case browseSpeciesTapped
         case shareTapped(GalleryRecord)
+        /// Share the whole roster as one card (the Gallery toolbar), as
+        /// opposed to `shareTapped`'s single-creature portrait.
+        case shareRosterTapped
         case delegate(Delegate)
     }
 
@@ -131,6 +147,16 @@ public struct GalleryListFeature {
                     await sharingService.share(.creaturePortrait(record, stageIndex: matureIndex))
                 }
 
+            case .shareRosterTapped:
+                // Nothing to show off yet — an empty roster card would just be
+                // a big "0", so the toolbar button is hidden in that state and
+                // this is a defensive no-op.
+                let roster = state.shareableRoster
+                guard !roster.isEmpty else { return .none }
+                return .run { [sharingService, total = roster.count] _ in
+                    await sharingService.share(.creatureRoster(creatures: roster, total: total))
+                }
+
             case .delegate:
                 return .none
             }
@@ -177,6 +203,20 @@ public struct GalleryListFeature {
                     ]
                 ))]
 
+            case .shareRosterTapped:
+                let roster = state.shareableRoster
+                guard !roster.isEmpty else { return [] }
+                // Roster size + tier: the free cap means a free user's card is
+                // always 3, so the two together say whether the cap is what's
+                // bounding the share.
+                return [.track(.init(
+                    id: .galleryRosterShareTapped,
+                    properties: [
+                        .creatureCount: .int(roster.count),
+                        .isPremium:     .bool(state.entitlement.isPremium),
+                    ]
+                ))]
+
             default:
                 return []
             }
@@ -212,6 +252,22 @@ public struct GalleryListView: View {
         }
         .accessibilityIdentifier(AccessibilityID.Gallery.root)
         .navigationTitle(Text("Gallery.Title", bundle: .module))
+        // Share the whole roster as one card. Hidden on an empty gallery —
+        // "0 creatures raised" is not a post, and an affordance that renders
+        // nothing is worse than no affordance.
+        .toolbar {
+            if !store.sortedRecords.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        store.send(.shareRosterTapped)
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    .accessibilityLabel(Text("Gallery.CTA.ShareRoster", bundle: .module))
+                    .accessibilityIdentifier(AccessibilityID.Gallery.shareRoster)
+                }
+            }
+        }
         .sceneOverlayNavigationBarStyle()
         .sceneOverlayBackdrop(brightInLightMode: true)
         .onLoad { store.send(.onLoad) }

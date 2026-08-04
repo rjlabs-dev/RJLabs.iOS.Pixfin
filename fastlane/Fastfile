@@ -19,6 +19,8 @@
 #   ASC_KEY_FILEPATH=/Users/you/.appstoreconnect/AuthKey_XXXXXXXXXX.p8
 
 require "fileutils"
+require "shellwords"
+require "json"
 
 default_platform(:ios)
 
@@ -28,6 +30,15 @@ SCHEME = "Pixfin"
 # increment_build_number/agvtool actions — which edit the pbxproj/Info.plist —
 # don't apply; we bump the xcconfig directly (see bump_build_number! below).
 BUILD_NUMBER_XCCONFIG = "App/Configs/Shared.xcconfig"
+
+# fastlane probes `xcodebuild -showBuildSettings` before a test run and gives it 3 seconds.
+# On this workspace that call resolves the whole SPM graph (~18 packages, ~25 internal targets)
+# and takes well over a minute cold, so every test lane dies on the four retries before it ever
+# builds — "xcodebuild -showBuildSettings timed out after 4 retries". Raise the budget generously;
+# it's a ceiling, not a delay, so a warm run (a second or two) is unaffected. `||=` leaves a value
+# from `fastlane/.env` or the shell in charge.
+ENV["FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT"] ||= "180"
+ENV["FASTLANE_XCODEBUILD_SETTINGS_RETRIES"] ||= "2"
 
 platform :ios do
   desc "Build a Release archive, upload to TestFlight, then commit the build-number bump on success"
@@ -145,6 +156,112 @@ platform :ios do
     capture_screenshots
   end
 
+  desc "Render the marketing card carousel (day 1 → mature → roster, both aspects) into marketing/cards/"
+  lane :cards do |options|
+    # Unlike `screenshots` and `clips`, this drives NO simulator UI. A share card is a pure
+    # SwiftUI view over a value and is never on screen — it goes straight from ImageRenderer into
+    # the share sheet — so the export lives next to the card, in SharedUITests, and this lane just
+    # runs that one test.
+    #
+    # The output directory is handed over in a REQUEST FILE (marketing/.card-export), not an
+    # environment variable. xcodebuild's `TEST_RUNNER_<NAME>` forwarding targets a test runner's
+    # host app, and an SPM test bundle has no host — the variable never arrives, and the export
+    # silently writes nothing (observed: lane green, zero PNGs). The test finds the request file
+    # relative to its own source path, exports, and deletes it. Absent the file — any normal ⌘U
+    # run — it returns immediately, the same way `snapshot(_:)` is a no-op outside a capture run.
+    #
+    #   fastlane cards                          # EVERY species, into marketing/cards/<species>/
+    #   fastlane cards species:octopus          # just one
+    #   fastlane cards species:jellyfish name:Wobble
+    #   fastlane cards out:/tmp/pixfin-cards    # render elsewhere
+    #
+    # Output is one directory per species — marketing/cards/goldfish/, .../octopus/, … — so a
+    # catalog run doesn't pile 140 files into one folder and two species' carousels can't mix.
+    # Stage indices are DERIVED from each species's own growth ladder, so a 3-stage octopus and a
+    # 7-stage moray both export coherent frames; nothing here assumes a 5-stage fish.
+    #
+    # Output is <NN>-<frame>-<feed|story>.png — numbered so the files sort into carousel order in
+    # an upload picker. feed = 1080×1350 (Instagram carousel), story = 1080×1920 (TikTok photo
+    # mode / Stories).
+    root = project_root(BUILD_NUMBER_XCCONFIG)
+    out_dir = options[:out] || File.join(root, "marketing", "cards")
+
+    # The request the test picks up. Written before the run and consumed by the test; cleaned up
+    # here too so a failed/filtered-out run can't leave a stale request behind to fire on someone's
+    # next ⌘U.
+    # Species ids read straight out of the catalog source (frozen once a species ships, so this
+    # isn't a second list to maintain). Used to validate `species:` up front and to know which
+    # directories to wipe — the Swift side still owns the authoritative catalog.
+    known = File.read(File.join(root, "Sources/AppDependencies/SpeciesRepository.swift"))
+                .scan(/^\s*id: "([a-z-]+)",/).flatten
+    UI.user_error!("Couldn't read any species ids from SpeciesRepository.swift.") if known.empty?
+
+    if options[:species]
+      # Validate here as well as Swift-side. The export test does `#require(catalog.species(id:))`
+      # with the valid list in its message, but xcpretty doesn't surface swift-testing failure
+      # text — a typo'd id would just print "Tests have failed" after a two-minute build.
+      unless known.include?(options[:species])
+        UI.user_error!("Unknown species '#{options[:species]}'. Available: #{known.sort.join(', ')}")
+      end
+      species_ids = [options[:species]]
+    else
+      species_ids = known
+    end
+
+    if options[:name] && species_ids.length > 1
+      UI.user_error!("`name:` needs a single `species:` — a catalog-wide run names each creature after its species.")
+    end
+
+    # Wipe only the directories this run rebuilds, so exporting one species doesn't destroy the
+    # other thirteen. Clearing matters because the "did it write anything?" check below counts
+    # PNGs on disk, and stale files from a previous run would mask an export that produced none.
+    species_ids.each { |id| FileUtils.rm_rf(File.join(out_dir, id)) }
+    FileUtils.mkdir_p(out_dir)
+
+    request_file = File.join(root, "marketing", ".card-export")
+    request = { "outputDirectory" => out_dir, "speciesIDs" => species_ids }
+    request["creatureName"] = options[:name] if options[:name]
+    File.write(request_file, JSON.generate(request))
+
+    # The cards render identically on any iOS simulator (fixed point sizes, scale pinned to 3 in
+    # the renderer), so this doesn't take a device list the way `screenshots` does — and it
+    # resolves a UDID rather than passing `name=`. A bare name implies `OS:latest`, which here is
+    # 26.5, while the iPhone 16 Pro Max this project keeps around lives on 26.0 (the screenshots
+    # lane pins that runtime deliberately) — so `name=iPhone 16 Pro Max` matches nothing and
+    # xcodebuild dies with "Unable to find a device matching the provided destination specifier".
+    # A UDID sidesteps the runtime split entirely and survives future runtime churn.
+    udid = simulator_udid!(options[:device])
+
+    begin
+      run_tests(
+        workspace: WORKSPACE,
+        scheme: SCHEME,
+        testplan: "AllTests",
+        only_testing: ["SharedUITests/MarketingCardExportTests"],
+        destination: "platform=iOS Simulator,id=#{udid}",
+        number_of_retries: 0
+      )
+    ensure
+      # Never leave a stale request behind — it would fire on someone's next ⌘U.
+      FileUtils.rm_f(request_file)
+    end
+
+    # A green test run that wrote nothing is the failure mode this handshake exists to prevent
+    # (the earlier env-var version did exactly that), so assert the artifacts rather than trusting
+    # the exit status.
+    # Count per requested species, so a partial export (some directories written, others not)
+    # fails instead of passing on the strength of the ones that worked.
+    missing = species_ids.reject { |id| Dir[File.join(out_dir, id, "*.png")].any? }
+    unless missing.empty?
+      UI.user_error!("No PNGs written for: #{missing.join(', ')} — the export didn't pick up the request file.")
+    end
+
+    # Count only the directories this run rebuilt — a recursive count over out_dir would report
+    # every species on disk ("140 cards across 1 species" after a single-species run).
+    rendered = species_ids.sum { |id| Dir[File.join(out_dir, id, "*.png")].length }
+    UI.success("🖼  #{rendered} cards across #{species_ids.length} species in #{out_dir}")
+  end
+
   desc "Record marketing video clips (scripted screen-recordings from VideoUITests) into marketing/clips/"
   lane :clips do |options|
     # XCUITest can't record video itself, so this lane wraps each VideoUITests "shot" with
@@ -224,6 +341,29 @@ end
 # can pin both recordVideo and the test destination to it. The GUI + warm boot are the same fix the
 # `screenshots` lane needs: a cold iOS 26 simulator's accessibility bridge can take >60s and a
 # headless (windowless) run fails the XCUITest "Timed out waiting for AX loaded" error.
+# Resolve an available iOS simulator's UDID *without* booting it — xcodebuild boots what it needs
+# for a plain unit-test run, and no GUI is required when nothing drives the UI. Returns the named
+# device when one is given (or found), otherwise the first available iPhone, so a lane that genuinely
+# doesn't care which simulator it lands on can't be broken by a runtime/device-name change.
+#
+# Distinct from `booted_simulator_udid!` below, which additionally warm-boots WITH the Simulator GUI
+# because XCUITest's accessibility bridge needs it.
+def simulator_udid!(device = nil)
+  devices = `xcrun simctl list devices available`.lines
+  line =
+    if device
+      devices.find { |l| l =~ /^\s*#{Regexp.escape(device)} \([0-9A-Fa-f-]+\)/ } ||
+        UI.user_error!("No available simulator named '#{device}'. Check `xcrun simctl list devices available`.")
+    else
+      devices.find { |l| l =~ /^\s*iPhone .*\([0-9A-Fa-f-]+\)/ }
+    end
+  UI.user_error!("No available iOS simulator found. Check `xcrun simctl list devices available`.") unless line
+
+  udid = line[/\(([0-9A-Fa-f-]+)\)/, 1]
+  UI.message("Using simulator #{line.strip} (#{udid})")
+  udid
+end
+
 def booted_simulator_udid!(device)
   line = `xcrun simctl list devices available`.lines.find do |l|
     l =~ /^\s*#{Regexp.escape(device)} \([0-9A-Fa-f-]+\)/

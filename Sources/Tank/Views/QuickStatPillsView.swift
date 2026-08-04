@@ -39,11 +39,16 @@ struct QuickStatPillsView: View {
     var soundEnabled: Bool? = nil
     var onSoundTap: (() -> Void)? = nil
 
-    /// Optional trailing "Share" action pill (completed screen only) — shares
-    /// the matured-creature card. Count-less (just the share icon + caption),
-    /// rendered through the same pill style as the stat pills so it matches
-    /// them exactly. `nil` on the active screen.
+    /// Optional trailing "Share" action pill — shares the day-N progress card
+    /// on the active screen and the matured-creature portrait on the completed
+    /// one. Count-less (just the share icon + caption), rendered through the
+    /// same pill style as the stat pills so it matches them exactly.
     var onShareTap: (() -> Void)? = nil
+
+    /// Accessibility id for the Share pill. Defaults to the completion id;
+    /// the active screen passes its own so a UI test can tell the two share
+    /// surfaces apart.
+    var shareAccessibilityID: String = AccessibilityID.Tank.shareCompletion
 
     // Pins the capsules to one content height. The icons ("drop.fill" vs
     // "calendar") render at different intrinsic heights at the same font,
@@ -100,7 +105,7 @@ struct QuickStatPillsView: View {
                     pill(
                         count: nil,
                         labelKey: "Tank.Completion.CTA.Share",
-                        accessibilityID: AccessibilityID.Tank.shareCompletion,
+                        accessibilityID: shareAccessibilityID,
                         icon: "square.and.arrow.up",
                         tint: .accentColor,
                         onTap: onShareTap

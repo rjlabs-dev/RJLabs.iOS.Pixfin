@@ -2,6 +2,9 @@ import ComposableArchitecture
 import Models
 import SwiftUI
 import UIKit
+#if os(iOS)
+import LinkPresentation
+#endif
 
 /// What the user is sharing — a domain descriptor, never a pre-rendered
 /// image. Reducers fire `share(.creaturePortrait(record, stageIndex:))` and a `TestStore`
@@ -13,9 +16,119 @@ public enum ShareContent: Equatable, Sendable {
     /// matured stage; the entry detail shares whichever stage the scrubber
     /// is currently on.
     case creaturePortrait(GalleryRecord, stageIndex: Int)
+    /// The *in-progress* tank as a day-N progress report, shared from the
+    /// active Home screen. The completion card is a trophy — postable once per
+    /// finished tank — so it can't carry the share loop on its own; this one is
+    /// postable on any day of any tank, which is what makes sharing a habit
+    /// rather than an event.
+    case tankProgress(TankProgressShareData)
+    /// The lifetime creature roster, shared from the Gallery tab. Carries the
+    /// creatures to draw plus the true lifetime `total` — those differ when the
+    /// roster overflows the card's grid, and the headline states the total.
+    case creatureRoster(creatures: [RosterShareCreature], total: Int)
     /// The rolling-7-day steps + water summary, shared from the weekly stats
     /// sheet.
     case statsSummary(StatsShareData)
+}
+
+/// One entry on the roster share card. A flattened projection of a
+/// `GalleryRecord` — just the name and species the card draws — so the payload
+/// a reducer test asserts stays small and readable.
+public struct RosterShareCreature: Equatable, Sendable, Identifiable {
+    public let id: UUID
+    public let name: String
+    public let species: Species
+
+    public init(id: UUID, name: String, species: Species) {
+        self.id = id
+        self.name = name
+        self.species = species
+    }
+}
+
+/// Output shape for a rendered share card.
+///
+/// Two sizes rather than one because the destinations disagree: an Instagram
+/// feed carousel wants 4:5 (a 9:16 card crops badly there), while TikTok photo
+/// mode and Stories want 9:16 (a 4:5 card letterboxes with grey bars). The live
+/// in-app share sheet uses `.feed`; the marketing card export renders both.
+public enum ShareCardFormat: String, CaseIterable, Sendable {
+    /// 360×450 pt → 1080×1350 px. Instagram feed / carousel, and the default
+    /// for the in-app share sheet.
+    case feed
+    /// 360×640 pt → 1080×1920 px. TikTok photo mode, Stories, Reels covers.
+    case story
+
+    /// Authored size in points. `SharingService` renders at scale 3.
+    public var size: CGSize {
+        switch self {
+        case .feed:  return CGSize(width: 360, height: 450)
+        case .story: return CGSize(width: 360, height: 640)
+        }
+    }
+}
+
+/// Everything the in-progress progress card draws, packed by `TankFeature`
+/// from the same values it already renders the Home tab's bars with — so the
+/// card and the home screen can't disagree. Budgets and segment counts arrive
+/// pre-resolved (the caller reads them from the progression rules and the
+/// tank's snapshotted per-tank segment counts); the card only divides and
+/// formats, and never re-derives progression math of its own.
+public struct TankProgressShareData: Equatable, Sendable {
+
+    public let creatureName: String
+    public let species: Species
+    public let theme: SpeciesTheme
+    /// Index into `species.growthStages` for the sprite + stage caption
+    /// (clamped by the card).
+    public let stageIndex: Int
+    /// 1-based tank day — the card's headline number.
+    public let dayNumber: Int
+
+    public let waterLogCount: Int
+    public let waterBudget: Int
+    public let waterSegmentsPerBar: Int
+
+    public let stepDelta: Int
+    public let stepBudget: Int
+    public let stepsSegmentsPerBar: Int
+
+    /// Today's contribution — the "you did this today" line above the
+    /// tank-cumulative totals. `todaySteps` is `nil` when Health steps aren't
+    /// readable (denied access reads as no data), and the card then shows the
+    /// water half alone rather than a misleading zero.
+    public let todayWaterLogs: Int
+    public let todaySteps: Int?
+
+    public init(
+        creatureName: String,
+        species: Species,
+        theme: SpeciesTheme,
+        stageIndex: Int,
+        dayNumber: Int,
+        waterLogCount: Int,
+        waterBudget: Int,
+        waterSegmentsPerBar: Int,
+        stepDelta: Int,
+        stepBudget: Int,
+        stepsSegmentsPerBar: Int,
+        todayWaterLogs: Int,
+        todaySteps: Int?
+    ) {
+        self.creatureName = creatureName
+        self.species = species
+        self.theme = theme
+        self.stageIndex = stageIndex
+        self.dayNumber = dayNumber
+        self.waterLogCount = waterLogCount
+        self.waterBudget = waterBudget
+        self.waterSegmentsPerBar = waterSegmentsPerBar
+        self.stepDelta = stepDelta
+        self.stepBudget = stepBudget
+        self.stepsSegmentsPerBar = stepsSegmentsPerBar
+        self.todayWaterLogs = todayWaterLogs
+        self.todaySteps = todaySteps
+    }
 }
 
 /// One all-time record line on the share card's premium section — a label and
@@ -86,27 +199,91 @@ public struct SharingServiceImpl: SharingService {
     public func share(_ content: ShareContent) async {
         #if os(iOS)
         guard let image = Self.renderImage(for: content) else { return }
-        present([image])
+        present(Self.activityItems(image: image, caption: Self.caption(for: content)))
         #endif
         // watchOS has no share-sheet surface — no-op. Sharing is iOS-only; the
         // watch never renders or presents share cards.
     }
 
+    #if os(iOS)
+    /// The activity items handed to `UIActivityViewController`: the card as a
+    /// metadata-carrying source, then the caption.
+    ///
+    /// **The image goes first, and it is wrapped rather than passed raw.** The
+    /// share sheet builds its header preview from the first item that can
+    /// describe itself, and a bare `String` can't — so a caption-first payload
+    /// rendered as a generic text-document icon ("A" with a cursor) instead of
+    /// the card the user is about to post. Only a `UIActivityItemSource` can
+    /// supply `LPLinkMetadata`, which is what puts a real thumbnail and title
+    /// up there.
+    ///
+    /// Both items still go to the target, so the caption keeps pre-filling the
+    /// composer — ordering only decides what the header shows. Deliberately no
+    /// App Store URL: several targets prefer a link over an attachment and
+    /// would swap the card for a URL unfurl, and the card is the whole point.
+    ///
+    /// `internal` so a test can assert the shape without presenting a sheet.
+    static func activityItems(image: UIImage, caption: String) -> [Any] {
+        [ShareCardItemSource(image: image, title: caption), caption]
+    }
+    #endif
+
+    /// The pre-filled composer text for `content`. `internal` so tests can
+    /// assert the caption without presenting a share sheet.
+    ///
+    /// Localized (English-only today) rather than hardcoded, so adding a locale
+    /// is a catalog entry. The creature name is user data and is interpolated
+    /// verbatim.
+    static func caption(for content: ShareContent) -> String {
+        switch content {
+        case let .creaturePortrait(record, _):
+            return String(
+                localized: "Share.Caption.Completion \(record.creatureName)",
+                bundle: .module
+            )
+        case let .tankProgress(data):
+            return String(
+                localized: "Share.Caption.Progress \(data.dayNumber) \(data.creatureName)",
+                bundle: .module
+            )
+        case let .creatureRoster(_, total):
+            return String(localized: "Share.Caption.Roster \(total)", bundle: .module)
+        case .statsSummary:
+            return String(localized: "Share.Caption.Stats", bundle: .module)
+        }
+    }
+
     /// Renders the card for `content` at share resolution. `internal` +
     /// `@MainActor` so a snapshot/unit test can exercise the render path
     /// directly without spinning up the share sheet.
+    ///
+    /// `format` picks the aspect: the in-app share sheet always uses `.feed`
+    /// (the carousel shape); the marketing card export renders both formats of
+    /// the same content.
     @MainActor
-    static func renderImage(for content: ShareContent) -> UIImage? {
+    static func renderImage(for content: ShareContent, format: ShareCardFormat = .feed) -> UIImage? {
         let card: AnyView
         switch content {
         case let .creaturePortrait(record, stageIndex):
-            card = AnyView(CreaturePortraitCard(record: record, stageIndex: stageIndex))
+            card = AnyView(CreaturePortraitCard(record: record, stageIndex: stageIndex, format: format))
+        case let .tankProgress(data):
+            card = AnyView(TankProgressCard(data: data, format: format))
+        case let .creatureRoster(creatures, total):
+            card = AnyView(CreatureRosterCard(
+                creatures: creatures.map {
+                    CreatureRosterCard.RosterCreature(id: $0.id, name: $0.name, species: $0.species)
+                },
+                total: total,
+                format: format
+            ))
         case let .statsSummary(data):
+            // The stats card grows vertically with its records section, so it
+            // keeps its own authored height rather than taking a format.
             card = AnyView(StatsSummaryCard(data: data))
         }
         let renderer = ImageRenderer(content: card)
-        // The card is authored at 360×450 pt; scale 3 → 1080×1350 px, the
-        // 4:5 portrait the TikTok/Instagram share clip targets.
+        // Cards are authored in points; scale 3 → 1080×1350 (feed) or
+        // 1080×1920 (story) px.
         renderer.scale = 3
         renderer.isOpaque = true
         return renderer.uiImage
@@ -137,6 +314,56 @@ public struct SharingServiceImpl: SharingService {
     }
     #endif
 }
+
+#if os(iOS)
+/// Wraps the rendered share card so the system share sheet can show it in the
+/// header, instead of the generic text-document icon it falls back to when no
+/// item describes itself.
+///
+/// `UIActivityItemSource` is the only way to hand `UIActivityViewController` an
+/// `LPLinkMetadata`, and `LPLinkMetadata` is what the header reads for its
+/// thumbnail and title. Everything else here is the plain contract: the item
+/// IS the image, for every activity type.
+final class ShareCardItemSource: NSObject, UIActivityItemSource {
+
+    private let image: UIImage
+    private let title: String
+
+    init(image: UIImage, title: String) {
+        self.image = image
+        self.title = title
+        super.init()
+    }
+
+    /// Returned before the sheet has resolved the real item. It must be the
+    /// same TYPE as the eventual item — the sheet picks which activities to
+    /// offer from this placeholder, so returning a `String` here would offer
+    /// text-only targets for what is actually an image.
+    func activityViewControllerPlaceholderItem(_ controller: UIActivityViewController) -> Any {
+        image
+    }
+
+    func activityViewController(
+        _ controller: UIActivityViewController,
+        itemForActivityType activityType: UIActivity.ActivityType?
+    ) -> Any? {
+        image
+    }
+
+    func activityViewControllerLinkMetadata(
+        _ controller: UIActivityViewController
+    ) -> LPLinkMetadata? {
+        let metadata = LPLinkMetadata()
+        metadata.title = title
+        // Both: `imageProvider` drives the large preview, `iconProvider` the
+        // small leading icon, and which one a given iOS version reads for the
+        // header has moved around. Supplying both makes the card show either way.
+        metadata.imageProvider = NSItemProvider(object: image)
+        metadata.iconProvider = NSItemProvider(object: image)
+        return metadata
+    }
+}
+#endif
 
 extension DependencyValues {
 

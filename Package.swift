@@ -417,6 +417,9 @@ let package = Package(
             dependencies: [
                 "SharedUI",
                 "Models",
+                // The marketing card export renders any species the bundled
+                // catalog knows, rather than re-declaring species inline.
+                "AppDependencies",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),

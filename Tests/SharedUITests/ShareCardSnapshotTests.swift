@@ -1,4 +1,5 @@
 #if os(iOS)
+import Foundation
 import Models
 import SnapshotTesting
 import SwiftUI
@@ -7,29 +8,93 @@ import UIKit
 
 @testable import SharedUI
 
-/// Snapshot coverage for the two share artifacts `SharingService` renders to
-/// images: `CreaturePortraitCard` and `StatsSummaryCard`. Both are fixed-size
-/// (360×450) so there's no device axis — only light/dark, captured via the
-/// `.sizeThatFits` strategy directly on the SwiftUI view (the card's own
+/// Snapshot coverage for the three share artifacts `SharingService` renders to
+/// images: `TankProgressCard`, `CreaturePortraitCard`, and `StatsSummaryCard`.
+/// Each card carries its own `.frame`, so there's no device axis — only
+/// light/dark and (for the two creature cards) the feed/story aspect, captured
+/// via the `.sizeThatFits` strategy directly on the SwiftUI view (the card's own
 /// `.frame` gives it an intrinsic size, so no `UIHostingController` is needed).
+///
+/// The aspect axis is an inner loop rather than a third `arguments:` collection
+/// — Swift Testing's parameterized overload tops out at two — with the format
+/// folded into `named:` so each combination still gets its own reference image.
 @MainActor
 @Suite(.serialized, .snapshots(record: .missing))
 struct ShareCardSnapshotTests {
 
     @Test(arguments: ShareCardFixtures.Portrait.allCases, ShareCardFixtures.Appearance.allCases)
     func creaturePortrait(fixture: ShareCardFixtures.Portrait, appearance: ShareCardFixtures.Appearance) {
-        let view = CreaturePortraitCard(record: fixture.record, stageIndex: fixture.stageIndex)
+        for format in ShareCardFormat.allCases {
+            let view = CreaturePortraitCard(
+                record: fixture.record,
+                stageIndex: fixture.stageIndex,
+                format: format
+            )
             .environment(\.colorScheme, appearance.colorScheme)
+            .environment(\.locale, Locale(identifier: "en_US"))
             .preferredColorScheme(appearance.colorScheme)
 
-        assertSnapshot(
-            of: view,
-            as: .image(
-                layout: .sizeThatFits,
-                traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
-            ),
-            named: "\(fixture.label)-\(appearance.label)"
-        )
+            assertSnapshot(
+                of: view,
+                as: .image(
+                    layout: .sizeThatFits,
+                    traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
+                ),
+                named: "\(fixture.label)-\(format.rawValue)-\(appearance.label)"
+            )
+        }
+    }
+
+    @Test(arguments: ShareCardFixtures.Progress.allCases, ShareCardFixtures.Appearance.allCases)
+    func tankProgress(fixture: ShareCardFixtures.Progress, appearance: ShareCardFixtures.Appearance) {
+        for format in ShareCardFormat.allCases {
+            let view = TankProgressCard(data: fixture.data, format: format)
+                .environment(\.colorScheme, appearance.colorScheme)
+                .environment(\.locale, Locale(identifier: "en_US"))
+                .preferredColorScheme(appearance.colorScheme)
+
+            assertSnapshot(
+                of: view,
+                as: .image(
+                    layout: .sizeThatFits,
+                    traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
+                ),
+                named: "\(fixture.label)-\(format.rawValue)-\(appearance.label)"
+            )
+        }
+    }
+
+    /// The roster card pins itself to the dark colour-scheme variants (its
+    /// labels are all white over a luminance-following gradient), so both
+    /// appearance cases should render identically — the axis is kept precisely
+    /// to catch a regression that lets the device appearance leak back in.
+    ///
+    /// The size axis is the substantive one: the grid picks its own density, so
+    /// each tier is a different layout (columns, sprite size, whether names
+    /// show) and needs its own baseline. `free` is the 3-creature cap, and
+    /// `overflowing` is past what the densest grid holds — there the card shows
+    /// what fits while the headline keeps stating the true lifetime total.
+    @Test(arguments: ShareCardFixtures.RosterSize.allCases, ShareCardFixtures.Appearance.allCases)
+    func creatureRoster(size: ShareCardFixtures.RosterSize, appearance: ShareCardFixtures.Appearance) {
+        for format in ShareCardFormat.allCases {
+            let view = CreatureRosterCard(
+                creatures: ShareCardFixtures.roster(count: size.count),
+                total: size.count,
+                format: format
+            )
+            .environment(\.colorScheme, appearance.colorScheme)
+            .environment(\.locale, Locale(identifier: "en_US"))
+            .preferredColorScheme(appearance.colorScheme)
+
+            assertSnapshot(
+                of: view,
+                as: .image(
+                    layout: .sizeThatFits,
+                    traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
+                ),
+                named: "roster-\(size.label)-\(format.rawValue)-\(appearance.label)"
+            )
+        }
     }
 
     @Test(arguments: ShareCardFixtures.Stats.allCases, ShareCardFixtures.Appearance.allCases)
@@ -104,6 +169,44 @@ enum ShareCardFixtures {
         }
     }
 
+    /// In-progress tank states worth locking: a fresh tank, a mid-tank report
+    /// (the day the card is most likely to be posted), a tank whose creature is
+    /// mature but whose steps bar still holds it open (the AND-gate's held-back
+    /// state), and a mid-tank report with no readable step data.
+    enum Progress: String, CaseIterable, Sendable {
+        case dayOne
+        case midTank
+        case waterFullStepsPending
+        case noHealthSteps
+
+        var label: String { rawValue }
+
+        var data: TankProgressShareData {
+            switch self {
+            case .dayOne:
+                return ShareCardFixtures.progress(
+                    day: 1, stageIndex: 0,
+                    water: 1, steps: 2_400, todayWater: 1, todaySteps: 2_400
+                )
+            case .midTank:
+                return ShareCardFixtures.progress(
+                    day: 3, stageIndex: 1,
+                    water: 7, steps: 16_052, todayWater: 3, todaySteps: 5_888
+                )
+            case .waterFullStepsPending:
+                return ShareCardFixtures.progress(
+                    day: 6, stageIndex: 4,
+                    water: 15, steps: 27_300, todayWater: 2, todaySteps: 4_100
+                )
+            case .noHealthSteps:
+                return ShareCardFixtures.progress(
+                    day: 3, stageIndex: 1,
+                    water: 7, steps: 0, todayWater: 3, todaySteps: nil
+                )
+            }
+        }
+    }
+
     enum Stats: String, CaseIterable, Sendable {
         case activeWeek   // every day populated
         case sparseWeek   // mostly-zero week — exercises the dimmed-bar path
@@ -156,6 +259,71 @@ enum ShareCardFixtures {
             totalSteps: steps,
             totalWaterLogs: water,
             seed: 0
+        )
+    }
+
+    /// Roster sizes worth a baseline — one per density tier the card picks
+    /// between, plus the free-tier cap and an overflowing collection.
+    enum RosterSize: String, CaseIterable, Sendable {
+        case free          // the 3-creature free cap
+        case small         // 3-column tier, names shown
+        case medium        // 4-column tier
+        case large         // 5-column tier, names dropped
+        case overflowing   // past the densest grid — headline states the true total
+
+        var label: String { rawValue }
+
+        var count: Int {
+            switch self {
+            case .free:        return 3
+            case .small:       return 6
+            case .medium:      return 11
+            case .large:       return 20
+            case .overflowing: return 100
+            }
+        }
+    }
+
+    /// `count` creatures cycling through the three biomes, so any grid density
+    /// shows the spread rather than a block of one species.
+    static func roster(count: Int) -> [CreatureRosterCard.RosterCreature] {
+        let species: [Species] = [.goldfish, .octopus, .gulperEel]
+        let names = ["Goldie", "Octavia", "Gulper", "Sunny", "Inky", "Abyss"]
+        return (0..<count).map { index in
+            .init(
+                id: UUID(uuidString: "FECA0000-0000-0000-0000-\(String(format: "%012d", index + 200))")!,
+                name: names[index % names.count],
+                species: species[index % species.count]
+            )
+        }
+    }
+
+    /// Tank #1 budgets (15 logs / 40,000 steps) with the 5-stage goldfish's
+    /// 5-segment water bar and a 5-segment journey — the shape the Home tab
+    /// renders for a first tank.
+    static func progress(
+        day: Int,
+        stageIndex: Int,
+        water: Int,
+        steps: Int,
+        todayWater: Int,
+        todaySteps: Int?
+    ) -> TankProgressShareData {
+        TankProgressShareData(
+            creatureName: "Goldie",
+            species: .goldfish,
+            theme: .freshwater,
+            stageIndex: stageIndex,
+            dayNumber: day,
+            waterLogCount: water,
+            waterBudget: 15,
+            // 5-stage goldfish → 4 water segments, one per stage transition.
+            waterSegmentsPerBar: 4,
+            stepDelta: steps,
+            stepBudget: 40_000,
+            stepsSegmentsPerBar: 5,
+            todayWaterLogs: todayWater,
+            todaySteps: todaySteps
         )
     }
 

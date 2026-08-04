@@ -160,6 +160,17 @@ public struct TankFeature {
         /// (and its Share pill) are still on screen. The derived record is
         /// render-only, never persisted: `id`/`seed` key off the tank id and
         /// `dailyEffort` stays empty (the portrait card doesn't use it).
+        /// Water logs recorded today (same calendar day as `now`) — the number
+        /// on the "Today's hydration" pill and the "Today" line of the
+        /// in-progress share card. Derived from the lifetime hydration log
+        /// threaded through Progression; `now` is passed in so both callers
+        /// stay deterministic under test and snapshot.
+        public func todayWaterLogCount(now: Date, calendar: Calendar = .current) -> Int {
+            progression.hydrationLog
+                .filter { calendar.isDate($0.loggedAt, inSameDayAs: now) }
+                .count
+        }
+
         public var shareableRecord: GalleryRecord? {
             if let completedRecord { return completedRecord }
             guard let tank = currentTank, tank.isCompleted else { return nil }
@@ -214,6 +225,10 @@ public struct TankFeature {
         case viewWaterLogsTapped
         case daysPillTapped
         case shareCompletionTapped
+        /// Share the ACTIVE tank as a day-N progress report (the Share pill on
+        /// the in-progress screen). Distinct from `shareCompletionTapped`,
+        /// which shares the finished creature's trophy portrait.
+        case shareProgressTapped
 
         // SwiftUI environment changes propagated into the reducer
         case reduceMotionChanged(Bool)
@@ -553,6 +568,50 @@ extension TankFeature {
             return .run { [sharingService] _ in
                 let matureIndex = max(0, record.species.growthStages.count - 1)
                 await sharingService.share(.creaturePortrait(record, stageIndex: matureIndex))
+            }
+
+        case .shareProgressTapped:
+            // Share the ACTIVE tank as a day-N progress report. Unlike the
+            // completion share this is postable on any day of the tank, which
+            // is the point: a trophy fires once per finished tank, a progress
+            // report fires whenever the user feels like it.
+            //
+            // The payload is packed from the same values the Home tab's bars
+            // render from (the progression counts and the tank's snapshotted
+            // per-tank segment counts), so the card can't disagree with the
+            // screen the user is looking at.
+            guard let tank = state.currentTank, !tank.isCompleted else { return .none }
+            let waterLogCount = state.progression.computedWaterLogCount
+            let waterSegment = state.progression.computedWaterSegment
+            let stepDelta = state.progression.stepDelta
+            let todayWaterLogs = state.todayWaterLogCount(now: now)
+            let dayNumber = TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)
+            let stageIndex = ProgressionBudgets.growthStageIndex(
+                forWaterSegment: waterSegment,
+                species: tank.companionSpecies
+            )
+            return .run { [healthKitService, sharingService, now] _ in
+                // Today's steps is the one value the reducer doesn't already
+                // hold (the tank tracks steps since it started, not since
+                // midnight). A denied or failing read yields nil, and the card
+                // then shows the water half alone rather than a false zero.
+                let startOfToday = Calendar.current.startOfDay(for: now)
+                let todaySteps = try? await healthKitService.cumulativeSteps(since: startOfToday)
+                await sharingService.share(.tankProgress(TankProgressShareData(
+                    creatureName: tank.companionName,
+                    species: tank.companionSpecies,
+                    theme: tank.companionSpecies.theme,
+                    stageIndex: stageIndex,
+                    dayNumber: dayNumber,
+                    waterLogCount: waterLogCount,
+                    waterBudget: ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal),
+                    waterSegmentsPerBar: tank.waterSegmentsPerBar,
+                    stepDelta: stepDelta,
+                    stepBudget: ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal),
+                    stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
+                    todayWaterLogs: todayWaterLogs,
+                    todaySteps: todaySteps
+                )))
             }
 
         // MARK: Paywall
@@ -906,6 +965,26 @@ extension TankFeature {
                 ]
             ))]
 
+        case .shareProgressTapped:
+            guard let tank = state.currentTank, !tank.isCompleted else { return [] }
+            // `mapAnalytics` is static, so it can't see the reducer's instance
+            // `@Dependency(\.date.now)`. Resolving it locally reads the same
+            // overridden clock a test installs via `withDependencies`, so the
+            // day number stays deterministic.
+            @Dependency(\.date.now) var now
+            // Day number + water count ride along so the share loop can be read
+            // as a curve: which day of a tank people actually post from.
+            return [.track(.init(
+                id: .tankProgressShareTapped,
+                properties: [
+                    .speciesId:     .string(tank.companionSpecies.id),
+                    .theme:         .string(tank.companionSpecies.theme.analyticsName),
+                    .tankOrdinal:   .int(tank.tankOrdinal),
+                    .dayNumber:     .int(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)),
+                    .waterLogCount: .int(state.progression.computedWaterLogCount),
+                ]
+            ))]
+
         default:
             return []
         }
@@ -1232,15 +1311,15 @@ struct ActiveTankScreenContent<Scene: View>: View {
         .padding(.bottom, 30)
     }
 
-    /// Water logs recorded today (same calendar day as `now`) — the number on
-    /// the leftmost "Today's hydration" pill; tapping the pill opens the
-    /// water-log sheet. Derived from the lifetime hydration log threaded through
-    /// Progression. View-only display value (no reducer surface); deterministic
-    /// under snapshot because `now` is injected.
+    /// Water logs recorded today — the number on the leftmost "Today's
+    /// hydration" pill; tapping the pill opens the water-log sheet. Computed on
+    /// `State` so the pill and the share card's "Today" line read the same
+    /// value. Deterministic under snapshot because `now` is injected.
     private var todayWaterCount: Int {
-        store.progression.hydrationLog
-            .filter { Calendar.current.isDate($0.loggedAt, inSameDayAs: now) }
-            .count
+        // `.state` explicitly: the Store's dynamic member lookup forwards
+        // properties, not methods, so this can't be called through the store
+        // directly.
+        store.state.todayWaterLogCount(now: now)
     }
 
     // Mood line and quick-stat pills share one row: the mood string on the
@@ -1274,7 +1353,12 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 hydrationCount: todayWaterCount,
                 onHydrationTap: { store.send(.viewWaterLogsTapped) },
                 soundEnabled: store.soundEnabled,
-                onSoundTap: { store.send(.soundToggled) }
+                onSoundTap: { store.send(.soundToggled) },
+                // The active screen shares a day-N progress report — postable
+                // on any day of the tank, unlike the completed screen's
+                // once-per-tank trophy portrait.
+                onShareTap: { store.send(.shareProgressTapped) },
+                shareAccessibilityID: AccessibilityID.Tank.shareProgress
             )
         }
         // Only the TOP chrome adapts to the scene: the water gradient is bright

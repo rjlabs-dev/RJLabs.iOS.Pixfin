@@ -80,3 +80,5 @@ fastlane/test_output
 
 # AI-generated marketing clips (fal renders) — large binaries, local-only
 marketing/clips/
+# Rendered marketing card carousel (`fastlane cards`) — regenerable from fixtures
+marketing/cards/
