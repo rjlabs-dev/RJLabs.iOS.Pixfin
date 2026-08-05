@@ -120,6 +120,7 @@ public struct SettingsFeature {
 
         case soundToggled
         case appearanceModeSelected(AppearanceMode)
+        case languageRowTapped
 
         case paywall(PresentationAction<PaywallFeature.Action>)
         case onboarding(PresentationAction<OnboardingFeature.Action>)
@@ -247,6 +248,19 @@ public struct SettingsFeature {
                 }
 
             case .notificationsRowTapped:
+                return .run { [openURL] _ in
+                    guard let url = URL(string: Self.systemSettingsURLString) else { return }
+                    _ = await openURL(url)
+                }
+
+            case .languageRowTapped:
+                // Language lives in the system per-app pane, not in-app. iOS
+                // surfaces "Preferred Language" there automatically once a build
+                // ships more than one localization, and it terminates the app on
+                // change so every process — app, widget, watch — comes back up in
+                // the new language together. An in-app switcher can't offer that:
+                // the localized constants resolved once per process would stay in
+                // the launch language, and the extensions wouldn't follow at all.
                 return .run { [openURL] _ in
                     guard let url = URL(string: Self.systemSettingsURLString) else { return }
                     _ = await openURL(url)
@@ -388,6 +402,9 @@ public struct SettingsFeature {
                     id: .settingsAppearanceChanged,
                     properties: [.mode: .string(mode.rawValue)]
                 ))]
+
+            case .languageRowTapped:
+                return [.track(.init(id: .settingsLanguageTapped))]
 
             case .replayOnboardingRowTapped:
                 return [.track(.init(id: .settingsReplayOnboardingTapped))]
@@ -719,6 +736,25 @@ struct SettingsScreenContent: View {
                 onSelect: { store.send(.appearanceModeSelected(.dark)) }
             )
             .accessibilityIdentifier(AccessibilityID.Settings.appearanceDark)
+
+            SettingsRow(
+                icon: "globe",
+                titleKey: "Settings.Language.Row",
+                onTap: { store.send(.languageRowTapped) }
+            )
+            .accessibilityIdentifier(AccessibilityID.Settings.languageRow)
+
+            // The restart is iOS's, not ours — say so up front so a user who
+            // taps through isn't surprised when the app relaunches.
+            Text("Settings.Language.Guidance", bundle: .module)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                // Wraps to two lines; without this it collapses to one and
+                // tail-truncates when the height proposal is ambiguous.
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 12)
         }
     }
 

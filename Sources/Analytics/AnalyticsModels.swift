@@ -75,6 +75,7 @@ public enum AnalyticsEventId: String, Sendable {
     case settingsNotificationsTapped       = "settings_notifications_tapped"
     case settingsWidgetGuideTapped         = "settings_widget_guide_tapped"
     case settingsAppearanceChanged         = "settings_appearance_changed"
+    case settingsLanguageTapped            = "settings_language_tapped"
     case settingsReplayOnboardingTapped    = "settings_replay_onboarding_tapped"
     case settingsPrivacyTapped             = "settings_privacy_tapped"
     case settingsTermsTapped               = "settings_terms_tapped"

@@ -19,7 +19,7 @@ Cross-references name the part (Features / Stack / Conventions / Marketing) plus
 > **v1 launch metrics:** steps + water (the two strongest aquarium-native inputs). Sleep ships in v1.1, mindful minutes in v1.2 — see §1 *Metric phasing* and §6 *Planned releases*.
 > **Available in:** worldwide via the App Store (excludes China mainland)
 > **Actively marketed in:** US + GB (English-speaking iOS users)
-> **Localized to:** English (en-US) — non-English users fall back to English at launch
+> **Localized to:** English (en-US) + Japanese (ja) — other locales fall back to English. App Store metadata stays en-US only (see Marketing §1)
 > **Monetization:** subscription-first ($29.99/yr or $4.99/mo with 7-day free trial) plus a one-time Lifetime tier ($79.99); **ad-free forever** — no banner ads, no interstitials, no tracking
 > **Launch channel:** organic TikTok/Instagram (per PixelPot's proven playbook).
 
@@ -583,7 +583,8 @@ PERMISSIONS & PRIVACY
 
 APPEARANCE
 ├── Appearance          · System            → in-app System / Light / Dark selector (default System — follows the device); persisted via @Shared(.appStorage("appearanceMode")), applied app-wide by RootFeature via .preferredColorScheme (§3.18)
-└── Theme                                   → routes to ThemePickerFeature (§3.8)
+├── Theme                                   → routes to ThemePickerFeature (§3.8)
+└── Language                                → opens the system per-app Settings pane, where iOS surfaces "Preferred Language" (§3.21). A footnote states that iOS restarts the app on change; the row is a deep link only — there is no in-app language switcher
 
 SOUND
 └── Ambient sounds            · Off          → toggles the per-journey soundscape (§3.8.2); off by default, mirrors the in-scene speaker
@@ -659,6 +660,19 @@ ABOUT
 - **Always-appended diagnostics footer** — app version + build, iOS version, device model, and locale. The device model maps the `hw.machine` identifier (e.g. `iPhone18,2`) to a friendly name ("iPhone 17 Pro Max"), falling back to the raw code for unrecognized hardware. No user-facing toggle.
 - **Privacy:** the footer is environment-only and non-PII (no `UIDevice.current.name` — that's PII, and generic since iOS 16). Consistent with §5 principle 6 and the "Data Not Used to Track You" nutrition label (Stack §14).
 - **Analytics:** a `feedback` screen plus `feedback_send_tapped` / `feedback_sent` / `feedback_cancelled` / `feedback_failed` / `feedback_dismissed`, and `settings_feedback_tapped` on the Settings row.
+- **v1.0 status — shipped.**
+
+### 3.21 — Language switching
+
+- **Pixfin ships English + Japanese** (Stack §3.3). Language follows the device, with a per-app override.
+- **The override is iOS's, not ours.** Once a build ships more than one localization, iOS automatically adds a **Preferred Language** picker to the app's own pane in Settings.app. Pixfin adds no in-app language switcher — Settings → Appearance → **Language** is a *deep link* to that pane (`UIApplication.openSettingsURLString`), present purely for discoverability, with a footnote noting iOS restarts the app on change.
+- **Why not an in-app switcher.** iOS terminates and relaunches the app when the per-app language changes, so every process — app, widget extension, watch app, complication — comes back up in the new language *together*. A live in-app switch cannot match that:
+  - **Localized constants resolve once per process.** The `static let` constants the Conventions §14.2 test-bundle rule mandates (38 of them, `WaterLog` alone holding 18) are initialized on first access and cached for the process lifetime — every error-alert title/body and the tank-completion push copy would stay in the launch language.
+  - **The Encyclopedia resolves dynamic keys through the bundle.** `encyclopediaLocalized()` uses `String(localized:bundle:)` for the per-species keys (§3.14), which reads `Bundle.preferredLocalizations` and ignores the SwiftUI environment locale — the entire species catalog would not follow a live switch.
+  - **Extensions are separate processes.** The widget (§3.1) and watch app (§3.4) have their own bundles and would keep rendering the system language, so the home screen would disagree with the app.
+  - **Queued notifications bake their copy in at schedule time.** Water reminders (§3.6) already scheduled would fire in the old language until rescheduled.
+- **The failure mode being avoided** is a partial switch: chrome flipping while the Encyclopedia, alerts, widget, and watch disagree. A rare, deliberate action is better served by a restart that is consistent everywhere than by an instant one that is right in only some places. Revisit only if review evidence shows users can't find the system picker.
+- **Analytics:** `settings_language_tapped` on the row.
 - **v1.0 status — shipped.**
 
 ---
@@ -1074,7 +1088,7 @@ Being store-less and SwiftUI-hostable, the **same** backdrop now renders behind 
 - **Per-feature catalogs live inside their feature target as `Sources/<Feature>/Resources/Localizable.xcstrings`** (every feature target owns a file with the same name — they don't conflict because each is namespaced by its target's `Bundle.module`). Each feature target declares its catalog as a `.process` resource in `Package.swift`. Default to the global catalog at the app target level until a feature's strings clearly belong to it alone. Naming the file `Localizable.xcstrings` matches SwiftUI's default `tableName: nil` lookup, so call sites can stay terse: `Text("Some.Key", bundle: .module)` works without a `tableName:` argument.
 - All user-facing strings flow through `String(localized:)` (Swift) or `LocalizedStringKey` (SwiftUI) — Xcode auto-extracts keys into the catalog on each build
 - **Pluralization handled natively** by String Catalog plural variations (e.g., "1 creature" vs "2 creatures"). No `.stringsdict` files.
-- **Default + only language at launch:** English (en-US). Other languages fall back automatically with no rating penalty (per Marketing §1).
+- **Shipping languages:** English (en-US, the development region) and Japanese (ja). Other locales fall back to English automatically with no rating penalty (per Marketing §1). `ja` is registered in the Xcode project's `knownRegions`; without that the app doesn't advertise Japanese and the catalogs never surface. Users pick a per-app language through iOS's own Preferred Language picker, reached from Settings → Appearance → Language (Features §3.21).
 - **Future locale additions** (Spanish / Portuguese / Japanese — triggers in Marketing §1) ship via standard Xcode `.xliff` export → human translator → `.xliff` import. No third-party translation SDK in v1.
 - **Strict rule (enforced from day one):** zero hardcoded user-facing strings in code. Every string runs through the catalog even while only English is supported. SwiftLint custom rule flags any literal `String` passed to `Text(_:)`, `Label(_:)`, alert titles, etc. that's not a `LocalizedStringKey`. Prevents painful retrofitting when locales are added.
 

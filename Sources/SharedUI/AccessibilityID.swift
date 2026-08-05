@@ -298,6 +298,9 @@ public enum AccessibilityID {
         public static let appearanceSystem = "settings.appearance-system"
         public static let appearanceLight = "settings.appearance-light"
         public static let appearanceDark = "settings.appearance-dark"
+        /// Language row — deep-links to the system per-app Settings pane, where iOS
+        /// surfaces "Preferred Language" for any build shipping 2+ localizations.
+        public static let languageRow = "settings.language"
         /// Help-section rows.
         public static let widgetGuideRow = "settings.widget-guide"
         public static let replayOnboardingRow = "settings.replay-onboarding"

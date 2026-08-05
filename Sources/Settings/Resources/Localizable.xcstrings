@@ -182,6 +182,42 @@
         }
       }
     },
+    "Settings.Language.Guidance" : {
+      "comment" : "Footnote under the Language row - explains where the setting lives and that iOS restarts the app when it changes",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Pixfin's language under Preferred Language. iOS restarts the app when you change it."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「使用する言語」から Pixfin の言語を選べます。変更すると iOS が App を再起動します。"
+          }
+        }
+      }
+    },
+    "Settings.Language.Row" : {
+      "comment" : "Appearance-section row that opens the system per-app Settings pane, where iOS surfaces the Preferred Language picker",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語"
+          }
+        }
+      }
+    },
     "Settings.Permissions.HealthKit.Connected" : {
       "comment" : "Apple Health row — single status shown when both steps read and water write are allowed",
       "extractionState" : "manual",

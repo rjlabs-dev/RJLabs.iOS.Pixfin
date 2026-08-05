@@ -473,6 +473,35 @@ struct SettingsFeatureTests {
         ])
     }
 
+    // MARK: - Language
+
+    @Test("languageRowTapped opens system Settings URL; tracks tap")
+    func languageRowTappedOpensSystemSettings() async {
+        let recorder = RecordingAnalyticsProvider()
+        let captured = LockIsolated<[URL]>([])
+        let store = TestStore(initialState: SettingsFeature.State()) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.openURL = OpenURLEffect { url in
+                captured.withValue { $0.append(url) }
+                return true
+            }
+        }
+
+        await store.send(.languageRowTapped)
+
+        await store.finish()
+        // The per-app pane is the only place iOS exposes Preferred Language;
+        // there is no deep link to the language sub-screen itself.
+        #expect(captured.value == [URL(string: SettingsFeature.systemSettingsURLString)!])
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .settingsLanguageTapped))])
+    }
+
     // MARK: - Widget guide
 
     @Test("widgetGuideRowTapped flips widgetGuidePresented; tracks tap")
