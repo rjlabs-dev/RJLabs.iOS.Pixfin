@@ -1,9 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
-
-    },
+    "" : {},
     "Feedback.CTA.Send" : {
       "comment" : "Primary button that opens the mail composer with the typed feedback",
       "extractionState" : "manual",
@@ -12,6 +10,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信"
           }
         }
       }
@@ -25,6 +29,12 @@
             "state" : "translated",
             "value" : "We couldn't open Mail on this device. You can reach us anytime at support@rjlabs.app."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスでメールを開けませんでした。support@rjlabs.app までいつでもご連絡ください。"
+          }
         }
       }
     },
@@ -36,6 +46,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't open Mail"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールを開けませんでした"
           }
         }
       }
@@ -49,6 +65,12 @@
             "state" : "translated",
             "value" : "Found a bug or have an idea? Tell us here…"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不具合の報告やアイデアをこちらへ…"
+          }
         }
       }
     },
@@ -60,6 +82,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin Feedback"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin フィードバック"
           }
         }
       }
@@ -73,6 +101,12 @@
             "state" : "translated",
             "value" : "Found a bug or have an idea? We read every message."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不具合の報告やアイデアはありますか？いただいたメッセージはすべて読んでいます。"
+          }
         }
       }
     },
@@ -84,6 +118,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send Feedback"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィードバックを送る"
           }
         }
       }

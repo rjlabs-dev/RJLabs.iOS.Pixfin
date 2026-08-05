@@ -388,9 +388,13 @@ private struct LockedSectionCell: View {
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
+    // Freshwater is free, so `isUnlocked` is unconditionally true for it and this
+    // cell is never built for that theme (the reducer guards the tap the same way).
+    // The case returns an empty key rather than naming copy that doesn't exist, so
+    // the unreachable state would render blank instead of a raw key string.
     private var titleKey: LocalizedStringKey {
         switch theme {
-        case .freshwater:   return "Encyclopedia.Locked.Freshwater.Title"
+        case .freshwater:   return ""
         case .tropicalReef: return "Encyclopedia.Locked.TropicalReef.Title"
         case .deepSea:      return "Encyclopedia.Locked.DeepSea.Title"
         }
@@ -398,7 +402,7 @@ private struct LockedSectionCell: View {
 
     private var subtitleKey: LocalizedStringKey {
         switch theme {
-        case .freshwater:   return "Encyclopedia.Locked.Freshwater.Subtitle"
+        case .freshwater:   return ""
         case .tropicalReef: return "Encyclopedia.Locked.TropicalReef.Subtitle"
         case .deepSea:      return "Encyclopedia.Locked.DeepSea.Subtitle"
         }

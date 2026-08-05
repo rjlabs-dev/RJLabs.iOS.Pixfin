@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Name your creature"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生き物に名前をつける"
+          }
         }
       }
     },
@@ -21,6 +27,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Days"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日数"
           }
         }
       }
@@ -34,6 +46,12 @@
             "state" : "translated",
             "value" : "Steps"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数"
+          }
         }
       }
     },
@@ -46,6 +64,12 @@
             "state" : "translated",
             "value" : "Water logs"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分記録"
+          }
         }
       }
     },
@@ -57,6 +81,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your creature"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの生き物"
           }
         }
       }

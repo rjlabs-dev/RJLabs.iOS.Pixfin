@@ -1,9 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
-
-    },
+    "" : {},
     "Settings.About.Privacy" : {
       "comment" : "About-section row that opens the privacy policy",
       "extractionState" : "manual",
@@ -12,6 +10,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy Policy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーポリシー"
           }
         }
       }
@@ -25,17 +29,11 @@
             "state" : "translated",
             "value" : "Terms of Service"
           }
-        }
-      }
-    },
-    "Settings.About.WriteReview" : {
-      "comment" : "About-section row that opens the App Store review composer for Pixfin",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Write a Review"
+            "value" : "利用規約"
           }
         }
       }
@@ -49,209 +47,29 @@
             "state" : "translated",
             "value" : "Version"
           }
-        }
-      }
-    },
-    "Settings.Help.Feedback.Row" : {
-      "comment" : "Help-section row that opens the feedback sheet (bug report or idea, sent to support)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send feedback"
+            "value" : "バージョン"
           }
         }
       }
     },
-    "Settings.Help.Onboarding.Row" : {
-      "comment" : "Help-section row that re-presents the onboarding tour as a sheet",
+    "Settings.About.WriteReview" : {
+      "comment" : "About-section row that opens the App Store review composer for Pixfin",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Replay onboarding tour"
+            "value" : "Write a Review"
           }
-        }
-      }
-    },
-    "Settings.Help.WidgetGuide.Row" : {
-      "comment" : "Help-section row that opens the 'How to add a widget' instructional sheet",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How to add a widget"
-          }
-        }
-      }
-    },
-    "Settings.Permissions.HealthKit.Connected" : {
-      "comment" : "Apple Health row — single status shown when both steps read and water write are allowed",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connected"
-          }
-        }
-      }
-    },
-    "Settings.Permissions.HealthKit.NotConnected" : {
-      "comment" : "Apple Health row — single status shown when neither steps read nor water write is allowed",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not connected"
-          }
-        }
-      }
-    },
-    "Settings.Permissions.HealthKit.Guidance" : {
-      "comment" : "Footnote under the Apple Health row when access isn't fully granted — explains the Health app path to enable it",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow access in Health > Profile > Apps > Pixfin."
-          }
-        }
-      }
-    },
-    "Settings.Permissions.HealthKit.Title" : {
-      "comment" : "Permissions-section row title for the HealthKit deep link",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apple Health"
-          }
-        }
-      }
-    },
-    "Settings.Permissions.Notifications.Disabled" : {
-      "comment" : "Trailing status label on the Notifications row when system permission is denied",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Disabled"
-          }
-        }
-      }
-    },
-    "Settings.Permissions.Notifications.Enabled" : {
-      "comment" : "Trailing status label on the Notifications row when system permission is granted",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enabled"
-          }
-        }
-      }
-    },
-    "Settings.Permissions.Notifications.Title" : {
-      "comment" : "Permissions-section row title for the system Settings deep link governing notifications",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifications"
-          }
-        }
-      }
-    },
-    "Settings.Permissions.Steps.Allowed" : {
-      "comment" : "Apple Health row — steps read permission is granted",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Steps: Allowed"
-          }
-        }
-      }
-    },
-    "Settings.Permissions.Steps.NotAllowed" : {
-      "comment" : "Apple Health row — steps read permission is not granted",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Steps: Not allowed"
-          }
-        }
-      }
-    },
-    "Settings.Permissions.Water.Allowed" : {
-      "comment" : "Apple Health row — water write permission is granted",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Water: Allowed"
-          }
-        }
-      }
-    },
-    "Settings.Permissions.Water.NotAllowed" : {
-      "comment" : "Apple Health row — water write permission is not granted",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Water: Not allowed"
-          }
-        }
-      }
-    },
-    "Settings.Section.About" : {
-      "comment" : "Section header above the legal links and version row",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About"
-          }
-        }
-      }
-    },
-    "Settings.Section.Help" : {
-      "comment" : "Section header above the widget guide and replay onboarding rows",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Help"
-          }
-        }
-      }
-    },
-    "Settings.Section.Permissions" : {
-      "comment" : "Section header above the HealthKit and Notifications rows",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permissions"
+            "value" : "レビューを書く"
           }
         }
       }
@@ -265,6 +83,12 @@
             "state" : "translated",
             "value" : "Dark"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダーク"
+          }
         }
       }
     },
@@ -276,6 +100,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Light"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライト"
           }
         }
       }
@@ -289,6 +119,282 @@
             "state" : "translated",
             "value" : "System"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム"
+          }
+        }
+      }
+    },
+    "Settings.Help.Feedback.Row" : {
+      "comment" : "Help-section row that opens the feedback sheet (bug report or idea, sent to support)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send feedback"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィードバックを送る"
+          }
+        }
+      }
+    },
+    "Settings.Help.Onboarding.Row" : {
+      "comment" : "Help-section row that re-presents the onboarding tour as a sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replay onboarding tour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使い方をもう一度見る"
+          }
+        }
+      }
+    },
+    "Settings.Help.WidgetGuide.Row" : {
+      "comment" : "Help-section row that opens the 'How to add a widget' instructional sheet",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to add a widget"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウィジェットの追加方法"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.HealthKit.Connected" : {
+      "comment" : "Apple Health row — single status shown when both steps read and water write are allowed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続済み"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.HealthKit.Guidance" : {
+      "comment" : "Footnote under the Apple Health row when access isn't fully granted — explains the Health app path to enable it",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow access in Health > Profile > Apps > Pixfin."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ヘルスケア」＞「プロフィール」＞「App」＞「Pixfin」でアクセスを許可してください。"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.HealthKit.NotConnected" : {
+      "comment" : "Apple Health row — single status shown when neither steps read nor water write is allowed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not connected"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未接続"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.HealthKit.Title" : {
+      "comment" : "Permissions-section row title for the HealthKit deep link",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケア"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.Notifications.Disabled" : {
+      "comment" : "Trailing status label on the Notifications row when system permission is denied",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disabled"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフ"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.Notifications.Enabled" : {
+      "comment" : "Trailing status label on the Notifications row when system permission is granted",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enabled"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オン"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.Notifications.Title" : {
+      "comment" : "Permissions-section row title for the system Settings deep link governing notifications",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.Steps.Allowed" : {
+      "comment" : "Apple Health row — steps read permission is granted",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps: Allowed"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数：許可"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.Steps.NotAllowed" : {
+      "comment" : "Apple Health row — steps read permission is not granted",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps: Not allowed"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数：未許可"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.Water.Allowed" : {
+      "comment" : "Apple Health row — water write permission is granted",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water: Allowed"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分：許可"
+          }
+        }
+      }
+    },
+    "Settings.Permissions.Water.NotAllowed" : {
+      "comment" : "Apple Health row — water write permission is not granted",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water: Not allowed"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分：未許可"
+          }
+        }
+      }
+    },
+    "Settings.Section.About" : {
+      "comment" : "Section header above the legal links and version row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このAppについて"
+          }
         }
       }
     },
@@ -300,6 +406,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appearance"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外観"
+          }
+        }
+      }
+    },
+    "Settings.Section.Help" : {
+      "comment" : "Section header above the widget guide and replay onboarding rows",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Help"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルプ"
+          }
+        }
+      }
+    },
+    "Settings.Section.Permissions" : {
+      "comment" : "Section header above the HealthKit and Notifications rows",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissions"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセス許可"
           }
         }
       }
@@ -313,6 +461,12 @@
             "state" : "translated",
             "value" : "Sound"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サウンド"
+          }
         }
       }
     },
@@ -324,6 +478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subscription"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブスクリプション"
           }
         }
       }
@@ -337,17 +497,11 @@
             "state" : "translated",
             "value" : "Ambient sounds"
           }
-        }
-      }
-    },
-    "Settings.Subscription.Restore.Success" : {
-      "comment" : "Inline confirmation shown when restore-purchases succeeds and the account owns an active purchase (covers subscriptions and the Lifetime non-consumable)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Purchases restored."
+            "value" : "環境音"
           }
         }
       }
@@ -361,6 +515,12 @@
             "state" : "translated",
             "value" : "No active purchases to restore."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復元できる購入はありません。"
+          }
         }
       }
     },
@@ -372,6 +532,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't reach the App Store. Please try again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store に接続できませんでした。もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "Settings.Subscription.Restore.Success" : {
+      "comment" : "Inline confirmation shown when restore-purchases succeeds and the account owns an active purchase (covers subscriptions and the Lifetime non-consumable)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purchases restored."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を復元しました。"
           }
         }
       }
@@ -385,6 +569,12 @@
             "state" : "translated",
             "value" : "Restore purchases"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を復元"
+          }
         }
       }
     },
@@ -396,6 +586,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin subscription"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin サブスクリプション"
           }
         }
       }
@@ -409,6 +605,12 @@
             "state" : "translated",
             "value" : "Checking…"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認中…"
+          }
         }
       }
     },
@@ -420,6 +622,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Free plan"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料プラン"
           }
         }
       }
@@ -433,6 +641,12 @@
             "state" : "translated",
             "value" : "Lifetime"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い切り"
+          }
         }
       }
     },
@@ -444,6 +658,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subscribed"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登録中"
           }
         }
       }
@@ -457,6 +677,12 @@
             "state" : "translated",
             "value" : "Trial active"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トライアル中"
+          }
         }
       }
     },
@@ -468,6 +694,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
           }
         }
       }
@@ -481,6 +713,12 @@
             "state" : "translated",
             "value" : "Touch and hold an empty area on your Home Screen until the apps start to jiggle."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホーム画面の何もないところを、アイコンが揺れ始めるまで長押しします。"
+          }
         }
       }
     },
@@ -492,6 +730,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap Edit in the top corner, then choose Add Widget."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上部の「編集」をタップし、「ウィジェットを追加」を選びます。"
           }
         }
       }
@@ -505,6 +749,12 @@
             "state" : "translated",
             "value" : "Search for Pixfin, pick a widget size, and tap Add Widget."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「Pixfin」を検索し、ウィジェットのサイズを選んで「ウィジェットを追加」をタップします。"
+          }
         }
       }
     },
@@ -516,6 +766,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add a Pixfin widget"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin ウィジェットを追加"
           }
         }
       }

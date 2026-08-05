@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {
+
+    },
     "Encyclopedia.Conservation.CriticallyEndangered" : {
       "comment" : "IUCN Red List label",
       "extractionState" : "manual",
@@ -9,6 +12,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Critically Endangered"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深刻な危機"
           }
         }
       }
@@ -22,6 +31,12 @@
             "state" : "translated",
             "value" : "Data Deficient"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "情報不足"
+          }
         }
       }
     },
@@ -33,6 +48,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Endangered"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "危機"
           }
         }
       }
@@ -46,6 +67,12 @@
             "state" : "translated",
             "value" : "Least Concern"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低懸念"
+          }
         }
       }
     },
@@ -57,6 +84,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Near Threatened"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準絶滅危惧"
           }
         }
       }
@@ -70,6 +103,29 @@
             "state" : "translated",
             "value" : "Vulnerable"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "危急"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Detail.Behavior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behavior"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行動"
+          }
         }
       }
     },
@@ -81,6 +137,97 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Did you know?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "知っていますか？"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Detail.Diet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食べもの"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Detail.Habitat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitat"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生息環境"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Detail.Lifespan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lifespan"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寿命"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Detail.Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Range"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分布"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Detail.Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大きさ"
           }
         }
       }
@@ -94,6 +241,12 @@
             "state" : "translated",
             "value" : "Life stages"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成長ステージ"
+          }
         }
       }
     },
@@ -105,6 +258,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anglerfish, gulper eels, jellyfish, and the legendary giant squid."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チョウチンアンコウ、フクロウナギ、クラゲ、そして伝説のダイオウイカ。"
           }
         }
       }
@@ -118,14 +277,14 @@
             "state" : "translated",
             "value" : "Subscribe to explore Deep Sea"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登録して深海を探検"
+          }
         }
       }
-    },
-    "Encyclopedia.Locked.Freshwater.Subtitle" : {
-
-    },
-    "Encyclopedia.Locked.Freshwater.Title" : {
-
     },
     "Encyclopedia.Locked.TropicalReef.Subtitle" : {
       "comment" : "Subtitle on the locked Tropical Reef section CTA",
@@ -135,6 +294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clownfish, blue tang, seahorses, octopuses and more."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カクレクマノミ、ナンヨウハギ、タツノオトシゴ、タコなど。"
           }
         }
       }
@@ -148,6 +313,12 @@
             "state" : "translated",
             "value" : "Subscribe to explore Tropical Reef"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登録してサンゴ礁を探検"
+          }
         }
       }
     },
@@ -159,6 +330,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deep Sea"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
           }
         }
       }
@@ -172,6 +349,12 @@
             "state" : "translated",
             "value" : "Freshwater"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水"
+          }
         }
       }
     },
@@ -183,6 +366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tropical Reef"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サンゴ礁"
           }
         }
       }
@@ -203,6 +392,23 @@
     "Encyclopedia.Species.%@.Name" : {
 
     },
+    "Encyclopedia.Species.angelfish.Behavior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calm and stately, but pairs turn territorial when guarding their eggs."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "落ち着いて優雅ですが、卵を守るペアは縄張り意識が強くなります。"
+          }
+        }
+      }
+    },
     "Encyclopedia.Species.angelfish.Description" : {
       "comment" : "Angelfish — short intro paragraph",
       "extractionState" : "manual",
@@ -211,6 +417,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The freshwater angelfish belongs to the genus Pterophyllum and, despite the name, is a true cichlid rather than a relative of the saltwater angelfishes. Its tall, disc-shaped body and trailing dorsal and anal fins give it the elegant, kite-like silhouette that has made it an aquarium favorite for over a century.\n\nDecades of breeding have produced many domestic strains — silver, marble, koi, and long-finned 'veil' forms among them. Angelfish are intelligent and become tame enough to recognize feeding time, but they are also semi-aggressive cichlids that guard territory and will eat tankmates small enough to fit in their mouths."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エンゼルフィッシュはプテロフィルム属に属し、名前とは違って海水のキンチャクダイの仲間ではなく、れっきとしたシクリッドです。背の高い円盤形の体と、長く伸びた背びれ・尻びれが凧のような優雅なシルエットを生み、一世紀以上にわたって観賞魚として愛されてきました。\n\n何十年もの品種改良によって、シルバー、マーブル、コイ、ひれの長いベールなど多くの改良品種が生まれました。エンゼルフィッシュは賢く、餌の時間を覚えるほど人に慣れますが、縄張りを守る半攻撃的なシクリッドでもあり、口に入る大きさの同居魚は食べてしまいます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.angelfish.Diet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omnivorous ambush feeder; takes insects, larvae, small fish, and crustaceans."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雑食の待ち伏せ型。昆虫、幼虫、小魚、甲殻類を食べます。"
           }
         }
       }
@@ -223,6 +452,12 @@
             "state" : "translated",
             "value" : "Their flattened body shape lets them slip between submerged tree roots in flooded rainforests."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平たい体型のおかげで、冠水した熱帯林の沈んだ木の根のあいだをすり抜けられます。"
+          }
         }
       }
     },
@@ -233,6 +468,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Native to the slow waters of the Amazon, Orinoco, and Essequibo river basins in South America."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "南米のアマゾン川、オリノコ川、エセキボ川流域のゆるやかな水域が原産です。"
           }
         }
       }
@@ -245,6 +486,46 @@
             "state" : "translated",
             "value" : "Mated pairs perform elaborate courtship dances and care for their fry as a team."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "つがいは手の込んだ求愛ダンスを踊り、二匹で協力して稚魚を育てます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.angelfish.Habitat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm, slow, vegetated blackwater rivers and flooded forests with submerged wood."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水草の茂る暖かくゆるやかなブラックウォーターの川や、沈んだ木のある冠水林。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.angelfish.Lifespan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8–10 years"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8〜10年"
+          }
         }
       }
     },
@@ -255,6 +536,63 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Angelfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エンゼルフィッシュ"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.angelfish.Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazon Basin"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アマゾン川流域"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.angelfish.Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to 15 cm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大15cm"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.anglerfish.Behavior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangs almost motionless to save energy, luring prey with its glowing bait."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エネルギーを節約するためほとんど動かずに漂い、光る疑似餌で獲物を誘います。"
           }
         }
       }
@@ -268,6 +606,29 @@
             "state" : "translated",
             "value" : "The deep-sea anglerfishes are a group of more than two hundred species, almost all defined by the female's lure — a modified fin spine tipped with a glowing bulb that hangs in front of a cavernous, tooth-lined mouth. The familiar globular, dark-skinned 'monster' shape belongs to the female; she can be many times larger than the male.\n\nFood is scarce in the midnight depths, so anglerfish are built to wait rather than chase. A female hangs almost motionless, conserving energy, and her stretchy stomach and hinged jaws let her swallow prey nearly as large as herself on the rare occasion one blunders within reach."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海のチョウチンアンコウの仲間は200種以上いて、そのほとんどがメスのもつ誘引突起で見分けられます。これは変形した背びれの棘の先に光るふくらみがついたもので、歯の並んだ大きな口の前にぶら下がっています。よく知られる丸くて黒い「怪物」のような姿はメスのもので、オスよりはるかに大きくなります。\n\n暗黒の深海では餌が乏しいため、チョウチンアンコウは追いかけるのではなく待つように進化しました。メスはほとんど動かずにエネルギーを節約し、伸縮する胃と大きく開く顎のおかげで、まれに近づいてきた獲物を自分とほぼ同じ大きさでも丸のみできます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.anglerfish.Diet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambush carnivore; swallows fish and crustaceans nearly its own size."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待ち伏せ型の肉食。自分と同じくらいの大きさの魚や甲殻類も丸のみします。"
+          }
         }
       }
     },
@@ -278,6 +639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Their bioluminescent lure is powered by symbiotic bacteria living inside the fleshy bulb."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "発光する疑似餌は、肉質のふくらみの中にすむ共生細菌が光らせています。"
           }
         }
       }
@@ -290,6 +657,12 @@
             "state" : "translated",
             "value" : "They live thousands of meters below the surface where sunlight never reaches."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日光がまったく届かない、水深数千mの深海で暮らしています。"
+          }
         }
       }
     },
@@ -301,6 +674,46 @@
             "state" : "translated",
             "value" : "In some species the tiny male permanently fuses to the female and shares her bloodstream for life."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一部の種では、小さなオスがメスの体に永久に融合し、生涯にわたって血流を共有します。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.anglerfish.Habitat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The midnight and abyssal depths, often well below 1,000 m where no light reaches."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光の届かない深海。水深1,000mよりはるかに深い場所にいることも多くあります。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.anglerfish.Lifespan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不明"
+          }
         }
       }
     },
@@ -311,6 +724,63 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anglerfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チョウチンアンコウ"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.anglerfish.Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep ocean"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.anglerfish.Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Females up to ~20 cm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メスで最大約20cm"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.betta.Behavior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solitary and territorial; males defend their patch and flare at any rival."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単独で縄張り意識が強く、オスは自分の場所を守り、ライバルを見るとひれを広げて威嚇します。"
           }
         }
       }
@@ -324,6 +794,29 @@
             "state" : "translated",
             "value" : "Known scientifically as Betta splendens, the Siamese fighting fish is prized for the male's billowing fins and saturated colors, which range across red, blue, turquoise, and metallic copper. Males are intensely territorial — two will flare their gills and spar on sight — which is how the fish earned both its common name and a long history in Southeast Asian fish-fighting traditions.\n\nGenerations of selective breeding have produced an array of tail types, from the broad halfmoon to the spiky crowntail and the trailing veiltail. Males build floating 'bubble nests' of saliva-coated air pockets to hold their eggs, and most kept bettas live two to four years."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学名を Betta splendens というトウギョは、オスの大きくなびくひれと、赤、青、ターコイズ、メタリックな銅色にわたる濃い体色で親しまれています。オスは非常に縄張り意識が強く、二匹が出会えばえらぶたを広げて争います。これが「闘魚」という名前と、東南アジアの長い闘魚の伝統の由来です。\n\n何世代もの選抜育種によって、幅の広いハーフムーンから、とげのようなクラウンテール、長く垂れるベールテールまで、さまざまな尾の形が生まれました。オスは唾液で包んだ泡を集めて水面に泡巣をつくり、そこに卵を産みつけます。飼育されるベタの多くは2〜4年生きます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.betta.Diet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnivorous, feeding on insects, larvae, and small invertebrates at the surface."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肉食で、水面近くの昆虫、幼虫、小さな無脊椎動物を食べます。"
+          }
         }
       }
     },
@@ -334,6 +827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bettas can gulp air from above the waterline thanks to their labyrinth organ — handy in low-oxygen rice paddies."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベタはラビリンス器官のおかげで水面から空気を吸えます。酸素の少ない水田で役立つ能力です。"
           }
         }
       }
@@ -346,6 +845,12 @@
             "state" : "translated",
             "value" : "In the wild they live in shallow streams, ditches, and floodplains across Thailand, Cambodia, and Vietnam."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "野生では、タイ、カンボジア、ベトナムの浅い小川、用水路、氾濫原で暮らしています。"
+          }
         }
       }
     },
@@ -357,6 +862,46 @@
             "state" : "translated",
             "value" : "Wild bettas are vulnerable due to habitat loss; the bright pet variants you see are selectively bred descendants."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "野生のベタは生息地の減少により危機にあります。よく見かける鮮やかな個体は、品種改良された子孫です。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.betta.Habitat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm, shallow, still fresh water — rice paddies, floodplains, and slow ditches."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暖かく浅い、流れのない淡水。水田、氾濫原、ゆるやかな用水路など。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.betta.Lifespan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2–4 years"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2〜4年"
+          }
         }
       }
     },
@@ -367,6 +912,63 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siamese Fighting Fish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トウギョ（ベタ）"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.betta.Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Southeast Asia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "東南アジア"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.betta.Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6–8 cm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6〜8cm"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blue-tang.Behavior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roams the reef in loose schools and darts into reef crevices when alarmed."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゆるやかな群れでサンゴ礁を泳ぎ回り、驚くとサンゴのすき間に素早く隠れます。"
           }
         }
       }
@@ -380,6 +982,29 @@
             "state" : "translated",
             "value" : "Paracanthurus hepatus — variously called the regal, palette, or hippo tang — is instantly recognizable for its deep royal-blue body, bold black 'palette' marking, and bright yellow tail. Its fame grew enormously after the character Dory brought the species to a wide audience.\n\nAs a reef herbivore it plays an important ecological role, keeping fast-growing algae in check so the reef is not overgrown. The blue tang is notoriously hard to breed in captivity, so most aquarium fish are still collected from the wild — a pressure that has pushed hobbyists and scientists to develop the first captive-bred stock."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paracanthurus hepatus は、深いロイヤルブルーの体、はっきりした黒い模様、鮮やかな黄色の尾ですぐにそれとわかります。ある映画のキャラクターによって広く知られるようになり、一躍有名になりました。\n\nサンゴ礁の草食魚として、成長の速い藻類を抑えてサンゴ礁が藻に覆われるのを防ぐ、大切な役割を担っています。飼育下での繁殖が非常に難しいため、観賞魚の多くはいまも野生で採集されています。この負担が、愛好家や研究者に最初の養殖個体の開発を促してきました。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blue-tang.Diet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostly herbivorous, grazing algae from the reef; also takes drifting plankton."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主に草食で、サンゴ礁の藻類を食べます。漂うプランクトンも食べます。"
+          }
         }
       }
     },
@@ -390,6 +1015,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A retractable spine near the tail can flick out like a switchblade for defense."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尾の近くにある収納できる棘は、飛び出しナイフのように飛び出して身を守ります。"
           }
         }
       }
@@ -402,6 +1033,12 @@
             "state" : "translated",
             "value" : "They roam in schools across tropical reefs from East Africa to Samoa, grazing on algae."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "東アフリカからサモアまでの熱帯のサンゴ礁を群れで回遊し、藻類を食べています。"
+          }
         }
       }
     },
@@ -413,6 +1050,46 @@
             "state" : "translated",
             "value" : "Juveniles are bright yellow with blue accents; the famous all-blue color appears only in adults."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幼魚は青い差し色の入った鮮やかな黄色で、有名な全身の青色は成魚だけに現れます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blue-tang.Habitat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear, current-swept outer reefs, often hovering in open water above the reef."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "潮通しのよい澄んだ外礁。サンゴ礁の上の開けた水中を漂うことも多くあります。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blue-tang.Lifespan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to 20 years"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長20年"
+          }
         }
       }
     },
@@ -423,6 +1100,63 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blue Tang"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ナンヨウハギ"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blue-tang.Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indo-Pacific"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インド太平洋"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blue-tang.Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25–30 cm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25〜30cm"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.clownfish.Behavior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lives in a small pecking order within one anemone and rarely strays from it."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ひとつのイソギンチャクの中で小さな序列をつくって暮らし、そこからほとんど離れません。"
           }
         }
       }
@@ -436,6 +1170,29 @@
             "state" : "translated",
             "value" : "Clownfish — also called anemonefish — are a group of around thirty small, boldly marked reef fish, the best known being the orange-and-white ocellaris popularized by film. Hardy and slow to roam, they are one of the most recognizable and beginner-friendly saltwater aquarium fish.\n\nTheir famous partnership with anemones is a true mutualism: the anemone's stinging tentacles shelter the clownfish from predators, while the clownfish drives off anemone-eating fish, cleans away parasites, and drops scraps of food its host can absorb. A clownfish rarely strays more than a meter from the anemone it calls home."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クマノミの仲間は約30種いる小型のサンゴ礁魚で、はっきりした模様が特徴です。もっともよく知られているのは、映画で有名になったオレンジと白のカクレクマノミです。丈夫であまり動き回らないため、海水魚の中でもよく知られ、初心者にも飼いやすい魚のひとつです。\n\nイソギンチャクとの有名な関係は、本当の相利共生です。イソギンチャクの刺す触手がクマノミを捕食者から守り、クマノミはイソギンチャクを食べる魚を追い払い、寄生虫を取り除き、宿主が吸収できる餌のかけらを落とします。クマノミが自分の家であるイソギンチャクから1m以上離れることはめったにありません。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.clownfish.Diet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omnivorous; grazes algae, plankton, and small crustaceans close to its anemone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雑食。イソギンチャクの近くで藻類、プランクトン、小さな甲殻類を食べます。"
+          }
         }
       }
     },
@@ -446,6 +1203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clownfish are immune to anemone stings thanks to a protective mucus coating on their skin."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "皮膚を覆う保護粘液のおかげで、イソギンチャクの刺胞に刺されません。"
           }
         }
       }
@@ -458,6 +1221,12 @@
             "state" : "translated",
             "value" : "Every clownfish is born male; the dominant fish in a group can change sex to female if needed."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クマノミはすべてオスとして生まれ、群れの中で優位な個体は必要に応じてメスに性転換できます。"
+          }
         }
       }
     },
@@ -469,6 +1238,46 @@
             "state" : "translated",
             "value" : "They live in pairs or small groups inside a single anemone, fiercely defending it from intruders."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ペアや小さな群れでひとつのイソギンチャクにすみ、侵入者から激しく守ります。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.clownfish.Habitat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm, shallow tropical reefs and lagoons, always tied to a host anemone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暖かく浅い熱帯のサンゴ礁やラグーン。つねに宿主のイソギンチャクとともに暮らします。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.clownfish.Lifespan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6–10 years"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6〜10年"
+          }
         }
       }
     },
@@ -479,6 +1288,63 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clownfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カクレクマノミ"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.clownfish.Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indo-Pacific"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インド太平洋"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.clownfish.Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8–11 cm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8〜11cm"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.giant-squid.Behavior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A solitary deep-water predator that is very rarely seen alive."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単独で暮らす深海の捕食者で、生きた姿が見られることはごくまれです。"
           }
         }
       }
@@ -492,6 +1358,29 @@
             "state" : "translated",
             "value" : "Architeuthis dux, the giant squid, is one of the largest invertebrates ever known, with reported total lengths of up to twelve or thirteen meters — though much of that is its two long feeding tentacles. Beyond those it has eight shorter arms, all lined with suckers ringed in sharp, tooth-like rims.\n\nFor centuries it was known only from carcasses washed ashore or pulled up in nets, which fed the old kraken legends. A living giant squid was not photographed in its natural depths until 2004, and not filmed there until years later — a measure of how little of the deep ocean people have actually seen."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイオウイカ（Architeuthis dux）は、知られている中でもっとも大きな無脊椎動物のひとつで、全長12〜13mに達した記録もあります。ただし、その多くは二本の長い触腕が占めています。触腕のほかに8本の短い腕があり、いずれにも鋭い歯のような縁をもつ吸盤が並んでいます。\n\n何世紀ものあいだ、浜に打ち上げられた死骸や網にかかった個体からしか知られておらず、それが古いクラーケン伝説を育てました。生きたダイオウイカが自然の深海で撮影されたのは2004年、動画でとらえられたのはさらに数年後のことです。人類が深海をいかに見ていないかを物語っています。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.giant-squid.Diet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hunts deep-sea fish and other squid, seizing them with two long tentacles."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海魚や他のイカを狩り、二本の長い触腕でつかまえます。"
+          }
         }
       }
     },
@@ -502,6 +1391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Their eyes are the largest in the animal kingdom — the size of dinner plates — to spot faint light at depth."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目は動物界で最大で、大皿ほどの大きさがあり、深海のかすかな光をとらえます。"
           }
         }
       }
@@ -514,6 +1409,12 @@
             "state" : "translated",
             "value" : "They live in the deep ocean across the world, only rarely seen alive by humans."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "世界中の深海で暮らしていますが、人が生きた姿を見ることはごくまれです。"
+          }
         }
       }
     },
@@ -525,6 +1426,46 @@
             "state" : "translated",
             "value" : "Sperm whales hunt them in the deep, and many whales bear ring-shaped scars from squid suckers."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マッコウクジラが深海で狩っており、多くのクジラの体にはイカの吸盤による輪状の傷跡が残っています。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.giant-squid.Habitat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The deep open ocean, mostly 300–1,000 m down along continental slopes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外洋の深海。多くは大陸斜面沿いの水深300〜1,000m。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.giant-squid.Lifespan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About 5 years"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約5年"
+          }
         }
       }
     },
@@ -535,6 +1476,63 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giant Squid"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイオウイカ"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.giant-squid.Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep ocean"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.giant-squid.Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to ~13 m"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大約13m"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.goldfish.Behavior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peaceful and social; forages along the bottom and does best kept in groups."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "穏やかで社交的。底のほうで餌を探し、群れで飼うとよく育ちます。"
           }
         }
       }
@@ -548,6 +1546,29 @@
             "state" : "translated",
             "value" : "The goldfish is one of the oldest domesticated fish, selectively bred in China for well over a thousand years from a dull-colored wild carp. Centuries of breeding have produced dozens of ornamental forms — from the streamlined common and comet goldfish to fancy varieties like the fantail, oranda, and bubble-eye, each with its own exaggerated fins, body shape, and coloring.\n\nThey are remarkably hardy and long-lived: a well-kept goldfish can reach 10 to 15 years, and pond fish sometimes live for decades and grow past 30 centimeters. Despite their reputation as 'bowl' fish, they are active, social animals that thrive in spacious, well-filtered water and produce a surprising amount of waste for their size."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キンギョは、地味な色のフナから千年以上にわたって中国で選抜育種されてきた、もっとも古い家畜化された魚のひとつです。何世紀もの品種改良によって、すらりとした和金やコメットから、リュウキン、オランダシシガシラ、スイホウガンといった観賞品種まで、それぞれ独特のひれ、体型、色をもつ何十もの品種が生まれました。\n\nとても丈夫で長生きします。よく世話をされたキンギョは10〜15年生き、池の魚は数十年生きて30cmを超えることもあります。金魚鉢の魚という印象とは違い、活発で社交的な動物で、広くよくろ過された水で元気に育ち、体の大きさのわりに驚くほど多くの排せつ物を出します。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.goldfish.Diet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omnivorous grazer that eats plants, algae, insects, small crustaceans, and detritus."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雑食で、水草、藻類、昆虫、小さな甲殻類、有機物のくずを食べます。"
+          }
         }
       }
     },
@@ -558,6 +1579,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Goldfish recognize their owners by sight and can be trained to swim through hoops."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キンギョは飼い主を見分けられ、輪をくぐるように訓練することもできます。"
           }
         }
       }
@@ -570,6 +1597,12 @@
             "state" : "translated",
             "value" : "Native to slow-moving rivers and ponds across East Asia, they've been kept as pets since the Tang Dynasty."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "東アジアのゆるやかな川や池が原産で、唐の時代から飼われてきました。"
+          }
         }
       }
     },
@@ -581,6 +1614,46 @@
             "state" : "translated",
             "value" : "A goldfish's memory lasts months, not three seconds — the old myth has been debunked many times."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キンギョの記憶は3秒ではなく数か月続きます。この古い俗説は何度も否定されています。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.goldfish.Habitat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calm, slow-moving fresh water — ponds, lakes, and weedy, sluggish rivers."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "流れのない穏やかな淡水。池、湖、水草の多いゆるやかな川など。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.goldfish.Lifespan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10–15 years"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10〜15年"
+          }
         }
       }
     },
@@ -591,6 +1664,63 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Goldfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キンギョ"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.goldfish.Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "East Asia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "東アジア"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.goldfish.Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15–30 cm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15〜30cm"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.gulper-eel.Behavior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A slow, solitary deep-sea drifter almost never seen alive."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゆっくりと単独で深海を漂い、生きた姿はほとんど見られません。"
           }
         }
       }
@@ -604,6 +1734,29 @@
             "state" : "translated",
             "value" : "The gulper or 'pelican' eel (Eurypharynx pelecanoides) is one of the strangest residents of the deep ocean — most of its length is a slender, whip-like body trailing behind a head dominated by an enormous, loose, balloon-like mouth. Its eyes, by contrast, are tiny, tuned to catch faint flickers of light rather than to form sharp images.\n\nThough that gape looks built for monsters, the gulper eel mostly eats small crustaceans and other little prey, and its teeth are correspondingly small. It is rarely encountered alive; almost everything known about it comes from animals hauled up in deep trawls and a handful of chance sightings by deep-diving cameras."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フクロウナギ（Eurypharynx pelecanoides）は深海でもっとも奇妙な生き物のひとつです。体の大半は細くむち状で、その先には巨大でゆるく風船のような口が占める頭がついています。対照的に目はとても小さく、鮮明な像を結ぶよりも、かすかな光のゆらぎをとらえるのに向いています。\n\nその大きな口は怪物のためのものに見えますが、フクロウナギが主に食べるのは小さな甲殻類などの小型の獲物で、歯もそれに合わせて小さいままです。生きた姿に出会うことはまれで、知られていることのほとんどは、深海トロールで引き上げられた個体と、深海カメラによるわずかな目撃例から得られたものです。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.gulper-eel.Diet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eats small crustaceans, fish, and squid encountered in the dark."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗闇で出会う小さな甲殻類、魚、イカを食べます。"
+          }
         }
       }
     },
@@ -614,6 +1767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Its jaw unhinges like a pelican's bill, letting it engulf much larger prey in one gulp."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顎はペリカンのくちばしのように大きく開き、はるかに大きな獲物を一飲みで包み込めます。"
           }
         }
       }
@@ -626,6 +1785,12 @@
             "state" : "translated",
             "value" : "It glides through the bathyal and abyssal zones of every ocean, far below the reach of sunlight."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日光の届かないはるか下、あらゆる海の漸深層から深海層を漂っています。"
+          }
         }
       }
     },
@@ -637,6 +1802,46 @@
             "state" : "translated",
             "value" : "A long, whip-thin tail tipped with a glowing organ helps lure curious prey into the trap."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "細長い尾の先には発光器があり、好奇心をもった獲物を罠へ誘い込みます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.gulper-eel.Habitat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The lightless deep sea, roughly 500–3,000 m down in open water."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光の届かない深海。水深およそ500〜3,000mの外洋。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.gulper-eel.Lifespan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不明"
+          }
         }
       }
     },
@@ -647,6 +1852,63 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gulper Eel"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フクロウナギ"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.gulper-eel.Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep ocean"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.gulper-eel.Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to ~80 cm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大約80cm"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.guppy.Behavior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active, social shoaling fish; males constantly display their fins to females."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活発で社交的な群れ魚。オスはたえずひれを広げてメスに求愛します。"
           }
         }
       }
@@ -660,6 +1922,29 @@
             "state" : "translated",
             "value" : "The guppy (Poecilia reticulata) is among the most popular and widely kept aquarium fish in the world, valued for being small, peaceful, and endlessly varied. Males are the showpieces — barely a few centimeters long but splashed with iridescent spots and trailing, patterned tails — while females are larger and far plainer.\n\nGuppies breed so readily that they have earned the nickname 'millionfish,' and their hardiness lets them tolerate a wide range of temperatures and water conditions. That same toughness has made them a staple of biology classrooms and a tool in mosquito control, where they are introduced to eat larvae."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グッピー（Poecilia reticulata）は世界でもっとも人気があり、広く飼われている観賞魚のひとつで、小さく、穏やかで、変化に富んでいることが魅力です。主役はオスで、体長わずか数センチながら、虹色の斑点と模様のある長い尾をもちます。メスはより大きく、ずっと地味です。\n\nグッピーはあまりによく繁殖するため「ミリオンフィッシュ」という愛称があり、丈夫さのおかげで幅広い水温や水質に耐えられます。この丈夫さから、生物の授業の定番になり、蚊の幼虫を食べさせるために導入されるなど、蚊の防除にも使われてきました。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.guppy.Diet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omnivorous; eats algae, tiny invertebrates, and mosquito larvae."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雑食で、藻類、小さな無脊椎動物、蚊の幼虫を食べます。"
+          }
         }
       }
     },
@@ -670,6 +1955,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guppies give birth to live young instead of laying eggs — a rarity among small freshwater fish."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グッピーは卵を産まず、稚魚を直接産みます。小型の淡水魚では珍しい繁殖のしかたです。"
           }
         }
       }
@@ -682,6 +1973,12 @@
             "state" : "translated",
             "value" : "Originally from the streams of Trinidad and the Guianas, they now live wild on every continent except Antarctica."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もとはトリニダードやギアナ地方の小川にすんでいましたが、いまでは南極大陸を除くすべての大陸で野生化しています。"
+          }
         }
       }
     },
@@ -693,6 +1990,46 @@
             "state" : "translated",
             "value" : "Different populations evolve different colors based on local predators — bolder color where predators are fewer."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地域の捕食者に応じて集団ごとに体色が進化し、捕食者が少ないほど派手な色になります。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.guppy.Habitat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm fresh and brackish streams, ponds, and ditches, usually near the surface."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暖かい淡水や汽水の小川、池、用水路。ふつうは水面近くにいます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.guppy.Lifespan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–3 years"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1〜3年"
+          }
         }
       }
     },
@@ -703,6 +2040,63 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guppy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グッピー"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.guppy.Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "South America"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "南米"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.guppy.Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3–6 cm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3〜6cm"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.jellyfish.Behavior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drifts passively with the currents, pulsing its bell mainly to stay near the top."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "流れに身をまかせて漂い、傘を打つのは主に水面近くにとどまるためです。"
           }
         }
       }
@@ -716,6 +2110,29 @@
             "state" : "translated",
             "value" : "The moon jellyfish (genus Aurelia) is the pale, saucer-shaped jelly most people picture — almost transparent, with four pinkish horseshoe-shaped rings visible through the top of its bell. Those rings are its reproductive organs, easy to see through tissue that is little more than living water.\n\nIt feeds by trapping plankton and tiny animals in a film of sticky mucus across the bell, then moving the catch to its mouth, and its sting is too weak to do more than mildly prickle human skin. Moon jellies pass through a rooted polyp stage before becoming free-swimming adults, and under the right conditions they gather into 'blooms' that can number in the millions."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミズクラゲ（Aurelia属）は、多くの人が思い浮かべる淡い受け皿の形をしたクラゲです。ほとんど透明で、傘の上から四つのピンクがかった馬てい形の輪が透けて見えます。この輪は生殖腺で、生きた水とほとんど変わらない組織を通してよく見えます。\n\n傘の表面をおおう粘液の膜でプランクトンや小さな動物をとらえ、それを口へ運んで食べます。刺胞の毒は弱く、人の肌にはちくりとする程度しか感じません。ミズクラゲは固着したポリプの時期を経て自由に泳ぐ成体になり、条件がそろうと数百万匹に達する大発生を起こすことがあります。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.jellyfish.Diet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter-feeds on plankton, fish eggs, and tiny invertebrates trapped in mucus."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粘液にとらえたプランクトン、魚の卵、小さな無脊椎動物をこしとって食べます。"
+          }
         }
       }
     },
@@ -726,6 +2143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jellyfish are over 95% water and have no brain, heart, or bones."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クラゲは95%以上が水でできていて、脳も心臓も骨もありません。"
           }
         }
       }
@@ -738,6 +2161,12 @@
             "state" : "translated",
             "value" : "They drift through coastal seas worldwide, propelled by the slow contraction of their bell."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "世界中の沿岸の海を、傘をゆっくり収縮させながら漂っています。"
+          }
         }
       }
     },
@@ -748,6 +2177,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "One related species, Turritopsis dohrnii, can rewind its life cycle to a juvenile stage — apparent biological immortality."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近縁のベニクラゲ（Turritopsis dohrnii）は幼生の段階まで生活環を巻き戻すことができ、事実上の不老不死といわれます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.jellyfish.Habitat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calm coastal waters, bays, and harbors, drifting near the surface."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "穏やかな沿岸の海、湾、港。水面近くを漂います。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.jellyfish.Lifespan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About 1 year"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約1年"
           }
         }
       }
@@ -760,61 +2229,62 @@
             "state" : "translated",
             "value" : "Moon Jellyfish"
           }
-        }
-      }
-    },
-    "Encyclopedia.Species.viperfish.Description" : {
-      "comment" : "Viperfish — short intro paragraph",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Despite a face built for nightmares, the viperfish (genus Chauliodus) is a slender animal only about thirty centimeters long. Around nine species patrol the deep ocean, instantly known by their oversized fangs and the long, trailing first ray of the dorsal fin.\n\nLike many deep-sea hunters it is a daily commuter, rising toward the richer, food-filled surface waters under cover of night and sinking back into the dark by day. The vertebra just behind its head is modified into a built-in shock absorber, cushioning the impact when the fish lunges and impales fast-moving prey on its fangs."
+            "value" : "ミズクラゲ"
           }
         }
       }
     },
-    "Encyclopedia.Species.viperfish.Fact1" : {
+    "Encyclopedia.Species.jellyfish.Range" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Its lower fangs are so long they curve past the eyes — viperfish swallow prey by hinging the entire skull backward to open the mouth wide."
+            "value" : "Coastal seas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沿岸の海"
           }
         }
       }
     },
-    "Encyclopedia.Species.viperfish.Fact2" : {
+    "Encyclopedia.Species.jellyfish.Size" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A glowing photophore on the tip of a long dorsal-fin spine acts as a fishing lure, dangling above the head to attract curious prey."
+            "value" : "Bell 25–40 cm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傘の直径25〜40cm"
           }
         }
       }
     },
-    "Encyclopedia.Species.viperfish.Fact3" : {
+    "Encyclopedia.Species.octopus.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rows of small photophores along the belly camouflage the silhouette against faint light from above — a deep-sea trick called counter-illumination."
+            "value" : "Solitary, curious, and nocturnal; relies on camouflage and dens to stay safe."
           }
-        }
-      }
-    },
-    "Encyclopedia.Species.viperfish.Name" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Viperfish"
+            "value" : "単独で好奇心が強く夜行性。擬態と巣穴で身を守ります。"
           }
         }
       }
@@ -828,6 +2298,29 @@
             "state" : "translated",
             "value" : "With around three hundred species, octopuses are the most celebrated of the cephalopods. Having no internal skeleton, an octopus can pour its entire soft body through any gap large enough for its parrot-like beak, the only hard part it owns.\n\nThey are also unrivaled quick-change artists: pigment-filled cells called chromatophores, layered over light-reflecting cells, let an octopus shift color and even skin texture in a fraction of a second to vanish against rock, sand, or reef. Most of an octopus's neurons sit in its arms rather than its brain, so each arm can taste, touch, and react with a degree of independence.\n\nMost species are short-lived, surviving only a year or two and dying soon after they reproduce."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約300種を数えるタコは、頭足類の中でもっともよく知られた仲間です。体内に骨格がないため、唯一の硬い部分であるオウムのくちばしのような口が通るすき間さえあれば、柔らかい体を丸ごと流し込むように通り抜けられます。\n\n変身の名手でもあります。色素の詰まった色素胞が光を反射する細胞の上に重なっていて、一瞬のうちに色だけでなく皮膚の質感まで変え、岩や砂やサンゴ礁に溶け込みます。タコの神経細胞の大半は脳ではなく腕にあり、それぞれの腕がある程度独立して味わい、触れ、反応します。\n\nほとんどの種は短命で、1〜2年しか生きず、繁殖した直後に死んでしまいます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.octopus.Diet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnivorous hunter of crabs, clams, and other shellfish, prying or drilling them open."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カニや貝などを狩る肉食で、こじ開けたり穴をあけたりして食べます。"
+          }
         }
       }
     },
@@ -838,6 +2331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Octopuses can solve puzzles, open jars, and use tools like coconut shells as portable shelters."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タコはパズルを解き、瓶のふたを開け、ココナッツの殻を持ち運べる隠れ家として道具のように使います。"
           }
         }
       }
@@ -850,6 +2349,12 @@
             "state" : "translated",
             "value" : "They live in dens across rocky reefs worldwide, hunting crabs and clams at dusk."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "世界中の岩礁の巣穴で暮らし、夕暮れにカニや貝を狩ります。"
+          }
         }
       }
     },
@@ -861,6 +2366,46 @@
             "state" : "translated",
             "value" : "Two of their three hearts pump blood to the gills; the third stops beating when they swim."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "三つある心臓のうち二つはえらへ血液を送り、三つ目は泳ぐときに拍動を止めます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.octopus.Habitat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rocky reefs, crevices, and seabeds from tide pools to the deep, sheltering in dens."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "潮だまりから深海までの岩礁、すき間、海底。巣穴に身をひそめます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.octopus.Lifespan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–2 years"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1〜2年"
+          }
         }
       }
     },
@@ -871,6 +2416,63 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Octopus"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タコ"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.octopus.Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worldwide"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "世界中"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.octopus.Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to ~1 m"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大約1m"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.seahorse.Behavior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A slow, solitary drifter; many species form lasting monogamous pairs."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゆっくり単独で漂います。多くの種は長く続く一夫一妻のペアをつくります。"
           }
         }
       }
@@ -884,6 +2486,29 @@
             "state" : "translated",
             "value" : "Seahorses (genus Hippocampus) are among the ocean's most unusual fish — they swim upright, propelled by a rapidly fluttering dorsal fin, and steer with tiny pectoral fins behind the head. There are roughly forty-six species, ranging from giants the length of a hand to pygmies smaller than a fingernail.\n\nThey are patient ambush hunters, drawing tiny shrimp and plankton through a long tubular snout with a fast, audible click. Many species form lasting pair bonds, greeting their partner each morning with a slow courtship dance. Slow and poorly camouflaged swimmers, seahorses are vulnerable to habitat loss and to collection for traditional medicine and the curio trade."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タツノオトシゴ（Hippocampus属）は海でもっとも変わった魚のひとつです。体を立てたまま泳ぎ、素早くはためく背びれで進み、頭の後ろの小さな胸びれで方向を変えます。手のひらほどの大きな種から、爪ほどの小さな種まで、およそ46種が知られています。\n\n辛抱強い待ち伏せ型のハンターで、長い筒状の口から小さなエビやプランクトンを、音が鳴るほど素早く吸い込みます。多くの種は長く続くペアの絆を結び、毎朝ゆっくりとした求愛のダンスで相手にあいさつします。泳ぎが遅く隠れるのも苦手なため、タツノオトシゴは生息地の減少や、伝統医療や土産物のための採集に弱い立場にあります。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.seahorse.Diet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnivorous; sucks up tiny shrimp and plankton through its tubular snout."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肉食で、筒状の口で小さなエビやプランクトンを吸い込みます。"
+          }
         }
       }
     },
@@ -894,6 +2519,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seahorses are the only animals in which the male carries the eggs — fry hatch inside the father's brood pouch."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タツノオトシゴは、オスが卵を持つ唯一の動物です。稚魚は父親の育児嚢の中でふ化します。"
           }
         }
       }
@@ -906,6 +2537,12 @@
             "state" : "translated",
             "value" : "Their eyes move independently, so a seahorse can scan for prey and predators in two directions at once."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左右の目を別々に動かせるため、獲物と捕食者を同時に二方向で探せます。"
+          }
         }
       }
     },
@@ -917,6 +2554,46 @@
             "state" : "translated",
             "value" : "They have no scales — instead, bony plates ringed under their skin armor them against the currents they drift in."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "うろこがなく、代わりに皮膚の下の骨質の板が体を輪のように囲み、漂う流れから身を守っています。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.seahorse.Habitat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shallow seagrass beds, mangroves, and reefs where it can grip on with its tail."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尾を巻きつけられる浅い海草藻場、マングローブ、サンゴ礁。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.seahorse.Lifespan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–5 years"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1〜5年"
+          }
         }
       }
     },
@@ -927,6 +2604,63 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seahorse"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タツノオトシゴ"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.seahorse.Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm coasts"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暖かい沿岸"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.seahorse.Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2–35 cm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2〜35cm"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.snowflake-moray.Behavior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secretive and mostly nocturnal; unusually docile for a moray eel."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用心深く、主に夜に活動します。ウツボとしては珍しくおとなしい性質です。"
           }
         }
       }
@@ -940,6 +2674,29 @@
             "state" : "translated",
             "value" : "The snowflake moray (Echidna nebulosa) is a small, comparatively peaceful eel patterned in cream and black, which has made it one of the few morays commonly kept in home aquariums. It usually stays well under a meter and spends the day tucked into reef crevices, emerging mostly at night.\n\nWith poor eyesight, it hunts largely by smell, threading its head through the reef in search of food. The open-mouthed 'gape' that makes morays look menacing is mostly just breathing — the eel pumps water over its gills by repeatedly opening and closing its jaws, rather than threatening anything nearby."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユリウツボ（Echidna nebulosa）はクリーム色と黒の模様をもつ小型で比較的おとなしいウツボで、家庭の水槽で飼われることのある数少ないウツボのひとつです。ふつうは1mに満たない大きさにとどまり、昼はサンゴ礁のすき間に身をひそめ、主に夜に出てきます。\n\n視力が弱いため、おもに嗅覚で狩りをし、頭をサンゴ礁のすき間に差し入れて餌を探します。ウツボが恐ろしく見える口を開けたままの姿は、ほとんどが呼吸のためのものです。近くの相手を威嚇しているのではなく、顎を繰り返し開閉してえらに水を送っているのです。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.snowflake-moray.Diet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crushes crabs, shrimp, and other hard-shelled prey with blunt, rounded teeth."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "丸く鈍い歯で、カニやエビなど硬い殻をもつ獲物を噛みくだきます。"
+          }
         }
       }
     },
@@ -950,6 +2707,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Their leaf-shaped leptocephalus larvae can drift in open ocean currents for months before settling onto a reef."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "葉の形をしたレプトケファルス幼生は、サンゴ礁に定着するまで外洋の流れに乗って何か月も漂います。"
           }
         }
       }
@@ -962,6 +2725,12 @@
             "state" : "translated",
             "value" : "Unlike many morays, snowflakes specialize in crushing shells — their blunt teeth let them hunt crabs, shrimp, and small mollusks."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多くのウツボと違い、ユリウツボは殻を噛みくだくことに特化しています。鈍い歯のおかげで、カニ、エビ、小さな貝を捕らえられます。"
+          }
         }
       }
     },
@@ -973,6 +2742,46 @@
             "state" : "translated",
             "value" : "Morays have a second set of jaws inside their throat that lurch forward to pull prey down — one of the most unusual feeding mechanisms among fish."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウツボはのどの奥にもう一組の顎をもち、それが前に飛び出して獲物を引き込みます。魚の中でもとりわけ変わった摂食のしくみです。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.snowflake-moray.Habitat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shallow reef flats, rubble, and tide pools, sheltering in crevices by day."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浅い礁原、がれ場、潮だまり。昼はすき間に身をひそめます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.snowflake-moray.Lifespan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to 15 years"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長15年"
+          }
         }
       }
     },
@@ -983,6 +2792,234 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snowflake Moray"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユリウツボ"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.snowflake-moray.Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indo-Pacific"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インド太平洋"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.snowflake-moray.Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50–75 cm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50〜75cm"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.viperfish.Behavior" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A solitary ambush predator that migrates up and down hundreds of meters daily."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単独で待ち伏せる捕食者で、毎日数百メートルを上下に移動します。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.viperfish.Description" : {
+      "comment" : "Viperfish — short intro paragraph",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Despite a face built for nightmares, the viperfish (genus Chauliodus) is a slender animal only about thirty centimeters long. Around nine species patrol the deep ocean, instantly known by their oversized fangs and the long, trailing first ray of the dorsal fin.\n\nLike many deep-sea hunters it is a daily commuter, rising toward the richer, food-filled surface waters under cover of night and sinking back into the dark by day. The vertebra just behind its head is modified into a built-in shock absorber, cushioning the impact when the fish lunges and impales fast-moving prey on its fangs."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "悪夢のような顔つきをしていますが、ホウライエソ（Chauliodus属）は体長わずか30cmほどの細身の魚です。約9種が深海を泳ぎ回っており、大きすぎる牙と、背びれの長く伸びた第一軟条ですぐにそれとわかります。\n\n多くの深海のハンターと同じように毎日の移動を行い、夜の闇にまぎれて餌の多い表層へ上がり、昼には暗い深みへ戻ります。頭のすぐ後ろの脊椎は組み込みの緩衝装置に変化していて、素早い獲物に飛びかかって牙で突き刺すときの衝撃をやわらげます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.viperfish.Diet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnivore that impales fish and crustaceans on its oversized fangs."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肉食で、大きな牙で魚や甲殻類を突き刺します。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.viperfish.Fact1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its lower fangs are so long they curve past the eyes — viperfish swallow prey by hinging the entire skull backward to open the mouth wide."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下の牙は目を越えて反り返るほど長く、ホウライエソは頭骨全体を後ろに倒して口を大きく開き、獲物を飲み込みます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.viperfish.Fact2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A glowing photophore on the tip of a long dorsal-fin spine acts as a fishing lure, dangling above the head to attract curious prey."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長い背びれの棘の先にある発光器が釣りの疑似餌の役割を果たし、頭の上にぶら下がって好奇心をもった獲物を引き寄せます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.viperfish.Fact3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rows of small photophores along the belly camouflage the silhouette against faint light from above — a deep-sea trick called counter-illumination."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腹に並ぶ小さな発光器の列が、上から差すかすかな光に対して影を消します。カウンターイルミネーションと呼ばれる深海の技です。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.viperfish.Habitat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep open ocean by day, rising toward the surface to feed at night."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "昼は外洋の深海、夜は餌をとるために水面近くまで上がってきます。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.viperfish.Lifespan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不明"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.viperfish.Name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viperfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホウライエソ"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.viperfish.Range" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep ocean"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.viperfish.Size" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About 30 cm"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約30cm"
           }
         }
       }
@@ -996,995 +3033,11 @@
             "state" : "translated",
             "value" : "Encyclopedia"
           }
-        }
-      }
-    },
-    "Encyclopedia.Detail.Size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Size"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Detail.Lifespan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lifespan"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Detail.Range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Range"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Detail.Habitat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Habitat"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Detail.Diet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diet"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Detail.Behavior" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Behavior"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.goldfish.Size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "15–30 cm"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.goldfish.Lifespan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "10–15 years"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.goldfish.Range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "East Asia"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.goldfish.Habitat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calm, slow-moving fresh water — ponds, lakes, and weedy, sluggish rivers."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.goldfish.Diet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Omnivorous grazer that eats plants, algae, insects, small crustaceans, and detritus."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.goldfish.Behavior" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peaceful and social; forages along the bottom and does best kept in groups."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.betta.Size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "6–8 cm"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.betta.Lifespan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2–4 years"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.betta.Range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Southeast Asia"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.betta.Habitat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warm, shallow, still fresh water — rice paddies, floodplains, and slow ditches."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.betta.Diet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carnivorous, feeding on insects, larvae, and small invertebrates at the surface."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.betta.Behavior" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solitary and territorial; males defend their patch and flare at any rival."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.guppy.Size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3–6 cm"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.guppy.Lifespan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1–3 years"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.guppy.Range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "South America"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.guppy.Habitat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warm fresh and brackish streams, ponds, and ditches, usually near the surface."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.guppy.Diet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Omnivorous; eats algae, tiny invertebrates, and mosquito larvae."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.guppy.Behavior" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active, social shoaling fish; males constantly display their fins to females."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.clownfish.Size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8–11 cm"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.clownfish.Lifespan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "6–10 years"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.clownfish.Range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indo-Pacific"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.clownfish.Habitat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warm, shallow tropical reefs and lagoons, always tied to a host anemone."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.clownfish.Diet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Omnivorous; grazes algae, plankton, and small crustaceans close to its anemone."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.clownfish.Behavior" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lives in a small pecking order within one anemone and rarely strays from it."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.blue-tang.Size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "25–30 cm"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.blue-tang.Lifespan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Up to 20 years"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.blue-tang.Range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indo-Pacific"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.blue-tang.Habitat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clear, current-swept outer reefs, often hovering in open water above the reef."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.blue-tang.Diet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostly herbivorous, grazing algae from the reef; also takes drifting plankton."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.blue-tang.Behavior" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Roams the reef in loose schools and darts into reef crevices when alarmed."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.angelfish.Size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Up to 15 cm"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.angelfish.Lifespan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "8–10 years"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.angelfish.Range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Amazon Basin"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.angelfish.Habitat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warm, slow, vegetated blackwater rivers and flooded forests with submerged wood."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.angelfish.Diet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Omnivorous ambush feeder; takes insects, larvae, small fish, and crustaceans."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.angelfish.Behavior" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calm and stately, but pairs turn territorial when guarding their eggs."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.seahorse.Size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2–35 cm"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.seahorse.Lifespan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1–5 years"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.seahorse.Range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warm coasts"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.seahorse.Habitat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shallow seagrass beds, mangroves, and reefs where it can grip on with its tail."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.seahorse.Diet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carnivorous; sucks up tiny shrimp and plankton through its tubular snout."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.seahorse.Behavior" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A slow, solitary drifter; many species form lasting monogamous pairs."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.snowflake-moray.Size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "50–75 cm"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.snowflake-moray.Lifespan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Up to 15 years"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.snowflake-moray.Range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indo-Pacific"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.snowflake-moray.Habitat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shallow reef flats, rubble, and tide pools, sheltering in crevices by day."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.snowflake-moray.Diet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crushes crabs, shrimp, and other hard-shelled prey with blunt, rounded teeth."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.snowflake-moray.Behavior" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Secretive and mostly nocturnal; unusually docile for a moray eel."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.octopus.Size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Up to ~1 m"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.octopus.Lifespan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1–2 years"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.octopus.Range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Worldwide"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.octopus.Habitat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rocky reefs, crevices, and seabeds from tide pools to the deep, sheltering in dens."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.octopus.Diet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carnivorous hunter of crabs, clams, and other shellfish, prying or drilling them open."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.octopus.Behavior" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solitary, curious, and nocturnal; relies on camouflage and dens to stay safe."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.jellyfish.Size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bell 25–40 cm"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.jellyfish.Lifespan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About 1 year"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.jellyfish.Range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coastal seas"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.jellyfish.Habitat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calm coastal waters, bays, and harbors, drifting near the surface."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.jellyfish.Diet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filter-feeds on plankton, fish eggs, and tiny invertebrates trapped in mucus."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.jellyfish.Behavior" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drifts passively with the currents, pulsing its bell mainly to stay near the top."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.gulper-eel.Size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Up to ~80 cm"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.gulper-eel.Lifespan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unknown"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.gulper-eel.Range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deep ocean"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.gulper-eel.Habitat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The lightless deep sea, roughly 500–3,000 m down in open water."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.gulper-eel.Diet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eats small crustaceans, fish, and squid encountered in the dark."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.gulper-eel.Behavior" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A slow, solitary deep-sea drifter almost never seen alive."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.anglerfish.Size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Females up to ~20 cm"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.anglerfish.Lifespan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unknown"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.anglerfish.Range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deep ocean"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.anglerfish.Habitat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The midnight and abyssal depths, often well below 1,000 m where no light reaches."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.anglerfish.Diet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ambush carnivore; swallows fish and crustaceans nearly its own size."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.anglerfish.Behavior" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hangs almost motionless to save energy, luring prey with its glowing bait."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.viperfish.Size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About 30 cm"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.viperfish.Lifespan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unknown"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.viperfish.Range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deep ocean"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.viperfish.Habitat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deep open ocean by day, rising toward the surface to feed at night."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.viperfish.Diet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carnivore that impales fish and crustaceans on its oversized fangs."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.viperfish.Behavior" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A solitary ambush predator that migrates up and down hundreds of meters daily."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.giant-squid.Size" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Up to ~13 m"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.giant-squid.Lifespan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About 5 years"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.giant-squid.Range" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deep ocean"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.giant-squid.Habitat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The deep open ocean, mostly 300–1,000 m down along continental slopes."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.giant-squid.Diet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hunts deep-sea fish and other squid, seizing them with two long tentacles."
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.giant-squid.Behavior" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A solitary deep-water predator that is very rarely seen alive."
+            "value" : "図鑑"
           }
         }
       }

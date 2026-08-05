@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Pixfin Widget"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin ウィジェット"
+          }
         }
       }
     },
@@ -21,6 +27,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin Widget"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin ウィジェット"
           }
         }
       }
@@ -34,6 +46,12 @@
             "state" : "new",
             "value" : "Pixfin reads your daily step count to grow your aquarium."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽を育てるために、Pixfin は毎日の歩数を読み取ります。"
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Pixfin saves your water intake to Apple Health."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin は水分摂取量をヘルスケアに保存します。"
           }
         }
       }

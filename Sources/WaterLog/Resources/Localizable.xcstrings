@@ -1,9 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
-
-    },
+    "" : {},
     "WaterLog.Delete" : {
       "comment" : "Swipe action label to delete a water log entry",
       "extractionState" : "manual",
@@ -12,6 +10,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
           }
         }
       }
@@ -25,6 +29,12 @@
             "state" : "translated",
             "value" : "Couldn't delete that entry. Please try again."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この記録を削除できませんでした。もう一度お試しください。"
+          }
         }
       }
     },
@@ -36,6 +46,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't load today's water logs. Please try again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の水分記録を読み込めませんでした。もう一度お試しください。"
           }
         }
       }
@@ -49,6 +65,12 @@
             "state" : "translated",
             "value" : "Couldn't save your water log. Please try again."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分の記録を保存できませんでした。もう一度お試しください。"
+          }
         }
       }
     },
@@ -60,6 +82,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Something went wrong"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題が発生しました"
           }
         }
       }
@@ -73,6 +101,12 @@
             "state" : "translated",
             "value" : "No logs yet"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ記録がありません"
+          }
         }
       }
     },
@@ -84,6 +118,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日"
           }
         }
       }
@@ -97,6 +137,12 @@
             "state" : "translated",
             "value" : "Log water"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分を記録"
+          }
         }
       }
     },
@@ -109,6 +155,12 @@
             "state" : "translated",
             "value" : "Reminders"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リマインダー"
+          }
         }
       }
     },
@@ -120,6 +172,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Water"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分"
           }
         }
       }
@@ -145,6 +203,18 @@
               }
             }
           }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "今日 %lld回"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -156,6 +226,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add reminder"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リマインダーを追加"
           }
         }
       }
@@ -169,6 +245,12 @@
             "state" : "translated",
             "value" : "Allow notifications"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知を許可"
+          }
         }
       }
     },
@@ -180,6 +262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin needs permission to send reminders so you stay hydrated through the day."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一日を通して水分がとれるよう、リマインダーを送るには通知の許可が必要です。"
           }
         }
       }
@@ -193,6 +281,12 @@
             "state" : "translated",
             "value" : "Turn on reminders"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リマインダーをオンにする"
+          }
         }
       }
     },
@@ -204,6 +298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
           }
         }
       }
@@ -217,6 +317,12 @@
             "state" : "translated",
             "value" : "No reminders scheduled"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リマインダーは設定されていません"
+          }
         }
       }
     },
@@ -228,6 +334,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't request notification permission. Please try again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知の許可をリクエストできませんでした。もう一度お試しください。"
           }
         }
       }
@@ -241,6 +353,12 @@
             "state" : "translated",
             "value" : "Couldn't update your reminders. Please try again."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リマインダーを更新できませんでした。もう一度お試しください。"
+          }
         }
       }
     },
@@ -252,6 +370,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Something went wrong"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題が発生しました"
           }
         }
       }
@@ -265,6 +389,12 @@
             "state" : "translated",
             "value" : "Scheduled"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定済み"
+          }
         }
       }
     },
@@ -276,6 +406,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Take a moment for a glass of water."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ひと息ついて、水を一杯どうぞ。"
           }
         }
       }
@@ -289,6 +425,12 @@
             "state" : "translated",
             "value" : "Time to hydrate"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分をとりましょう"
+          }
         }
       }
     },
@@ -300,6 +442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminder time"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リマインダーの時刻"
           }
         }
       }
@@ -313,6 +461,12 @@
             "state" : "translated",
             "value" : "Reminder enabled"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リマインダーを有効にする"
+          }
         }
       }
     },
@@ -325,6 +479,12 @@
             "state" : "translated",
             "value" : "iOS limits each app to 64 pending notifications. Consider trimming your schedule before reaching the limit."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS では、1つの App につき保留中の通知は64件までです。上限に達する前に、予定を整理することをおすすめします。"
+          }
         }
       }
     },
@@ -336,6 +496,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminders"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リマインダー"
           }
         }
       }

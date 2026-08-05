@@ -1,12 +1,8 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
-
-    },
-    "%lld" : {
-
-    },
+    "" : {},
+    "%lld" : {},
     "Stats.Calendar.Less" : {
       "comment" : "Low end of the activity-calendar heatmap legend (Less … More)",
       "extractionState" : "manual",
@@ -15,6 +11,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Less"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "少ない"
           }
         }
       }
@@ -28,6 +30,12 @@
             "state" : "translated",
             "value" : "More"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多い"
+          }
         }
       }
     },
@@ -39,6 +47,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next month"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翌月"
           }
         }
       }
@@ -52,6 +66,12 @@
             "state" : "translated",
             "value" : "Previous month"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前月"
+          }
         }
       }
     },
@@ -63,6 +83,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activity calendar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクティビティカレンダー"
           }
         }
       }
@@ -76,6 +102,12 @@
             "state" : "translated",
             "value" : "Today"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日"
+          }
         }
       }
     },
@@ -87,6 +119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Health"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアを開く"
           }
         }
       }
@@ -100,6 +138,12 @@
             "state" : "translated",
             "value" : "Turn on Steps in Health > Profile > Apps > Pixfin."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ヘルスケア」＞「プロフィール」＞「App」＞「Pixfin」で歩数をオンにしてください。"
+          }
         }
       }
     },
@@ -112,6 +156,12 @@
             "state" : "translated",
             "value" : "Steps need Apple Health"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数にはヘルスケアが必要です"
+          }
         }
       }
     },
@@ -120,6 +170,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – %@"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ – %@"
@@ -136,6 +192,12 @@
             "state" : "translated",
             "value" : "Something went wrong"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題が発生しました"
+          }
         }
       }
     },
@@ -147,6 +209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't load your weekly water logs. Please try again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今週の水分記録を読み込めませんでした。もう一度お試しください。"
           }
         }
       }
@@ -160,6 +228,12 @@
             "state" : "translated",
             "value" : "Avg %@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均 %@"
+          }
         }
       }
     },
@@ -171,6 +245,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not enough history yet."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ記録が足りません。"
           }
         }
       }
@@ -184,6 +264,12 @@
             "state" : "translated",
             "value" : "Monthly average"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月間平均"
+          }
         }
       }
     },
@@ -195,6 +281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Best day"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高の1日"
           }
         }
       }
@@ -208,6 +300,12 @@
             "state" : "translated",
             "value" : "Best month"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高の月"
+          }
         }
       }
     },
@@ -220,6 +318,12 @@
             "state" : "translated",
             "value" : "Best week"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高の週"
+          }
         }
       }
     },
@@ -231,6 +335,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "current %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在 %@"
+          }
+        }
+      }
+    },
+    "Stats.PersonalBests.DateRange %@ %@" : {
+      "comment" : "Date range caption (best-week window or longest-streak span); placeholders are the formatted start and end dates",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@"
           }
         }
       }
@@ -256,6 +384,18 @@
               }
             }
           }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld日"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -267,6 +407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Longest streak"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長連続日数"
           }
         }
       }
@@ -280,6 +426,12 @@
             "state" : "translated",
             "value" : "Longest streak: most days in a row you hit your goal (%@+ steps · %@+ water logs)"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長連続日数：目標を達成した連続日数（%@歩以上・水分記録%@回以上）"
+          }
         }
       }
     },
@@ -292,17 +444,11 @@
             "state" : "translated",
             "value" : "Personal bests"
           }
-        }
-      }
-    },
-    "Stats.PersonalBests.DateRange %@ %@" : {
-      "comment" : "Date range caption (best-week window or longest-streak span); placeholders are the formatted start and end dates",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ – %2$@"
+            "value" : "自己ベスト"
           }
         }
       }
@@ -316,6 +462,12 @@
             "state" : "translated",
             "value" : "Unlock"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解除する"
+          }
         }
       }
     },
@@ -327,6 +479,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unlock every graph with Pixfin Premium."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin プレミアムですべてのグラフを解除できます。"
           }
         }
       }
@@ -340,6 +498,12 @@
             "state" : "translated",
             "value" : "Premium graphs"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレミアムのグラフ"
+          }
         }
       }
     },
@@ -351,6 +515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有"
           }
         }
       }
@@ -364,6 +534,12 @@
             "state" : "translated",
             "value" : "Steps"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数"
+          }
         }
       }
     },
@@ -375,6 +551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Active days"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よく歩いた日"
           }
         }
       }
@@ -388,6 +570,12 @@
             "state" : "translated",
             "value" : "10,000+ steps"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10,000歩以上"
+          }
         }
       }
     },
@@ -399,6 +587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not enough data yet — keep walking and logging to see how they connect."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだデータが足りません。歩いて記録を続けると、つながりが見えてきます。"
           }
         }
       }
@@ -412,6 +606,12 @@
             "state" : "translated",
             "value" : "Average water logs per day"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日あたりの平均水分記録"
+          }
         }
       }
     },
@@ -423,6 +623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quieter days"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゆったりした日"
           }
         }
       }
@@ -436,6 +642,12 @@
             "state" : "translated",
             "value" : "Under 10,000 steps"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10,000歩未満"
+          }
         }
       }
     },
@@ -447,6 +659,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Steps & water"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数と水分"
           }
         }
       }
@@ -460,6 +678,12 @@
             "state" : "translated",
             "value" : "You drink more water on your quieter days."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゆったりした日のほうが水分をとっています。"
+          }
         }
       }
     },
@@ -471,6 +695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You drink more water on your active days."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よく歩いた日のほうが水分をとっています。"
           }
         }
       }
@@ -484,6 +714,12 @@
             "state" : "translated",
             "value" : "You drink about the same on active and quieter days."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よく歩いた日もゆったりした日も、水分量はほぼ同じです。"
+          }
         }
       }
     },
@@ -496,6 +732,12 @@
             "state" : "translated",
             "value" : "Total %@ ÷ %@ days = Avg %@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合計 %@ ÷ %@日 = 平均 %@"
+          }
         }
       }
     },
@@ -507,6 +749,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Biggest tank"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大の水槽"
           }
         }
       }
@@ -532,6 +780,18 @@
               }
             }
           }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld匹"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -543,6 +803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Complete a tank to set your first record."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽を完成させると、最初の記録が生まれます。"
           }
         }
       }
@@ -556,6 +822,12 @@
             "state" : "translated",
             "value" : "Fastest tank"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最速の水槽"
+          }
         }
       }
     },
@@ -568,6 +840,12 @@
             "state" : "translated",
             "value" : "Most in a month"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月間最多"
+          }
         }
       }
     },
@@ -579,6 +857,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ steps"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@歩"
           }
         }
       }
@@ -604,6 +888,18 @@
               }
             }
           }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld個の水槽"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -615,6 +911,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tank records"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽の記録"
           }
         }
       }
@@ -628,6 +930,12 @@
             "state" : "translated",
             "value" : "Most-raised"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最も多く育てた種類"
+          }
         }
       }
     },
@@ -639,6 +947,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stats"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "統計"
           }
         }
       }
@@ -652,6 +966,12 @@
             "state" : "translated",
             "value" : "Water"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分"
+          }
         }
       }
     },
@@ -663,6 +983,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weekly activity"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "週間アクティビティ"
           }
         }
       }

@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Aquarium scene"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽のシーン"
+          }
         }
       }
     }

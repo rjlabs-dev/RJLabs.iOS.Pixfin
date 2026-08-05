@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Glowing motes light the path through the abyss."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光る粒が深淵への道を照らします。"
+          }
         }
       }
     },
@@ -21,6 +27,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bioluminescent Drift"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生物発光のただよい"
           }
         }
       }
@@ -34,6 +46,12 @@
             "state" : "translated",
             "value" : "Sink past the twilight zone into the deep."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "薄明帯を抜けて、深海へ沈んでいきます。"
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deep Sea Descent"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海への降下"
           }
         }
       }
@@ -58,6 +82,12 @@
             "state" : "translated",
             "value" : "A gentle drift downstream as the bar fills."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バーが満ちるにつれ、ゆるやかに流れをくだります。"
+          }
         }
       }
     },
@@ -69,6 +99,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Freshwater Drift"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水のただよい"
           }
         }
       }
@@ -82,6 +118,12 @@
             "state" : "translated",
             "value" : "Pale snow drifts down through the silent deep."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "静かな深海に、白い雪が降りそそぎます。"
+          }
         }
       }
     },
@@ -93,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marine Snow"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マリンスノー"
           }
         }
       }
@@ -106,6 +154,12 @@
             "state" : "translated",
             "value" : "Drift a moonlit reef as silver light dapples the water."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "銀の光がゆれる月夜のサンゴ礁を漂います。"
+          }
         }
       }
     },
@@ -117,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moonlit Reef"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月夜のサンゴ礁"
           }
         }
       }
@@ -130,6 +190,12 @@
             "state" : "translated",
             "value" : "Calm waters with drifting pollen and dappled light."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "花粉が舞い、木もれ日がゆれる静かな水辺。"
+          }
         }
       }
     },
@@ -141,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quiet Pond"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "静かな池"
           }
         }
       }
@@ -154,6 +226,12 @@
             "state" : "translated",
             "value" : "Warm light over the reef at golden hour."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黄金色の光に包まれたサンゴ礁。"
+          }
         }
       }
     },
@@ -165,6 +243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sunset Reef"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夕暮れのサンゴ礁"
           }
         }
       }
@@ -178,6 +262,12 @@
             "state" : "translated",
             "value" : "Cruise the reef as bubbles trail in your wake."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "泡を引きながら、サンゴ礁を泳ぎ抜けます。"
+          }
         }
       }
     },
@@ -189,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tropical Reef Swim"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サンゴ礁の遊泳"
           }
         }
       }
@@ -202,6 +298,12 @@
             "state" : "translated",
             "value" : "Continue"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続ける"
+          }
         }
       }
     },
@@ -213,6 +315,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subscribe to unlock"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登録して解除"
           }
         }
       }
@@ -226,6 +334,12 @@
             "state" : "translated",
             "value" : "Pick the scene your creature will swim through."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生き物が泳ぐシーンを選びましょう。"
+          }
         }
       }
     },
@@ -237,6 +351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick a scene"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シーンを選ぶ"
           }
         }
       }
@@ -250,6 +370,12 @@
             "state" : "translated",
             "value" : "Start tank"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽を始める"
+          }
         }
       }
     },
@@ -261,6 +387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続ける"
           }
         }
       }
@@ -274,6 +406,12 @@
             "state" : "translated",
             "value" : "Continue"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続ける"
+          }
         }
       }
     },
@@ -285,6 +423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subscribe to unlock"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登録して解除"
           }
         }
       }
@@ -298,6 +442,12 @@
             "state" : "translated",
             "value" : "Name your creature"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生き物に名前をつける"
+          }
         }
       }
     },
@@ -309,6 +459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Give your new companion a name. You can rename them any time before the tank completes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい相棒に名前をつけましょう。水槽が完成するまでは、いつでも変更できます。"
           }
         }
       }
@@ -322,6 +478,12 @@
             "state" : "translated",
             "value" : "Name your creature"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前をつける"
+          }
         }
       }
     },
@@ -333,6 +495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick the marine creature that will star in your tank."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽の主役になる海の生き物を選びましょう。"
           }
         }
       }
@@ -346,6 +514,12 @@
             "state" : "translated",
             "value" : "Pick a creature"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生き物を選ぶ"
+          }
         }
       }
     },
@@ -357,6 +531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick a theme for your next tank. You can change it whenever you start a new one."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の水槽のテーマを選びましょう。新しい水槽を始めるたびに変更できます。"
           }
         }
       }
@@ -370,6 +550,12 @@
             "state" : "translated",
             "value" : "Deep Sea"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
         }
       }
     },
@@ -381,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bioluminescent oddities — anglerfish, jellyfish, giant squid and more"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "発光する不思議な生き物たち。チョウチンアンコウ、クラゲ、ダイオウイカほか"
           }
         }
       }
@@ -394,6 +586,12 @@
             "state" : "translated",
             "value" : "Freshwater"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水"
+          }
         }
       }
     },
@@ -405,6 +603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calm river fish — goldfish, betta, guppy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "穏やかな川の魚たち。キンギョ、ベタ、グッピー"
           }
         }
       }
@@ -418,6 +622,12 @@
             "state" : "translated",
             "value" : "Tropical Reef"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サンゴ礁"
+          }
         }
       }
     },
@@ -430,6 +640,12 @@
             "state" : "translated",
             "value" : "Vivid reef life — clownfish, octopus, seahorse and more"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "色あざやかなリーフの生き物。カクレクマノミ、タコ、タツノオトシゴほか"
+          }
         }
       }
     },
@@ -441,6 +657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose a theme"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テーマを選ぶ"
           }
         }
       }

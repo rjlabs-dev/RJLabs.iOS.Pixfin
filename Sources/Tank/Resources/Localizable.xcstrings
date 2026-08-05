@@ -30,6 +30,12 @@
             "state" : "translated",
             "value" : "Steps"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数"
+          }
         }
       }
     },
@@ -41,6 +47,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Water"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分"
           }
         }
       }
@@ -54,6 +66,12 @@
             "state" : "translated",
             "value" : "Share"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有"
+          }
         }
       }
     },
@@ -65,6 +83,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start a new tank"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい水槽を始める"
           }
         }
       }
@@ -78,6 +102,12 @@
             "state" : "translated",
             "value" : "Tank complete!"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽が完成！"
+          }
         }
       }
     },
@@ -89,6 +119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your creature has matured. Open Pixfin to celebrate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生き物が大きく育ちました。Pixfin を開いてお祝いしましょう。"
           }
         }
       }
@@ -102,6 +138,12 @@
             "state" : "translated",
             "value" : "Tank complete!"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽が完成！"
+          }
         }
       }
     },
@@ -113,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "days to complete"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成までの日数"
           }
         }
       }
@@ -126,6 +174,12 @@
             "state" : "translated",
             "value" : "total steps"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合計歩数"
+          }
         }
       }
     },
@@ -137,6 +191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "water logs"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分記録"
           }
         }
       }
@@ -150,6 +210,12 @@
             "state" : "translated",
             "value" : "Your %@ has fully matured."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@が完全に成長しました。"
+          }
         }
       }
     },
@@ -161,6 +227,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Create your first tank"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初の水槽をつくる"
           }
         }
       }
@@ -174,6 +246,12 @@
             "state" : "translated",
             "value" : "Your reef awaits"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リーフが待っています"
+          }
         }
       }
     },
@@ -185,6 +263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick a theme and a scene, choose a creature, give it a name — and start growing."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テーマとシーンを選び、生き物を決めて名前をつけたら、育て始めましょう。"
           }
         }
       }
@@ -198,6 +282,12 @@
             "state" : "translated",
             "value" : "We couldn't record this water log. Please try again."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分の記録を保存できませんでした。もう一度お試しください。"
+          }
         }
       }
     },
@@ -209,6 +299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't log water"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分を記録できませんでした"
           }
         }
       }
@@ -222,6 +318,12 @@
             "state" : "translated",
             "value" : "fully grown"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完全に成長"
+          }
         }
       }
     },
@@ -233,6 +335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Day %1$lld · %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld日目・%2$@"
           }
         }
       }
@@ -246,6 +354,12 @@
             "state" : "translated",
             "value" : "almost fully grown"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もうすぐ大人"
+          }
         }
       }
     },
@@ -257,6 +371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "growing strong"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すくすく成長中"
           }
         }
       }
@@ -270,6 +390,12 @@
             "state" : "translated",
             "value" : "settling in"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽に慣れてきた"
+          }
         }
       }
     },
@@ -281,6 +407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "off to a great start"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "順調なスタート"
           }
         }
       }
@@ -294,6 +426,12 @@
             "state" : "translated",
             "value" : "really thriving"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "とても元気"
+          }
         }
       }
     },
@@ -305,6 +443,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Days active"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活動日数"
           }
         }
       }
@@ -318,6 +462,12 @@
             "state" : "translated",
             "value" : "Sound off"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サウンドオフ"
+          }
         }
       }
     },
@@ -329,6 +479,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sound on"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サウンドオン"
           }
         }
       }
@@ -342,6 +498,12 @@
             "state" : "translated",
             "value" : "Water"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分"
+          }
         }
       }
     },
@@ -353,6 +515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Log water"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分を記録"
           }
         }
       }
@@ -366,6 +534,12 @@
             "state" : "translated",
             "value" : "angelfish"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エンゼルフィッシュ"
+          }
         }
       }
     },
@@ -377,6 +551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "anglerfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チョウチンアンコウ"
           }
         }
       }
@@ -390,6 +570,12 @@
             "state" : "translated",
             "value" : "betta"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベタ"
+          }
         }
       }
     },
@@ -401,6 +587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "blue tang"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ナンヨウハギ"
           }
         }
       }
@@ -414,6 +606,12 @@
             "state" : "translated",
             "value" : "clownfish"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カクレクマノミ"
+          }
         }
       }
     },
@@ -425,6 +623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "giant squid"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダイオウイカ"
           }
         }
       }
@@ -438,6 +642,12 @@
             "state" : "translated",
             "value" : "goldfish"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キンギョ"
+          }
         }
       }
     },
@@ -449,6 +659,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "gulper eel"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フクロウナギ"
           }
         }
       }
@@ -462,6 +678,12 @@
             "state" : "translated",
             "value" : "guppy"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グッピー"
+          }
         }
       }
     },
@@ -473,6 +695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "jellyfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ミズクラゲ"
           }
         }
       }
@@ -486,6 +714,12 @@
             "state" : "translated",
             "value" : "octopus"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タコ"
+          }
         }
       }
     },
@@ -497,6 +731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "seahorse"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タツノオトシゴ"
           }
         }
       }
@@ -510,6 +750,12 @@
             "state" : "translated",
             "value" : "snowflake moray"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユリウツボ"
+          }
         }
       }
     },
@@ -521,6 +767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "viperfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホウライエソ"
           }
         }
       }

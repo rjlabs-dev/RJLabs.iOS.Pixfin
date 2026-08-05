@@ -1,126 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Paywall.Comparison.Free.Badge" : {
-      "comment" : "Always-free badge on the Free comparison card — foregrounds that the widget, Watch, and sync stay free forever (the trust wedge vs rivals that paywall them)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Always free"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Free.Features" : {
-      "comment" : "Bullet list of features included in the Free tier",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Home-screen widget, Apple Watch & iCloud sync — free forever · Freshwater theme & encyclopedia · Creature naming · Up to 3 raised fish · No ads"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Free.Title" : {
-      "comment" : "Free tier card title in the comparison section",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Free"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Header" : {
-      "comment" : "Section header above the three comparison cards",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What's Included?"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Monthly.Features" : {
-      "comment" : "Bullet list of features included in the Monthly tier",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Everything in Free · All 14 species — octopus, jellyfish, seahorse & more · Tropical Reef + Deep Sea themes · Premium journeys · Unlimited roster · All 3 encyclopedias · Advanced stats & records"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Monthly.Title" : {
-      "comment" : "Monthly tier card title in the comparison section",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Monthly"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Yearly.Badge" : {
-      "comment" : "Recommended badge on the yearly comparison card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recommended"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Yearly.Features" : {
-      "comment" : "Bullet list of features included in the Yearly tier",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Everything in Monthly · Best value"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Yearly.Title" : {
-      "comment" : "Yearly tier card title in the comparison section",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yearly"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Yearly.TrialCallout" : {
-      "comment" : "Trial offer callout on the yearly comparison card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7-day free trial"
-          }
-        }
-      }
-    },
     "Paywall.CTA.Privacy" : {
       "comment" : "Footer link to the privacy policy",
       "extractionState" : "manual",
@@ -129,6 +9,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy Policy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシーポリシー"
           }
         }
       }
@@ -142,6 +28,12 @@
             "state" : "translated",
             "value" : "Restore Purchases"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を復元"
+          }
         }
       }
     },
@@ -153,6 +45,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buy Lifetime"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い切りで購入"
           }
         }
       }
@@ -166,6 +64,12 @@
             "state" : "translated",
             "value" : "Subscribe monthly"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月額プランに登録"
+          }
         }
       }
     },
@@ -177,6 +81,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start free trial"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料トライアルを開始"
           }
         }
       }
@@ -190,6 +100,192 @@
             "state" : "translated",
             "value" : "Terms of Use"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用規約"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Free.Badge" : {
+      "comment" : "Always-free badge on the Free comparison card — foregrounds that the widget, Watch, and sync stay free forever (the trust wedge vs rivals that paywall them)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always free"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ずっと無料"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Free.Features" : {
+      "comment" : "Bullet list of features included in the Free tier",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home-screen widget, Apple Watch & iCloud sync — free forever · Freshwater theme & encyclopedia · Creature naming · Up to 3 raised fish · No ads"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホーム画面ウィジェット、Apple Watch、iCloud 同期はずっと無料・淡水テーマと図鑑・生き物の命名・育てた生き物3匹まで・広告なし"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Free.Title" : {
+      "comment" : "Free tier card title in the comparison section",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Header" : {
+      "comment" : "Section header above the three comparison cards",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's Included?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランの比較"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Monthly.Features" : {
+      "comment" : "Bullet list of features included in the Monthly tier",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything in Free · All 14 species — octopus, jellyfish, seahorse & more · Tropical Reef + Deep Sea themes · Premium journeys · Unlimited roster · All 3 encyclopedias · Advanced stats & records"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料プランのすべて・全14種類（タコ、クラゲ、タツノオトシゴほか）・サンゴ礁と深海のテーマ・プレミアムシーン・コレクション無制限・図鑑3種すべて・詳しい統計と記録"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Monthly.Title" : {
+      "comment" : "Monthly tier card title in the comparison section",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月額"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Yearly.Badge" : {
+      "comment" : "Recommended badge on the yearly comparison card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommended"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "おすすめ"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Yearly.Features" : {
+      "comment" : "Bullet list of features included in the Yearly tier",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything in Monthly · Best value"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月額プランのすべて・いちばんお得"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Yearly.Title" : {
+      "comment" : "Yearly tier card title in the comparison section",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yearly"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年額"
+          }
+        }
+      }
+    },
+    "Paywall.Comparison.Yearly.TrialCallout" : {
+      "comment" : "Trial offer callout on the yearly comparison card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7-day free trial"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7日間無料トライアル"
+          }
         }
       }
     },
@@ -201,6 +297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subscriptions automatically renew unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store account settings. Payment will be charged to your Apple ID account at confirmation of purchase."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在の期間が終了する24時間前までに解約しない限り、サブスクリプションは自動的に更新されます。App Store のアカウント設定からいつでも管理・解約できます。購入確定時に Apple ID アカウントへ請求されます。"
           }
         }
       }
@@ -214,6 +316,12 @@
             "state" : "translated",
             "value" : "One-time purchase. Unlocks all premium features forever on this Apple ID. Restore on a new device using Restore Purchases."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い切りの購入です。この Apple ID ですべてのプレミアム機能がずっと使えます。新しいデバイスでは「購入を復元」から復元してください。"
+          }
         }
       }
     },
@@ -225,6 +333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Purchase cancelled."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入をキャンセルしました。"
           }
         }
       }
@@ -238,6 +352,12 @@
             "state" : "translated",
             "value" : "Purchase couldn't be completed. Please try again."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を完了できませんでした。もう一度お試しください。"
+          }
         }
       }
     },
@@ -249,6 +369,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't restore purchases. Please try again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を復元できませんでした。もう一度お試しください。"
           }
         }
       }
@@ -262,6 +388,12 @@
             "state" : "translated",
             "value" : "A peek at what's inside"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレミアムの内容"
+          }
         }
       }
     },
@@ -273,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Journeys"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "シーン"
           }
         }
       }
@@ -286,6 +424,12 @@
             "state" : "translated",
             "value" : "Species"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生き物の種類"
+          }
         }
       }
     },
@@ -297,6 +441,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stats"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "統計"
           }
         }
       }
@@ -310,6 +460,12 @@
             "state" : "translated",
             "value" : "Themes"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テーマ"
+          }
         }
       }
     },
@@ -321,6 +477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unlimited gallery"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ギャラリー無制限"
           }
         }
       }
@@ -334,6 +496,12 @@
             "state" : "translated",
             "value" : "Prefer to pay once?"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い切りをご希望ですか？"
+          }
         }
       }
     },
@@ -345,6 +513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · One-time payment, yours forever"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@・買い切り、ずっと使えます"
           }
         }
       }
@@ -358,6 +532,12 @@
             "state" : "translated",
             "value" : "Lifetime"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い切り"
+          }
         }
       }
     },
@@ -369,6 +549,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ / month"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / 月"
           }
         }
       }
@@ -382,6 +568,12 @@
             "state" : "translated",
             "value" : "Monthly"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月額"
+          }
         }
       }
     },
@@ -393,6 +585,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save ~50%"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約50%お得"
           }
         }
       }
@@ -406,6 +604,12 @@
             "state" : "translated",
             "value" : "%@ / year · 7-day free trial"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / 年・7日間無料トライアル"
+          }
         }
       }
     },
@@ -417,6 +621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yearly"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "年額"
           }
         }
       }
@@ -430,6 +640,12 @@
             "state" : "translated",
             "value" : "Couldn't load prices. Tap to retry"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "価格を読み込めませんでした。タップで再試行"
+          }
         }
       }
     },
@@ -441,6 +657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading price"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "価格を読み込み中"
           }
         }
       }
@@ -454,6 +676,12 @@
             "state" : "translated",
             "value" : "No active purchases to restore."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復元できる購入はありません。"
+          }
         }
       }
     },
@@ -466,6 +694,12 @@
             "state" : "translated",
             "value" : "Grow the full marine roster — octopus, jellyfish, seahorse, moray — across reef and deep-sea worlds, and keep every creature you raise, forever."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タコ、クラゲ、タツノオトシゴ、ウツボまで。サンゴ礁と深海で海の生き物をすべて育て、育てた生き物をずっと残しておけます。"
+          }
         }
       }
     },
@@ -477,6 +711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raise every creature"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての生き物を育てよう"
           }
         }
       }

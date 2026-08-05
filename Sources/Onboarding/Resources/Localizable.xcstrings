@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Continue"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続ける"
+          }
         }
       }
     },
@@ -21,6 +27,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
           }
         }
       }
@@ -34,6 +46,12 @@
             "state" : "translated",
             "value" : "Next"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次へ"
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not now"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あとで"
           }
         }
       }
@@ -58,6 +82,12 @@
             "state" : "translated",
             "value" : "Drink water and it grows up; walk and it explores. A real marine creature — fish, octopus, jellyfish, or seahorse — that thrives when you take care of yourself."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水を飲むと育ち、歩くと冒険に出かけます。魚、タコ、クラゲ、タツノオトシゴなど実在の海の生き物が、あなたが自分を大切にするほど元気に育ちます。"
+          }
         }
       }
     },
@@ -69,6 +99,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A fish that grows when you do"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたと一緒に育つ魚"
           }
         }
       }
@@ -82,6 +118,12 @@
             "state" : "translated",
             "value" : "Tap any marine creature to learn its species and the world it lives in."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海の生き物をタップすると、その種類と暮らしている世界を知ることができます。"
+          }
         }
       }
     },
@@ -93,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Real species, real stories"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実在の種類、本当の物語"
           }
         }
       }
@@ -106,6 +154,12 @@
             "state" : "translated",
             "value" : "Couldn't connect to Apple Health. You can grant access later in Settings."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアに接続できませんでした。あとから設定でアクセスを許可できます。"
+          }
         }
       }
     },
@@ -118,6 +172,12 @@
             "state" : "translated",
             "value" : "Couldn't enable notifications. You can turn them on later in Settings."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知を有効にできませんでした。あとから設定でオンにできます。"
+          }
         }
       }
     },
@@ -126,6 +186,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -142,29 +208,11 @@
             "state" : "translated",
             "value" : "Something went wrong"
           }
-        }
-      }
-    },
-    "Onboarding.HealthKit.Disabled" : {
-      "comment" : "Explanation shown on the HealthKit screen when access was already decided and the system sheet won't reappear — the user must enable it in the Health app",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Health access is off. Open Health, then allow access under Profile › Apps › Pixfin."
-          }
-        }
-      }
-    },
-    "Onboarding.HealthKit.OpenHealth" : {
-      "comment" : "CTA on the HealthKit screen shown when access was denied — opens the Health app so the user can re-enable Pixfin's access",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Health"
+            "value" : "問題が発生しました"
           }
         }
       }
@@ -178,6 +226,48 @@
             "state" : "translated",
             "value" : "Apple Health is already connected"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアはすでに接続されています"
+          }
+        }
+      }
+    },
+    "Onboarding.HealthKit.Disabled" : {
+      "comment" : "Explanation shown on the HealthKit screen when access was already decided and the system sheet won't reappear — the user must enable it in the Health app",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health access is off. Open Health, then allow access under Profile › Apps › Pixfin."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアへのアクセスがオフです。ヘルスケアを開き、「プロフィール」＞「App」＞「Pixfin」でアクセスを許可してください。"
+          }
+        }
+      }
+    },
+    "Onboarding.HealthKit.OpenHealth" : {
+      "comment" : "CTA on the HealthKit screen shown when access was denied — opens the Health app so the user can re-enable Pixfin's access",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Health"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアを開く"
+          }
         }
       }
     },
@@ -189,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "We'll read your steps from Apple Health and write your water intake back. Each log writes 250 mL (about one cup). We never share this data."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアから歩数を読み取り、水分摂取量を書き込みます。1回の記録につき250mL（コップ約1杯）を書き込みます。このデータを共有することはありません。"
           }
         }
       }
@@ -202,29 +298,11 @@
             "state" : "translated",
             "value" : "Connect Health"
           }
-        }
-      }
-    },
-    "Onboarding.Notifications.Disabled" : {
-      "comment" : "Explanation shown on the notifications screen when notifications were previously denied — the system won't re-prompt, so the user must enable them in iOS Settings",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notifications are turned off. Turn them on in Settings to get a tap when something blooms."
-          }
-        }
-      }
-    },
-    "Onboarding.Notifications.Enabled" : {
-      "comment" : "Confirmation shown on the notifications screen when notifications are already enabled (replayed tour), in place of the Allow CTA",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notifications are already on"
+            "value" : "ヘルスケアに接続"
           }
         }
       }
@@ -238,6 +316,48 @@
             "state" : "translated",
             "value" : "Allow"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "許可する"
+          }
+        }
+      }
+    },
+    "Onboarding.Notifications.Disabled" : {
+      "comment" : "Explanation shown on the notifications screen when notifications were previously denied — the system won't re-prompt, so the user must enable them in iOS Settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are turned off. Turn them on in Settings to get a tap when something blooms."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知がオフになっています。設定でオンにすると、水槽に変化があったときにお知らせします。"
+          }
+        }
+      }
+    },
+    "Onboarding.Notifications.Enabled" : {
+      "comment" : "Confirmation shown on the notifications screen when notifications are already enabled (replayed tour), in place of the Allow CTA",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are already on"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知はすでにオンです"
+          }
         }
       }
     },
@@ -249,6 +369,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Settings"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定を開く"
           }
         }
       }
@@ -262,6 +388,12 @@
             "state" : "translated",
             "value" : "Get a tap when something blooms in your aquarium."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽に変化があったときにお知らせします。"
+          }
         }
       }
     },
@@ -273,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stay in the loop"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お知らせを受け取る"
           }
         }
       }
@@ -286,6 +424,12 @@
             "state" : "translated",
             "value" : "Watch your aquarium come to life on your home screen widget."
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホーム画面のウィジェットで、水槽が動き出します。"
+          }
         }
       }
     },
@@ -297,6 +441,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Right on your home screen"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホーム画面でいつでも"
           }
         }
       }
