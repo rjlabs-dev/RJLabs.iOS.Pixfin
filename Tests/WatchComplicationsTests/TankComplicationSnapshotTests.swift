@@ -20,25 +20,37 @@ import WidgetKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct TankComplicationSnapshotTests {
 
-    @Test(arguments: Variant.allCases, Theme.allCases)
-    func complication(variant: Variant, theme: Theme) {
-        // `@Test(arguments:)` supports at most two collections, so the family
-        // axis loops inside the test.
-        for family in Family.allCases {
-            let traits = UITraitCollection(userInterfaceStyle: theme.uiStyle)
-            let view = TankComplicationView(entry: Self.entry(variant.snapshot))
-                .content(for: family.widgetFamily)
-                .preferredColorScheme(theme.colorScheme)
-            let host = UIHostingController(rootView: view)
-            host.overrideUserInterfaceStyle = theme.uiStyle
-            assertSnapshot(
-                of: host,
-                as: .image(
-                    on: ViewImageConfig(safeArea: .zero, size: family.size, traits: traits),
-                    traits: traits
-                ),
-                named: "\(family.rawValue)-\(variant.rawValue)-\(theme.label)"
-            )
+    /// Complications are the tightest canvases the app ships — the rectangular
+    /// family packs a name, a day counter and two bars into 172×76 pt, with no
+    /// room to grow if the localized copy runs long.
+    ///
+    /// Baselines land in `__Snapshots__/TankComplicationSnapshotTests/<language>/`.
+    @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
+    func complication(variant: Variant, language: SnapshotLanguage) {
+        // `@Test(arguments:)` takes at most two collections, so theme and family
+        // loop inside. Japanese is captured in **one** theme: it's a text-fit
+        // check, and fit doesn't depend on colour scheme — light/dark is already
+        // covered in English. Widen `themes` to get the full product.
+        let themes: [Theme] = language == .en ? Theme.allCases : [.light]
+        for theme in themes {
+            for family in Family.allCases {
+                let traits = UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                let view = TankComplicationView(entry: Self.entry(variant.snapshot))
+                    .content(for: family.widgetFamily)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme)
+                let host = UIHostingController(rootView: view)
+                host.overrideUserInterfaceStyle = theme.uiStyle
+                assertSnapshot(
+                    of: host,
+                    as: .image(
+                        on: ViewImageConfig(safeArea: .zero, size: family.size, traits: traits),
+                        traits: traits
+                    ),
+                    named: "\(family.rawValue)-\(variant.rawValue)-\(theme.label)",
+                    language: language
+                )
+            }
         }
     }
 

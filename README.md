@@ -3216,6 +3216,16 @@ struct OnboardingFeatureSnapshotTests {
 
 Every feature view × every meaningful state × {light, dark} × {iPhone, iPad}. The Onboarding suite produces 5 steps × 2 themes × 2 devices = 20 reference images.
 
+**Language is a deliberate exception to that matrix — it is *not* a third axis.** Crossing `SnapshotLanguage` with theme and device would double every suite for near-zero signal: what a language snapshot tests is whether longer localized copy still *fits*, which is independent of colour scheme and largely of device. So language is added as **its own single-theme test**, and only where the canvas can't grow:
+
+| Surface | Behaviour when copy runs long | Language baseline? |
+|---|---|---|
+| Widget families, watch complications, watch pages | **Clips or truncates** — fixed canvas | **Yes** — `*Japanese` tests in `WidgetsTests` / `WatchComplicationsTests` / `WatchUITests` |
+| Paywall comparison cards | Fixed-width columns, long bullet lists | Candidate, not yet added |
+| Settings, Stats, Encyclopedia, and other scrollable screens | Reflows — image just gets taller | **No** — a baseline there tells you nothing |
+
+Apply it with `snapshotLanguage(_:)` from `AppTesting` (§16), never a raw `.environment(\.locale, …)`, so the mechanism stays swappable in one place. **Two limits to keep in mind:** a language snapshot verifies *layout*, never translation correctness — an image diff shows that copy changed, never that it is right; and copy resolved through a `static let` `String(localized:)` constant (§14.2) resolves once per process in the runner's language, so views driven by those constants render mixed-language and aren't worth snapshotting per language until the constants take a locale. That rules out the error-alert variants (§13.2.2), which feed exactly those constants into `SnapshotAlertOverlay`.
+
 **Reference images** live in `Tests/<Feature>Tests/__Snapshots__/`. Commit them so CI diffs against the baseline. Inspect on first generation — the helper `.snapshots(record: .missing)` will silently capture whatever the first run produces, including unintentional layout bugs.
 
 #### 13.2.1 Full-height snapshots for scrollable screens
@@ -3657,6 +3667,7 @@ What it provides:
 | Helper | Purpose |
 |---|---|
 | `Theme` (light/dark) | Snapshot test parameter axis — `colorScheme`, `uiStyle`, `label`. iOS-only. |
+| `SnapshotLanguage` (en/ja) + `snapshotLanguage(_:)` | Language axis for snapshot tests, applied as an environment locale. Use the `View` helper rather than setting `\.locale` directly so the mechanism stays in one place. Not a third matrix axis — see §13.2 for where it belongs and what it can't verify. |
 | `DeviceConfig` (iPhone/iPad) | Snapshot test parameter axis — exposes both `config: ViewImageConfig` (for `.image(on:)` per §13.2) and `width: CGFloat` (for `.image(layout: .sizeThatFits)` per §13.2.1). iOS-only. |
 | `StubError` | A trivial `Error, Equatable, Sendable` enum (`case boom`) for failure-path stubs. |
 | `expectedErrorAlert(title:message:)` | Builds the `AlertState<ErrorAlert.Action.Alert>` that `ErrorAlert.show(title:message:)` produces. Use in reducer tests asserting on `state.errorAlert.alert` (§13.1). |

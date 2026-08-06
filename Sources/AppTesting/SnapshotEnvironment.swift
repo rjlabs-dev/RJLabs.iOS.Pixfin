@@ -1,6 +1,7 @@
 #if os(iOS)
 import SnapshotTesting
 import SwiftUI
+import Testing
 import UIKit
 
 /// Light / dark color-scheme axis for snapshot test parameterization.
@@ -35,5 +36,118 @@ public enum DeviceConfig: String, CaseIterable, Sendable {
     }
 
     public var label: String { rawValue }
+}
+
+/// Language axis for snapshot test parameterization.
+///
+/// Applied through `snapshotLanguage(_:)` below rather than by callers reaching
+/// for `.environment(\.locale, …)` directly, so the mechanism lives in one place
+/// if forcing a language ever needs more than the environment locale.
+///
+/// **Deliberately not crossed with `Theme` / `DeviceConfig` on existing suites.**
+/// What a language snapshot tests is whether longer localized strings still fit
+/// the space budgeted for them — which is independent of colour scheme and
+/// largely of device, so crossing it with both would multiply the baseline count
+/// for near-zero extra signal. Add it as its own single-theme test, and only on
+/// layouts whose canvas can't grow (widget families, watch complications, watch
+/// pages). Scrollable screens just get taller in another language, so a baseline
+/// there tells you nothing.
+///
+/// Note this verifies *layout*, never translation correctness: an image diff can
+/// show that copy changed, never that it is right.
+public enum SnapshotLanguage: String, CaseIterable, Sendable {
+    case en, ja
+
+    public var locale: Locale { Locale(identifier: rawValue) }
+    public var label: String { rawValue }
+}
+
+/// Per-language snapshot directory: `__Snapshots__/<SuiteFile>/<language>/`.
+///
+/// Mirrors swift-snapshot-testing's own default derivation (the test file's
+/// directory + `__Snapshots__` + the file's base name) and appends the language,
+/// so each language's baselines sit in their own folder and the image *names*
+/// stay free to describe the rest of the matrix. Reviewing a translation's
+/// layout is then a matter of browsing one directory.
+///
+/// `file` defaults to the **caller's** path, since default arguments are
+/// evaluated at the call site — pass it explicitly only from another helper.
+public func snapshotDirectory(
+    _ language: SnapshotLanguage,
+    file: StaticString = #filePath
+) -> String {
+    let fileURL = URL(fileURLWithPath: "\(file)", isDirectory: false)
+    return fileURL
+        .deletingLastPathComponent()
+        .appendingPathComponent("__Snapshots__")
+        .appendingPathComponent(fileURL.deletingPathExtension().lastPathComponent)
+        .appendingPathComponent(language.rawValue)
+        .path
+}
+
+/// `assertSnapshot`, but writing into the language's own baseline directory.
+///
+/// The library's `assertSnapshot` doesn't forward a `snapshotDirectory` (only
+/// the lower-level `verifySnapshot` takes one), and a path can't be smuggled
+/// through `named:` because the identifier is sanitized with `\W+ → -`. So this
+/// mirrors `assertSnapshot`'s own body — verify, then report the failure — with
+/// the directory threaded in. The failure goes to `Issue.record` rather than the
+/// library's `recordIssue`, which lives in its `Internal/` folder and isn't
+/// dependable API; these suites all run under swift-testing, so it's the same
+/// call `recordIssue` would make.
+///
+/// `filePath` is forwarded to `snapshotDirectory(_:file:)` so the baselines
+/// resolve against the *calling test file*, not this one.
+public func assertSnapshot<Value, Format>(
+    of value: @autoclosure () throws -> Value,
+    as snapshotting: Snapshotting<Value, Format>,
+    named name: String? = nil,
+    language: SnapshotLanguage,
+    record: SnapshotTestingConfiguration.Record? = nil,
+    timeout: TimeInterval = 5,
+    fileID: StaticString = #fileID,
+    file filePath: StaticString = #filePath,
+    testName: String = #function,
+    line: UInt = #line,
+    column: UInt = #column
+) {
+    let failure = verifySnapshot(
+        of: try value(),
+        as: snapshotting,
+        named: name,
+        record: record,
+        snapshotDirectory: snapshotDirectory(language, file: filePath),
+        timeout: timeout,
+        fileID: fileID,
+        file: filePath,
+        testName: testName,
+        line: line,
+        column: column
+    )
+    guard let message = failure else { return }
+    Issue.record(
+        Comment(rawValue: message),
+        sourceLocation: SourceLocation(
+            fileID: fileID.description,
+            filePath: filePath.description,
+            line: Int(line),
+            column: Int(column)
+        )
+    )
+}
+
+extension View {
+    /// Renders the view as the given language for snapshotting.
+    ///
+    /// SwiftUI resolves a `LocalizedStringKey` passed to `Text(_:bundle:)`
+    /// against the environment locale, so setting it swaps the localization the
+    /// view draws. Strings resolved eagerly through `String(localized:)` do
+    /// **not** follow this — notably any `static let` localized constant, which
+    /// resolves once per process and stays in the test runner's language. Views
+    /// whose copy comes from those constants will render mixed-language and are
+    /// not worth snapshotting per language until the constants take a locale.
+    public func snapshotLanguage(_ language: SnapshotLanguage) -> some View {
+        environment(\.locale, language.locale)
+    }
 }
 #endif

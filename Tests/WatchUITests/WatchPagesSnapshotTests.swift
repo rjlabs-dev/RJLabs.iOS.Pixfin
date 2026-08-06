@@ -24,22 +24,48 @@ struct WatchPagesSnapshotTests {
 
     static let watchSize = CGSize(width: 198, height: 242)
 
-    @Test(arguments: WaterVariant.allCases, Theme.allCases)
-    func waterLogPage(variant: WaterVariant, theme: Theme) {
-        assertSnapshot(
-            of: Self.host(WaterLogPage(store: Self.store(variant.state)), theme: theme),
-            as: Self.strategy(theme: theme),
-            named: "\(variant.rawValue)-\(theme.label)"
-        )
+    // The watch face is a fixed 198×242 pt with no scrolling, so copy that runs
+    // longer than English clips instead of reflowing. The two-line empty states
+    // ("No active tank. / Start one on your iPhone.") and the day + stage caption
+    // are the specific risks. Baselines land in
+    // `__Snapshots__/WatchPagesSnapshotTests/<language>/`.
+    //
+    // Japanese is captured in **one** theme: it's a text-fit check, and fit
+    // doesn't depend on colour scheme — light/dark is already covered in English.
+    // Widen `themes(for:)` to get the full product.
+
+    static func themes(for language: SnapshotLanguage) -> [Theme] {
+        language == .en ? Theme.allCases : [.light]
     }
 
-    @Test(arguments: GlanceVariant.allCases, Theme.allCases)
-    func tankGlancePage(variant: GlanceVariant, theme: Theme) {
-        assertSnapshot(
-            of: Self.host(TankGlancePage(store: Self.store(variant.state)), theme: theme),
-            as: Self.strategy(theme: theme),
-            named: "\(variant.rawValue)-\(theme.label)"
-        )
+    @Test(arguments: WaterVariant.allCases, SnapshotLanguage.allCases)
+    func waterLogPage(variant: WaterVariant, language: SnapshotLanguage) {
+        for theme in Self.themes(for: language) {
+            assertSnapshot(
+                of: Self.host(
+                    WaterLogPage(store: Self.store(variant.state)).snapshotLanguage(language),
+                    theme: theme
+                ),
+                as: Self.strategy(theme: theme),
+                named: "\(variant.rawValue)-\(theme.label)",
+                language: language
+            )
+        }
+    }
+
+    @Test(arguments: GlanceVariant.allCases, SnapshotLanguage.allCases)
+    func tankGlancePage(variant: GlanceVariant, language: SnapshotLanguage) {
+        for theme in Self.themes(for: language) {
+            assertSnapshot(
+                of: Self.host(
+                    TankGlancePage(store: Self.store(variant.state)).snapshotLanguage(language),
+                    theme: theme
+                ),
+                as: Self.strategy(theme: theme),
+                named: "\(variant.rawValue)-\(theme.label)",
+                language: language
+            )
+        }
     }
 }
 

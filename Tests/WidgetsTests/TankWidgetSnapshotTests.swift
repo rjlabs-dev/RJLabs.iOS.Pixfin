@@ -21,28 +21,43 @@ import WidgetKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct TankWidgetSnapshotTests {
 
-    @Test(arguments: Variant.allCases, Theme.allCases)
-    func widget(variant: Variant, theme: Theme) {
-        // `@Test(arguments:)` supports at most two collections, so the family
-        // axis loops inside the test.
-        for family in Family.allCases {
-            let traits = UITraitCollection(userInterfaceStyle: theme.uiStyle)
-            let widget = TankWidgetView(entry: Self.entry(variant.snapshot))
-            let view = ZStack {
-                widget.widgetBackground(for: family.widgetFamily)
-                widget.content(for: family.widgetFamily)
+    /// The widget is the strongest case for language coverage in the app: its
+    /// canvas is fixed, so a caption that runs longer than English clips or
+    /// truncates rather than reflowing. The day + growth-stage caption is the
+    /// specific risk — stage names localize to noticeably longer strings (e.g.
+    /// `Leptocephalus` → `レプトケファルス`) inside the small family's width.
+    ///
+    /// Baselines land in `__Snapshots__/TankWidgetSnapshotTests/<language>/`, so
+    /// the image name only has to describe the family / variant / theme.
+    @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
+    func widget(variant: Variant, language: SnapshotLanguage) {
+        // `@Test(arguments:)` takes at most two collections, so theme and family
+        // loop inside. Japanese is captured in **one** theme: it's a text-fit
+        // check, and fit doesn't depend on colour scheme — light/dark is already
+        // covered in English. Widen `themes` to get the full product.
+        let themes: [Theme] = language == .en ? Theme.allCases : [.light]
+        for theme in themes {
+            for family in Family.allCases {
+                let traits = UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                let widget = TankWidgetView(entry: Self.entry(variant.snapshot))
+                let view = ZStack {
+                    widget.widgetBackground(for: family.widgetFamily)
+                    widget.content(for: family.widgetFamily)
+                }
+                .snapshotLanguage(language)
+                .preferredColorScheme(theme.colorScheme)
+                let host = UIHostingController(rootView: view)
+                host.overrideUserInterfaceStyle = theme.uiStyle
+                assertSnapshot(
+                    of: host,
+                    as: .image(
+                        on: ViewImageConfig(safeArea: .zero, size: family.size, traits: traits),
+                        traits: traits
+                    ),
+                    named: "\(family.rawValue)-\(variant.rawValue)-\(theme.label)",
+                    language: language
+                )
             }
-            .preferredColorScheme(theme.colorScheme)
-            let host = UIHostingController(rootView: view)
-            host.overrideUserInterfaceStyle = theme.uiStyle
-            assertSnapshot(
-                of: host,
-                as: .image(
-                    on: ViewImageConfig(safeArea: .zero, size: family.size, traits: traits),
-                    traits: traits
-                ),
-                named: "\(family.rawValue)-\(variant.rawValue)-\(theme.label)"
-            )
         }
     }
 
