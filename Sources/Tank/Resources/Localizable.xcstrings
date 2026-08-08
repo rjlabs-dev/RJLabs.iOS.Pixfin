@@ -36,6 +36,12 @@
             "state" : "translated",
             "value" : "歩数"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步数"
+          }
         }
       }
     },
@@ -53,6 +59,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水分"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "饮水"
           }
         }
       }
@@ -72,6 +84,12 @@
             "state" : "translated",
             "value" : "共有"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享"
+          }
         }
       }
     },
@@ -89,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新しい水槽を始める"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始新的鱼缸"
           }
         }
       }
@@ -108,6 +132,12 @@
             "state" : "translated",
             "value" : "水槽が完成！"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼缸完成！"
+          }
         }
       }
     },
@@ -125,6 +155,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "生き物が大きく育ちました。Pixfin を開いてお祝いしましょう。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的伙伴已经长大了。打开 Pixfin 一起庆祝吧。"
           }
         }
       }
@@ -144,6 +180,12 @@
             "state" : "translated",
             "value" : "水槽が完成！"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼缸完成！"
+          }
         }
       }
     },
@@ -161,6 +203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成までの日数"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成天数"
           }
         }
       }
@@ -180,6 +228,12 @@
             "state" : "translated",
             "value" : "合計歩数"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "总步数"
+          }
         }
       }
     },
@@ -197,6 +251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水分記録"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "饮水次数"
           }
         }
       }
@@ -216,6 +276,12 @@
             "state" : "translated",
             "value" : "%@が完全に成長しました。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的%@已经完全长大了。"
+          }
         }
       }
     },
@@ -233,6 +299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最初の水槽をつくる"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建你的第一个鱼缸"
           }
         }
       }
@@ -252,6 +324,12 @@
             "state" : "translated",
             "value" : "リーフが待っています"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的珊瑚礁正在等待"
+          }
         }
       }
     },
@@ -269,6 +347,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "テーマとシーンを選び、生き物を決めて名前をつけたら、育て始めましょう。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "挑选主题与场景，选一位伙伴，为它起个名字——然后开始成长吧。"
           }
         }
       }
@@ -288,6 +372,12 @@
             "state" : "translated",
             "value" : "水分の記録を保存できませんでした。もう一度お試しください。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法记录这次饮水，请重试。"
+          }
         }
       }
     },
@@ -306,23 +396,11 @@
             "state" : "translated",
             "value" : "水分を記録できませんでした"
           }
-        }
-      }
-    },
-    "Tank.Mood.Complete" : {
-      "comment" : "Mood warm-tag at the terminal water segment (creature-agnostic); follows '{Stage}, ' in Tank.Mood.Line",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "fully grown"
-          }
         },
-        "ja" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "完全に成長"
+            "value" : "无法记录饮水"
           }
         }
       }
@@ -342,95 +420,11 @@
             "state" : "translated",
             "value" : "%1$lld日目・%2$@"
           }
-        }
-      }
-    },
-    "Tank.Mood.NearCompletion" : {
-      "comment" : "Mood warm-tag at water segment 4 (creature-agnostic); follows '{Stage}, ' in Tank.Mood.Line",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "almost fully grown"
-          }
         },
-        "ja" : {
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もうすぐ大人"
-          }
-        }
-      }
-    },
-    "Tank.Mood.ReefForming" : {
-      "comment" : "Mood warm-tag at water segment 2 (creature-agnostic); follows '{Stage}, ' in Tank.Mood.Line",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "growing strong"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すくすく成長中"
-          }
-        }
-      }
-    },
-    "Tank.Mood.Settling" : {
-      "comment" : "Mood warm-tag at water segment 1 (creature-agnostic); follows '{Stage}, ' in Tank.Mood.Line",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "settling in"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水槽に慣れてきた"
-          }
-        }
-      }
-    },
-    "Tank.Mood.Sprouting" : {
-      "comment" : "Mood warm-tag at water segment 0 (creature-agnostic); follows '{Stage}, ' in Tank.Mood.Line",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "off to a great start"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "順調なスタート"
-          }
-        }
-      }
-    },
-    "Tank.Mood.Thriving" : {
-      "comment" : "Mood warm-tag at water segment 3 (creature-agnostic); follows '{Stage}, ' in Tank.Mood.Line",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "really thriving"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "とても元気"
+            "value" : "第 %1$lld 天 · %2$@"
           }
         }
       }
@@ -450,6 +444,12 @@
             "state" : "translated",
             "value" : "活動日数"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活跃天数"
+          }
         }
       }
     },
@@ -467,6 +467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サウンドオフ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声音关闭"
           }
         }
       }
@@ -486,6 +492,12 @@
             "state" : "translated",
             "value" : "サウンドオン"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声音开启"
+          }
         }
       }
     },
@@ -503,6 +515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水分"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "饮水"
           }
         }
       }
@@ -522,6 +540,12 @@
             "state" : "translated",
             "value" : "水分を記録"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录饮水"
+          }
         }
       }
     },
@@ -539,6 +563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "エンゼルフィッシュ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "神仙鱼"
           }
         }
       }
@@ -558,6 +588,12 @@
             "state" : "translated",
             "value" : "チョウチンアンコウ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鮟鱇"
+          }
         }
       }
     },
@@ -575,6 +611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ベタ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "斗鱼"
           }
         }
       }
@@ -594,6 +636,12 @@
             "state" : "translated",
             "value" : "ナンヨウハギ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蓝倒吊"
+          }
         }
       }
     },
@@ -611,6 +659,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "カクレクマノミ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小丑鱼"
           }
         }
       }
@@ -630,6 +684,12 @@
             "state" : "translated",
             "value" : "ダイオウイカ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大王乌贼"
+          }
         }
       }
     },
@@ -647,6 +707,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キンギョ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金鱼"
           }
         }
       }
@@ -666,6 +732,12 @@
             "state" : "translated",
             "value" : "フクロウナギ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽咽鱼"
+          }
         }
       }
     },
@@ -683,6 +755,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "グッピー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "孔雀鱼"
           }
         }
       }
@@ -702,6 +780,12 @@
             "state" : "translated",
             "value" : "ミズクラゲ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水母"
+          }
         }
       }
     },
@@ -719,6 +803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タコ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "章鱼"
           }
         }
       }
@@ -738,6 +828,12 @@
             "state" : "translated",
             "value" : "タツノオトシゴ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海马"
+          }
         }
       }
     },
@@ -756,6 +852,12 @@
             "state" : "translated",
             "value" : "ユリウツボ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雪花斑裸胸鳝"
+          }
         }
       }
     },
@@ -773,6 +875,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ホウライエソ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蝰鱼"
           }
         }
       }

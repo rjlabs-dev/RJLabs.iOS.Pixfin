@@ -18,6 +18,12 @@
             "state" : "translated",
             "value" : "少ない"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "较少"
+          }
         }
       }
     },
@@ -35,6 +41,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "多い"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "较多"
           }
         }
       }
@@ -54,6 +66,12 @@
             "state" : "translated",
             "value" : "翌月"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下个月"
+          }
         }
       }
     },
@@ -71,6 +89,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "前月"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上个月"
           }
         }
       }
@@ -90,6 +114,12 @@
             "state" : "translated",
             "value" : "アクティビティカレンダー"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活动日历"
+          }
         }
       }
     },
@@ -107,6 +137,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "今日"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
           }
         }
       }
@@ -126,6 +162,12 @@
             "state" : "translated",
             "value" : "ヘルスケアを開く"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开「健康」"
+          }
         }
       }
     },
@@ -143,6 +185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「ヘルスケア」＞「プロフィール」＞「App」＞「Pixfin」で歩数をオンにしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在「健康」>「个人资料」>「App」> Pixfin 中开启步数。"
           }
         }
       }
@@ -162,6 +210,12 @@
             "state" : "translated",
             "value" : "歩数にはヘルスケアが必要です"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步数需要 Apple 健康"
+          }
         }
       }
     },
@@ -176,6 +230,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – %@"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ – %@"
@@ -198,6 +258,12 @@
             "state" : "translated",
             "value" : "問題が発生しました"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出了点问题"
+          }
         }
       }
     },
@@ -216,6 +282,12 @@
             "state" : "translated",
             "value" : "今週の水分記録を読み込めませんでした。もう一度お試しください。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法载入本周的饮水记录，请重试。"
+          }
         }
       }
     },
@@ -230,6 +302,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均 %@"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "平均 %@"
@@ -252,6 +330,12 @@
             "state" : "translated",
             "value" : "まだ記録が足りません。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "历史数据还不够。"
+          }
         }
       }
     },
@@ -269,6 +353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "月間平均"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每月平均"
           }
         }
       }
@@ -288,6 +378,12 @@
             "state" : "translated",
             "value" : "最高の1日"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最佳单日"
+          }
         }
       }
     },
@@ -305,6 +401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最高の月"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最佳单月"
           }
         }
       }
@@ -324,6 +426,12 @@
             "state" : "translated",
             "value" : "最高の週"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最佳单周"
+          }
         }
       }
     },
@@ -341,6 +449,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "現在 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前 %@"
           }
         }
       }
@@ -378,6 +492,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 天"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -395,6 +521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最長連続日数"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长连续"
           }
         }
       }
@@ -414,6 +546,12 @@
             "state" : "translated",
             "value" : "最長連続日数：目標を達成した連続日数（%@歩以上・水分記録%@回以上）"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长连续：达成目标的最多连续天数（%@+ 步 · %@+ 次饮水）"
+          }
         }
       }
     },
@@ -431,6 +569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自己ベスト"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个人最佳"
           }
         }
       }
@@ -450,6 +594,12 @@
             "state" : "translated",
             "value" : "解除する"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解锁"
+          }
         }
       }
     },
@@ -467,6 +617,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin プレミアムですべてのグラフを解除できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅 Pixfin 高级版，解锁全部图表。"
           }
         }
       }
@@ -486,6 +642,12 @@
             "state" : "translated",
             "value" : "プレミアムのグラフ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高级图表"
+          }
         }
       }
     },
@@ -503,6 +665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "共有"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享"
           }
         }
       }
@@ -522,6 +690,12 @@
             "state" : "translated",
             "value" : "歩数"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步数"
+          }
         }
       }
     },
@@ -539,6 +713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "よく歩いた日"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活跃日"
           }
         }
       }
@@ -558,6 +738,12 @@
             "state" : "translated",
             "value" : "10,000歩以上"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10,000 步以上"
+          }
         }
       }
     },
@@ -575,6 +761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "まだデータが足りません。歩いて記録を続けると、つながりが見えてきます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据还不够——继续走路和记录，看看两者之间的关联。"
           }
         }
       }
@@ -594,6 +786,12 @@
             "state" : "translated",
             "value" : "1日あたりの平均水分記録"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每日平均饮水次数"
+          }
         }
       }
     },
@@ -611,6 +809,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ゆったりした日"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "较安静的日子"
           }
         }
       }
@@ -630,6 +834,12 @@
             "state" : "translated",
             "value" : "10,000歩未満"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不足 10,000 步"
+          }
         }
       }
     },
@@ -647,6 +857,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "歩数と水分"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步数与饮水"
           }
         }
       }
@@ -666,6 +882,12 @@
             "state" : "translated",
             "value" : "ゆったりした日のほうが水分をとっています。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在较安静的日子里，你喝水更多。"
+          }
         }
       }
     },
@@ -683,6 +905,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "よく歩いた日のほうが水分をとっています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在活跃的日子里，你喝水更多。"
           }
         }
       }
@@ -702,6 +930,12 @@
             "state" : "translated",
             "value" : "よく歩いた日もゆったりした日も、水分量はほぼ同じです。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无论活跃还是安静，你的饮水量都差不多。"
+          }
         }
       }
     },
@@ -720,6 +954,12 @@
             "state" : "translated",
             "value" : "合計 %@ ÷ %@日 = 平均 %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "总计 %@ ÷ %@ 天 = 平均 %@"
+          }
         }
       }
     },
@@ -737,6 +977,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最大の水槽"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大鱼缸"
           }
         }
       }
@@ -774,6 +1020,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 位伙伴"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -791,6 +1049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水槽を完成させると、最初の記録が生まれます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成一个鱼缸，创下你的第一个纪录。"
           }
         }
       }
@@ -810,6 +1074,12 @@
             "state" : "translated",
             "value" : "最速の水槽"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最快鱼缸"
+          }
         }
       }
     },
@@ -828,6 +1098,12 @@
             "state" : "translated",
             "value" : "月間最多"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单月最多"
+          }
         }
       }
     },
@@ -845,6 +1121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@歩"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 步"
           }
         }
       }
@@ -882,6 +1164,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 个鱼缸"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -899,6 +1193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水槽の記録"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼缸纪录"
           }
         }
       }
@@ -918,6 +1218,12 @@
             "state" : "translated",
             "value" : "最も多く育てた種類"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "养育最多"
+          }
         }
       }
     },
@@ -935,6 +1241,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "統計"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "统计"
           }
         }
       }
@@ -954,6 +1266,12 @@
             "state" : "translated",
             "value" : "水分"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "饮水"
+          }
         }
       }
     },
@@ -971,6 +1289,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "週間アクティビティ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每周活动"
           }
         }
       }

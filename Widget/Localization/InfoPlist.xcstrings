@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "Pixfin ウィジェット"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 小组件"
+          }
         }
       }
     },
@@ -33,6 +39,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin ウィジェット"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 小组件"
           }
         }
       }
@@ -52,6 +64,12 @@
             "state" : "translated",
             "value" : "水槽を育てるために、Pixfin は毎日の歩数を読み取ります。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 会读取你的每日步数，让你的水族箱成长。"
+          }
         }
       }
     },
@@ -69,6 +87,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin は水分摂取量をヘルスケアに保存します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 会将你的饮水记录保存到 Apple 健康。"
           }
         }
       }

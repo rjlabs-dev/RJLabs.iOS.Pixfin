@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "プライバシーポリシー"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私政策"
+          }
         }
       }
     },
@@ -33,6 +39,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "購入を復元"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复购买"
           }
         }
       }
@@ -52,6 +64,12 @@
             "state" : "translated",
             "value" : "買い切りで購入"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买终身版"
+          }
         }
       }
     },
@@ -69,6 +87,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "月額プランに登録"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按月订阅"
           }
         }
       }
@@ -88,6 +112,12 @@
             "state" : "translated",
             "value" : "無料トライアルを開始"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始免费试用"
+          }
         }
       }
     },
@@ -105,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "利用規約"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用条款"
           }
         }
       }
@@ -124,6 +160,12 @@
             "state" : "translated",
             "value" : "ずっと無料"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "始终免费"
+          }
         }
       }
     },
@@ -141,6 +183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ホーム画面ウィジェット、Apple Watch、iCloud 同期はずっと無料・淡水テーマと図鑑・生き物の命名・育てた生き物3匹まで・広告なし"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主屏幕小组件、Apple Watch 与 iCloud 同步——永久免费 · 淡水主题与百科 · 伙伴命名 · 最多养育 3 条鱼 · 无广告"
           }
         }
       }
@@ -160,6 +208,12 @@
             "state" : "translated",
             "value" : "無料"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费版"
+          }
         }
       }
     },
@@ -177,6 +231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プランの比較"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含哪些内容？"
           }
         }
       }
@@ -196,6 +256,12 @@
             "state" : "translated",
             "value" : "無料プランのすべて・全14種類（タコ、クラゲ、タツノオトシゴほか）・サンゴ礁と深海のテーマ・プレミアムシーン・コレクション無制限・図鑑3種すべて・詳しい統計と記録"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含免费版全部内容 · 全部 14 个物种——章鱼、水母、海马等 · 热带珊瑚礁与深海主题 · 高级场景 · 无限图鉴 · 全部 3 部百科 · 高级统计与纪录"
+          }
         }
       }
     },
@@ -213,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "月額"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按月"
           }
         }
       }
@@ -232,6 +304,12 @@
             "state" : "translated",
             "value" : "おすすめ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推荐"
+          }
         }
       }
     },
@@ -249,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "月額プランのすべて・いちばんお得"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含按月版全部内容 · 最超值"
           }
         }
       }
@@ -268,6 +352,12 @@
             "state" : "translated",
             "value" : "年額"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按年"
+          }
         }
       }
     },
@@ -285,6 +375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "7日間無料トライアル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 天免费试用"
           }
         }
       }
@@ -304,6 +400,12 @@
             "state" : "translated",
             "value" : "現在の期間が終了する24時間前までに解約しない限り、サブスクリプションは自動的に更新されます。App Store のアカウント設定からいつでも管理・解約できます。購入確定時に Apple ID アカウントへ請求されます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅将自动续期，除非在当前周期结束前至少 24 小时取消。你可以随时在 App Store 账户设置中管理或取消订阅。确认购买时，费用将从你的 Apple ID 账户扣除。"
+          }
         }
       }
     },
@@ -321,6 +423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "買い切りの購入です。この Apple ID ですべてのプレミアム機能がずっと使えます。新しいデバイスでは「購入を復元」から復元してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次性购买。在此 Apple ID 上永久解锁全部高级功能。在新设备上可通过「恢复购买」恢复。"
           }
         }
       }
@@ -340,6 +448,12 @@
             "state" : "translated",
             "value" : "購入をキャンセルしました。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已取消购买。"
+          }
         }
       }
     },
@@ -357,6 +471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "購入を完了できませんでした。もう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买未能完成，请重试。"
           }
         }
       }
@@ -376,6 +496,12 @@
             "state" : "translated",
             "value" : "購入を復元できませんでした。もう一度お試しください。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法恢复购买，请重试。"
+          }
         }
       }
     },
@@ -393,6 +519,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プレミアムの内容"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先睹为快"
           }
         }
       }
@@ -412,6 +544,12 @@
             "state" : "translated",
             "value" : "シーン"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "场景"
+          }
         }
       }
     },
@@ -429,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "生き物の種類"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "物种"
           }
         }
       }
@@ -448,6 +592,12 @@
             "state" : "translated",
             "value" : "統計"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "统计"
+          }
         }
       }
     },
@@ -465,6 +615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "テーマ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主题"
           }
         }
       }
@@ -484,6 +640,12 @@
             "state" : "translated",
             "value" : "ギャラリー無制限"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无限图鉴"
+          }
         }
       }
     },
@@ -501,6 +663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "買い切りをご希望ですか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更想一次买断？"
           }
         }
       }
@@ -520,6 +688,12 @@
             "state" : "translated",
             "value" : "%@・買い切り、ずっと使えます"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 一次付费，永久拥有"
+          }
         }
       }
     },
@@ -538,6 +712,12 @@
             "state" : "translated",
             "value" : "買い切り"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "终身版"
+          }
         }
       }
     },
@@ -552,6 +732,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / 月"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ / 月"
@@ -574,6 +760,12 @@
             "state" : "translated",
             "value" : "月額"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按月"
+          }
         }
       }
     },
@@ -591,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "約50%お得"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "省约 50%"
           }
         }
       }
@@ -610,6 +808,12 @@
             "state" : "translated",
             "value" : "%@ / 年・7日間無料トライアル"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / 年 · 7 天免费试用"
+          }
         }
       }
     },
@@ -627,6 +831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "年額"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按年"
           }
         }
       }
@@ -646,6 +856,12 @@
             "state" : "translated",
             "value" : "価格を読み込めませんでした。タップで再試行"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法载入价格，点按重试"
+          }
         }
       }
     },
@@ -663,6 +879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "価格を読み込み中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在载入价格"
           }
         }
       }
@@ -682,6 +904,12 @@
             "state" : "translated",
             "value" : "復元できる購入はありません。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可恢复的有效购买。"
+          }
         }
       }
     },
@@ -700,6 +928,12 @@
             "state" : "translated",
             "value" : "タコ、クラゲ、タツノオトシゴ、ウツボまで。サンゴ礁と深海で海の生き物をすべて育て、育てた生き物をずっと残しておけます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在珊瑚礁与深海世界中养育完整的海洋阵容——章鱼、水母、海马、裸胸鳝，并永久保留你养育的每一位伙伴。"
+          }
         }
       }
     },
@@ -717,6 +951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "すべての生き物を育てよう"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "养育每一位伙伴"
           }
         }
       }

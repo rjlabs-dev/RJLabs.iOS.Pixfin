@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "水槽のシーン"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水族箱场景"
+          }
         }
       }
     }

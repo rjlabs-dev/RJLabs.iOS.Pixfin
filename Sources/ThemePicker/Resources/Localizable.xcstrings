@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "光る粒が深淵への道を照らします。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点点微光，照亮深渊中的路径。"
+          }
         }
       }
     },
@@ -33,6 +39,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "生物発光のただよい"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生物荧光漂流"
           }
         }
       }
@@ -52,6 +64,12 @@
             "state" : "translated",
             "value" : "薄明帯を抜けて、深海へ沈んでいきます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "穿过弱光层，沉入深海。"
+          }
         }
       }
     },
@@ -69,6 +87,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海への降下"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海下潜"
           }
         }
       }
@@ -88,6 +112,12 @@
             "state" : "translated",
             "value" : "バーが満ちるにつれ、ゆるやかに流れをくだります。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随着进度条填满，顺流轻轻漂去。"
+          }
         }
       }
     },
@@ -105,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "淡水のただよい"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水漂流"
           }
         }
       }
@@ -124,6 +160,12 @@
             "state" : "translated",
             "value" : "静かな深海に、白い雪が降りそそぎます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "苍白的雪花，在寂静的深海中缓缓飘落。"
+          }
         }
       }
     },
@@ -141,6 +183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "マリンスノー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海洋雪"
           }
         }
       }
@@ -160,6 +208,12 @@
             "state" : "translated",
             "value" : "銀の光がゆれる月夜のサンゴ礁を漂います。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "银色月光洒在水面，漫游月夜下的珊瑚礁。"
+          }
         }
       }
     },
@@ -177,6 +231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "月夜のサンゴ礁"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月光珊瑚礁"
           }
         }
       }
@@ -196,6 +256,12 @@
             "state" : "translated",
             "value" : "花粉が舞い、木もれ日がゆれる静かな水辺。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平静的水面，飘浮的花粉与斑驳的光影。"
+          }
         }
       }
     },
@@ -213,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "静かな池"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "静谧池塘"
           }
         }
       }
@@ -232,6 +304,12 @@
             "state" : "translated",
             "value" : "黄金色の光に包まれたサンゴ礁。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黄昏时分，暖光洒满珊瑚礁。"
+          }
         }
       }
     },
@@ -249,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "夕暮れのサンゴ礁"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日落珊瑚礁"
           }
         }
       }
@@ -268,6 +352,12 @@
             "state" : "translated",
             "value" : "泡を引きながら、サンゴ礁を泳ぎ抜けます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "巡游珊瑚礁，身后拖着一串气泡。"
+          }
         }
       }
     },
@@ -285,6 +375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サンゴ礁の遊泳"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "热带珊瑚礁畅游"
           }
         }
       }
@@ -304,6 +400,12 @@
             "state" : "translated",
             "value" : "続ける"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
+          }
         }
       }
     },
@@ -321,6 +423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登録して解除"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅即可解锁"
           }
         }
       }
@@ -340,6 +448,12 @@
             "state" : "translated",
             "value" : "生き物が泳ぐシーンを選びましょう。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择你的伙伴将要畅游的场景。"
+          }
         }
       }
     },
@@ -357,6 +471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "シーンを選ぶ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择场景"
           }
         }
       }
@@ -376,6 +496,12 @@
             "state" : "translated",
             "value" : "水槽を始める"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始鱼缸"
+          }
         }
       }
     },
@@ -393,6 +519,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "続ける"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
           }
         }
       }
@@ -412,6 +544,12 @@
             "state" : "translated",
             "value" : "続ける"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
+          }
         }
       }
     },
@@ -429,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登録して解除"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅即可解锁"
           }
         }
       }
@@ -448,6 +592,12 @@
             "state" : "translated",
             "value" : "生き物に名前をつける"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "给你的伙伴起个名字"
+          }
         }
       }
     },
@@ -465,6 +615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新しい相棒に名前をつけましょう。水槽が完成するまでは、いつでも変更できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "给你的新伙伴起个名字。在鱼缸完成之前，你随时可以改名。"
           }
         }
       }
@@ -484,6 +640,12 @@
             "state" : "translated",
             "value" : "名前をつける"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "给伙伴起名"
+          }
         }
       }
     },
@@ -501,6 +663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水槽の主役になる海の生き物を選びましょう。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择将在你鱼缸中担任主角的海洋生物。"
           }
         }
       }
@@ -520,6 +688,12 @@
             "state" : "translated",
             "value" : "生き物を選ぶ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择伙伴"
+          }
         }
       }
     },
@@ -538,6 +712,12 @@
             "state" : "translated",
             "value" : "次の水槽のテーマを選びましょう。新しい水槽を始めるたびに変更できます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为下一个鱼缸挑选一个主题。每次开始新鱼缸时都可以更换。"
+          }
         }
       }
     },
@@ -552,6 +732,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
@@ -574,6 +760,12 @@
             "state" : "translated",
             "value" : "発光する不思議な生き物たち。チョウチンアンコウ、クラゲ、ダイオウイカほか"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生物荧光的奇特居民——鮟鱇、水母、大王乌贼等"
+          }
         }
       }
     },
@@ -588,6 +780,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "淡水"
@@ -610,6 +808,12 @@
             "state" : "translated",
             "value" : "穏やかな川の魚たち。キンギョ、ベタ、グッピー"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平静河流中的鱼——金鱼、斗鱼、孔雀鱼"
+          }
         }
       }
     },
@@ -627,6 +831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サンゴ礁"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "热带珊瑚礁"
           }
         }
       }
@@ -646,6 +856,12 @@
             "state" : "translated",
             "value" : "色あざやかなリーフの生き物。カクレクマノミ、タコ、タツノオトシゴほか"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缤纷的礁石生命——小丑鱼、章鱼、海马等"
+          }
         }
       }
     },
@@ -663,6 +879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "テーマを選ぶ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择主题"
           }
         }
       }

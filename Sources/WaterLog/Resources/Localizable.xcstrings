@@ -17,6 +17,12 @@
             "state" : "translated",
             "value" : "削除"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
+          }
         }
       }
     },
@@ -34,6 +40,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この記録を削除できませんでした。もう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法删除该记录，请重试。"
           }
         }
       }
@@ -53,6 +65,12 @@
             "state" : "translated",
             "value" : "今日の水分記録を読み込めませんでした。もう一度お試しください。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法载入今天的饮水记录，请重试。"
+          }
         }
       }
     },
@@ -70,6 +88,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水分の記録を保存できませんでした。もう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存你的饮水记录，请重试。"
           }
         }
       }
@@ -89,6 +113,12 @@
             "state" : "translated",
             "value" : "問題が発生しました"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出了点问题"
+          }
         }
       }
     },
@@ -106,6 +136,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "まだ記録がありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有记录"
           }
         }
       }
@@ -125,6 +161,12 @@
             "state" : "translated",
             "value" : "今日"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
         }
       }
     },
@@ -142,6 +184,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水分を記録"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录饮水"
           }
         }
       }
@@ -161,6 +209,12 @@
             "state" : "translated",
             "value" : "リマインダー"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒"
+          }
         }
       }
     },
@@ -178,6 +232,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水分"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "饮水"
           }
         }
       }
@@ -215,6 +275,18 @@
               }
             }
           }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "今天 %lld 次"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -232,6 +304,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リマインダーを追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加提醒"
           }
         }
       }
@@ -251,6 +329,12 @@
             "state" : "translated",
             "value" : "通知を許可"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许通知"
+          }
         }
       }
     },
@@ -268,6 +352,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一日を通して水分がとれるよう、リマインダーを送るには通知の許可が必要です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 需要通知权限，才能提醒你全天保持饮水。"
           }
         }
       }
@@ -287,6 +377,12 @@
             "state" : "translated",
             "value" : "リマインダーをオンにする"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启提醒"
+          }
         }
       }
     },
@@ -304,6 +400,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "削除"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
           }
         }
       }
@@ -323,6 +425,12 @@
             "state" : "translated",
             "value" : "リマインダーは設定されていません"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未安排提醒"
+          }
         }
       }
     },
@@ -340,6 +448,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通知の許可をリクエストできませんでした。もう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法请求通知权限，请重试。"
           }
         }
       }
@@ -359,6 +473,12 @@
             "state" : "translated",
             "value" : "リマインダーを更新できませんでした。もう一度お試しください。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更新你的提醒，请重试。"
+          }
         }
       }
     },
@@ -376,6 +496,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "問題が発生しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出了点问题"
           }
         }
       }
@@ -395,6 +521,12 @@
             "state" : "translated",
             "value" : "設定済み"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安排"
+          }
         }
       }
     },
@@ -412,6 +544,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ひと息ついて、水を一杯どうぞ。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "花点时间，喝杯水吧。"
           }
         }
       }
@@ -431,6 +569,12 @@
             "state" : "translated",
             "value" : "水分をとりましょう"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该喝水啦"
+          }
         }
       }
     },
@@ -448,6 +592,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リマインダーの時刻"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒时间"
           }
         }
       }
@@ -467,6 +617,12 @@
             "state" : "translated",
             "value" : "リマインダーを有効にする"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒已启用"
+          }
         }
       }
     },
@@ -485,6 +641,12 @@
             "state" : "translated",
             "value" : "iOS では、1つの App につき保留中の通知は64件までです。上限に達する前に、予定を整理することをおすすめします。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 限制每个 App 最多有 64 条待发送通知。建议在接近上限前精简你的提醒安排。"
+          }
         }
       }
     },
@@ -502,6 +664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リマインダー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒"
           }
         }
       }

@@ -1,9 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
-
-    },
+    "" : {},
     "Encyclopedia.Conservation.CriticallyEndangered" : {
       "comment" : "IUCN Red List label",
       "extractionState" : "manual",
@@ -18,6 +16,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深刻な危機"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "极危"
           }
         }
       }
@@ -37,6 +41,12 @@
             "state" : "translated",
             "value" : "情報不足"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据缺乏"
+          }
         }
       }
     },
@@ -54,6 +64,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "危機"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "濒危"
           }
         }
       }
@@ -73,6 +89,12 @@
             "state" : "translated",
             "value" : "軽度懸念"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无危"
+          }
         }
       }
     },
@@ -90,6 +112,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "準絶滅危惧"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近危"
           }
         }
       }
@@ -109,6 +137,12 @@
             "state" : "translated",
             "value" : "危急"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "易危"
+          }
         }
       }
     },
@@ -125,6 +159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "行動"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行为"
           }
         }
       }
@@ -144,6 +184,12 @@
             "state" : "translated",
             "value" : "豆知識"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你知道吗？"
+          }
         }
       }
     },
@@ -157,6 +203,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食性"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "食性"
@@ -178,6 +230,12 @@
             "state" : "translated",
             "value" : "生息環境"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "栖息地"
+          }
         }
       }
     },
@@ -191,6 +249,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寿命"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "寿命"
@@ -212,6 +276,12 @@
             "state" : "translated",
             "value" : "分布"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分布"
+          }
         }
       }
     },
@@ -228,6 +298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "大きさ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体型"
           }
         }
       }
@@ -247,6 +323,12 @@
             "state" : "translated",
             "value" : "成長ステージ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生命阶段"
+          }
         }
       }
     },
@@ -264,6 +346,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "チョウチンアンコウ、フクロウナギ、クラゲ、そして伝説のダイオウイカ。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鮟鱇、宽咽鱼、水母，以及传说中的大王乌贼。"
           }
         }
       }
@@ -283,6 +371,12 @@
             "state" : "translated",
             "value" : "登録して深海を探検しよう"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅以探索深海"
+          }
         }
       }
     },
@@ -300,6 +394,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "カクレクマノミ、ナンヨウハギ、タツノオトシゴ、タコなど。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小丑鱼、蓝倒吊、海马、章鱼等等。"
           }
         }
       }
@@ -319,6 +419,12 @@
             "state" : "translated",
             "value" : "登録してサンゴ礁を探検しよう"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅以探索热带珊瑚礁"
+          }
         }
       }
     },
@@ -333,6 +439,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
@@ -355,6 +467,12 @@
             "state" : "translated",
             "value" : "淡水"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水"
+          }
         }
       }
     },
@@ -373,6 +491,12 @@
             "state" : "translated",
             "value" : "サンゴ礁"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "热带珊瑚礁"
+          }
         }
       }
     },
@@ -386,9 +510,7 @@
         }
       }
     },
-    "Encyclopedia.Species.%@.Description" : {
-
-    },
+    "Encyclopedia.Species.%@.Description" : {},
     "Encyclopedia.Species.%@.Fact%lld" : {
       "localizations" : {
         "en" : {
@@ -399,9 +521,7 @@
         }
       }
     },
-    "Encyclopedia.Species.%@.Name" : {
-
-    },
+    "Encyclopedia.Species.%@.Name" : {},
     "Encyclopedia.Species.angelfish.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -415,6 +535,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "落ち着いて優雅ですが、卵を守るペアは縄張り意識が強くなります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沉静优雅，但配对后守卫鱼卵时会变得极护地盘。"
           }
         }
       }
@@ -434,6 +560,12 @@
             "state" : "translated",
             "value" : "エンゼルフィッシュはプテロフィルム属に属し、名前とは違って海水のキンチャクダイの仲間ではなく、れっきとしたシクリッドです。背の高い円盤形の体と、長く伸びた背びれ・尻びれが凧のような優雅なシルエットを生み、一世紀以上にわたって観賞魚として愛されてきました。\n\n何十年もの品種改良によって、シルバー、マーブル、コイ、ひれの長いベールなど多くの改良品種が生まれました。エンゼルフィッシュは賢く、餌の時間を覚えるほど人に慣れますが、縄張りを守る半攻撃的なシクリッドでもあり、口に入る大きさの同居魚は食べてしまいます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水神仙鱼属于神仙鱼属（Pterophyllum），虽然名字相似，它其实是真正的慈鲷，而非海水神仙鱼的近亲。高耸的圆盘状身体，加上飘逸的背鳍与臀鳍，勾勒出优雅的风筝般轮廓，让它一个多世纪以来始终是水族箱里的宠儿。\n\n数十年的育种培育出许多家养品系——银色、大理石纹、锦鲤纹，以及长鳍的「帆鳍」型等等。神仙鱼颇有灵性，熟悉后能认得喂食时间；但它们也是半攻击性的慈鲷，会守卫地盘，并吃掉任何能塞进嘴里的小型同缸鱼。"
+          }
         }
       }
     },
@@ -450,6 +582,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "雑食の待ち伏せ型。昆虫、幼虫、小魚、甲殻類を食べます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "杂食性伏击捕食者；捕食昆虫、幼虫、小鱼和甲壳类。"
           }
         }
       }
@@ -468,6 +606,12 @@
             "state" : "translated",
             "value" : "平たい体型のおかげで、冠水した熱帯林の沈んだ木の根のあいだをすり抜けられます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扁平的体型让它们能在被洪水淹没的雨林中，穿行于水下树根之间。"
+          }
         }
       }
     },
@@ -484,6 +628,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "南米のアマゾン川、オリノコ川、エセキボ川流域のゆるやかな水域が原産です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原产于南美洲亚马逊河、奥里诺科河和埃塞奎博河流域的缓流水域。"
           }
         }
       }
@@ -502,6 +652,12 @@
             "state" : "translated",
             "value" : "つがいは手の込んだ求愛ダンスを踊り、二匹で協力して稚魚を育てます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配对的伴侣会跳复杂的求偶舞，并共同照料幼鱼。"
+          }
         }
       }
     },
@@ -518,6 +674,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水草の茂る暖かくゆるやかなブラックウォーターの川や、沈んだ木のある冠水林。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "温暖缓流、水草丰茂的黑水河流，以及沉木遍布的泛滥林地。"
           }
         }
       }
@@ -536,6 +698,12 @@
             "state" : "translated",
             "value" : "8〜10年"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8–10 年"
+          }
         }
       }
     },
@@ -552,6 +720,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "エンゼルフィッシュ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "神仙鱼"
           }
         }
       }
@@ -570,6 +744,12 @@
             "state" : "translated",
             "value" : "アマゾン川流域"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亚马逊流域"
+          }
         }
       }
     },
@@ -587,6 +767,12 @@
             "state" : "translated",
             "value" : "最大15cm"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长 15 厘米"
+          }
         }
       }
     },
@@ -603,6 +789,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "エネルギーを節約するためほとんど動かずに漂い、光る疑似餌で獲物を誘います。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "几乎一动不动地悬停以节省能量，用发光的诱饵引诱猎物。"
           }
         }
       }
@@ -622,6 +814,12 @@
             "state" : "translated",
             "value" : "深海のチョウチンアンコウの仲間は200種以上いて、そのほとんどがメスのもつ誘引突起で見分けられます。これは変形した背びれの棘の先に光るふくらみがついたもので、歯の並んだ大きな口の前にぶら下がっています。よく知られる丸くて黒い「怪物」のような姿はメスのもので、オスよりはるかに大きくなります。\n\n暗黒の深海では餌が乏しいため、チョウチンアンコウは追いかけるのではなく待つように進化しました。メスはほとんど動かずにエネルギーを節約し、伸縮する胃と大きく開く顎のおかげで、まれに近づいてきた獲物を自分とほぼ同じ大きさでも丸のみできます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海鮟鱇是一个包含两百多个物种的类群，几乎都以雌鱼的「钓竿」为标志——那是一根特化的鳍棘，末端顶着一颗发光的球体，悬在布满利齿的巨口之前。人们熟悉的那种球形、深色皮肤的「怪物」形象属于雌鱼；她的体型可以是雄鱼的许多倍。\n\n午夜带的深海食物稀缺，因此鮟鱇天生擅长等待而非追逐。雌鱼几乎一动不动地悬停，保存体力；富有弹性的胃和可张开的颌，让她在偶尔有猎物误闯时，能吞下几乎与自己一样大的食物。"
+          }
         }
       }
     },
@@ -638,6 +836,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "待ち伏せ型の肉食。自分と同じくらいの大きさの魚や甲殻類も丸のみします。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伏击型肉食者；能吞下几乎与自身等大的鱼类和甲壳类。"
           }
         }
       }
@@ -656,6 +860,12 @@
             "state" : "translated",
             "value" : "発光する疑似餌は、肉質のふくらみの中にすむ共生細菌が光らせています。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们的生物荧光诱饵，由寄居在肉质球体内的共生细菌供能。"
+          }
         }
       }
     },
@@ -672,6 +882,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日光がまったく届かない、水深数千mの深海で暮らしています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们生活在阳光永远无法抵达的数千米深海。"
           }
         }
       }
@@ -690,6 +906,12 @@
             "state" : "translated",
             "value" : "一部の種では、小さなオスがメスの体に永久に融合し、生涯にわたって血流を共有します。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在某些物种中，微小的雄鱼会永久融合到雌鱼身上，终生共用她的血液循环。"
+          }
         }
       }
     },
@@ -706,6 +928,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "光の届かない深海。水深1,000mよりはるかに深い場所にいることも多くあります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无光可及的午夜带与深渊带，通常远在 1,000 米以下。"
           }
         }
       }
@@ -724,6 +952,12 @@
             "state" : "translated",
             "value" : "不明"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
+          }
         }
       }
     },
@@ -741,6 +975,12 @@
             "state" : "translated",
             "value" : "チョウチンアンコウ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鮟鱇"
+          }
         }
       }
     },
@@ -754,6 +994,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
@@ -775,6 +1021,12 @@
             "state" : "translated",
             "value" : "メスで最大約20cm"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雌鱼最长约 20 厘米"
+          }
         }
       }
     },
@@ -791,6 +1043,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単独で縄張り意識が強く、オスは自分の場所を守り、ライバルを見るとひれを広げて威嚇します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "独居且护地盘；雄鱼会守卫自己的领域，遇到对手便张鳃威吓。"
           }
         }
       }
@@ -810,6 +1068,12 @@
             "state" : "translated",
             "value" : "学名を Betta splendens というトウギョは、オスの大きくなびくひれと、赤、青、ターコイズ、メタリックな銅色にわたる濃い体色で親しまれています。オスは非常に縄張り意識が強く、二匹が出会えばえらぶたを広げて争います。これが「闘魚」という名前と、東南アジアで魚を戦わせる長い伝統の由来です。\n\n何世代もの選抜育種によって、幅の広いハーフムーンから、とげのようなクラウンテール、長く垂れるベールテールまで、さまざまな尾の形が生まれました。オスは唾液で包んだ泡を集めて水面に泡巣をつくり、そこに卵を産みつけます。飼育されるベタの多くは2〜4年生きます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暹罗斗鱼学名 Betta splendens，以雄鱼飘逸的鱼鳍和浓郁的色彩闻名，从红色、蓝色、绿松石色到金属铜色应有尽有。雄鱼领域意识极强——两条相遇便会张开鳃盖、互相较量——这既是它俗名的由来，也让它在东南亚的斗鱼传统中有着悠久的历史。\n\n世代的选育培育出各式尾型，从宽大的半月尾到尖锐的皇冠尾，再到飘逸的面纱尾。雄鱼会用唾液包裹的气泡在水面筑起「泡巢」来安放鱼卵，大多数饲养的斗鱼可活两到四年。"
+          }
         }
       }
     },
@@ -826,6 +1090,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "肉食で、水面近くの昆虫、幼虫、小さな無脊椎動物を食べます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肉食性，在水面捕食昆虫、幼虫和小型无脊椎动物。"
           }
         }
       }
@@ -844,6 +1114,12 @@
             "state" : "translated",
             "value" : "ベタはラビリンス器官のおかげで水面から空気を吸えます。酸素の少ない水田で役立つ能力です。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "斗鱼拥有迷鳃器官，能直接从水面吞入空气——这在缺氧的稻田里十分实用。"
+          }
         }
       }
     },
@@ -860,6 +1136,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "野生では、タイ、カンボジア、ベトナムの浅い小川、用水路、氾濫原で暮らしています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "野生斗鱼生活在泰国、柬埔寨和越南的浅溪、沟渠与泛滥平原中。"
           }
         }
       }
@@ -878,6 +1160,12 @@
             "state" : "translated",
             "value" : "野生のベタは生息地の減少により危機にあります。よく見かける鮮やかな個体は、品種改良された子孫です。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "野生斗鱼因栖息地丧失而处于易危状态；你见到的艳丽宠物品种，都是选育出的后代。"
+          }
         }
       }
     },
@@ -894,6 +1182,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暖かく浅い、流れのない淡水。水田、氾濫原、ゆるやかな用水路など。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "温暖、浅而静止的淡水——稻田、泛滥平原和缓流沟渠。"
           }
         }
       }
@@ -912,6 +1206,12 @@
             "state" : "translated",
             "value" : "2〜4年"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2–4 年"
+          }
         }
       }
     },
@@ -928,6 +1228,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "トウギョ（ベタ）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暹罗斗鱼"
           }
         }
       }
@@ -946,6 +1252,12 @@
             "state" : "translated",
             "value" : "東南アジア"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "东南亚"
+          }
         }
       }
     },
@@ -963,6 +1275,12 @@
             "state" : "translated",
             "value" : "6〜8cm"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6–8 厘米"
+          }
         }
       }
     },
@@ -979,6 +1297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ゆるやかな群れでサンゴ礁を泳ぎ回り、驚くとサンゴのすき間に素早く隠れます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在礁区结成松散的鱼群漫游，受惊时迅速钻入礁石缝隙。"
           }
         }
       }
@@ -998,6 +1322,12 @@
             "state" : "translated",
             "value" : "Paracanthurus hepatus は、深いロイヤルブルーの体、はっきりした黒い模様、鮮やかな黄色の尾ですぐにそれとわかります。ある映画のキャラクターによって広く知られるようになり、一躍有名になりました。\n\nサンゴ礁の草食魚として、成長の速い藻類を抑えてサンゴ礁が藻に覆われるのを防ぐ、大切な役割を担っています。飼育下での繁殖が非常に難しいため、観賞魚の多くはいまも野生で採集されています。この負担が、愛好家や研究者に最初の養殖個体の開発を促してきました。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拟刺尾鲷（Paracanthurus hepatus）又称蓝倒吊、蓝唐王鱼，以深邃的宝蓝色身体、醒目的黑色「调色板」纹路和亮黄色尾鳍而一眼可辨。自从多莉这一角色让它广为人知后，它的名气更是大增。\n\n作为礁区的植食者，它扮演着重要的生态角色，抑制生长迅速的藻类，避免珊瑚礁被覆盖。蓝倒吊在人工环境下极难繁殖，因此水族箱中的个体多半仍来自野外采捕——这一压力促使爱好者与科学家着手培育出首批人工繁殖的种源。"
+          }
         }
       }
     },
@@ -1014,6 +1344,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "主に草食で、サンゴ礁の藻類を食べます。漂うプランクトンも食べます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以植食为主，啃食礁石上的藻类，也摄食漂流的浮游生物。"
           }
         }
       }
@@ -1032,6 +1368,12 @@
             "state" : "translated",
             "value" : "尾の近くにある収納できる棘は、飛び出しナイフのように跳ね出して身を守ります。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尾柄附近有一根可伸缩的硬棘，能像弹簧刀一样弹出自卫。"
+          }
         }
       }
     },
@@ -1048,6 +1390,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "東アフリカからサモアまでの熱帯のサンゴ礁を群れで回遊し、藻類を食べています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们成群漫游于从东非到萨摩亚的热带珊瑚礁，以藻类为食。"
           }
         }
       }
@@ -1066,6 +1414,12 @@
             "state" : "translated",
             "value" : "幼魚は青い差し色の入った鮮やかな黄色で、有名な全身の青色は成魚だけに現れます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幼鱼通体亮黄并带蓝色点缀；著名的全蓝色只有成鱼才会出现。"
+          }
         }
       }
     },
@@ -1082,6 +1436,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "潮通しのよい澄んだ外礁。サンゴ礁の上の開けた水中を漂うことも多くあります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水流通畅的清澈外礁，常悬停在礁石上方的开阔水域。"
           }
         }
       }
@@ -1100,6 +1460,12 @@
             "state" : "translated",
             "value" : "最長20年"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长 20 年"
+          }
         }
       }
     },
@@ -1116,6 +1482,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ナンヨウハギ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蓝倒吊"
           }
         }
       }
@@ -1134,6 +1506,12 @@
             "state" : "translated",
             "value" : "インド太平洋"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "印度洋—太平洋"
+          }
         }
       }
     },
@@ -1151,6 +1529,12 @@
             "state" : "translated",
             "value" : "25〜30cm"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25–30 厘米"
+          }
         }
       }
     },
@@ -1167,6 +1551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ひとつのイソギンチャクの中で小さな序列をつくって暮らし、そこからほとんど離れません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在一朵海葵中形成小小的等级秩序，很少离开它。"
           }
         }
       }
@@ -1186,6 +1576,12 @@
             "state" : "translated",
             "value" : "クマノミの仲間は約30種いる小型のサンゴ礁魚で、はっきりした模様が特徴です。もっともよく知られているのは、映画で有名になったオレンジと白のカクレクマノミです。海水魚の中でもよく知られた存在で、丈夫であまり動き回らないため、初心者にも飼いやすい魚のひとつです。\n\nイソギンチャクとの有名な関係は、本当の相利共生です。イソギンチャクの刺す触手がクマノミを捕食者から守ります。お返しにクマノミは、イソギンチャクを食べる魚を追い払い、寄生虫を取り除き、宿主が吸収できる餌のかけらを落とします。クマノミが自分の家であるイソギンチャクから1m以上離れることはめったにありません。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小丑鱼——也叫海葵鱼——是约三十种体型小巧、花纹醒目的礁区鱼类的统称，其中最广为人知的是被电影带火的橙白相间的公子小丑鱼。它们体质强健、活动范围小，是最容易辨认、也最适合新手的海水观赏鱼之一。\n\n它们与海葵著名的伙伴关系是真正的互利共生：海葵带刺细胞的触手为小丑鱼提供庇护，小丑鱼则驱赶啃食海葵的鱼类、清除寄生虫，并留下食物碎屑供宿主吸收。小丑鱼很少离开自己的海葵超过一米远。"
+          }
         }
       }
     },
@@ -1202,6 +1598,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "雑食。イソギンチャクの近くで藻類、プランクトン、小さな甲殻類を食べます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "杂食性；在海葵附近摄食藻类、浮游生物和小型甲壳类。"
           }
         }
       }
@@ -1220,6 +1622,12 @@
             "state" : "translated",
             "value" : "皮膚を覆う保護粘液のおかげで、イソギンチャクの刺胞に刺されません。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小丑鱼皮肤表面有一层保护性黏液，让它们不惧海葵的刺细胞。"
+          }
         }
       }
     },
@@ -1236,6 +1644,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "クマノミはすべてオスとして生まれ、群れの中で優位な個体は必要に応じてメスに性転換できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每条小丑鱼出生时都是雄性；必要时，群体中占优势的个体可以变为雌性。"
           }
         }
       }
@@ -1254,6 +1668,12 @@
             "state" : "translated",
             "value" : "ペアや小さな群れでひとつのイソギンチャクにすみ、侵入者から激しく守ります。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们成对或以小群体住在同一朵海葵中，并会凶猛地驱赶入侵者。"
+          }
         }
       }
     },
@@ -1270,6 +1690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暖かく浅い熱帯のサンゴ礁やラグーン。つねに宿主のイソギンチャクとともに暮らします。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "温暖的浅水热带珊瑚礁与潟湖，始终与宿主海葵相伴。"
           }
         }
       }
@@ -1288,6 +1714,12 @@
             "state" : "translated",
             "value" : "6〜10年"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6–10 年"
+          }
         }
       }
     },
@@ -1304,6 +1736,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "カクレクマノミ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小丑鱼"
           }
         }
       }
@@ -1322,6 +1760,12 @@
             "state" : "translated",
             "value" : "インド太平洋"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "印度洋—太平洋"
+          }
         }
       }
     },
@@ -1339,6 +1783,12 @@
             "state" : "translated",
             "value" : "8〜11cm"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8–11 厘米"
+          }
         }
       }
     },
@@ -1355,6 +1805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単独で暮らす深海の捕食者で、生きた姿が見られることはごくまれです。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "独居的深水掠食者，极少被人活体目击。"
           }
         }
       }
@@ -1374,6 +1830,12 @@
             "state" : "translated",
             "value" : "ダイオウイカ（Architeuthis dux）は、知られている中でもっとも大きな無脊椎動物のひとつで、全長12〜13mに達した記録もあります。ただし、その多くは二本の長い触腕が占めています。触腕のほかに8本の短い腕があり、いずれにも鋭い歯のような縁をもつ吸盤が並んでいます。\n\n何世紀ものあいだ、浜に打ち上げられた死骸や網にかかった個体からしか知られておらず、それが古いクラーケン伝説を育てました。生きたダイオウイカが自然の深海で撮影されたのは2004年、動画でとらえられたのはさらに数年後のことです。人類が深海をいかに見ていないかを物語っています。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大王乌贼（Architeuthis dux）是已知最大的无脊椎动物之一，据报道全长可达十二至十三米——不过其中大部分来自两条长长的摄食触腕。除此之外，它还有八条较短的腕，全都布满带尖锐齿环的吸盘。\n\n数百年来，人们只能从冲上岸的尸体或渔网捞起的残骸认识它，这也催生了古老的海怪传说。直到 2004 年，人类才首次在它生活的自然水深拍到活体照片，又过了数年才拍到影像——这足以说明人类对深海的了解有多么有限。"
+          }
         }
       }
     },
@@ -1390,6 +1852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海魚や他のイカを狩り、二本の長い触腕でつかまえます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "捕食深海鱼类和其他乌贼，用两条长触腕将猎物擒获。"
           }
         }
       }
@@ -1408,6 +1876,12 @@
             "state" : "translated",
             "value" : "目は動物界で最大で、大皿ほどの大きさがあり、深海のかすかな光をとらえます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们的眼睛是动物界中最大的——足有餐盘大小——用以捕捉深海中的微弱光线。"
+          }
         }
       }
     },
@@ -1424,6 +1898,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "世界中の深海で暮らしていますが、人が生きた姿を見ることはごくまれです。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们生活在全球各地的深海，极少被人类活体目击。"
           }
         }
       }
@@ -1442,6 +1922,12 @@
             "state" : "translated",
             "value" : "マッコウクジラが深海で狩っており、多くのクジラの体にはイカの吸盤による輪状の傷跡が残っています。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抹香鲸会潜入深海捕食它们，许多鲸的身上都留有乌贼吸盘造成的环形伤疤。"
+          }
         }
       }
     },
@@ -1458,6 +1944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "外洋の深海。多くは大陸斜面沿いの水深300〜1,000m。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海开阔水域，多在大陆坡沿线 300–1,000 米深处。"
           }
         }
       }
@@ -1476,6 +1968,12 @@
             "state" : "translated",
             "value" : "約5年"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "约 5 年"
+          }
         }
       }
     },
@@ -1493,6 +1991,12 @@
             "state" : "translated",
             "value" : "ダイオウイカ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大王乌贼"
+          }
         }
       }
     },
@@ -1506,6 +2010,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
@@ -1527,6 +2037,12 @@
             "state" : "translated",
             "value" : "最大約13m"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长约 13 米"
+          }
         }
       }
     },
@@ -1543,6 +2059,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "穏やかで社交的。底のほうで餌を探し、群れで飼うとよく育ちます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "性情温和、喜群居；在缸底觅食，成群饲养时状态最好。"
           }
         }
       }
@@ -1562,6 +2084,12 @@
             "state" : "translated",
             "value" : "キンギョは、地味な色のフナから千年以上にわたって中国で選抜育種されてきた、もっとも古い家畜化された魚のひとつです。何世紀もの改良によって、すらりとした和金やコメットから、リュウキン、オランダシシガシラ、スイホウガンといった観賞用まで、ひれや体型、色がそれぞれ異なる何十もの品種が生まれました。\n\nとても丈夫で長生きします。よく世話をされたキンギョは10〜15年生き、池の魚は数十年生きて30cmを超えることもあります。金魚鉢の魚という印象とは違い、活発で社交的な動物で、広くてよくろ過された水で元気に育ち、体の大きさのわりに驚くほど多くの排せつ物を出します。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金鱼是最早被人类驯化的鱼类之一，一千多年来在中国由体色暗淡的野生鲫鱼选育而来。数百年的育种造就了几十个观赏品系——从体型流畅的草金鱼、彗星金鱼，到风格夸张的文种金鱼，如文鱼、荷兰狮头和水泡眼，各有其独特的鳍型、体态与体色。\n\n它们出奇地强健长寿：照料得当的金鱼可活 10 到 15 年，池养个体有时能活上数十年、长到 30 厘米以上。尽管有着「鱼缸金鱼」的刻板印象，它们其实是活泼的社会性动物，需要宽敞、过滤良好的水体，而且相对体型来说排泄量惊人。"
+          }
         }
       }
     },
@@ -1578,6 +2106,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "雑食で、水草、藻類、昆虫、小さな甲殻類、有機物のくずを食べます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "杂食性摄食者，吃水草、藻类、昆虫、小型甲壳类和有机碎屑。"
           }
         }
       }
@@ -1596,6 +2130,12 @@
             "state" : "translated",
             "value" : "キンギョは飼い主を見分けられ、輪をくぐるように訓練することもできます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金鱼能凭视觉认出主人，还能被训练穿过圈环。"
+          }
         }
       }
     },
@@ -1612,6 +2152,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "東アジアのゆるやかな川や池が原産で、唐の時代から飼われてきました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原产于东亚缓流的河流与池塘，自唐代起就被人们当作宠物饲养。"
           }
         }
       }
@@ -1630,6 +2176,12 @@
             "state" : "translated",
             "value" : "キンギョの記憶は3秒ではなく数か月続きます。この古い俗説は何度も否定されています。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金鱼的记忆能持续数月，而不是三秒——这个古老的传言早已被反复推翻。"
+          }
         }
       }
     },
@@ -1646,6 +2198,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "流れのない穏やかな淡水。池、湖、水草の多いゆるやかな川など。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平静缓流的淡水——池塘、湖泊，以及水草丛生的迟缓河流。"
           }
         }
       }
@@ -1664,6 +2222,12 @@
             "state" : "translated",
             "value" : "10〜15年"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10–15 年"
+          }
         }
       }
     },
@@ -1680,6 +2244,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キンギョ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金鱼"
           }
         }
       }
@@ -1698,6 +2268,12 @@
             "state" : "translated",
             "value" : "東アジア"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "东亚"
+          }
         }
       }
     },
@@ -1715,6 +2291,12 @@
             "state" : "translated",
             "value" : "15〜30cm"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15–30 厘米"
+          }
         }
       }
     },
@@ -1731,6 +2313,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ゆっくりと単独で深海を漂い、生きた姿はほとんど見られません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行动缓慢、独来独往的深海漂流者，几乎从未被活体目击。"
           }
         }
       }
@@ -1750,6 +2338,12 @@
             "state" : "translated",
             "value" : "フクロウナギ（Eurypharynx pelecanoides）は深海でもっとも奇妙な生き物のひとつです。体の大半は細くむち状で、その先には巨大でゆるく風船のような口が占める頭がついています。対照的に目はとても小さく、鮮明な像を結ぶよりも、かすかな光のゆらぎをとらえるのに向いています。\n\nその大きな口はいかにも怪物じみて見えますが、フクロウナギが主に食べるのは小さな甲殻類などの小型の獲物で、歯もそれに合わせて小さいままです。生きた姿に出会うことはまれで、知られていることのほとんどは、トロール網で引き上げられた個体と、深海カメラによるわずかな目撃例から得られたものです。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽咽鱼，又称「鹈鹕鳗」（Eurypharynx pelecanoides），是深海中最奇特的居民之一——它身体的大部分是一条细长如鞭的躯干，拖在一个被巨大、松弛、气球般大口主宰的头部之后。相比之下，它的眼睛极小，只能捕捉微弱的光影，而无法形成清晰的图像。\n\n虽然那张大口看上去是为吞食巨兽而生，宽咽鱼其实主要吃小型甲壳类等细小猎物，牙齿也相应地很小。人们极少遇见活体；关于它的几乎一切认识，都来自深海拖网捞起的个体和深潜相机的少数偶遇。"
+          }
         }
       }
     },
@@ -1766,6 +2360,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暗闇で出会う小さな甲殻類、魚、イカを食べます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在黑暗中摄食遇到的小型甲壳类、鱼类和乌贼。"
           }
         }
       }
@@ -1784,6 +2384,12 @@
             "state" : "translated",
             "value" : "顎はペリカンのくちばしのように大きく開き、はるかに大きな獲物を一飲みで包み込めます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的颌能像鹈鹕的喙一样张开脱位，一口吞下比自己大得多的猎物。"
+          }
         }
       }
     },
@@ -1800,6 +2406,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日光の届かないはるか下、あらゆる海の漸深海帯から深海帯を漂っています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它滑行于各大洋的深海带与深渊带，远在阳光所及之下。"
           }
         }
       }
@@ -1818,6 +2430,12 @@
             "state" : "translated",
             "value" : "細長い尾の先には発光器があり、好奇心をもった獲物を罠へ誘い込みます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "细长如鞭的尾部末端带有发光器官，能引诱好奇的猎物自投罗网。"
+          }
         }
       }
     },
@@ -1834,6 +2452,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "光の届かない深海。水深およそ500〜3,000mの外洋。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无光的深海开阔水域，大约在 500–3,000 米深处。"
           }
         }
       }
@@ -1852,6 +2476,12 @@
             "state" : "translated",
             "value" : "不明"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
+          }
         }
       }
     },
@@ -1869,6 +2499,12 @@
             "state" : "translated",
             "value" : "フクロウナギ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽咽鱼"
+          }
         }
       }
     },
@@ -1882,6 +2518,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
@@ -1903,6 +2545,12 @@
             "state" : "translated",
             "value" : "最大約80cm"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长约 80 厘米"
+          }
         }
       }
     },
@@ -1919,6 +2567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "活発で社交的な群れ魚。オスはたえずひれを広げてメスに求愛します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活泼、群居的鱼类；雄鱼不断向雌鱼展示自己的鱼鳍。"
           }
         }
       }
@@ -1938,6 +2592,12 @@
             "state" : "translated",
             "value" : "グッピー（Poecilia reticulata）は世界でもっとも人気があり、広く飼われている観賞魚のひとつで、小さく、穏やかで、変化に富んでいることが魅力です。主役はオスで、体長わずか数センチながら、虹色の斑点と模様のある長い尾をもちます。メスはより大きく、ずっと地味です。\n\nグッピーはあまりによく繁殖するため「ミリオンフィッシュ」という愛称があり、丈夫さのおかげで幅広い水温や水質に耐えられます。この丈夫さから、生物の授業の定番になり、蚊の幼虫を食べさせるために導入されるなど、蚊の防除にも使われてきました。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "孔雀鱼（Poecilia reticulata）是世界上最受欢迎、饲养最广的观赏鱼之一，因体型小巧、性情温和、花色变化无穷而备受喜爱。雄鱼是当之无愧的主角——体长不过几厘米，却布满虹彩斑点，拖着色彩斑斓的尾鳍；雌鱼则体型更大、朴素得多。\n\n孔雀鱼繁殖力惊人，因而得了「百万鱼」的外号；强健的体质让它们能适应很宽的水温和水质范围。也正是这份耐受力，让它们成为生物课堂上的常客，并被用于蚊虫防治——人们引入它们来吃掉孑孓。"
+          }
         }
       }
     },
@@ -1954,6 +2614,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "雑食で、藻類、小さな無脊椎動物、蚊の幼虫を食べます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "杂食性；摄食藻类、微小的无脊椎动物和蚊子幼虫。"
           }
         }
       }
@@ -1972,6 +2638,12 @@
             "state" : "translated",
             "value" : "グッピーは卵を産まず、稚魚を直接産みます。小型の淡水魚では珍しい繁殖のしかたです。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "孔雀鱼直接产下幼鱼而非产卵——这在小型淡水鱼中相当少见。"
+          }
         }
       }
     },
@@ -1988,6 +2660,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "もとはトリニダードやギアナ地方の小川にすんでいましたが、いまでは南極大陸を除くすべての大陸で野生化しています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原产于特立尼达和圭亚那地区的溪流，如今除南极洲外的每个大洲都有野外族群。"
           }
         }
       }
@@ -2006,6 +2684,12 @@
             "state" : "translated",
             "value" : "地域の捕食者に応じて集団ごとに体色が進化し、捕食者が少ないほど派手な色になります。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不同族群会依当地掠食者演化出不同体色——掠食者越少，颜色越鲜艳。"
+          }
         }
       }
     },
@@ -2022,6 +2706,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暖かい淡水や汽水の小川、池、用水路。ふつうは水面近くにいます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "温暖的淡水与半咸水溪流、池塘和沟渠，通常靠近水面。"
           }
         }
       }
@@ -2040,6 +2730,12 @@
             "state" : "translated",
             "value" : "1〜3年"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–3 年"
+          }
         }
       }
     },
@@ -2056,6 +2752,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "グッピー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "孔雀鱼"
           }
         }
       }
@@ -2074,6 +2776,12 @@
             "state" : "translated",
             "value" : "南米"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "南美洲"
+          }
         }
       }
     },
@@ -2091,6 +2799,12 @@
             "state" : "translated",
             "value" : "3〜6cm"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3–6 厘米"
+          }
         }
       }
     },
@@ -2107,6 +2821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "流れに身をまかせて漂い、傘を脈打たせるのは主に水面近くにとどまるためです。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随洋流被动漂流，摆动伞体主要是为了停留在近水面处。"
           }
         }
       }
@@ -2126,6 +2846,12 @@
             "state" : "translated",
             "value" : "ミズクラゲ（Aurelia属）は、多くの人が思い浮かべる淡い受け皿の形をしたクラゲです。ほとんど透明で、傘の上から四つのピンクがかった馬てい形の輪が透けて見えます。この輪は生殖腺で、生きた水とほとんど変わらない組織を通してよく見えます。\n\n傘の表面をおおう粘液の膜でプランクトンや小さな動物をとらえ、それを口へ運んで食べます。刺胞の毒は弱く、人の肌にはちくりとする程度しか感じません。ミズクラゲは固着したポリプの時期を経て自由に泳ぐ成体になり、条件がそろうと数百万匹に達する大発生を起こすことがあります。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海月水母（海月水母属 Aurelia）就是大多数人脑海中那种苍白的碟形水母——几乎透明，透过伞顶可以看到四个淡粉色的马蹄形环。那些环是它的生殖腺，隔着薄如活水的组织清晰可见。\n\n它以伞面上一层黏液捕捉浮游生物和微小动物，再把猎物送进口中；其刺细胞的毒性太弱，触碰人类皮肤最多只有轻微刺痛感。海月水母要先经历固着的螅状体阶段，才会变成自由游动的成体；条件适宜时，它们会聚集成数以百万计的「水母潮」。"
+          }
         }
       }
     },
@@ -2142,6 +2868,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "粘液にとらえたプランクトン、魚の卵、小さな無脊椎動物をこしとって食べます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滤食性，以黏液捕捉浮游生物、鱼卵和微小的无脊椎动物。"
           }
         }
       }
@@ -2160,6 +2892,12 @@
             "state" : "translated",
             "value" : "クラゲは95%以上が水でできていて、脳も心臓も骨もありません。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水母 95% 以上是水，没有大脑、心脏和骨骼。"
+          }
         }
       }
     },
@@ -2176,6 +2914,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "世界中の沿岸の海を、傘をゆっくり収縮させながら漂っています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们漂流于世界各地的沿海水域，靠伞体缓慢收缩前进。"
           }
         }
       }
@@ -2194,6 +2938,12 @@
             "state" : "translated",
             "value" : "近縁のベニクラゲ（Turritopsis dohrnii）は幼生の段階まで生活環を巻き戻すことができ、事実上の不老不死といわれます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一种近缘物种灯塔水母（Turritopsis dohrnii）能把生命周期倒回幼体阶段——近乎生物学意义上的永生。"
+          }
         }
       }
     },
@@ -2210,6 +2960,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "穏やかな沿岸の海、湾、港。水面近くを漂います。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平静的沿海水域、海湾和港湾，在近水面处漂流。"
           }
         }
       }
@@ -2228,6 +2984,12 @@
             "state" : "translated",
             "value" : "約1年"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "约 1 年"
+          }
         }
       }
     },
@@ -2244,6 +3006,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ミズクラゲ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海月水母"
           }
         }
       }
@@ -2262,6 +3030,12 @@
             "state" : "translated",
             "value" : "沿岸の海"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沿海海域"
+          }
         }
       }
     },
@@ -2279,6 +3053,12 @@
             "state" : "translated",
             "value" : "傘の直径25〜40cm"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伞径 25–40 厘米"
+          }
         }
       }
     },
@@ -2295,6 +3075,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単独で好奇心が強く夜行性。擬態と巣穴で身を守ります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "独居、好奇且夜行；靠伪装和巢穴保护自己。"
           }
         }
       }
@@ -2314,6 +3100,12 @@
             "state" : "translated",
             "value" : "約300種を数えるタコは、頭足類の中でもっともよく知られた仲間です。体内に骨格がないため、唯一の硬い部分であるオウムのくちばしのような口が通るすき間さえあれば、柔らかい体を丸ごと流し込むように通り抜けられます。\n\n変身の名手でもあります。色素の詰まった色素胞が光を反射する細胞の上に重なっていて、一瞬のうちに色だけでなく皮膚の質感まで変え、岩や砂やサンゴ礁に溶け込みます。タコの神経細胞の大半は脳ではなく腕にあり、それぞれの腕がある程度独立して味わい、触れ、反応します。\n\nほとんどの種は短命で、1〜2年しか生きず、繁殖した直後に死んでしまいます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "章鱼约有三百个物种，是头足类中最负盛名的一支。由于没有内骨骼，章鱼能把整个柔软的身体挤过任何容得下它鹦鹉喙状口器的缝隙——那是它身上唯一坚硬的部分。\n\n它们也是无与伦比的变装大师：充满色素的色素细胞叠加在反光细胞之上，让章鱼能在几分之一秒内改变体色，甚至改变皮肤质感，从而在岩石、沙地或珊瑚礁上凭空消失。章鱼大部分神经元位于腕足而非大脑中，因此每条腕都能在相当程度上独立地品尝、触摸和反应。\n\n多数物种寿命短暂，只能活一到两年，繁殖后不久便会死去。"
+          }
         }
       }
     },
@@ -2330,6 +3122,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "カニや貝などを狩る肉食で、こじ開けたり穴をあけたりして食べます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肉食性猎手，捕食螃蟹、蛤蜊等贝类，用撬或钻的方式打开它们。"
           }
         }
       }
@@ -2348,6 +3146,12 @@
             "state" : "translated",
             "value" : "タコはパズルを解き、瓶のふたを開け、ココナッツの殻を持ち運べる隠れ家として道具のように使います。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "章鱼能解谜、拧开罐子，还会把椰子壳当作可携带的庇护所来使用。"
+          }
         }
       }
     },
@@ -2364,6 +3168,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "世界中の岩礁の巣穴で暮らし、夕暮れにカニや貝を狩ります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们在全球的岩礁中筑巢，黄昏时分外出捕食螃蟹和蛤蜊。"
           }
         }
       }
@@ -2382,6 +3192,12 @@
             "state" : "translated",
             "value" : "三つある心臓のうち二つはえらへ血液を送り、三つ目は泳ぐときに拍動を止めます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "三颗心脏中有两颗把血液泵向鳃部；第三颗在它们游泳时会停止跳动。"
+          }
         }
       }
     },
@@ -2398,6 +3214,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "潮だまりから深海までの岩礁、すき間、海底。巣穴に身をひそめます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从潮池到深海的岩礁、缝隙与海床，栖身于巢穴之中。"
           }
         }
       }
@@ -2416,6 +3238,12 @@
             "state" : "translated",
             "value" : "1〜2年"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–2 年"
+          }
         }
       }
     },
@@ -2432,6 +3260,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タコ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "章鱼"
           }
         }
       }
@@ -2450,6 +3284,12 @@
             "state" : "translated",
             "value" : "世界中"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全球"
+          }
         }
       }
     },
@@ -2467,6 +3307,12 @@
             "state" : "translated",
             "value" : "最大約1m"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长约 1 米"
+          }
         }
       }
     },
@@ -2483,6 +3329,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ゆっくり単独で漂います。多くの種は長く続く一夫一妻のペアをつくります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行动缓慢、独来独往；许多物种会结成长期的一夫一妻伴侣。"
           }
         }
       }
@@ -2502,6 +3354,12 @@
             "state" : "translated",
             "value" : "タツノオトシゴ（Hippocampus属）は海でもっとも変わった魚のひとつです。体を立てたまま泳ぎ、素早くはためく背びれで進み、頭の後ろの小さな胸びれで方向を変えます。手のひらほどの大きな種から、爪ほどの小さな種まで、およそ46種が知られています。\n\n辛抱強い待ち伏せ型のハンターで、長い筒状の口から小さなエビやプランクトンを、音が鳴るほど素早く吸い込みます。多くの種は長く続くペアの絆を結び、毎朝ゆっくりとした求愛のダンスで相手にあいさつします。泳ぎが遅く隠れるのも苦手なため、タツノオトシゴは生息地の減少や、伝統医療や土産物のための採集に弱い立場にあります。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海马（海马属 Hippocampus）是海洋中最不寻常的鱼类之一——它们直立游动，靠快速振动的背鳍推进，用头后方的小胸鳍掌握方向。海马约有四十六个物种，大的有手掌那么长，小的比指甲还小。\n\n它们是耐心的伏击猎手，用长长的管状吻部把小虾和浮游生物吸入口中，还会发出清脆可闻的「咔哒」声。许多物种会结成长期伴侣，每天清晨用缓慢的求偶舞向伴侣问好。由于游动缓慢、伪装能力有限，海马容易受到栖息地丧失，以及为传统医药和观赏品交易而遭采捕的威胁。"
+          }
         }
       }
     },
@@ -2518,6 +3376,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "肉食で、筒状の口で小さなエビやプランクトンを吸い込みます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肉食性；用管状吻部吸食小虾和浮游生物。"
           }
         }
       }
@@ -2536,6 +3400,12 @@
             "state" : "translated",
             "value" : "タツノオトシゴは、オスが卵を持つ唯一の動物です。稚魚は父親の育児嚢の中でふ化します。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海马是唯一由雄性怀卵的动物——幼体在父亲的育儿袋中孵化。"
+          }
         }
       }
     },
@@ -2552,6 +3422,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "左右の目を別々に動かせるため、獲物と捕食者を同時に二方向で探せます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们的双眼可以独立转动，因此能同时朝两个方向搜寻猎物与掠食者。"
           }
         }
       }
@@ -2570,6 +3446,12 @@
             "state" : "translated",
             "value" : "うろこがなく、代わりに皮膚の下の骨質の板が体を輪のように囲み、漂う流れから身を守っています。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们没有鳞片——取而代之的是皮下环状排列的骨板，抵御它们漂流其中的水流。"
+          }
         }
       }
     },
@@ -2586,6 +3468,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "尾を巻きつけられる浅い海草藻場、マングローブ、サンゴ礁。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浅水海草床、红树林和珊瑚礁，可用尾巴缠绕附着。"
           }
         }
       }
@@ -2604,6 +3492,12 @@
             "state" : "translated",
             "value" : "1〜5年"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–5 年"
+          }
         }
       }
     },
@@ -2620,6 +3514,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タツノオトシゴ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海马"
           }
         }
       }
@@ -2638,6 +3538,12 @@
             "state" : "translated",
             "value" : "暖かい沿岸"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "温暖海岸"
+          }
         }
       }
     },
@@ -2655,6 +3561,12 @@
             "state" : "translated",
             "value" : "2〜35cm"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2–35 厘米"
+          }
         }
       }
     },
@@ -2671,6 +3583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用心深く、主に夜に活動します。ウツボとしては珍しくおとなしい性質です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行踪隐秘、多在夜间活动；对裸胸鳝而言性情格外温和。"
           }
         }
       }
@@ -2690,6 +3608,12 @@
             "state" : "translated",
             "value" : "ユリウツボ（Echidna nebulosa）はクリーム色と黒の模様をもつ小型で比較的おとなしいウツボで、家庭の水槽で飼われることのある数少ない種のひとつです。ふつうは1mに満たない大きさにとどまり、昼はサンゴ礁のすき間に身をひそめ、主に夜に出てきます。\n\n視力が弱いため、おもに嗅覚で狩りをし、頭をサンゴ礁のすき間に差し入れて餌を探します。ウツボが恐ろしく見える口を開けたままの姿は、ほとんどが呼吸のためのものです。近くの相手を威嚇しているのではなく、顎を繰り返し開閉してえらに水を送っているのです。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雪花斑裸胸鳝（Echidna nebulosa）是一种体型较小、相对温和的鳗类，身上布满乳白与黑色相间的花纹，也因此成为少数常见于家庭水族箱的裸胸鳝之一。它体长通常不足一米，白天躲在礁石缝隙中，主要在夜间出没。\n\n由于视力不佳，它主要靠嗅觉捕猎，把头探入礁石之间搜寻食物。让裸胸鳝显得凶恶的那副「张口」姿态，其实多半只是在呼吸——它靠反复张合上下颌把水泵过鳃部，而非威吓周围的任何东西。"
+          }
         }
       }
     },
@@ -2706,6 +3630,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "丸く鈍い歯で、カニやエビなど硬い殻をもつ獲物を噛みくだきます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用钝圆的牙齿压碎螃蟹、虾类等带硬壳的猎物。"
           }
         }
       }
@@ -2724,6 +3654,12 @@
             "state" : "translated",
             "value" : "葉の形をしたレプトケファルス幼生は、サンゴ礁に定着するまで外洋の流れに乗って何か月も漂います。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它们叶片状的柳叶鳗幼体，可在大洋洋流中漂流数月，然后才定居到珊瑚礁上。"
+          }
         }
       }
     },
@@ -2740,6 +3676,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "多くのウツボと違い、ユリウツボは殻を噛みくだくことに特化しています。鈍い歯のおかげで、カニ、エビ、小さな貝を捕らえられます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与许多裸胸鳝不同，雪花斑裸胸鳝专攻硬壳猎物——钝牙让它们得以捕食螃蟹、虾和小型软体动物。"
           }
         }
       }
@@ -2758,6 +3700,12 @@
             "state" : "translated",
             "value" : "ウツボはのどの奥にもう一組の顎をもち、それが前に飛び出して獲物を引き込みます。魚の中でもとりわけ変わった摂食のしくみです。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "裸胸鳝的咽喉内还有第二副颌，会向前弹出把猎物拖入体内——这是鱼类中最不寻常的摄食机制之一。"
+          }
         }
       }
     },
@@ -2774,6 +3722,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "浅い礁原、がれ場、潮だまり。昼はすき間に身をひそめます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浅水礁坪、碎石区和潮池，白天躲在缝隙中。"
           }
         }
       }
@@ -2792,6 +3746,12 @@
             "state" : "translated",
             "value" : "最長15年"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长 15 年"
+          }
         }
       }
     },
@@ -2808,6 +3768,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ユリウツボ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雪花斑裸胸鳝"
           }
         }
       }
@@ -2826,6 +3792,12 @@
             "state" : "translated",
             "value" : "インド太平洋"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "印度洋—太平洋"
+          }
         }
       }
     },
@@ -2843,6 +3815,12 @@
             "state" : "translated",
             "value" : "50〜75cm"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50–75 厘米"
+          }
         }
       }
     },
@@ -2859,6 +3837,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単独で待ち伏せる捕食者で、毎日数百メートルを上下に移動します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "独居的伏击掠食者，每天在数百米的水深之间上下迁移。"
           }
         }
       }
@@ -2878,6 +3862,12 @@
             "state" : "translated",
             "value" : "悪夢のような顔つきをしていますが、ホウライエソ（Chauliodus属）は体長わずか30cmほどの細身の魚です。約9種が深海を泳ぎ回っており、大きすぎる牙と、背びれの長く伸びた第一軟条ですぐにそれとわかります。\n\n多くの深海のハンターと同じように毎日の移動を行い、夜の闇にまぎれて餌の多い表層へ上がり、昼には暗い深みへ戻ります。頭のすぐ後ろの脊椎は組み込みの緩衝装置に変化していて、素早い獲物に飛びかかって牙で突き刺すときの衝撃をやわらげます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尽管长着一副噩梦般的面孔，蝰鱼（蝰鱼属 Chauliodus）其实是一种细长的动物，体长仅约三十厘米。大约九个物种巡游于深海，凭超大的獠牙和背鳍那根细长拖曳的第一鳍条一眼可辨。\n\n和许多深海猎手一样，它每天上下通勤：夜幕掩护下上升到食物更丰富的表层水域，白天再沉回黑暗之中。它头后方的一节脊椎特化成了内置的减震器，在这条鱼猛冲、用獠牙刺穿快速游动的猎物时缓冲冲击。"
+          }
         }
       }
     },
@@ -2894,6 +3884,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "肉食で、大きな牙で魚や甲殻類を突き刺します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肉食性，用超大的獠牙刺穿鱼类和甲壳类。"
           }
         }
       }
@@ -2912,6 +3908,12 @@
             "state" : "translated",
             "value" : "下の牙は目を越えて反り返るほど長く、ホウライエソは頭骨全体を後ろに倒して口を大きく開き、獲物を飲み込みます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它下颌的獠牙长到会弯过眼睛——蝰鱼吞食猎物时，会把整个头骨向后翻转，把嘴张到最大。"
+          }
         }
       }
     },
@@ -2928,6 +3930,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "長い背びれの棘の先にある発光器が釣りの疑似餌の役割を果たし、頭の上にぶら下がって好奇心をもった獲物を引き寄せます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长长的背鳍棘末端有一个发光器，像钓饵一样悬在头顶，吸引好奇的猎物靠近。"
           }
         }
       }
@@ -2946,6 +3954,12 @@
             "state" : "translated",
             "value" : "腹に並ぶ小さな発光器の列が、上から差すかすかな光に対して影を消します。カウンターイルミネーションと呼ばれる深海の技です。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腹部成排的小型发光器能把身体轮廓融入上方的微光之中——这是一种叫做「反照明」的深海把戏。"
+          }
         }
       }
     },
@@ -2962,6 +3976,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "昼は外洋の深海、夜は餌をとるために水面近くまで上がってきます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "白天位于深海开阔水域，夜间上升到近表层觅食。"
           }
         }
       }
@@ -2980,6 +4000,12 @@
             "state" : "translated",
             "value" : "不明"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
+          }
         }
       }
     },
@@ -2997,6 +4023,12 @@
             "state" : "translated",
             "value" : "ホウライエソ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蝰鱼"
+          }
         }
       }
     },
@@ -3010,6 +4042,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
@@ -3031,6 +4069,12 @@
             "state" : "translated",
             "value" : "約30cm"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "约 30 厘米"
+          }
         }
       }
     },
@@ -3048,6 +4092,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "図鑑"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "物种百科"
           }
         }
       }

@@ -56,7 +56,13 @@ public enum DeviceConfig: String, CaseIterable, Sendable {
 /// Note this verifies *layout*, never translation correctness: an image diff can
 /// show that copy changed, never that it is right.
 public enum SnapshotLanguage: String, CaseIterable, Sendable {
-    case en, ja
+    case en
+    case ja
+    /// Simplified Chinese. The raw value must match the String Catalog's own
+    /// language code exactly — both the `Locale` and the baseline directory are
+    /// derived from it, so a mismatch silently records the wrong language into a
+    /// plausibly-named folder.
+    case zhHans = "zh-Hans"
 
     public var locale: Locale { Locale(identifier: rawValue) }
     public var label: String { rawValue }

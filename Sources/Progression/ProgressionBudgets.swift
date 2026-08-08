@@ -143,34 +143,4 @@ public enum ProgressionBudgets {
         let count = max(1, species.growthStages.count)
         return max(0, min(count - 1, segment))
     }
-
-    /// Locale-free mood key for the day-counter caption ("Day N · {mood}").
-    /// Maps the user's water-bar progress fraction (segment / segmentsPerBar)
-    /// onto a six-step mood label so the copy still cycles through the same
-    /// six phrases (`sprouting` → `complete`) regardless of how many
-    /// segments the bar has. A 5-segment bar hits each mood at one segment
-    /// each; a 10-segment bar hits each mood at two segments each.
-    public static func mood(
-        forWaterSegment segment: Int,
-        segmentsPerBar: Int
-    ) -> ProgressionMood {
-        let segments = max(1, segmentsPerBar)
-        let clampedSegment = max(0, min(segments, segment))
-        // Six mood buckets (sprouting…complete). Map the user's progress
-        // fraction onto the bucket index. Use ceiling for the terminal
-        // segment so the very last position lands on `complete`.
-        let buckets = ProgressionMood.allCases.count   // 6
-        if clampedSegment >= segments { return .complete }
-        let idx = min(buckets - 1, (clampedSegment * (buckets - 1)) / segments)
-        return ProgressionMood.allCases[idx]
-    }
-}
-
-public enum ProgressionMood: String, Hashable, Sendable, CaseIterable {
-    case sprouting
-    case settling
-    case reefForming
-    case thriving
-    case nearCompletion
-    case complete
 }

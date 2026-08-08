@@ -17,6 +17,12 @@
             "state" : "translated",
             "value" : "送信"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送"
+          }
         }
       }
     },
@@ -34,6 +40,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このデバイスでメールを開けませんでした。support@rjlabs.app までいつでもご連絡ください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法在此设备上打开「邮件」。你可以随时通过 support@rjlabs.app 联系我们。"
           }
         }
       }
@@ -53,6 +65,12 @@
             "state" : "translated",
             "value" : "メールを開けませんでした"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开「邮件」"
+          }
         }
       }
     },
@@ -70,6 +88,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不具合の報告やアイデアをこちらへ…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发现问题或有好点子？在这里告诉我们…"
           }
         }
       }
@@ -89,6 +113,12 @@
             "state" : "translated",
             "value" : "Pixfin フィードバック"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 反馈"
+          }
         }
       }
     },
@@ -107,6 +137,12 @@
             "state" : "translated",
             "value" : "不具合の報告やアイデアはありますか？いただいたメッセージはすべて読んでいます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发现问题或有好点子？每一条留言我们都会认真阅读。"
+          }
         }
       }
     },
@@ -124,6 +160,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "フィードバックを送る"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送反馈"
           }
         }
       }

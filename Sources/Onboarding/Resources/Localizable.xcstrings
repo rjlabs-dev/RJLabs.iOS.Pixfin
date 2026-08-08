@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "続ける"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续"
+          }
         }
       }
     },
@@ -33,6 +39,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完了"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
           }
         }
       }
@@ -52,6 +64,12 @@
             "state" : "translated",
             "value" : "次へ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一步"
+          }
         }
       }
     },
@@ -69,6 +87,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "あとで"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂不"
           }
         }
       }
@@ -88,6 +112,12 @@
             "state" : "translated",
             "value" : "水を飲むと育ち、歩くと冒険に出かけます。魚、タコ、クラゲ、タツノオトシゴなど実在の海の生き物が、あなたが自分を大切にするほど元気に育ちます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "喝水，它就会长大；走路，它就会去探索。一只真实的海洋生物——鱼、章鱼、水母或海马——在你照顾好自己时茁壮成长。"
+          }
         }
       }
     },
@@ -105,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "あなたと一緒に育つ魚"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一条随你一起成长的鱼"
           }
         }
       }
@@ -124,6 +160,12 @@
             "state" : "translated",
             "value" : "海の生き物をタップすると、その種類と暮らしている世界を知ることができます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按任意海洋生物，了解它的物种和它生活的世界。"
+          }
         }
       }
     },
@@ -141,6 +183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "実在の種類、本当の物語"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "真实物种，真实故事"
           }
         }
       }
@@ -160,6 +208,12 @@
             "state" : "translated",
             "value" : "ヘルスケアに接続できませんでした。あとから設定でアクセスを許可できます。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接 Apple 健康。你可以稍后在「设置」中授予访问权限。"
+          }
         }
       }
     },
@@ -177,6 +231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通知を有効にできませんでした。あとから設定でオンにできます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法开启通知。你可以稍后在「设置」中打开。"
           }
         }
       }
@@ -196,6 +256,12 @@
             "state" : "translated",
             "value" : "OK"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
+          }
         }
       }
     },
@@ -213,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "問題が発生しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出了点问题"
           }
         }
       }
@@ -232,6 +304,12 @@
             "state" : "translated",
             "value" : "ヘルスケアはすでに接続されています"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已连接 Apple 健康"
+          }
         }
       }
     },
@@ -249,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ヘルスケアへのアクセスがオフです。ヘルスケアを開き、「プロフィール」＞「App」＞「Pixfin」でアクセスを許可してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 健康的访问权限已关闭。请打开「健康」，在「个人资料 › App › Pixfin」中允许访问。"
           }
         }
       }
@@ -268,6 +352,12 @@
             "state" : "translated",
             "value" : "ヘルスケアを開く"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开「健康」"
+          }
         }
       }
     },
@@ -285,6 +375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ヘルスケアから歩数を読み取り、水分摂取量を書き込みます。1回の記録につき250mL（コップ約1杯）を書き込みます。このデータを共有することはありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我们会从 Apple 健康读取你的步数，并把你的饮水记录写回去。每次记录写入 250 毫升（约一杯）。我们绝不会分享这些数据。"
           }
         }
       }
@@ -304,6 +400,12 @@
             "state" : "translated",
             "value" : "ヘルスケアに接続"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接「健康」"
+          }
         }
       }
     },
@@ -321,6 +423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "許可する"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许"
           }
         }
       }
@@ -340,6 +448,12 @@
             "state" : "translated",
             "value" : "通知がオフになっています。設定でオンにすると、水槽に変化があったときにお知らせします。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知已关闭。在「设置」中打开，就能在有新变化时收到提醒。"
+          }
         }
       }
     },
@@ -357,6 +471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通知はすでにオンです"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知已开启"
           }
         }
       }
@@ -376,6 +496,12 @@
             "state" : "translated",
             "value" : "設定を開く"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开「设置」"
+          }
         }
       }
     },
@@ -393,6 +519,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水槽に変化があったときにお知らせします。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水族箱里有新变化时，轻轻提醒你一下。"
           }
         }
       }
@@ -412,6 +544,12 @@
             "state" : "translated",
             "value" : "お知らせを受け取る"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不错过每个瞬间"
+          }
         }
       }
     },
@@ -430,6 +568,12 @@
             "state" : "translated",
             "value" : "ホーム画面のウィジェットで、水槽が動き出します。"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在主屏幕小组件上，看着你的水族箱活起来。"
+          }
         }
       }
     },
@@ -447,6 +591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ホーム画面でいつでも"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "就在你的主屏幕上"
           }
         }
       }

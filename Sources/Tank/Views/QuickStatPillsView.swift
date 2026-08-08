@@ -86,8 +86,9 @@ struct QuickStatPillsView: View {
                     tint: .orange,
                     onTap: onDaysTap
                 )
-                // Sound toggle — rightmost on the active screen (no Share pill),
-                // second (between Days active and Share) on the completed screen.
+                // Sound toggle — sits before Share on both screens: third on the
+                // active row (Water · Days · Sound · Share) and second on the
+                // completed one (Days · Sound · Share), which drops Water.
                 // Icon + caption + tint all flip with state: speaker-wave /
                 // "Sound on" / vibrant when on, speaker-slash / "Sound off" /
                 // muted when off.
