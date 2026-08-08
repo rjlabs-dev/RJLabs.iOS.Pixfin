@@ -23,6 +23,12 @@
             "state" : "translated",
             "value" : "极危"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "極危"
+          }
         }
       }
     },
@@ -46,6 +52,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "数据缺乏"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "資料缺乏"
           }
         }
       }
@@ -71,6 +83,12 @@
             "state" : "translated",
             "value" : "濒危"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "瀕危"
+          }
         }
       }
     },
@@ -95,6 +113,12 @@
             "state" : "translated",
             "value" : "无危"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無危"
+          }
         }
       }
     },
@@ -115,6 +139,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近危"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "近危"
@@ -143,6 +173,12 @@
             "state" : "translated",
             "value" : "易危"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "易危"
+          }
         }
       }
     },
@@ -165,6 +201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "行为"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行為"
           }
         }
       }
@@ -190,6 +232,12 @@
             "state" : "translated",
             "value" : "你知道吗？"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你知道嗎？"
+          }
         }
       }
     },
@@ -209,6 +257,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食性"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "食性"
@@ -236,6 +290,12 @@
             "state" : "translated",
             "value" : "栖息地"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "棲息地"
+          }
         }
       }
     },
@@ -258,6 +318,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "寿命"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "壽命"
           }
         }
       }
@@ -282,6 +348,12 @@
             "state" : "translated",
             "value" : "分布"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分佈"
+          }
         }
       }
     },
@@ -304,6 +376,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "体型"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "體型"
           }
         }
       }
@@ -329,6 +407,12 @@
             "state" : "translated",
             "value" : "生命阶段"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生命階段"
+          }
         }
       }
     },
@@ -352,6 +436,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "鮟鱇、宽咽鱼、水母，以及传说中的大王乌贼。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鮟鱇、寬咽魚、水母，以及傳說中的大王烏賊。"
           }
         }
       }
@@ -377,6 +467,12 @@
             "state" : "translated",
             "value" : "订阅以探索深海"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂閱以探索深海"
+          }
         }
       }
     },
@@ -400,6 +496,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "小丑鱼、蓝倒吊、海马、章鱼等等。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小丑魚、藍倒吊、海馬、章魚等等。"
           }
         }
       }
@@ -425,6 +527,12 @@
             "state" : "translated",
             "value" : "订阅以探索热带珊瑚礁"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂閱以探索熱帶珊瑚礁"
+          }
         }
       }
     },
@@ -445,6 +553,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
@@ -473,6 +587,12 @@
             "state" : "translated",
             "value" : "淡水"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水"
+          }
         }
       }
     },
@@ -496,6 +616,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "热带珊瑚礁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "熱帶珊瑚礁"
           }
         }
       }
@@ -542,6 +668,12 @@
             "state" : "translated",
             "value" : "沉静优雅，但配对后守卫鱼卵时会变得极护地盘。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沉靜優雅，但配對後守衛魚卵時會變得極護地盤。"
+          }
         }
       }
     },
@@ -566,6 +698,12 @@
             "state" : "translated",
             "value" : "淡水神仙鱼属于神仙鱼属（Pterophyllum），虽然名字相似，它其实是真正的慈鲷，而非海水神仙鱼的近亲。高耸的圆盘状身体，加上飘逸的背鳍与臀鳍，勾勒出优雅的风筝般轮廓，让它一个多世纪以来始终是水族箱里的宠儿。\n\n数十年的育种培育出许多家养品系——银色、大理石纹、锦鲤纹，以及长鳍的「帆鳍」型等等。神仙鱼颇有灵性，熟悉后能认得喂食时间；但它们也是半攻击性的慈鲷，会守卫地盘，并吃掉任何能塞进嘴里的小型同缸鱼。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水神仙魚屬於神仙魚屬（Pterophyllum），雖然名字相似，它其實是真正的慈鯛，而非海水神仙魚的近親。高聳的圓盤狀身體，加上飄逸的背鰭與臀鰭，勾勒出優雅的風箏般輪廓，讓它一個多世紀以來始終是水族箱裡的寵兒。\n\n數十年的育種培育出許多家養品系——銀色、大理石紋、錦鯉紋，以及長鰭的「帆鰭」型等等。神仙魚頗有靈性，熟悉後能認得餵食時間；但它們也是半攻擊性的慈鯛，會守衛地盤，並吃掉任何能塞進嘴裡的小型同缸魚。"
+          }
         }
       }
     },
@@ -588,6 +726,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "杂食性伏击捕食者；捕食昆虫、幼虫、小鱼和甲壳类。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雜食性伏擊捕食者；捕食昆蟲、幼蟲、小魚和甲殼類。"
           }
         }
       }
@@ -612,6 +756,12 @@
             "state" : "translated",
             "value" : "扁平的体型让它们能在被洪水淹没的雨林中，穿行于水下树根之间。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扁平的體型讓它們能在被洪水淹沒的雨林中，穿行於水下樹根之間。"
+          }
         }
       }
     },
@@ -634,6 +784,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "原产于南美洲亚马逊河、奥里诺科河和埃塞奎博河流域的缓流水域。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原產於南美洲亞馬遜河、奧裡諾科河和埃塞奎博河流域的緩流水域。"
           }
         }
       }
@@ -658,6 +814,12 @@
             "state" : "translated",
             "value" : "配对的伴侣会跳复杂的求偶舞，并共同照料幼鱼。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配對的伴侶會跳複雜的求偶舞，並共同照料幼魚。"
+          }
         }
       }
     },
@@ -681,6 +843,12 @@
             "state" : "translated",
             "value" : "温暖缓流、水草丰茂的黑水河流，以及沉木遍布的泛滥林地。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "溫暖緩流、水草豐茂的黑水河流，以及沉木遍佈的泛濫林地。"
+          }
         }
       }
     },
@@ -700,6 +868,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8–10 年"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "8–10 年"
@@ -727,6 +901,12 @@
             "state" : "translated",
             "value" : "神仙鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "神仙魚"
+          }
         }
       }
     },
@@ -749,6 +929,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "亚马逊流域"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亞馬遜流域"
           }
         }
       }
@@ -773,6 +959,12 @@
             "state" : "translated",
             "value" : "最长 15 厘米"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長 15 釐米"
+          }
         }
       }
     },
@@ -795,6 +987,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "几乎一动不动地悬停以节省能量，用发光的诱饵引诱猎物。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幾乎一動不動地懸停以節省能量，用發光的誘餌引誘獵物。"
           }
         }
       }
@@ -820,6 +1018,12 @@
             "state" : "translated",
             "value" : "深海鮟鱇是一个包含两百多个物种的类群，几乎都以雌鱼的「钓竿」为标志——那是一根特化的鳍棘，末端顶着一颗发光的球体，悬在布满利齿的巨口之前。人们熟悉的那种球形、深色皮肤的「怪物」形象属于雌鱼；她的体型可以是雄鱼的许多倍。\n\n午夜带的深海食物稀缺，因此鮟鱇天生擅长等待而非追逐。雌鱼几乎一动不动地悬停，保存体力；富有弹性的胃和可张开的颌，让她在偶尔有猎物误闯时，能吞下几乎与自己一样大的食物。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海鮟鱇是一個包含兩百多個物種的類群，幾乎都以雌魚的「釣竿」為標誌——那是一根特化的鰭棘，末端頂著一顆發光的球體，懸在佈滿利齒的巨口之前。人們熟悉的那種球形、深色皮膚的「怪物」形象屬於雌魚；她的體型可以是雄魚的許多倍。\n\n午夜帶的深海食物稀缺，因此鮟鱇天生擅長等待而非追逐。雌魚幾乎一動不動地懸停，儲存體力；富有彈性的胃和可張開的頜，讓她在偶爾有獵物誤闖時，能吞下幾乎與自己一樣大的食物。"
+          }
         }
       }
     },
@@ -842,6 +1046,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "伏击型肉食者；能吞下几乎与自身等大的鱼类和甲壳类。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伏擊型肉食者；能吞下幾乎與自身等大的魚類和甲殼類。"
           }
         }
       }
@@ -866,6 +1076,12 @@
             "state" : "translated",
             "value" : "它们的生物荧光诱饵，由寄居在肉质球体内的共生细菌供能。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它們的生物螢光誘餌，由寄居在肉質球體內的共生細菌供能。"
+          }
         }
       }
     },
@@ -888,6 +1104,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它们生活在阳光永远无法抵达的数千米深海。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它們生活在陽光永遠無法抵達的數千米深海。"
           }
         }
       }
@@ -912,6 +1134,12 @@
             "state" : "translated",
             "value" : "在某些物种中，微小的雄鱼会永久融合到雌鱼身上，终生共用她的血液循环。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在某些物種中，微小的雄魚會永久融合到雌魚身上，終生共用她的血液迴圈。"
+          }
         }
       }
     },
@@ -935,6 +1163,12 @@
             "state" : "translated",
             "value" : "无光可及的午夜带与深渊带，通常远在 1,000 米以下。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無光可及的午夜帶與深淵帶，通常遠在 1,000 米以下。"
+          }
         }
       }
     },
@@ -954,6 +1188,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "未知"
@@ -981,6 +1221,12 @@
             "state" : "translated",
             "value" : "鮟鱇"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鮟鱇"
+          }
         }
       }
     },
@@ -1000,6 +1246,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
@@ -1027,6 +1279,12 @@
             "state" : "translated",
             "value" : "雌鱼最长约 20 厘米"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雌魚最長約 20 釐米"
+          }
         }
       }
     },
@@ -1049,6 +1307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "独居且护地盘；雄鱼会守卫自己的领域，遇到对手便张鳃威吓。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "獨居且護地盤；雄魚會守衛自己的領域，遇到對手便張鰓威嚇。"
           }
         }
       }
@@ -1074,6 +1338,12 @@
             "state" : "translated",
             "value" : "暹罗斗鱼学名 Betta splendens，以雄鱼飘逸的鱼鳍和浓郁的色彩闻名，从红色、蓝色、绿松石色到金属铜色应有尽有。雄鱼领域意识极强——两条相遇便会张开鳃盖、互相较量——这既是它俗名的由来，也让它在东南亚的斗鱼传统中有着悠久的历史。\n\n世代的选育培育出各式尾型，从宽大的半月尾到尖锐的皇冠尾，再到飘逸的面纱尾。雄鱼会用唾液包裹的气泡在水面筑起「泡巢」来安放鱼卵，大多数饲养的斗鱼可活两到四年。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暹羅鬥魚學名 Betta splendens，以雄魚飄逸的魚鰭和濃郁的色彩聞名，從紅色、藍色、綠松石色到金屬銅色應有盡有。雄魚領域意識極強——兩條相遇便會張開鰓蓋、互相較量——這既是它俗名的由來，也讓它在東南亞的鬥魚傳統中有著悠久的歷史。\n\n世代的選育培育出各式尾型，從寬大的半月尾到尖銳的皇冠尾，再到飄逸的面紗尾。雄魚會用唾液包裹的氣泡在水面築起「泡巢」來安放魚卵，大多數飼養的鬥魚可活兩到四年。"
+          }
         }
       }
     },
@@ -1096,6 +1366,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "肉食性，在水面捕食昆虫、幼虫和小型无脊椎动物。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肉食性，在水面捕食昆蟲、幼蟲和小型無脊椎動物。"
           }
         }
       }
@@ -1120,6 +1396,12 @@
             "state" : "translated",
             "value" : "斗鱼拥有迷鳃器官，能直接从水面吞入空气——这在缺氧的稻田里十分实用。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鬥魚擁有迷鰓器官，能直接從水面吞入空氣——這在缺氧的稻田裡十分實用。"
+          }
         }
       }
     },
@@ -1142,6 +1424,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "野生斗鱼生活在泰国、柬埔寨和越南的浅溪、沟渠与泛滥平原中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "野生鬥魚生活在泰國、柬埔寨和越南的淺溪、溝渠與氾濫平原中。"
           }
         }
       }
@@ -1166,6 +1454,12 @@
             "state" : "translated",
             "value" : "野生斗鱼因栖息地丧失而处于易危状态；你见到的艳丽宠物品种，都是选育出的后代。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "野生鬥魚因棲息地喪失而處於易危狀態；你見到的豔麗寵物品種，都是選育出的後代。"
+          }
         }
       }
     },
@@ -1189,6 +1483,12 @@
             "state" : "translated",
             "value" : "温暖、浅而静止的淡水——稻田、泛滥平原和缓流沟渠。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "溫暖、淺而靜止的淡水——稻田、氾濫平原和緩流溝渠。"
+          }
         }
       }
     },
@@ -1208,6 +1508,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2–4 年"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "2–4 年"
@@ -1235,6 +1541,12 @@
             "state" : "translated",
             "value" : "暹罗斗鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暹羅鬥魚"
+          }
         }
       }
     },
@@ -1257,6 +1569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "东南亚"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "東南亞"
           }
         }
       }
@@ -1281,6 +1599,12 @@
             "state" : "translated",
             "value" : "6–8 厘米"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6–8 釐米"
+          }
         }
       }
     },
@@ -1303,6 +1627,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在礁区结成松散的鱼群漫游，受惊时迅速钻入礁石缝隙。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在礁區結成鬆散的魚群漫遊，受驚時迅速鑽入礁石縫隙。"
           }
         }
       }
@@ -1328,6 +1658,12 @@
             "state" : "translated",
             "value" : "拟刺尾鲷（Paracanthurus hepatus）又称蓝倒吊、蓝唐王鱼，以深邃的宝蓝色身体、醒目的黑色「调色板」纹路和亮黄色尾鳍而一眼可辨。自从多莉这一角色让它广为人知后，它的名气更是大增。\n\n作为礁区的植食者，它扮演着重要的生态角色，抑制生长迅速的藻类，避免珊瑚礁被覆盖。蓝倒吊在人工环境下极难繁殖，因此水族箱中的个体多半仍来自野外采捕——这一压力促使爱好者与科学家着手培育出首批人工繁殖的种源。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "擬刺尾鯛（Paracanthurus hepatus）又稱藍倒吊、藍唐王魚，以深邃的寶藍色身體、醒目的黑色「調色盤」紋路和亮黃色尾鰭而一眼可辨。自從多莉這一角色讓它廣為人知後，它的名氣更是大增。\n\n作為礁區的植食者，它扮演著重要的生態角色，抑制生長迅速的藻類，避免珊瑚礁被覆蓋。藍倒吊在人工環境下極難繁殖，因此水族箱中的個體多半仍來自野外採捕——這一壓力促使愛好者與科學家著手培育出首批人工繁殖的種源。"
+          }
         }
       }
     },
@@ -1350,6 +1686,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "以植食为主，啃食礁石上的藻类，也摄食漂流的浮游生物。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以植食為主，啃食礁石上的藻類，也攝食漂流的浮游生物。"
           }
         }
       }
@@ -1374,6 +1716,12 @@
             "state" : "translated",
             "value" : "尾柄附近有一根可伸缩的硬棘，能像弹簧刀一样弹出自卫。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尾柄附近有一根可伸縮的硬棘，能像彈簧刀一樣彈出自衛。"
+          }
         }
       }
     },
@@ -1396,6 +1744,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它们成群漫游于从东非到萨摩亚的热带珊瑚礁，以藻类为食。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它們成群漫遊於從東非到薩摩亞的熱帶珊瑚礁，以藻類為食。"
           }
         }
       }
@@ -1420,6 +1774,12 @@
             "state" : "translated",
             "value" : "幼鱼通体亮黄并带蓝色点缀；著名的全蓝色只有成鱼才会出现。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幼魚通體亮黃並帶藍色點綴；著名的全藍色只有成魚才會出現。"
+          }
         }
       }
     },
@@ -1442,6 +1802,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水流通畅的清澈外礁，常悬停在礁石上方的开阔水域。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水流通暢的清澈外礁，常懸停在礁石上方的開闊水域。"
           }
         }
       }
@@ -1466,6 +1832,12 @@
             "state" : "translated",
             "value" : "最长 20 年"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長 20 年"
+          }
         }
       }
     },
@@ -1489,6 +1861,12 @@
             "state" : "translated",
             "value" : "蓝倒吊"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "藍倒吊"
+          }
         }
       }
     },
@@ -1508,6 +1886,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "印度洋—太平洋"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "印度洋—太平洋"
@@ -1535,6 +1919,12 @@
             "state" : "translated",
             "value" : "25–30 厘米"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25–30 釐米"
+          }
         }
       }
     },
@@ -1557,6 +1947,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在一朵海葵中形成小小的等级秩序，很少离开它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在一朵海葵中形成小小的等級秩序，很少離開它。"
           }
         }
       }
@@ -1582,6 +1978,12 @@
             "state" : "translated",
             "value" : "小丑鱼——也叫海葵鱼——是约三十种体型小巧、花纹醒目的礁区鱼类的统称，其中最广为人知的是被电影带火的橙白相间的公子小丑鱼。它们体质强健、活动范围小，是最容易辨认、也最适合新手的海水观赏鱼之一。\n\n它们与海葵著名的伙伴关系是真正的互利共生：海葵带刺细胞的触手为小丑鱼提供庇护，小丑鱼则驱赶啃食海葵的鱼类、清除寄生虫，并留下食物碎屑供宿主吸收。小丑鱼很少离开自己的海葵超过一米远。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小丑魚——也叫海葵魚——是約三十種體型小巧、花紋醒目的礁區魚類的統稱，其中最廣為人知的是被電影帶火的橙白相間的公子小丑魚。它們體質強健、活動範圍小，是最容易辨認、也最適合新手的海水觀賞魚之一。\n\n它們與海葵著名的夥伴關係是真正的互利共生：海葵帶刺細胞的觸手為小丑魚提供庇護，小丑魚則驅趕啃食海葵的魚類、清除寄生蟲，並留下食物碎屑供宿主吸收。小丑魚很少離開自己的海葵超過一米遠。"
+          }
         }
       }
     },
@@ -1604,6 +2006,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "杂食性；在海葵附近摄食藻类、浮游生物和小型甲壳类。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雜食性；在海葵附近攝食藻類、浮游生物和小型甲殼類。"
           }
         }
       }
@@ -1628,6 +2036,12 @@
             "state" : "translated",
             "value" : "小丑鱼皮肤表面有一层保护性黏液，让它们不惧海葵的刺细胞。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小丑魚皮膚表面有一層保護性黏液，讓它們不懼海葵的刺細胞。"
+          }
         }
       }
     },
@@ -1650,6 +2064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每条小丑鱼出生时都是雄性；必要时，群体中占优势的个体可以变为雌性。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每條小丑魚出生時都是雄性；必要時，群體中佔優勢的個體可以變為雌性。"
           }
         }
       }
@@ -1674,6 +2094,12 @@
             "state" : "translated",
             "value" : "它们成对或以小群体住在同一朵海葵中，并会凶猛地驱赶入侵者。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它們成對或以小群體住在同一朵海葵中，並會兇猛地驅趕入侵者。"
+          }
         }
       }
     },
@@ -1697,6 +2123,12 @@
             "state" : "translated",
             "value" : "温暖的浅水热带珊瑚礁与潟湖，始终与宿主海葵相伴。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "溫暖的淺水熱帶珊瑚礁與潟湖，始終與宿主海葵相伴。"
+          }
         }
       }
     },
@@ -1716,6 +2148,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6–10 年"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "6–10 年"
@@ -1743,6 +2181,12 @@
             "state" : "translated",
             "value" : "小丑鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小丑魚"
+          }
         }
       }
     },
@@ -1762,6 +2206,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "印度洋—太平洋"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "印度洋—太平洋"
@@ -1789,6 +2239,12 @@
             "state" : "translated",
             "value" : "8–11 厘米"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8–11 釐米"
+          }
         }
       }
     },
@@ -1811,6 +2267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "独居的深水掠食者，极少被人活体目击。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "獨居的深水掠食者，極少被人活體目擊。"
           }
         }
       }
@@ -1836,6 +2298,12 @@
             "state" : "translated",
             "value" : "大王乌贼（Architeuthis dux）是已知最大的无脊椎动物之一，据报道全长可达十二至十三米——不过其中大部分来自两条长长的摄食触腕。除此之外，它还有八条较短的腕，全都布满带尖锐齿环的吸盘。\n\n数百年来，人们只能从冲上岸的尸体或渔网捞起的残骸认识它，这也催生了古老的海怪传说。直到 2004 年，人类才首次在它生活的自然水深拍到活体照片，又过了数年才拍到影像——这足以说明人类对深海的了解有多么有限。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大王烏賊（Architeuthis dux）是已知最大的無脊椎動物之一，據報道全長可達十二至十三米——不過其中大部分來自兩條長長的攝食觸腕。除此之外，它還有八條較短的腕，全都佈滿帶尖銳齒環的吸盤。\n\n數百年來，人們只能從衝上岸的屍體或漁網撈起的殘骸認識它，這也催生了古老的海怪傳說。直到 2004 年，人類才首次在它生活的自然水深拍到活體照片，又過了數年才拍到影像——這足以說明人類對深海的瞭解有多麼有限。"
+          }
         }
       }
     },
@@ -1858,6 +2326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "捕食深海鱼类和其他乌贼，用两条长触腕将猎物擒获。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "捕食深海魚類和其他烏賊，用兩條長觸腕將獵物擒獲。"
           }
         }
       }
@@ -1882,6 +2356,12 @@
             "state" : "translated",
             "value" : "它们的眼睛是动物界中最大的——足有餐盘大小——用以捕捉深海中的微弱光线。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它們的眼睛是動物界中最大的——足有餐盤大小——用以捕捉深海中的微弱光線。"
+          }
         }
       }
     },
@@ -1904,6 +2384,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它们生活在全球各地的深海，极少被人类活体目击。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它們生活在全球各地的深海，極少被人類活體目擊。"
           }
         }
       }
@@ -1928,6 +2414,12 @@
             "state" : "translated",
             "value" : "抹香鲸会潜入深海捕食它们，许多鲸的身上都留有乌贼吸盘造成的环形伤疤。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "抹香鯨會潛入深海捕食它們，許多鯨的身上都留有烏賊吸盤造成的環形傷疤。"
+          }
         }
       }
     },
@@ -1950,6 +2442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海开阔水域，多在大陆坡沿线 300–1,000 米深处。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海開闊水域，多在大陸坡沿線 300–1,000 米深處。"
           }
         }
       }
@@ -1974,6 +2472,12 @@
             "state" : "translated",
             "value" : "约 5 年"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約 5 年"
+          }
         }
       }
     },
@@ -1997,6 +2501,12 @@
             "state" : "translated",
             "value" : "大王乌贼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大王烏賊"
+          }
         }
       }
     },
@@ -2016,6 +2526,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
@@ -2043,6 +2559,12 @@
             "state" : "translated",
             "value" : "最长约 13 米"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長約 13 米"
+          }
         }
       }
     },
@@ -2065,6 +2587,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "性情温和、喜群居；在缸底觅食，成群饲养时状态最好。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "性情溫和、喜群居；在缸底覓食，成群飼養時狀態最好。"
           }
         }
       }
@@ -2090,6 +2618,12 @@
             "state" : "translated",
             "value" : "金鱼是最早被人类驯化的鱼类之一，一千多年来在中国由体色暗淡的野生鲫鱼选育而来。数百年的育种造就了几十个观赏品系——从体型流畅的草金鱼、彗星金鱼，到风格夸张的文种金鱼，如文鱼、荷兰狮头和水泡眼，各有其独特的鳍型、体态与体色。\n\n它们出奇地强健长寿：照料得当的金鱼可活 10 到 15 年，池养个体有时能活上数十年、长到 30 厘米以上。尽管有着「鱼缸金鱼」的刻板印象，它们其实是活泼的社会性动物，需要宽敞、过滤良好的水体，而且相对体型来说排泄量惊人。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金魚是最早被人類馴化的魚類之一，一千多年來在中國由體色暗淡的野生鯽魚選育而來。數百年的育種造就了幾十個觀賞品系——從體型流暢的草金魚、彗星金魚，到風格誇張的文種金魚，如文魚、荷蘭獅頭和水泡眼，各有其獨特的鰭型、體態與體色。\n\n它們出奇地強健長壽：照料得當的金魚可活 10 到 15 年，池養個體有時能活上數十年、長到 30 釐米以上。儘管有著「魚缸金魚」的刻板印象，它們其實是活潑的社會性動物，需要寬敞、過濾良好的水體，而且相對體型來說排洩量驚人。"
+          }
         }
       }
     },
@@ -2112,6 +2646,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "杂食性摄食者，吃水草、藻类、昆虫、小型甲壳类和有机碎屑。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雜食性攝食者，吃水草、藻類、昆蟲、小型甲殼類和有機碎屑。"
           }
         }
       }
@@ -2136,6 +2676,12 @@
             "state" : "translated",
             "value" : "金鱼能凭视觉认出主人，还能被训练穿过圈环。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金魚能憑視覺認出主人，還能被訓練穿過圈環。"
+          }
         }
       }
     },
@@ -2158,6 +2704,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "原产于东亚缓流的河流与池塘，自唐代起就被人们当作宠物饲养。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原產於東亞緩流的河流與池塘，自唐代起就被人們當作寵物飼養。"
           }
         }
       }
@@ -2182,6 +2734,12 @@
             "state" : "translated",
             "value" : "金鱼的记忆能持续数月，而不是三秒——这个古老的传言早已被反复推翻。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金魚的記憶能持續數月，而不是三秒——這個古老的傳言早已被反覆推翻。"
+          }
         }
       }
     },
@@ -2205,6 +2763,12 @@
             "state" : "translated",
             "value" : "平静缓流的淡水——池塘、湖泊，以及水草丛生的迟缓河流。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平靜緩流的淡水——池塘、湖泊，以及水草叢生的遲緩河流。"
+          }
         }
       }
     },
@@ -2224,6 +2788,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10–15 年"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "10–15 年"
@@ -2251,6 +2821,12 @@
             "state" : "translated",
             "value" : "金鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金魚"
+          }
         }
       }
     },
@@ -2273,6 +2849,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "东亚"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "東亞"
           }
         }
       }
@@ -2297,6 +2879,12 @@
             "state" : "translated",
             "value" : "15–30 厘米"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15–30 釐米"
+          }
         }
       }
     },
@@ -2319,6 +2907,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "行动缓慢、独来独往的深海漂流者，几乎从未被活体目击。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行動緩慢、獨來獨往的深海漂流者，幾乎從未被活體目擊。"
           }
         }
       }
@@ -2344,6 +2938,12 @@
             "state" : "translated",
             "value" : "宽咽鱼，又称「鹈鹕鳗」（Eurypharynx pelecanoides），是深海中最奇特的居民之一——它身体的大部分是一条细长如鞭的躯干，拖在一个被巨大、松弛、气球般大口主宰的头部之后。相比之下，它的眼睛极小，只能捕捉微弱的光影，而无法形成清晰的图像。\n\n虽然那张大口看上去是为吞食巨兽而生，宽咽鱼其实主要吃小型甲壳类等细小猎物，牙齿也相应地很小。人们极少遇见活体；关于它的几乎一切认识，都来自深海拖网捞起的个体和深潜相机的少数偶遇。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寬咽魚，又稱「鵜鶘鰻」（Eurypharynx pelecanoides），是深海中最奇特的居民之一——它身體的大部分是一條細長如鞭的軀幹，拖在一個被巨大、鬆弛、氣球般大口主宰的頭部之後。相比之下，它的眼睛極小，只能捕捉微弱的光影，而無法形成清晰的影像。\n\n雖然那張大口看上去是為吞食巨獸而生，寬咽魚其實主要吃小型甲殼類等細小獵物，牙齒也相應地很小。人們極少遇見活體；關於它的幾乎一切認識，都來自深海拖網撈起的個體和深潛相機的少數偶遇。"
+          }
         }
       }
     },
@@ -2366,6 +2966,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在黑暗中摄食遇到的小型甲壳类、鱼类和乌贼。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在黑暗中攝食遇到的小型甲殼類、魚類和烏賊。"
           }
         }
       }
@@ -2390,6 +2996,12 @@
             "state" : "translated",
             "value" : "它的颌能像鹈鹕的喙一样张开脱位，一口吞下比自己大得多的猎物。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的頜能像鵜鶘的喙一樣張開脫位，一口吞下比自己大得多的獵物。"
+          }
         }
       }
     },
@@ -2412,6 +3024,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它滑行于各大洋的深海带与深渊带，远在阳光所及之下。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它滑行於各大洋的深海帶與深淵帶，遠在陽光所及之下。"
           }
         }
       }
@@ -2436,6 +3054,12 @@
             "state" : "translated",
             "value" : "细长如鞭的尾部末端带有发光器官，能引诱好奇的猎物自投罗网。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "細長如鞭的尾部末端帶有發光器官，能引誘好奇的獵物自投羅網。"
+          }
         }
       }
     },
@@ -2459,6 +3083,12 @@
             "state" : "translated",
             "value" : "无光的深海开阔水域，大约在 500–3,000 米深处。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無光的深海開闊水域，大約在 500–3,000 米深處。"
+          }
         }
       }
     },
@@ -2478,6 +3108,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "未知"
@@ -2505,6 +3141,12 @@
             "state" : "translated",
             "value" : "宽咽鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寬咽魚"
+          }
         }
       }
     },
@@ -2524,6 +3166,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
@@ -2551,6 +3199,12 @@
             "state" : "translated",
             "value" : "最长约 80 厘米"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長約 80 釐米"
+          }
         }
       }
     },
@@ -2573,6 +3227,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "活泼、群居的鱼类；雄鱼不断向雌鱼展示自己的鱼鳍。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活潑、群居的魚類；雄魚不斷向雌魚展示自己的魚鰭。"
           }
         }
       }
@@ -2598,6 +3258,12 @@
             "state" : "translated",
             "value" : "孔雀鱼（Poecilia reticulata）是世界上最受欢迎、饲养最广的观赏鱼之一，因体型小巧、性情温和、花色变化无穷而备受喜爱。雄鱼是当之无愧的主角——体长不过几厘米，却布满虹彩斑点，拖着色彩斑斓的尾鳍；雌鱼则体型更大、朴素得多。\n\n孔雀鱼繁殖力惊人，因而得了「百万鱼」的外号；强健的体质让它们能适应很宽的水温和水质范围。也正是这份耐受力，让它们成为生物课堂上的常客，并被用于蚊虫防治——人们引入它们来吃掉孑孓。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "孔雀魚（Poecilia reticulata）是世界上最受歡迎、飼養最廣的觀賞魚之一，因體型小巧、性情溫和、花色變化無窮而備受喜愛。雄魚是當之無愧的主角——體長不過幾釐米，卻佈滿虹彩斑點，拖著色彩斑斕的尾鰭；雌魚則體型更大、樸素得多。\n\n孔雀魚繁殖力驚人，因而得了「百萬魚」的外號；強健的體質讓它們能適應很寬的水溫和水質範圍。也正是這份耐受力，讓它們成為生物課堂上的常客，並被用於蚊蟲防治——人們引入它們來吃掉孑孓。"
+          }
         }
       }
     },
@@ -2620,6 +3286,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "杂食性；摄食藻类、微小的无脊椎动物和蚊子幼虫。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雜食性；攝食藻類、微小的無脊椎動物和蚊子幼蟲。"
           }
         }
       }
@@ -2644,6 +3316,12 @@
             "state" : "translated",
             "value" : "孔雀鱼直接产下幼鱼而非产卵——这在小型淡水鱼中相当少见。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "孔雀魚直接產下幼魚而非產卵——這在小型淡水魚中相當少見。"
+          }
         }
       }
     },
@@ -2666,6 +3344,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "原产于特立尼达和圭亚那地区的溪流，如今除南极洲外的每个大洲都有野外族群。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原產於特立尼達和蓋亞那地區的溪流，如今除南極洲外的每個大洲都有野外族群。"
           }
         }
       }
@@ -2690,6 +3374,12 @@
             "state" : "translated",
             "value" : "不同族群会依当地掠食者演化出不同体色——掠食者越少，颜色越鲜艳。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不同族群會依當地掠食者演化出不同體色——掠食者越少，顏色越鮮豔。"
+          }
         }
       }
     },
@@ -2713,6 +3403,12 @@
             "state" : "translated",
             "value" : "温暖的淡水与半咸水溪流、池塘和沟渠，通常靠近水面。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "溫暖的淡水與半鹹水溪流、池塘和溝渠，通常靠近水面。"
+          }
         }
       }
     },
@@ -2732,6 +3428,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–3 年"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1–3 年"
@@ -2759,6 +3461,12 @@
             "state" : "translated",
             "value" : "孔雀鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "孔雀魚"
+          }
         }
       }
     },
@@ -2778,6 +3486,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "南美洲"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "南美洲"
@@ -2805,6 +3519,12 @@
             "state" : "translated",
             "value" : "3–6 厘米"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3–6 釐米"
+          }
         }
       }
     },
@@ -2827,6 +3547,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "随洋流被动漂流，摆动伞体主要是为了停留在近水面处。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨洋流被動漂流，擺動傘體主要是為了停留在近水面處。"
           }
         }
       }
@@ -2852,6 +3578,12 @@
             "state" : "translated",
             "value" : "海月水母（海月水母属 Aurelia）就是大多数人脑海中那种苍白的碟形水母——几乎透明，透过伞顶可以看到四个淡粉色的马蹄形环。那些环是它的生殖腺，隔着薄如活水的组织清晰可见。\n\n它以伞面上一层黏液捕捉浮游生物和微小动物，再把猎物送进口中；其刺细胞的毒性太弱，触碰人类皮肤最多只有轻微刺痛感。海月水母要先经历固着的螅状体阶段，才会变成自由游动的成体；条件适宜时，它们会聚集成数以百万计的「水母潮」。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海月水母（海月水母屬 Aurelia）就是大多數人腦海中那種蒼白的碟形水母——幾乎透明，透過傘頂可以看到四個淡粉色的馬蹄形環。那些環是它的生殖腺，隔著薄如活水的組織清晰可見。\n\n它以傘面上一層黏液捕捉浮游生物和微小動物，再把獵物送進口中；其刺細胞的毒性太弱，觸碰人類皮膚最多隻有輕微刺痛感。海月水母要先經歷固著的螅狀體階段，才會變成自由遊動的成體；條件適宜時，它們會聚整合數以百萬計的「水母潮」。"
+          }
         }
       }
     },
@@ -2874,6 +3606,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "滤食性，以黏液捕捉浮游生物、鱼卵和微小的无脊椎动物。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "濾食性，以黏液捕捉浮游生物、魚卵和微小的無脊椎動物。"
           }
         }
       }
@@ -2898,6 +3636,12 @@
             "state" : "translated",
             "value" : "水母 95% 以上是水，没有大脑、心脏和骨骼。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水母 95% 以上是水，沒有大腦、心臟和骨骼。"
+          }
         }
       }
     },
@@ -2920,6 +3664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它们漂流于世界各地的沿海水域，靠伞体缓慢收缩前进。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它們漂流於世界各地的沿海水域，靠傘體緩慢收縮前進。"
           }
         }
       }
@@ -2944,6 +3694,12 @@
             "state" : "translated",
             "value" : "一种近缘物种灯塔水母（Turritopsis dohrnii）能把生命周期倒回幼体阶段——近乎生物学意义上的永生。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一種近緣物種燈塔水母（Turritopsis dohrnii）能把生命週期倒回幼體階段——近乎生物學意義上的永生。"
+          }
         }
       }
     },
@@ -2966,6 +3722,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "平静的沿海水域、海湾和港湾，在近水面处漂流。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平靜的沿海水域、海灣和港灣，在近水面處漂流。"
           }
         }
       }
@@ -2990,6 +3752,12 @@
             "state" : "translated",
             "value" : "约 1 年"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約 1 年"
+          }
         }
       }
     },
@@ -3009,6 +3777,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海月水母"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "海月水母"
@@ -3036,6 +3810,12 @@
             "state" : "translated",
             "value" : "沿海海域"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沿海海域"
+          }
         }
       }
     },
@@ -3059,6 +3839,12 @@
             "state" : "translated",
             "value" : "伞径 25–40 厘米"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傘徑 25–40 釐米"
+          }
         }
       }
     },
@@ -3081,6 +3867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "独居、好奇且夜行；靠伪装和巢穴保护自己。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "獨居、好奇且夜行；靠偽裝和巢穴保護自己。"
           }
         }
       }
@@ -3106,6 +3898,12 @@
             "state" : "translated",
             "value" : "章鱼约有三百个物种，是头足类中最负盛名的一支。由于没有内骨骼，章鱼能把整个柔软的身体挤过任何容得下它鹦鹉喙状口器的缝隙——那是它身上唯一坚硬的部分。\n\n它们也是无与伦比的变装大师：充满色素的色素细胞叠加在反光细胞之上，让章鱼能在几分之一秒内改变体色，甚至改变皮肤质感，从而在岩石、沙地或珊瑚礁上凭空消失。章鱼大部分神经元位于腕足而非大脑中，因此每条腕都能在相当程度上独立地品尝、触摸和反应。\n\n多数物种寿命短暂，只能活一到两年，繁殖后不久便会死去。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "章魚約有三百個物種，是頭足類中最負盛名的一支。由於沒有內骨骼，章魚能把整個柔軟的身體擠過任何容得下它鸚鵡喙狀口器的縫隙——那是它身上唯一堅硬的部分。\n\n它們也是無與倫比的變裝大師：充滿色素的色素細胞疊加在反光細胞之上，讓章魚能在幾分之一秒內改變體色，甚至改變皮膚質感，從而在岩石、沙地或珊瑚礁上憑空消失。章魚大部分神經元位於腕足而非大腦中，因此每條腕都能在相當程度上獨立地品嚐、觸控和反應。\n\n多數物種壽命短暫，只能活一到兩年，繁殖後不久便會死去。"
+          }
         }
       }
     },
@@ -3128,6 +3926,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "肉食性猎手，捕食螃蟹、蛤蜊等贝类，用撬或钻的方式打开它们。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肉食性獵手，捕食螃蟹、蛤蜊等貝類，用撬或鑽的方式開啟它們。"
           }
         }
       }
@@ -3152,6 +3956,12 @@
             "state" : "translated",
             "value" : "章鱼能解谜、拧开罐子，还会把椰子壳当作可携带的庇护所来使用。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "章魚能解謎、擰開罐子，還會把椰子殼當作可攜帶的庇護所來使用。"
+          }
         }
       }
     },
@@ -3174,6 +3984,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它们在全球的岩礁中筑巢，黄昏时分外出捕食螃蟹和蛤蜊。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它們在全球的岩礁中築巢，黃昏時分外出捕食螃蟹和蛤蜊。"
           }
         }
       }
@@ -3198,6 +4014,12 @@
             "state" : "translated",
             "value" : "三颗心脏中有两颗把血液泵向鳃部；第三颗在它们游泳时会停止跳动。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "三顆心臟中有兩顆把血液泵向鰓部；第三顆在它們游泳時會停止跳動。"
+          }
         }
       }
     },
@@ -3221,6 +4043,12 @@
             "state" : "translated",
             "value" : "从潮池到深海的岩礁、缝隙与海床，栖身于巢穴之中。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從潮池到深海的岩礁、縫隙與海床，棲身於巢穴之中。"
+          }
         }
       }
     },
@@ -3240,6 +4068,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–2 年"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1–2 年"
@@ -3267,6 +4101,12 @@
             "state" : "translated",
             "value" : "章鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "章魚"
+          }
         }
       }
     },
@@ -3286,6 +4126,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全球"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "全球"
@@ -3313,6 +4159,12 @@
             "state" : "translated",
             "value" : "最长约 1 米"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長約 1 米"
+          }
         }
       }
     },
@@ -3335,6 +4187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "行动缓慢、独来独往；许多物种会结成长期的一夫一妻伴侣。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行動緩慢、獨來獨往；許多物種會結成長期的一夫一妻伴侶。"
           }
         }
       }
@@ -3360,6 +4218,12 @@
             "state" : "translated",
             "value" : "海马（海马属 Hippocampus）是海洋中最不寻常的鱼类之一——它们直立游动，靠快速振动的背鳍推进，用头后方的小胸鳍掌握方向。海马约有四十六个物种，大的有手掌那么长，小的比指甲还小。\n\n它们是耐心的伏击猎手，用长长的管状吻部把小虾和浮游生物吸入口中，还会发出清脆可闻的「咔哒」声。许多物种会结成长期伴侣，每天清晨用缓慢的求偶舞向伴侣问好。由于游动缓慢、伪装能力有限，海马容易受到栖息地丧失，以及为传统医药和观赏品交易而遭采捕的威胁。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海馬（海馬屬 Hippocampus）是海洋中最不尋常的魚類之一——它們直立遊動，靠快速振動的背鰭推進，用頭後方的小胸鰭掌握方向。海馬約有四十六個物種，大的有手掌那麼長，小的比指甲還小。\n\n它們是耐心的伏擊獵手，用長長的管狀吻部把小蝦和浮游生物吸入口中，還會發出清脆可聞的「咔噠」聲。許多物種會結成長期伴侶，每天清晨用緩慢的求偶舞向伴侶問好。由於遊動緩慢、偽裝能力有限，海馬容易受到棲息地喪失，以及為傳統醫藥和觀賞品交易而遭採捕的威脅。"
+          }
         }
       }
     },
@@ -3382,6 +4246,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "肉食性；用管状吻部吸食小虾和浮游生物。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肉食性；用管狀吻部吸食小蝦和浮游生物。"
           }
         }
       }
@@ -3406,6 +4276,12 @@
             "state" : "translated",
             "value" : "海马是唯一由雄性怀卵的动物——幼体在父亲的育儿袋中孵化。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海馬是唯一由雄性懷卵的動物——幼體在父親的育兒袋中孵化。"
+          }
         }
       }
     },
@@ -3428,6 +4304,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它们的双眼可以独立转动，因此能同时朝两个方向搜寻猎物与掠食者。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它們的雙眼可以獨立轉動，因此能同時朝兩個方向搜尋獵物與掠食者。"
           }
         }
       }
@@ -3452,6 +4334,12 @@
             "state" : "translated",
             "value" : "它们没有鳞片——取而代之的是皮下环状排列的骨板，抵御它们漂流其中的水流。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它們沒有鱗片——取而代之的是皮下環狀排列的骨板，抵禦它們漂流其中的水流。"
+          }
         }
       }
     },
@@ -3475,6 +4363,12 @@
             "state" : "translated",
             "value" : "浅水海草床、红树林和珊瑚礁，可用尾巴缠绕附着。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淺水海草床、紅樹林和珊瑚礁，可用尾巴纏繞附著。"
+          }
         }
       }
     },
@@ -3494,6 +4388,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–5 年"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1–5 年"
@@ -3521,6 +4421,12 @@
             "state" : "translated",
             "value" : "海马"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海馬"
+          }
         }
       }
     },
@@ -3543,6 +4449,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "温暖海岸"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "溫暖海岸"
           }
         }
       }
@@ -3567,6 +4479,12 @@
             "state" : "translated",
             "value" : "2–35 厘米"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2–35 釐米"
+          }
         }
       }
     },
@@ -3589,6 +4507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "行踪隐秘、多在夜间活动；对裸胸鳝而言性情格外温和。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "行蹤隱秘、多在夜間活動；對裸胸鱔而言性情格外溫和。"
           }
         }
       }
@@ -3614,6 +4538,12 @@
             "state" : "translated",
             "value" : "雪花斑裸胸鳝（Echidna nebulosa）是一种体型较小、相对温和的鳗类，身上布满乳白与黑色相间的花纹，也因此成为少数常见于家庭水族箱的裸胸鳝之一。它体长通常不足一米，白天躲在礁石缝隙中，主要在夜间出没。\n\n由于视力不佳，它主要靠嗅觉捕猎，把头探入礁石之间搜寻食物。让裸胸鳝显得凶恶的那副「张口」姿态，其实多半只是在呼吸——它靠反复张合上下颌把水泵过鳃部，而非威吓周围的任何东西。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雪花斑裸胸鱔（Echidna nebulosa）是一種體型較小、相對溫和的鰻類，身上佈滿乳白與黑色相間的花紋，也因此成為少數常見於家庭水族箱的裸胸鱔之一。它體長通常不足一米，白天躲在礁石縫隙中，主要在夜間出沒。\n\n由於視力不佳，它主要靠嗅覺捕獵，把頭探入礁石之間搜尋食物。讓裸胸鱔顯得兇惡的那副「張口」姿態，其實多半隻是在呼吸——它靠反覆張合上下頜把水泵過鰓部，而非威嚇周圍的任何東西。"
+          }
         }
       }
     },
@@ -3636,6 +4566,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用钝圆的牙齿压碎螃蟹、虾类等带硬壳的猎物。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用鈍圓的牙齒壓碎螃蟹、蝦類等帶硬殼的獵物。"
           }
         }
       }
@@ -3660,6 +4596,12 @@
             "state" : "translated",
             "value" : "它们叶片状的柳叶鳗幼体，可在大洋洋流中漂流数月，然后才定居到珊瑚礁上。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它們葉片狀的柳葉鰻幼體，可在大洋洋流中漂流數月，然後才定居到珊瑚礁上。"
+          }
         }
       }
     },
@@ -3682,6 +4624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "与许多裸胸鳝不同，雪花斑裸胸鳝专攻硬壳猎物——钝牙让它们得以捕食螃蟹、虾和小型软体动物。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與許多裸胸鱔不同，雪花斑裸胸鱔專攻硬殼獵物——鈍牙讓它們得以捕食螃蟹、蝦和小型軟體動物。"
           }
         }
       }
@@ -3706,6 +4654,12 @@
             "state" : "translated",
             "value" : "裸胸鳝的咽喉内还有第二副颌，会向前弹出把猎物拖入体内——这是鱼类中最不寻常的摄食机制之一。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "裸胸鱔的咽喉內還有第二副頜，會向前彈出把獵物拖入體內——這是魚類中最不尋常的攝食機制之一。"
+          }
         }
       }
     },
@@ -3728,6 +4682,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "浅水礁坪、碎石区和潮池，白天躲在缝隙中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淺水礁坪、碎石區和潮池，白天躲在縫隙中。"
           }
         }
       }
@@ -3752,6 +4712,12 @@
             "state" : "translated",
             "value" : "最长 15 年"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長 15 年"
+          }
         }
       }
     },
@@ -3775,6 +4741,12 @@
             "state" : "translated",
             "value" : "雪花斑裸胸鳝"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雪花斑裸胸鱔"
+          }
         }
       }
     },
@@ -3794,6 +4766,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "印度洋—太平洋"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "印度洋—太平洋"
@@ -3821,6 +4799,12 @@
             "state" : "translated",
             "value" : "50–75 厘米"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50–75 釐米"
+          }
         }
       }
     },
@@ -3843,6 +4827,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "独居的伏击掠食者，每天在数百米的水深之间上下迁移。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "獨居的伏擊掠食者，每天在數百米的水深之間上下遷移。"
           }
         }
       }
@@ -3868,6 +4858,12 @@
             "state" : "translated",
             "value" : "尽管长着一副噩梦般的面孔，蝰鱼（蝰鱼属 Chauliodus）其实是一种细长的动物，体长仅约三十厘米。大约九个物种巡游于深海，凭超大的獠牙和背鳍那根细长拖曳的第一鳍条一眼可辨。\n\n和许多深海猎手一样，它每天上下通勤：夜幕掩护下上升到食物更丰富的表层水域，白天再沉回黑暗之中。它头后方的一节脊椎特化成了内置的减震器，在这条鱼猛冲、用獠牙刺穿快速游动的猎物时缓冲冲击。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儘管長著一副噩夢般的面孔，蝰魚（蝰魚屬 Chauliodus）其實是一種細長的動物，體長僅約三十釐米。大約九個物種巡遊於深海，憑超大的獠牙和背鰭那根細長拖曳的第一鰭條一眼可辨。\n\n和許多深海獵手一樣，它每天上下通勤：夜幕掩護下上升到食物更豐富的表層水域，白天再沉回黑暗之中。它頭後方的一節脊椎特化成了內建的減震器，在這條魚猛衝、用獠牙刺穿快速遊動的獵物時緩衝衝擊。"
+          }
         }
       }
     },
@@ -3890,6 +4886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "肉食性，用超大的獠牙刺穿鱼类和甲壳类。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肉食性，用超大的獠牙刺穿魚類和甲殼類。"
           }
         }
       }
@@ -3914,6 +4916,12 @@
             "state" : "translated",
             "value" : "它下颌的獠牙长到会弯过眼睛——蝰鱼吞食猎物时，会把整个头骨向后翻转，把嘴张到最大。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它下頜的獠牙長到會彎過眼睛——蝰魚吞食獵物時，會把整個頭骨向後翻轉，把嘴張到最大。"
+          }
         }
       }
     },
@@ -3936,6 +4944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "长长的背鳍棘末端有一个发光器，像钓饵一样悬在头顶，吸引好奇的猎物靠近。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長長的背鰭棘末端有一個發光器，像釣餌一樣懸在頭頂，吸引好奇的獵物靠近。"
           }
         }
       }
@@ -3960,6 +4974,12 @@
             "state" : "translated",
             "value" : "腹部成排的小型发光器能把身体轮廓融入上方的微光之中——这是一种叫做「反照明」的深海把戏。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "腹部成排的小型發光器能把身體輪廓融入上方的微光之中——這是一種叫做「反照明」的深海把戲。"
+          }
         }
       }
     },
@@ -3983,6 +5003,12 @@
             "state" : "translated",
             "value" : "白天位于深海开阔水域，夜间上升到近表层觅食。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "白天位於深海開闊水域，夜間上升到近表層覓食。"
+          }
         }
       }
     },
@@ -4002,6 +5028,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "未知"
@@ -4029,6 +5061,12 @@
             "state" : "translated",
             "value" : "蝰鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蝰魚"
+          }
         }
       }
     },
@@ -4048,6 +5086,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
@@ -4075,6 +5119,12 @@
             "state" : "translated",
             "value" : "约 30 厘米"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約 30 釐米"
+          }
         }
       }
     },
@@ -4098,6 +5148,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "物种百科"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "物種百科"
           }
         }
       }

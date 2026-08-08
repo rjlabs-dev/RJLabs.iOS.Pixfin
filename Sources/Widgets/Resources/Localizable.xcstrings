@@ -21,6 +21,12 @@
             "state" : "translated",
             "value" : "鱼缸完成！"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚缸完成！"
+          }
         }
       }
     },
@@ -40,6 +46,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 天"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "第 %lld 天"
@@ -67,6 +79,12 @@
             "state" : "translated",
             "value" : "第 %1$lld 天 · %2$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %1$lld 天 · %2$@"
+          }
         }
       }
     },
@@ -89,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一览你的水族箱与今日进度。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一覽你的水族箱與今日進度。"
           }
         }
       }
@@ -113,6 +137,12 @@
             "state" : "translated",
             "value" : "Pixfin 鱼缸"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 魚缸"
+          }
         }
       }
     },
@@ -135,6 +165,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开始新鱼缸"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始新魚缸"
           }
         }
       }

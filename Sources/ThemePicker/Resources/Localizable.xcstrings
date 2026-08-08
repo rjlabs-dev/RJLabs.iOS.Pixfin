@@ -22,6 +22,12 @@
             "state" : "translated",
             "value" : "点点微光，照亮深渊中的路径。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點點微光，照亮深淵中的路徑。"
+          }
         }
       }
     },
@@ -45,6 +51,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "生物荧光漂流"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生物螢光漂流"
           }
         }
       }
@@ -70,6 +82,12 @@
             "state" : "translated",
             "value" : "穿过弱光层，沉入深海。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "穿過弱光層，沉入深海。"
+          }
         }
       }
     },
@@ -93,6 +111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海下潜"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海下潛"
           }
         }
       }
@@ -118,6 +142,12 @@
             "state" : "translated",
             "value" : "随着进度条填满，顺流轻轻漂去。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨著進度條填滿，順流輕輕漂去。"
+          }
         }
       }
     },
@@ -138,6 +168,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水漂流"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "淡水漂流"
@@ -166,6 +202,12 @@
             "state" : "translated",
             "value" : "苍白的雪花，在寂静的深海中缓缓飘落。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蒼白的雪花，在寂靜的深海中緩緩飄落。"
+          }
         }
       }
     },
@@ -186,6 +228,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海洋雪"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "海洋雪"
@@ -214,6 +262,12 @@
             "state" : "translated",
             "value" : "银色月光洒在水面，漫游月夜下的珊瑚礁。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "銀色月光灑在水面，漫遊月夜下的珊瑚礁。"
+          }
         }
       }
     },
@@ -234,6 +288,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "月光珊瑚礁"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "月光珊瑚礁"
@@ -262,6 +322,12 @@
             "state" : "translated",
             "value" : "平静的水面，飘浮的花粉与斑驳的光影。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平靜的水面，飄浮的花粉與斑駁的光影。"
+          }
         }
       }
     },
@@ -285,6 +351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "静谧池塘"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "靜謐池塘"
           }
         }
       }
@@ -310,6 +382,12 @@
             "state" : "translated",
             "value" : "黄昏时分，暖光洒满珊瑚礁。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "黃昏時分，暖光灑滿珊瑚礁。"
+          }
         }
       }
     },
@@ -330,6 +408,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日落珊瑚礁"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "日落珊瑚礁"
@@ -358,6 +442,12 @@
             "state" : "translated",
             "value" : "巡游珊瑚礁，身后拖着一串气泡。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "巡遊珊瑚礁，身後拖著一串氣泡。"
+          }
         }
       }
     },
@@ -381,6 +471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "热带珊瑚礁畅游"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "熱帶珊瑚礁暢遊"
           }
         }
       }
@@ -406,6 +502,12 @@
             "state" : "translated",
             "value" : "继续"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續"
+          }
         }
       }
     },
@@ -429,6 +531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "订阅即可解锁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂閱即可解鎖"
           }
         }
       }
@@ -454,6 +562,12 @@
             "state" : "translated",
             "value" : "选择你的伙伴将要畅游的场景。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇你的夥伴將要暢遊的場景。"
+          }
         }
       }
     },
@@ -477,6 +591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择场景"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇場景"
           }
         }
       }
@@ -502,6 +622,12 @@
             "state" : "translated",
             "value" : "开始鱼缸"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始魚缸"
+          }
         }
       }
     },
@@ -525,6 +651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "继续"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續"
           }
         }
       }
@@ -550,6 +682,12 @@
             "state" : "translated",
             "value" : "继续"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續"
+          }
         }
       }
     },
@@ -573,6 +711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "订阅即可解锁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂閱即可解鎖"
           }
         }
       }
@@ -598,6 +742,12 @@
             "state" : "translated",
             "value" : "给你的伙伴起个名字"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給你的夥伴起個名字"
+          }
         }
       }
     },
@@ -621,6 +771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "给你的新伙伴起个名字。在鱼缸完成之前，你随时可以改名。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給你的新夥伴起個名字。在魚缸完成之前，你隨時可以改名。"
           }
         }
       }
@@ -646,6 +802,12 @@
             "state" : "translated",
             "value" : "给伙伴起名"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給夥伴起名"
+          }
         }
       }
     },
@@ -669,6 +831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择将在你鱼缸中担任主角的海洋生物。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇將在你魚缸中擔任主角的海洋生物。"
           }
         }
       }
@@ -694,6 +862,12 @@
             "state" : "translated",
             "value" : "选择伙伴"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇夥伴"
+          }
         }
       }
     },
@@ -718,6 +892,12 @@
             "state" : "translated",
             "value" : "为下一个鱼缸挑选一个主题。每次开始新鱼缸时都可以更换。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為下一個魚缸挑選一個主題。每次開始新魚缸時都可以更換。"
+          }
         }
       }
     },
@@ -738,6 +918,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
@@ -766,6 +952,12 @@
             "state" : "translated",
             "value" : "生物荧光的奇特居民——鮟鱇、水母、大王乌贼等"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生物螢光的奇特居民——鮟鱇、水母、大王烏賊等"
+          }
         }
       }
     },
@@ -786,6 +978,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "淡水"
@@ -814,6 +1012,12 @@
             "state" : "translated",
             "value" : "平静河流中的鱼——金鱼、斗鱼、孔雀鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平靜河流中的魚——金魚、鬥魚、孔雀魚"
+          }
         }
       }
     },
@@ -837,6 +1041,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "热带珊瑚礁"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "熱帶珊瑚礁"
           }
         }
       }
@@ -862,6 +1072,12 @@
             "state" : "translated",
             "value" : "缤纷的礁石生命——小丑鱼、章鱼、海马等"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繽紛的礁石生命——小丑魚、章魚、海馬等"
+          }
         }
       }
     },
@@ -885,6 +1101,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择主题"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇主題"
           }
         }
       }

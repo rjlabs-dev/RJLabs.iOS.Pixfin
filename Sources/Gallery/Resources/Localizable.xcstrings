@@ -22,6 +22,12 @@
             "state" : "translated",
             "value" : "查看 Pixfin 中的每一种鱼、章鱼、水母和海马。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢視 Pixfin 中的每一種魚、章魚、水母和海馬。"
+          }
         }
       }
     },
@@ -45,6 +51,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "浏览全部物种"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "瀏覽全部物種"
           }
         }
       }
@@ -70,6 +82,12 @@
             "state" : "translated",
             "value" : "分享图鉴"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享圖鑑"
+          }
         }
       }
     },
@@ -90,6 +108,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "分享"
@@ -118,6 +142,12 @@
             "state" : "translated",
             "value" : "%1$@ · %2$lld 天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld 天"
+          }
         }
       }
     },
@@ -142,6 +172,12 @@
             "state" : "translated",
             "value" : "继续走路、继续喝水——你的第一位伙伴正在成长。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續走路、繼續喝水——你的第一位夥伴正在成長。"
+          }
         }
       }
     },
@@ -162,6 +198,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的珊瑚礁正在等待"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的珊瑚礁正在等待"
@@ -190,6 +232,12 @@
             "state" : "translated",
             "value" : "峰值 · 第 %lld 天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "峰值 · 第 %lld 天"
+          }
         }
       }
     },
@@ -213,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "步数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步數"
           }
         }
       }
@@ -238,6 +292,12 @@
             "state" : "translated",
             "value" : "鱼缸详情"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚缸詳情"
+          }
         }
       }
     },
@@ -262,6 +322,12 @@
             "state" : "translated",
             "value" : "饮水"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "飲水"
+          }
         }
       }
     },
@@ -282,6 +348,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "分享"
@@ -310,6 +382,12 @@
             "state" : "translated",
             "value" : "%1$@ · 阶段 %2$lld / %3$lld"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 階段 %2$lld / %3$lld"
+          }
         }
       }
     },
@@ -333,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "成长阶段"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成長階段"
           }
         }
       }
@@ -358,6 +442,12 @@
             "state" : "translated",
             "value" : "天数"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天數"
+          }
         }
       }
     },
@@ -381,6 +471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "步数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步數"
           }
         }
       }
@@ -406,6 +502,12 @@
             "state" : "translated",
             "value" : "饮水次数"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "飲水次數"
+          }
         }
       }
     },
@@ -429,6 +531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "点按即可保留完整图鉴。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下即可保留完整圖鑑。"
           }
         }
       }
@@ -454,6 +562,12 @@
             "state" : "translated",
             "value" : "订阅以保留"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂閱以保留"
+          }
         }
       }
     },
@@ -477,6 +591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已养育伙伴"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已養育夥伴"
           }
         }
       }
@@ -502,6 +622,12 @@
             "state" : "translated",
             "value" : "活跃天数"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活躍天數"
+          }
         }
       }
     },
@@ -525,6 +651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "步数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步數"
           }
         }
       }
@@ -550,6 +682,12 @@
             "state" : "translated",
             "value" : "饮水次数"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "飲水次數"
+          }
         }
       }
     },
@@ -573,6 +711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "图鉴"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖鑑"
           }
         }
       }

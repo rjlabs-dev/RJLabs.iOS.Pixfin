@@ -23,6 +23,12 @@
             "state" : "translated",
             "value" : "发送"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送"
+          }
         }
       }
     },
@@ -46,6 +52,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法在此设备上打开「邮件」。你可以随时通过 support@rjlabs.app 联系我们。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法在此裝置上開啟「郵件」。你可以隨時透過 support@rjlabs.app 聯絡我們。"
           }
         }
       }
@@ -71,6 +83,12 @@
             "state" : "translated",
             "value" : "无法打开「邮件」"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法開啟「郵件」"
+          }
         }
       }
     },
@@ -94,6 +112,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "发现问题或有好点子？在这里告诉我们…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "發現問題或有好點子？在這裡告訴我們…"
           }
         }
       }
@@ -119,6 +143,12 @@
             "state" : "translated",
             "value" : "Pixfin 反馈"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 意見回饋"
+          }
         }
       }
     },
@@ -143,6 +173,12 @@
             "state" : "translated",
             "value" : "发现问题或有好点子？每一条留言我们都会认真阅读。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "發現問題或有好點子？每一條留言我們都會認真閱讀。"
+          }
         }
       }
     },
@@ -166,6 +202,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "发送反馈"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送意見回饋"
           }
         }
       }

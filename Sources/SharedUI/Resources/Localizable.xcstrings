@@ -23,6 +23,12 @@
             "state" : "translated",
             "value" : "好"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
+          }
         }
       }
     },
@@ -46,6 +52,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "成体"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成體"
           }
         }
       }
@@ -71,6 +83,12 @@
             "state" : "translated",
             "value" : "线鳗"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "線鰻"
+          }
         }
       }
     },
@@ -94,6 +112,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "碟状幼体"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "碟狀幼體"
           }
         }
       }
@@ -119,6 +143,12 @@
             "state" : "translated",
             "value" : "鱼苗"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚苗"
+          }
         }
       }
     },
@@ -142,6 +172,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "玻璃鳗"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "玻璃鰻"
           }
         }
       }
@@ -167,6 +203,12 @@
             "state" : "translated",
             "value" : "初孵仔鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初孵仔魚"
+          }
         }
       }
     },
@@ -190,6 +232,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "幼体"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幼體"
           }
         }
       }
@@ -215,6 +263,12 @@
             "state" : "translated",
             "value" : "浮游幼体"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浮游幼體"
+          }
         }
       }
     },
@@ -238,6 +292,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "柳叶鳗"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "柳葉鰻"
           }
         }
       }
@@ -263,6 +323,12 @@
             "state" : "translated",
             "value" : "成鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成魚"
+          }
         }
       }
     },
@@ -286,6 +352,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水母体"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水母體"
           }
         }
       }
@@ -311,6 +383,12 @@
             "state" : "translated",
             "value" : "初生幼鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初生幼魚"
+          }
         }
       }
     },
@@ -334,6 +412,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拟幼体"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "擬幼體"
           }
         }
       }
@@ -359,6 +443,12 @@
             "state" : "translated",
             "value" : "螅状体"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "螅狀體"
+          }
         }
       }
     },
@@ -382,6 +472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "横裂体"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "橫裂體"
           }
         }
       }
@@ -407,6 +503,12 @@
             "state" : "translated",
             "value" : "亚成体"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亞成體"
+          }
         }
       }
     },
@@ -430,6 +532,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "亚成水母体"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亞成水母體"
           }
         }
       }
@@ -455,6 +563,12 @@
             "state" : "translated",
             "value" : "卵黄囊幼体"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "卵黃囊幼體"
+          }
         }
       }
     },
@@ -478,6 +592,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "幼水母体"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幼水母體"
           }
         }
       }
@@ -503,6 +623,12 @@
             "state" : "translated",
             "value" : "随着鱼缸成长，向深渊沉去。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨著魚缸成長，向深淵沉去。"
+          }
         }
       }
     },
@@ -526,6 +652,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海下潜"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海下潛"
           }
         }
       }
@@ -551,6 +683,12 @@
             "state" : "translated",
             "value" : "平静的池塘，伴你度过一天。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平靜的池塘，伴你度過一天。"
+          }
         }
       }
     },
@@ -571,6 +709,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水漂流"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "淡水漂流"
@@ -599,6 +743,12 @@
             "state" : "translated",
             "value" : "滑过阳光温暖的珊瑚礁。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑過陽光溫暖的珊瑚礁。"
+          }
         }
       }
     },
@@ -622,6 +772,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "热带珊瑚礁畅游"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "熱帶珊瑚礁暢遊"
           }
         }
       }
@@ -647,6 +803,12 @@
             "state" : "translated",
             "value" : "正在载入页面"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在載入頁面"
+          }
         }
       }
     },
@@ -670,6 +832,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隐私政策"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私政策"
           }
         }
       }
@@ -695,6 +863,12 @@
             "state" : "translated",
             "value" : "服务条款"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務條款"
+          }
         }
       }
     },
@@ -718,6 +892,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 已经长大啦 🐠 #Pixfin"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已經長大啦 🐠 #Pixfin"
           }
         }
       }
@@ -743,6 +923,12 @@
             "state" : "translated",
             "value" : "养育 %2$@ 的第 %1$lld 天 🐠 #Pixfin"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "養育 %2$@ 的第 %1$lld 天 🐠 #Pixfin"
+          }
         }
       }
     },
@@ -766,6 +952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 Pixfin 养育了 %lld 位伙伴 🐠 #Pixfin"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Pixfin 養育了 %lld 位夥伴 🐠 #Pixfin"
           }
         }
       }
@@ -791,6 +983,12 @@
             "state" : "translated",
             "value" : "我在 Pixfin 的一周 🐠 #Pixfin"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我在 Pixfin 的一週 🐠 #Pixfin"
+          }
         }
       }
     },
@@ -815,6 +1013,12 @@
             "state" : "translated",
             "value" : "完全长大"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完全長大"
+          }
         }
       }
     },
@@ -835,6 +1039,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 天"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "第 %lld 天"
@@ -863,6 +1073,12 @@
             "state" : "translated",
             "value" : "今天"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
         }
       }
     },
@@ -886,6 +1102,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已养育伙伴"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已養育夥伴"
           }
         }
       }
@@ -911,6 +1133,12 @@
             "state" : "translated",
             "value" : "天数"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天數"
+          }
         }
       }
     },
@@ -934,6 +1162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "步数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步數"
           }
         }
       }
@@ -959,6 +1193,12 @@
             "state" : "translated",
             "value" : "饮水"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "飲水"
+          }
         }
       }
     },
@@ -983,6 +1223,12 @@
             "state" : "translated",
             "value" : "历史纪录"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歷史紀錄"
+          }
         }
       }
     },
@@ -1003,6 +1249,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ – %2$@"
@@ -1031,6 +1283,12 @@
             "state" : "translated",
             "value" : "神仙鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "神仙魚"
+          }
         }
       }
     },
@@ -1051,6 +1309,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鮟鱇"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "鮟鱇"
@@ -1079,6 +1343,12 @@
             "state" : "translated",
             "value" : "斗鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鬥魚"
+          }
         }
       }
     },
@@ -1102,6 +1372,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "蓝倒吊"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "藍倒吊"
           }
         }
       }
@@ -1127,6 +1403,12 @@
             "state" : "translated",
             "value" : "小丑鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小丑魚"
+          }
         }
       }
     },
@@ -1150,6 +1432,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "大王乌贼"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大王烏賊"
           }
         }
       }
@@ -1175,6 +1463,12 @@
             "state" : "translated",
             "value" : "金鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金魚"
+          }
         }
       }
     },
@@ -1198,6 +1492,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "宽咽鱼"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寬咽魚"
           }
         }
       }
@@ -1223,6 +1523,12 @@
             "state" : "translated",
             "value" : "孔雀鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "孔雀魚"
+          }
         }
       }
     },
@@ -1243,6 +1549,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海月水母"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "海月水母"
@@ -1271,6 +1583,12 @@
             "state" : "translated",
             "value" : "章鱼"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "章魚"
+          }
         }
       }
     },
@@ -1294,6 +1612,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "海马"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "海馬"
           }
         }
       }
@@ -1319,6 +1643,12 @@
             "state" : "translated",
             "value" : "雪花斑裸胸鳝"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雪花斑裸胸鱔"
+          }
         }
       }
     },
@@ -1342,6 +1672,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "蝰鱼"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蝰魚"
           }
         }
       }

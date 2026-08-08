@@ -21,6 +21,12 @@
             "state" : "translated",
             "value" : "第 %1$lld 天 · %2$@"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %1$lld 天 · %2$@"
+          }
         }
       }
     },
@@ -43,6 +49,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂无进行中的鱼缸。\n请在 iPhone 上开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫無進行中的魚缸。\n請在 iPhone 上開始。"
           }
         }
       }
@@ -67,6 +79,12 @@
             "state" : "translated",
             "value" : "记录饮水"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄飲水"
+          }
         }
       }
     },
@@ -89,6 +107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂无进行中的鱼缸。\n请在 iPhone 上开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫無進行中的魚缸。\n請在 iPhone 上開始。"
           }
         }
       }
@@ -113,6 +137,12 @@
             "state" : "translated",
             "value" : "已排队"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已排隊"
+          }
         }
       }
     },
@@ -132,6 +162,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天"

@@ -23,6 +23,12 @@
             "state" : "translated",
             "value" : "删除"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除"
+          }
         }
       }
     },
@@ -46,6 +52,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法删除该记录，请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法刪除該記錄，請重試。"
           }
         }
       }
@@ -71,6 +83,12 @@
             "state" : "translated",
             "value" : "无法载入今天的饮水记录，请重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法載入今天的飲水記錄，請重試。"
+          }
         }
       }
     },
@@ -94,6 +112,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法保存你的饮水记录，请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存你的飲水記錄，請重試。"
           }
         }
       }
@@ -119,6 +143,12 @@
             "state" : "translated",
             "value" : "出了点问题"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出了點問題"
+          }
         }
       }
     },
@@ -143,6 +173,12 @@
             "state" : "translated",
             "value" : "还没有记录"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有記錄"
+          }
         }
       }
     },
@@ -163,6 +199,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "今天"
@@ -191,6 +233,12 @@
             "state" : "translated",
             "value" : "记录饮水"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄飲水"
+          }
         }
       }
     },
@@ -211,6 +259,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "提醒"
@@ -238,6 +292,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "饮水"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "飲水"
           }
         }
       }
@@ -287,6 +347,18 @@
               }
             }
           }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "今天 %lld 次"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -310,6 +382,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加提醒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增提醒"
           }
         }
       }
@@ -335,6 +413,12 @@
             "state" : "translated",
             "value" : "允许通知"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許通知"
+          }
         }
       }
     },
@@ -358,6 +442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin 需要通知权限，才能提醒你全天保持饮水。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 需要通知權限，才能提醒你全天保持飲水。"
           }
         }
       }
@@ -383,6 +473,12 @@
             "state" : "translated",
             "value" : "开启提醒"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟提醒"
+          }
         }
       }
     },
@@ -407,6 +503,12 @@
             "state" : "translated",
             "value" : "删除"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除"
+          }
         }
       }
     },
@@ -427,6 +529,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未安排提醒"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "尚未安排提醒"
@@ -455,6 +563,12 @@
             "state" : "translated",
             "value" : "无法请求通知权限，请重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法請求通知權限，請重試。"
+          }
         }
       }
     },
@@ -478,6 +592,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法更新你的提醒，请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法更新你的提醒，請重試。"
           }
         }
       }
@@ -503,6 +623,12 @@
             "state" : "translated",
             "value" : "出了点问题"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出了點問題"
+          }
         }
       }
     },
@@ -523,6 +649,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安排"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "已安排"
@@ -551,6 +683,12 @@
             "state" : "translated",
             "value" : "花点时间，喝杯水吧。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "花點時間，喝杯水吧。"
+          }
         }
       }
     },
@@ -574,6 +712,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "该喝水啦"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該喝水啦"
           }
         }
       }
@@ -599,6 +743,12 @@
             "state" : "translated",
             "value" : "提醒时间"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒時間"
+          }
         }
       }
     },
@@ -622,6 +772,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "提醒已启用"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒已啟用"
           }
         }
       }
@@ -647,6 +803,12 @@
             "state" : "translated",
             "value" : "iOS 限制每个 App 最多有 64 条待发送通知。建议在接近上限前精简你的提醒安排。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 限制每個 App 最多有 64 條待發送通知。建議在接近上限前精簡你的提醒安排。"
+          }
         }
       }
     },
@@ -667,6 +829,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提醒"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "提醒"

@@ -23,6 +23,12 @@
             "state" : "translated",
             "value" : "隐私政策"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私政策"
+          }
         }
       }
     },
@@ -47,6 +53,12 @@
             "state" : "translated",
             "value" : "服务条款"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務條款"
+          }
         }
       }
     },
@@ -67,6 +79,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "版本"
@@ -95,6 +113,12 @@
             "state" : "translated",
             "value" : "撰写评价"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撰寫評價"
+          }
         }
       }
     },
@@ -115,6 +139,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深色"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "深色"
@@ -143,6 +173,12 @@
             "state" : "translated",
             "value" : "浅色"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淺色"
+          }
         }
       }
     },
@@ -166,6 +202,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "跟随系统"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跟隨系統"
           }
         }
       }
@@ -191,6 +233,12 @@
             "state" : "translated",
             "value" : "发送反馈"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送意見回饋"
+          }
         }
       }
     },
@@ -214,6 +262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新观看引导"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新觀看引導"
           }
         }
       }
@@ -239,6 +293,12 @@
             "state" : "translated",
             "value" : "如何添加小组件"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如何新增小工具"
+          }
         }
       }
     },
@@ -262,6 +322,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在「偏好语言」中选择 Pixfin 的语言。更改后 iOS 会重新启动 App。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「偏好語言」中選擇 Pixfin 的語言。更改後 iOS 會重新啟動 App。"
           }
         }
       }
@@ -287,6 +353,12 @@
             "state" : "translated",
             "value" : "语言"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "語言"
+          }
         }
       }
     },
@@ -310,6 +382,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已连接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已連線"
           }
         }
       }
@@ -335,6 +413,12 @@
             "state" : "translated",
             "value" : "请在「健康」>「个人资料」>「App」> Pixfin 中允许访问。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在「健康」>「個人資料」>「App」> Pixfin 中允許存取。"
+          }
         }
       }
     },
@@ -359,6 +443,12 @@
             "state" : "translated",
             "value" : "未连接"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未連線"
+          }
         }
       }
     },
@@ -379,6 +469,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 健康"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple 健康"
@@ -407,6 +503,12 @@
             "state" : "translated",
             "value" : "已关闭"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已關閉"
+          }
         }
       }
     },
@@ -431,6 +533,12 @@
             "state" : "translated",
             "value" : "已开启"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已開啟"
+          }
         }
       }
     },
@@ -451,6 +559,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "通知"
@@ -479,6 +593,12 @@
             "state" : "translated",
             "value" : "步数：已允许"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步數：已允許"
+          }
         }
       }
     },
@@ -502,6 +622,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "步数：未允许"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步數：未允許"
           }
         }
       }
@@ -527,6 +653,12 @@
             "state" : "translated",
             "value" : "饮水：已允许"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "飲水：已允許"
+          }
         }
       }
     },
@@ -550,6 +682,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "饮水：未允许"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "飲水：未允許"
           }
         }
       }
@@ -575,6 +713,12 @@
             "state" : "translated",
             "value" : "关于"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於"
+          }
         }
       }
     },
@@ -598,6 +742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "外观"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外觀"
           }
         }
       }
@@ -623,6 +773,12 @@
             "state" : "translated",
             "value" : "帮助"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幫助"
+          }
         }
       }
     },
@@ -646,6 +802,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "权限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "權限"
           }
         }
       }
@@ -671,6 +833,12 @@
             "state" : "translated",
             "value" : "声音"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聲音"
+          }
         }
       }
     },
@@ -694,6 +862,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "订阅"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂閱"
           }
         }
       }
@@ -719,6 +893,12 @@
             "state" : "translated",
             "value" : "环境音效"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "環境音效"
+          }
         }
       }
     },
@@ -742,6 +922,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有可恢复的有效购买。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有可回復的有效購買。"
           }
         }
       }
@@ -767,6 +953,12 @@
             "state" : "translated",
             "value" : "无法连接 App Store，请重试。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法連線 App Store，請重試。"
+          }
         }
       }
     },
@@ -790,6 +982,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "购买已恢复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購買已回復。"
           }
         }
       }
@@ -815,6 +1013,12 @@
             "state" : "translated",
             "value" : "恢复购买"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回復購買"
+          }
         }
       }
     },
@@ -838,6 +1042,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin 订阅"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 訂閱"
           }
         }
       }
@@ -863,6 +1073,12 @@
             "state" : "translated",
             "value" : "检查中…"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢查中…"
+          }
         }
       }
     },
@@ -886,6 +1102,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "免费版"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免費版"
           }
         }
       }
@@ -911,6 +1133,12 @@
             "state" : "translated",
             "value" : "终身版"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終身版"
+          }
         }
       }
     },
@@ -934,6 +1162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已订阅"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已訂閱"
           }
         }
       }
@@ -959,6 +1193,12 @@
             "state" : "translated",
             "value" : "试用中"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試用中"
+          }
         }
       }
     },
@@ -982,6 +1222,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
           }
         }
       }
@@ -1007,6 +1253,12 @@
             "state" : "translated",
             "value" : "在主屏幕的空白处触摸并按住，直到 App 开始晃动。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在主畫面的空白處觸控並按住，直到 App 開始晃動。"
+          }
         }
       }
     },
@@ -1030,6 +1282,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "点按顶部角落的「编辑」，然后选择「添加小组件」。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下頂端角落的「編輯」，然後選擇「新增小工具」。"
           }
         }
       }
@@ -1055,6 +1313,12 @@
             "state" : "translated",
             "value" : "搜索 Pixfin，选择一个小组件尺寸，然后点按「添加小组件」。"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋 Pixfin，選擇一個小工具尺寸，然後點一下「新增小工具」。"
+          }
         }
       }
     },
@@ -1078,6 +1342,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加 Pixfin 小组件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增 Pixfin 小工具"
           }
         }
       }
