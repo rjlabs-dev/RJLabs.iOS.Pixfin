@@ -667,11 +667,11 @@ ABOUT
 - **Pixfin ships English + Japanese** (Stack §3.3). Language follows the device, with a per-app override.
 - **The override is iOS's, not ours.** Once a build ships more than one localization, iOS automatically adds a **Preferred Language** picker to the app's own pane in Settings.app. Pixfin adds no in-app language switcher — Settings → Appearance → **Language** is a *deep link* to that pane (`UIApplication.openSettingsURLString`), present purely for discoverability, with a footnote noting iOS restarts the app on change.
 - **Why not an in-app switcher.** iOS terminates and relaunches the app when the per-app language changes, so every process — app, widget extension, watch app, complication — comes back up in the new language *together*. A live in-app switch cannot match that:
-  - **Localized constants resolve once per process.** The `static let` constants the Conventions §14.2 test-bundle rule mandates (38 of them, `WaterLog` alone holding 18) are initialized on first access and cached for the process lifetime — every error-alert title/body and the tank-completion push copy would stay in the launch language.
-  - **The Encyclopedia resolves dynamic keys through the bundle.** `encyclopediaLocalized()` uses `String(localized:bundle:)` for the per-species keys (§3.14), which reads `Bundle.preferredLocalizations` and ignores the SwiftUI environment locale — the entire species catalog would not follow a live switch.
-  - **Extensions are separate processes.** The widget (§3.1) and watch app (§3.4) have their own bundles and would keep rendering the system language, so the home screen would disagree with the app.
-  - **Queued notifications bake their copy in at schedule time.** Water reminders (§3.6) already scheduled would fire in the old language until rescheduled.
-- **The failure mode being avoided** is a partial switch: chrome flipping while the Encyclopedia, alerts, widget, and watch disagree. A rare, deliberate action is better served by a restart that is consistent everywhere than by an instant one that is right in only some places. Revisit only if review evidence shows users can't find the system picker.
+  - **Extensions are separate processes.** The widget (§3.1) and watch app (§3.4) have their own bundles and would keep rendering the system language, so the home screen would disagree with the app. Nothing in-app can reach them.
+  - **Notification copy cannot follow a live switch at all.** See the delivery-language finding below — the copy is resolved in-process at schedule time, so a live switch would leave every queued reminder in the old language until it was re-queued.
+  - **Whatever is still resolved eagerly stays in the launch language.** The view layer was converted to deferred lookup (Conventions §14.2) so most surfaces *would* follow a live switch, but the leftovers — Stats' personal-bests and tank-records rows, a couple of accessibility labels, the share-composer caption — would not, and a partial switch is the failure mode being avoided.
+- **The failure mode being avoided** is a partial switch: chrome flipping while the widget, watch, and queued notifications disagree. A rare, deliberate action is better served by a restart that is consistent everywhere than by an instant one that is right in only some places. Revisit only if review evidence shows users can't find the system picker.
+- **Notifications ignore the per-app override — resolve in-process, then reschedule.** `NSString.localizedUserNotificationString(forKey:)` looks like the right tool for a repeating reminder, since it defers the lookup to delivery. It is actively wrong here: the delivery-time lookup is performed by iOS's notification daemon against the **system** language, which does not see Pixfin's Preferred Language. Measured directly — scheduling resolved *"水分をとりましょう"* and the banner still arrived as *"Time to hydrate"*. So water-reminder copy (§3.6) is resolved in-process with `String(localized:)` and baked into the request, which gets the app's language right but leaves the request stale after a switch. The staleness is closed by **rescheduling every reminder at launch** — cheap (it cancels and re-adds the same requests, and no-ops when none are set), and always correct, because changing the override restarts the app.
 - **Analytics:** `settings_language_tapped` on the row.
 - **v1.0 status — shipped.**
 
@@ -1490,6 +1490,8 @@ TankWidgetView  → creature sprite (bundled SharedUI atlas, §5.3.1) + bars ove
 - All notifications user-toggleable per category (`milestones`, `dailyReminders`, `streakAlerts`).
 - Reducer schedules → `UNUserNotificationCenter` → fires when triggered.
 - **Tank-completion push is foreground-gated** (Features §3.6): the `TankFeature` completion effect schedules it only when `applicationStateService.isBackground()` is true at fire time. A foreground completion shows the in-scene bloom instead; the launch reconcile (`tankCompletedOnLaunch`) never pushes.
+- **Foreground presentation is opt-in — `NotificationPresenter` (`AppDependencies`).** Without a `UNUserNotificationCenterDelegate` iOS silently drops anything that comes due while the app is active, so a water reminder due at 14:00 simply never appeared if Pixfin happened to be open. The delegate is installed from `AppLaunch.bootstrap()` and returns `[.banner, .sound, .list]`. It is not `@MainActor` — the delegate's `@objc` requirements are nonisolated, so a main-actor class can't witness them. This doesn't affect the completion push, which is gated at *schedule* time and so is never queued while the app is active.
+- **Reminder copy is resolved in-process and re-queued at launch** — iOS's notification daemon resolves deferred keys against the system language and ignores the per-app Preferred Language. Full rationale in Features §3.21.
 
 ---
 
@@ -3222,7 +3224,7 @@ Every feature view × every meaningful state × {light, dark} × {iPhone, iPad}.
 
 The one suite with **no** language axis is `TankBackgroundSnapshotTests` — the water backdrop is gradient, light rays and particles with zero `Text`, so any further language would produce byte-identical images.
 
-**Two limits to keep in mind.** A language snapshot verifies *layout*, never translation correctness — an image diff shows that copy changed, never that it is right, so it is no substitute for the review pass in Stack §3.3. And only strings resolved through `Text(key:)` follow the environment locale: anything resolved eagerly (`String(localized:)`, `NSLocalizedString`, and the `static let` localized constants of §14.2) reads the *process* language, so those fragments render in English inside a non-English baseline. The growth-stage name in the widget and watch-glance captions is the visible case, and the §13.2.2 error-alert variants are another, since `SnapshotAlertOverlay` is fed exactly those constants. This is a harness artifact, not a product defect — a mismatch needs the environment locale to differ from the process language, which the app never does (Features §3.21). Fixing it properly means running the test process itself in the target language (`-AppleLanguages`), not per-view plumbing; `String(localized:locale:)` does **not** help, as its `locale` selects formatting for interpolated values rather than the localization table.
+**Two limits to keep in mind.** A language snapshot verifies *layout*, never translation correctness — an image diff shows that copy changed, never that it is right, so it is no substitute for the review pass in Stack §3.3. And only strings resolved through `Text` / `TextState` follow the environment locale: anything resolved eagerly with `String(localized:)` reads the *process* language, so it renders in English inside a non-English baseline. The view layer was converted to deferred lookup for exactly this reason (Conventions §14.2) — **stray English in a new non-English baseline is the signal that a call site was missed**, so treat it as a finding rather than as noise. What legitimately remains is the handful of surfaces with no environment to read (Conventions §14.2): Stats' personal-bests and tank-records rows, two accessibility labels, and the share-composer caption. Those are a harness artifact, not a product defect — a mismatch needs the environment locale to differ from the process language, which the app never does (Features §3.21). Fixing it properly means running the test process itself in the target language (`-AppleLanguages`), not per-view plumbing; `String(localized:locale:)` does **not** help, as its `locale` selects formatting for interpolated values rather than the localization table.
 
 **Adding a language is one line of code and a re-record.** Add the case to `SnapshotLanguage`, giving it the **same code the String Catalogs use** (`ja`, `es`, …) — the `locale` is derived from the raw value and the baseline directory is named after it, so a mismatch silently records the wrong language into a plausibly-named folder. Nothing in the suites changes: `@Test(arguments:)` already iterates `allCases`, and `themes` is written against `.en` rather than against a specific other language, so a new case inherits light-only automatically. (The rest of shipping a locale — catalogs, `knownRegions`, the InfoPlist strings — is Stack §3.3.)
 
@@ -3430,7 +3432,7 @@ let host = UIHostingController(
 - **`Color(uiColor: .secondarySystemBackground)` for the card** — solid, light-grey-on-light / dark-grey-on-dark, no material blur dependency. Drops the `.regularMaterial` that doesn't render reliably under `snapshotView`.
 - **Hardcoded 270 pt width** — matches the iOS system alert width on iPhone. Cards stay the same width on iPad (iOS system alerts also stay narrow on iPad), so a single value works across the device matrix.
 - **`.shadow(color: .black.opacity(0.25), radius: 16, y: 6)`** — visual separation from the dimmer; without it, on dark backgrounds the card edge can disappear.
-- **Title / message come from the feature's `static let` localized constants** (`WaterLogFeature.errorTitle`, `WaterLogFeature.logFailedMessage` per §14.2) — not hardcoded English. The snapshot reflects the same localized copy the system alert would show.
+- **Title / message come from the feature's `static let` `TextState` constants** (`WaterLogFeature.errorTitle`, `WaterLogFeature.logFailedMessage` per §14.2) — not hardcoded English, and not eagerly-resolved `String`s. The overlay renders them with `Text(_: TextState)`, so they follow the suite's language axis and the snapshot reflects the same localized copy the system alert would show.
 
 **Trade-off accepted:** the snapshot card is an approximation of the iOS system alert chrome, not a pixel-perfect match. Visual regressions on the actual `UIAlertController` rendering (e.g. an iOS 26 redesign) aren't caught by these tests. That's fine — the alert chrome is OS-controlled anyway; what we want to catch is regressions in the *content* (wrong title, wrong message, wrong OK label) and the test does that. For features where the alert content is critical, this is enough; for features where the visual fidelity of the system alert matters, manual TestFlight verification is the canonical check.
 
@@ -3558,53 +3560,78 @@ String(
 
 No `tableName:` argument, no helper wrapper, no boilerplate.
 
-### 14.2 Exposing localized strings to tests
+### 14.2 Never resolve a displayed string eagerly — defer the lookup
 
-Localized strings used in `state.errorMessage` (or any `String?` field tests need to assert on) must be exposed as static constants on the feature so tests can reference the same value the reducer set:
+**The rule: anything the user will read must reach the screen as a `Text` or a `TextState`, never as an already-resolved `String`.** The two APIs pick their language from different places, and the difference is invisible until it isn't:
+
+| API | Resolves against |
+|---|---|
+| `Text(_:bundle:)`, `TextState(_:bundle:)`, `LocalizedStringKey` | the **SwiftUI environment locale** |
+| `String(localized:)`, `NSLocalizedString` | `Bundle.preferredLocalizations` — the **process language** |
+
+In the running app the two agree, so an eager `String` looks fine. They diverge wherever the environment locale is set independently — which is exactly what the language axis of a snapshot suite does (§13.2), so an eagerly-resolved fragment renders in English inside a Japanese baseline while everything around it translates.
+
+**Two shapes cover every case.** Both keep the lookup lazy *and* stay assertable from a test target, which is the reason the old `static let String` pattern existed:
+
+- **Alert copy → `TextState`.** `TextState` stores the key, bundle and table and resolves at render time, so a `static let` is safe:
+
+  ```swift
+  extension WaterLogFeature {
+      static let errorTitle = TextState("WaterLog.Error.Title", bundle: .module)
+      static let logFailedMessage = TextState("WaterLog.Error.LogFailed", bundle: .module)
+  }
+  ```
+
+  `ErrorAlert.show(title:message:)` takes `TextState`, and `expectedErrorAlert(title:message:)` in `AppTesting` builds the matching `AlertState` from the same constants.
+
+- **Status/error copy held in `State` → a small enum, not a `String`.** Store *which* message, not the message:
+
+  ```swift
+  enum RestoreMessage: Hashable, Sendable {
+      case restored, nothingToRestore, failed
+
+      var textKey: LocalizedStringKey {
+          switch self {
+          case .restored:         "Settings.Restore.Restored"
+          case .nothingToRestore: "Settings.Restore.Nothing"
+          case .failed:           "Settings.Restore.Failed"
+          }
+      }
+  }
+  ```
+
+  The view renders `Text(message.textKey, bundle: .module)`; the test asserts `$0.restoreMessage == .restored`, which reads better than a string comparison anyway.
+
+**For a key computed at runtime, pass the key as a parameter.** `LocalizedStringKey` has two initializers, and writing a literal-with-interpolation inline silently selects the wrong one — `LocalizedStringKey("Encyclopedia.Species.\(id).Fact")` takes the `StringInterpolation` overload, which turns the id into a `%@` placeholder and renders the raw key. Hand the assembled `String` to `init(_ value: String)` through a helper instead:
 
 ```swift
-extension OnboardingFeature {
-    static let healthKitErrorMessage = String(
-        localized: "Onboarding.Error.HealthKit",
-        bundle: .module
-    )
-    static let notificationsErrorMessage = String(
-        localized: "Onboarding.Error.Notifications",
-        bundle: .module
-    )
+private func speciesText(_ key: String) -> Text {
+    Text(LocalizedStringKey(key), bundle: .module)
 }
 ```
 
-**Why this is mandatory for tests:** `Bundle.module` is resolved per-module by SPM. Inside `Onboarding`, `Bundle.module` points at Onboarding's resources bundle; inside `OnboardingTests`, `Bundle.module` points at the tests' own (empty) bundle. A test that tries to recreate the localized string with `String(localized: ..., bundle: .module)` will look up against the wrong bundle and get the raw key. Routing through the static constant inherits the correct bundle resolution from the feature target's compilation context.
-
-The reducer assigns from the constant:
+**To interpolate one localized fragment into another, interpolate the `Text`,** so both halves resolve through the environment:
 
 ```swift
-case .healthAuthResponse(.failure):
-    state.errorMessage = OnboardingFeature.healthKitErrorMessage
-    return .none
+Text("Widget.Day.Stage \(dayNumber) \(Text(LocalizedStringKey(stage.nameKey), bundle: .sharedUI))", bundle: .module)
 ```
 
-The test asserts against the constant:
-
-```swift
-await store.receive(\.healthAuthResponse.failure) {
-    $0.isRequestingPermission = false
-    $0.errorMessage = OnboardingFeature.healthKitErrorMessage
-}
-```
+**When an eager `String` really is correct:** a value that leaves the view layer entirely and has no environment to read — notification content (§3.21), the share-sheet composer caption, and `.accessibilityLabel`. Use `String(localized:bundle: .module)` there and accept the process language, which is the right answer for all three. Note the bundle argument is still mandatory: `Bundle.module` is per-module, so a test target that rebuilds the string gets its own empty bundle and the raw key back — route through a constant on the feature.
 
 ### 14.3 Localization checklist
 
 - [ ] Per-feature catalog file named `Sources/<Feature>/Resources/Localizable.xcstrings` (literally `Localizable`, regardless of feature name — each target has its own bundle so files don't collide).
 - [ ] Declared as `.process("Resources")` resource in `Package.swift`.
 - [ ] Every user-facing `Text` / `Label` / alert title uses `bundle: .module`, no hardcoded literals.
-- [ ] Localized strings assigned to State fields are exposed as `static let` constants on the feature for test reference (per §14.2).
-- [ ] Snapshot tests render translated strings, not keys.
+- [ ] Nothing the user reads is resolved eagerly: alert copy is a `TextState` constant, State-held messages are an enum of cases (per §14.2), and any runtime-assembled key goes through a `LocalizedStringKey(_ value: String)` helper.
+- [ ] Snapshot tests render translated strings, not keys — and the non-English baselines are free of stray English.
 
 ### 14.4 Anti-patterns
 
 - ❌ **`Text("key")` with no bundle.** Without `bundle: .module`, SwiftUI looks at the main app bundle, which doesn't have the feature's catalog. Always pass `bundle: .module`.
+- ❌ **`String(localized:)` for anything displayed.** It reads the process language, so it renders English inside a non-English snapshot while the surrounding chrome translates — and it would freeze in the launch language under any future live switch. Use `Text` / `TextState` (§14.2). The narrow exceptions are notification content, share-composer text, and accessibility labels, none of which have an environment to read.
+- ❌ **`LocalizedStringKey("Some.Prefix.\(value).Suffix")`.** The interpolation selects the `StringInterpolation` initializer, which turns `value` into a `%@` placeholder and looks up a key that doesn't exist — the screen renders the raw key. Build the `String` first and pass it to `LocalizedStringKey(_:)` (§14.2).
+- ❌ **`String(localized:locale:)` to force a language.** The `locale` argument formats *interpolated values*; it does not select the localization table. It compiles, changes nothing, and looks like a fix.
 - ❌ **Renaming the file to `<Feature>.xcstrings`.** Looks more "namespaced" but creates a custom table name (`<Feature>`) that every call site must thread through `tableName:`. Pure boilerplate cost; the per-target `Bundle.module` already namespaces strings cross-target. Stack §3.3 mandates `Localizable.xcstrings` per feature.
 - ❌ **Hardcoding English strings in tests.** `$0.errorMessage = "Couldn't connect to Apple Health…"` looks fine until you add Spanish — now the test fails on locale change, not on a real bug. Always reference the constant.
 
@@ -3661,7 +3688,7 @@ Each catalog is added to *its own target's* resources — they don't collide bec
 - [ ] Interactive controls (buttons, fields, toggles, tab items — especially icon-only ones) carry an `accessibilityIdentifier` from the central `AccessibilityID` registry so XCUITest e2e tests can drive them; cover the meaningful scenarios per screen, not just the happy path (per §13.5).
 - [ ] If the feature has motion/animation, `accessibilityReduceMotion` is observed in the view and threaded through `State` (never read from `UIAccessibility`/`traitCollection` in a reducer or scene); vection-inducing motion is suppressed under it with an equivalent non-motion cue preserved; the RM path has a reducer test, or the change explicitly flags it as render-side manual-verify (per §6.8).
 - [ ] VoiceOver reads correctly (per §6.9): decorative imagery is `.accessibilityHidden(true)`, every actionable control stays labeled (including loading states), screen titles are `.isHeader`, selectable cells announce selection via `.accessibilityAddTraits(.isSelected)`, and in-place navigation moves `@AccessibilityFocusState` to the new screen. View-only → no Swift test; flag it for manual Accessibility-Inspector / VoiceOver verification.
-- [ ] If the feature has user-facing strings, the catalog is at `Sources/<Feature>/Resources/Localizable.xcstrings` and every `Text` / `Label` call passes `bundle: .module` (per §14.1). Strings used by the reducer (e.g. `state.errorMessage`) are exposed as `static let` constants on the feature for tests to reference (per §14.2).
+- [ ] If the feature has user-facing strings, the catalog is at `Sources/<Feature>/Resources/Localizable.xcstrings` and every `Text` / `Label` call passes `bundle: .module` (per §14.1). Nothing displayed is resolved eagerly with `String(localized:)` — alert copy is a `static let TextState`, and reducer-held messages are an enum the view renders (per §14.2).
 - [ ] If the feature emits analytics events, you appended `.analytics { state, action in ... }` to the reducer body, added new cases (with explicit `snake_case` raw values) to `Sources/Analytics/AnalyticsModels.swift`, and added `"Analytics"` to the feature target's dependencies in `Package.swift` (per §10.6).
 - [ ] One-shot startup actions (analytics screen events, initial loads, etc.) are dispatched from the view via `.onLoad { store.send(.onLoad) }` from `SharedUI/View+Convenience.swift` — never raw `.task` or `.onAppear` (per §10.6).
 - [ ] Every reducer test wires `RecordingAnalyticsProvider` through a real `AnalyticsServiceImpl`. Tracked actions assert the expected `[AnalyticsCommand]`; untracked actions assert `recorded == []` to lock in the "not tracked" decision. No analytics-only test suite (per §10.6 / §16).
