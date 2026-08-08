@@ -49,7 +49,13 @@ struct TankGlancePage: View {
             sprite(species: species, stage: stage)
                 .frame(height: 54)
 
-            Text(verbatim: tank.companionName.isEmpty ? species.displayName : tank.companionName)
+            Group {
+                if tank.companionName.isEmpty {
+                    species.displayNameText
+                } else {
+                    Text(verbatim: tank.companionName)
+                }
+            }
                 .font(.headline)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

@@ -819,7 +819,7 @@ public struct StatsFeature {
                 .init(value: $0.totalSteps, creatureName: $0.creatureName)
             },
             mostInMonth: topMonth.map { .init(month: $0.key, count: $0.value) },
-            topSpecies: topSpecies.map { .init(name: $0.species.displayName, count: $0.count) }
+            topSpecies: topSpecies.map { .init(species: $0.species, count: $0.count) }
         )
     }
 
@@ -847,7 +847,7 @@ public struct StatsFeature {
         if let species = tank.topSpecies {
             records.append(ShareStatRecord(
                 label: String(localized: "Stats.TankRecords.TopSpecies", bundle: .module),
-                value: species.name
+                value: species.species.displayName
             ))
         }
 

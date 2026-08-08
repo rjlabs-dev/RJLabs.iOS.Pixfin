@@ -127,9 +127,12 @@ struct GalleryCell: View {
     private var speciesAndDaysCaption: Text {
         // SwiftUI extracts the format key as `"Gallery.Cell.SpeciesAndDays
         // %@ %lld"`; the catalog supplies the localized layout (e.g. "%1$@
-        // · %2$lld days" with String Catalog plural variations).
+        // · %2$lld days" with String Catalog plural variations). The species
+        // name is interpolated as a `Text`, not a `String`, so it resolves
+        // against the same environment locale as the layout around it — the
+        // resolved-`String` form rendered "Moon Jellyfish · 14日".
         Text(
-            "Gallery.Cell.SpeciesAndDays \(record.species.displayName) \(record.daysToComplete)",
+            "Gallery.Cell.SpeciesAndDays \(record.species.displayNameText) \(record.daysToComplete)",
             bundle: .module
         )
     }

@@ -230,7 +230,7 @@ private struct SpeciesCell: View {
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: species.displayName)
+                    species.displayNameText
                         .font(.headline)
                         .sceneOverlayForegroundStyle()
                     Text(species.scientificName)

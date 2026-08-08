@@ -71,7 +71,7 @@ struct TankWidgetView: View {
         if let metrics {
             VStack(spacing: 6) {
                 HStack(spacing: 4) {
-                    Text(verbatim: metrics.name)
+                    metrics.nameText
                         .font(.caption.weight(.semibold))
                         .lineLimit(1)
                     Spacer(minLength: 0)
@@ -99,7 +99,7 @@ struct TankWidgetView: View {
                 sprite(metrics)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(verbatim: metrics.name)
+                    metrics.nameText
                         .font(.headline)
                         .lineLimit(1)
                     caption(metrics)
@@ -132,7 +132,7 @@ struct TankWidgetView: View {
         if let metrics {
             VStack(spacing: 10) {
                 VStack(spacing: 2) {
-                    Text(verbatim: metrics.name)
+                    metrics.nameText
                         .font(.title3.weight(.bold))
                         .lineLimit(1)
                     caption(metrics)
@@ -190,7 +190,7 @@ struct TankWidgetView: View {
         if let metrics {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 4) {
-                    Text(verbatim: metrics.name)
+                    metrics.nameText
                         .font(.headline)
                         .lineLimit(1)
                     Spacer(minLength: 0)
@@ -315,7 +315,10 @@ struct TankWidgetView: View {
     private struct Metrics {
         let species: Species
         let stage: GrowthStage
-        let name: String
+        /// A `Text`, not a `String`: an unnamed creature falls back to its
+        /// species name, and resolving that eagerly reads the process language
+        /// instead of the environment locale.
+        let nameText: Text
         let dayNumber: Int
         let todayWaterCount: Int
         let waterFraction: Double
@@ -340,7 +343,9 @@ struct TankWidgetView: View {
         return Metrics(
             species: tank.companionSpecies,
             stage: stage,
-            name: tank.companionName.isEmpty ? tank.companionSpecies.displayName : tank.companionName,
+            nameText: tank.companionName.isEmpty
+                ? tank.companionSpecies.displayNameText
+                : Text(verbatim: tank.companionName),
             dayNumber: entry.snapshot.dayNumber,
             todayWaterCount: entry.snapshot.todayWaterCount,
             // Continuous, not segment-quantized: the widget's bars are plain

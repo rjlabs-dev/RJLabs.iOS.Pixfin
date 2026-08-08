@@ -1,4 +1,5 @@
 import Models
+import SharedUI
 import SwiftUI
 
 /// Lifetime records across the archived-tank roster, for the premium "Tank
@@ -26,12 +27,15 @@ public struct TankRecords: Equatable, Sendable {
     }
 
     public struct SpeciesRecord: Equatable, Sendable {
-        /// The species' resolved display name (e.g. "Giant Squid"), never its
-        /// raw kebab id — resolved via `Species.displayName` at compute time.
-        public let name: String
+        /// The species itself, not a resolved name: the row renders it through
+        /// `displayNameText` so the name follows the environment locale like the
+        /// copy around it. Resolving to a `String` here read the process
+        /// language, which is why the record showed "Goldfish" on an otherwise
+        /// Japanese screen.
+        public let species: Species
         public let count: Int
-        public init(name: String, count: Int) {
-            self.name = name
+        public init(species: Species, count: Int) {
+            self.species = species
             self.count = count
         }
     }
@@ -104,7 +108,7 @@ struct TankRecordsView: View {
                 if let species = records.topSpecies {
                     row(
                         label: "Stats.TankRecords.TopSpecies",
-                        value: Text(verbatim: species.name),
+                        value: species.species.displayNameText,
                         detail: Text("Stats.TankRecords.TankCount \(species.count)", bundle: .module)
                     )
                 }

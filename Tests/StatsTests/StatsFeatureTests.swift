@@ -928,8 +928,10 @@ struct StatsFeatureTests {
         #expect(result.biggestTank == .init(value: 90_000, creatureName: "Speedy"))
         // May has 2 completions, June 1 → busiest month is May with 2.
         #expect(result.mostInMonth == .init(month: DayKey(year: 2026, month: 5, day: 1), count: 2))
-        // goldfish raised twice, betta once → resolved display name "Goldfish".
-        #expect(result.topSpecies == .init(name: "Goldfish", count: 2))
+        // goldfish raised twice, betta once. The record carries the species
+        // itself, not a resolved name — the row renders it as a `Text` so the
+        // name follows the environment locale.
+        #expect(result.topSpecies == .init(species: goldfish, count: 2))
     }
 
     @Test("tankRecords: an empty roster yields no records")

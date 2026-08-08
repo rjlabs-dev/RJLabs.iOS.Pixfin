@@ -47,7 +47,7 @@ struct TankComplicationView: View {
         if let metrics {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 4) {
-                    Text(verbatim: metrics.name)
+                    metrics.nameText
                         .font(.headline)
                         .lineLimit(1)
                     Spacer(minLength: 0)
@@ -102,7 +102,10 @@ struct TankComplicationView: View {
     // MARK: Derived metrics
 
     private struct Metrics {
-        let name: String
+        /// A `Text`, not a `String`: an unnamed creature falls back to its
+        /// species name, and resolving that eagerly reads the process language
+        /// instead of the environment locale.
+        let nameText: Text
         let dayNumber: Int
         let todayWaterCount: Int
         let waterFraction: Double
@@ -112,7 +115,9 @@ struct TankComplicationView: View {
     private var metrics: Metrics? {
         guard let tank = entry.snapshot.tank else { return nil }
         return Metrics(
-            name: tank.companionName.isEmpty ? tank.companionSpecies.displayName : tank.companionName,
+            nameText: tank.companionName.isEmpty
+                ? tank.companionSpecies.displayNameText
+                : Text(verbatim: tank.companionName),
             dayNumber: entry.snapshot.dayNumber,
             todayWaterCount: entry.snapshot.todayWaterCount,
             // Continuous fills — the gauge / bars move on every log and walk
