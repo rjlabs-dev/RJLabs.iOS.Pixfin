@@ -4,6 +4,7 @@ import Foundation
 import Models
 import SharedUI
 import Sharing
+import WaterLog
 
 /// Launch-time bootstrap invoked once from the iOS `UIApplicationDelegate`.
 ///
@@ -18,12 +19,53 @@ public enum AppLaunch {
         prepareUITestDependencies()
         #endif
         CrashReporter.start()
+        // Without this, iOS drops any notification that comes due while the app
+        // is on screen — a water reminder would just never appear.
+        NotificationPresenter.install()
+        rescheduleWaterReminders()
         normalizeCurrentTankStepsSnapshot()
         #if DEBUG
         applyUITestOverrides()
         seedGalleryIfEmpty()
         seedWidgetScreenshotIfRequested()
         #endif
+    }
+
+    /// Re-queues the water reminders with freshly-resolved copy.
+    ///
+    /// Reminder requests carry their title and body as plain text, resolved when
+    /// they were scheduled, and a repeating calendar trigger keeps them in the
+    /// system queue indefinitely. So a user who switched language kept getting
+    /// the old language until they next edited a reminder.
+    ///
+    /// Deferring the lookup to delivery is not an option: iOS resolves
+    /// notification keys against the *system* language and ignores the per-app
+    /// Preferred Language override (see the note on
+    /// `WaterRemindersFeature.notificationTitle`). Rescheduling at launch works
+    /// because changing that override always restarts the app, so this runs in
+    /// the language the user just picked.
+    ///
+    /// Cheap and idempotent: it cancels and re-adds the same requests, and does
+    /// nothing at all when no reminders are set.
+    private static func rescheduleWaterReminders() {
+        #if DEBUG
+        // A UI-test launch wipes the reminders a moment later in
+        // `applyUITestOverrides`, so anything left from a prior run is noise.
+        guard !UITestLaunchArgument.uiTestRun.isEnabled else { return }
+        #endif
+        let reminders = Shared<[HydrationReminder]>(
+            wrappedValue: [],
+            .fileStorage(URL.waterReminders)
+        ).wrappedValue
+        guard !reminders.isEmpty else { return }
+        @Dependency(\.notificationsService) var notificationsService
+        Task {
+            try? await notificationsService.scheduleReminders(
+                reminders,
+                title: WaterRemindersFeature.notificationTitle,
+                body: WaterRemindersFeature.notificationBody
+            )
+        }
     }
 
     /// One-time normalization now that steps are counted per-tank. Older tanks

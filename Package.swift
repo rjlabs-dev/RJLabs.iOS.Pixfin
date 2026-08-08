@@ -347,6 +347,7 @@ let package = Package(
             dependencies: [
                 "Onboarding",
                 "AppRoot",
+                "WaterLog",
                 "Models",
                 "SharedUI",
                 "AppDependencies",

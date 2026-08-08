@@ -237,14 +237,24 @@ extension WaterRemindersFeature {
     static let errorTitle = TextState("WaterReminders.Error.Title", bundle: .module)
     static let authFailedMessage = TextState("WaterReminders.Error.AuthFailed", bundle: .module)
     static let scheduleFailedMessage = TextState("WaterReminders.Error.ScheduleFailed", bundle: .module)
-    static let notificationTitle = String(
-        localized: "WaterReminders.Notification.Title",
-        bundle: .module
-    )
-    static let notificationBody = String(
-        localized: "WaterReminders.Notification.Body",
-        bundle: .module
-    )
+    /// Resolved here, in the app's language, and baked into the request.
+    ///
+    /// `NSString.localizedUserNotificationString(forKey:)` looks like the right
+    /// tool — it defers lookup to delivery — but it is actively wrong here: the
+    /// delivery-time lookup is performed by iOS's notification daemon against
+    /// the **system** language, which ignores Pixfin's per-app Preferred
+    /// Language override. Measured directly: scheduling resolved
+    /// "水分をとりましょう" and the banner still arrived as "Time to hydrate".
+    ///
+    /// Resolving here gets the app's language right. Staleness is handled by
+    /// rescheduling at launch (`AppLaunch`), which a language change always
+    /// triggers because iOS restarts the app.
+    public static var notificationTitle: String {
+        String(localized: "WaterReminders.Notification.Title", bundle: .module)
+    }
+    public static var notificationBody: String {
+        String(localized: "WaterReminders.Notification.Body", bundle: .module)
+    }
 }
 
 // MARK: - Storage
