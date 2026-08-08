@@ -238,10 +238,17 @@ struct CreatureNamingScreenContent: View {
     }
 
     private var nameField: some View {
+        // `prompt:` plus a label closure rather than the title parameter — see
+        // the note on Feedback's message field: the title overload takes no
+        // `bundle:`, `String(localized:)` would read the process language
+        // rather than the environment locale, and an empty `""` title gets
+        // extracted into the catalog as a junk key.
         TextField(
-            String(localized: "ThemePicker.Naming.Placeholder", bundle: .module),
-            text: $store.creatureName
-        )
+            text: $store.creatureName,
+            prompt: Text("ThemePicker.Naming.Placeholder", bundle: .module)
+        ) {
+            Text("ThemePicker.Naming.Placeholder", bundle: .module)
+        }
         .textFieldStyle(.roundedBorder)
         .font(.title3)
         .multilineTextAlignment(.center)

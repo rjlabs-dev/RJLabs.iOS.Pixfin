@@ -20,7 +20,7 @@ struct MoodLabelView: View {
 
     var body: some View {
         Text(
-            "Tank.Mood.Line \(dayNumber) \(stageName)",
+            "Tank.Mood.Line \(dayNumber) \(stageText)",
             bundle: .module
         )
         // Bold to match the quick-stat pills' in-pill count weight.
@@ -37,15 +37,18 @@ struct MoodLabelView: View {
 
     /// Localized current growth-stage name. Stage names live in SharedUI's
     /// catalog (`GrowthStage.<id>.Name`, via `stage.nameKey`) — the same
-    /// source the Encyclopedia renders. Resolved to a `String` so it feeds
-    /// the single `Tank.Mood.Line` format (no cross-bundle `Text`
-    /// concatenation, word order stays localizable).
-    private var stageName: String {
+    /// source the Encyclopedia renders.
+    ///
+    /// A `Text` rather than a `String`, interpolated into the single
+    /// `Tank.Mood.Line` format so word order stays localizable. Resolving it
+    /// eagerly with `String(localized:)` would read the *process* language
+    /// instead of the environment locale, leaving the stage name in English
+    /// inside a Japanese render. The key reaches `LocalizedStringKey` as a
+    /// variable, which selects `init(_ value: String)` over the interpolation
+    /// overload that would look up `GrowthStage.%@`.
+    private var stageText: Text {
         let stage = species.growthStage(forWaterSegment: waterSegment)
-        return String(
-            localized: String.LocalizationValue(stage.nameKey),
-            bundle: .sharedUI
-        )
+        return Text(LocalizedStringKey(stage.nameKey), bundle: .sharedUI)
     }
 
 }

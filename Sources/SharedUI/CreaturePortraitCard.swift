@@ -86,7 +86,7 @@ struct CreaturePortraitCard: View {
             if isTerminalStage {
                 Text("Share.Portrait.FullyGrown", bundle: .module)
             } else {
-                Text(verbatim: stageName)
+                stageText
             }
         }
         .font(.system(size: 13, weight: .bold, design: .rounded))
@@ -162,9 +162,9 @@ struct CreaturePortraitCard: View {
 
     /// Localized stage name from this bundle's catalog — the same source the
     /// Home tab's caption and the Encyclopedia read.
-    private var stageName: String {
-        guard let currentStage else { return "" }
-        return String(localized: String.LocalizationValue(currentStage.nameKey), bundle: .module)
+    private var stageText: Text {
+        guard let currentStage else { return Text(verbatim: "") }
+        return Text(LocalizedStringKey(currentStage.nameKey), bundle: .module)
     }
 
     private var statsRow: some View {

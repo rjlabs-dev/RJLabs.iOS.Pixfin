@@ -1092,12 +1092,12 @@ private struct PlanCard: View {
     @ViewBuilder
     private var priceLine: some View {
         if let displayPrice {
-            Text(subtitle(price: displayPrice))
+            subtitle(price: displayPrice)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         } else {
-            Text(subtitle(price: Self.skeletonPrice))
+            subtitle(price: Self.skeletonPrice)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1112,14 +1112,18 @@ private struct PlanCard: View {
 
     /// Injects the StoreKit-localized price into the per-plan format string
     /// (e.g. "%@ / month" → "5,99 € / month").
-    private func subtitle(price: String) -> String {
+    /// Returns a `Text`, not a `String`: `String(localized:)` resolves against
+    /// the process language rather than the environment locale, which would
+    /// leave the price line in English inside a localized render. The
+    /// StoreKit-localized `price` is interpolated as a plain value either way.
+    private func subtitle(price: String) -> Text {
         switch plan {
         case .monthly:
-            return String(localized: "Paywall.Plan.Monthly.Subtitle \(price)", bundle: .module)
+            return Text("Paywall.Plan.Monthly.Subtitle \(price)", bundle: .module)
         case .yearly:
-            return String(localized: "Paywall.Plan.Yearly.Subtitle \(price)", bundle: .module)
+            return Text("Paywall.Plan.Yearly.Subtitle \(price)", bundle: .module)
         case .lifetime:
-            return String(localized: "Paywall.Plan.Lifetime.Subtitle \(price)", bundle: .module)
+            return Text("Paywall.Plan.Lifetime.Subtitle \(price)", bundle: .module)
         }
     }
 

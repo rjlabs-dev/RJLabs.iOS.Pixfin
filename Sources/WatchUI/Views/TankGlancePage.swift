@@ -87,11 +87,13 @@ struct TankGlancePage: View {
     private func caption(stage: GrowthStage, dayNumber: Int) -> some View {
         // Stage display names live in SharedUI's catalog (the same source the
         // Encyclopedia + iOS mood label use), so resolve against `.sharedUI`.
-        let stageName = String(
-            localized: String.LocalizationValue(stage.nameKey),
-            bundle: .sharedUI
+        // Interpolated as a `Text` rather than a resolved `String`:
+        // `String(localized:)` reads the process language, not the environment
+        // locale, so the name would stay English inside a Japanese render.
+        Text(
+            "WatchApp.Glance.DayStage \(dayNumber) \(Text(LocalizedStringKey(stage.nameKey), bundle: .sharedUI))",
+            bundle: .module
         )
-        return Text("WatchApp.Glance.DayStage \(dayNumber) \(stageName)", bundle: .module)
             .font(.caption2)
             .foregroundStyle(.secondary)
             .lineLimit(1)

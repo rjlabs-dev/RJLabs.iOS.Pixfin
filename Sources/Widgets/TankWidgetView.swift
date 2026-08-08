@@ -254,7 +254,20 @@ struct TankWidgetView: View {
         if metrics.isCompleted {
             Text("Widget.Complete", bundle: .module)
         } else {
-            Text("Widget.Day.Stage \(metrics.dayNumber) \(metrics.stageName)", bundle: .module)
+            // The stage name is interpolated as a `Text`, not a resolved
+            // `String`. A `String` has to be looked up before the outer format
+            // is localized, and `String(localized:)` reads the process language
+            // rather than the environment locale — so the caption would
+            // localize while the stage name inside it stayed in English.
+            // Interpolating a `Text` defers that lookup, and the key it
+            // resolves comes from a `String` variable, which is what selects
+            // `LocalizedStringKey.init(_ value: String)` over the
+            // interpolation overload that would look up "GrowthStage.%@".
+            // The extracted key is unchanged ("Widget.Day.Stage %lld %@").
+            Text(
+                "Widget.Day.Stage \(metrics.dayNumber) \(Text(LocalizedStringKey(metrics.stage.nameKey), bundle: .sharedUI))",
+                bundle: .module
+            )
         }
     }
 
@@ -302,7 +315,6 @@ struct TankWidgetView: View {
     private struct Metrics {
         let species: Species
         let stage: GrowthStage
-        let stageName: String
         let name: String
         let dayNumber: Int
         let todayWaterCount: Int
@@ -328,10 +340,6 @@ struct TankWidgetView: View {
         return Metrics(
             species: tank.companionSpecies,
             stage: stage,
-            stageName: String(
-                localized: String.LocalizationValue(stage.nameKey),
-                bundle: .sharedUI
-            ),
             name: tank.companionName.isEmpty ? tank.companionSpecies.displayName : tank.companionName,
             dayNumber: entry.snapshot.dayNumber,
             todayWaterCount: entry.snapshot.todayWaterCount,

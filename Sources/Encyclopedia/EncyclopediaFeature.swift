@@ -121,15 +121,21 @@ public struct EncyclopediaFeature {
 
 // MARK: - Localized lookup helper
 
-/// Resolves a runtime-built key against the feature's `Localizable.xcstrings`.
+/// Localized `Text` for a key built at runtime from a species id.
 ///
-/// `LocalizedStringKey("...\(value)...")` cannot be used for dynamic keys —
-/// SwiftUI converts interpolations into `%@` format substitutions and the
-/// resulting key (e.g. `"Encyclopedia.Species.%@.Name"`) misses the actual
-/// per-species entries. Resolving via `String(localized:bundle:)` and feeding
-/// the resolved string to `Text(verbatim:)` avoids the format-string trap.
-private func encyclopediaLocalized(_ key: String) -> String {
-    String(localized: String.LocalizationValue(key), bundle: .module)
+/// The key **must** reach `LocalizedStringKey` as a `String` variable. Writing
+/// `LocalizedStringKey("Encyclopedia.Species.\(id).Name")` inline passes a
+/// string literal containing interpolation, so Swift resolves it through
+/// `LocalizedStringKey.StringInterpolation`: the interpolated part becomes `%@`
+/// and the lookup asks for `Encyclopedia.Species.%@.Name`, which no species
+/// entry matches. The screen then renders the formatted key itself.
+///
+/// Taking the key as a parameter forces the `init(_ value: String)` overload,
+/// which treats the whole string as the key. Resolving through `Text` rather
+/// than `String(localized:)` is what makes the value follow the environment
+/// locale instead of the process language.
+private func speciesText(_ key: String) -> Text {
+    Text(LocalizedStringKey(key), bundle: .module)
 }
 
 // MARK: - View
@@ -299,7 +305,7 @@ private struct SpeciesCell: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Name"))
+                speciesText("Encyclopedia.Species.\(species.id).Name")
                     .font(.headline)
                     .sceneOverlayForegroundStyle()
                 Text(verbatim: species.scientificName)
@@ -499,7 +505,7 @@ public struct SpeciesDetailView: View {
         }
         .background(.background)
         .accessibilityIdentifier(AccessibilityID.Encyclopedia.speciesDetail)
-        .navigationTitle(Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(store.species.id).Name")))
+        .navigationTitle(speciesText("Encyclopedia.Species.\(store.species.id).Name"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -546,7 +552,7 @@ struct SpeciesDetailContent: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: 4) {
-                Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Name"))
+                speciesText("Encyclopedia.Species.\(species.id).Name")
                     .font(.largeTitle.bold())
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -605,7 +611,7 @@ public struct SpeciesInfoSections: View {
                 .font(.title3.bold())
                 .accessibilityAddTraits(.isHeader)
 
-            Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).Description"))
+            speciesText("Encyclopedia.Species.\(species.id).Description")
                 .font(.body)
                 .foregroundStyle(.primary)
                 .multilineTextAlignment(.leading)
@@ -644,7 +650,7 @@ public struct SpeciesInfoSections: View {
                 .font(.caption2.weight(.semibold))
                 .textCase(.uppercase)
                 .foregroundStyle(.secondary)
-            Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).\(field)"))
+            speciesText("Encyclopedia.Species.\(species.id).\(field)")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(.primary)
                 .multilineTextAlignment(.center)
@@ -662,7 +668,7 @@ public struct SpeciesInfoSections: View {
                 .font(.title3.bold())
                 .accessibilityAddTraits(.isHeader)
 
-            Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(species.id).\(field)"))
+            speciesText("Encyclopedia.Species.\(species.id).\(field)")
                 .font(.body)
                 .foregroundStyle(.primary)
                 .multilineTextAlignment(.leading)
@@ -722,7 +728,7 @@ private struct FactBullet: View {
                 .font(.footnote)
                 .foregroundStyle(.tint)
                 .accessibilityHidden(true)
-            Text(verbatim: encyclopediaLocalized("Encyclopedia.Species.\(speciesID).Fact\(index)"))
+            speciesText("Encyclopedia.Species.\(speciesID).Fact\(index)")
                 .font(.body)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.leading)

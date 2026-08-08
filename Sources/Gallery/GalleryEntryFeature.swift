@@ -267,15 +267,13 @@ struct GalleryEntryContent: View {
         let stage = currentStage ?? stages[0]
 
         // Stage names live in SharedUI's catalog (one term per stage, shared
-        // across every species that uses it). Resolve to a plain String so it
-        // can interpolate into the Gallery-bundle caption template.
-        // `NSLocalizedString` is the runtime-key path; `String(localized:)`
-        // and `LocalizedStringKey` only accept literals here.
-        let stageName = NSLocalizedString(
-            stage.nameKey,
-            bundle: .sharedUI,
-            comment: ""
-        )
+        // across every species that uses it). Interpolated into the caption as
+        // a `Text`, not a resolved `String`: both `NSLocalizedString` and
+        // `String(localized:)` read the process language rather than the
+        // environment locale, so the name would stay English inside a Japanese
+        // render. The key reaches `LocalizedStringKey` as a variable, which
+        // selects `init(_ value: String)` over the interpolation overload.
+        let stageText = Text(LocalizedStringKey(stage.nameKey), bundle: .sharedUI)
 
         // SwiftUI's `Slider` takes a `Binding<Double>`; bridge to the
         // integer state so the source of truth stays a stage index and
@@ -287,7 +285,7 @@ struct GalleryEntryContent: View {
 
         return VStack(alignment: .leading, spacing: 8) {
             Text(
-                "Gallery.Entry.Stages.Caption \(stageName) \(stageIndex + 1) \(stages.count)",
+                "Gallery.Entry.Stages.Caption \(stageText) \(stageIndex + 1) \(stages.count)",
                 bundle: .module
             )
             .font(.subheadline.weight(.medium))
@@ -313,7 +311,7 @@ struct GalleryEntryContent: View {
             // Without this, VoiceOver announces the slider as a bare percentage while scrubbing;
             // speak the stage instead ("Polyp · Stage 1 of 6"), matching the caption above.
             .accessibilityValue(Text(
-                "Gallery.Entry.Stages.Caption \(stageName) \(stageIndex + 1) \(stages.count)",
+                "Gallery.Entry.Stages.Caption \(stageText) \(stageIndex + 1) \(stages.count)",
                 bundle: .module
             ))
             .accessibilityIdentifier(AccessibilityID.GalleryEntry.stageSlider)

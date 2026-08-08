@@ -99,7 +99,7 @@ struct TankProgressCard: View {
                 Text("Share.Progress.Day \(data.dayNumber)", bundle: .module)
                     .font(.system(size: 34, weight: .heavy, design: .rounded))
                     .monospacedDigit()
-                Text(verbatim: stageName)
+                stageText
                     .font(.system(size: 16, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white.opacity(0.85))
             }
@@ -224,8 +224,8 @@ struct TankProgressCard: View {
     /// Localized stage name, resolved from this bundle's catalog — the same
     /// source the Home tab's caption and the Encyclopedia read, so the card
     /// says exactly what the app says.
-    private var stageName: String {
-        String(localized: String.LocalizationValue(currentStage.nameKey), bundle: .module)
+    private var stageText: Text {
+        Text(LocalizedStringKey(currentStage.nameKey), bundle: .module)
     }
 }
 

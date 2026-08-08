@@ -270,11 +270,22 @@ struct FeedbackContent: View {
     }
 
     private var messageField: some View {
+        // The placeholder goes through `prompt:`, and the label through the
+        // trailing closure, because neither of the simpler routes works here:
+        // `TextField(LocalizedStringKey, …)` takes no `bundle:`, so it would
+        // search `Bundle.main` and miss this feature's catalog, and resolving
+        // eagerly with `String(localized:bundle:)` reads the process language
+        // instead of the environment locale. `Text` accepts a bundle and
+        // resolves at render time. The label closure also avoids an empty `""`
+        // title, which Xcode's extractor would otherwise add to the catalog as
+        // a junk key.
         TextField(
-            String(localized: "Feedback.Prompt", bundle: .module),
             text: $store.message,
+            prompt: Text("Feedback.Prompt", bundle: .module),
             axis: .vertical
-        )
+        ) {
+            Text("Feedback.Prompt", bundle: .module)
+        }
         .lineLimit(6...14)
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .topLeading)
