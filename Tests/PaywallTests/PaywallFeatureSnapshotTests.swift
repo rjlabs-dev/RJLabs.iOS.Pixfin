@@ -79,9 +79,9 @@ struct PaywallFeatureSnapshotTests {
             case .lifetimeSelected:
                 state.selectedPlan = .lifetime
             case .withError:
-                state.errorMessage = PaywallFeature.purchaseFailedMessage
+                state.errorMessage = .purchaseFailed
             case .withRestoreMessage:
-                state.restoreMessage = PaywallFeature.restoreNothingToRestoreMessage
+                state.restoreMessage = .nothingToRestore
             case .pricesLoading:
                 // No prices yet → redacted skeleton on every plan card.
                 state.productInfos = [:]

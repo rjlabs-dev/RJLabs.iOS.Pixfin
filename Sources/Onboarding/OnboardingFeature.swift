@@ -352,18 +352,9 @@ extension OnboardingFeature.Step {
 
 extension OnboardingFeature {
 
-    static let errorTitle = String(
-        localized: "Onboarding.Error.Title",
-        bundle: .module
-    )
-    static let healthKitErrorMessage = String(
-        localized: "Onboarding.Error.HealthKit",
-        bundle: .module
-    )
-    static let notificationsErrorMessage = String(
-        localized: "Onboarding.Error.Notifications",
-        bundle: .module
-    )
+    static let errorTitle = TextState("Onboarding.Error.Title", bundle: .module)
+    static let healthKitErrorMessage = TextState("Onboarding.Error.HealthKit", bundle: .module)
+    static let notificationsErrorMessage = TextState("Onboarding.Error.Notifications", bundle: .module)
 
     /// The URL that opens this app's page in iOS Settings — where a user whose
     /// notifications are denied can re-enable them (the system won't re-prompt).

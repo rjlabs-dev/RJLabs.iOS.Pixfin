@@ -302,14 +302,8 @@ public struct TankFeature {
         localized: "Tank.Completion.Push.Body",
         bundle: .module
     )
-    public static let saveErrorTitle = String(
-        localized: "Tank.Error.SaveFailed.Title",
-        bundle: .module
-    )
-    public static let saveErrorBody = String(
-        localized: "Tank.Error.SaveFailed.Body",
-        bundle: .module
-    )
+    public static let saveErrorTitle = TextState("Tank.Error.SaveFailed.Title", bundle: .module)
+    public static let saveErrorBody = TextState("Tank.Error.SaveFailed.Body", bundle: .module)
 
     // MARK: Dependencies
 

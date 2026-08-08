@@ -93,13 +93,13 @@ struct WaterRemindersFeatureSnapshotTests {
                     isAuthorized: true
                 )
                 state.errorAlert.alert = AlertState {
-                    TextState(WaterRemindersFeature.errorTitle)
+                    WaterRemindersFeature.errorTitle
                 } actions: {
                     ButtonState(role: .cancel, action: .ok) {
-                        TextState(ErrorAlert.okTitle)
+                        ErrorAlert.okTitle
                     }
                 } message: {
-                    TextState(WaterRemindersFeature.scheduleFailedMessage)
+                    WaterRemindersFeature.scheduleFailedMessage
                 }
                 return state
             }

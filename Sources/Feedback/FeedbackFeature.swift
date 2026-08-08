@@ -154,14 +154,8 @@ extension FeedbackFeature {
         localized: "Feedback.Subject",
         bundle: .module
     )
-    static let errorTitle = String(
-        localized: "Feedback.Error.Title",
-        bundle: .module
-    )
-    static let noMailMessage = String(
-        localized: "Feedback.Error.NoMail",
-        bundle: .module
-    )
+    static let errorTitle = TextState("Feedback.Error.Title", bundle: .module)
+    static let noMailMessage = TextState("Feedback.Error.NoMail", bundle: .module)
 
     /// The user's message plus a fixed, non-PII diagnostics footer (always
     /// appended) so support can triage without a back-and-forth. Pure function

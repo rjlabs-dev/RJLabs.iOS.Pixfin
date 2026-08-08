@@ -15,16 +15,16 @@ import SharedUI
 /// }
 /// ```
 public func expectedErrorAlert(
-    title: String,
-    message: String
+    title: TextState,
+    message: TextState
 ) -> AlertState<ErrorAlert.Action.Alert> {
     AlertState {
-        TextState(title)
+        title
     } actions: {
         ButtonState(role: .cancel, action: .ok) {
-            TextState(ErrorAlert.okTitle)
+            ErrorAlert.okTitle
         }
     } message: {
-        TextState(message)
+        message
     }
 }

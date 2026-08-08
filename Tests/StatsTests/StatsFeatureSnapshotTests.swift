@@ -107,13 +107,13 @@ struct StatsFeatureSnapshotTests {
                 state.dailySteps = Self.sampleCounts(values: [3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300])
                 state.dailyWater = []
                 state.errorAlert.alert = AlertState {
-                    TextState(StatsFeature.errorTitle)
+                    StatsFeature.errorTitle
                 } actions: {
                     ButtonState(role: .cancel, action: .ok) {
-                        TextState(ErrorAlert.okTitle)
+                        ErrorAlert.okTitle
                     }
                 } message: {
-                    TextState(StatsFeature.waterLoadFailedMessage)
+                    StatsFeature.waterLoadFailedMessage
                 }
             case .reduceMotionOn:
                 state.stepsAccess = .granted

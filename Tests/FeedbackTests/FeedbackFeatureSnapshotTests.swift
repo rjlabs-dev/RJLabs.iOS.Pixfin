@@ -72,13 +72,13 @@ struct FeedbackFeatureSnapshotTests {
                 state.isSending = true
             case .errorAlert:
                 state.errorAlert.alert = AlertState {
-                    TextState(FeedbackFeature.errorTitle)
+                    FeedbackFeature.errorTitle
                 } actions: {
                     ButtonState(role: .cancel, action: .ok) {
-                        TextState(ErrorAlert.okTitle)
+                        ErrorAlert.okTitle
                     }
                 } message: {
-                    TextState(FeedbackFeature.noMailMessage)
+                    FeedbackFeature.noMailMessage
                 }
             }
             return state

@@ -191,22 +191,10 @@ public struct WaterLogFeature {
 
 extension WaterLogFeature {
 
-    static let errorTitle = String(
-        localized: "WaterLog.Error.Title",
-        bundle: .module
-    )
-    static let loadFailedMessage = String(
-        localized: "WaterLog.Error.LoadFailed",
-        bundle: .module
-    )
-    static let logFailedMessage = String(
-        localized: "WaterLog.Error.LogFailed",
-        bundle: .module
-    )
-    static let deleteFailedMessage = String(
-        localized: "WaterLog.Error.DeleteFailed",
-        bundle: .module
-    )
+    static let errorTitle = TextState("WaterLog.Error.Title", bundle: .module)
+    static let loadFailedMessage = TextState("WaterLog.Error.LoadFailed", bundle: .module)
+    static let logFailedMessage = TextState("WaterLog.Error.LogFailed", bundle: .module)
+    static let deleteFailedMessage = TextState("WaterLog.Error.DeleteFailed", bundle: .module)
 }
 
 // MARK: - View

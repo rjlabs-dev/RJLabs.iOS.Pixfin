@@ -50,7 +50,7 @@ public struct SettingsFeature {
         /// which applies it via `.preferredColorScheme` at the window root.
         @Shared var appearanceMode: AppearanceMode
         var isRestoring: Bool
-        var restoreMessage: String?
+        var restoreMessage: RestoreMessage?
         @Presents var paywall: PaywallFeature.State?
         @Presents var onboarding: OnboardingFeature.State?
         /// The feedback sheet (bug report / idea → support email), or `nil`.
@@ -94,6 +94,25 @@ public struct SettingsFeature {
             self.widgetGuidePresented = false
             self.isPresentingManageSubscriptions = false
             self.legalDocument = nil
+        }
+    }
+
+    /// Outcome of a restore-purchases attempt, as a case rather than resolved
+    /// copy. Keeping user-facing text out of `State` is what lets the view
+    /// localize it through the environment — a `String` set here would be
+    /// resolved in the process language at the moment the reducer ran. Tests
+    /// also assert on the outcome rather than on English copy.
+    public enum RestoreMessage: Equatable, Sendable {
+        case restored
+        case nothingToRestore
+        case failed
+
+        var textKey: LocalizedStringKey {
+            switch self {
+            case .restored:         return "Settings.Subscription.Restore.Success"
+            case .nothingToRestore: return "Settings.Subscription.Restore.Empty"
+            case .failed:           return "Settings.Subscription.Restore.Failed"
+            }
         }
     }
 
@@ -224,16 +243,14 @@ public struct SettingsFeature {
                 // after a reinstall where the launch reconcile already restored
                 // them) shows no change and reads as "the button did nothing".
                 state.isRestoring = false
-                state.restoreMessage = entitlement.isPremium
-                    ? Self.restoreSuccessMessage
-                    : Self.restoreEmptyMessage
+                state.restoreMessage = entitlement.isPremium ? .restored : .nothingToRestore
                 return .none
 
             case .restoreComplete(.failure):
                 state.isRestoring = false
                 // User-facing copy stays generic; the underlying error is tracked
                 // in analytics (settings_restore_failed.error_message) instead.
-                state.restoreMessage = Self.restoreFailedMessage
+                state.restoreMessage = .failed
                 return .none
 
             case .healthKitRowTapped:
@@ -430,19 +447,6 @@ public struct SettingsFeature {
 
 extension SettingsFeature {
 
-    static let restoreSuccessMessage = String(
-        localized: "Settings.Subscription.Restore.Success",
-        bundle: .module
-    )
-    static let restoreEmptyMessage = String(
-        localized: "Settings.Subscription.Restore.Empty",
-        bundle: .module
-    )
-    static let restoreFailedMessage = String(
-        localized: "Settings.Subscription.Restore.Failed",
-        bundle: .module
-    )
-
     static var systemSettingsURLString: String {
         #if canImport(UIKit)
         return UIApplication.openSettingsURLString
@@ -596,7 +600,7 @@ struct SettingsScreenContent: View {
             .accessibilityIdentifier(AccessibilityID.Settings.restoreRow)
 
             if let restoreMessage = store.restoreMessage {
-                Text(restoreMessage)
+                Text(restoreMessage.textKey, bundle: .module)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.leading)

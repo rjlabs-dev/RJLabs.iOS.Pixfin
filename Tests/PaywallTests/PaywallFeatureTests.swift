@@ -270,7 +270,7 @@ struct PaywallFeatureTests {
         }
         await store.receive(\.purchaseComplete.failure) {
             $0.isLoading = false
-            $0.errorMessage = PaywallFeature.purchaseCancelledMessage
+            $0.errorMessage = .purchaseCancelled
         }
 
         await store.finish()
@@ -298,7 +298,7 @@ struct PaywallFeatureTests {
         }
         await store.receive(\.purchaseComplete.failure) {
             $0.isLoading = false
-            $0.errorMessage = PaywallFeature.purchaseFailedMessage
+            $0.errorMessage = .purchaseFailed
         }
 
         await store.finish()
@@ -443,7 +443,7 @@ struct PaywallFeatureTests {
         }
         await store.receive(\.restoreComplete.success) {
             $0.isRestoring = false
-            $0.restoreMessage = PaywallFeature.restoreNothingToRestoreMessage
+            $0.restoreMessage = .nothingToRestore
         }
 
         await store.finish()
@@ -471,7 +471,7 @@ struct PaywallFeatureTests {
         }
         await store.receive(\.restoreComplete.failure) {
             $0.isRestoring = false
-            $0.errorMessage = PaywallFeature.restoreFailedMessage
+            $0.errorMessage = .restoreFailed
         }
 
         await store.finish()
@@ -572,8 +572,10 @@ struct PaywallFeatureTests {
     func subscribeClearsPriorMessages() async {
         let recorder = RecordingAnalyticsProvider()
         var state = PaywallFeature.State()
-        state.errorMessage = "old error"
-        state.restoreMessage = "old restore"
+        // Any case will do — the point is that both are non-nil going in and
+        // cleared on the new attempt, not which message was showing.
+        state.errorMessage = .purchaseFailed
+        state.restoreMessage = .nothingToRestore
         let store = TestStore(initialState: state) {
             PaywallFeature()
         } withDependencies: {

@@ -26,8 +26,8 @@ public struct PaywallFeature {
         var selectedPlan: SubscriptionPlan
         var isLoading: Bool
         var isRestoring: Bool
-        var errorMessage: String?
-        var restoreMessage: String?
+        var errorMessage: ErrorMessage?
+        var restoreMessage: RestoreMessage?
         var entitlement: Entitlement
         /// StoreKit-resolved, storefront-localized prices keyed by plan, loaded
         /// on `.onLoad`. Empty until the fetch lands (the plan cards show a
@@ -54,6 +54,35 @@ public struct PaywallFeature {
             self.productInfos = [:]
             self.priceLoadState = .loading
             self.legalDocument = nil
+        }
+    }
+
+    /// Purchase / restore failure as a case rather than resolved copy — see the
+    /// note on `SettingsFeature.RestoreMessage`. A `String` assigned here would
+    /// be resolved in the process language when the reducer ran, so it couldn't
+    /// follow the environment locale at render.
+    public enum ErrorMessage: Equatable, Sendable {
+        case purchaseFailed
+        case restoreFailed
+        case purchaseCancelled
+
+        var textKey: LocalizedStringKey {
+            switch self {
+            case .purchaseFailed:    return "Paywall.Error.PurchaseFailed"
+            case .restoreFailed:     return "Paywall.Error.RestoreFailed"
+            case .purchaseCancelled: return "Paywall.Error.Cancelled"
+            }
+        }
+    }
+
+    /// Restore completed but found nothing to restore.
+    public enum RestoreMessage: Equatable, Sendable {
+        case nothingToRestore
+
+        var textKey: LocalizedStringKey {
+            switch self {
+            case .nothingToRestore: return "Paywall.Restore.NothingToRestore"
+            }
         }
     }
 
@@ -202,7 +231,7 @@ public struct PaywallFeature {
                 if entitlement.isPremium {
                     return .send(.delegate(.subscribed(entitlement)))
                 }
-                state.restoreMessage = Self.restoreNothingToRestoreMessage
+                state.restoreMessage = .nothingToRestore
                 return .none
 
             case .restoreComplete(.failure(let error)):
@@ -302,28 +331,11 @@ public struct PaywallFeature {
 
 extension PaywallFeature {
 
-    static let purchaseFailedMessage = String(
-        localized: "Paywall.Error.PurchaseFailed",
-        bundle: .module
-    )
-    static let restoreFailedMessage = String(
-        localized: "Paywall.Error.RestoreFailed",
-        bundle: .module
-    )
-    static let purchaseCancelledMessage = String(
-        localized: "Paywall.Error.Cancelled",
-        bundle: .module
-    )
-    static let restoreNothingToRestoreMessage = String(
-        localized: "Paywall.Restore.NothingToRestore",
-        bundle: .module
-    )
-
-    static func errorMessage(for error: Error, isRestore: Bool) -> String {
+    static func errorMessage(for error: Error, isRestore: Bool) -> ErrorMessage {
         if let subscriptionError = error as? SubscriptionError, subscriptionError == .cancelled {
-            return purchaseCancelledMessage
+            return .purchaseCancelled
         }
-        return isRestore ? restoreFailedMessage : purchaseFailedMessage
+        return isRestore ? .restoreFailed : .purchaseFailed
     }
 }
 
@@ -578,7 +590,7 @@ struct PaywallScreenContent: View {
     @ViewBuilder
     private var feedbackArea: some View {
         if let errorMessage = store.errorMessage {
-            Text(errorMessage)
+            Text(errorMessage.textKey, bundle: .module)
                 .font(.footnote)
                 .foregroundStyle(.red)
                 .multilineTextAlignment(.center)
@@ -586,7 +598,7 @@ struct PaywallScreenContent: View {
                 .accessibilityIdentifier(AccessibilityID.Paywall.errorMessage)
         }
         if let restoreMessage = store.restoreMessage {
-            Text(restoreMessage)
+            Text(restoreMessage.textKey, bundle: .module)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

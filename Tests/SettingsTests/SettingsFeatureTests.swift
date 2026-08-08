@@ -318,7 +318,7 @@ struct SettingsFeatureTests {
         await store.receive(\.restoreComplete) {
             $0.isRestoring = false
             $0.$entitlement.withLock { $0 = .lifetime }
-            $0.restoreMessage = SettingsFeature.restoreSuccessMessage
+            $0.restoreMessage = .restored
         }
 
         await store.finish()
@@ -346,7 +346,7 @@ struct SettingsFeatureTests {
         }
         await store.receive(\.restoreComplete) {
             $0.isRestoring = false
-            $0.restoreMessage = SettingsFeature.restoreEmptyMessage
+            $0.restoreMessage = .nothingToRestore
         }
 
         await store.finish()
@@ -374,7 +374,7 @@ struct SettingsFeatureTests {
         }
         await store.receive(\.restoreComplete) {
             $0.isRestoring = false
-            $0.restoreMessage = SettingsFeature.restoreFailedMessage
+            $0.restoreMessage = .failed
         }
 
         await store.finish()

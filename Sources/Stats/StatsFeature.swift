@@ -859,14 +859,8 @@ public struct StatsFeature {
 
 extension StatsFeature {
 
-    public static let errorTitle = String(
-        localized: "Stats.Error.Title",
-        bundle: .module
-    )
-    public static let waterLoadFailedMessage = String(
-        localized: "Stats.Error.WaterLoadFailed",
-        bundle: .module
-    )
+    public static let errorTitle = TextState("Stats.Error.Title", bundle: .module)
+    public static let waterLoadFailedMessage = TextState("Stats.Error.WaterLoadFailed", bundle: .module)
 }
 
 // MARK: - View

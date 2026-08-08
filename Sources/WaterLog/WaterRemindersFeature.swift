@@ -234,55 +234,9 @@ public struct WaterRemindersFeature {
 
 extension WaterRemindersFeature {
 
-    static let title = String(
-        localized: "WaterReminders.Title",
-        bundle: .module
-    )
-    
-    static let addButton = String(
-        localized: "WaterReminders.Add",
-        bundle: .module
-    )
-    static let emptyMessage = String(
-        localized: "WaterReminders.Empty",
-        bundle: .module
-    )
-    static let authRequiredTitle = String(
-        localized: "WaterReminders.AuthRequired.Title",
-        bundle: .module
-    )
-    static let authRequiredSubtitle = String(
-        localized: "WaterReminders.AuthRequired.Subtitle",
-        bundle: .module
-    )
-    static let authRequiredCTA = String(
-        localized: "WaterReminders.AuthRequired.CTA",
-        bundle: .module
-    )
-    static let listHeading = String(
-        localized: "WaterReminders.List.Heading",
-        bundle: .module
-    )
-    static let softCapFooter = String(
-        localized: "WaterReminders.SoftCap.Footer",
-        bundle: .module
-    )
-    static let deleteLabel = String(
-        localized: "WaterReminders.Delete",
-        bundle: .module
-    )
-    static let errorTitle = String(
-        localized: "WaterReminders.Error.Title",
-        bundle: .module
-    )
-    static let authFailedMessage = String(
-        localized: "WaterReminders.Error.AuthFailed",
-        bundle: .module
-    )
-    static let scheduleFailedMessage = String(
-        localized: "WaterReminders.Error.ScheduleFailed",
-        bundle: .module
-    )
+    static let errorTitle = TextState("WaterReminders.Error.Title", bundle: .module)
+    static let authFailedMessage = TextState("WaterReminders.Error.AuthFailed", bundle: .module)
+    static let scheduleFailedMessage = TextState("WaterReminders.Error.ScheduleFailed", bundle: .module)
     static let notificationTitle = String(
         localized: "WaterReminders.Notification.Title",
         bundle: .module

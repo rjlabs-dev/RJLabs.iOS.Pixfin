@@ -74,13 +74,13 @@ struct WaterLogFeatureSnapshotTests {
                 state.isLoading = true
             case .errorAlert:
                 state.errorAlert.alert = AlertState {
-                    TextState(WaterLogFeature.errorTitle)
+                    WaterLogFeature.errorTitle
                 } actions: {
                     ButtonState(role: .cancel, action: .ok) {
-                        TextState(ErrorAlert.okTitle)
+                        ErrorAlert.okTitle
                     }
                 } message: {
-                    TextState(WaterLogFeature.logFailedMessage)
+                    WaterLogFeature.logFailedMessage
                 }
             }
             return state

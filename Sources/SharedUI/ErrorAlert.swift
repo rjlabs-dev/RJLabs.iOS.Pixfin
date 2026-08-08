@@ -17,7 +17,10 @@ import SwiftUI
 /// Scope(\.errorAlert, action: \.errorAlert) { ErrorAlert() }
 ///
 /// // From a failure case:
-/// return .send(.errorAlert(.show(title: "Oops", message: "...")))
+/// return .send(.errorAlert(.show(
+///     title: TextState("Feature.Error.Title", bundle: .module),
+///     message: TextState("Feature.Error.Body", bundle: .module)
+/// )))
 ///
 /// // In the view:
 /// .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
@@ -35,7 +38,7 @@ public struct ErrorAlert {
     }
 
     public enum Action: Equatable, Sendable {
-        case show(title: String, message: String)
+        case show(title: TextState, message: TextState)
         case alert(PresentationAction<Alert>)
 
         @CasePathable
@@ -50,13 +53,13 @@ public struct ErrorAlert {
 
             case let .show(title, message):
                 state.alert = AlertState {
-                    TextState(title)
+                    title
                 } actions: {
                     ButtonState(role: .cancel, action: .ok) {
-                        TextState(Self.okTitle)
+                        Self.okTitle
                     }
                 } message: {
-                    TextState(message)
+                    message
                 }
                 return .none
 
@@ -71,8 +74,9 @@ public struct ErrorAlert {
         .ifLet(\.$alert, action: \.alert)
     }
 
-    public static let okTitle = String(
-        localized: "Common.Alert.OK",
-        bundle: .module
-    )
+    /// A `TextState`, not a resolved `String`: it stores the key and bundle and
+    /// resolves when the alert renders, so the copy follows the environment
+    /// locale. A `String(localized:)` constant would resolve once per process,
+    /// in the process language, and stay that way.
+    public static let okTitle = TextState("Common.Alert.OK", bundle: .module)
 }

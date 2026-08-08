@@ -1,4 +1,5 @@
 #if os(iOS)
+import ComposableArchitecture
 import SharedUI
 import SwiftUI
 
@@ -27,15 +28,15 @@ import SwiftUI
 public struct SnapshotAlertOverlay: ViewModifier {
 
     public let showing: Bool
-    public let title: String
-    public let message: String
-    public let okTitle: String
+    public let title: TextState
+    public let message: TextState
+    public let okTitle: TextState
 
     public init(
         showing: Bool,
-        title: String,
-        message: String,
-        okTitle: String = ErrorAlert.okTitle
+        title: TextState,
+        message: TextState,
+        okTitle: TextState = ErrorAlert.okTitle
     ) {
         self.showing = showing
         self.title = title
