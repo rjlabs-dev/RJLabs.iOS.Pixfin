@@ -227,22 +227,27 @@ struct PersonalBestsView: View {
         return dateRangeCaption(from: start, to: end)
     }
 
-    /// "12 Apr – 4 May 2026" (a single date when `start == end`). The start drops
-    /// its year when both ends share it, and keeps it across a year boundary.
-    /// `nil` when either date can't be resolved. Shared by the best-week window
-    /// and the longest-streak span.
+    /// A localized date range — "12 Apr – 4 May 2026" in English, "2026年4月12日
+    /// 〜5月4日" in Japanese — collapsing to a single date when both ends fall on
+    /// the same day. Which part of the range gets elided is the locale's call,
+    /// not ours. `nil` when either date can't be resolved. Shared by the
+    /// best-week window and the longest-streak span.
     private static func dateRangeCaption(from startKey: DayKey, to endKey: DayKey) -> String? {
         guard let start = StatBar.date(for: startKey), let end = StatBar.date(for: endKey)
         else { return nil }
-        if startKey == endKey {
+        // A single day, or a defensive fallback if the bounds ever arrive
+        // reversed (the range operator below would trap on that).
+        guard start < end else {
             return end.formatted(.dateTime.month(.abbreviated).day().year())
         }
-        let sameYear = Calendar.current.component(.year, from: start)
-            == Calendar.current.component(.year, from: end)
-        let startStr = sameYear
-            ? start.formatted(.dateTime.month(.abbreviated).day())
-            : start.formatted(.dateTime.month(.abbreviated).day().year())
-        let endStr = end.formatted(.dateTime.month(.abbreviated).day().year())
-        return String(localized: "Stats.PersonalBests.DateRange \(startStr) \(endStr)", bundle: .module)
+        // Foundation's interval style elides the shared part of the range the
+        // way each locale expects: English trails the year ("Jul 29 – Aug 4,
+        // 2026"), Japanese leads with it ("2026年7月29日～8月4日"). Dropping the
+        // year from the *start* date by hand instead hardcodes the English
+        // convention — it reads backwards in Japanese, and in the year-first
+        // regions that use ISO dates it left a bare "07-29" next to a full
+        // "2026-08-04". The style also supplies the locale's own range
+        // separator, so the two-placeholder template isn't needed either.
+        return (start..<end).formatted(.interval.month(.abbreviated).day().year())
     }
 }

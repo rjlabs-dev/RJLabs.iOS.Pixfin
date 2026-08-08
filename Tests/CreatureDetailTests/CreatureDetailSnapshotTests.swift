@@ -60,32 +60,36 @@ struct CreatureDetailSnapshotTests {
         var label: String { rawValue }
     }
 
-    @Test(arguments: RenameVariant.allCases, Theme.allCases)
-    func snapshot(variant: RenameVariant, theme: Theme) {
-        for device in DeviceConfig.allCases {
-            let view = CreatureDetailContent(
-                tank: Self.tank,
-                stageIndex: 2,
-                draftName: .constant(variant.draftName),
-                stepsSoFar: 26_400,
-                waterLogsSoFar: 6,
-                daysOnTank: 3
-            )
-                .padding(.horizontal, 20)
-                .padding(.vertical, 24)
-                .frame(width: device.width)
-                .background(.background)
-                .preferredColorScheme(theme.colorScheme)
-                .environment(\.colorScheme, theme.colorScheme)
+    @Test(arguments: RenameVariant.allCases, SnapshotLanguage.allCases)
+    func snapshot(variant: RenameVariant, language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let view = CreatureDetailContent(
+                    tank: Self.tank,
+                    stageIndex: 2,
+                    draftName: .constant(variant.draftName),
+                    stepsSoFar: 26_400,
+                    waterLogsSoFar: 6,
+                    daysOnTank: 3
+                )
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 24)
+                    .frame(width: device.width)
+                    .background(.background)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme)
+                    .environment(\.colorScheme, theme.colorScheme)
 
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .sizeThatFits,
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "goldfish-\(variant.label)-\(theme.label)-\(device.label)"
-            )
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "goldfish-\(variant.label)-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
         }
     }
 }

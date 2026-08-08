@@ -14,37 +14,41 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct PaywallFeatureSnapshotTests {
 
-    @Test(arguments: Variant.allCases, Theme.allCases)
-    func snapshot(variant: Variant, theme: Theme) {
-        for device in DeviceConfig.allCases {
-            let store = withDependencies {
-                $0.subscriptionService = InertSubscriptionService()
-                $0.analyticsService = InertAnalyticsService()
-            } operation: {
-                Store(
-                    initialState: variant.state,
-                    reducer: { PaywallFeature() }
+    @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
+    func snapshot(variant: Variant, language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let store = withDependencies {
+                    $0.subscriptionService = InertSubscriptionService()
+                    $0.analyticsService = InertAnalyticsService()
+                } operation: {
+                    Store(
+                        initialState: variant.state,
+                        reducer: { PaywallFeature() }
+                    )
+                }
+                // reduceMotion: true freezes the subscribe CTA's attention pulse to its
+                // deterministic static rim — the repeatForever breath has no stable
+                // offscreen frame, and .ping's rest state is invisible (restingOpacity 0,
+                // shrunk behind the button). Injected as a value because the
+                // accessibilityReduceMotion environment key is read-only. Mirrors the Tank suite.
+                let view = PaywallScreenContent(store: store, reduceMotion: true)
+                    .frame(width: device.width)
+                    .background(.background)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                    .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "\(variant.label)-\(theme.label)-\(device.label)",
+                    language: language
                 )
             }
-            // reduceMotion: true freezes the subscribe CTA's attention pulse to its
-            // deterministic static rim — the repeatForever breath has no stable
-            // offscreen frame, and .ping's rest state is invisible (restingOpacity 0,
-            // shrunk behind the button). Injected as a value because the
-            // accessibilityReduceMotion environment key is read-only. Mirrors the Tank suite.
-            let view = PaywallScreenContent(store: store, reduceMotion: true)
-                .frame(width: device.width)
-                .background(.background)
-                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
-                .environment(\.colorScheme, theme.colorScheme)
-
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .sizeThatFits,
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "\(variant.label)-\(theme.label)-\(device.label)"
-            )
         }
     }
 

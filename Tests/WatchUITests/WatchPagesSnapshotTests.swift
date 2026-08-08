@@ -32,15 +32,11 @@ struct WatchPagesSnapshotTests {
     //
     // Japanese is captured in **one** theme: it's a text-fit check, and fit
     // doesn't depend on colour scheme — light/dark is already covered in English.
-    // Widen `themes(for:)` to get the full product.
-
-    static func themes(for language: SnapshotLanguage) -> [Theme] {
-        language == .en ? Theme.allCases : [.light]
-    }
+    // See `SnapshotLanguage.themes`.
 
     @Test(arguments: WaterVariant.allCases, SnapshotLanguage.allCases)
     func waterLogPage(variant: WaterVariant, language: SnapshotLanguage) {
-        for theme in Self.themes(for: language) {
+        for theme in language.themes {
             assertSnapshot(
                 of: Self.host(
                     WaterLogPage(store: Self.store(variant.state)).snapshotLanguage(language),
@@ -55,7 +51,7 @@ struct WatchPagesSnapshotTests {
 
     @Test(arguments: GlanceVariant.allCases, SnapshotLanguage.allCases)
     func tankGlancePage(variant: GlanceVariant, language: SnapshotLanguage) {
-        for theme in Self.themes(for: language) {
+        for theme in language.themes {
             assertSnapshot(
                 of: Self.host(
                     TankGlancePage(store: Self.store(variant.state)).snapshotLanguage(language),

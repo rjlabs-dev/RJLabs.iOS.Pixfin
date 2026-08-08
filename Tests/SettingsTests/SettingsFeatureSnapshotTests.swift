@@ -16,34 +16,38 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct SettingsFeatureSnapshotTests {
 
-    @Test(arguments: Variant.allCases, Theme.allCases)
-    func snapshot(variant: Variant, theme: Theme) {
-        for device in DeviceConfig.allCases {
-            let store = withDependencies {
-                $0.defaultAppStorage = Self.snapshotDefaults
-                $0.subscriptionService = InertSubscriptionService()
-                $0.healthKitService = InertHealthKitService()
-                $0.notificationsService = InertNotificationsService()
-            } operation: {
-                Store(
-                    initialState: variant.state,
-                    reducer: { SettingsFeature() }
+    @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
+    func snapshot(variant: Variant, language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let store = withDependencies {
+                    $0.defaultAppStorage = Self.snapshotDefaults
+                    $0.subscriptionService = InertSubscriptionService()
+                    $0.healthKitService = InertHealthKitService()
+                    $0.notificationsService = InertNotificationsService()
+                } operation: {
+                    Store(
+                        initialState: variant.state,
+                        reducer: { SettingsFeature() }
+                    )
+                }
+                let view = SettingsScreenContent(store: store)
+                    .frame(width: device.width)
+                    .background(.background)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme)
+                    .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "\(variant.label)-\(theme.label)-\(device.label)",
+                    language: language
                 )
             }
-            let view = SettingsScreenContent(store: store)
-                .frame(width: device.width)
-                .background(.background)
-                .preferredColorScheme(theme.colorScheme)
-                .environment(\.colorScheme, theme.colorScheme)
-
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .sizeThatFits,
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "\(variant.label)-\(theme.label)-\(device.label)"
-            )
         }
     }
 

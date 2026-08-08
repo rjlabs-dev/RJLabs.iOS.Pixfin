@@ -34,9 +34,8 @@ struct TankWidgetSnapshotTests {
         // `@Test(arguments:)` takes at most two collections, so theme and family
         // loop inside. Japanese is captured in **one** theme: it's a text-fit
         // check, and fit doesn't depend on colour scheme — light/dark is already
-        // covered in English. Widen `themes` to get the full product.
-        let themes: [Theme] = language == .en ? Theme.allCases : [.light]
-        for theme in themes {
+        // covered in English. See `SnapshotLanguage.themes`.
+        for theme in language.themes {
             for family in Family.allCases {
                 let traits = UITraitCollection(userInterfaceStyle: theme.uiStyle)
                 let widget = TankWidgetView(entry: Self.entry(variant.snapshot))

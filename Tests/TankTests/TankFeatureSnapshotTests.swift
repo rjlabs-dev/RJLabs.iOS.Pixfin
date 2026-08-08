@@ -20,31 +20,35 @@ struct TankFeatureSnapshotTests {
     /// Empty state — no tank yet. The CTA opens the new-tank flow. Simplest
     /// surface to snapshot since there's no ScrollView and no @Shared
     /// dependency for the layout.
-    @Test(arguments: Theme.allCases)
-    func snapshotEmptyState(theme: Theme) {
-        for device in DeviceConfig.allCases {
-            // reduceMotion: true freezes the CTA's attention pulse to a static
-            // rim so the baseline is deterministic (the repeatForever breath
-            // has no stable frame to capture offscreen).
-            let view = EmptyStateView(onCreateTapped: {}, reduceMotion: true)
-                .frame(width: device.width)
-                .background(.background)
-                .preferredColorScheme(theme.colorScheme)
-                .snapshotGlassDisabled()
-                // The Still Water scene's ambient bubbles are a SpriteKit layer
-                // that doesn't render offscreen — drop it so the gradient-only
-                // backdrop captures deterministically.
-                .snapshotTankParticlesDisabled()
-                .environment(\.colorScheme, theme.colorScheme)
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotEmptyState(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                // reduceMotion: true freezes the CTA's attention pulse to a static
+                // rim so the baseline is deterministic (the repeatForever breath
+                // has no stable frame to capture offscreen).
+                let view = EmptyStateView(onCreateTapped: {}, reduceMotion: true)
+                    .frame(width: device.width)
+                    .background(.background)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme)
+                    .snapshotGlassDisabled()
+                    // The Still Water scene's ambient bubbles are a SpriteKit layer
+                    // that doesn't render offscreen — drop it so the gradient-only
+                    // backdrop captures deterministically.
+                    .snapshotTankParticlesDisabled()
+                    .environment(\.colorScheme, theme.colorScheme)
 
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .fixed(width: device.width, height: 600),
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "empty-\(theme.label)-\(device.label)"
-            )
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .fixed(width: device.width, height: 600),
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "empty-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
         }
     }
 
@@ -55,33 +59,37 @@ struct TankFeatureSnapshotTests {
     /// full-bleed layout has no intrinsic height, so it renders at a fixed
     /// device-sized canvas (iPhone 13 Pro / iPad Pro 12.9 portrait) with
     /// `minContentHeight` set to that height so the ZStack fills it.
-    @Test(arguments: Theme.allCases)
-    func snapshotActiveState(theme: Theme) {
-        for device in DeviceConfig.allCases {
-            let height: CGFloat = device.width > 500 ? 1366 : 844
-            let tank = Self.activeTank()
-            let store = Self.store(currentTank: tank)
-            let view = ActiveTankScreenContent(
-                store: store,
-                tank: tank,
-                now: Self.fixedNow,
-                minContentHeight: height
-            ) {
-                ScenePlaceholder()
-            }
-            .frame(width: device.width)
-            .background(.background)
-            .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
-            .environment(\.colorScheme, theme.colorScheme)
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotActiveState(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let height: CGFloat = device.width > 500 ? 1366 : 844
+                let tank = Self.activeTank()
+                let store = Self.store(currentTank: tank)
+                let view = ActiveTankScreenContent(
+                    store: store,
+                    tank: tank,
+                    now: Self.fixedNow,
+                    minContentHeight: height
+                ) {
+                    ScenePlaceholder()
+                }
+                .frame(width: device.width)
+                .background(.background)
+                .snapshotLanguage(language)
+                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                .environment(\.colorScheme, theme.colorScheme)
 
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .fixed(width: device.width, height: height),
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "active-\(theme.label)-\(device.label)"
-            )
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .fixed(width: device.width, height: height),
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "active-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
         }
     }
 
@@ -91,36 +99,40 @@ struct TankFeatureSnapshotTests {
     /// settled (deterministic) and the static scene placeholder stands in for
     /// the live scene. The full-bleed layout has no intrinsic height, so it
     /// renders at a fixed device-sized canvas.
-    @Test(arguments: Theme.allCases)
-    func snapshotCompletedState(theme: Theme) {
-        for device in DeviceConfig.allCases {
-            let height: CGFloat = device.width > 500 ? 1366 : 844
-            let tank = Self.completedTank()
-            let store = Self.store(
-                currentTank: tank,
-                galleryRecords: [Self.galleryRecord(for: tank)],
-                reduceMotion: true
-            )
-            let view = CompletedTankScreenContent(
-                store: store,
-                tank: tank,
-                minContentHeight: height
-            ) {
-                ScenePlaceholder()
-            }
-            .frame(width: device.width)
-            .background(.background)
-            .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
-            .environment(\.colorScheme, theme.colorScheme)
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotCompletedState(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let height: CGFloat = device.width > 500 ? 1366 : 844
+                let tank = Self.completedTank()
+                let store = Self.store(
+                    currentTank: tank,
+                    galleryRecords: [Self.galleryRecord(for: tank)],
+                    reduceMotion: true
+                )
+                let view = CompletedTankScreenContent(
+                    store: store,
+                    tank: tank,
+                    minContentHeight: height
+                ) {
+                    ScenePlaceholder()
+                }
+                .frame(width: device.width)
+                .background(.background)
+                .snapshotLanguage(language)
+                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                .environment(\.colorScheme, theme.colorScheme)
 
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .fixed(width: device.width, height: height),
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "completed-\(theme.label)-\(device.label)"
-            )
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .fixed(width: device.width, height: height),
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "completed-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
         }
     }
 }

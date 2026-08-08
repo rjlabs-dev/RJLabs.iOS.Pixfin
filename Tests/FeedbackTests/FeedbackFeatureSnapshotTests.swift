@@ -15,38 +15,42 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct FeedbackFeatureSnapshotTests {
 
-    @Test(arguments: Variant.allCases, Theme.allCases)
-    func snapshot(variant: Variant, theme: Theme) {
-        for device in DeviceConfig.allCases {
-            let store = withDependencies {
-                $0.mailComposeService = InertMailComposeService()
-                $0.analyticsService = InertAnalyticsService()
-            } operation: {
-                Store(
-                    initialState: variant.state,
-                    reducer: { FeedbackFeature() }
+    @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
+    func snapshot(variant: Variant, language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let store = withDependencies {
+                    $0.mailComposeService = InertMailComposeService()
+                    $0.analyticsService = InertAnalyticsService()
+                } operation: {
+                    Store(
+                        initialState: variant.state,
+                        reducer: { FeedbackFeature() }
+                    )
+                }
+                let host = UIHostingController(
+                    rootView: FeedbackContent(store: store)
+                        .modifier(SnapshotAlertOverlay(
+                            showing: variant == .errorAlert,
+                            title: FeedbackFeature.errorTitle,
+                            message: FeedbackFeature.noMailMessage
+                        ))
+                        .snapshotLanguage(language)
+                        .preferredColorScheme(theme.colorScheme)
+                        .snapshotGlassDisabled()
+                )
+                host.overrideUserInterfaceStyle = theme.uiStyle
+
+                assertSnapshot(
+                    of: host,
+                    as: .image(
+                        on: device.config,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "\(variant.label)-\(theme.label)-\(device.label)",
+                    language: language
                 )
             }
-            let host = UIHostingController(
-                rootView: FeedbackContent(store: store)
-                    .modifier(SnapshotAlertOverlay(
-                        showing: variant == .errorAlert,
-                        title: FeedbackFeature.errorTitle,
-                        message: FeedbackFeature.noMailMessage
-                    ))
-                    .preferredColorScheme(theme.colorScheme)
-                    .snapshotGlassDisabled()
-            )
-            host.overrideUserInterfaceStyle = theme.uiStyle
-
-            assertSnapshot(
-                of: host,
-                as: .image(
-                    on: device.config,
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "\(variant.label)-\(theme.label)-\(device.label)"
-            )
         }
     }
 

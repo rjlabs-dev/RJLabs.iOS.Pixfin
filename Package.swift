@@ -420,6 +420,7 @@ let package = Package(
                 // The marketing card export renders any species the bundled
                 // catalog knows, rather than re-declaring species inline.
                 "AppDependencies",
+                "AppTesting",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),

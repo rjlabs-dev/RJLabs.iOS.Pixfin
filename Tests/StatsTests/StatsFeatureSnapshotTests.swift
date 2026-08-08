@@ -16,42 +16,46 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct StatsFeatureSnapshotTests {
 
-    @Test(arguments: Variant.allCases, Theme.allCases)
-    func snapshot(variant: Variant, theme: Theme) {
-        for device in DeviceConfig.allCases {
-            let store = withDependencies {
-                $0.healthKitService = InertHealthKitService()
-                $0.hydrationRepository = InertHydrationRepository()
-                $0.analyticsService = InertAnalyticsService()
-            } operation: {
-                Store(
-                    initialState: variant.state,
-                    reducer: { StatsFeature() }
+    @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
+    func snapshot(variant: Variant, language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let store = withDependencies {
+                    $0.healthKitService = InertHealthKitService()
+                    $0.hydrationRepository = InertHydrationRepository()
+                    $0.analyticsService = InertAnalyticsService()
+                } operation: {
+                    Store(
+                        initialState: variant.state,
+                        reducer: { StatsFeature() }
+                    )
+                }
+                // The Stats screen is a ScrollView, so `.image(on:)` would clip to the
+                // viewport and hide the below-the-fold cards. Render the extracted
+                // `StatsScreenContent` (no scroll/chrome) at a pinned width via
+                // `.image(layout: .sizeThatFits)` to capture the full height.
+                let view = StatsScreenContent(store: store)
+                    .frame(width: device.width)
+                    .background(.background)
+                    .modifier(SnapshotAlertOverlay(
+                        showing: variant == .errorAlert,
+                        title: StatsFeature.errorTitle,
+                        message: StatsFeature.waterLoadFailedMessage
+                    ))
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                    .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "\(variant.label)-\(theme.label)-\(device.label)",
+                    language: language
                 )
             }
-            // The Stats screen is a ScrollView, so `.image(on:)` would clip to the
-            // viewport and hide the below-the-fold cards. Render the extracted
-            // `StatsScreenContent` (no scroll/chrome) at a pinned width via
-            // `.image(layout: .sizeThatFits)` to capture the full height.
-            let view = StatsScreenContent(store: store)
-                .frame(width: device.width)
-                .background(.background)
-                .modifier(SnapshotAlertOverlay(
-                    showing: variant == .errorAlert,
-                    title: StatsFeature.errorTitle,
-                    message: StatsFeature.waterLoadFailedMessage
-                ))
-                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
-                .environment(\.colorScheme, theme.colorScheme)
-
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .sizeThatFits,
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "\(variant.label)-\(theme.label)-\(device.label)"
-            )
         }
     }
 

@@ -15,44 +15,48 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct GalleryListFeatureSnapshotTests {
 
-    @Test(arguments: Variant.allCases, Theme.allCases)
-    func snapshot(variant: Variant, theme: Theme) {
-        for device in DeviceConfig.allCases {
-            let store = withDependencies {
-                $0.galleryRepository = InertGalleryRepository()
-                $0.galleryStatsRepository = InertGalleryStatsRepository()
-                $0.subscriptionService = InertSubscriptionService()
-            } operation: {
-                Store(
-                    initialState: variant.state,
-                    reducer: { GalleryListFeature() }
+    @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
+    func snapshot(variant: Variant, language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let store = withDependencies {
+                    $0.galleryRepository = InertGalleryRepository()
+                    $0.galleryStatsRepository = InertGalleryStatsRepository()
+                    $0.subscriptionService = InertSubscriptionService()
+                } operation: {
+                    Store(
+                        initialState: variant.state,
+                        reducer: { GalleryListFeature() }
+                    )
+                }
+                // Render the content over the same "Open Water" backdrop the live
+                // ScrollView mounts, so baselines catch the scene + over-water
+                // caption colors. Particles are gated off (SKScene is
+                // nondeterministic offscreen) — only the gradient + twilight rays
+                // render — and glass falls back to its opaque panel; the
+                // `sceneOverlayBackdrop` flag drives the dark/light caption choice.
+                let view = GalleryListContent(store: store)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 24)
+                    .frame(width: device.width)
+                    .background { GalleryBackground() }
+                    .sceneOverlayBackdrop(brightInLightMode: true)
+                    .snapshotTankParticlesDisabled()
+                    .snapshotGlassDisabled()
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme)
+                    .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "\(variant.label)-\(theme.label)-\(device.label)",
+                    language: language
                 )
             }
-            // Render the content over the same "Open Water" backdrop the live
-            // ScrollView mounts, so baselines catch the scene + over-water
-            // caption colors. Particles are gated off (SKScene is
-            // nondeterministic offscreen) — only the gradient + twilight rays
-            // render — and glass falls back to its opaque panel; the
-            // `sceneOverlayBackdrop` flag drives the dark/light caption choice.
-            let view = GalleryListContent(store: store)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 24)
-                .frame(width: device.width)
-                .background { GalleryBackground() }
-                .sceneOverlayBackdrop(brightInLightMode: true)
-                .snapshotTankParticlesDisabled()
-                .snapshotGlassDisabled()
-                .preferredColorScheme(theme.colorScheme)
-                .environment(\.colorScheme, theme.colorScheme)
-
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .sizeThatFits,
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "\(variant.label)-\(theme.label)-\(device.label)"
-            )
         }
     }
 

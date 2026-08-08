@@ -1089,8 +1089,8 @@ Being store-less and SwiftUI-hostable, the **same** backdrop now renders behind 
 - All user-facing strings flow through `String(localized:)` (Swift) or `LocalizedStringKey` (SwiftUI) — Xcode auto-extracts keys into the catalog on each build
 - **Pluralization handled natively** by String Catalog plural variations (e.g., "1 creature" vs "2 creatures"). No `.stringsdict` files.
 - **Shipping languages:** English (en-US, the development region) and Japanese (ja). Other locales fall back to English automatically with no rating penalty (per Marketing §1). `ja` is registered in the Xcode project's `knownRegions`; without that the app doesn't advertise Japanese and the catalogs never surface. Users pick a per-app language through iOS's own Preferred Language picker, reached from Settings → Appearance → Language (Features §3.21).
-- **Future locale additions** (Spanish / Portuguese / Japanese — triggers in Marketing §1) ship via standard Xcode `.xliff` export → human translator → `.xliff` import. No third-party translation SDK in v1.
-- **Strict rule (enforced from day one):** zero hardcoded user-facing strings in code. Every string runs through the catalog even while only English is supported. SwiftLint custom rule flags any literal `String` passed to `Text(_:)`, `Label(_:)`, alert titles, etc. that's not a `LocalizedStringKey`. Prevents painful retrofitting when locales are added.
+- **Future locale additions** (Spanish / Portuguese — triggers in Marketing §1) are **AI-translated directly into the String Catalogs**. No `.xliff` export/import round trip, no hired translators, no third-party translation SDK — the catalogs are edited in place and reviewed in place. Adding one is four steps, and the first two silently do nothing if skipped: **(1)** register the code in the Xcode project's `knownRegions`, or the app never advertises the language; **(2)** translate every catalog — the per-feature `Localizable.xcstrings` *and* the three `InfoPlist.xcstrings`, since a missing permission string falls back to English inside a system sheet; **(3)** add the case to `AppTesting`'s `SnapshotLanguage` and re-record, budgeting ~half the English baseline count (Conventions §13.2); **(4)** run a **separate AI review pass** over the finished catalogs — a fresh pass reading only the translation against its key and comment, not a re-read by whatever produced it. Steps 1–3 are mechanically verifiable; step 4 is the only thing that judges whether the copy reads naturally, so it stays a distinct pass rather than being folded into the translation.
+- **Strict rule (enforced from day one):** zero hardcoded user-facing strings in code. Every string runs through the catalog, no exceptions. SwiftLint custom rule flags any literal `String` passed to `Text(_:)`, `Label(_:)`, alert titles, etc. that's not a `LocalizedStringKey`. Prevents painful retrofitting when locales are added.
 
 ### 3.4 Light + dark mode
 
@@ -3216,15 +3216,25 @@ struct OnboardingFeatureSnapshotTests {
 
 Every feature view × every meaningful state × {light, dark} × {iPhone, iPad}. The Onboarding suite produces 5 steps × 2 themes × 2 devices = 20 reference images.
 
-**Language is a deliberate exception to that matrix — it is *not* a third axis.** Crossing `SnapshotLanguage` with theme and device would double every suite for near-zero signal: what a language snapshot tests is whether longer localized copy still *fits*, which is independent of colour scheme and largely of device. So language is added as **its own single-theme test**, and only where the canvas can't grow:
+**Language is a fourth axis, on every suite that renders text.** Each snapshot test takes `SnapshotLanguage` as a parameter (never a separate `*Japanese` function — one test, one code path), applies it with `snapshotLanguage(_:)` from `AppTesting` (§16) rather than a raw `.environment(\.locale, …)`, and passes `language:` to `assertSnapshot` so baselines land in **`__Snapshots__/<SuiteFile>/<language>/`**. The image name then only has to describe the rest of the matrix.
 
-| Surface | Behaviour when copy runs long | Language baseline? |
-|---|---|---|
-| Widget families, watch complications, watch pages | **Clips or truncates** — fixed canvas | **Yes** — `*Japanese` tests in `WidgetsTests` / `WatchComplicationsTests` / `WatchUITests` |
-| Paywall comparison cards | Fixed-width columns, long bullet lists | Candidate, not yet added |
-| Settings, Stats, Encyclopedia, and other scrollable screens | Reflows — image just gets taller | **No** — a baseline there tells you nothing |
+**Language is deliberately not crossed with theme.** English carries the full light + dark matrix; every other language renders **light only**. A language baseline asks whether the copy still *fits*, and fit doesn't depend on colour scheme — light/dark is already covered in English — so crossing them would double the count for no new signal. The rule lives in one place, `SnapshotLanguage.themes`; loop that instead of `Theme.allCases` in any suite that takes a language. `ShareCardSnapshotTests` mirrors it for its own `Appearance` axis via `ShareCardFixtures.appearances(for:)`.
 
-Apply it with `snapshotLanguage(_:)` from `AppTesting` (§16), never a raw `.environment(\.locale, …)`, so the mechanism stays swappable in one place. **Two limits to keep in mind:** a language snapshot verifies *layout*, never translation correctness — an image diff shows that copy changed, never that it is right; and copy resolved through a `static let` `String(localized:)` constant (§14.2) resolves once per process in the runner's language, so views driven by those constants render mixed-language and aren't worth snapshotting per language until the constants take a locale. That rules out the error-alert variants (§13.2.2), which feed exactly those constants into `SnapshotAlertOverlay`.
+The one suite with **no** language axis is `TankBackgroundSnapshotTests` — the water backdrop is gradient, light rays and particles with zero `Text`, so any further language would produce byte-identical images.
+
+**Two limits to keep in mind.** A language snapshot verifies *layout*, never translation correctness — an image diff shows that copy changed, never that it is right, so it is no substitute for the review pass in Stack §3.3. And only strings resolved through `Text(key:)` follow the environment locale: anything resolved eagerly (`String(localized:)`, `NSLocalizedString`, and the `static let` localized constants of §14.2) reads the *process* language, so those fragments render in English inside a non-English baseline. The growth-stage name in the widget and watch-glance captions is the visible case, and the §13.2.2 error-alert variants are another, since `SnapshotAlertOverlay` is fed exactly those constants. This is a harness artifact, not a product defect — a mismatch needs the environment locale to differ from the process language, which the app never does (Features §3.21). Fixing it properly means running the test process itself in the target language (`-AppleLanguages`), not per-view plumbing; `String(localized:locale:)` does **not** help, as its `locale` selects formatting for interpolated values rather than the localization table.
+
+**Adding a language is one line of code and a re-record.** Add the case to `SnapshotLanguage`, giving it the **same code the String Catalogs use** (`ja`, `es`, …) — the `locale` is derived from the raw value and the baseline directory is named after it, so a mismatch silently records the wrong language into a plausibly-named folder. Nothing in the suites changes: `@Test(arguments:)` already iterates `allCases`, and `themes` is written against `.en` rather than against a specific other language, so a new case inherits light-only automatically. (The rest of shipping a locale — catalogs, `knownRegions`, the InfoPlist strings — is Stack §3.3.)
+
+**Budget for the files, not the code.** Each language costs roughly **half the English baseline count**, since it drops the dark half: at the current matrix that's ~175 images per language against ~360 for English. Cheap to add, expensive to store and review — and reviewing is not optional on first generation, because a mistranslation and a correct translation are both just "an image that appeared".
+
+**What to actually look at when a new language first records.** In this order, because it's ordered by how much a longer string can hurt:
+
+1. **Fixed canvases** — widget families, watch complications, watch pages. The only places text can genuinely clip rather than reflow.
+2. **Side-by-side and fixed-width cards** — the paywall comparison cards, the share cards.
+3. **Everything scrollable** — skim only. A longer string just makes the image taller.
+
+Also glance at any **number or date**: those follow the *recording machine's Region*, not the language (`Int.formatted()` / `Date.formatted()` read `Locale.autoupdatingCurrent`). A baseline recorded on an `en_LT` Mac shows `41 390` and `13 May` in every language. That's a property of the harness rather than of the app — real users get their own region's formatting — but it means baselines aren't portable across differently-regioned machines, so don't read it as a localization bug.
 
 **Reference images** live in `Tests/<Feature>Tests/__Snapshots__/`. Commit them so CI diffs against the baseline. Inspect on first generation — the helper `.snapshots(record: .missing)` will silently capture whatever the first run produces, including unintentional layout bugs.
 
@@ -3667,7 +3677,7 @@ What it provides:
 | Helper | Purpose |
 |---|---|
 | `Theme` (light/dark) | Snapshot test parameter axis — `colorScheme`, `uiStyle`, `label`. iOS-only. |
-| `SnapshotLanguage` (en/ja) + `snapshotLanguage(_:)` | Language axis for snapshot tests, applied as an environment locale. Use the `View` helper rather than setting `\.locale` directly so the mechanism stays in one place. Not a third matrix axis — see §13.2 for where it belongs and what it can't verify. |
+| `SnapshotLanguage` (en/ja) + `snapshotLanguage(_:)` + `snapshotDirectory(_:)` + an `assertSnapshot(…, language:)` overload | Language axis for snapshot tests. `themes` gives the per-language theme list (English light + dark, others light only); the overload writes baselines into `__Snapshots__/<Suite>/<language>/`, which the library's own `assertSnapshot` can't do. See §13.2 for the policy and the two limits. |
 | `DeviceConfig` (iPhone/iPad) | Snapshot test parameter axis — exposes both `config: ViewImageConfig` (for `.image(on:)` per §13.2) and `width: CGFloat` (for `.image(layout: .sizeThatFits)` per §13.2.1). iOS-only. |
 | `StubError` | A trivial `Error, Equatable, Sendable` enum (`case boom`) for failure-path stubs. |
 | `expectedErrorAlert(title:message:)` | Builds the `AlertState<ErrorAlert.Action.Alert>` that `ErrorAlert.show(title:message:)` produces. Use in reducer tests asserting on `state.errorAlert.alert` (§13.1). |
@@ -3736,10 +3746,10 @@ This guide is the source of truth for TCA conventions in Pixfin. Update it whene
 |---|---|
 | **App Store availability** | Worldwide — all countries except **China mainland** (deliberately excluded to avoid stricter content review, ICP filing, and PIPL compliance burden) |
 | **Active marketing markets** | US (primary) + GB (secondary) — both validated for "virtual aquarium" demand at popularity ~28 |
-| **UI / content localization** | English (en-US) only at launch. Non-English users fall back to English without a rating penalty (no advertising in their markets) |
+| **UI / content localization** | English (en-US) + Japanese (ja). Other locales fall back to English without a rating penalty (no advertising in their markets). App Store *metadata* stays en-US only — see the row above |
 | **App Store metadata language** | English (en-US) only — keyword research is already done for US + GB |
 | **Privacy compliance** | Worldwide-ready via UMP consent (EEA / UK), CCPA (US), and a globally-applicable privacy policy. No additional legal work needed to accept installs from other regions. |
-| **Future localization triggers** | Add Spanish if US Hispanic + LatAm organic installs cross 10% of the base; Portuguese if Brazil >5%; Japanese if Japan >5% (PixelPot's home market — likely strong organic). Decide post-launch with real data. |
+| **Future localization triggers** | Add Spanish if US Hispanic + LatAm organic installs cross 10% of the base; Portuguese if Brazil >5%. Decide post-launch with real data. Japanese already shipped ahead of its trigger, so Japan installs are a read on whether localization moves the needle at all. Per-locale cost in Stack §3.3. |
 
 US sanctions automatically exclude Russia, Belarus, Iran, North Korea, Cuba, Syria — App Store Connect handles this, no manual config required.
 

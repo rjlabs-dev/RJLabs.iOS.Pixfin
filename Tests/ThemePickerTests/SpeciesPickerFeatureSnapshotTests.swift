@@ -14,35 +14,39 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct SpeciesPickerFeatureSnapshotTests {
 
-    @Test(arguments: Variant.allCases, Theme.allCases)
-    func snapshot(variant: Variant, theme: Theme) {
-        for device in DeviceConfig.allCases {
-            let store = withDependencies {
-                // The content view doesn't call `.onLoad`, so the repository is
-                // never read here (species are pre-populated on the state).
-                // Unimplemented catches a regression if a future `.onLoad`
-                // sneaks into the content view.
-                $0.speciesRepository = UnimplementedSpeciesRepository()
-            } operation: {
-                Store(
-                    initialState: variant.state,
-                    reducer: { SpeciesPickerFeature() }
+    @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
+    func snapshot(variant: Variant, language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let store = withDependencies {
+                    // The content view doesn't call `.onLoad`, so the repository is
+                    // never read here (species are pre-populated on the state).
+                    // Unimplemented catches a regression if a future `.onLoad`
+                    // sneaks into the content view.
+                    $0.speciesRepository = UnimplementedSpeciesRepository()
+                } operation: {
+                    Store(
+                        initialState: variant.state,
+                        reducer: { SpeciesPickerFeature() }
+                    )
+                }
+                let view = SpeciesPickerScreenContent(store: store)
+                    .frame(width: device.width)
+                    .background(.background)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                    .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "\(variant.label)-\(theme.label)-\(device.label)",
+                    language: language
                 )
             }
-            let view = SpeciesPickerScreenContent(store: store)
-                .frame(width: device.width)
-                .background(.background)
-                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
-                .environment(\.colorScheme, theme.colorScheme)
-
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .sizeThatFits,
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "\(variant.label)-\(theme.label)-\(device.label)"
-            )
         }
     }
 

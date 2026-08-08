@@ -345,24 +345,6 @@
         }
       }
     },
-    "Stats.PersonalBests.DateRange %@ %@" : {
-      "comment" : "Date range caption (best-week window or longest-streak span); placeholders are the formatted start and end dates",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ – %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ – %2$@"
-          }
-        }
-      }
-    },
     "Stats.PersonalBests.DayCount %lld" : {
       "comment" : "A streak length in days on the Personal bests card; placeholder is the day count",
       "extractionState" : "manual",

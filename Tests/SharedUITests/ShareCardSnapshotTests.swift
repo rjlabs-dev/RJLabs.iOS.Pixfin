@@ -1,4 +1,5 @@
 #if os(iOS)
+import AppTesting
 import Foundation
 import Models
 import SnapshotTesting
@@ -22,45 +23,51 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct ShareCardSnapshotTests {
 
-    @Test(arguments: ShareCardFixtures.Portrait.allCases, ShareCardFixtures.Appearance.allCases)
-    func creaturePortrait(fixture: ShareCardFixtures.Portrait, appearance: ShareCardFixtures.Appearance) {
-        for format in ShareCardFormat.allCases {
-            let view = CreaturePortraitCard(
-                record: fixture.record,
-                stageIndex: fixture.stageIndex,
-                format: format
-            )
-            .environment(\.colorScheme, appearance.colorScheme)
-            .environment(\.locale, Locale(identifier: "en_US"))
-            .preferredColorScheme(appearance.colorScheme)
+    @Test(arguments: ShareCardFixtures.Portrait.allCases, SnapshotLanguage.allCases)
+    func creaturePortrait(fixture: ShareCardFixtures.Portrait, language: SnapshotLanguage) {
+        for appearance in ShareCardFixtures.appearances(for: language) {
+            for format in ShareCardFormat.allCases {
+                let view = CreaturePortraitCard(
+                    record: fixture.record,
+                    stageIndex: fixture.stageIndex,
+                    format: format
+                )
+                .environment(\.colorScheme, appearance.colorScheme)
+                .snapshotLanguage(language)
+                .preferredColorScheme(appearance.colorScheme)
 
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .sizeThatFits,
-                    traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
-                ),
-                named: "\(fixture.label)-\(format.rawValue)-\(appearance.label)"
-            )
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
+                    ),
+                    named: "\(fixture.label)-\(format.rawValue)-\(appearance.label)",
+                    language: language
+                )
+            }
         }
     }
 
-    @Test(arguments: ShareCardFixtures.Progress.allCases, ShareCardFixtures.Appearance.allCases)
-    func tankProgress(fixture: ShareCardFixtures.Progress, appearance: ShareCardFixtures.Appearance) {
-        for format in ShareCardFormat.allCases {
-            let view = TankProgressCard(data: fixture.data, format: format)
-                .environment(\.colorScheme, appearance.colorScheme)
-                .environment(\.locale, Locale(identifier: "en_US"))
-                .preferredColorScheme(appearance.colorScheme)
+    @Test(arguments: ShareCardFixtures.Progress.allCases, SnapshotLanguage.allCases)
+    func tankProgress(fixture: ShareCardFixtures.Progress, language: SnapshotLanguage) {
+        for appearance in ShareCardFixtures.appearances(for: language) {
+            for format in ShareCardFormat.allCases {
+                let view = TankProgressCard(data: fixture.data, format: format)
+                    .environment(\.colorScheme, appearance.colorScheme)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(appearance.colorScheme)
 
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .sizeThatFits,
-                    traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
-                ),
-                named: "\(fixture.label)-\(format.rawValue)-\(appearance.label)"
-            )
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
+                    ),
+                    named: "\(fixture.label)-\(format.rawValue)-\(appearance.label)",
+                    language: language
+                )
+            }
         }
     }
 
@@ -74,17 +81,39 @@ struct ShareCardSnapshotTests {
     /// show) and needs its own baseline. `free` is the 3-creature cap, and
     /// `overflowing` is past what the densest grid holds — there the card shows
     /// what fits while the headline keeps stating the true lifetime total.
-    @Test(arguments: ShareCardFixtures.RosterSize.allCases, ShareCardFixtures.Appearance.allCases)
-    func creatureRoster(size: ShareCardFixtures.RosterSize, appearance: ShareCardFixtures.Appearance) {
-        for format in ShareCardFormat.allCases {
-            let view = CreatureRosterCard(
-                creatures: ShareCardFixtures.roster(count: size.count),
-                total: size.count,
-                format: format
-            )
-            .environment(\.colorScheme, appearance.colorScheme)
-            .environment(\.locale, Locale(identifier: "en_US"))
-            .preferredColorScheme(appearance.colorScheme)
+    @Test(arguments: ShareCardFixtures.RosterSize.allCases, SnapshotLanguage.allCases)
+    func creatureRoster(size: ShareCardFixtures.RosterSize, language: SnapshotLanguage) {
+        for appearance in ShareCardFixtures.appearances(for: language) {
+            for format in ShareCardFormat.allCases {
+                let view = CreatureRosterCard(
+                    creatures: ShareCardFixtures.roster(count: size.count),
+                    total: size.count,
+                    format: format
+                )
+                .environment(\.colorScheme, appearance.colorScheme)
+                .snapshotLanguage(language)
+                .preferredColorScheme(appearance.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
+                    ),
+                    named: "roster-\(size.label)-\(format.rawValue)-\(appearance.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
+    @Test(arguments: ShareCardFixtures.Stats.allCases, SnapshotLanguage.allCases)
+    func statsSummary(fixture: ShareCardFixtures.Stats, language: SnapshotLanguage) {
+        for appearance in ShareCardFixtures.appearances(for: language) {
+            let view = StatsSummaryCard(data: fixture.data)
+                .environment(\.colorScheme, appearance.colorScheme)
+                .snapshotLanguage(language)
+                .preferredColorScheme(appearance.colorScheme)
 
             assertSnapshot(
                 of: view,
@@ -92,25 +121,10 @@ struct ShareCardSnapshotTests {
                     layout: .sizeThatFits,
                     traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
                 ),
-                named: "roster-\(size.label)-\(format.rawValue)-\(appearance.label)"
+                named: "\(fixture.label)-\(appearance.label)",
+                language: language
             )
         }
-    }
-
-    @Test(arguments: ShareCardFixtures.Stats.allCases, ShareCardFixtures.Appearance.allCases)
-    func statsSummary(fixture: ShareCardFixtures.Stats, appearance: ShareCardFixtures.Appearance) {
-        let view = StatsSummaryCard(data: fixture.data)
-            .environment(\.colorScheme, appearance.colorScheme)
-            .preferredColorScheme(appearance.colorScheme)
-
-        assertSnapshot(
-            of: view,
-            as: .image(
-                layout: .sizeThatFits,
-                traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
-            ),
-            named: "\(fixture.label)-\(appearance.label)"
-        )
     }
 }
 
@@ -122,6 +136,14 @@ struct ShareCardSnapshotTests {
 /// list) with real ids + growth-stage ids so the sprites resolve against
 /// `SharedUI`'s `Bundle.module` instead of the SF Symbol fallback.
 enum ShareCardFixtures {
+
+    /// Appearances to capture for a language — the `Appearance` mirror of
+    /// `SnapshotLanguage.themes`: English carries light + dark, every other
+    /// language renders light only, since a language baseline tests text fit
+    /// and fit doesn't depend on colour scheme.
+    static func appearances(for language: SnapshotLanguage) -> [Appearance] {
+        language == .en ? Appearance.allCases : [.light]
+    }
 
     enum Appearance: String, CaseIterable, Sendable {
         case light, dark

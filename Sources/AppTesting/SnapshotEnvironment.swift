@@ -60,6 +60,16 @@ public enum SnapshotLanguage: String, CaseIterable, Sendable {
 
     public var locale: Locale { Locale(identifier: rawValue) }
     public var label: String { rawValue }
+
+    /// Themes to capture for this language.
+    ///
+    /// English carries the full light/dark matrix; every other language renders
+    /// **light only**. A language baseline asks whether the copy still *fits*,
+    /// and fit doesn't depend on colour scheme — light/dark is already covered
+    /// in English — so crossing the two axes would double the baseline count for
+    /// no new signal. Loop this rather than `Theme.allCases` in any suite that
+    /// takes a language.
+    public var themes: [Theme] { self == .en ? Theme.allCases : [.light] }
 }
 
 /// Per-language snapshot directory: `__Snapshots__/<SuiteFile>/<language>/`.

@@ -1,9 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {
-
-    },
+    "" : {},
     "Encyclopedia.Conservation.CriticallyEndangered" : {
       "comment" : "IUCN Red List label",
       "extractionState" : "manual",
@@ -71,7 +69,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "低懸念"
+            "value" : "軽度懸念"
           }
         }
       }
@@ -142,7 +140,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "知っていますか？"
+            "value" : "豆知識"
           }
         }
       }
@@ -159,7 +157,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "食べもの"
+            "value" : "食性"
           }
         }
       }
@@ -281,7 +279,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "登録して深海を探検"
+            "value" : "登録して深海を探検しよう"
           }
         }
       }
@@ -317,7 +315,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "登録してサンゴ礁を探検"
+            "value" : "登録してサンゴ礁を探検しよう"
           }
         }
       }
@@ -376,9 +374,7 @@
         }
       }
     },
-    "Encyclopedia.Species.%@.Description" : {
-
-    },
+    "Encyclopedia.Species.%@.Description" : {},
     "Encyclopedia.Species.%@.Fact%lld" : {
       "localizations" : {
         "en" : {
@@ -389,9 +385,7 @@
         }
       }
     },
-    "Encyclopedia.Species.%@.Name" : {
-
-    },
+    "Encyclopedia.Species.%@.Name" : {},
     "Encyclopedia.Species.angelfish.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1020,7 +1014,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "尾の近くにある収納できる棘は、飛び出しナイフのように飛び出して身を守ります。"
+            "value" : "尾の近くにある収納できる棘は、飛び出しナイフのように跳ね出して身を守ります。"
           }
         }
       }
@@ -1789,7 +1783,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日光の届かないはるか下、あらゆる海の漸深層から深海層を漂っています。"
+            "value" : "日光の届かないはるか下、あらゆる海の漸深海帯から深海帯を漂っています。"
           }
         }
       }
@@ -2096,7 +2090,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "流れに身をまかせて漂い、傘を打つのは主に水面近くにとどまるためです。"
+            "value" : "流れに身をまかせて漂い、傘を脈打たせるのは主に水面近くにとどまるためです。"
           }
         }
       }

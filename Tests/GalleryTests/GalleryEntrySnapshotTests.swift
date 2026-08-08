@@ -28,59 +28,67 @@ struct GalleryEntrySnapshotTests {
         return record
     }()
 
-    @Test(arguments: Theme.allCases)
-    func snapshot(theme: Theme) {
-        for device in DeviceConfig.allCases {
-            // Pin the stage scrubber to the mature (terminal) index so the
-            // snapshot mirrors the live feature's first-paint default
-            // (`State.init(record:)` lands on the same index).
-            let matureIndex = max(0, Self.record.species.growthStages.count - 1)
-            let view = GalleryEntryContent(
-                record: Self.record,
-                stageIndex: .constant(matureIndex)
-            )
-                .padding(.horizontal, 20)
-                .padding(.vertical, 24)
-                .frame(width: device.width)
-                .background(.background)
-                .preferredColorScheme(theme.colorScheme)
-                .environment(\.colorScheme, theme.colorScheme)
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshot(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                // Pin the stage scrubber to the mature (terminal) index so the
+                // snapshot mirrors the live feature's first-paint default
+                // (`State.init(record:)` lands on the same index).
+                let matureIndex = max(0, Self.record.species.growthStages.count - 1)
+                let view = GalleryEntryContent(
+                    record: Self.record,
+                    stageIndex: .constant(matureIndex)
+                )
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 24)
+                    .frame(width: device.width)
+                    .background(.background)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme)
+                    .environment(\.colorScheme, theme.colorScheme)
 
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .sizeThatFits,
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "octavia-\(theme.label)-\(device.label)"
-            )
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "octavia-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
         }
     }
 
-    @Test(arguments: Theme.allCases)
-    func withoutBreakdownSnapshot(theme: Theme) {
-        for device in DeviceConfig.allCases {
-            let record = Self.recordWithoutBreakdown
-            let matureIndex = max(0, record.species.growthStages.count - 1)
-            let view = GalleryEntryContent(
-                record: record,
-                stageIndex: .constant(matureIndex)
-            )
-                .padding(.horizontal, 20)
-                .padding(.vertical, 24)
-                .frame(width: device.width)
-                .background(.background)
-                .preferredColorScheme(theme.colorScheme)
-                .environment(\.colorScheme, theme.colorScheme)
+    @Test(arguments: SnapshotLanguage.allCases)
+    func withoutBreakdownSnapshot(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let record = Self.recordWithoutBreakdown
+                let matureIndex = max(0, record.species.growthStages.count - 1)
+                let view = GalleryEntryContent(
+                    record: record,
+                    stageIndex: .constant(matureIndex)
+                )
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 24)
+                    .frame(width: device.width)
+                    .background(.background)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme)
+                    .environment(\.colorScheme, theme.colorScheme)
 
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .sizeThatFits,
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "no-breakdown-\(theme.label)-\(device.label)"
-            )
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "no-breakdown-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
         }
     }
 }

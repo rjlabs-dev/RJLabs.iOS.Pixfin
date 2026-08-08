@@ -14,32 +14,36 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct JourneyPickerFeatureSnapshotTests {
 
-    @Test(arguments: Variant.allCases, Theme.allCases)
-    func snapshot(variant: Variant, theme: Theme) {
-        for device in DeviceConfig.allCases {
-            let store = withDependencies {
-                $0.journeyRepository    = BundledJourneyRepository()
-                $0.subscriptionService  = InertSubscriptionService()
-            } operation: {
-                Store(
-                    initialState: variant.state,
-                    reducer: { JourneyPickerFeature() }
+    @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
+    func snapshot(variant: Variant, language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let store = withDependencies {
+                    $0.journeyRepository    = BundledJourneyRepository()
+                    $0.subscriptionService  = InertSubscriptionService()
+                } operation: {
+                    Store(
+                        initialState: variant.state,
+                        reducer: { JourneyPickerFeature() }
+                    )
+                }
+                let view = JourneyPickerScreenContent(store: store)
+                    .frame(width: device.width)
+                    .background(.background)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                    .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "\(variant.label)-\(theme.label)-\(device.label)",
+                    language: language
                 )
             }
-            let view = JourneyPickerScreenContent(store: store)
-                .frame(width: device.width)
-                .background(.background)
-                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
-                .environment(\.colorScheme, theme.colorScheme)
-
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .sizeThatFits,
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "\(variant.label)-\(theme.label)-\(device.label)"
-            )
         }
     }
 

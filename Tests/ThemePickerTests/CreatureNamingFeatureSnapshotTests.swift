@@ -14,35 +14,39 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct CreatureNamingFeatureSnapshotTests {
 
-    @Test(arguments: Variant.allCases, Theme.allCases)
-    func snapshot(variant: Variant, theme: Theme) {
-        for device in DeviceConfig.allCases {
-            let store = withDependencies {
-                // No analytics fires from the content view (the `.onLoad`
-                // hook lives on the outer `CreatureNamingView`), but override
-                // defensively so a future `.task`/`.onLoad` can't mutate
-                // state mid-render.
-                $0.analyticsService = InertAnalyticsService()
-            } operation: {
-                Store(
-                    initialState: variant.state,
-                    reducer: { CreatureNamingFeature() }
+    @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
+    func snapshot(variant: Variant, language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let store = withDependencies {
+                    // No analytics fires from the content view (the `.onLoad`
+                    // hook lives on the outer `CreatureNamingView`), but override
+                    // defensively so a future `.task`/`.onLoad` can't mutate
+                    // state mid-render.
+                    $0.analyticsService = InertAnalyticsService()
+                } operation: {
+                    Store(
+                        initialState: variant.state,
+                        reducer: { CreatureNamingFeature() }
+                    )
+                }
+                let view = CreatureNamingScreenContent(store: store)
+                    .frame(width: device.width)
+                    .background(.background)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                    .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "\(variant.label)-\(theme.label)-\(device.label)",
+                    language: language
                 )
             }
-            let view = CreatureNamingScreenContent(store: store)
-                .frame(width: device.width)
-                .background(.background)
-                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
-                .environment(\.colorScheme, theme.colorScheme)
-
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .sizeThatFits,
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "\(variant.label)-\(theme.label)-\(device.label)"
-            )
         }
     }
 

@@ -14,36 +14,40 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct EncyclopediaFeatureSnapshotTests {
 
-    @Test(arguments: Variant.allCases, Theme.allCases)
-    func snapshot(variant: Variant, theme: Theme) {
-        for device in DeviceConfig.allCases {
-            let store = withDependencies {
-                $0.speciesRepository = BundledSpeciesRepository()
-                $0.subscriptionService = InertSubscriptionService()
-            } operation: {
-                Store(
-                    initialState: variant.state,
-                    reducer: { EncyclopediaFeature() }
+    @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
+    func snapshot(variant: Variant, language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let store = withDependencies {
+                    $0.speciesRepository = BundledSpeciesRepository()
+                    $0.subscriptionService = InertSubscriptionService()
+                } operation: {
+                    Store(
+                        initialState: variant.state,
+                        reducer: { EncyclopediaFeature() }
+                    )
+                }
+                let view = EncyclopediaScreenContent(store: store)
+                    .frame(width: device.width)
+                    .background(.background)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme)
+                    .environment(\.colorScheme, theme.colorScheme)
+                    // The species + locked cells now use clear Liquid Glass, which
+                    // can't render offscreen — swap it for the opaque fallback so the
+                    // baseline captures layout/content, not the glass appearance.
+                    .snapshotGlassDisabled()
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "\(variant.label)-\(theme.label)-\(device.label)",
+                    language: language
                 )
             }
-            let view = EncyclopediaScreenContent(store: store)
-                .frame(width: device.width)
-                .background(.background)
-                .preferredColorScheme(theme.colorScheme)
-                .environment(\.colorScheme, theme.colorScheme)
-                // The species + locked cells now use clear Liquid Glass, which
-                // can't render offscreen — swap it for the opaque fallback so the
-                // baseline captures layout/content, not the glass appearance.
-                .snapshotGlassDisabled()
-
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .sizeThatFits,
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "\(variant.label)-\(theme.label)-\(device.label)"
-            )
         }
     }
 
@@ -74,23 +78,27 @@ struct EncyclopediaFeatureSnapshotTests {
 @Suite(.serialized, .snapshots(record: .missing))
 struct EncyclopediaSpeciesDetailSnapshotTests {
 
-    @Test(arguments: SampleSpecies.allCases, Theme.allCases)
-    func detailSnapshot(sample: SampleSpecies, theme: Theme) {
-        for device in DeviceConfig.allCases {
-            let view = SpeciesDetailContent(species: sample.species)
-                .frame(width: device.width)
-                .background(.background)
-                .preferredColorScheme(theme.colorScheme)
-                .environment(\.colorScheme, theme.colorScheme)
+    @Test(arguments: SampleSpecies.allCases, SnapshotLanguage.allCases)
+    func detailSnapshot(sample: SampleSpecies, language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let view = SpeciesDetailContent(species: sample.species)
+                    .frame(width: device.width)
+                    .background(.background)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(theme.colorScheme)
+                    .environment(\.colorScheme, theme.colorScheme)
 
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .sizeThatFits,
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "\(sample.label)-\(theme.label)-\(device.label)"
-            )
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "\(sample.label)-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
         }
     }
 

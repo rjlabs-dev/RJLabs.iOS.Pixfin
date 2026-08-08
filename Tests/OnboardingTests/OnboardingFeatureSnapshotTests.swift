@@ -14,61 +14,26 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct OnboardingFeatureSnapshotTests {
 
-    @Test(arguments: OnboardingFeature.Step.allCases, Theme.allCases)
-    func snapshot(step: OnboardingFeature.Step, theme: Theme) {
-        for device in DeviceConfig.allCases {
-            let store = withDependencies {
-                $0.healthKitService = InertHealthKitService()
-                $0.notificationsService = InertNotificationsService()
-                $0.analyticsService = InertAnalyticsService()
-            } operation: {
-                Store(
-                    initialState: OnboardingFeature.State(startingOn: step),
-                    reducer: { OnboardingFeature() }
-                )
-            }
-            let host = UIHostingController(
-                rootView: OnboardingView(store: store)
-                    .preferredColorScheme(theme.colorScheme)
-                    .snapshotGlassDisabled()
-                    .snapshotTankParticlesDisabled()
-            )
-            host.overrideUserInterfaceStyle = theme.uiStyle
-
-            assertSnapshot(
-                of: host,
-                as: .image(
-                    on: device.config,
-                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                ),
-                named: "\(step.label)-\(theme.label)-\(device.label)"
-            )
-        }
-    }
-
-    /// The non-default permission states: HealthKit already connected, notifications already
-    /// on (both show a confirmation + Continue/Done), and notifications denied (the "Open
-    /// Settings" route). Inert services keep `.onLoad`'s probe suspended, so the seeded
-    /// `healthKitConnected` / `notificationsStatus` drive the view.
-    @Test(arguments: Theme.allCases)
-    func snapshotPermissionStates(theme: Theme) {
-        for device in DeviceConfig.allCases {
-            for variant in PermissionVariant.allCases {
-                var state = OnboardingFeature.State(startingOn: variant.step)
-                variant.apply(to: &state)
-
+    @Test(arguments: OnboardingFeature.Step.allCases, SnapshotLanguage.allCases)
+    func snapshot(step: OnboardingFeature.Step, language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
                 let store = withDependencies {
                     $0.healthKitService = InertHealthKitService()
                     $0.notificationsService = InertNotificationsService()
                     $0.analyticsService = InertAnalyticsService()
                 } operation: {
-                    Store(initialState: state, reducer: { OnboardingFeature() })
+                    Store(
+                        initialState: OnboardingFeature.State(startingOn: step),
+                        reducer: { OnboardingFeature() }
+                    )
                 }
                 let host = UIHostingController(
                     rootView: OnboardingView(store: store)
+                        .snapshotLanguage(language)
                         .preferredColorScheme(theme.colorScheme)
-                    .snapshotGlassDisabled()
-                    .snapshotTankParticlesDisabled()
+                        .snapshotGlassDisabled()
+                        .snapshotTankParticlesDisabled()
                 )
                 host.overrideUserInterfaceStyle = theme.uiStyle
 
@@ -78,8 +43,51 @@ struct OnboardingFeatureSnapshotTests {
                         on: device.config,
                         traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                     ),
-                    named: "\(variant.label)-\(theme.label)-\(device.label)"
+                    named: "\(step.label)-\(theme.label)-\(device.label)",
+                    language: language
                 )
+            }
+        }
+    }
+
+    /// The non-default permission states: HealthKit already connected, notifications already
+    /// on (both show a confirmation + Continue/Done), and notifications denied (the "Open
+    /// Settings" route). Inert services keep `.onLoad`'s probe suspended, so the seeded
+    /// `healthKitConnected` / `notificationsStatus` drive the view.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotPermissionStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                for variant in PermissionVariant.allCases {
+                    var state = OnboardingFeature.State(startingOn: variant.step)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.notificationsService = InertNotificationsService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingView(store: store)
+                            .snapshotLanguage(language)
+                            .preferredColorScheme(theme.colorScheme)
+                        .snapshotGlassDisabled()
+                        .snapshotTankParticlesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
             }
         }
     }
