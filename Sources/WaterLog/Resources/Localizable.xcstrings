@@ -12,6 +12,12 @@
             "value" : "Delete"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40,6 +46,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't delete that entry. Please try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de supprimer cette entrée. Veuillez réessayer."
           }
         },
         "ja" : {
@@ -72,6 +84,12 @@
             "value" : "Couldn't load today's water logs. Please try again."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger les verres d’eau du jour. Veuillez réessayer."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -100,6 +118,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't save your water log. Please try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer votre verre d’eau. Veuillez réessayer."
           }
         },
         "ja" : {
@@ -132,6 +156,12 @@
             "value" : "Something went wrong"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une erreur est survenue"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -160,6 +190,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No logs yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun verre pour l’instant"
           }
         },
         "ja" : {
@@ -192,6 +228,12 @@
             "value" : "Today"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -220,6 +262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Log water"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un verre"
           }
         },
         "ja" : {
@@ -252,6 +300,12 @@
             "value" : "Reminders"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappels"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -280,6 +334,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Water"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau"
           }
         },
         "ja" : {
@@ -319,6 +379,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld logs today"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld verre aujourd’hui"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld verres aujourd’hui"
                 }
               }
             }
@@ -372,6 +450,12 @@
             "value" : "Add reminder"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un rappel"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -400,6 +484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allow notifications"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser les notifications"
           }
         },
         "ja" : {
@@ -432,6 +522,12 @@
             "value" : "Pixfin needs permission to send reminders so you stay hydrated through the day."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin a besoin de votre autorisation pour vous envoyer des rappels et vous aider à rester hydraté toute la journée."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -460,6 +556,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn on reminders"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer les rappels"
           }
         },
         "ja" : {
@@ -492,6 +594,12 @@
             "value" : "Delete"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -520,6 +628,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No reminders scheduled"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun rappel programmé"
           }
         },
         "ja" : {
@@ -552,6 +666,12 @@
             "value" : "Couldn't request notification permission. Please try again."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de demander l’autorisation des notifications. Veuillez réessayer."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -580,6 +700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't update your reminders. Please try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de mettre à jour vos rappels. Veuillez réessayer."
           }
         },
         "ja" : {
@@ -612,6 +738,12 @@
             "value" : "Something went wrong"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une erreur est survenue"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -640,6 +772,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scheduled"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmés"
           }
         },
         "ja" : {
@@ -672,6 +810,12 @@
             "value" : "Take a moment for a glass of water."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenez un instant pour boire un verre d’eau."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -700,6 +844,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time to hydrate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est l’heure de s’hydrater"
           }
         },
         "ja" : {
@@ -732,6 +882,12 @@
             "value" : "Reminder time"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heure du rappel"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -760,6 +916,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminder enabled"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappel activé"
           }
         },
         "ja" : {
@@ -792,6 +954,12 @@
             "value" : "iOS limits each app to 64 pending notifications. Consider trimming your schedule before reaching the limit."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS limite chaque app à 64 notifications en attente. Pensez à alléger vos rappels avant d’atteindre cette limite."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -820,6 +988,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminders"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappels"
           }
         },
         "ja" : {

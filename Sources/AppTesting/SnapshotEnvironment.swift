@@ -57,6 +57,12 @@ public enum DeviceConfig: String, CaseIterable, Sendable {
 /// show that copy changed, never that it is right.
 public enum SnapshotLanguage: String, CaseIterable, Sendable {
     case en
+    /// French. Earns an axis where Traditional Chinese does not: French copy runs
+    /// roughly 15–25% longer than the English it is translated from, which is
+    /// precisely the overflow a language baseline exists to catch. Covers every
+    /// French-speaking market on one set of baselines — a `fr-CA` device resolves
+    /// to the same `fr` catalog, since region sub-tags fall back within a language.
+    case fr
     case ja
     /// Simplified Chinese. The raw value must match the String Catalog's own
     /// language code exactly — both the `Locale` and the baseline directory are

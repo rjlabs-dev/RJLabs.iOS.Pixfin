@@ -10,6 +10,12 @@
             "value" : "Tank complete!"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquarium terminé !"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37,6 +43,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Day %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour %lld"
           }
         },
         "ja" : {
@@ -68,6 +80,12 @@
             "value" : "Day %1$lld · %2$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour %1$lld · %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +113,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your aquarium and today's progress at a glance."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre aquarium et vos progrès du jour en un coup d’œil."
           }
         },
         "ja" : {
@@ -126,6 +150,12 @@
             "value" : "Pixfin Tank"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquarium Pixfin"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -153,6 +183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start a tank"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer un aquarium"
           }
         },
         "ja" : {

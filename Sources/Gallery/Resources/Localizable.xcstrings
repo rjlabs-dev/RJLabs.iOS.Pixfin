@@ -11,6 +11,12 @@
             "value" : "See every fish, octopus, jellyfish and seahorse in Pixfin."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Découvrez tous les poissons, poulpes, méduses et hippocampes de Pixfin."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39,6 +45,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Browse all species"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcourir les espèces"
           }
         },
         "ja" : {
@@ -71,6 +83,12 @@
             "value" : "Share roster"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager la collection"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -99,6 +117,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager"
           }
         },
         "ja" : {
@@ -131,6 +155,12 @@
             "value" : "%1$@ · %2$lld days"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld jours"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -159,6 +189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keep walking and hydrating — your first creature is growing."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuez à marcher et à vous hydrater — votre première créature grandit."
           }
         },
         "ja" : {
@@ -191,6 +227,12 @@
             "value" : "Your reef awaits"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre récif vous attend"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -219,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Peak · Day %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record · Jour %lld"
           }
         },
         "ja" : {
@@ -251,6 +299,12 @@
             "value" : "Steps"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -279,6 +333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tank breakdown"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détail de l’aquarium"
           }
         },
         "ja" : {
@@ -311,6 +371,12 @@
             "value" : "Water"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -339,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager"
           }
         },
         "ja" : {
@@ -371,6 +443,12 @@
             "value" : "%1$@ · Stage %2$lld of %3$lld"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Stade %2$lld sur %3$lld"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -399,6 +477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Growth stage"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stade de croissance"
           }
         },
         "ja" : {
@@ -431,6 +515,12 @@
             "value" : "Days"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -459,6 +549,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Steps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas"
           }
         },
         "ja" : {
@@ -491,6 +587,12 @@
             "value" : "Water logs"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verres d’eau"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -519,6 +621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap to keep your full roster."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez pour conserver toute votre collection."
           }
         },
         "ja" : {
@@ -551,6 +659,12 @@
             "value" : "Subscribe to keep"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’abonner pour conserver"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -579,6 +693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Creatures raised"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créatures élevées"
           }
         },
         "ja" : {
@@ -611,6 +731,12 @@
             "value" : "Days active"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours actifs"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -639,6 +765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Steps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas"
           }
         },
         "ja" : {
@@ -671,6 +803,12 @@
             "value" : "Water logs"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verres d’eau"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -699,6 +837,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gallery"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galerie"
           }
         },
         "ja" : {

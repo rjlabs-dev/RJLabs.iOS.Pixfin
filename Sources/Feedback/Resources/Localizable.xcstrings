@@ -12,6 +12,12 @@
             "value" : "Send"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40,6 +46,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "We couldn't open Mail on this device. You can reach us anytime at support@rjlabs.app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ouvrir Mail sur cet appareil. Vous pouvez nous écrire à tout moment à support@rjlabs.app."
           }
         },
         "ja" : {
@@ -72,6 +84,12 @@
             "value" : "Couldn't open Mail"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ouvrir Mail"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -100,6 +118,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Found a bug or have an idea? Tell us here…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un bug ou une idée ? Dites-nous tout ici…"
           }
         },
         "ja" : {
@@ -132,6 +156,12 @@
             "value" : "Pixfin Feedback"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commentaires Pixfin"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -162,6 +192,12 @@
             "value" : "Found a bug or have an idea? We read every message."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un bug ou une idée ? Nous lisons chaque message."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -190,6 +226,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send Feedback"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer un commentaire"
           }
         },
         "ja" : {

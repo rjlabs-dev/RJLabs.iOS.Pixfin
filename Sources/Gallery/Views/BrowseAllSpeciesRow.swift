@@ -29,6 +29,10 @@ struct BrowseAllSpeciesRow: View {
                         .font(.subheadline)
                         .sceneOverlayForegroundStyle(secondary: true)
                         .multilineTextAlignment(.leading)
+                        // Wraps to two lines in English and more in longer
+                        // languages; without this it collapses to one and
+                        // tail-truncates when the height proposal is ambiguous.
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Spacer(minLength: 8)

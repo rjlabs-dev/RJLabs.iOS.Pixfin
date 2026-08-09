@@ -12,6 +12,12 @@
             "value" : "Critically Endangered"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En danger critique"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40,6 +46,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Data Deficient"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données insuffisantes"
           }
         },
         "ja" : {
@@ -72,6 +84,12 @@
             "value" : "Endangered"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En danger"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -100,6 +118,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Least Concern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préoccupation mineure"
           }
         },
         "ja" : {
@@ -132,6 +156,12 @@
             "value" : "Near Threatened"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quasi menacé"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -162,6 +192,12 @@
             "value" : "Vulnerable"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vulnérable"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -189,6 +225,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Behavior"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comportement"
           }
         },
         "ja" : {
@@ -221,6 +263,12 @@
             "value" : "Did you know?"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le saviez-vous ?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -250,6 +298,12 @@
             "value" : "Diet"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régime alimentaire"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -274,6 +328,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitat"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Habitat"
@@ -308,6 +368,12 @@
             "value" : "Lifespan"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longévité"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -337,6 +403,12 @@
             "value" : "Range"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répartition"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -364,6 +436,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Size"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taille"
           }
         },
         "ja" : {
@@ -396,6 +474,12 @@
             "value" : "Life stages"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stades de vie"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -424,6 +508,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anglerfish, gulper eels, jellyfish, and the legendary giant squid."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baudroies, grandgousiers, méduses et le légendaire calmar géant."
           }
         },
         "ja" : {
@@ -456,6 +546,12 @@
             "value" : "Subscribe to explore Deep Sea"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’abonner pour explorer les Abysses"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -484,6 +580,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clownfish, blue tang, seahorses, octopuses and more."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poissons-clowns, chirurgiens bleus, hippocampes, poulpes et bien d’autres."
           }
         },
         "ja" : {
@@ -516,6 +618,12 @@
             "value" : "Subscribe to explore Tropical Reef"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’abonner pour explorer le Récif tropical"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -544,6 +652,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deep Sea"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abysses"
           }
         },
         "ja" : {
@@ -576,6 +690,12 @@
             "value" : "Freshwater"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau douce"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -604,6 +724,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tropical Reef"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récif tropical"
           }
         },
         "ja" : {
@@ -657,6 +783,12 @@
             "value" : "Calm and stately, but pairs turn territorial when guarding their eggs."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calme et majestueux, mais les couples deviennent territoriaux quand ils gardent leurs œufs."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -685,6 +817,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The freshwater angelfish belongs to the genus Pterophyllum and, despite the name, is a true cichlid rather than a relative of the saltwater angelfishes. Its tall, disc-shaped body and trailing dorsal and anal fins give it the elegant, kite-like silhouette that has made it an aquarium favorite for over a century.\n\nDecades of breeding have produced many domestic strains — silver, marble, koi, and long-finned 'veil' forms among them. Angelfish are intelligent and become tame enough to recognize feeding time, but they are also semi-aggressive cichlids that guard territory and will eat tankmates small enough to fit in their mouths."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le scalaire d’eau douce appartient au genre Pterophyllum et, malgré son nom anglais, est un véritable cichlidé plutôt qu’un parent des poissons-anges marins. Son corps haut en forme de disque et ses longues nageoires dorsale et anale lui donnent cette silhouette élégante, en cerf-volant, qui en fait un favori des aquariums depuis plus d’un siècle.\n\nDes décennies de sélection ont produit de nombreuses souches domestiques — argentée, marbrée, koï et les formes « voile » à longues nageoires, entre autres. Les scalaires sont intelligents et deviennent assez familiers pour reconnaître l’heure du repas, mais ce sont aussi des cichlidés semi-agressifs qui défendent leur territoire et avalent les colocataires assez petits pour tenir dans leur bouche."
           }
         },
         "ja" : {
@@ -716,6 +854,12 @@
             "value" : "Omnivorous ambush feeder; takes insects, larvae, small fish, and crustaceans."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omnivore chasseur à l’affût ; consomme insectes, larves, petits poissons et crustacés."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -743,6 +887,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Their flattened body shape lets them slip between submerged tree roots in flooded rainforests."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leur corps aplati leur permet de se faufiler entre les racines immergées des forêts inondées."
           }
         },
         "ja" : {
@@ -774,6 +924,12 @@
             "value" : "Native to the slow waters of the Amazon, Orinoco, and Essequibo river basins in South America."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originaire des eaux lentes des bassins de l’Amazone, de l’Orénoque et de l’Essequibo, en Amérique du Sud."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -801,6 +957,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mated pairs perform elaborate courtship dances and care for their fry as a team."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les couples formés exécutent d’élaborées parades nuptiales et élèvent leurs alevins à deux."
           }
         },
         "ja" : {
@@ -832,6 +994,12 @@
             "value" : "Warm, slow, vegetated blackwater rivers and flooded forests with submerged wood."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rivières d’eaux noires chaudes, lentes et végétalisées, et forêts inondées parsemées de bois immergé."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -859,6 +1027,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "8–10 years"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 à 10 ans"
           }
         },
         "ja" : {
@@ -890,6 +1064,12 @@
             "value" : "Angelfish"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scalaire"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -917,6 +1097,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Amazon Basin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bassin amazonien"
           }
         },
         "ja" : {
@@ -948,6 +1134,12 @@
             "value" : "Up to 15 cm"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à 15 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -975,6 +1167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hangs almost motionless to save energy, luring prey with its glowing bait."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reste presque immobile pour économiser son énergie et attire ses proies avec son leurre lumineux."
           }
         },
         "ja" : {
@@ -1007,6 +1205,12 @@
             "value" : "The deep-sea anglerfishes are a group of more than two hundred species, almost all defined by the female's lure — a modified fin spine tipped with a glowing bulb that hangs in front of a cavernous, tooth-lined mouth. The familiar globular, dark-skinned 'monster' shape belongs to the female; she can be many times larger than the male.\n\nFood is scarce in the midnight depths, so anglerfish are built to wait rather than chase. A female hangs almost motionless, conserving energy, and her stretchy stomach and hinged jaws let her swallow prey nearly as large as herself on the rare occasion one blunders within reach."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les baudroies abyssales forment un groupe de plus de deux cents espèces, presque toutes définies par le leurre de la femelle — un rayon de nageoire modifié terminé par un bulbe lumineux, suspendu devant une gueule caverneuse hérissée de dents. La silhouette familière, globuleuse et sombre, du « monstre » est celle de la femelle ; elle peut être bien des fois plus grande que le mâle.\n\nLa nourriture est rare dans les profondeurs obscures, aussi la baudroie est-elle faite pour attendre plutôt que pour poursuivre. La femelle reste quasiment immobile, économisant son énergie, et son estomac extensible et ses mâchoires articulées lui permettent d’avaler une proie presque aussi grosse qu’elle lors des rares occasions où l’une d’elles passe à sa portée."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1034,6 +1238,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ambush carnivore; swallows fish and crustaceans nearly its own size."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnivore à l’affût ; avale poissons et crustacés presque aussi gros qu’elle."
           }
         },
         "ja" : {
@@ -1065,6 +1275,12 @@
             "value" : "Their bioluminescent lure is powered by symbiotic bacteria living inside the fleshy bulb."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leur leurre bioluminescent est alimenté par des bactéries symbiotiques vivant à l’intérieur du bulbe charnu."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1092,6 +1308,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "They live thousands of meters below the surface where sunlight never reaches."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles vivent à des milliers de mètres sous la surface, là où la lumière du soleil ne parvient jamais."
           }
         },
         "ja" : {
@@ -1123,6 +1345,12 @@
             "value" : "In some species the tiny male permanently fuses to the female and shares her bloodstream for life."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chez certaines espèces, le minuscule mâle fusionne définitivement avec la femelle et partage sa circulation sanguine à vie."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1150,6 +1378,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The midnight and abyssal depths, often well below 1,000 m where no light reaches."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les zones bathyale et abyssale, souvent bien au-delà de 1 000 m, là où aucune lumière ne parvient."
           }
         },
         "ja" : {
@@ -1181,6 +1415,12 @@
             "value" : "Unknown"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inconnue"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1208,6 +1448,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anglerfish"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baudroie abyssale"
           }
         },
         "ja" : {
@@ -1239,6 +1485,12 @@
             "value" : "Deep ocean"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Océan profond"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1268,6 +1520,12 @@
             "value" : "Females up to ~20 cm"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Femelles jusqu’à ~20 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1295,6 +1553,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solitary and territorial; males defend their patch and flare at any rival."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solitaire et territorial ; les mâles défendent leur coin et se dressent face au moindre rival."
           }
         },
         "ja" : {
@@ -1327,6 +1591,12 @@
             "value" : "Known scientifically as Betta splendens, the Siamese fighting fish is prized for the male's billowing fins and saturated colors, which range across red, blue, turquoise, and metallic copper. Males are intensely territorial — two will flare their gills and spar on sight — which is how the fish earned both its common name and a long history in Southeast Asian fish-fighting traditions.\n\nGenerations of selective breeding have produced an array of tail types, from the broad halfmoon to the spiky crowntail and the trailing veiltail. Males build floating 'bubble nests' of saliva-coated air pockets to hold their eggs, and most kept bettas live two to four years."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scientifiquement connu sous le nom de Betta splendens, le combattant du Siam est prisé pour les nageoires flottantes du mâle et ses couleurs saturées, du rouge au bleu en passant par le turquoise et le cuivre métallisé. Les mâles sont farouchement territoriaux — deux d’entre eux déploient leurs opercules et s’affrontent à vue — ce qui a valu à ce poisson son nom commun et une longue histoire dans les traditions de combats de poissons d’Asie du Sud-Est.\n\nDes générations de sélection ont produit toute une gamme de formes de nageoire caudale, du large halfmoon au crowntail hérissé en passant par le voile traînant. Les mâles construisent des « nids de bulles » flottants faits de poches d’air enrobées de salive pour y déposer leurs œufs, et la plupart des bettas maintenus en aquarium vivent de deux à quatre ans."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1354,6 +1624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carnivorous, feeding on insects, larvae, and small invertebrates at the surface."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnivore ; se nourrit d’insectes, de larves et de petits invertébrés à la surface."
           }
         },
         "ja" : {
@@ -1385,6 +1661,12 @@
             "value" : "Bettas can gulp air from above the waterline thanks to their labyrinth organ — handy in low-oxygen rice paddies."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les bettas peuvent avaler de l’air au-dessus de la surface grâce à leur labyrinthe — bien pratique dans les rizières pauvres en oxygène."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1412,6 +1694,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the wild they live in shallow streams, ditches, and floodplains across Thailand, Cambodia, and Vietnam."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À l’état sauvage, ils vivent dans les ruisseaux peu profonds, les fossés et les plaines inondables de Thaïlande, du Cambodge et du Vietnam."
           }
         },
         "ja" : {
@@ -1443,6 +1731,12 @@
             "value" : "Wild bettas are vulnerable due to habitat loss; the bright pet variants you see are selectively bred descendants."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les bettas sauvages sont vulnérables à cause de la perte de leur habitat ; les variétés colorées vendues en animalerie en sont les descendants sélectionnés."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1470,6 +1764,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Warm, shallow, still fresh water — rice paddies, floodplains, and slow ditches."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eaux douces chaudes, peu profondes et stagnantes — rizières, plaines inondables et fossés lents."
           }
         },
         "ja" : {
@@ -1501,6 +1801,12 @@
             "value" : "2–4 years"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 à 4 ans"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1528,6 +1834,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siamese Fighting Fish"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combattant du Siam"
           }
         },
         "ja" : {
@@ -1559,6 +1871,12 @@
             "value" : "Southeast Asia"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asie du Sud-Est"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1588,6 +1906,12 @@
             "value" : "6–8 cm"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 à 8 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1615,6 +1939,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Roams the reef in loose schools and darts into reef crevices when alarmed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcourt le récif en bancs lâches et se réfugie dans les anfractuosités à la moindre alerte."
           }
         },
         "ja" : {
@@ -1647,6 +1977,12 @@
             "value" : "Paracanthurus hepatus — variously called the regal, palette, or hippo tang — is instantly recognizable for its deep royal-blue body, bold black 'palette' marking, and bright yellow tail. Its fame grew enormously after the character Dory brought the species to a wide audience.\n\nAs a reef herbivore it plays an important ecological role, keeping fast-growing algae in check so the reef is not overgrown. The blue tang is notoriously hard to breed in captivity, so most aquarium fish are still collected from the wild — a pressure that has pushed hobbyists and scientists to develop the first captive-bred stock."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paracanthurus hepatus — appelé aussi chirurgien bleu à queue jaune ou chirurgien hippocampe — se reconnaît immédiatement à son corps d’un bleu royal profond, à sa marque noire caractéristique en forme de palette et à sa queue jaune vif. Sa notoriété a explosé depuis que le personnage de Dory a fait connaître l’espèce au grand public.\n\nHerbivore du récif, il joue un rôle écologique important en limitant les algues à croissance rapide pour que le récif ne soit pas étouffé. Le chirurgien bleu est notoirement difficile à reproduire en captivité, si bien que la plupart des individus d’aquarium sont encore prélevés dans la nature — une pression qui a poussé aquariophiles et scientifiques à développer les premières souches nées en captivité."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1674,6 +2010,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostly herbivorous, grazing algae from the reef; also takes drifting plankton."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surtout herbivore, il broute les algues du récif ; consomme aussi le plancton à la dérive."
           }
         },
         "ja" : {
@@ -1705,6 +2047,12 @@
             "value" : "A retractable spine near the tail can flick out like a switchblade for defense."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une épine rétractile près de la queue peut se déployer comme un cran d’arrêt pour se défendre."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1732,6 +2080,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "They roam in schools across tropical reefs from East Africa to Samoa, grazing on algae."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ils parcourent en bancs les récifs tropicaux, de l’Afrique de l’Est aux Samoa, en broutant les algues."
           }
         },
         "ja" : {
@@ -1763,6 +2117,12 @@
             "value" : "Juveniles are bright yellow with blue accents; the famous all-blue color appears only in adults."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les juvéniles sont jaune vif avec des touches de bleu ; la fameuse robe entièrement bleue n’apparaît qu’à l’âge adulte."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1790,6 +2150,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear, current-swept outer reefs, often hovering in open water above the reef."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récifs externes clairs et balayés par les courants, souvent en pleine eau au-dessus du récif."
           }
         },
         "ja" : {
@@ -1821,6 +2187,12 @@
             "value" : "Up to 20 years"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à 20 ans"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1848,6 +2220,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blue Tang"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chirurgien bleu"
           }
         },
         "ja" : {
@@ -1879,6 +2257,12 @@
             "value" : "Indo-Pacific"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indo-Pacifique"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1908,6 +2292,12 @@
             "value" : "25–30 cm"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25 à 30 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1935,6 +2325,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lives in a small pecking order within one anemone and rarely strays from it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vit selon une petite hiérarchie au sein d’une même anémone et s’en éloigne rarement."
           }
         },
         "ja" : {
@@ -1967,6 +2363,12 @@
             "value" : "Clownfish — also called anemonefish — are a group of around thirty small, boldly marked reef fish, the best known being the orange-and-white ocellaris popularized by film. Hardy and slow to roam, they are one of the most recognizable and beginner-friendly saltwater aquarium fish.\n\nTheir famous partnership with anemones is a true mutualism: the anemone's stinging tentacles shelter the clownfish from predators, while the clownfish drives off anemone-eating fish, cleans away parasites, and drops scraps of food its host can absorb. A clownfish rarely strays more than a meter from the anemone it calls home."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les poissons-clowns — aussi appelés poissons-anémones — forment un groupe d’une trentaine de petits poissons de récif aux motifs marqués, le plus connu étant l’ocellaris orange et blanc popularisé par le cinéma. Robustes et peu enclins à s’éloigner, ce sont parmi les poissons marins d’aquarium les plus reconnaissables et les plus accessibles aux débutants.\n\nLeur célèbre association avec les anémones est un véritable mutualisme : les tentacules urticants de l’anémone abritent le poisson-clown des prédateurs, tandis que celui-ci chasse les poissons mangeurs d’anémones, la débarrasse de ses parasites et lui laisse des restes de nourriture qu’elle peut absorber. Un poisson-clown s’éloigne rarement de plus d’un mètre de l’anémone où il habite."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1994,6 +2396,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omnivorous; grazes algae, plankton, and small crustaceans close to its anemone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omnivore ; broute algues, plancton et petits crustacés à proximité de son anémone."
           }
         },
         "ja" : {
@@ -2025,6 +2433,12 @@
             "value" : "Clownfish are immune to anemone stings thanks to a protective mucus coating on their skin."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les poissons-clowns sont insensibles aux piqûres de l’anémone grâce à une couche de mucus protecteur sur leur peau."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2052,6 +2466,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Every clownfish is born male; the dominant fish in a group can change sex to female if needed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les poissons-clowns naissent mâles ; le poisson dominant d’un groupe peut changer de sexe et devenir femelle au besoin."
           }
         },
         "ja" : {
@@ -2083,6 +2503,12 @@
             "value" : "They live in pairs or small groups inside a single anemone, fiercely defending it from intruders."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ils vivent en couples ou en petits groupes dans une seule anémone, qu’ils défendent farouchement contre les intrus."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2110,6 +2536,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Warm, shallow tropical reefs and lagoons, always tied to a host anemone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récifs et lagons tropicaux chauds et peu profonds, toujours liés à une anémone hôte."
           }
         },
         "ja" : {
@@ -2141,6 +2573,12 @@
             "value" : "6–10 years"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 à 10 ans"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2168,6 +2606,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clownfish"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poisson-clown"
           }
         },
         "ja" : {
@@ -2199,6 +2643,12 @@
             "value" : "Indo-Pacific"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indo-Pacifique"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2228,6 +2678,12 @@
             "value" : "8–11 cm"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 à 11 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2255,6 +2711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A solitary deep-water predator that is very rarely seen alive."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prédateur solitaire des grands fonds, très rarement observé vivant."
           }
         },
         "ja" : {
@@ -2287,6 +2749,12 @@
             "value" : "Architeuthis dux, the giant squid, is one of the largest invertebrates ever known, with reported total lengths of up to twelve or thirteen meters — though much of that is its two long feeding tentacles. Beyond those it has eight shorter arms, all lined with suckers ringed in sharp, tooth-like rims.\n\nFor centuries it was known only from carcasses washed ashore or pulled up in nets, which fed the old kraken legends. A living giant squid was not photographed in its natural depths until 2004, and not filmed there until years later — a measure of how little of the deep ocean people have actually seen."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Architeuthis dux, le calmar géant, est l’un des plus grands invertébrés jamais connus, avec des longueurs totales rapportées allant jusqu’à douze ou treize mètres — même si l’essentiel tient à ses deux longs tentacules de capture. En plus de ceux-ci, il possède huit bras plus courts, tous garnis de ventouses cerclées d’un anneau denté acéré.\n\nPendant des siècles, on ne le connaissait que par des carcasses échouées ou remontées dans les filets, ce qui a nourri les vieilles légendes du kraken. Un calmar géant vivant n’a été photographié dans son milieu qu’en 2004, et filmé que des années plus tard — une bonne mesure du peu que l’humanité a réellement vu des grands fonds."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2314,6 +2782,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hunts deep-sea fish and other squid, seizing them with two long tentacles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chasse poissons abyssaux et autres calmars, qu’il saisit avec ses deux longs tentacules."
           }
         },
         "ja" : {
@@ -2345,6 +2819,12 @@
             "value" : "Their eyes are the largest in the animal kingdom — the size of dinner plates — to spot faint light at depth."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses yeux sont les plus grands du règne animal — de la taille d’une assiette — pour capter la moindre lueur en profondeur."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2372,6 +2852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "They live in the deep ocean across the world, only rarely seen alive by humans."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il vit dans les grands fonds du monde entier et n’est qu’exceptionnellement observé vivant."
           }
         },
         "ja" : {
@@ -2403,6 +2889,12 @@
             "value" : "Sperm whales hunt them in the deep, and many whales bear ring-shaped scars from squid suckers."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cachalots les chassent en profondeur, et beaucoup portent des cicatrices circulaires laissées par les ventouses."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2430,6 +2922,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The deep open ocean, mostly 300–1,000 m down along continental slopes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La haute mer profonde, surtout entre 300 et 1 000 m le long des talus continentaux."
           }
         },
         "ja" : {
@@ -2461,6 +2959,12 @@
             "value" : "About 5 years"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ 5 ans"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2488,6 +2992,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giant Squid"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calmar géant"
           }
         },
         "ja" : {
@@ -2519,6 +3029,12 @@
             "value" : "Deep ocean"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Océan profond"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2548,6 +3064,12 @@
             "value" : "Up to ~13 m"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à ~13 m"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2575,6 +3097,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Peaceful and social; forages along the bottom and does best kept in groups."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paisible et sociable ; fouille le fond et se porte mieux en groupe."
           }
         },
         "ja" : {
@@ -2607,6 +3135,12 @@
             "value" : "The goldfish is one of the oldest domesticated fish, selectively bred in China for well over a thousand years from a dull-colored wild carp. Centuries of breeding have produced dozens of ornamental forms — from the streamlined common and comet goldfish to fancy varieties like the fantail, oranda, and bubble-eye, each with its own exaggerated fins, body shape, and coloring.\n\nThey are remarkably hardy and long-lived: a well-kept goldfish can reach 10 to 15 years, and pond fish sometimes live for decades and grow past 30 centimeters. Despite their reputation as 'bowl' fish, they are active, social animals that thrive in spacious, well-filtered water and produce a surprising amount of waste for their size."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le poisson rouge est l’un des plus anciens poissons domestiqués, sélectionné en Chine depuis bien plus de mille ans à partir d’une carpe sauvage terne. Des siècles d’élevage ont produit des dizaines de formes ornementales — du poisson rouge commun et de la comète, tout en longueur, aux variétés fantaisie comme le queue-de-voile, l’oranda ou le bulle-d’eau, chacune avec ses nageoires, sa silhouette et ses couleurs exagérées.\n\nIls sont remarquablement robustes et vivent longtemps : un poisson rouge bien entretenu peut atteindre 10 à 15 ans, et les poissons de bassin vivent parfois des décennies et dépassent 30 centimètres. Malgré leur réputation de poissons de bocal, ce sont des animaux actifs et sociables qui s’épanouissent dans une eau spacieuse et bien filtrée, et qui produisent une quantité surprenante de déchets pour leur taille."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2634,6 +3168,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omnivorous grazer that eats plants, algae, insects, small crustaceans, and detritus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brouteur omnivore ; mange plantes, algues, insectes, petits crustacés et détritus."
           }
         },
         "ja" : {
@@ -2665,6 +3205,12 @@
             "value" : "Goldfish recognize their owners by sight and can be trained to swim through hoops."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les poissons rouges reconnaissent leur propriétaire à la vue et peuvent apprendre à traverser des cerceaux."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2692,6 +3238,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Native to slow-moving rivers and ponds across East Asia, they've been kept as pets since the Tang Dynasty."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originaires des rivières lentes et des étangs d’Asie de l’Est, ils sont élevés comme animaux de compagnie depuis la dynastie Tang."
           }
         },
         "ja" : {
@@ -2723,6 +3275,12 @@
             "value" : "A goldfish's memory lasts months, not three seconds — the old myth has been debunked many times."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mémoire d’un poisson rouge dure des mois, pas trois secondes — le vieux mythe a été démenti bien des fois."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2750,6 +3308,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calm, slow-moving fresh water — ponds, lakes, and weedy, sluggish rivers."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eaux douces calmes et lentes — étangs, lacs et rivières paresseuses envahies de végétation."
           }
         },
         "ja" : {
@@ -2781,6 +3345,12 @@
             "value" : "10–15 years"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 à 15 ans"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2808,6 +3378,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Goldfish"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poisson rouge"
           }
         },
         "ja" : {
@@ -2839,6 +3415,12 @@
             "value" : "East Asia"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asie de l’Est"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2868,6 +3450,12 @@
             "value" : "15–30 cm"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 à 30 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2895,6 +3483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A slow, solitary deep-sea drifter almost never seen alive."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un dériveur abyssal lent et solitaire, presque jamais observé vivant."
           }
         },
         "ja" : {
@@ -2927,6 +3521,12 @@
             "value" : "The gulper or 'pelican' eel (Eurypharynx pelecanoides) is one of the strangest residents of the deep ocean — most of its length is a slender, whip-like body trailing behind a head dominated by an enormous, loose, balloon-like mouth. Its eyes, by contrast, are tiny, tuned to catch faint flickers of light rather than to form sharp images.\n\nThough that gape looks built for monsters, the gulper eel mostly eats small crustaceans and other little prey, and its teeth are correspondingly small. It is rarely encountered alive; almost everything known about it comes from animals hauled up in deep trawls and a handful of chance sightings by deep-diving cameras."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le grandgousier, ou « anguille pélican » (Eurypharynx pelecanoides), est l’un des habitants les plus étranges des grands fonds — l’essentiel de sa longueur tient à un corps grêle en forme de fouet traînant derrière une tête dominée par une gueule énorme, lâche et gonflable comme un ballon. Ses yeux, en revanche, sont minuscules, faits pour capter de faibles lueurs plutôt que pour former des images nettes.\n\nMalgré cette gueule apparemment taillée pour des monstres, le grandgousier se nourrit surtout de petits crustacés et d’autres proies menues, et ses dents sont à l’avenant. On le rencontre rarement vivant : presque tout ce que l’on en sait provient d’animaux remontés par des chaluts profonds et de quelques observations fortuites de caméras sous-marines."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2954,6 +3554,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eats small crustaceans, fish, and squid encountered in the dark."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mange les petits crustacés, poissons et calmars croisés dans l’obscurité."
           }
         },
         "ja" : {
@@ -2985,6 +3591,12 @@
             "value" : "Its jaw unhinges like a pelican's bill, letting it engulf much larger prey in one gulp."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sa mâchoire se décroche comme le bec d’un pélican, ce qui lui permet d’engloutir des proies bien plus grosses d’un seul coup."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3012,6 +3624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It glides through the bathyal and abyssal zones of every ocean, far below the reach of sunlight."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il glisse dans les zones bathyale et abyssale de tous les océans, bien au-delà de la portée du soleil."
           }
         },
         "ja" : {
@@ -3043,6 +3661,12 @@
             "value" : "A long, whip-thin tail tipped with a glowing organ helps lure curious prey into the trap."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une longue queue fine comme un fouet, terminée par un organe lumineux, attire les proies curieuses dans le piège."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3070,6 +3694,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The lightless deep sea, roughly 500–3,000 m down in open water."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les grands fonds sans lumière, en pleine eau, entre 500 et 3 000 m environ."
           }
         },
         "ja" : {
@@ -3101,6 +3731,12 @@
             "value" : "Unknown"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inconnue"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3128,6 +3764,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gulper Eel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grandgousier pélican"
           }
         },
         "ja" : {
@@ -3159,6 +3801,12 @@
             "value" : "Deep ocean"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Océan profond"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3188,6 +3836,12 @@
             "value" : "Up to ~80 cm"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à ~80 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3215,6 +3869,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Active, social shoaling fish; males constantly display their fins to females."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poisson grégaire, actif et sociable ; les mâles déploient sans cesse leurs nageoires devant les femelles."
           }
         },
         "ja" : {
@@ -3247,6 +3907,12 @@
             "value" : "The guppy (Poecilia reticulata) is among the most popular and widely kept aquarium fish in the world, valued for being small, peaceful, and endlessly varied. Males are the showpieces — barely a few centimeters long but splashed with iridescent spots and trailing, patterned tails — while females are larger and far plainer.\n\nGuppies breed so readily that they have earned the nickname 'millionfish,' and their hardiness lets them tolerate a wide range of temperatures and water conditions. That same toughness has made them a staple of biology classrooms and a tool in mosquito control, where they are introduced to eat larvae."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le guppy (Poecilia reticulata) compte parmi les poissons d’aquarium les plus populaires et les plus répandus au monde, apprécié parce qu’il est petit, paisible et infiniment varié. Les mâles sont les vedettes — à peine quelques centimètres, mais éclaboussés de taches irisées et prolongés d’une queue aux motifs élaborés — tandis que les femelles sont plus grandes et bien plus discrètes.\n\nLes guppys se reproduisent si facilement qu’ils ont gagné le surnom de « poisson million », et leur robustesse leur permet de tolérer une large gamme de températures et de conditions d’eau. Cette même résistance en a fait un incontournable des cours de biologie et un outil de lutte contre les moustiques, où on les introduit pour manger les larves."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3274,6 +3940,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omnivorous; eats algae, tiny invertebrates, and mosquito larvae."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omnivore ; mange algues, minuscules invertébrés et larves de moustiques."
           }
         },
         "ja" : {
@@ -3305,6 +3977,12 @@
             "value" : "Guppies give birth to live young instead of laying eggs — a rarity among small freshwater fish."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les guppys mettent au monde des petits vivants au lieu de pondre des œufs — une rareté chez les petits poissons d’eau douce."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3332,6 +4010,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Originally from the streams of Trinidad and the Guianas, they now live wild on every continent except Antarctica."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originaires des ruisseaux de Trinité et des Guyanes, ils vivent aujourd’hui à l’état sauvage sur tous les continents sauf l’Antarctique."
           }
         },
         "ja" : {
@@ -3363,6 +4047,12 @@
             "value" : "Different populations evolve different colors based on local predators — bolder color where predators are fewer."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque population développe des couleurs différentes selon les prédateurs locaux — des teintes plus vives là où ils sont moins nombreux."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3390,6 +4080,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Warm fresh and brackish streams, ponds, and ditches, usually near the surface."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruisseaux, mares et fossés d’eau douce ou saumâtre chaude, généralement près de la surface."
           }
         },
         "ja" : {
@@ -3421,6 +4117,12 @@
             "value" : "1–3 years"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 à 3 ans"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3445,6 +4147,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guppy"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guppy"
@@ -3479,6 +4187,12 @@
             "value" : "South America"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amérique du Sud"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3508,6 +4222,12 @@
             "value" : "3–6 cm"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 à 6 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3535,6 +4255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drifts passively with the currents, pulsing its bell mainly to stay near the top."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dérive passivement au gré des courants et pulse son ombrelle surtout pour rester près de la surface."
           }
         },
         "ja" : {
@@ -3567,6 +4293,12 @@
             "value" : "The moon jellyfish (genus Aurelia) is the pale, saucer-shaped jelly most people picture — almost transparent, with four pinkish horseshoe-shaped rings visible through the top of its bell. Those rings are its reproductive organs, easy to see through tissue that is little more than living water.\n\nIt feeds by trapping plankton and tiny animals in a film of sticky mucus across the bell, then moving the catch to its mouth, and its sting is too weak to do more than mildly prickle human skin. Moon jellies pass through a rooted polyp stage before becoming free-swimming adults, and under the right conditions they gather into 'blooms' that can number in the millions."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La méduse lune (genre Aurelia) est cette méduse pâle en forme de soucoupe que tout le monde a en tête — presque transparente, avec quatre anneaux rosés en fer à cheval visibles au travers de son ombrelle. Ces anneaux sont ses organes reproducteurs, faciles à voir à travers des tissus qui ne sont guère plus que de l’eau vivante.\n\nElle se nourrit en piégeant plancton et petits animaux dans un film de mucus collant tendu sur son ombrelle, puis en amenant sa prise vers sa bouche ; sa piqûre est trop faible pour faire plus que légèrement picoter la peau humaine. Les méduses lunes passent par un stade polype fixé avant de devenir des adultes nageurs et, dans de bonnes conditions, elles se rassemblent en « blooms » qui peuvent compter des millions d’individus."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3594,6 +4326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filter-feeds on plankton, fish eggs, and tiny invertebrates trapped in mucus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtreuse ; capture plancton, œufs de poisson et minuscules invertébrés dans son mucus."
           }
         },
         "ja" : {
@@ -3625,6 +4363,12 @@
             "value" : "Jellyfish are over 95% water and have no brain, heart, or bones."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les méduses sont composées à plus de 95 % d’eau et n’ont ni cerveau, ni cœur, ni os."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3652,6 +4396,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "They drift through coastal seas worldwide, propelled by the slow contraction of their bell."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles dérivent dans les mers côtières du monde entier, propulsées par la lente contraction de leur ombrelle."
           }
         },
         "ja" : {
@@ -3683,6 +4433,12 @@
             "value" : "One related species, Turritopsis dohrnii, can rewind its life cycle to a juvenile stage — apparent biological immortality."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une espèce voisine, Turritopsis dohrnii, peut rembobiner son cycle de vie jusqu’au stade juvénile — une apparente immortalité biologique."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3710,6 +4466,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calm coastal waters, bays, and harbors, drifting near the surface."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eaux côtières calmes, baies et ports, à la dérive près de la surface."
           }
         },
         "ja" : {
@@ -3741,6 +4503,12 @@
             "value" : "About 1 year"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ 1 an"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3768,6 +4536,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moon Jellyfish"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Méduse lune"
           }
         },
         "ja" : {
@@ -3799,6 +4573,12 @@
             "value" : "Coastal seas"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mers côtières"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3828,6 +4608,12 @@
             "value" : "Bell 25–40 cm"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ombrelle de 25 à 40 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3855,6 +4641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solitary, curious, and nocturnal; relies on camouflage and dens to stay safe."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solitaire, curieux et nocturne ; compte sur son camouflage et son abri pour rester en sécurité."
           }
         },
         "ja" : {
@@ -3887,6 +4679,12 @@
             "value" : "With around three hundred species, octopuses are the most celebrated of the cephalopods. Having no internal skeleton, an octopus can pour its entire soft body through any gap large enough for its parrot-like beak, the only hard part it owns.\n\nThey are also unrivaled quick-change artists: pigment-filled cells called chromatophores, layered over light-reflecting cells, let an octopus shift color and even skin texture in a fraction of a second to vanish against rock, sand, or reef. Most of an octopus's neurons sit in its arms rather than its brain, so each arm can taste, touch, and react with a degree of independence.\n\nMost species are short-lived, surviving only a year or two and dying soon after they reproduce."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec environ trois cents espèces, les poulpes sont les plus célèbres des céphalopodes. Dépourvu de squelette interne, un poulpe peut faire couler tout son corps mou par n’importe quelle ouverture assez grande pour laisser passer son bec de perroquet, la seule partie dure qu’il possède.\n\nCe sont aussi des maîtres du changement à vue : des cellules pleines de pigments, les chromatophores, superposées à des cellules réfléchissantes, permettent au poulpe de changer de couleur et même de texture de peau en une fraction de seconde pour disparaître contre la roche, le sable ou le corail. La plupart des neurones d’un poulpe se trouvent dans ses bras plutôt que dans son cerveau, si bien que chaque bras peut goûter, toucher et réagir avec une certaine autonomie.\n\nLa plupart des espèces ont une vie brève, d’un an ou deux, et meurent peu après s’être reproduites."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3914,6 +4712,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carnivorous hunter of crabs, clams, and other shellfish, prying or drilling them open."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chasseur carnivore de crabes, de coquillages et d’autres mollusques, qu’il force ou perce pour les ouvrir."
           }
         },
         "ja" : {
@@ -3945,6 +4749,12 @@
             "value" : "Octopuses can solve puzzles, open jars, and use tools like coconut shells as portable shelters."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les poulpes savent résoudre des casse-têtes, ouvrir des bocaux et utiliser des outils comme des coques de noix de coco en guise d’abri portatif."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3972,6 +4782,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "They live in dens across rocky reefs worldwide, hunting crabs and clams at dusk."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ils vivent dans des tanières sur les récifs rocheux du monde entier et chassent crabes et coquillages au crépuscule."
           }
         },
         "ja" : {
@@ -4003,6 +4819,12 @@
             "value" : "Two of their three hearts pump blood to the gills; the third stops beating when they swim."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux de leurs trois cœurs envoient le sang vers les branchies ; le troisième cesse de battre quand ils nagent."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4030,6 +4852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rocky reefs, crevices, and seabeds from tide pools to the deep, sheltering in dens."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récifs rocheux, anfractuosités et fonds marins, des cuvettes de marée aux grands fonds, à l’abri dans une tanière."
           }
         },
         "ja" : {
@@ -4061,6 +4889,12 @@
             "value" : "1–2 years"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 à 2 ans"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4088,6 +4922,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Octopus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poulpe"
           }
         },
         "ja" : {
@@ -4119,6 +4959,12 @@
             "value" : "Worldwide"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monde entier"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4148,6 +4994,12 @@
             "value" : "Up to ~1 m"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à ~1 m"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4175,6 +5027,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A slow, solitary drifter; many species form lasting monogamous pairs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dériveur lent et solitaire ; de nombreuses espèces forment des couples monogames durables."
           }
         },
         "ja" : {
@@ -4207,6 +5065,12 @@
             "value" : "Seahorses (genus Hippocampus) are among the ocean's most unusual fish — they swim upright, propelled by a rapidly fluttering dorsal fin, and steer with tiny pectoral fins behind the head. There are roughly forty-six species, ranging from giants the length of a hand to pygmies smaller than a fingernail.\n\nThey are patient ambush hunters, drawing tiny shrimp and plankton through a long tubular snout with a fast, audible click. Many species form lasting pair bonds, greeting their partner each morning with a slow courtship dance. Slow and poorly camouflaged swimmers, seahorses are vulnerable to habitat loss and to collection for traditional medicine and the curio trade."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les hippocampes (genre Hippocampus) comptent parmi les poissons les plus insolites de l’océan — ils nagent à la verticale, propulsés par une nageoire dorsale qui bat à toute vitesse, et se dirigent grâce à de minuscules nageoires pectorales situées derrière la tête. On en dénombre environ quarante-six espèces, des géants longs comme une main aux pygmées plus petits qu’un ongle.\n\nCe sont de patients chasseurs à l’affût, qui aspirent minuscules crevettes et plancton par un long museau tubulaire dans un claquement rapide et audible. Beaucoup d’espèces forment des liens durables et saluent leur partenaire chaque matin par une lente parade nuptiale. Nageurs lents et mal camouflés, les hippocampes sont vulnérables à la perte de leur habitat et aux prélèvements destinés à la médecine traditionnelle et au commerce de curiosités."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4234,6 +5098,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carnivorous; sucks up tiny shrimp and plankton through its tubular snout."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnivore ; aspire minuscules crevettes et plancton par son museau tubulaire."
           }
         },
         "ja" : {
@@ -4265,6 +5135,12 @@
             "value" : "Seahorses are the only animals in which the male carries the eggs — fry hatch inside the father's brood pouch."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les hippocampes sont les seuls animaux chez qui le mâle porte les œufs — les petits éclosent dans la poche incubatrice du père."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4292,6 +5168,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Their eyes move independently, so a seahorse can scan for prey and predators in two directions at once."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leurs yeux bougent indépendamment, si bien qu’un hippocampe peut guetter proies et prédateurs dans deux directions à la fois."
           }
         },
         "ja" : {
@@ -4323,6 +5205,12 @@
             "value" : "They have no scales — instead, bony plates ringed under their skin armor them against the currents they drift in."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ils n’ont pas d’écailles — des plaques osseuses disposées en anneaux sous la peau les protègent des courants où ils dérivent."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4350,6 +5238,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shallow seagrass beds, mangroves, and reefs where it can grip on with its tail."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herbiers marins peu profonds, mangroves et récifs où il peut s’accrocher avec sa queue."
           }
         },
         "ja" : {
@@ -4381,6 +5275,12 @@
             "value" : "1–5 years"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 à 5 ans"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4408,6 +5308,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seahorse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hippocampe"
           }
         },
         "ja" : {
@@ -4439,6 +5345,12 @@
             "value" : "Warm coasts"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Côtes chaudes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4468,6 +5380,12 @@
             "value" : "2–35 cm"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 à 35 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4495,6 +5413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Secretive and mostly nocturnal; unusually docile for a moray eel."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discrète et surtout nocturne ; étonnamment docile pour une murène."
           }
         },
         "ja" : {
@@ -4527,6 +5451,12 @@
             "value" : "The snowflake moray (Echidna nebulosa) is a small, comparatively peaceful eel patterned in cream and black, which has made it one of the few morays commonly kept in home aquariums. It usually stays well under a meter and spends the day tucked into reef crevices, emerging mostly at night.\n\nWith poor eyesight, it hunts largely by smell, threading its head through the reef in search of food. The open-mouthed 'gape' that makes morays look menacing is mostly just breathing — the eel pumps water over its gills by repeatedly opening and closing its jaws, rather than threatening anything nearby."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La murène flocon de neige (Echidna nebulosa) est une petite murène relativement paisible au motif crème et noir, ce qui en fait l’une des rares murènes couramment maintenues en aquarium domestique. Elle reste généralement bien en dessous du mètre et passe la journée blottie dans les anfractuosités du récif, pour n’en sortir qu’à la nuit tombée.\n\nDotée d’une vue médiocre, elle chasse surtout à l’odorat, glissant la tête entre les coraux à la recherche de nourriture. La gueule béante qui donne aux murènes cet air menaçant n’est en réalité que leur respiration — l’animal fait passer l’eau sur ses branchies en ouvrant et refermant sans cesse les mâchoires, sans rien menacer alentour."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4554,6 +5484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crushes crabs, shrimp, and other hard-shelled prey with blunt, rounded teeth."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broie crabes, crevettes et autres proies à carapace avec ses dents émoussées et arrondies."
           }
         },
         "ja" : {
@@ -4585,6 +5521,12 @@
             "value" : "Their leaf-shaped leptocephalus larvae can drift in open ocean currents for months before settling onto a reef."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leurs larves leptocéphales en forme de feuille peuvent dériver des mois dans les courants du large avant de se fixer sur un récif."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4612,6 +5554,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unlike many morays, snowflakes specialize in crushing shells — their blunt teeth let them hunt crabs, shrimp, and small mollusks."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrairement à beaucoup de murènes, les flocons de neige sont spécialisées dans le broyage des carapaces — leurs dents émoussées leur permettent de chasser crabes, crevettes et petits mollusques."
           }
         },
         "ja" : {
@@ -4643,6 +5591,12 @@
             "value" : "Morays have a second set of jaws inside their throat that lurch forward to pull prey down — one of the most unusual feeding mechanisms among fish."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les murènes possèdent une seconde paire de mâchoires au fond de la gorge, qui se projette vers l’avant pour tirer la proie — l’un des mécanismes d’alimentation les plus insolites du monde des poissons."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4670,6 +5624,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shallow reef flats, rubble, and tide pools, sheltering in crevices by day."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platiers récifaux peu profonds, éboulis et cuvettes de marée, à l’abri des anfractuosités le jour."
           }
         },
         "ja" : {
@@ -4701,6 +5661,12 @@
             "value" : "Up to 15 years"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à 15 ans"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4728,6 +5694,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Snowflake Moray"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Murène flocon de neige"
           }
         },
         "ja" : {
@@ -4759,6 +5731,12 @@
             "value" : "Indo-Pacific"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indo-Pacifique"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4788,6 +5766,12 @@
             "value" : "50–75 cm"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50 à 75 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4815,6 +5799,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A solitary ambush predator that migrates up and down hundreds of meters daily."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prédateur solitaire à l’affût, qui migre chaque jour sur des centaines de mètres de profondeur."
           }
         },
         "ja" : {
@@ -4847,6 +5837,12 @@
             "value" : "Despite a face built for nightmares, the viperfish (genus Chauliodus) is a slender animal only about thirty centimeters long. Around nine species patrol the deep ocean, instantly known by their oversized fangs and the long, trailing first ray of the dorsal fin.\n\nLike many deep-sea hunters it is a daily commuter, rising toward the richer, food-filled surface waters under cover of night and sinking back into the dark by day. The vertebra just behind its head is modified into a built-in shock absorber, cushioning the impact when the fish lunges and impales fast-moving prey on its fangs."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Malgré un visage de cauchemar, le poisson-vipère (genre Chauliodus) est un animal élancé d’une trentaine de centimètres seulement. Environ neuf espèces patrouillent les grands fonds, immédiatement reconnaissables à leurs crocs démesurés et au premier rayon très allongé de leur nageoire dorsale.\n\nComme beaucoup de chasseurs abyssaux, c’est un migrateur quotidien : il remonte vers les eaux de surface, plus riches en nourriture, à la faveur de la nuit, et redescend dans l’obscurité le jour venu. La vertèbre située juste derrière sa tête s’est transformée en amortisseur intégré, qui absorbe le choc quand le poisson se jette sur une proie rapide et l’empale sur ses crocs."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4874,6 +5870,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carnivore that impales fish and crustaceans on its oversized fangs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnivore qui empale poissons et crustacés sur ses crocs démesurés."
           }
         },
         "ja" : {
@@ -4905,6 +5907,12 @@
             "value" : "Its lower fangs are so long they curve past the eyes — viperfish swallow prey by hinging the entire skull backward to open the mouth wide."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses crocs inférieurs sont si longs qu’ils dépassent les yeux — le poisson-vipère avale ses proies en basculant tout son crâne vers l’arrière pour ouvrir grand la gueule."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4932,6 +5940,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A glowing photophore on the tip of a long dorsal-fin spine acts as a fishing lure, dangling above the head to attract curious prey."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un photophore lumineux au bout d’une longue épine dorsale sert de leurre de pêche, se balançant au-dessus de la tête pour attirer les proies curieuses."
           }
         },
         "ja" : {
@@ -4963,6 +5977,12 @@
             "value" : "Rows of small photophores along the belly camouflage the silhouette against faint light from above — a deep-sea trick called counter-illumination."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des rangées de petits photophores le long du ventre camouflent sa silhouette contre la faible lumière venue d’en haut — une astuce abyssale appelée contre-illumination."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4990,6 +6010,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deep open ocean by day, rising toward the surface to feed at night."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le large profond le jour, avec une remontée vers la surface pour se nourrir la nuit."
           }
         },
         "ja" : {
@@ -5021,6 +6047,12 @@
             "value" : "Unknown"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inconnue"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5048,6 +6080,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Viperfish"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poisson-vipère"
           }
         },
         "ja" : {
@@ -5079,6 +6117,12 @@
             "value" : "Deep ocean"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Océan profond"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5106,6 +6150,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "About 30 cm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ 30 cm"
           }
         },
         "ja" : {
@@ -5136,6 +6186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encyclopedia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encyclopédie"
           }
         },
         "ja" : {

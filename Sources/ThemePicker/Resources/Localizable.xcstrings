@@ -11,6 +11,12 @@
             "value" : "Glowing motes light the path through the abyss."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des particules lumineuses éclairent le chemin vers les abysses."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39,6 +45,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bioluminescent Drift"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dérive bioluminescente"
           }
         },
         "ja" : {
@@ -71,6 +83,12 @@
             "value" : "Sink past the twilight zone into the deep."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descendez au-delà de la zone crépusculaire, vers les profondeurs."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -99,6 +117,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deep Sea Descent"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descente abyssale"
           }
         },
         "ja" : {
@@ -131,6 +155,12 @@
             "value" : "A gentle drift downstream as the bar fills."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une douce dérive au fil de l’eau à mesure que la barre se remplit."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -159,6 +189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Freshwater Drift"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dérive en eau douce"
           }
         },
         "ja" : {
@@ -191,6 +227,12 @@
             "value" : "Pale snow drifts down through the silent deep."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une neige pâle tombe lentement dans le silence des profondeurs."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -219,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marine Snow"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neige marine"
           }
         },
         "ja" : {
@@ -251,6 +299,12 @@
             "value" : "Drift a moonlit reef as silver light dapples the water."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dérivez sur un récif où la lune argente l’eau."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -279,6 +333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moonlit Reef"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récif au clair de lune"
           }
         },
         "ja" : {
@@ -311,6 +371,12 @@
             "value" : "Calm waters with drifting pollen and dappled light."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des eaux calmes, du pollen à la dérive et une lumière tamisée."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -339,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quiet Pond"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étang paisible"
           }
         },
         "ja" : {
@@ -371,6 +443,12 @@
             "value" : "Warm light over the reef at golden hour."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une lumière chaude sur le récif à l’heure dorée."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -399,6 +477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sunset Reef"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récif au couchant"
           }
         },
         "ja" : {
@@ -431,6 +515,12 @@
             "value" : "Cruise the reef as bubbles trail in your wake."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filez le long du récif en laissant un sillage de bulles."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -459,6 +549,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tropical Reef Swim"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nage sur le récif"
           }
         },
         "ja" : {
@@ -491,6 +587,12 @@
             "value" : "Continue"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -519,6 +621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subscribe to unlock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’abonner pour débloquer"
           }
         },
         "ja" : {
@@ -551,6 +659,12 @@
             "value" : "Pick the scene your creature will swim through."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez la scène que votre créature va traverser."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -579,6 +693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick a scene"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une scène"
           }
         },
         "ja" : {
@@ -611,6 +731,12 @@
             "value" : "Start tank"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer l’aquarium"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -639,6 +765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
           }
         },
         "ja" : {
@@ -671,6 +803,12 @@
             "value" : "Continue"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -699,6 +837,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subscribe to unlock"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’abonner pour débloquer"
           }
         },
         "ja" : {
@@ -731,6 +875,12 @@
             "value" : "Name your creature"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nommez votre créature"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -759,6 +909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Give your new companion a name. You can rename them any time before the tank completes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donnez un nom à votre nouveau compagnon. Vous pourrez le changer à tout moment avant la fin de l’aquarium."
           }
         },
         "ja" : {
@@ -791,6 +947,12 @@
             "value" : "Name your creature"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nommer la créature"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -819,6 +981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick the marine creature that will star in your tank."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez la créature marine qui sera la vedette de votre aquarium."
           }
         },
         "ja" : {
@@ -851,6 +1019,12 @@
             "value" : "Pick a creature"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une créature"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -879,6 +1053,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick a theme for your next tank. You can change it whenever you start a new one."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez un thème pour votre prochain aquarium. Vous pourrez en changer à chaque nouvel aquarium."
           }
         },
         "ja" : {
@@ -911,6 +1091,12 @@
             "value" : "Deep Sea"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abysses"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -939,6 +1125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bioluminescent oddities — anglerfish, jellyfish, giant squid and more"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curiosités bioluminescentes — baudroie, méduse, calmar géant et plus"
           }
         },
         "ja" : {
@@ -971,6 +1163,12 @@
             "value" : "Freshwater"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau douce"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -999,6 +1197,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calm river fish — goldfish, betta, guppy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poissons de rivière paisibles — poisson rouge, betta, guppy"
           }
         },
         "ja" : {
@@ -1031,6 +1235,12 @@
             "value" : "Tropical Reef"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récif tropical"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1061,6 +1271,12 @@
             "value" : "Vivid reef life — clownfish, octopus, seahorse and more"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vie récifale éclatante — poisson-clown, poulpe, hippocampe et plus"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1089,6 +1305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose a theme"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un thème"
           }
         },
         "ja" : {

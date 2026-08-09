@@ -11,6 +11,12 @@
             "value" : "Continue"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39,6 +45,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
           }
         },
         "ja" : {
@@ -71,6 +83,12 @@
             "value" : "Next"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivant"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -99,6 +117,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not now"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
           }
         },
         "ja" : {
@@ -131,6 +155,12 @@
             "value" : "Drink water and it grows up; walk and it explores. A real marine creature — fish, octopus, jellyfish, or seahorse — that thrives when you take care of yourself."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buvez de l’eau et elle grandit ; marchez et elle explore. Une véritable créature marine — poisson, poulpe, méduse ou hippocampe — qui s’épanouit quand vous prenez soin de vous."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -159,6 +189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A fish that grows when you do"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poisson qui grandit avec vous"
           }
         },
         "ja" : {
@@ -191,6 +227,12 @@
             "value" : "Tap any marine creature to learn its species and the world it lives in."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez une créature marine pour découvrir son espèce et le monde où elle vit."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -219,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Real species, real stories"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vraies espèces, vraies histoires"
           }
         },
         "ja" : {
@@ -251,6 +299,12 @@
             "value" : "Couldn't connect to Apple Health. You can grant access later in Settings."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de se connecter à Apple Santé. Vous pourrez autoriser l’accès plus tard dans les Réglages."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -281,6 +335,12 @@
             "value" : "Couldn't enable notifications. You can turn them on later in Settings."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’activer les notifications. Vous pourrez les activer plus tard dans les Réglages."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -306,6 +366,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -341,6 +407,12 @@
             "value" : "Something went wrong"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une erreur est survenue"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -369,6 +441,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Health is already connected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Santé est déjà connecté"
           }
         },
         "ja" : {
@@ -401,6 +479,12 @@
             "value" : "Apple Health access is off. Open Health, then allow access under Profile › Apps › Pixfin."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accès à Apple Santé est désactivé. Ouvrez Santé, puis autorisez l’accès dans Profil › Apps › Pixfin."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -429,6 +513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Health"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Santé"
           }
         },
         "ja" : {
@@ -461,6 +551,12 @@
             "value" : "We'll read your steps from Apple Health and write your water intake back. Each log writes 250 mL (about one cup). We never share this data."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous lirons vos pas depuis Apple Santé et y enregistrerons votre consommation d’eau. Chaque verre enregistre 250 ml (environ une tasse). Ces données ne sont jamais partagées."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -489,6 +585,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connect Health"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecter Santé"
           }
         },
         "ja" : {
@@ -521,6 +623,12 @@
             "value" : "Allow"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -549,6 +657,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifications are turned off. Turn them on in Settings to get a tap when something blooms."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications sont désactivées. Activez-les dans les Réglages pour être prévenu à chaque éclosion."
           }
         },
         "ja" : {
@@ -581,6 +695,12 @@
             "value" : "Notifications are already on"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications sont déjà activées"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -609,6 +729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Settings"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les Réglages"
           }
         },
         "ja" : {
@@ -641,6 +767,12 @@
             "value" : "Get a tap when something blooms in your aquarium."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soyez prévenu quand votre aquarium s’épanouit."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -669,6 +801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stay in the loop"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restez informé"
           }
         },
         "ja" : {
@@ -701,6 +839,12 @@
             "value" : "Watch your aquarium come to life on your home screen widget."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regardez votre aquarium prendre vie dans le widget de votre écran d’accueil."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -729,6 +873,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Right on your home screen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Directement sur votre écran d’accueil"
           }
         },
         "ja" : {

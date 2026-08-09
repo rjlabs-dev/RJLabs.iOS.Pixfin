@@ -11,6 +11,12 @@
             "value" : "Privacy Policy"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politique de confidentialité"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39,6 +45,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restore Purchases"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer les achats"
           }
         },
         "ja" : {
@@ -71,6 +83,12 @@
             "value" : "Buy Lifetime"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acheter à vie"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -99,6 +117,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subscribe monthly"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’abonner au mois"
           }
         },
         "ja" : {
@@ -131,6 +155,12 @@
             "value" : "Start free trial"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer l’essai gratuit"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -159,6 +189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terms of Use"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conditions d’utilisation"
           }
         },
         "ja" : {
@@ -191,6 +227,12 @@
             "value" : "Always free"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toujours gratuit"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -219,6 +261,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Home-screen widget, Apple Watch & iCloud sync — free forever · Freshwater theme & encyclopedia · Creature naming · Up to 3 raised fish · No ads"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget d’écran d’accueil, Apple Watch et synchronisation iCloud — gratuits à vie · Thème et encyclopédie Eau douce · Nom des créatures · Jusqu’à 3 poissons élevés · Sans publicité"
           }
         },
         "ja" : {
@@ -251,6 +299,12 @@
             "value" : "Free"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratuit"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -279,6 +333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What's Included?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui est inclus ?"
           }
         },
         "ja" : {
@@ -311,6 +371,12 @@
             "value" : "Everything in Free · All 14 species — octopus, jellyfish, seahorse & more · Tropical Reef + Deep Sea themes · Premium journeys · Unlimited roster · All 3 encyclopedias · Advanced stats & records"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout le contenu Gratuit · Les 14 espèces — poulpe, méduse, hippocampe et plus · Thèmes Récif tropical et Abysses · Scènes premium · Collection illimitée · Les 3 encyclopédies · Statistiques et records avancés"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -339,6 +405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Monthly"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensuel"
           }
         },
         "ja" : {
@@ -371,6 +443,12 @@
             "value" : "Recommended"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommandé"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -399,6 +477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Everything in Monthly · Best value"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout le contenu Mensuel · Meilleur rapport qualité-prix"
           }
         },
         "ja" : {
@@ -431,6 +515,12 @@
             "value" : "Yearly"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuel"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -459,6 +549,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "7-day free trial"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 jours d’essai gratuit"
           }
         },
         "ja" : {
@@ -491,6 +587,12 @@
             "value" : "Subscriptions automatically renew unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store account settings. Payment will be charged to your Apple ID account at confirmation of purchase."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les abonnements se renouvellent automatiquement sauf résiliation au moins 24 heures avant la fin de la période en cours. Gérez ou résiliez à tout moment dans les réglages de votre compte App Store. Le paiement sera débité de votre compte Apple à la confirmation de l’achat."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -519,6 +621,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "One-time purchase. Unlocks all premium features forever on this Apple ID. Restore on a new device using Restore Purchases."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achat unique. Débloque toutes les fonctionnalités premium à vie sur ce compte Apple. Restaurez-le sur un nouvel appareil avec « Restaurer les achats »."
           }
         },
         "ja" : {
@@ -551,6 +659,12 @@
             "value" : "Purchase cancelled."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achat annulé."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -579,6 +693,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Purchase couldn't be completed. Please try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’achat n’a pas pu être finalisé. Veuillez réessayer."
           }
         },
         "ja" : {
@@ -611,6 +731,12 @@
             "value" : "Couldn't restore purchases. Please try again."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de restaurer les achats. Veuillez réessayer."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -639,6 +765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A peek at what's inside"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un aperçu de ce qui vous attend"
           }
         },
         "ja" : {
@@ -671,6 +803,12 @@
             "value" : "Journeys"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scènes"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -699,6 +837,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Species"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espèces"
           }
         },
         "ja" : {
@@ -731,6 +875,12 @@
             "value" : "Stats"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistiques"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -759,6 +909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Themes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thèmes"
           }
         },
         "ja" : {
@@ -791,6 +947,12 @@
             "value" : "Unlimited gallery"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galerie illimitée"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -819,6 +981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prefer to pay once?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous préférez payer une seule fois ?"
           }
         },
         "ja" : {
@@ -851,6 +1019,12 @@
             "value" : "%@ · One-time payment, yours forever"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Paiement unique, à vous pour toujours"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -879,6 +1053,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lifetime"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À vie"
           }
         },
         "ja" : {
@@ -911,6 +1091,12 @@
             "value" : "%@ / month"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / mois"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -939,6 +1125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Monthly"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensuel"
           }
         },
         "ja" : {
@@ -971,6 +1163,12 @@
             "value" : "Save ~50%"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ 50 % d’économie"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -999,6 +1197,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ / year · 7-day free trial"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / an · 7 jours d’essai gratuit"
           }
         },
         "ja" : {
@@ -1031,6 +1235,12 @@
             "value" : "Yearly"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuel"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1059,6 +1269,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't load prices. Tap to retry"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger les tarifs. Touchez pour réessayer"
           }
         },
         "ja" : {
@@ -1091,6 +1307,12 @@
             "value" : "Loading price"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement du tarif"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1119,6 +1341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No active purchases to restore."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun achat actif à restaurer."
           }
         },
         "ja" : {
@@ -1151,6 +1379,12 @@
             "value" : "Grow the full marine roster — octopus, jellyfish, seahorse, moray — across reef and deep-sea worlds, and keep every creature you raise, forever."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Élevez toute la faune marine — poulpe, méduse, hippocampe, murène — du récif jusqu’aux abysses, et gardez chaque créature élevée, pour toujours."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1179,6 +1413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raise every creature"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Élevez chaque créature"
           }
         },
         "ja" : {

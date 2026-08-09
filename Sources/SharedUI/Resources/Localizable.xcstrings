@@ -12,6 +12,12 @@
             "value" : "OK"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40,6 +46,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adult"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adulte"
           }
         },
         "ja" : {
@@ -72,6 +84,12 @@
             "value" : "Elver"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anguillette"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -100,6 +118,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ephyra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éphyra"
           }
         },
         "ja" : {
@@ -132,6 +156,12 @@
             "value" : "Fry"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alevin"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -160,6 +190,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glass eel"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Civelle"
           }
         },
         "ja" : {
@@ -192,6 +228,12 @@
             "value" : "Hatchling"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alevin vésiculé"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -220,6 +262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Juvenile"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juvénile"
           }
         },
         "ja" : {
@@ -252,6 +300,12 @@
             "value" : "Larva"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larve"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -282,6 +336,12 @@
             "value" : "Leptocephalus"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leptocéphale"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -307,6 +367,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mature"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mature"
@@ -342,6 +408,12 @@
             "value" : "Medusa"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Méduse"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -370,6 +442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Newborn"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau-né"
           }
         },
         "ja" : {
@@ -402,6 +480,12 @@
             "value" : "Paralarva"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paralarve"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -430,6 +514,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Polyp"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polype"
           }
         },
         "ja" : {
@@ -462,6 +552,12 @@
             "value" : "Strobila"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strobile"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -490,6 +586,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sub-adult"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subadulte"
           }
         },
         "ja" : {
@@ -522,6 +624,12 @@
             "value" : "Sub-adult medusa"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Méduse subadulte"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -550,6 +658,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yolk-sac larva"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larve vésiculée"
           }
         },
         "ja" : {
@@ -582,6 +696,12 @@
             "value" : "Young medusa"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeune méduse"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -610,6 +730,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sink toward the abyss as your tank matures."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plongez vers les abysses à mesure que votre aquarium mûrit."
           }
         },
         "ja" : {
@@ -642,6 +768,12 @@
             "value" : "Deep Sea Descent"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descente abyssale"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -670,6 +802,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A calm pond, drifting alongside your day."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un étang paisible, au fil de votre journée."
           }
         },
         "ja" : {
@@ -702,6 +840,12 @@
             "value" : "Freshwater Drift"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dérive en eau douce"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -730,6 +874,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Glide across a sun-warmed reef."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glissez au-dessus d’un récif baigné de soleil."
           }
         },
         "ja" : {
@@ -762,6 +912,12 @@
             "value" : "Tropical Reef Swim"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nage sur le récif"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -790,6 +946,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading page"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement de la page"
           }
         },
         "ja" : {
@@ -822,6 +984,12 @@
             "value" : "Privacy Policy"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politique de confidentialité"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -850,6 +1018,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terms of Service"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conditions d’utilisation"
           }
         },
         "ja" : {
@@ -882,6 +1056,12 @@
             "value" : "%@ is all grown up 🐠 #Pixfin"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a fini de grandir 🐠 #Pixfin"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -910,6 +1090,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Day %1$lld raising %2$@ 🐠 #Pixfin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour %1$lld avec %2$@ 🐠 #Pixfin"
           }
         },
         "ja" : {
@@ -942,6 +1128,12 @@
             "value" : "%lld creatures raised in Pixfin 🐠 #Pixfin"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld créatures élevées dans Pixfin 🐠 #Pixfin"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -970,6 +1162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My week in Pixfin 🐠 #Pixfin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ma semaine dans Pixfin 🐠 #Pixfin"
           }
         },
         "ja" : {
@@ -1002,6 +1200,12 @@
             "value" : "Fully grown"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adulte"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1030,6 +1234,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Day %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour %lld"
           }
         },
         "ja" : {
@@ -1062,6 +1272,12 @@
             "value" : "Today"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1090,6 +1306,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Creatures raised"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créatures élevées"
           }
         },
         "ja" : {
@@ -1122,6 +1344,12 @@
             "value" : "Days"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1150,6 +1378,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Steps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas"
           }
         },
         "ja" : {
@@ -1182,6 +1416,12 @@
             "value" : "Water"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1212,6 +1452,12 @@
             "value" : "All-time"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depuis le début"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1237,6 +1483,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ – %2$@"
@@ -1272,6 +1524,12 @@
             "value" : "Angelfish"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scalaire"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1302,6 +1560,12 @@
             "value" : "Anglerfish"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baudroie abyssale"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1327,6 +1591,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betta"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Betta"
@@ -1362,6 +1632,12 @@
             "value" : "Blue Tang"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chirurgien bleu"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1390,6 +1666,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clownfish"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poisson-clown"
           }
         },
         "ja" : {
@@ -1422,6 +1704,12 @@
             "value" : "Giant Squid"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calmar géant"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1450,6 +1738,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Goldfish"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poisson rouge"
           }
         },
         "ja" : {
@@ -1482,6 +1776,12 @@
             "value" : "Gulper Eel"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grandgousier pélican"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1507,6 +1807,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guppy"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guppy"
@@ -1542,6 +1848,12 @@
             "value" : "Moon Jellyfish"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Méduse lune"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1570,6 +1882,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Octopus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poulpe"
           }
         },
         "ja" : {
@@ -1602,6 +1920,12 @@
             "value" : "Seahorse"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hippocampe"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1632,6 +1956,12 @@
             "value" : "Snowflake Moray"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Murène flocon de neige"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1660,6 +1990,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Viperfish"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poisson-vipère"
           }
         },
         "ja" : {

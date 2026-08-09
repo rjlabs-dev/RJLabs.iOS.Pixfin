@@ -692,6 +692,10 @@ struct SettingsScreenContent: View {
                 Text("Settings.Permissions.HealthKit.Guidance", bundle: .module)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                    // Fits one line in English but not in every language;
+                    // without this it collapses to one and tail-truncates,
+                    // cutting off the app name the path is there to give.
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)

@@ -31,6 +31,12 @@
             "value" : "Steps"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -59,6 +65,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Water"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau"
           }
         },
         "ja" : {
@@ -91,6 +103,12 @@
             "value" : "Share"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -119,6 +137,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Start a new tank"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer un nouvel aquarium"
           }
         },
         "ja" : {
@@ -151,6 +175,12 @@
             "value" : "Tank complete!"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquarium terminé !"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -179,6 +209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your creature has matured. Open Pixfin to celebrate."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre créature est arrivée à maturité. Ouvrez Pixfin pour fêter ça."
           }
         },
         "ja" : {
@@ -211,6 +247,12 @@
             "value" : "Tank complete!"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquarium terminé !"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -239,6 +281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "days to complete"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jours au total"
           }
         },
         "ja" : {
@@ -271,6 +319,12 @@
             "value" : "total steps"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pas au total"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -299,6 +353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "water logs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verres d’eau"
           }
         },
         "ja" : {
@@ -331,6 +391,12 @@
             "value" : "Your %@ has fully matured."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre %@ est arrivé à pleine maturité."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -359,6 +425,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Create your first tank"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer votre premier aquarium"
           }
         },
         "ja" : {
@@ -391,6 +463,12 @@
             "value" : "Your reef awaits"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre récif vous attend"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -419,6 +497,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick a theme and a scene, choose a creature, give it a name — and start growing."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez un thème et une scène, choisissez une créature, donnez-lui un nom — et regardez-la grandir."
           }
         },
         "ja" : {
@@ -451,6 +535,12 @@
             "value" : "We couldn't record this water log. Please try again."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer ce verre d’eau. Veuillez réessayer."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -479,6 +569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't log water"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement impossible"
           }
         },
         "ja" : {
@@ -511,6 +607,12 @@
             "value" : "Day %1$lld · %2$@"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour %1$lld · %2$@"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -539,6 +641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Days active"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours actifs"
           }
         },
         "ja" : {
@@ -571,6 +679,12 @@
             "value" : "Sound off"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son coupé"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -599,6 +713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sound on"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son activé"
           }
         },
         "ja" : {
@@ -631,6 +751,12 @@
             "value" : "Water"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -659,6 +785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Log water"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un verre"
           }
         },
         "ja" : {
@@ -691,6 +823,12 @@
             "value" : "angelfish"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "scalaire"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -721,6 +859,12 @@
             "value" : "anglerfish"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "baudroie abyssale"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -746,6 +890,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "betta"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "betta"
@@ -781,6 +931,12 @@
             "value" : "blue tang"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chirurgien bleu"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -809,6 +965,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "clownfish"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "poisson-clown"
           }
         },
         "ja" : {
@@ -841,6 +1003,12 @@
             "value" : "giant squid"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "calmar géant"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -869,6 +1037,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "goldfish"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "poisson rouge"
           }
         },
         "ja" : {
@@ -901,6 +1075,12 @@
             "value" : "gulper eel"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "grandgousier pélican"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -926,6 +1106,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "guppy"
+          }
+        },
+        "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "guppy"
@@ -961,6 +1147,12 @@
             "value" : "jellyfish"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "méduse lune"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -989,6 +1181,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "octopus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "poulpe"
           }
         },
         "ja" : {
@@ -1021,6 +1219,12 @@
             "value" : "seahorse"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hippocampe"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1051,6 +1255,12 @@
             "value" : "snowflake moray"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "murène flocon de neige"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1079,6 +1289,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "viperfish"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "poisson-vipère"
           }
         },
         "ja" : {
