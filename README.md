@@ -1215,7 +1215,7 @@ Pixfin/
     └── Info.plist
 ```
 
-**`EntryPoint.swift` is the only file in each Apple-target folder that owns the `@main` attribute.** It is intentionally thin: declare the SwiftUI `App` (or `WidgetBundle`), wire any `UIApplicationDelegateAdaptor` (e.g., Sentry / TelemetryDeck init), and instantiate the root store from the package. All app logic lives behind that boundary in package targets — the `Root` package product for the iOS app, `Widgets` for the widget, etc. (Reducer types inside those packages keep the `*Feature` suffix — `RootFeature`, `TankFeature` — but the package targets / folders that contain them drop the suffix.) This matches the PhotoCRM pattern: `EntryPoint.swift` holds the `@main`, `RootFeature.swift` (inside the `Root` package target) holds the actual reducer + view.
+**`EntryPoint.swift` is the only file in each Apple-target folder that owns the `@main` attribute.** It is intentionally thin: declare the SwiftUI `App` (or `WidgetBundle`), wire any `UIApplicationDelegateAdaptor` (e.g., Sentry / PostHog init), and instantiate the root store from the package. All app logic lives behind that boundary in package targets — the `Root` package product for the iOS app, `Widgets` for the widget, etc. (Reducer types inside those packages keep the `*Feature` suffix — `RootFeature`, `TankFeature` — but the package targets / folders that contain them drop the suffix.) This matches the PhotoCRM pattern: `EntryPoint.swift` holds the `@main`, `RootFeature.swift` (inside the `Root` package target) holds the actual reducer + view.
 
 **Per-feature String Catalogs** live next to their feature target as `Sources/<Feature>/Resources/Localizable.xcstrings` (e.g. `Sources/Encyclopedia/Resources/Localizable.xcstrings`, `Sources/Settings/Resources/Localizable.xcstrings` — per §3.3). Each feature's catalog is namespaced by its target's `Bundle.module` so the identical filename across targets does not collide. Global strings (chrome, nav, errors) stay in `App/Localization/Localizable.xcstrings` under the iOS Xcode target folder (not the `App` package target).
 
@@ -1549,12 +1549,25 @@ Full-app UI tests run on the **iOS Simulator** via **XCUITest** — an Xcode UI 
 
 | | |
 |---|---|
-| Analytics | TelemetryDeck (privacy-respecting, GDPR-friendly, free tier) |
+| Analytics | PostHog EU Cloud (Frankfurt-hosted, GDPR-friendly, free tier) |
 | Crash reporting | Sentry (free tier) |
 | Logging | `OSLog` with subsystem `app.rjlabs.pixfin` |
 | Performance | Instruments + MetricKit for production telemetry |
 
-**TelemetryDeck setup:** the SDK is initialized by the live `AnalyticsService` (in the `Analytics` target) through a `TelemetryDeckAnalyticsProvider`, which forwards each `AnalyticsCommand` as a TelemetryDeck signal (events by id, screens funnelled through one `screen_view` signal). It runs on both the iOS app and the watch app (each builds `Analytics`; the watch fires a `watch` screen view and a `watch_log_delivered` event). The app id is defined once as `TELEMETRYDECK_APP_ID_PROD` in `Shared.xcconfig`; each target's `Release.xcconfig` sets `TELEMETRYDECK_APP_ID = $(TELEMETRYDECK_APP_ID_PROD)`, while `TELEMETRYDECK_APP_ID` is empty by default. It's bridged into each target's `Info.plist` as `TelemetryDeckAppID` and read at runtime. Debug builds register only the `ConsoleAnalyticsProvider` and never start TelemetryDeck; Release starts it only when the id is present. The app id is a public client identifier embedded in the binary, not a secret.
+**PostHog setup:** the SDK is initialized by the live `AnalyticsService` (in the `Analytics` target) through a `PostHogAnalyticsProvider`, which forwards each `AnalyticsCommand` as a PostHog event (events by id with **typed** properties — numbers stay numeric and aggregate in queries — and screens through PostHog's native `$screen` event rather than a hand-rolled event name). It runs on both the iOS app and the watch app (each builds `Analytics`; the watch fires a `watch` screen view and a `watch_log_delivered` event). The project token is defined once as `POSTHOG_PROJECT_TOKEN_PROD` in `Shared.xcconfig`; each target's `Release.xcconfig` sets `POSTHOG_PROJECT_TOKEN = $(POSTHOG_PROJECT_TOKEN_PROD)`, while `POSTHOG_PROJECT_TOKEN` is empty by default. It's bridged into each target's `Info.plist` as `PostHogProjectToken` and read at runtime. Debug builds register only the `ConsoleAnalyticsProvider` and never start PostHog; Release starts it only when the token is present. The token is a public client identifier embedded in the binary, not a secret.
+
+**The ingestion region is EU, and deliberately not configurable.** `PostHogAnalyticsProvider.euHost` hardcodes `https://eu.i.posthog.com` (Frankfurt) instead of bridging it from a build setting, so no config edit can move user data to the US region. Pair the token with a project created in PostHog's EU region.
+
+**Every default capture switch is turned off** in `PostHogAnalyticsProvider.configure(_:)`, because the SDK ships with most of them on and Pixfin's explicit event registry is the whole contract:
+
+- `personProfiles = .never` — every event is anonymous and no person profile is ever built. `.identify` commands are dropped; nothing in the app sends one, since Pixfin has no accounts.
+- `enableSwizzling = false` is the master autocapture kill switch (it also disables screen views, element interactions, rage clicks, session replay and surveys). The individual flags are set anyway so the intent survives someone re-enabling swizzling later. `captureApplicationLifecycleEvents` is notification-driven rather than swizzled, so it needs its own flag.
+- `preloadFeatureFlags` / `sendFeatureFlagEvent` / `setDefaultPersonProperties` — all unused. `preloadFeatureFlags` matters most: left on, it fires a network request from `setup(_:)`, and launch-window work is exactly what produced this app's device-only startup stall.
+- Crash autocapture (`errorTrackingConfig.autoCapture`) stays at its `false` default — Sentry owns crash reporting, and the property is unavailable on watchOS anyway.
+
+**Privacy position.** A pseudonymous device UUID persists per install (PostHog's default anonymous id); that is what makes retention and cohort analysis work, and it was chosen over a rotating id for exactly that reason. It is not the IDFA, is never linked to third-party data, and is never shared with a data broker, so **no App Tracking Transparency prompt is required** — PostHog's own privacy manifest declares `NSPrivacyCollectedDataTypeTracking = false` for both data types it collects (`ProductInteraction`, `OtherUsageData`) and declares no tracking domains. In the PostHog project settings, GeoIP enrichment stays **on** and **"Discard client IP data"** is enabled alongside it: the country is resolved at ingestion and the raw IP is dropped immediately after, so the per-country breakdown Marketing §1 depends on survives while the actual personal data is never stored. Disabling GeoIP on its own would be the wrong lever — it stops the country lookup but leaves IPs stored, losing the data and keeping the liability. Note `$locale` is language-only (`en`, `pt`), so it cannot separate US from GB; `$timezone` is the device-derived country proxy, and App Store Connect per-territory downloads remain the authoritative source for install shares. The nutrition label declares Usage Data → Product Interaction as *Not Linked to You* and *Not Used to Track You*.
+
+`AnalyticsTests` asserts this whole posture, so an SDK upgrade that flips a default fails the suite instead of quietly shipping collection the privacy stance forbids.
 
 **Sentry setup:** crash reporting is started at launch by `CrashReporter.start()` (in `AppDependencies`), invoked on iOS via `AppLaunch.bootstrap()` (the `Root` product, from the `UIApplicationDelegate`) and on watchOS via `WatchLaunch.bootstrap()` (the `WatchUI` product, from `PixfinWatchApp.init()`) — each app target links only its top package product, so the entry points never import the SDK directly. The production DSN is defined once as `SENTRY_DSN_PROD` in `Shared.xcconfig` (assembled with a `$(SENTRY_DSN_SLASH)` variable because xcconfig treats a literal `//` as the start of a comment); each target's `Release.xcconfig` sets `SENTRY_DSN = $(SENTRY_DSN_PROD)`, while `SENTRY_DSN` is empty by default so Debug builds never report. It's bridged into each target's `Info.plist` as `SentryDSN` (the app and watch each ship a partial Info.plist for the key) and read at runtime. `sendDefaultPii` is off and HealthKit data is never sent. The DSN is a public client ingestion key, not a secret.
 
@@ -1617,7 +1630,7 @@ Tests/TankTests/
 
 ## 13. External Swift Packages
 
-Pinned in the root `Package.swift` and made available to internal targets that declare them as dependencies (e.g., every feature target depends on `ComposableArchitecture`; the `Analytics` target depends on TelemetryDeck via its live `AnalyticsProvider`; `AppDependencies` depends on Sentry (gated to iOS + watchOS via a platform condition)):
+Pinned in the root `Package.swift` and made available to internal targets that declare them as dependencies (e.g., every feature target depends on `ComposableArchitecture`; the `Analytics` target depends on PostHog via its live `AnalyticsProvider`; `AppDependencies` depends on Sentry (gated to iOS + watchOS via a platform condition)):
 
 | Package | Purpose |
 |---|---|
@@ -1625,7 +1638,7 @@ Pinned in the root `Package.swift` and made available to internal targets that d
 | [pointfreeco/swift-sharing](https://github.com/pointfreeco/swift-sharing) | Persistence + cross-target shared state (`@Shared`) |
 | [pointfreeco/swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) | Snapshot tests |
 | [pointfreeco/swift-dependencies](https://github.com/pointfreeco/swift-dependencies) | Dependency injection (TCA dep) |
-| [TelemetryDeck/SwiftSDK](https://github.com/TelemetryDeck/SwiftSDK) | Analytics |
+| [PostHog/posthog-ios](https://github.com/PostHog/posthog-ios) | Analytics (EU Cloud) |
 | [getsentry/sentry-cocoa](https://github.com/getsentry/sentry-cocoa) | Crash reporting |
 
 **No Firebase. No AdMob. No ad-network SDK of any kind.** Pixfin is permanently ad-free (per Features §4 and §5 principle 6), so the entire Google Mobile Ads + UMP + ATT surface is omitted from the dependency graph.
@@ -1636,7 +1649,7 @@ Pinned in the root `Package.swift` and made available to internal targets that d
 
 - **Keychain** for any sensitive data (none expected in v1; placeholder for future auth).
 - **App Transport Security**: enforced default (HTTPS only).
-- **Third-party SDKs are minimized:** TelemetryDeck (anonymous analytics) and Sentry (crash reporting). No advertising SDKs, no social SDKs, no Firebase, no third-party authentication.
+- **Third-party SDKs are minimized:** PostHog (anonymous analytics, EU-hosted, every autocapture disabled) and Sentry (crash reporting). No advertising SDKs, no social SDKs, no Firebase, no third-party authentication.
 - **No advertising, no tracking, no IDFA access.** Pixfin is permanently ad-free (per Features §4). No AdMob, no UMP, no ATT prompt. App Store Privacy Nutrition Label declares "Data Not Used to Track You."
 - **No remote configuration.** All app behavior is hardcoded in the binary. No remote feature flags, no remote A/B tests, no remote kill switches. Eliminates network-dependent config-failure modes, reduces attack surface, and keeps the app fully functional offline. Behavior changes ship via App Store updates only.
 - **HealthKit data is never sent to analytics, crash reporting, or any other third party.** Stays on-device or in the user's own iCloud (CloudKit private database).
@@ -2745,7 +2758,7 @@ struct EntryPoint: App {
 }
 ```
 
-No `.preferredColorScheme(...)` — Pixfin honors system Appearance per Stack §3.4. The **app delegate** owns the global store: it's created in `didFinishLaunchingWithOptions` (after `bootstrap`, preserving the dependency-prep ordering) and sent a `.launch` action, then the `WindowGroup` just mounts `delegate.store`. This is deliberately *not* the usual `WindowGroup { RootView(store: .init(...)) }` shape — that closure doesn't run on a UI-less background launch, so the store (and thus the HealthKit observer) would never come up for a HealthKit background relaunch of a terminated app. Creating it in the delegate fixes that; `RootFeature.launch` forwards to `AppFeature.onLoad` (idempotent — see §8) to arm the launch cascade. SDK bootstrapping stays out of it: crash reporting (Sentry) is started from each app's entry point — `AppLaunch.bootstrap()` (iOS) and `WatchLaunch.bootstrap()` (watch), both forwarding to `CrashReporter` in package targets — and analytics (TelemetryDeck) initializes lazily inside the live `AnalyticsService` provider, so neither app target imports an SDK directly. Everything below it is declared in package targets. The watch app's `PixfinWatchApp.swift` is the same shape — its `init()` calls `WatchLaunch.bootstrap()`, then it mounts `WatchAppView` from the `WatchUI` product; the complication's `PixfinWatchWidgetBundle.swift` mounts the `Widget` from `WatchComplications`.
+No `.preferredColorScheme(...)` — Pixfin honors system Appearance per Stack §3.4. The **app delegate** owns the global store: it's created in `didFinishLaunchingWithOptions` (after `bootstrap`, preserving the dependency-prep ordering) and sent a `.launch` action, then the `WindowGroup` just mounts `delegate.store`. This is deliberately *not* the usual `WindowGroup { RootView(store: .init(...)) }` shape — that closure doesn't run on a UI-less background launch, so the store (and thus the HealthKit observer) would never come up for a HealthKit background relaunch of a terminated app. Creating it in the delegate fixes that; `RootFeature.launch` forwards to `AppFeature.onLoad` (idempotent — see §8) to arm the launch cascade. SDK bootstrapping stays out of it: crash reporting (Sentry) is started from each app's entry point — `AppLaunch.bootstrap()` (iOS) and `WatchLaunch.bootstrap()` (watch), both forwarding to `CrashReporter` in package targets — and analytics (PostHog) initializes lazily inside the live `AnalyticsService` provider, so neither app target imports an SDK directly. Everything below it is declared in package targets. The watch app's `PixfinWatchApp.swift` is the same shape — its `init()` calls `WatchLaunch.bootstrap()`, then it mounts `WatchAppView` from the `WatchUI` product; the complication's `PixfinWatchWidgetBundle.swift` mounts the `Widget` from `WatchComplications`.
 
 ---
 
@@ -2922,7 +2935,7 @@ Three pieces:
 | Type | Role |
 |---|---|
 | `AnalyticsService` | `@Dependency`-registered protocol with `track(_:)`, `screen(_:)`, `identify(userId:traits:)`, `reset()`. |
-| `AnalyticsServiceImpl(providers: [...])` | Multiplexer — fans every command out to each registered `AnalyticsProvider` in order. The live value registers `[ConsoleAnalyticsProvider()]` in Debug and `[TelemetryDeckAnalyticsProvider]` in Release (when a TelemetryDeck app id is present in `Info.plist`). Add further providers (Sentry, etc.) by conforming to `AnalyticsProvider` and appending to the array. |
+| `AnalyticsServiceImpl(providers: [...])` | Multiplexer — fans every command out to each registered `AnalyticsProvider` in order. The live value registers `[ConsoleAnalyticsProvider()]` in Debug and `[PostHogAnalyticsProvider]` in Release (when a PostHog project token is present in `Info.plist`). Add further providers (Sentry, etc.) by conforming to `AnalyticsProvider` and appending to the array. |
 | `.analytics { state, action in ... }` | Reducer modifier that maps actions to `[AnalyticsCommand]` (`.track`, `.screen`, `.identify`, `.reset`). |
 
 **Wiring a feature for tracking — three steps:**

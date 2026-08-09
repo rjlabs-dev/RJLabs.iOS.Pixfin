@@ -21,7 +21,7 @@ BASE_GROUP = group.app.rjlabs.pixfin
 // MARK: Export compliance
 //
 // Pixfin uses only the standard encryption built into iOS — HTTPS/TLS for its
-// network calls (CloudKit, TelemetryDeck, Sentry, the in-app legal web view) —
+// network calls (CloudKit, PostHog, Sentry, the in-app legal web view) —
 // and no proprietary or non-standard cryptography, so it qualifies for the
 // Category 5 Part 2 export exemption. Declaring NO bakes
 // ITSAppUsesNonExemptEncryption into every target's synthesized Info.plist, so
@@ -61,16 +61,20 @@ INFOPLIST_KEY_CFBundleDisplayName = $(APP_DISPLAY_NAME)
 
 // MARK: Analytics
 //
-// TelemetryDeck app identifier, shared by the iOS app and the watch app.
-// TELEMETRYDECK_APP_ID is empty by default — Debug builds inherit this and log
-// analytics to the console instead of starting TelemetryDeck. Each target's
-// Release.xcconfig sets TELEMETRYDECK_APP_ID = $(TELEMETRYDECK_APP_ID_PROD), the
-// production id defined once below. It's bridged into each target's Info.plist
-// as TelemetryDeckAppID and read at runtime. The app id is a public client
-// identifier (it ships in the binary), not a secret — safe to commit.
+// PostHog project token, shared by the iOS app and the watch app.
+// POSTHOG_PROJECT_TOKEN is empty by default — Debug builds inherit this and log
+// analytics to the console instead of starting PostHog. Each target's
+// Release.xcconfig sets POSTHOG_PROJECT_TOKEN = $(POSTHOG_PROJECT_TOKEN_PROD),
+// the production token defined once below. It's bridged into each target's
+// Info.plist as PostHogProjectToken and read at runtime. The token is a public
+// client identifier (it ships in the binary), not a secret — safe to commit.
+//
+// The ingestion host is NOT a build setting: the provider hardcodes PostHog's
+// EU Cloud host so user data cannot be pointed at the US region by a config
+// edit. The token below belongs to a project created in the EU region.
 
-TELEMETRYDECK_APP_ID_PROD = A0231BFA-4C4A-4ED0-A6F7-6CA7E7F43B95
-TELEMETRYDECK_APP_ID =
+POSTHOG_PROJECT_TOKEN_PROD = phc_nV3U62ye8FNUCa6dKDyECssNozQcFiMctgcEuDNCVznH
+POSTHOG_PROJECT_TOKEN =
 
 // MARK: Crash reporting
 //

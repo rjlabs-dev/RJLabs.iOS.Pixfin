@@ -41,7 +41,7 @@ let package = Package(
         .package(url: "https://github.com/pointfreeco/swift-sharing",                 from: "2.9.1"),
         .package(url: "https://github.com/pointfreeco/swift-dependencies",            from: "1.14.1"),
         .package(url: "https://github.com/pointfreeco/swift-snapshot-testing",        from: "1.19.4"),
-        .package(url: "https://github.com/TelemetryDeck/SwiftSDK",                    from: "2.14.2"),
+        .package(url: "https://github.com/PostHog/posthog-ios",                       from: "3.69.3"),
         .package(url: "https://github.com/getsentry/sentry-cocoa",                    from: "9.24.0"),
     ],
     targets: [
@@ -108,7 +108,7 @@ let package = Package(
                 "Models",
                 .product(name: "Dependencies",           package: "swift-dependencies"),
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
-                .product(name: "TelemetryDeck",          package: "SwiftSDK"),
+                .product(name: "PostHog",                package: "posthog-ios"),
             ]
         ),
 
@@ -426,7 +426,16 @@ let package = Package(
             ]
         ),
         .testTarget(name: "AppDependenciesTests", dependencies: ["AppDependencies", "SharedUI", "Models"]),
-        .testTarget(name: "AnalyticsTests",    dependencies: ["Analytics", "AppTesting"]),
+        .testTarget(
+            name: "AnalyticsTests",
+            dependencies: [
+                "Analytics",
+                "AppTesting",
+                // Direct, so the provider's config posture can be asserted
+                // against a real PostHogConfig rather than a stand-in.
+                .product(name: "PostHog", package: "posthog-ios"),
+            ]
+        ),
         .testTarget(
             name: "AppRootTests",
             dependencies: ["AppRoot", "Models", "AppDependencies", "AppTesting", "Analytics"]

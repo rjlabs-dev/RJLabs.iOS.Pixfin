@@ -4,20 +4,20 @@
   Partial Info.plist for the watch app target. GENERATE_INFOPLIST_FILE = YES
   still merges the INFOPLIST_KEY_* build settings (companion bundle id, display
   name, scene manifest) on top of this file, so this only carries the custom
-  SentryDSN and TelemetryDeckAppID keys, which can't be expressed as scalar
+  SentryDSN and PostHogProjectToken keys, which can't be expressed as scalar
   build settings.
 
-  Both are populated from build settings (SENTRY_DSN / TELEMETRYDECK_APP_ID;
+  Both are populated from build settings (SENTRY_DSN / POSTHOG_PROJECT_TOKEN;
   empty in Debug, the production values in Release) and read at runtime —
-  SentryDSN by CrashReporter at launch, TelemetryDeckAppID by the live
+  SentryDSN by CrashReporter at launch, PostHogProjectToken by the live
   AnalyticsService.
 -->
 <plist version="1.0">
 <dict>
 	<key>SentryDSN</key>
 	<string>$(SENTRY_DSN)</string>
-	<key>TelemetryDeckAppID</key>
-	<string>$(TELEMETRYDECK_APP_ID)</string>
+	<key>PostHogProjectToken</key>
+	<string>$(POSTHOG_PROJECT_TOKEN)</string>
 	<!-- Export compliance: HTTPS/TLS via the OS only (no proprietary or bundled
 	     encryption) — exempt. Bypasses the App Store Connect prompt. -->
 	<key>ITSAppUsesNonExemptEncryption</key>

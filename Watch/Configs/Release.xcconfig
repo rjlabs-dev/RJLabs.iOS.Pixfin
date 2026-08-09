@@ -16,9 +16,9 @@ INFOPLIST_KEY_WKCompanionAppBundleIdentifier = $(BASE_BUNDLE_ID)
 
 // MARK: Analytics
 
-// Enable TelemetryDeck for the watch app — same production id as the iOS app,
+// Enable PostHog for the watch app — same production token as the iOS app,
 // defined in Shared.xcconfig. Empty in Debug (inherited) → console only.
-TELEMETRYDECK_APP_ID = $(TELEMETRYDECK_APP_ID_PROD)
+POSTHOG_PROJECT_TOKEN = $(POSTHOG_PROJECT_TOKEN_PROD)
 
 // MARK: Crash reporting
 
@@ -28,8 +28,8 @@ SENTRY_DSN = $(SENTRY_DSN_PROD)
 
 // MARK: Info.plist
 //
-// Partial Info.plist carrying the custom SentryDSN + TelemetryDeckAppID keys
-// (the $(SENTRY_DSN) / $(TELEMETRYDECK_APP_ID) bridges), which can't be
+// Partial Info.plist carrying the custom SentryDSN + PostHogProjectToken keys
+// (the $(SENTRY_DSN) / $(POSTHOG_PROJECT_TOKEN) bridges), which can't be
 // expressed as scalar INFOPLIST_KEY_*. GENERATE_INFOPLIST_FILE still merges the
 // INFOPLIST_KEY_* values on top. Path is relative to SRCROOT.
 INFOPLIST_FILE = Watch/Info.plist

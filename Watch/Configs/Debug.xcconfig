@@ -17,8 +17,8 @@ INFOPLIST_KEY_WKCompanionAppBundleIdentifier = $(BASE_BUNDLE_ID).dev
 
 // MARK: Info.plist
 //
-// Partial Info.plist carrying the custom SentryDSN + TelemetryDeckAppID keys
-// (empty in Debug via the inherited SENTRY_DSN / TELEMETRYDECK_APP_ID, so crash
+// Partial Info.plist carrying the custom SentryDSN + PostHogProjectToken keys
+// (empty in Debug via the inherited SENTRY_DSN / POSTHOG_PROJECT_TOKEN, so crash
 // reporting and analytics stay off). GENERATE_INFOPLIST_FILE merges the
 // INFOPLIST_KEY_* values on top. Path is relative to SRCROOT.
 INFOPLIST_FILE = Watch/Info.plist

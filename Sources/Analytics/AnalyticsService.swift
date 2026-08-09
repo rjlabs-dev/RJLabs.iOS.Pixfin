@@ -80,21 +80,21 @@ extension DependencyValues {
     public enum AnalyticsServiceKey: DependencyKey {
         #if DEBUG
         // Dev: log every analytics command to the console and never emit
-        // production signals. The live TelemetryDeck provider is wired only in
-        // the Release branch below.
+        // production events. The live PostHog provider is wired only in the
+        // Release branch below.
         public static let liveValue: any AnalyticsService & Sendable = AnalyticsServiceImpl(
             providers: [ConsoleAnalyticsProvider()]
         )
         #else
-        // Release: forward to TelemetryDeck when an app id is present in the
-        // app's Info.plist (bridged there from the TELEMETRYDECK_APP_ID build
-        // setting). A missing or empty id leaves the provider list empty, so
+        // Release: forward to PostHog when a project token is present in the
+        // app's Info.plist (bridged there from the POSTHOG_PROJECT_TOKEN build
+        // setting). A missing or empty token leaves the provider list empty, so
         // events are accepted and dropped rather than crashing an
         // un-provisioned build.
         public static let liveValue: any AnalyticsService & Sendable = {
             var providers: [any AnalyticsProvider] = []
-            if let appID = Bundle.main.telemetryDeckAppID {
-                providers.append(TelemetryDeckAnalyticsProvider(appID: appID))
+            if let projectToken = Bundle.main.postHogProjectToken {
+                providers.append(PostHogAnalyticsProvider(projectToken: projectToken))
             }
             return AnalyticsServiceImpl(providers: providers)
         }()

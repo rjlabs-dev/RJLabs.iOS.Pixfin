@@ -42,9 +42,9 @@ VALIDATE_PRODUCT = YES
 
 // MARK: Analytics
 
-// Enable TelemetryDeck for the iOS app by pointing TELEMETRYDECK_APP_ID at the
-// production id defined in Shared.xcconfig (empty in Debug → console only).
-TELEMETRYDECK_APP_ID = $(TELEMETRYDECK_APP_ID_PROD)
+// Enable PostHog for the iOS app by pointing POSTHOG_PROJECT_TOKEN at the
+// production token defined in Shared.xcconfig (empty in Debug → console only).
+POSTHOG_PROJECT_TOKEN = $(POSTHOG_PROJECT_TOKEN_PROD)
 
 // MARK: Crash reporting
 

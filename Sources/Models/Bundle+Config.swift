@@ -2,7 +2,7 @@ import Foundation
 
 /// Typed accessors for the app's Info.plist values, available to every target
 /// (this lives in `Models`, the shared base). Service-config values
-/// (`sentryDSN`, `telemetryDeckAppID`) are bridged from build settings that are
+/// (`sentryDSN`, `postHogProjectToken`) are bridged from build settings that are
 /// empty in Debug; bundle-identity values (`appVersion`, `buildNumber`) are
 /// always present.
 extension Bundle {
@@ -14,11 +14,11 @@ extension Bundle {
         infoPlistString(forKey: "SentryDSN")
     }
 
-    /// TelemetryDeck app id — the `TelemetryDeckAppID` key, bridged from the
-    /// `TELEMETRYDECK_APP_ID` build setting. `nil` when missing or empty (the
+    /// PostHog project token — the `PostHogProjectToken` key, bridged from the
+    /// `POSTHOG_PROJECT_TOKEN` build setting. `nil` when missing or empty (the
     /// Debug default), so analytics stays console-only there.
-    public var telemetryDeckAppID: String? {
-        infoPlistString(forKey: "TelemetryDeckAppID")
+    public var postHogProjectToken: String? {
+        infoPlistString(forKey: "PostHogProjectToken")
     }
 
     /// App marketing version — the `CFBundleShortVersionString` key (e.g.
