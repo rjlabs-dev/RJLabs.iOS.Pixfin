@@ -29,6 +29,12 @@
             "value" : "続ける"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完了"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluir"
           }
         },
         "zh-Hans" : {
@@ -113,6 +125,12 @@
             "value" : "次へ"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avançar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -153,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "あとで"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora não"
           }
         },
         "zh-Hans" : {
@@ -197,6 +221,12 @@
             "value" : "水を飲むと育ち、歩くと冒険に出かけます。魚、タコ、クラゲ、タツノオトシゴなど実在の海の生き物が、あなたが自分を大切にするほど元気に育ちます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma criatura marinha de verdade — peixe, polvo, água-viva ou cavalo-marinho — que cresce quando você bebe água e explora quando você caminha. Ela prospera quando você se cuida."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -237,6 +267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "あなたと一緒に育つ魚"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um peixe que cresce junto com você"
           }
         },
         "zh-Hans" : {
@@ -281,6 +317,12 @@
             "value" : "海の生き物をタップすると、その種類と暮らしている世界を知ることができます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em qualquer criatura marinha para conhecer sua espécie e o mundo em que ela vive."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -323,6 +365,12 @@
             "value" : "実在の種類、本当の物語"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espécies reais, histórias reais"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -344,37 +392,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't connect to Apple Health. You can grant access later in Settings."
+            "value" : "Couldn't connect to Apple Health. You can allow access later in the Health app."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo conectar con la app Salud. Puedes dar acceso más tarde en Ajustes."
+            "value" : "No se pudo conectar con Apple Salud. Puedes autorizar el acceso más tarde en la app Salud."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Impossible de se connecter à Apple Santé. Vous pourrez autoriser l’accès plus tard dans les Réglages."
+            "value" : "Impossible de se connecter à Apple Santé. Vous pourrez autoriser l’accès plus tard dans l’app Santé."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ヘルスケアに接続できませんでした。あとから設定でアクセスを許可できます。"
+            "value" : "「ヘルスケア」に接続できませんでした。あとから「ヘルスケア」Appでアクセスを許可できます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível conectar ao Apple Saúde. Você pode autorizar o acesso depois no app Saúde."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法连接 Apple 健康。你可以稍后在「设置」中授予访问权限。"
+            "value" : "无法连接 Apple 健康。你可以稍后在「健康」App 中授予访问权限。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法連線 Apple 健康。你可以稍後在「設定」中授予存取權限。"
+            "value" : "無法連接 Apple 健康。你可以稍後在「健康」App 中授予存取權限。"
           }
         }
       }
@@ -405,6 +459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通知を有効にできませんでした。あとから設定でオンにできます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ativar as notificações. Você pode ativá-las depois nos Ajustes."
           }
         },
         "zh-Hans" : {
@@ -444,6 +504,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -491,6 +557,12 @@
             "value" : "問題が発生しました"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo deu errado"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -533,6 +605,12 @@
             "value" : "ヘルスケアはすでに接続されています"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Apple Saúde já está conectado"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -542,7 +620,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已連線 Apple 健康"
+            "value" : "已連接 Apple 健康"
           }
         }
       }
@@ -554,19 +632,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Health access is off. Open Health, then allow access under Profile › Apps › Pixfin."
+            "value" : "Apple Health access is off. Open Health, then allow access under Profile > Apps > Pixfin."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El acceso a la app Salud está desactivado. Abre Salud y autoriza el acceso en Perfil › Apps › Pixfin."
+            "value" : "El acceso a la app Salud está desactivado. Abre Salud y autoriza el acceso en Perfil > Apps > Pixfin."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’accès à Apple Santé est désactivé. Ouvrez Santé, puis autorisez l’accès dans Profil › Apps › Pixfin."
+            "value" : "L’accès à Apple Santé est désactivé. Ouvrez Santé, puis autorisez l’accès dans Profil > Apps > Pixfin."
           }
         },
         "ja" : {
@@ -575,16 +653,22 @@
             "value" : "ヘルスケアへのアクセスがオフです。ヘルスケアを開き、「プロフィール」＞「App」＞「Pixfin」でアクセスを許可してください。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O acesso ao Apple Saúde está desativado. Abra o app Saúde e autorize o acesso em Perfil > Apps > Pixfin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 健康的访问权限已关闭。请打开「健康」，在「个人资料 › App › Pixfin」中允许访问。"
+            "value" : "Apple 健康的访问权限已关闭。请打开「健康」，在「个人资料」>「App」>「Pixfin」中允许访问。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 健康的存取權限已關閉。請開啟「健康」，在「個人資料 › App › Pixfin」中允許存取。"
+            "value" : "Apple 健康的存取權限已關閉。請開啟「健康」，在「個人資料」>「App」>「Pixfin」中允許存取。"
           }
         }
       }
@@ -615,6 +699,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ヘルスケアを開く"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir o Saúde"
           }
         },
         "zh-Hans" : {
@@ -659,6 +749,12 @@
             "value" : "ヘルスケアから歩数を読み取り、水分摂取量を書き込みます。1回の記録につき250mL（コップ約1杯）を書き込みます。このデータを共有することはありません。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos ler seus passos do Apple Saúde e salvar lá o seu consumo de água. Cada registro grava 250 ml (cerca de um copo). Nunca compartilhamos esses dados."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -701,6 +797,12 @@
             "value" : "ヘルスケアに接続"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar ao Saúde"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -710,7 +812,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "連線「健康」"
+            "value" : "連接「健康」"
           }
         }
       }
@@ -741,6 +843,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "許可する"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir"
           }
         },
         "zh-Hans" : {
@@ -785,6 +893,12 @@
             "value" : "通知がオフになっています。設定でオンにすると、水槽に変化があったときにお知らせします。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações estão desativadas. Ative-as nos Ajustes para receber um aviso quando algo florescer."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -825,6 +939,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通知はすでにオンです"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações já estão ativadas"
           }
         },
         "zh-Hans" : {
@@ -869,6 +989,12 @@
             "value" : "設定を開く"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir os Ajustes"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -909,6 +1035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水槽に変化があったときにお知らせします。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receba um aviso quando algo florescer no seu aquário."
           }
         },
         "zh-Hans" : {
@@ -953,6 +1085,12 @@
             "value" : "お知らせを受け取る"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fique por dentro"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -995,6 +1133,12 @@
             "value" : "ホーム画面のウィジェットで、水槽が動き出します。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja seu aquário ganhar vida no widget da tela de início."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1035,6 +1179,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ホーム画面でいつでも"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bem na sua tela de início"
           }
         },
         "zh-Hans" : {

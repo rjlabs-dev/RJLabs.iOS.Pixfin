@@ -29,6 +29,12 @@
             "value" : "水槽のシーン"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cena do aquário"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",

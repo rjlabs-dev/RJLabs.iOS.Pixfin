@@ -30,6 +30,12 @@
             "value" : "送信"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70,6 +76,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このデバイスでメールを開けませんでした。support@rjlabs.app までいつでもご連絡ください。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível abrir o Mail neste dispositivo. Você pode falar com a gente a qualquer momento em support@rjlabs.app."
           }
         },
         "zh-Hans" : {
@@ -114,6 +126,12 @@
             "value" : "メールを開けませんでした"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível abrir o Mail"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -135,37 +153,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Found a bug or have an idea? Tell us here…"
+            "value" : "Tell us here…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Encontraste un fallo o tienes una idea? Cuéntanos aquí…"
+            "value" : "Cuéntanos aquí…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un bug ou une idée ? Dites-nous tout ici…"
+            "value" : "Dites-nous tout ici…"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不具合の報告やアイデアをこちらへ…"
+            "value" : "こちらにご記入ください…"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conte aqui…"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "发现问题或有好点子？在这里告诉我们…"
+            "value" : "在这里告诉我们…"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "發現問題或有好點子？在這裡告訴我們…"
+            "value" : "在這裡告訴我們…"
           }
         }
       }
@@ -196,6 +220,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin フィードバック"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comentários sobre o Pixfin"
           }
         },
         "zh-Hans" : {
@@ -240,6 +270,12 @@
             "value" : "不具合の報告やアイデアはありますか？いただいたメッセージはすべて読んでいます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontrou um problema ou tem uma ideia? Lemos todas as mensagens."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -280,6 +316,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "フィードバックを送る"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar comentários"
           }
         },
         "zh-Hans" : {

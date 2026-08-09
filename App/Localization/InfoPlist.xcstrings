@@ -29,6 +29,12 @@
             "value" : "Pixfin"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -66,6 +72,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin"
+          }
+        },
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin"
@@ -113,6 +125,12 @@
             "value" : "水槽を育てるために、Pixfin は毎日の歩数を読み取ります。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pixfin lê sua contagem diária de passos para fazer seu aquário crescer."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -153,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin は水分摂取量をヘルスケアに保存します。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pixfin salva seu consumo de água no Apple Saúde."
           }
         },
         "zh-Hans" : {

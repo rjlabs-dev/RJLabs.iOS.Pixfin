@@ -30,6 +30,12 @@
             "value" : "削除"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70,6 +76,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この記録を削除できませんでした。もう一度お試しください。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível apagar esse copo de água. Tente novamente."
           }
         },
         "zh-Hans" : {
@@ -114,6 +126,12 @@
             "value" : "今日の水分記録を読み込めませんでした。もう一度お試しください。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar os copos de água de hoje. Tente novamente."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -154,6 +172,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水分の記録を保存できませんでした。もう一度お試しください。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar este copo de água. Tente novamente."
           }
         },
         "zh-Hans" : {
@@ -198,6 +222,12 @@
             "value" : "問題が発生しました"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo deu errado"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -238,6 +268,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "まだ記録がありません"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum registro ainda"
           }
         },
         "zh-Hans" : {
@@ -282,6 +318,12 @@
             "value" : "今日"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoje"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -322,6 +364,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水分を記録"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar água"
           }
         },
         "zh-Hans" : {
@@ -366,6 +414,12 @@
             "value" : "リマインダー"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembretes"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -406,6 +460,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水分"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Água"
           }
         },
         "zh-Hans" : {
@@ -492,6 +552,24 @@
             }
           }
         },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld copo hoje"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld copos hoje"
+                }
+              }
+            }
+          }
+        },
         "zh-Hans" : {
           "variations" : {
             "plural" : {
@@ -546,6 +624,12 @@
             "value" : "リマインダーを追加"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar lembrete"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -586,6 +670,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通知を許可"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir notificações"
           }
         },
         "zh-Hans" : {
@@ -630,6 +720,12 @@
             "value" : "一日を通して水分がとれるよう、リマインダーを送るには通知の許可が必要です。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pixfin precisa de permissão para lembrar você de beber água ao longo do dia."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -670,6 +766,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リマインダーをオンにする"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar lembretes"
           }
         },
         "zh-Hans" : {
@@ -714,6 +816,12 @@
             "value" : "削除"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -754,6 +862,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リマインダーは設定されていません"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum lembrete programado"
           }
         },
         "zh-Hans" : {
@@ -798,6 +912,12 @@
             "value" : "通知の許可をリクエストできませんでした。もう一度お試しください。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível pedir permissão para notificações. Tente novamente."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -838,6 +958,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リマインダーを更新できませんでした。もう一度お試しください。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível atualizar seus lembretes. Tente novamente."
           }
         },
         "zh-Hans" : {
@@ -882,6 +1008,12 @@
             "value" : "問題が発生しました"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo deu errado"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -922,6 +1054,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定済み"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programados"
           }
         },
         "zh-Hans" : {
@@ -966,6 +1104,12 @@
             "value" : "ひと息ついて、水を一杯どうぞ。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserve um instante para um copo de água."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1006,6 +1150,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水分をとりましょう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de se hidratar"
           }
         },
         "zh-Hans" : {
@@ -1050,6 +1200,12 @@
             "value" : "リマインダーの時刻"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horário do lembrete"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1071,37 +1227,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reminder enabled"
+            "value" : "Reminder"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recordatorio activado"
+            "value" : "Recordatorio"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rappel activé"
+            "value" : "Rappel"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リマインダーを有効にする"
+            "value" : "リマインダー"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembrete"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "提醒已启用"
+            "value" : "提醒"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "提醒已啟用"
+            "value" : "提醒"
           }
         }
       }
@@ -1132,6 +1294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iOS では、1つの App につき保留中の通知は64件までです。上限に達する前に、予定を整理することをおすすめします。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iOS limita cada app a 64 notificações pendentes. Considere reduzir o número de lembretes antes de chegar ao limite."
           }
         },
         "zh-Hans" : {
@@ -1174,6 +1342,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リマインダー"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembretes"
           }
         },
         "zh-Hans" : {

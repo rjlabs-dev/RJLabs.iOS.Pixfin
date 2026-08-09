@@ -548,6 +548,7 @@
 				es,
 				fr,
 				ja,
+				pt,
 				"zh-Hans",
 				"zh-Hant",
 			);

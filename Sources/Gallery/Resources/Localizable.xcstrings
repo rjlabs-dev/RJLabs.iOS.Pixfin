@@ -29,6 +29,12 @@
             "value" : "Pixfin に登場する魚、タコ、クラゲ、タツノオトシゴをすべて見られます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja todos os peixes, polvos, águas-vivas e cavalos-marinhos do Pixfin."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "すべての種類を見る"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todas as espécies"
           }
         },
         "zh-Hans" : {
@@ -113,6 +125,12 @@
             "value" : "コレクションを共有"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar coleção"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -153,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "共有"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar"
           }
         },
         "zh-Hans" : {
@@ -197,6 +221,12 @@
             "value" : "%1$@・%2$lld日"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld dias"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -237,6 +267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "歩いて、水分をとりましょう。最初の生き物が育っています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue caminhando e se hidratando — sua primeira criatura está crescendo."
           }
         },
         "zh-Hans" : {
@@ -281,6 +317,12 @@
             "value" : "リーフが待っています"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu recife espera por você"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -321,6 +363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最高・%lld日目"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pico · Dia %lld"
           }
         },
         "zh-Hans" : {
@@ -365,6 +413,12 @@
             "value" : "歩数"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passos"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -405,6 +459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水槽のふりかえり"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalhes do aquário"
           }
         },
         "zh-Hans" : {
@@ -449,6 +509,12 @@
             "value" : "水分"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Água"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -489,6 +555,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "共有"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar"
           }
         },
         "zh-Hans" : {
@@ -533,6 +605,12 @@
             "value" : "%1$@・ステージ %2$lld / %3$lld"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Fase %2$lld de %3$lld"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -573,6 +651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "成長ステージ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fase de crescimento"
           }
         },
         "zh-Hans" : {
@@ -617,6 +701,12 @@
             "value" : "日数"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -657,6 +747,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "歩数"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passos"
           }
         },
         "zh-Hans" : {
@@ -701,6 +797,12 @@
             "value" : "水分記録"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copos de água"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -741,6 +843,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タップしてすべての生き物を残しましょう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque para manter sua coleção completa."
           }
         },
         "zh-Hans" : {
@@ -785,6 +893,12 @@
             "value" : "登録して残す"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assine para não perder nada"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -825,6 +939,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "育てた生き物"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criaturas criadas"
           }
         },
         "zh-Hans" : {
@@ -869,6 +989,12 @@
             "value" : "活動日数"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias ativos"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -909,6 +1035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "歩数"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passos"
           }
         },
         "zh-Hans" : {
@@ -953,6 +1085,12 @@
             "value" : "水分記録"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copos de água"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -993,6 +1131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ギャラリー"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galeria"
           }
         },
         "zh-Hans" : {

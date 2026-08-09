@@ -76,6 +76,18 @@ public enum SnapshotLanguage: String, CaseIterable, Sendable {
     /// to the same `fr` catalog, since region sub-tags fall back within a language.
     case fr
     case ja
+    /// Portuguese. On the aggregate it looks redundant — its median length is
+    /// 1.14× English, *below* French's 1.19× and level with Spanish — but the
+    /// aggregate is the wrong measure, and its tail lands squarely on canvases
+    /// that cannot grow: "O progresso de água e passos do seu aquário." is 1.3×
+    /// the longest of the other two on the watch-complication description,
+    /// "Totalmente crescido" 2.1× on the share-card banner, "Água-viva-da-lua"
+    /// and "acará-bandeira" run past every other rendering of those species
+    /// names, and "Compartilhar" is the longest Share label in the catalogs.
+    /// Covers Brazil and Portugal on one set of baselines — a `pt-BR` or `pt-PT`
+    /// device resolves to the same `pt` catalog, since region sub-tags fall back
+    /// within a language.
+    case pt
     /// Simplified Chinese. The raw value must match the String Catalog's own
     /// language code exactly — both the `Locale` and the baseline directory are
     /// derived from it, so a mismatch silently records the wrong language into a

@@ -29,6 +29,12 @@
             "value" : "光る粒が深淵への道を照らします。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partículas luminosas iluminam o caminho pelo abismo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "生物発光のただよい"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deriva Bioluminescente"
           }
         },
         "zh-Hans" : {
@@ -113,6 +125,12 @@
             "value" : "薄明帯を抜けて、深海へ沈んでいきます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desça além da zona crepuscular rumo às profundezas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -153,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海への降下"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descida ao Mar Profundo"
           }
         },
         "zh-Hans" : {
@@ -197,6 +221,12 @@
             "value" : "バーが満ちるにつれ、ゆるやかに流れをくだります。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma deriva suave rio abaixo conforme a barra enche."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -237,6 +267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "淡水のただよい"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deriva de Água Doce"
           }
         },
         "zh-Hans" : {
@@ -281,6 +317,12 @@
             "value" : "静かな深海に、白い雪が降りそそぎます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma neve pálida desce pelas profundezas silenciosas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -321,6 +363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "マリンスノー"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neve Marinha"
           }
         },
         "zh-Hans" : {
@@ -365,6 +413,12 @@
             "value" : "銀の光がゆれる月夜のサンゴ礁を漂います。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percorra um recife ao luar enquanto a luz prateada salpica a água."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -374,7 +428,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "銀色月光灑在水面，漫遊月夜下的珊瑚礁。"
+            "value" : "銀色月光灑在水面，漫游月夜下的珊瑚礁。"
           }
         }
       }
@@ -405,6 +459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "月夜のサンゴ礁"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recife ao Luar"
           }
         },
         "zh-Hans" : {
@@ -449,6 +509,12 @@
             "value" : "花粉が舞い、木もれ日がゆれる静かな水辺。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Águas calmas com pólen à deriva e luz filtrada."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -489,6 +555,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "静かな池"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lago Tranquilo"
           }
         },
         "zh-Hans" : {
@@ -533,6 +605,12 @@
             "value" : "黄金色の光に包まれたサンゴ礁。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luz quente sobre o recife na hora dourada."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -573,6 +651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "夕暮れのサンゴ礁"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recife ao Pôr do Sol"
           }
         },
         "zh-Hans" : {
@@ -617,6 +701,12 @@
             "value" : "泡を引きながら、サンゴ礁を泳ぎ抜けます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deslize pelo recife deixando um rastro de bolhas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -626,7 +716,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "巡遊珊瑚礁，身後拖著一串氣泡。"
+            "value" : "巡游珊瑚礁，身後拖著一串氣泡。"
           }
         }
       }
@@ -659,6 +749,12 @@
             "value" : "サンゴ礁の遊泳"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nado no Recife Tropical"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -668,7 +764,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "熱帶珊瑚礁暢遊"
+            "value" : "熱帶珊瑚礁暢游"
           }
         }
       }
@@ -699,6 +795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "続ける"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
           }
         },
         "zh-Hans" : {
@@ -743,6 +845,12 @@
             "value" : "登録して解除"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assine para liberar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -785,6 +893,12 @@
             "value" : "生き物が泳ぐシーンを選びましょう。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha o cenário por onde sua criatura vai nadar."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -794,7 +908,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇你的夥伴將要暢遊的場景。"
+            "value" : "選擇你的夥伴將要暢游的場景。"
           }
         }
       }
@@ -825,6 +939,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "シーンを選ぶ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha um cenário"
           }
         },
         "zh-Hans" : {
@@ -869,6 +989,12 @@
             "value" : "水槽を始める"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar aquário"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -909,6 +1035,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "続ける"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
           }
         },
         "zh-Hans" : {
@@ -953,6 +1085,12 @@
             "value" : "続ける"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -993,6 +1131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "登録して解除"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assine para liberar"
           }
         },
         "zh-Hans" : {
@@ -1037,6 +1181,12 @@
             "value" : "生き物に名前をつける"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dê um nome à sua criatura"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1077,6 +1227,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新しい相棒に名前をつけましょう。水槽が完成するまでは、いつでも変更できます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dê um nome ao seu novo companheiro. Você pode mudar o nome quando quiser, até o aquário ser concluído."
           }
         },
         "zh-Hans" : {
@@ -1121,6 +1277,12 @@
             "value" : "名前をつける"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dê um nome à sua criatura"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1161,6 +1323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水槽の主役になる海の生き物を選びましょう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha a criatura marinha que vai ser a estrela do seu aquário."
           }
         },
         "zh-Hans" : {
@@ -1205,6 +1373,12 @@
             "value" : "生き物を選ぶ"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha uma criatura"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1245,6 +1419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "次の水槽のテーマを選びましょう。新しい水槽を始めるたびに変更できます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha um tema para o seu próximo aquário. Você pode escolher outro sempre que começar um novo."
           }
         },
         "zh-Hans" : {
@@ -1289,6 +1469,12 @@
             "value" : "深海"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mar Profundo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1329,6 +1515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "発光する不思議な生き物たち。チョウチンアンコウ、クラゲ、ダイオウイカほか"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raridades bioluminescentes — peixe-pescador, água-viva, lula-gigante e mais"
           }
         },
         "zh-Hans" : {
@@ -1373,6 +1565,12 @@
             "value" : "淡水"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Água Doce"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1413,6 +1611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "穏やかな川の魚たち。キンギョ、ベタ、グッピー"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peixes de rio tranquilos — peixe-dourado, betta, guppy"
           }
         },
         "zh-Hans" : {
@@ -1457,6 +1661,12 @@
             "value" : "サンゴ礁"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recife Tropical"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1499,6 +1709,12 @@
             "value" : "色あざやかなリーフの生き物。カクレクマノミ、タコ、タツノオトシゴほか"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vida vibrante do recife — peixe-palhaço, polvo, cavalo-marinho e mais"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1539,6 +1755,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "テーマを選ぶ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha um tema"
           }
         },
         "zh-Hans" : {

@@ -29,6 +29,12 @@
             "value" : "プライバシーポリシー"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de Privacidade"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -69,6 +75,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "購入を復元"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar compras"
           }
         },
         "zh-Hans" : {
@@ -113,6 +125,12 @@
             "value" : "買い切りで購入"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprar vitalício"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -153,6 +171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "月額プランに登録"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assinar mensal"
           }
         },
         "zh-Hans" : {
@@ -197,6 +221,12 @@
             "value" : "無料トライアルを開始"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar teste grátis"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -212,19 +242,19 @@
       }
     },
     "Paywall.CTA.Terms" : {
-      "comment" : "Footer link to the terms of use",
+      "comment" : "Footer link to the terms of service; must match the title of the screen it opens (Legal.Terms.Title)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terms of Use"
+            "value" : "Terms of Service"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Términos de uso"
+            "value" : "Términos de servicio"
           }
         },
         "fr" : {
@@ -239,16 +269,22 @@
             "value" : "利用規約"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termos de Serviço"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用条款"
+            "value" : "服务条款"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用條款"
+            "value" : "服務條款"
           }
         }
       }
@@ -281,6 +317,12 @@
             "value" : "ずっと無料"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sempre grátis"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -302,37 +344,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Home-screen widget, Apple Watch & iCloud sync — free forever · Freshwater theme & encyclopedia · Creature naming · Up to 3 raised fish · No ads"
+            "value" : "Home-screen widget, Apple Watch & iCloud sync — free forever · Freshwater theme & encyclopedia · Creature naming · Up to 3 raised creatures · No ads"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Widget de pantalla de inicio, Apple Watch y sincronización con iCloud: gratis para siempre · Tema y enciclopedia de Agua dulce · Nombres para tus criaturas · Hasta 3 peces criados · Sin anuncios"
+            "value" : "Widget de pantalla de inicio, Apple Watch y sincronización con iCloud: gratis para siempre · Tema y enciclopedia de Agua dulce · Nombres para tus criaturas · Hasta 3 criaturas criadas · Sin anuncios"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Widget d’écran d’accueil, Apple Watch et synchronisation iCloud — gratuits à vie · Thème et encyclopédie Eau douce · Nom des créatures · Jusqu’à 3 poissons élevés · Sans publicité"
+            "value" : "Widget d’écran d’accueil, Apple Watch et synchronisation iCloud — gratuits à vie · Thème et encyclopédie Eau douce · Nom des créatures · Jusqu’à 3 créatures élevées · Sans publicité"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ホーム画面ウィジェット、Apple Watch、iCloud 同期はずっと無料・淡水テーマと図鑑・生き物の命名・育てた生き物3匹まで・広告なし"
+            "value" : "ホーム画面ウィジェット・Apple Watch・iCloud同期はずっと無料／淡水テーマと淡水図鑑／生き物の命名／育てた生き物3匹まで／広告なし"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget na tela de início, Apple Watch e sincronização com iCloud — grátis para sempre · Tema e enciclopédia Água Doce · Nomes para suas criaturas · Até 3 criaturas criadas · Sem anúncios"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "主屏幕小组件、Apple Watch 与 iCloud 同步——永久免费 · 淡水主题与百科 · 伙伴命名 · 最多养育 3 条鱼 · 无广告"
+            "value" : "主屏幕小组件、Apple Watch 与 iCloud 同步——永久免费 · 淡水主题与百科 · 伙伴命名 · 最多养育 3 只伙伴 · 无广告"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "主畫面小工具、Apple Watch 與 iCloud 同步——永久免費 · 淡水主題與百科 · 夥伴命名 · 最多養育 3 條魚 · 無廣告"
+            "value" : "主畫面小工具、Apple Watch 與 iCloud 同步——永久免費 · 淡水主題與百科 · 夥伴命名 · 最多養育 3 隻夥伴 · 無廣告"
           }
         }
       }
@@ -363,6 +411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無料"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grátis"
           }
         },
         "zh-Hans" : {
@@ -407,6 +461,12 @@
             "value" : "プランの比較"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que está incluído?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -447,6 +507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無料プランのすべて・全14種類（タコ、クラゲ、タツノオトシゴほか）・サンゴ礁と深海のテーマ・プレミアムシーン・コレクション無制限・図鑑3種すべて・詳しい統計と記録"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo do plano Grátis · Todas as 14 espécies — polvo, água-viva, cavalo-marinho e mais · Temas Recife Tropical e Mar Profundo · Cenários premium · Coleção ilimitada · As 3 enciclopédias · Estatísticas e recordes avançados"
           }
         },
         "zh-Hans" : {
@@ -491,6 +557,12 @@
             "value" : "月額"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensal"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -531,6 +603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "おすすめ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recomendado"
           }
         },
         "zh-Hans" : {
@@ -575,6 +653,12 @@
             "value" : "月額プランのすべて・いちばんお得"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo do plano Mensal · Melhor custo-benefício"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -615,6 +699,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "年額"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anual"
           }
         },
         "zh-Hans" : {
@@ -659,6 +749,12 @@
             "value" : "7日間無料トライアル"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 dias de teste grátis"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -699,6 +795,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "現在の期間が終了する24時間前までに解約しない限り、サブスクリプションは自動的に更新されます。App Store のアカウント設定からいつでも管理・解約できます。購入確定時に Apple ID アカウントへ請求されます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As assinaturas são renovadas automaticamente, a menos que sejam canceladas com pelo menos 24 horas de antecedência do fim do período atual. Gerencie ou cancele quando quiser nos ajustes da sua conta da App Store. A cobrança será feita na sua Conta Apple ao confirmar a compra."
           }
         },
         "zh-Hans" : {
@@ -743,6 +845,12 @@
             "value" : "買い切りの購入です。この Apple ID ですべてのプレミアム機能がずっと使えます。新しいデバイスでは「購入を復元」から復元してください。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compra única. Libera todos os recursos premium para sempre nesta Conta Apple. Restaure em um novo dispositivo usando Restaurar compras."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -783,6 +891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "購入をキャンセルしました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compra cancelada."
           }
         },
         "zh-Hans" : {
@@ -827,6 +941,12 @@
             "value" : "購入を完了できませんでした。もう一度お試しください。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível concluir a compra. Tente novamente."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -867,6 +987,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "購入を復元できませんでした。もう一度お試しください。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível restaurar as compras. Tente novamente."
           }
         },
         "zh-Hans" : {
@@ -911,6 +1037,12 @@
             "value" : "プレミアムの内容"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma prévia do que tem lá dentro"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -951,6 +1083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "シーン"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cenários"
           }
         },
         "zh-Hans" : {
@@ -995,6 +1133,12 @@
             "value" : "生き物の種類"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espécies"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1035,6 +1179,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "統計"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estatísticas"
           }
         },
         "zh-Hans" : {
@@ -1079,6 +1229,12 @@
             "value" : "テーマ"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1119,6 +1275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ギャラリー無制限"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galeria ilimitada"
           }
         },
         "zh-Hans" : {
@@ -1163,6 +1325,12 @@
             "value" : "買い切りをご希望ですか？"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prefere pagar uma vez só?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1203,6 +1371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@・買い切り、ずっと使えます"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Pagamento único, para sempre"
           }
         },
         "zh-Hans" : {
@@ -1247,6 +1421,12 @@
             "value" : "買い切り"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitalício"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1287,6 +1467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ / 月"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / mês"
           }
         },
         "zh-Hans" : {
@@ -1331,6 +1517,12 @@
             "value" : "月額"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensal"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1371,6 +1563,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "約50%お得"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Economize cerca de 50%"
           }
         },
         "zh-Hans" : {
@@ -1415,6 +1613,12 @@
             "value" : "%@ / 年・7日間無料トライアル"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / ano · 7 dias de teste grátis"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1455,6 +1659,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "年額"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anual"
           }
         },
         "zh-Hans" : {
@@ -1499,6 +1709,12 @@
             "value" : "価格を読み込めませんでした。タップで再試行"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar os preços. Toque para tentar de novo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1539,6 +1755,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "価格を読み込み中"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carregando o preço"
           }
         },
         "zh-Hans" : {
@@ -1583,6 +1805,12 @@
             "value" : "復元できる購入はありません。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma compra ativa para restaurar."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1625,6 +1853,12 @@
             "value" : "タコ、クラゲ、タツノオトシゴ、ウツボまで。サンゴ礁と深海で海の生き物をすべて育て、育てた生き物をずっと残しておけます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crie a coleção marinha completa — polvo, água-viva, cavalo-marinho, moreia — nos mundos do recife e do mar profundo, e guarde para sempre cada criatura que criar."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1665,6 +1899,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "すべての生き物を育てよう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crie todas as criaturas"
           }
         },
         "zh-Hans" : {

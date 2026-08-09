@@ -30,6 +30,12 @@
             "value" : "プライバシーポリシー"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de Privacidade"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70,6 +76,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "利用規約"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termos de Serviço"
           }
         },
         "zh-Hans" : {
@@ -114,6 +126,12 @@
             "value" : "バージョン"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versão"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -154,6 +172,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "レビューを書く"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrever uma avaliação"
           }
         },
         "zh-Hans" : {
@@ -198,6 +222,12 @@
             "value" : "ダーク"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuro"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -238,6 +268,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ライト"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claro"
           }
         },
         "zh-Hans" : {
@@ -282,6 +318,12 @@
             "value" : "システム"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistema"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -322,6 +364,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "フィードバックを送る"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar comentários"
           }
         },
         "zh-Hans" : {
@@ -366,6 +414,12 @@
             "value" : "使い方をもう一度見る"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rever o tour inicial"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -406,6 +460,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ウィジェットの追加方法"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como adicionar um widget"
           }
         },
         "zh-Hans" : {
@@ -450,6 +510,12 @@
             "value" : "「使用する言語」から Pixfin の言語を選べます。変更すると iOS が App を再起動します。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha o idioma do Pixfin em “Idioma Preferido”. O iOS reinicia o app quando você muda essa opção."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -490,6 +556,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "言語"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma"
           }
         },
         "zh-Hans" : {
@@ -534,6 +606,12 @@
             "value" : "接続済み"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectado"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -543,7 +621,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已連線"
+            "value" : "已連接"
           }
         }
       }
@@ -574,6 +652,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「ヘルスケア」＞「プロフィール」＞「App」＞「Pixfin」でアクセスを許可してください。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorize o acesso em Saúde > Perfil > Apps > Pixfin."
           }
         },
         "zh-Hans" : {
@@ -618,6 +702,12 @@
             "value" : "未接続"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não conectado"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -627,7 +717,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未連線"
+            "value" : "未連接"
           }
         }
       }
@@ -658,6 +748,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ヘルスケア"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Saúde"
           }
         },
         "zh-Hans" : {
@@ -702,6 +798,12 @@
             "value" : "オフ"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativadas"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -742,6 +844,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "オン"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativadas"
           }
         },
         "zh-Hans" : {
@@ -786,6 +894,12 @@
             "value" : "通知"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificações"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -826,6 +940,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "歩数：許可"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passos: autorizados"
           }
         },
         "zh-Hans" : {
@@ -870,6 +990,12 @@
             "value" : "歩数：未許可"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passos: não autorizados"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -910,6 +1036,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "水分：許可"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Água: autorizada"
           }
         },
         "zh-Hans" : {
@@ -954,6 +1086,12 @@
             "value" : "水分：未許可"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Água: não autorizada"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -994,6 +1132,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このAppについて"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre"
           }
         },
         "zh-Hans" : {
@@ -1038,6 +1182,12 @@
             "value" : "外観"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aparência"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1078,6 +1228,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ヘルプ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuda"
           }
         },
         "zh-Hans" : {
@@ -1122,6 +1278,12 @@
             "value" : "アクセス許可"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissões"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1162,6 +1324,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サウンド"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som"
           }
         },
         "zh-Hans" : {
@@ -1206,6 +1374,12 @@
             "value" : "サブスクリプション"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assinatura"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1246,6 +1420,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "環境音"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sons ambiente"
           }
         },
         "zh-Hans" : {
@@ -1290,6 +1470,12 @@
             "value" : "復元できる購入はありません。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma compra ativa para restaurar."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1330,6 +1516,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App Store に接続できませんでした。もう一度お試しください。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível acessar a App Store. Tente novamente."
           }
         },
         "zh-Hans" : {
@@ -1374,6 +1566,12 @@
             "value" : "購入を復元しました。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compras restauradas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1414,6 +1612,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "購入を復元"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar compras"
           }
         },
         "zh-Hans" : {
@@ -1458,6 +1662,12 @@
             "value" : "Pixfin サブスクリプション"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assinatura Pixfin"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1498,6 +1708,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "確認中…"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificando…"
           }
         },
         "zh-Hans" : {
@@ -1542,6 +1758,12 @@
             "value" : "無料プラン"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plano grátis"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1582,6 +1804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "買い切り"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitalício"
           }
         },
         "zh-Hans" : {
@@ -1626,6 +1854,12 @@
             "value" : "登録中"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assinatura ativa"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1666,6 +1900,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "トライアル中"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teste ativo"
           }
         },
         "zh-Hans" : {
@@ -1710,6 +1950,12 @@
             "value" : "設定"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1750,6 +1996,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ホーム画面の何もないところを、アイコンが揺れ始めるまで長押しします。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenha pressionada uma área vazia da tela de início até os apps começarem a tremer."
           }
         },
         "zh-Hans" : {
@@ -1794,6 +2046,12 @@
             "value" : "上部の「編集」をタップし、「ウィジェットを追加」を選びます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em Editar no canto superior e escolha Adicionar Widget."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1836,6 +2094,12 @@
             "value" : "「Pixfin」を検索し、ウィジェットのサイズを選んで「ウィジェットを追加」をタップします。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busque por Pixfin, escolha um tamanho de widget e toque em Adicionar Widget."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1876,6 +2140,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin ウィジェットを追加"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar um widget do Pixfin"
           }
         },
         "zh-Hans" : {

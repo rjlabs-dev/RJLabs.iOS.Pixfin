@@ -30,6 +30,12 @@
             "value" : "深刻な危機"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criticamente em perigo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70,6 +76,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "情報不足"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dados insuficientes"
           }
         },
         "zh-Hans" : {
@@ -114,6 +126,12 @@
             "value" : "危機"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em perigo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -154,6 +172,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "軽度懸念"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pouco preocupante"
           }
         },
         "zh-Hans" : {
@@ -198,6 +222,12 @@
             "value" : "準絶滅危惧"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quase ameaçado"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -240,6 +270,12 @@
             "value" : "危急"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vulnerável"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -279,6 +315,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "行動"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comportamento"
           }
         },
         "zh-Hans" : {
@@ -323,6 +365,12 @@
             "value" : "豆知識"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você sabia?"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -362,6 +410,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "食性"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alimentação"
           }
         },
         "zh-Hans" : {
@@ -405,6 +459,12 @@
             "value" : "生息環境"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitat"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -444,6 +504,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "寿命"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longevidade"
           }
         },
         "zh-Hans" : {
@@ -487,6 +553,12 @@
             "value" : "分布"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribuição"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -526,6 +598,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "大きさ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamanho"
           }
         },
         "zh-Hans" : {
@@ -570,6 +648,12 @@
             "value" : "成長ステージ"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fases da vida"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -610,6 +694,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "チョウチンアンコウ、フクロウナギ、クラゲ、そして伝説のダイオウイカ。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peixes-pescadores, enguias-pelicano, águas-vivas e a lendária lula-gigante."
           }
         },
         "zh-Hans" : {
@@ -654,6 +744,12 @@
             "value" : "登録して深海を探検しよう"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assine para explorar o Mar Profundo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -694,6 +790,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "カクレクマノミ、ナンヨウハギ、タツノオトシゴ、タコなど。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peixes-palhaço, cirurgiões-azuis, cavalos-marinhos, polvos e muito mais."
           }
         },
         "zh-Hans" : {
@@ -738,6 +840,12 @@
             "value" : "登録してサンゴ礁を探検しよう"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assine para explorar o Recife Tropical"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -778,6 +886,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mar Profundo"
           }
         },
         "zh-Hans" : {
@@ -822,6 +936,12 @@
             "value" : "淡水"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Água Doce"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -862,6 +982,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サンゴ礁"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recife Tropical"
           }
         },
         "zh-Hans" : {
@@ -927,6 +1053,12 @@
             "value" : "落ち着いて優雅ですが、卵を守るペアは縄張り意識が強くなります。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calmo e imponente, mas os casais ficam territoriais ao guardar os ovos."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -967,6 +1099,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "エンゼルフィッシュはプテロフィルム属に属し、名前とは違って海水のキンチャクダイの仲間ではなく、れっきとしたシクリッドです。背の高い円盤形の体と、長く伸びた背びれ・尻びれが凧のような優雅なシルエットを生み、一世紀以上にわたって観賞魚として愛されてきました。\n\n何十年もの品種改良によって、シルバー、マーブル、コイ、ひれの長いベールなど多くの改良品種が生まれました。エンゼルフィッシュは賢く、餌の時間を覚えるほど人に慣れますが、縄張りを守る半攻撃的なシクリッドでもあり、口に入る大きさの同居魚は食べてしまいます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O acará-bandeira de água doce pertence ao gênero Pterophyllum e, apesar do nome em inglês, é um ciclídeo de verdade, e não parente dos peixes-anjo marinhos. Seu corpo alto em forma de disco e as longas nadadeiras dorsal e anal lhe dão a silhueta elegante, parecida com uma pipa, que o tornou favorito nos aquários há mais de um século.\n\nDécadas de criação seletiva produziram muitas linhagens domésticas — prateada, marmorizada, koi e as formas de nadadeiras longas, entre outras. Os acarás-bandeira são inteligentes e ficam dóceis a ponto de reconhecer a hora da comida, mas também são ciclídeos semiagressivos que defendem território e comem companheiros de aquário pequenos o bastante para caber na sua boca."
           }
         },
         "zh-Hans" : {
@@ -1010,6 +1148,12 @@
             "value" : "雑食の待ち伏せ型。昆虫、幼虫、小魚、甲殻類を食べます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onívoro de emboscada; come insetos, larvas, peixes pequenos e crustáceos."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1049,6 +1193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "平たい体型のおかげで、冠水した熱帯林の沈んだ木の根のあいだをすり抜けられます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O corpo achatado permite que ele passe entre raízes submersas nas florestas alagadas."
           }
         },
         "zh-Hans" : {
@@ -1092,6 +1242,12 @@
             "value" : "南米のアマゾン川、オリノコ川、エセキボ川流域のゆるやかな水域が原産です。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É nativo das águas lentas das bacias do Amazonas, do Orinoco e do Essequibo, na América do Sul."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1131,6 +1287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "つがいは手の込んだ求愛ダンスを踊り、二匹で協力して稚魚を育てます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os casais fazem danças de corte elaboradas e cuidam dos filhotes em equipe."
           }
         },
         "zh-Hans" : {
@@ -1174,6 +1336,12 @@
             "value" : "水草の茂る暖かくゆるやかなブラックウォーターの川や、沈んだ木のある冠水林。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rios de água preta quentes, lentos e cheios de vegetação, além de florestas alagadas com troncos submersos."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1213,6 +1381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "8〜10年"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8–10 anos"
           }
         },
         "zh-Hans" : {
@@ -1256,6 +1430,12 @@
             "value" : "エンゼルフィッシュ"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acará-bandeira"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1295,6 +1475,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アマゾン川流域"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bacia Amazônica"
           }
         },
         "zh-Hans" : {
@@ -1338,6 +1524,12 @@
             "value" : "最大15cm"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até 15 cm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1347,7 +1539,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最長 15 釐米"
+            "value" : "最長 15 公分"
           }
         }
       }
@@ -1377,6 +1569,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "エネルギーを節約するためほとんど動かずに漂い、光る疑似餌で獲物を誘います。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fica quase imóvel para poupar energia, atraindo presas com sua isca luminosa."
           }
         },
         "zh-Hans" : {
@@ -1421,6 +1619,12 @@
             "value" : "深海のチョウチンアンコウの仲間は200種以上いて、そのほとんどがメスのもつ誘引突起で見分けられます。これは変形した背びれの棘の先に光るふくらみがついたもので、歯の並んだ大きな口の前にぶら下がっています。よく知られる丸くて黒い「怪物」のような姿はメスのもので、オスよりはるかに大きくなります。\n\n暗黒の深海では餌が乏しいため、チョウチンアンコウは追いかけるのではなく待つように進化しました。メスはほとんど動かずにエネルギーを節約し、伸縮する胃と大きく開く顎のおかげで、まれに近づいてきた獲物を自分とほぼ同じ大きさでも丸のみできます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os peixes-pescadores das profundezas formam um grupo de mais de duzentas espécies, quase todas definidas pela isca da fêmea — um espinho modificado da nadadeira com um bulbo brilhante na ponta, pendurado diante de uma boca enorme e cheia de dentes. A conhecida forma globular e escura de «monstro» é a da fêmea; ela pode ser muitas vezes maior que o macho.\n\nO alimento é escasso nas profundezas sem luz, então o peixe-pescador é feito para esperar, não para perseguir. A fêmea fica quase parada, poupando energia, e seu estômago elástico e suas mandíbulas articuladas permitem que engula presas quase do seu tamanho nas raras vezes em que uma passa ao alcance."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1460,6 +1664,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "待ち伏せ型の肉食。自分と同じくらいの大きさの魚や甲殻類も丸のみします。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnívoro de emboscada; engole peixes e crustáceos quase do seu próprio tamanho."
           }
         },
         "zh-Hans" : {
@@ -1503,6 +1713,12 @@
             "value" : "発光する疑似餌は、肉質のふくらみの中にすむ共生細菌が光らせています。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A isca bioluminescente funciona graças a bactérias simbiontes que vivem dentro do bulbo carnudo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1544,6 +1760,12 @@
             "value" : "日光がまったく届かない、水深数千mの深海で暮らしています。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vive a milhares de metros de profundidade, onde a luz do sol nunca chega."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1553,7 +1775,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "它們生活在陽光永遠無法抵達的數千米深海。"
+            "value" : "它們生活在陽光永遠無法抵達的數千公尺深海。"
           }
         }
       }
@@ -1583,6 +1805,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一部の種では、小さなオスがメスの体に永久に融合し、生涯にわたって血流を共有します。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em algumas espécies, o macho minúsculo se funde à fêmea e passa a dividir a corrente sanguínea dela para sempre."
           }
         },
         "zh-Hans" : {
@@ -1626,6 +1854,12 @@
             "value" : "光の届かない深海。水深1,000mよりはるかに深い場所にいることも多くあります。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As zonas batipelágica e abissal, muitas vezes bem abaixo dos 1.000 m, onde não chega luz."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1635,7 +1869,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無光可及的午夜帶與深淵帶，通常遠在 1,000 米以下。"
+            "value" : "無光可及的午夜帶與深淵帶，通常遠在 1,000 公尺以下。"
           }
         }
       }
@@ -1665,6 +1899,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不明"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconhecida"
           }
         },
         "zh-Hans" : {
@@ -1708,6 +1948,12 @@
             "value" : "チョウチンアンコウ"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peixe-pescador"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1747,6 +1993,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mar profundo"
           }
         },
         "zh-Hans" : {
@@ -1790,6 +2042,12 @@
             "value" : "メスで最大約20cm"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fêmeas de até ~20 cm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1799,7 +2057,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "雌魚最長約 20 釐米"
+            "value" : "雌魚最長約 20 公分"
           }
         }
       }
@@ -1829,6 +2087,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単独で縄張り意識が強く、オスは自分の場所を守り、ライバルを見るとひれを広げて威嚇します。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solitário e territorial; os machos defendem seu espaço e se exibem diante de qualquer rival."
           }
         },
         "zh-Hans" : {
@@ -1873,6 +2137,12 @@
             "value" : "学名を Betta splendens というトウギョは、オスの大きくなびくひれと、赤、青、ターコイズ、メタリックな銅色にわたる濃い体色で親しまれています。オスは非常に縄張り意識が強く、二匹が出会えばえらぶたを広げて争います。これが「闘魚」という名前と、東南アジアで魚を戦わせる長い伝統の由来です。\n\n何世代もの選抜育種によって、幅の広いハーフムーンから、とげのようなクラウンテール、長く垂れるベールテールまで、さまざまな尾の形が生まれました。オスは唾液で包んだ泡を集めて水面に泡巣をつくり、そこに卵を産みつけます。飼育されるベタの多くは2〜4年生きます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conhecido cientificamente como Betta splendens, o peixe-de-briga-siamês é valorizado pelas nadadeiras esvoaçantes e pelas cores intensas do macho, que vão do vermelho ao azul, ao turquesa e ao cobre metálico. Os machos são intensamente territoriais — dois deles abrem as guelras e brigam assim que se veem —, o que rendeu ao peixe tanto o nome popular quanto uma longa história nas tradições de rinha de peixes do Sudeste Asiático.\n\nGerações de criação seletiva produziram uma variedade de formatos de cauda, do halfmoon largo ao crowntail espetado e ao veiltail esvoaçante. Os machos constroem «ninhos de bolhas» flutuantes, feitos de bolsas de ar revestidas de saliva, para abrigar os ovos, e a maioria dos bettas de aquário vive de dois a quatro anos."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1912,6 +2182,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "肉食で、水面近くの昆虫、幼虫、小さな無脊椎動物を食べます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnívoro; come insetos, larvas e pequenos invertebrados na superfície."
           }
         },
         "zh-Hans" : {
@@ -1955,6 +2231,12 @@
             "value" : "ベタはラビリンス器官のおかげで水面から空気を吸えます。酸素の少ない水田で役立つ能力です。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os bettas conseguem engolir ar acima da linha d'água graças ao órgão labiríntico — útil nos arrozais pobres em oxigênio."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1994,6 +2276,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "野生では、タイ、カンボジア、ベトナムの浅い小川、用水路、氾濫原で暮らしています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na natureza vivem em riachos rasos, valas e planícies alagadas da Tailândia, do Camboja e do Vietnã."
           }
         },
         "zh-Hans" : {
@@ -2037,6 +2325,12 @@
             "value" : "野生のベタは生息地の減少により危機にあります。よく見かける鮮やかな個体は、品種改良された子孫です。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os bettas selvagens estão vulneráveis por causa da perda de habitat; as variedades coloridas de aquário são descendentes de criação seletiva."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2076,6 +2370,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暖かく浅い、流れのない淡水。水田、氾濫原、ゆるやかな用水路など。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Água doce quente, rasa e parada — arrozais, planícies alagadas e valas de fluxo lento."
           }
         },
         "zh-Hans" : {
@@ -2119,6 +2419,12 @@
             "value" : "2〜4年"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2–4 anos"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2158,6 +2464,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "トウギョ（ベタ）"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peixe-de-briga-siamês"
           }
         },
         "zh-Hans" : {
@@ -2201,6 +2513,12 @@
             "value" : "東南アジア"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sudeste Asiático"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2242,6 +2560,12 @@
             "value" : "6〜8cm"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6–8 cm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2251,7 +2575,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "6–8 釐米"
+            "value" : "6–8 公分"
           }
         }
       }
@@ -2283,6 +2607,12 @@
             "value" : "ゆるやかな群れでサンゴ礁を泳ぎ回り、驚くとサンゴのすき間に素早く隠れます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percorre o recife em cardumes soltos e se enfia nas fendas quando se assusta."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2292,7 +2622,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在礁區結成鬆散的魚群漫遊，受驚時迅速鑽入礁石縫隙。"
+            "value" : "在礁區結成鬆散的魚群漫游，受驚時迅速鑽入礁石縫隙。"
           }
         }
       }
@@ -2323,6 +2653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paracanthurus hepatus は、深いロイヤルブルーの体、はっきりした黒い模様、鮮やかな黄色の尾ですぐにそれとわかります。ある映画のキャラクターによって広く知られるようになり、一躍有名になりました。\n\nサンゴ礁の草食魚として、成長の速い藻類を抑えてサンゴ礁が藻に覆われるのを防ぐ、大切な役割を担っています。飼育下での繁殖が非常に難しいため、観賞魚の多くはいまも野生で採集されています。この負担が、愛好家や研究者に最初の養殖個体の開発を促してきました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paracanthurus hepatus — chamado de cirurgião-azul, cirurgião-patela ou blue tang — é reconhecível de imediato pelo corpo azul-royal intenso, pela marca preta em forma de paleta e pela cauda amarelo-vivo. Sua fama disparou depois que a personagem Dory apresentou a espécie a um público enorme.\n\nComo herbívoro de recife, cumpre um papel ecológico importante, mantendo sob controle as algas de crescimento rápido para que o recife não seja sufocado. O cirurgião-azul é notoriamente difícil de reproduzir em cativeiro, então a maioria dos exemplares de aquário ainda é coletada na natureza — uma pressão que levou aquaristas e cientistas a desenvolver os primeiros exemplares criados em cativeiro."
           }
         },
         "zh-Hans" : {
@@ -2366,6 +2702,12 @@
             "value" : "主に草食で、サンゴ礁の藻類を食べます。漂うプランクトンも食べます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobretudo herbívoro, pastando algas do recife; também come plâncton à deriva."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2405,6 +2747,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "尾の近くにある収納できる棘は、飛び出しナイフのように跳ね出して身を守ります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um espinho retrátil perto da cauda salta como um canivete para se defender."
           }
         },
         "zh-Hans" : {
@@ -2448,6 +2796,12 @@
             "value" : "東アフリカからサモアまでの熱帯のサンゴ礁を群れで回遊し、藻類を食べています。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percorre em cardumes os recifes tropicais da África Oriental até Samoa, pastando algas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2457,7 +2811,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "它們成群漫遊於從東非到薩摩亞的熱帶珊瑚礁，以藻類為食。"
+            "value" : "它們成群漫游於從東非到薩摩亞的熱帶珊瑚礁，以藻類為食。"
           }
         }
       }
@@ -2487,6 +2841,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "幼魚は青い差し色の入った鮮やかな黄色で、有名な全身の青色は成魚だけに現れます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os juvenis são amarelo-vivos com detalhes azuis; a famosa cor toda azul só aparece nos adultos."
           }
         },
         "zh-Hans" : {
@@ -2530,6 +2890,12 @@
             "value" : "潮通しのよい澄んだ外礁。サンゴ礁の上の開けた水中を漂うことも多くあります。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recifes externos claros e varridos por correntes, muitas vezes pairando em mar aberto acima do recife."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2569,6 +2935,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最長20年"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até 20 anos"
           }
         },
         "zh-Hans" : {
@@ -2612,6 +2984,12 @@
             "value" : "ナンヨウハギ"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cirurgião-azul"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2651,6 +3029,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "インド太平洋"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indo-Pacífico"
           }
         },
         "zh-Hans" : {
@@ -2694,6 +3078,12 @@
             "value" : "25〜30cm"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25–30 cm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2703,7 +3093,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "25–30 釐米"
+            "value" : "25–30 公分"
           }
         }
       }
@@ -2733,6 +3123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ひとつのイソギンチャクの中で小さな序列をつくって暮らし、そこからほとんど離れません。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vive numa pequena hierarquia dentro de uma anêmona e raramente se afasta dela."
           }
         },
         "zh-Hans" : {
@@ -2777,16 +3173,22 @@
             "value" : "クマノミの仲間は約30種いる小型のサンゴ礁魚で、はっきりした模様が特徴です。もっともよく知られているのは、映画で有名になったオレンジと白のカクレクマノミです。海水魚の中でもよく知られた存在で、丈夫であまり動き回らないため、初心者にも飼いやすい魚のひとつです。\n\nイソギンチャクとの有名な関係は、本当の相利共生です。イソギンチャクの刺す触手がクマノミを捕食者から守ります。お返しにクマノミは、イソギンチャクを食べる魚を追い払い、寄生虫を取り除き、宿主が吸収できる餌のかけらを落とします。クマノミが自分の家であるイソギンチャクから1m以上離れることはめったにありません。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os peixes-palhaço — também chamados de peixes-das-anêmonas — formam um grupo de cerca de trinta pequenos peixes de recife de cores vistosas, sendo o mais conhecido o ocellaris laranja e branco popularizado pelo cinema. Resistentes e apegados à sua anêmona, são um dos peixes marinhos de aquário mais reconhecíveis e mais indicados para iniciantes.\n\nSua famosa parceria com as anêmonas é um mutualismo de verdade: os tentáculos urticantes da anêmona protegem o peixe-palhaço dos predadores, enquanto o peixe afugenta os peixes que comem anêmonas, remove parasitas e deixa cair restos de comida que a hospedeira pode absorver. Um peixe-palhaço raramente se afasta mais de um metro da anêmona que chama de casa."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "小丑鱼——也叫海葵鱼——是约三十种体型小巧、花纹醒目的礁区鱼类的统称，其中最广为人知的是被电影带火的橙白相间的公子小丑鱼。它们体质强健、活动范围小，是最容易辨认、也最适合新手的海水观赏鱼之一。\n\n它们与海葵著名的伙伴关系是真正的互利共生：海葵带刺细胞的触手为小丑鱼提供庇护，小丑鱼则驱赶啃食海葵的鱼类、清除寄生虫，并留下食物碎屑供宿主吸收。小丑鱼很少离开自己的海葵超过一米远。"
+            "value" : "小丑鱼——也叫海葵鱼——是约三十种体型小巧、花纹醒目的礁区鱼类的统称，其中最广为人知的是因电影而走红的橙白相间的公子小丑鱼。它们体质强健、活动范围小，是最容易辨认、也最适合新手的海水观赏鱼之一。\n\n它们与海葵著名的伙伴关系是真正的互利共生：海葵带刺细胞的触手为小丑鱼提供庇护，小丑鱼则驱赶啃食海葵的鱼类、清除寄生虫，并留下食物碎屑供宿主吸收。小丑鱼很少离开自己的海葵超过一米远。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "小丑魚——也叫海葵魚——是約三十種體型小巧、花紋醒目的礁區魚類的統稱，其中最廣為人知的是被電影帶火的橙白相間的公子小丑魚。它們體質強健、活動範圍小，是最容易辨認、也最適合新手的海水觀賞魚之一。\n\n它們與海葵著名的夥伴關係是真正的互利共生：海葵帶刺細胞的觸手為小丑魚提供庇護，小丑魚則驅趕啃食海葵的魚類、清除寄生蟲，並留下食物碎屑供宿主吸收。小丑魚很少離開自己的海葵超過一米遠。"
+            "value" : "小丑魚——也叫海葵魚——是約三十種體型小巧、花紋醒目的礁區魚類的統稱，其中最廣為人知的是因電影而走紅的橙白相間的公子小丑魚。它們體質強健、活動範圍小，是最容易辨認、也最適合新手的海水觀賞魚之一。\n\n它們與海葵著名的夥伴關係是真正的互利共生：海葵帶刺細胞的觸手為小丑魚提供庇護，小丑魚則驅趕啃食海葵的魚類、清除寄生蟲，並留下食物碎屑供宿主吸收。小丑魚很少離開自己的海葵超過一公尺遠。"
           }
         }
       }
@@ -2816,6 +3218,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "雑食。イソギンチャクの近くで藻類、プランクトン、小さな甲殻類を食べます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onívoro; pasta algas, plâncton e pequenos crustáceos perto da sua anêmona."
           }
         },
         "zh-Hans" : {
@@ -2859,6 +3267,12 @@
             "value" : "皮膚を覆う保護粘液のおかげで、イソギンチャクの刺胞に刺されません。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os peixes-palhaço são imunes às picadas da anêmona graças a uma camada protetora de muco na pele."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2898,6 +3312,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "クマノミはすべてオスとして生まれ、群れの中で優位な個体は必要に応じてメスに性転換できます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo peixe-palhaço nasce macho; o peixe dominante do grupo pode mudar de sexo para fêmea se for preciso."
           }
         },
         "zh-Hans" : {
@@ -2941,6 +3361,12 @@
             "value" : "ペアや小さな群れでひとつのイソギンチャクにすみ、侵入者から激しく守ります。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vivem em casais ou pequenos grupos dentro de uma única anêmona, defendendo-a ferozmente de intrusos."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2980,6 +3406,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暖かく浅い熱帯のサンゴ礁やラグーン。つねに宿主のイソギンチャクとともに暮らします。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recifes e lagoas tropicais quentes e rasos, sempre ligados a uma anêmona hospedeira."
           }
         },
         "zh-Hans" : {
@@ -3023,6 +3455,12 @@
             "value" : "6〜10年"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6–10 anos"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3062,6 +3500,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "カクレクマノミ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peixe-palhaço"
           }
         },
         "zh-Hans" : {
@@ -3105,6 +3549,12 @@
             "value" : "インド太平洋"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indo-Pacífico"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3146,6 +3596,12 @@
             "value" : "8〜11cm"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8–11 cm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3155,7 +3611,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "8–11 釐米"
+            "value" : "8–11 公分"
           }
         }
       }
@@ -3185,6 +3641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単独で暮らす深海の捕食者で、生きた姿が見られることはごくまれです。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predadora solitária de águas profundas, raríssima de se ver viva."
           }
         },
         "zh-Hans" : {
@@ -3229,6 +3691,12 @@
             "value" : "ダイオウイカ（Architeuthis dux）は、知られている中でもっとも大きな無脊椎動物のひとつで、全長12〜13mに達した記録もあります。ただし、その多くは二本の長い触腕が占めています。触腕のほかに8本の短い腕があり、いずれにも鋭い歯のような縁をもつ吸盤が並んでいます。\n\n何世紀ものあいだ、浜に打ち上げられた死骸や網にかかった個体からしか知られておらず、それが古いクラーケン伝説を育てました。生きたダイオウイカが自然の深海で撮影されたのは2004年、動画でとらえられたのはさらに数年後のことです。人類が深海をいかに見ていないかを物語っています。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Architeuthis dux, a lula-gigante, é um dos maiores invertebrados já conhecidos, com comprimentos totais relatados de até doze ou treze metros — embora boa parte disso sejam seus dois longos tentáculos de captura. Além deles, tem oito braços mais curtos, todos forrados de ventosas com bordas afiadas parecidas com dentes.\n\nPor séculos foi conhecida apenas por carcaças encalhadas ou puxadas em redes, o que alimentou as antigas lendas do kraken. Uma lula-gigante viva só foi fotografada em suas profundezas naturais em 2004, e só foi filmada lá anos depois — uma medida de quão pouco do mar profundo as pessoas de fato já viram."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3238,7 +3706,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "大王烏賊（Architeuthis dux）是已知最大的無脊椎動物之一，據報道全長可達十二至十三米——不過其中大部分來自兩條長長的攝食觸腕。除此之外，它還有八條較短的腕，全都佈滿帶尖銳齒環的吸盤。\n\n數百年來，人們只能從衝上岸的屍體或漁網撈起的殘骸認識它，這也催生了古老的海怪傳說。直到 2004 年，人類才首次在它生活的自然水深拍到活體照片，又過了數年才拍到影像——這足以說明人類對深海的瞭解有多麼有限。"
+            "value" : "大王烏賊（Architeuthis dux）是已知最大的無脊椎動物之一，據報導全長可達十二至十三公尺——不過其中大部分來自兩條長長的攝食觸腕。除此之外，它還有八條較短的腕，全都佈滿帶尖銳齒環的吸盤。\n\n數百年來，人們只能從衝上岸的屍體或漁網撈起的殘骸認識它，這也催生了古老的海怪傳說。直到 2004 年，人類才首次在它生活的自然水深拍到活體照片，又過了數年才拍到影像——這足以說明人類對深海的瞭解有多麼有限。"
           }
         }
       }
@@ -3268,6 +3736,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海魚や他のイカを狩り、二本の長い触腕でつかまえます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caça peixes de profundidade e outras lulas, capturando-os com dois longos tentáculos."
           }
         },
         "zh-Hans" : {
@@ -3311,6 +3785,12 @@
             "value" : "目は動物界で最大で、大皿ほどの大きさがあり、深海のかすかな光をとらえます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus olhos são os maiores do reino animal — do tamanho de pratos — para captar a luz fraca das profundezas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3350,6 +3830,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "世界中の深海で暮らしていますが、人が生きた姿を見ることはごくまれです。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vive no mar profundo em todo o mundo e raramente é vista viva por humanos."
           }
         },
         "zh-Hans" : {
@@ -3393,6 +3879,12 @@
             "value" : "マッコウクジラが深海で狩っており、多くのクジラの体にはイカの吸盤による輪状の傷跡が残っています。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os cachalotes as caçam nas profundezas, e muitas baleias carregam cicatrizes circulares das ventosas das lulas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3434,6 +3926,12 @@
             "value" : "外洋の深海。多くは大陸斜面沿いの水深300〜1,000m。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O mar aberto profundo, sobretudo entre 300 e 1.000 m ao longo dos taludes continentais."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3443,7 +3941,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "深海開闊水域，多在大陸坡沿線 300–1,000 米深處。"
+            "value" : "深海開闊水域，多在大陸坡沿線 300–1,000 公尺深處。"
           }
         }
       }
@@ -3473,6 +3971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "約5年"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca de 5 anos"
           }
         },
         "zh-Hans" : {
@@ -3516,6 +4020,12 @@
             "value" : "ダイオウイカ"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lula-gigante"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3555,6 +4065,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mar profundo"
           }
         },
         "zh-Hans" : {
@@ -3598,6 +4114,12 @@
             "value" : "最大約13m"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até ~13 m"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3607,7 +4129,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最長約 13 米"
+            "value" : "最長約 13 公尺"
           }
         }
       }
@@ -3637,6 +4159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "穏やかで社交的。底のほうで餌を探し、群れで飼うとよく育ちます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pacífico e sociável; procura alimento no fundo e vive melhor em grupo."
           }
         },
         "zh-Hans" : {
@@ -3681,6 +4209,12 @@
             "value" : "キンギョは、地味な色のフナから千年以上にわたって中国で選抜育種されてきた、もっとも古い家畜化された魚のひとつです。何世紀もの改良によって、すらりとした和金やコメットから、リュウキン、オランダシシガシラ、スイホウガンといった観賞用まで、ひれや体型、色がそれぞれ異なる何十もの品種が生まれました。\n\nとても丈夫で長生きします。よく世話をされたキンギョは10〜15年生き、池の魚は数十年生きて30cmを超えることもあります。金魚鉢の魚という印象とは違い、活発で社交的な動物で、広くてよくろ過された水で元気に育ち、体の大きさのわりに驚くほど多くの排せつ物を出します。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O peixe-dourado é um dos peixes domesticados mais antigos, criado seletivamente na China há bem mais de mil anos a partir de uma carpa selvagem de cor apagada. Séculos de criação produziram dezenas de formas ornamentais — do comum e do cometa, de corpo alongado, às variedades exóticas como o cauda-de-véu, o oranda e o olho-de-bolha, cada uma com nadadeiras, formato de corpo e coloração exagerados à sua maneira.\n\nEle é notavelmente resistente e longevo: um peixe-dourado bem cuidado pode chegar aos 10 ou 15 anos, e os de lago às vezes vivem décadas e passam dos 30 centímetros. Apesar da fama de peixe «de aquário de bolinha», são animais ativos e sociáveis, que prosperam em água espaçosa e bem filtrada e produzem uma quantidade surpreendente de resíduos para o seu tamanho."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3690,7 +4224,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "金魚是最早被人類馴化的魚類之一，一千多年來在中國由體色暗淡的野生鯽魚選育而來。數百年的育種造就了幾十個觀賞品系——從體型流暢的草金魚、彗星金魚，到風格誇張的文種金魚，如文魚、荷蘭獅頭和水泡眼，各有其獨特的鰭型、體態與體色。\n\n它們出奇地強健長壽：照料得當的金魚可活 10 到 15 年，池養個體有時能活上數十年、長到 30 釐米以上。儘管有著「魚缸金魚」的刻板印象，它們其實是活潑的社會性動物，需要寬敞、過濾良好的水體，而且相對體型來說排洩量驚人。"
+            "value" : "金魚是最早被人類馴化的魚類之一，一千多年來在中國由體色暗淡的野生鯽魚選育而來。數百年的育種造就了幾十個觀賞品系——從體型流暢的草金魚、彗星金魚，到風格誇張的文種金魚，如文魚、荷蘭獅頭和水泡眼，各有其獨特的鰭型、體態與體色。\n\n它們出奇地強健長壽：照料得當的金魚可活 10 到 15 年，池養個體有時能活上數十年、長到 30 公分以上。儘管有著「魚缸金魚」的刻板印象，它們其實是活潑的社會性動物，需要寬敞、過濾良好的水體，而且相對體型來說排泄量驚人。"
           }
         }
       }
@@ -3720,6 +4254,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "雑食で、水草、藻類、昆虫、小さな甲殻類、有機物のくずを食べます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onívoro; come plantas, algas, insetos, pequenos crustáceos e detritos."
           }
         },
         "zh-Hans" : {
@@ -3763,6 +4303,12 @@
             "value" : "キンギョは飼い主を見分けられ、輪をくぐるように訓練することもできます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os peixes-dourados reconhecem seus donos pela visão e podem aprender a nadar através de argolas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3802,6 +4348,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "東アジアのゆるやかな川や池が原産で、唐の時代から飼われてきました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nativos de rios lentos e lagos do Leste Asiático, são criados como animais de estimação desde a dinastia Tang."
           }
         },
         "zh-Hans" : {
@@ -3845,6 +4397,12 @@
             "value" : "キンギョの記憶は3秒ではなく数か月続きます。この古い俗説は何度も否定されています。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A memória de um peixe-dourado dura meses, não três segundos — o velho mito já foi desmentido muitas vezes."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3884,6 +4442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "流れのない穏やかな淡水。池、湖、水草の多いゆるやかな川など。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Água doce calma e de fluxo lento — lagos, lagoas e rios vagarosos com muita vegetação."
           }
         },
         "zh-Hans" : {
@@ -3927,6 +4491,12 @@
             "value" : "10〜15年"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10–15 anos"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3966,6 +4536,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キンギョ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peixe-dourado"
           }
         },
         "zh-Hans" : {
@@ -4009,6 +4585,12 @@
             "value" : "東アジア"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leste Asiático"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4050,6 +4632,12 @@
             "value" : "15〜30cm"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15–30 cm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4059,7 +4647,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15–30 釐米"
+            "value" : "15–30 公分"
           }
         }
       }
@@ -4089,6 +4677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ゆっくりと単独で深海を漂い、生きた姿はほとんど見られません。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada devagar e sozinha pelo mar profundo, quase nunca vista viva."
           }
         },
         "zh-Hans" : {
@@ -4133,6 +4727,12 @@
             "value" : "フクロウナギ（Eurypharynx pelecanoides）は深海でもっとも奇妙な生き物のひとつです。体の大半は細くむち状で、その先には巨大でゆるく風船のような口が占める頭がついています。対照的に目はとても小さく、鮮明な像を結ぶよりも、かすかな光のゆらぎをとらえるのに向いています。\n\nその大きな口はいかにも怪物じみて見えますが、フクロウナギが主に食べるのは小さな甲殻類などの小型の獲物で、歯もそれに合わせて小さいままです。生きた姿に出会うことはまれで、知られていることのほとんどは、トロール網で引き上げられた個体と、深海カメラによるわずかな目撃例から得られたものです。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A enguia-pelicano (Eurypharynx pelecanoides) é uma das moradoras mais estranhas do mar profundo — quase todo o seu comprimento é um corpo fino, parecido com um chicote, atrás de uma cabeça dominada por uma boca enorme, frouxa e parecida com um balão. Os olhos, em contraste, são minúsculos, ajustados para captar lampejos fracos de luz em vez de formar imagens nítidas.\n\nApesar de essa bocarra parecer feita para monstros, a enguia-pelicano come sobretudo pequenos crustáceos e outras presas miúdas, e seus dentes são igualmente pequenos. Raramente é encontrada viva; quase tudo o que se sabe sobre ela vem de animais trazidos por redes de arrasto profundas e de um punhado de avistamentos casuais feitos por câmeras de mergulho profundo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4174,6 +4774,12 @@
             "value" : "暗闇で出会う小さな甲殻類、魚、イカを食べます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come pequenos crustáceos, peixes e lulas que encontra no escuro."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4194,37 +4800,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Its jaw unhinges like a pelican's bill, letting it engulf much larger prey in one gulp."
+            "value" : "Its jaw unhinges like a pelican's bill, opening a pouch that engulfs a whole mouthful of water — and the small prey drifting in it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Su mandíbula se desencaja como el pico de un pelícano y le permite engullir presas mucho mayores de un solo bocado."
+            "value" : "Su mandíbula se desencaja como el pico de un pelícano y abre una bolsa que engulle de golpe toda el agua que tiene delante, junto con las presas diminutas que flotan en ella."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sa mâchoire se décroche comme le bec d’un pélican, ce qui lui permet d’engloutir des proies bien plus grosses d’un seul coup."
+            "value" : "Sa mâchoire se décroche comme le bec d’un pélican, ouvrant une poche qui engloutit d’un coup toute l’eau devant elle — et les proies minuscules qui y dérivent."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "顎はペリカンのくちばしのように大きく開き、はるかに大きな獲物を一飲みで包み込めます。"
+            "value" : "顎はペリカンのくちばしのように大きく開いて袋状になり、目の前の水ごと、漂う小さな獲物を一飲みにします。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mandíbula se desencaixa como o bico de um pelicano, abrindo uma bolsa que engole de uma vez toda a água à frente — e com ela as presas miúdas que flutuam por ali."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "它的颌能像鹈鹕的喙一样张开脱位，一口吞下比自己大得多的猎物。"
+            "value" : "它的颌能像鹈鹕的喙一样张开脱位，形成一个大口袋，把眼前的海水连同其中漂浮的小型猎物一并吞下。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "它的頜能像鵜鶘的喙一樣張開脫位，一口吞下比自己大得多的獵物。"
+            "value" : "它的頜能像鵜鶘的喙一樣張開脫位，形成一個大口袋，把眼前的海水連同其中漂浮的小型獵物一併吞下。"
           }
         }
       }
@@ -4254,6 +4866,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日光の届かないはるか下、あらゆる海の漸深海帯から深海帯を漂っています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desliza pelas zonas batial e abissal de todos os oceanos, muito abaixo do alcance da luz do sol."
           }
         },
         "zh-Hans" : {
@@ -4297,6 +4915,12 @@
             "value" : "細長い尾の先には発光器があり、好奇心をもった獲物を罠へ誘い込みます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma cauda longa e fina como um chicote, com um órgão luminoso na ponta, ajuda a atrair presas curiosas para a armadilha."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4338,6 +4962,12 @@
             "value" : "光の届かない深海。水深およそ500〜3,000mの外洋。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O mar profundo sem luz, em mar aberto, entre cerca de 500 e 3.000 m."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4347,7 +4977,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無光的深海開闊水域，大約在 500–3,000 米深處。"
+            "value" : "無光的深海開闊水域，大約在 500–3,000 公尺深處。"
           }
         }
       }
@@ -4377,6 +5007,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不明"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconhecida"
           }
         },
         "zh-Hans" : {
@@ -4420,6 +5056,12 @@
             "value" : "フクロウナギ"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enguia-pelicano"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4459,6 +5101,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深海"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mar profundo"
           }
         },
         "zh-Hans" : {
@@ -4502,6 +5150,12 @@
             "value" : "最大約80cm"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até ~80 cm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4511,7 +5165,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最長約 80 釐米"
+            "value" : "最長約 80 公分"
           }
         }
       }
@@ -4541,6 +5195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "活発で社交的な群れ魚。オスはたえずひれを広げてメスに求愛します。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peixe de cardume ativo e sociável; os machos exibem as nadadeiras às fêmeas o tempo todo."
           }
         },
         "zh-Hans" : {
@@ -4585,6 +5245,12 @@
             "value" : "グッピー（Poecilia reticulata）は世界でもっとも人気があり、広く飼われている観賞魚のひとつで、小さく、穏やかで、変化に富んでいることが魅力です。主役はオスで、体長わずか数センチながら、虹色の斑点と模様のある長い尾をもちます。メスはより大きく、ずっと地味です。\n\nグッピーはあまりによく繁殖するため「ミリオンフィッシュ」という愛称があり、丈夫さのおかげで幅広い水温や水質に耐えられます。この丈夫さから、生物の授業の定番になり、蚊の幼虫を食べさせるために導入されるなど、蚊の防除にも使われてきました。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O guppy (Poecilia reticulata) está entre os peixes de aquário mais populares e mais criados do mundo, valorizado por ser pequeno, pacífico e infinitamente variado. Os machos são o espetáculo — mal chegam a alguns centímetros, mas são salpicados de manchas iridescentes e têm caudas longas e estampadas —, enquanto as fêmeas são maiores e bem mais discretas.\n\nOs guppies se reproduzem com tanta facilidade que ganharam o apelido de «peixe-milhão», e sua rusticidade permite que tolerem uma ampla faixa de temperaturas e condições da água. Essa mesma resistência os tornou presença constante em aulas de biologia e uma ferramenta no controle de mosquitos, onde são introduzidos para comer as larvas."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4594,7 +5260,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "孔雀魚（Poecilia reticulata）是世界上最受歡迎、飼養最廣的觀賞魚之一，因體型小巧、性情溫和、花色變化無窮而備受喜愛。雄魚是當之無愧的主角——體長不過幾釐米，卻佈滿虹彩斑點，拖著色彩斑斕的尾鰭；雌魚則體型更大、樸素得多。\n\n孔雀魚繁殖力驚人，因而得了「百萬魚」的外號；強健的體質讓它們能適應很寬的水溫和水質範圍。也正是這份耐受力，讓它們成為生物課堂上的常客，並被用於蚊蟲防治——人們引入它們來吃掉孑孓。"
+            "value" : "孔雀魚（Poecilia reticulata）是世界上最受歡迎、飼養最廣的觀賞魚之一，因體型小巧、性情溫和、花色變化無窮而備受喜愛。雄魚是當之無愧的主角——體長不過幾公分，卻佈滿虹彩斑點，拖著色彩斑斕的尾鰭；雌魚則體型更大、樸素得多。\n\n孔雀魚繁殖力驚人，因而得了「百萬魚」的外號；強健的體質讓它們能適應很寬的水溫和水質範圍。也正是這份耐受力，讓它們成為生物課堂上的常客，並被用於蚊蟲防治——人們引入它們來吃掉孑孓。"
           }
         }
       }
@@ -4626,6 +5292,12 @@
             "value" : "雑食で、藻類、小さな無脊椎動物、蚊の幼虫を食べます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onívoro; come algas, pequenos invertebrados e larvas de mosquito."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4646,37 +5318,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guppies give birth to live young instead of laying eggs — a rarity among small freshwater fish."
+            "value" : "Guppies give birth to live young instead of laying eggs — something most fish never do."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los guppys paren crías vivas en lugar de poner huevos, algo poco común entre los peces pequeños de agua dulce."
+            "value" : "Los guppys paren crías vivas en lugar de poner huevos, algo que la mayoría de los peces nunca hace."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les guppys mettent au monde des petits vivants au lieu de pondre des œufs — une rareté chez les petits poissons d’eau douce."
+            "value" : "Les guppys mettent au monde des petits vivants au lieu de pondre des œufs — ce que la plupart des poissons ne font jamais."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "グッピーは卵を産まず、稚魚を直接産みます。小型の淡水魚では珍しい繁殖のしかたです。"
+            "value" : "グッピーは卵を産まず、稚魚を直接産みます。多くの魚が卵を産むなかでは少数派の繁殖のしかたです。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os guppies dão à luz filhotes vivos em vez de botar ovos — algo que a maioria dos peixes nunca faz."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "孔雀鱼直接产下幼鱼而非产卵——这在小型淡水鱼中相当少见。"
+            "value" : "孔雀鱼直接产下幼鱼而非产卵——大多数鱼类都做不到这一点。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "孔雀魚直接產下幼魚而非產卵——這在小型淡水魚中相當少見。"
+            "value" : "孔雀魚直接產下幼魚而非產卵——大多數魚類都做不到這一點。"
           }
         }
       }
@@ -4706,6 +5384,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "もとはトリニダードやギアナ地方の小川にすんでいましたが、いまでは南極大陸を除くすべての大陸で野生化しています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originários dos riachos de Trinidad e das Guianas, hoje vivem em estado selvagem em todos os continentes, exceto a Antártida."
           }
         },
         "zh-Hans" : {
@@ -4749,6 +5433,12 @@
             "value" : "地域の捕食者に応じて集団ごとに体色が進化し、捕食者が少ないほど派手な色になります。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Populações diferentes desenvolvem cores diferentes conforme os predadores locais — cores mais fortes onde há menos predadores."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4788,6 +5478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暖かい淡水や汽水の小川、池、用水路。ふつうは水面近くにいます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riachos, lagoas e valas quentes de água doce ou salobra, geralmente perto da superfície."
           }
         },
         "zh-Hans" : {
@@ -4831,6 +5527,12 @@
             "value" : "1〜3年"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–3 anos"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4870,6 +5572,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "グッピー"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guppy"
           }
         },
         "zh-Hans" : {
@@ -4913,6 +5621,12 @@
             "value" : "南米"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "América do Sul"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4954,6 +5668,12 @@
             "value" : "3〜6cm"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3–6 cm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4963,7 +5683,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3–6 釐米"
+            "value" : "3–6 公分"
           }
         }
       }
@@ -4993,6 +5713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "流れに身をまかせて漂い、傘を脈打たせるのは主に水面近くにとどまるためです。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vagueia passivamente com as correntes, pulsando o sino sobretudo para se manter perto da superfície."
           }
         },
         "zh-Hans" : {
@@ -5037,16 +5763,22 @@
             "value" : "ミズクラゲ（Aurelia属）は、多くの人が思い浮かべる淡い受け皿の形をしたクラゲです。ほとんど透明で、傘の上から四つのピンクがかった馬てい形の輪が透けて見えます。この輪は生殖腺で、生きた水とほとんど変わらない組織を通してよく見えます。\n\n傘の表面をおおう粘液の膜でプランクトンや小さな動物をとらえ、それを口へ運んで食べます。刺胞の毒は弱く、人の肌にはちくりとする程度しか感じません。ミズクラゲは固着したポリプの時期を経て自由に泳ぐ成体になり、条件がそろうと数百万匹に達する大発生を起こすことがあります。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A água-viva-da-lua (gênero Aurelia) é aquela água-viva pálida em forma de pires que a maioria das pessoas imagina — quase transparente, com quatro anéis rosados em forma de ferradura visíveis através do topo do sino. Esses anéis são seus órgãos reprodutores, fáceis de ver através de um tecido que é pouco mais do que água.\n\nEla se alimenta prendendo plâncton e animais minúsculos numa película de muco pegajoso sobre o sino e depois levando a captura até a boca, e sua picada é fraca demais para causar mais do que um leve formigamento na pele humana. As águas-vivas-da-lua passam por uma fase de pólipo fixo antes de virar adultas de vida livre e, em condições favoráveis, formam «florações» que podem chegar aos milhões."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "海月水母（海月水母属 Aurelia）就是大多数人脑海中那种苍白的碟形水母——几乎透明，透过伞顶可以看到四个淡粉色的马蹄形环。那些环是它的生殖腺，隔着薄如活水的组织清晰可见。\n\n它以伞面上一层黏液捕捉浮游生物和微小动物，再把猎物送进口中；其刺细胞的毒性太弱，触碰人类皮肤最多只有轻微刺痛感。海月水母要先经历固着的螅状体阶段，才会变成自由游动的成体；条件适宜时，它们会聚集成数以百万计的「水母潮」。"
+            "value" : "海月水母（海月水母属 Aurelia）就是大多数人脑海中那种苍白的碟形水母——几乎透明，透过伞顶可以看到四个淡粉色的马蹄形环。那些环是它的生殖腺，隔着薄得近乎透明的组织清晰可见。\n\n它以伞面上一层黏液捕捉浮游生物和微小动物，再把猎物送进口中；其刺细胞的毒性太弱，触碰人类皮肤最多只有轻微刺痛感。海月水母要先经历固着的螅状体阶段，才会变成自由游动的成体；条件适宜时，它们会聚集成数以百万计的「水母潮」。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "海月水母（海月水母屬 Aurelia）就是大多數人腦海中那種蒼白的碟形水母——幾乎透明，透過傘頂可以看到四個淡粉色的馬蹄形環。那些環是它的生殖腺，隔著薄如活水的組織清晰可見。\n\n它以傘面上一層黏液捕捉浮游生物和微小動物，再把獵物送進口中；其刺細胞的毒性太弱，觸碰人類皮膚最多隻有輕微刺痛感。海月水母要先經歷固著的螅狀體階段，才會變成自由遊動的成體；條件適宜時，它們會聚整合數以百萬計的「水母潮」。"
+            "value" : "海月水母（海月水母屬 Aurelia）就是大多數人腦海中那種蒼白的碟形水母——幾乎透明，透過傘頂可以看到四個淡粉色的馬蹄形環。那些環是它的生殖腺，隔著薄得近乎透明的組織清晰可見。\n\n它以傘面上一層黏液捕捉浮游生物和微小動物，再把獵物送進口中；其刺細胞的毒性太弱，觸碰人類皮膚最多只有輕微刺痛感。海月水母要先經歷固著的螅狀體階段，才會變成自由游動的成體；條件適宜時，它們會聚集成數以百萬計的「水母潮」。"
           }
         }
       }
@@ -5076,6 +5808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "粘液にとらえたプランクトン、魚の卵、小さな無脊椎動物をこしとって食べます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtradora; come plâncton, ovos de peixe e invertebrados minúsculos presos no muco."
           }
         },
         "zh-Hans" : {
@@ -5119,6 +5857,12 @@
             "value" : "クラゲは95%以上が水でできていて、脳も心臓も骨もありません。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As águas-vivas são mais de 95% água e não têm cérebro, coração nem ossos."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5160,6 +5904,12 @@
             "value" : "世界中の沿岸の海を、傘をゆっくり収縮させながら漂っています。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vagueiam pelos mares costeiros do mundo todo, impulsionadas pela contração lenta do sino."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5180,37 +5930,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One related species, Turritopsis dohrnii, can rewind its life cycle to a juvenile stage — apparent biological immortality."
+            "value" : "Another jellyfish, Turritopsis dohrnii, can wind its life cycle back to the polyp stage — apparent biological immortality."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una especie emparentada, Turritopsis dohrnii, puede rebobinar su ciclo vital hasta una etapa juvenil: una aparente inmortalidad biológica."
+            "value" : "Otra medusa, Turritopsis dohrnii, puede hacer retroceder su ciclo vital hasta la etapa de pólipo: una aparente inmortalidad biológica."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une espèce voisine, Turritopsis dohrnii, peut rembobiner son cycle de vie jusqu’au stade juvénile — une apparente immortalité biologique."
+            "value" : "Une autre méduse, Turritopsis dohrnii, peut ramener son cycle de vie au stade de polype — une apparente immortalité biologique."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "近縁のベニクラゲ（Turritopsis dohrnii）は幼生の段階まで生活環を巻き戻すことができ、事実上の不老不死といわれます。"
+            "value" : "別のクラゲであるベニクラゲ（Turritopsis dohrnii）はポリプの段階まで生活環を巻き戻すことができ、事実上の不老不死といわれます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outra água-viva, a Turritopsis dohrnii, consegue voltar atrás no próprio ciclo de vida até a fase de pólipo — uma aparente imortalidade biológica."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一种近缘物种灯塔水母（Turritopsis dohrnii）能把生命周期倒回幼体阶段——近乎生物学意义上的永生。"
+            "value" : "另一类水母——灯塔水母（Turritopsis dohrnii）——能把生命周期倒回水螅体阶段，近乎生物学意义上的永生。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一種近緣物種燈塔水母（Turritopsis dohrnii）能把生命週期倒回幼體階段——近乎生物學意義上的永生。"
+            "value" : "另一類水母——燈塔水母（Turritopsis dohrnii）——能把生命週期倒回水螅體階段，近乎生物學意義上的永生。"
           }
         }
       }
@@ -5240,6 +5996,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "穏やかな沿岸の海、湾、港。水面近くを漂います。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Águas costeiras calmas, baías e enseadas, à deriva perto da superfície."
           }
         },
         "zh-Hans" : {
@@ -5283,6 +6045,12 @@
             "value" : "約1年"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca de 1 ano"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5322,6 +6090,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ミズクラゲ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Água-viva-da-lua"
           }
         },
         "zh-Hans" : {
@@ -5365,6 +6139,12 @@
             "value" : "沿岸の海"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mares costeiros"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5406,6 +6186,12 @@
             "value" : "傘の直径25〜40cm"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sino de 25–40 cm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5415,7 +6201,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "傘徑 25–40 釐米"
+            "value" : "傘徑 25–40 公分"
           }
         }
       }
@@ -5445,6 +6231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単独で好奇心が強く夜行性。擬態と巣穴で身を守ります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solitário, curioso e noturno; conta com a camuflagem e com as tocas para se manter em segurança."
           }
         },
         "zh-Hans" : {
@@ -5489,6 +6281,12 @@
             "value" : "約300種を数えるタコは、頭足類の中でもっともよく知られた仲間です。体内に骨格がないため、唯一の硬い部分であるオウムのくちばしのような口が通るすき間さえあれば、柔らかい体を丸ごと流し込むように通り抜けられます。\n\n変身の名手でもあります。色素の詰まった色素胞が光を反射する細胞の上に重なっていて、一瞬のうちに色だけでなく皮膚の質感まで変え、岩や砂やサンゴ礁に溶け込みます。タコの神経細胞の大半は脳ではなく腕にあり、それぞれの腕がある程度独立して味わい、触れ、反応します。\n\nほとんどの種は短命で、1〜2年しか生きず、繁殖した直後に死んでしまいます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com cerca de trezentas espécies, os polvos são os mais célebres dos cefalópodes. Sem esqueleto interno, um polvo consegue espremer o corpo mole inteiro por qualquer fresta grande o bastante para o seu bico parecido com o de um papagaio, a única parte dura que possui.\n\nEles também são mestres incomparáveis do disfarce: células cheias de pigmento chamadas cromatóforos, sobrepostas a células refletoras de luz, permitem que um polvo mude de cor e até de textura da pele numa fração de segundo para desaparecer contra a rocha, a areia ou o recife. A maior parte dos neurônios de um polvo fica nos braços, e não no cérebro, então cada braço consegue provar, tocar e reagir com certa independência.\n\nA maioria das espécies é de vida curta, sobrevivendo apenas um ou dois anos e morrendo logo depois de se reproduzir."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5528,6 +6326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "カニや貝などを狩る肉食で、こじ開けたり穴をあけたりして食べます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caçador carnívoro de caranguejos, moluscos e outros invertebrados de casca dura, que abre à força ou perfura."
           }
         },
         "zh-Hans" : {
@@ -5571,6 +6375,12 @@
             "value" : "タコはパズルを解き、瓶のふたを開け、ココナッツの殻を持ち運べる隠れ家として道具のように使います。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os polvos resolvem quebra-cabeças, abrem potes e usam ferramentas, como cascas de coco que viram abrigo portátil."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5610,6 +6420,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "世界中の岩礁の巣穴で暮らし、夕暮れにカニや貝を狩ります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vivem em tocas nos recifes rochosos do mundo todo, caçando caranguejos e moluscos ao entardecer."
           }
         },
         "zh-Hans" : {
@@ -5653,6 +6469,12 @@
             "value" : "三つある心臓のうち二つはえらへ血液を送り、三つ目は泳ぐときに拍動を止めます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dois dos seus três corações bombeiam sangue para as brânquias; o terceiro para de bater quando eles nadam."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5692,6 +6514,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "潮だまりから深海までの岩礁、すき間、海底。巣穴に身をひそめます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recifes rochosos, fendas e fundos marinhos, das poças de maré às profundezas, abrigando-se em tocas."
           }
         },
         "zh-Hans" : {
@@ -5735,6 +6563,12 @@
             "value" : "1〜2年"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–2 anos"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5774,6 +6608,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タコ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polvo"
           }
         },
         "zh-Hans" : {
@@ -5817,6 +6657,12 @@
             "value" : "世界中"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mundial"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5858,6 +6704,12 @@
             "value" : "最大約1m"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até ~1 m"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5867,7 +6719,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最長約 1 米"
+            "value" : "最長約 1 公尺"
           }
         }
       }
@@ -5899,6 +6751,12 @@
             "value" : "ゆっくり単独で漂います。多くの種は長く続く一夫一妻のペアをつくります。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadador lento e solitário; muitas espécies formam casais monogâmicos duradouros."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5920,37 +6778,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seahorses (genus Hippocampus) are among the ocean's most unusual fish — they swim upright, propelled by a rapidly fluttering dorsal fin, and steer with tiny pectoral fins behind the head. There are roughly forty-six species, ranging from giants the length of a hand to pygmies smaller than a fingernail.\n\nThey are patient ambush hunters, drawing tiny shrimp and plankton through a long tubular snout with a fast, audible click. Many species form lasting pair bonds, greeting their partner each morning with a slow courtship dance. Slow and poorly camouflaged swimmers, seahorses are vulnerable to habitat loss and to collection for traditional medicine and the curio trade."
+            "value" : "Seahorses (genus Hippocampus) are among the ocean's most unusual fish — they swim upright, propelled by a rapidly fluttering dorsal fin, and steer with tiny pectoral fins behind the head. There are roughly forty-six species, ranging from giants longer than your hand to pygmies no bigger than a fingernail.\n\nThey are patient ambush hunters, drawing tiny shrimp and plankton through a long tubular snout with a fast, audible click. Some species form lasting pair bonds, greeting their partner each morning with a slow courtship dance. Slow swimmers that stay put on one patch of habitat, seahorses are vulnerable to habitat loss and to collection for traditional medicine and the curio trade."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los caballitos de mar (género Hippocampus) están entre los peces más insólitos del océano: nadan en posición vertical, impulsados por una aleta dorsal que bate a gran velocidad, y se dirigen con unas diminutas aletas pectorales detrás de la cabeza. Hay unas cuarenta y seis especies, desde gigantes del largo de una mano hasta pigmeos más pequeños que una uña.\n\nSon cazadores pacientes que acechan a sus presas y absorben camarones diminutos y plancton por un largo hocico tubular, con un chasquido rápido y audible. Muchas especies forman vínculos de pareja duraderos y saludan a su compañero cada mañana con una lenta danza de cortejo. Nadadores lentos y mal camuflados, los caballitos de mar son vulnerables a la pérdida de hábitat y a su captura para la medicina tradicional y el comercio de curiosidades."
+            "value" : "Los caballitos de mar (género Hippocampus) están entre los peces más insólitos del océano: nadan en posición vertical, impulsados por una aleta dorsal que bate a gran velocidad, y se dirigen con unas diminutas aletas pectorales detrás de la cabeza. Hay unas cuarenta y seis especies, desde gigantes más largos que una mano hasta pigmeos que no superan el tamaño de una uña.\n\nSon cazadores pacientes que acechan a sus presas y absorben camarones diminutos y plancton por un largo hocico tubular, con un chasquido rápido y audible. Algunas especies forman vínculos de pareja duraderos y saludan a su compañero cada mañana con una lenta danza de cortejo. Nadadores lentos y muy apegados a un mismo tramo de hábitat, los caballitos de mar son vulnerables a la pérdida de hábitat y a su captura para la medicina tradicional y el comercio de curiosidades."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les hippocampes (genre Hippocampus) comptent parmi les poissons les plus insolites de l’océan — ils nagent à la verticale, propulsés par une nageoire dorsale qui bat à toute vitesse, et se dirigent grâce à de minuscules nageoires pectorales situées derrière la tête. On en dénombre environ quarante-six espèces, des géants longs comme une main aux pygmées plus petits qu’un ongle.\n\nCe sont de patients chasseurs à l’affût, qui aspirent minuscules crevettes et plancton par un long museau tubulaire dans un claquement rapide et audible. Beaucoup d’espèces forment des liens durables et saluent leur partenaire chaque matin par une lente parade nuptiale. Nageurs lents et mal camouflés, les hippocampes sont vulnérables à la perte de leur habitat et aux prélèvements destinés à la médecine traditionnelle et au commerce de curiosités."
+            "value" : "Les hippocampes (genre Hippocampus) comptent parmi les poissons les plus insolites de l’océan — ils nagent à la verticale, propulsés par une nageoire dorsale qui bat à toute vitesse, et se dirigent grâce à de minuscules nageoires pectorales situées derrière la tête. On en dénombre environ quarante-six espèces, des géants plus longs qu’une main aux pygmées pas plus grands qu’un ongle.\n\nCe sont de patients chasseurs à l’affût, qui aspirent de minuscules crevettes et du plancton par un long museau tubulaire dans un claquement rapide et audible. Certaines espèces forment des liens de couple durables et saluent leur partenaire chaque matin par une lente parade nuptiale. Nageurs lents et très attachés à un même coin d’habitat, les hippocampes sont vulnérables à la perte de leur habitat et aux prélèvements destinés à la médecine traditionnelle et au commerce de curiosités."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タツノオトシゴ（Hippocampus属）は海でもっとも変わった魚のひとつです。体を立てたまま泳ぎ、素早くはためく背びれで進み、頭の後ろの小さな胸びれで方向を変えます。手のひらほどの大きな種から、爪ほどの小さな種まで、およそ46種が知られています。\n\n辛抱強い待ち伏せ型のハンターで、長い筒状の口から小さなエビやプランクトンを、音が鳴るほど素早く吸い込みます。多くの種は長く続くペアの絆を結び、毎朝ゆっくりとした求愛のダンスで相手にあいさつします。泳ぎが遅く隠れるのも苦手なため、タツノオトシゴは生息地の減少や、伝統医療や土産物のための採集に弱い立場にあります。"
+            "value" : "タツノオトシゴ（Hippocampus属）は海でもっとも変わった魚のひとつです。体を立てたまま泳ぎ、小刻みに震わせる背びれで進み、頭の後ろの小さな胸びれで方向を変えます。手のひらより大きな種から、爪ほどの小さな種まで、およそ46種が知られています。\n\n辛抱強い待ち伏せ型のハンターで、長い筒状の口から小さなエビやプランクトンを、音が鳴るほど素早く吸い込みます。種によっては長く続くペアの絆を結び、朝ごとにゆっくりとした求愛のダンスで相手にあいさつします。泳ぎが遅く、狭い生息場所にとどまり続けるため、タツノオトシゴは生息地の減少や、伝統医療や土産物のための採集に弱い立場にあります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os cavalos-marinhos (gênero Hippocampus) estão entre os peixes mais incomuns do oceano — nadam na vertical, impulsionados por uma nadadeira dorsal que vibra rapidamente, e se guiam com nadadeiras peitorais minúsculas atrás da cabeça. Existem cerca de quarenta e seis espécies, de gigantes maiores que uma mão a pigmeus não maiores que uma unha.\n\nSão caçadores pacientes de emboscada, sugando camarões minúsculos e plâncton por um focinho longo e tubular, com um estalo rápido e audível. Algumas espécies formam laços duradouros de casal, saudando o parceiro a cada manhã com uma dança de corte lenta. Nadadores lentos e muito apegados a um mesmo trecho de habitat, os cavalos-marinhos são vulneráveis à perda de habitat e à coleta para a medicina tradicional e o comércio de curiosidades."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "海马（海马属 Hippocampus）是海洋中最不寻常的鱼类之一——它们直立游动，靠快速振动的背鳍推进，用头后方的小胸鳍掌握方向。海马约有四十六个物种，大的有手掌那么长，小的比指甲还小。\n\n它们是耐心的伏击猎手，用长长的管状吻部把小虾和浮游生物吸入口中，还会发出清脆可闻的「咔哒」声。许多物种会结成长期伴侣，每天清晨用缓慢的求偶舞向伴侣问好。由于游动缓慢、伪装能力有限，海马容易受到栖息地丧失，以及为传统医药和观赏品交易而遭采捕的威胁。"
+            "value" : "海马（海马属 Hippocampus）是海洋中最不寻常的鱼类之一——它们直立游动，靠快速振动的背鳍推进，用头后方的小胸鳍掌握方向。海马约有四十六个物种，大的比手掌还长，小的不比指甲大。\n\n它们是耐心的伏击猎手，用长长的管状吻部把小虾和浮游生物吸入口中，还会发出清脆可闻的「咔哒」声。有些物种会结成长期伴侣，每天清晨用缓慢的求偶舞向伴侣问好。由于游动缓慢、活动范围又局限在同一小片栖息地，海马容易受到栖息地丧失，以及为传统医药和观赏品交易而遭采捕的威胁。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "海馬（海馬屬 Hippocampus）是海洋中最不尋常的魚類之一——它們直立遊動，靠快速振動的背鰭推進，用頭後方的小胸鰭掌握方向。海馬約有四十六個物種，大的有手掌那麼長，小的比指甲還小。\n\n它們是耐心的伏擊獵手，用長長的管狀吻部把小蝦和浮游生物吸入口中，還會發出清脆可聞的「咔噠」聲。許多物種會結成長期伴侶，每天清晨用緩慢的求偶舞向伴侶問好。由於遊動緩慢、偽裝能力有限，海馬容易受到棲息地喪失，以及為傳統醫藥和觀賞品交易而遭採捕的威脅。"
+            "value" : "海馬（海馬屬 Hippocampus）是海洋中最不尋常的魚類之一——它們直立游動，靠快速振動的背鰭推進，用頭後方的小胸鰭掌握方向。海馬約有四十六個物種，大的比手掌還長，小的不比指甲大。\n\n它們是耐心的伏擊獵手，用長長的管狀吻部把小蝦和浮游生物吸入口中，還會發出清脆可聞的「咔噠」聲。有些物種會結成長期伴侶，每天清晨用緩慢的求偶舞向伴侶問好。由於游動緩慢、活動範圍又侷限在同一小片棲息地，海馬容易受到棲息地喪失，以及為傳統醫藥和觀賞品交易而遭採捕的威脅。"
           }
         }
       }
@@ -5982,6 +6846,12 @@
             "value" : "肉食で、筒状の口で小さなエビやプランクトンを吸い込みます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnívoro; suga camarões minúsculos e plâncton pelo focinho tubular."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6002,37 +6872,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seahorses are the only animals in which the male carries the eggs — fry hatch inside the father's brood pouch."
+            "value" : "Seahorses are among the very few animals in which the male gets pregnant — the female passes her eggs into his brood pouch, where they are fertilised and develop until he releases the fully formed young."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los caballitos de mar son los únicos animales en los que el macho lleva los huevos: las crías nacen dentro de su bolsa incubadora."
+            "value" : "Los caballitos de mar son de los poquísimos animales en los que se queda preñado el macho: la hembra deposita los huevos en la bolsa incubadora del macho, donde se fecundan y se desarrollan hasta que él libera a las crías ya formadas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les hippocampes sont les seuls animaux chez qui le mâle porte les œufs — les petits éclosent dans la poche incubatrice du père."
+            "value" : "Les hippocampes font partie des très rares animaux chez qui c’est le mâle qui assure la gestation — la femelle dépose ses œufs dans la poche incubatrice du mâle, où ils sont fécondés et se développent jusqu’à ce qu’il libère les jeunes entièrement formés."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "タツノオトシゴは、オスが卵を持つ唯一の動物です。稚魚は父親の育児嚢の中でふ化します。"
+            "value" : "タツノオトシゴは、オスが妊娠する数少ない動物のひとつです。メスが卵をオスの育児嚢に預け、卵はその中で受精して育ち、外に放たれるころには、親とそっくりな小さな姿になっています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os cavalos-marinhos estão entre os pouquíssimos animais em que é o macho que fica grávido — a fêmea deposita os ovos na bolsa incubadora dele, onde são fecundados e se desenvolvem até ele soltar os filhotes já formados."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "海马是唯一由雄性怀卵的动物——幼体在父亲的育儿袋中孵化。"
+            "value" : "海马是极少数由雄性怀孕的动物之一——雌性把卵产入父亲的育儿袋，卵在袋中受精、发育，直到小海马发育成形后才被送出。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "海馬是唯一由雄性懷卵的動物——幼體在父親的育兒袋中孵化。"
+            "value" : "海馬是極少數由雄性懷孕的動物之一——雌性把卵產入父親的育兒袋，卵在袋中受精、發育，直到小海馬發育成形後才被送出。"
           }
         }
       }
@@ -6064,6 +6940,12 @@
             "value" : "左右の目を別々に動かせるため、獲物と捕食者を同時に二方向で探せます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os olhos se movem de forma independente, então um cavalo-marinho procura presas e predadores em duas direções ao mesmo tempo."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6084,37 +6966,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They have no scales — instead, bony plates ringed under their skin armor them against the currents they drift in."
+            "value" : "They have no scales — instead, bony plates ringed under their skin armor them against predators."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No tienen escamas: unas placas óseas dispuestas en anillos bajo la piel los protegen de las corrientes en las que se dejan llevar."
+            "value" : "No tienen escamas: unas placas óseas dispuestas en anillos bajo la piel los protegen de los depredadores."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ils n’ont pas d’écailles — des plaques osseuses disposées en anneaux sous la peau les protègent des courants où ils dérivent."
+            "value" : "Ils n’ont pas d’écailles — des plaques osseuses disposées en anneaux sous la peau les protègent des prédateurs."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "うろこがなく、代わりに皮膚の下の骨質の板が体を輪のように囲み、漂う流れから身を守っています。"
+            "value" : "うろこがなく、代わりに皮膚の下の骨質の板が体を輪のように囲み、捕食者から身を守っています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não têm escamas — em vez disso, placas ósseas dispostas em anéis sob a pele os protegem dos predadores."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "它们没有鳞片——取而代之的是皮下环状排列的骨板，抵御它们漂流其中的水流。"
+            "value" : "它们没有鳞片——取而代之的是皮下环状排列的骨板，抵御捕食者的攻击。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "它們沒有鱗片——取而代之的是皮下環狀排列的骨板，抵禦它們漂流其中的水流。"
+            "value" : "它們沒有鱗片——取而代之的是皮下環狀排列的骨板，抵禦捕食者的攻擊。"
           }
         }
       }
@@ -6144,6 +7032,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "尾を巻きつけられる浅い海草藻場、マングローブ、サンゴ礁。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bancos rasos de ervas marinhas, manguezais e recifes onde pode se agarrar com a cauda."
           }
         },
         "zh-Hans" : {
@@ -6187,6 +7081,12 @@
             "value" : "1〜5年"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–5 anos"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6226,6 +7126,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タツノオトシゴ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cavalo-marinho"
           }
         },
         "zh-Hans" : {
@@ -6269,6 +7175,12 @@
             "value" : "暖かい沿岸"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costas quentes"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6289,37 +7201,43 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2–35 cm"
+            "value" : "1.5–35 cm"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2-35 cm"
+            "value" : "1,5-35 cm"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2 à 35 cm"
+            "value" : "1,5 à 35 cm"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2〜35cm"
+            "value" : "1.5〜35cm"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1,5–35 cm"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2–35 厘米"
+            "value" : "1.5–35 厘米"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2–35 釐米"
+            "value" : "1.5–35 公分"
           }
         }
       }
@@ -6349,6 +7267,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用心深く、主に夜に活動します。ウツボとしては珍しくおとなしい性質です。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discreta e sobretudo noturna; incomumente dócil para uma moreia."
           }
         },
         "zh-Hans" : {
@@ -6393,16 +7317,22 @@
             "value" : "ユリウツボ（Echidna nebulosa）はクリーム色と黒の模様をもつ小型で比較的おとなしいウツボで、家庭の水槽で飼われることのある数少ない種のひとつです。ふつうは1mに満たない大きさにとどまり、昼はサンゴ礁のすき間に身をひそめ、主に夜に出てきます。\n\n視力が弱いため、おもに嗅覚で狩りをし、頭をサンゴ礁のすき間に差し入れて餌を探します。ウツボが恐ろしく見える口を開けたままの姿は、ほとんどが呼吸のためのものです。近くの相手を威嚇しているのではなく、顎を繰り返し開閉してえらに水を送っているのです。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A moreia-floco-de-neve (Echidna nebulosa) é uma moreia pequena e relativamente pacífica, com padrão em creme e preto, o que a tornou uma das poucas moreias comumente mantidas em aquários domésticos. Costuma medir bem menos de um metro e passa o dia enfiada nas fendas do recife, saindo sobretudo à noite.\n\nCom visão fraca, caça principalmente pelo olfato, enfiando a cabeça pelo recife em busca de comida. A boca aberta que faz as moreias parecerem ameaçadoras é, na maior parte, só respiração — ela bombeia água pelas guelras abrindo e fechando as mandíbulas repetidamente, e não ameaçando quem está por perto."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "雪花斑裸胸鳝（Echidna nebulosa）是一种体型较小、相对温和的鳗类，身上布满乳白与黑色相间的花纹，也因此成为少数常见于家庭水族箱的裸胸鳝之一。它体长通常不足一米，白天躲在礁石缝隙中，主要在夜间出没。\n\n由于视力不佳，它主要靠嗅觉捕猎，把头探入礁石之间搜寻食物。让裸胸鳝显得凶恶的那副「张口」姿态，其实多半只是在呼吸——它靠反复张合上下颌把水泵过鳃部，而非威吓周围的任何东西。"
+            "value" : "雪花斑裸胸鳝（Echidna nebulosa）是一种体型较小、相对温和的鳗类，身上布满乳白与黑色相间的花纹，也因此成为少数常见于家庭水族箱的裸胸鳝之一。它体长通常不足一米，白天躲在礁石缝隙中，主要在夜间出没。\n\n由于视力不佳，它主要靠嗅觉捕猎，把头探入礁石之间搜寻食物。让裸胸鳝显得凶恶的那副「张口」姿态，其实多半只是在呼吸——它靠反复张合上下颌把水推送过鳃部，而非威吓周围的任何东西。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "雪花斑裸胸鱔（Echidna nebulosa）是一種體型較小、相對溫和的鰻類，身上佈滿乳白與黑色相間的花紋，也因此成為少數常見於家庭水族箱的裸胸鱔之一。它體長通常不足一米，白天躲在礁石縫隙中，主要在夜間出沒。\n\n由於視力不佳，它主要靠嗅覺捕獵，把頭探入礁石之間搜尋食物。讓裸胸鱔顯得兇惡的那副「張口」姿態，其實多半隻是在呼吸——它靠反覆張合上下頜把水泵過鰓部，而非威嚇周圍的任何東西。"
+            "value" : "雪花斑裸胸鱔（Echidna nebulosa）是一種體型較小、相對溫和的鰻類，身上佈滿乳白與黑色相間的花紋，也因此成為少數常見於家庭水族箱的裸胸鱔之一。它體長通常不足一公尺，白天躲在礁石縫隙中，主要在夜間出沒。\n\n由於視力不佳，它主要靠嗅覺捕獵，把頭探入礁石之間搜尋食物。讓裸胸鱔顯得兇惡的那副「張口」姿態，其實多半只是在呼吸——它靠反覆張合上下頜把水推送過鰓部，而非威嚇周圍的任何東西。"
           }
         }
       }
@@ -6432,6 +7362,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "丸く鈍い歯で、カニやエビなど硬い殻をもつ獲物を噛みくだきます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tritura caranguejos, camarões e outras presas de casca dura com dentes rombudos e arredondados."
           }
         },
         "zh-Hans" : {
@@ -6475,6 +7411,12 @@
             "value" : "葉の形をしたレプトケファルス幼生は、サンゴ礁に定着するまで外洋の流れに乗って何か月も漂います。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas larvas leptocéfalas, em forma de folha, podem vagar por correntes oceânicas durante meses antes de se fixar num recife."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6514,6 +7456,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "多くのウツボと違い、ユリウツボは殻を噛みくだくことに特化しています。鈍い歯のおかげで、カニ、エビ、小さな貝を捕らえられます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao contrário de muitas moreias, a floco-de-neve é especializada em triturar conchas e carapaças — os dentes rombudos permitem caçar caranguejos, camarões e pequenos moluscos."
           }
         },
         "zh-Hans" : {
@@ -6557,6 +7505,12 @@
             "value" : "ウツボはのどの奥にもう一組の顎をもち、それが前に飛び出して獲物を引き込みます。魚の中でもとりわけ変わった摂食のしくみです。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As moreias têm um segundo par de mandíbulas na garganta, que se projeta para frente e puxa a presa para dentro — um dos mecanismos de alimentação mais incomuns entre os peixes."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6596,6 +7550,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "浅い礁原、がれ場、潮だまり。昼はすき間に身をひそめます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platôs rasos de recife, fundos de cascalho de coral e poças de maré, abrigando-se em fendas durante o dia."
           }
         },
         "zh-Hans" : {
@@ -6639,6 +7599,12 @@
             "value" : "最長15年"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até 15 anos"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6678,6 +7644,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ユリウツボ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moreia-floco-de-neve"
           }
         },
         "zh-Hans" : {
@@ -6721,6 +7693,12 @@
             "value" : "インド太平洋"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indo-Pacífico"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6762,6 +7740,12 @@
             "value" : "50〜75cm"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50–75 cm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6771,7 +7755,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "50–75 釐米"
+            "value" : "50–75 公分"
           }
         }
       }
@@ -6803,6 +7787,12 @@
             "value" : "単独で待ち伏せる捕食者で、毎日数百メートルを上下に移動します。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predador solitário de emboscada que migra centenas de metros para cima e para baixo todos os dias."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6812,7 +7802,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "獨居的伏擊掠食者，每天在數百米的水深之間上下遷移。"
+            "value" : "獨居的伏擊掠食者，每天在數百公尺的水深之間上下遷移。"
           }
         }
       }
@@ -6845,6 +7835,12 @@
             "value" : "悪夢のような顔つきをしていますが、ホウライエソ（Chauliodus属）は体長わずか30cmほどの細身の魚です。約9種が深海を泳ぎ回っており、大きすぎる牙と、背びれの長く伸びた第一軟条ですぐにそれとわかります。\n\n多くの深海のハンターと同じように毎日の移動を行い、夜の闇にまぎれて餌の多い表層へ上がり、昼には暗い深みへ戻ります。頭のすぐ後ろの脊椎は組み込みの緩衝装置に変化していて、素早い獲物に飛びかかって牙で突き刺すときの衝撃をやわらげます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apesar de uma cara feita para pesadelos, o peixe-víbora (gênero Chauliodus) é um animal esguio de apenas uns trinta centímetros. Cerca de nove espécies patrulham o mar profundo, reconhecíveis de imediato pelas presas descomunais e pelo primeiro raio longo e esvoaçante da nadadeira dorsal.\n\nComo muitos caçadores das profundezas, ele é um viajante diário: sobe rumo às águas de superfície, mais ricas em alimento, sob a proteção da noite, e volta a afundar no escuro durante o dia. A vértebra logo atrás da cabeça é modificada num amortecedor embutido, que absorve o impacto quando o peixe se lança e crava os dentes em vítimas velozes."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6854,7 +7850,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "儘管長著一副噩夢般的面孔，蝰魚（蝰魚屬 Chauliodus）其實是一種細長的動物，體長僅約三十釐米。大約九個物種巡遊於深海，憑超大的獠牙和背鰭那根細長拖曳的第一鰭條一眼可辨。\n\n和許多深海獵手一樣，它每天上下通勤：夜幕掩護下上升到食物更豐富的表層水域，白天再沉回黑暗之中。它頭後方的一節脊椎特化成了內建的減震器，在這條魚猛衝、用獠牙刺穿快速遊動的獵物時緩衝衝擊。"
+            "value" : "儘管長著一副噩夢般的面孔，蝰魚（蝰魚屬 Chauliodus）其實是一種細長的動物，體長僅約三十公分。大約九個物種巡游於深海，憑超大的獠牙和背鰭那根細長拖曳的第一鰭條一眼可辨。\n\n和許多深海獵手一樣，它每天上下通勤：夜幕掩護下上升到食物更豐富的表層水域，白天再沉回黑暗之中。它頭後方的一節脊椎特化成了內建的避震器，在這條魚猛衝、用獠牙刺穿快速游動的獵物時緩衝衝擊。"
           }
         }
       }
@@ -6884,6 +7880,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "肉食で、大きな牙で魚や甲殻類を突き刺します。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnívoro que empala peixes e crustáceos nas suas presas descomunais."
           }
         },
         "zh-Hans" : {
@@ -6927,6 +7929,12 @@
             "value" : "下の牙は目を越えて反り返るほど長く、ホウライエソは頭骨全体を後ろに倒して口を大きく開き、獲物を飲み込みます。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As presas inferiores são tão longas que passam dos olhos — o peixe-víbora engole a presa girando todo o crânio para trás para abrir bem a boca."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6966,6 +7974,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "長い背びれの棘の先にある発光器が釣りの疑似餌の役割を果たし、頭の上にぶら下がって好奇心をもった獲物を引き寄せます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um fotóforo luminoso na ponta do primeiro raio dorsal alongado funciona como isca de pesca, balançando acima da cabeça para atrair presas curiosas."
           }
         },
         "zh-Hans" : {
@@ -7009,6 +8023,12 @@
             "value" : "腹に並ぶ小さな発光器の列が、上から差すかすかな光に対して影を消します。カウンターイルミネーションと呼ばれる深海の技です。"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fileiras de pequenos fotóforos ao longo da barriga camuflam a silhueta contra a luz fraca vinda de cima — um truque das profundezas chamado contrailuminação."
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7048,6 +8068,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "昼は外洋の深海、夜は餌をとるために水面近くまで上がってきます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mar aberto profundo durante o dia, subindo rumo à superfície para se alimentar à noite."
           }
         },
         "zh-Hans" : {
@@ -7091,6 +8117,12 @@
             "value" : "不明"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconhecida"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7130,6 +8162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ホウライエソ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peixe-víbora"
           }
         },
         "zh-Hans" : {
@@ -7173,6 +8211,12 @@
             "value" : "深海"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mar profundo"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7214,6 +8258,12 @@
             "value" : "約30cm"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca de 30 cm"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7223,7 +8273,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "約 30 釐米"
+            "value" : "約 30 公分"
           }
         }
       }
@@ -7254,6 +8304,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "図鑑"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enciclopédia"
           }
         },
         "zh-Hans" : {
