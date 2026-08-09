@@ -12,6 +12,12 @@
             "value" : "Privacy Policy"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Política de privacidad"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -46,6 +52,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terms of Service"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Términos de servicio"
           }
         },
         "fr" : {
@@ -84,6 +96,12 @@
             "value" : "Version"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -118,6 +136,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Write a Review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribir una reseña"
           }
         },
         "fr" : {
@@ -156,6 +180,12 @@
             "value" : "Dark"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oscuro"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -190,6 +220,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Light"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claro"
           }
         },
         "fr" : {
@@ -228,6 +264,12 @@
             "value" : "System"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistema"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -262,6 +304,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send feedback"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar comentarios"
           }
         },
         "fr" : {
@@ -300,6 +348,12 @@
             "value" : "Replay onboarding tour"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir el tutorial inicial"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -334,6 +388,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How to add a widget"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo añadir un widget"
           }
         },
         "fr" : {
@@ -372,6 +432,12 @@
             "value" : "Choose Pixfin's language under Preferred Language. iOS restarts the app when you change it."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige el idioma de Pixfin en «Idioma preferido». iOS reinicia la app cuando lo cambias."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -406,6 +472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Language"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma"
           }
         },
         "fr" : {
@@ -444,6 +516,12 @@
             "value" : "Connected"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectado"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -478,6 +556,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allow access in Health > Profile > Apps > Pixfin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriza el acceso en Salud > Perfil > Apps > Pixfin."
           }
         },
         "fr" : {
@@ -516,6 +600,12 @@
             "value" : "Not connected"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No conectado"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -550,6 +640,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Health"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salud de Apple"
           }
         },
         "fr" : {
@@ -588,6 +684,12 @@
             "value" : "Disabled"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivadas"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -622,6 +724,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enabled"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activadas"
           }
         },
         "fr" : {
@@ -660,6 +768,12 @@
             "value" : "Notifications"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificaciones"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -694,6 +808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Steps: Allowed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasos: permitidos"
           }
         },
         "fr" : {
@@ -732,6 +852,12 @@
             "value" : "Steps: Not allowed"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasos: no permitidos"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -766,6 +892,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Water: Allowed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua: permitida"
           }
         },
         "fr" : {
@@ -804,6 +936,12 @@
             "value" : "Water: Not allowed"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua: no permitida"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -838,6 +976,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "About"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Información"
           }
         },
         "fr" : {
@@ -876,6 +1020,12 @@
             "value" : "Appearance"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apariencia"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -910,6 +1060,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Help"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda"
           }
         },
         "fr" : {
@@ -948,6 +1104,12 @@
             "value" : "Permissions"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permisos"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -982,6 +1144,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sound"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonido"
           }
         },
         "fr" : {
@@ -1020,6 +1188,12 @@
             "value" : "Subscription"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suscripción"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1054,6 +1228,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ambient sounds"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonidos de ambiente"
           }
         },
         "fr" : {
@@ -1092,6 +1272,12 @@
             "value" : "No active purchases to restore."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay compras activas que restaurar."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1126,6 +1312,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't reach the App Store. Please try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo conectar con App Store. Inténtalo de nuevo."
           }
         },
         "fr" : {
@@ -1164,6 +1356,12 @@
             "value" : "Purchases restored."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compras restauradas."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1198,6 +1396,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restore purchases"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar compras"
           }
         },
         "fr" : {
@@ -1236,6 +1440,12 @@
             "value" : "Pixfin subscription"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suscripción a Pixfin"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1270,6 +1480,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Checking…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando…"
           }
         },
         "fr" : {
@@ -1308,6 +1524,12 @@
             "value" : "Free plan"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan gratuito"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1342,6 +1564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lifetime"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De por vida"
           }
         },
         "fr" : {
@@ -1380,6 +1608,12 @@
             "value" : "Subscribed"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suscripción activa"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1414,6 +1648,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trial active"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba activa"
           }
         },
         "fr" : {
@@ -1452,6 +1692,12 @@
             "value" : "Settings"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1486,6 +1732,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Touch and hold an empty area on your Home Screen until the apps start to jiggle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsada una zona vacía de la pantalla de inicio hasta que las apps empiecen a moverse."
           }
         },
         "fr" : {
@@ -1524,6 +1776,12 @@
             "value" : "Tap Edit in the top corner, then choose Add Widget."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca «Editar» en la esquina superior y elige «Añadir widget»."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1560,6 +1818,12 @@
             "value" : "Search for Pixfin, pick a widget size, and tap Add Widget."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca Pixfin, elige un tamaño de widget y toca «Añadir widget»."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1594,6 +1858,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add a Pixfin widget"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir un widget de Pixfin"
           }
         },
         "fr" : {

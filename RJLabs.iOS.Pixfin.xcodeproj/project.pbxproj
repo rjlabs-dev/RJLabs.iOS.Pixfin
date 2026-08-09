@@ -545,6 +545,7 @@
 			knownRegions = (
 				en,
 				Base,
+				es,
 				fr,
 				ja,
 				"zh-Hans",

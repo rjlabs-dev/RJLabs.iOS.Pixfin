@@ -57,6 +57,18 @@ public enum DeviceConfig: String, CaseIterable, Sendable {
 /// show that copy changed, never that it is right.
 public enum SnapshotLanguage: String, CaseIterable, Sendable {
     case en
+    /// Spanish. Earns an axis for a different reason than French does. Measured
+    /// across the catalogs, Spanish is *shorter* than French on balance (median
+    /// 0.97× its length), so the aggregate expansion French already covers. What
+    /// it does not cover is where Spanish runs longer: short labels in containers
+    /// that cannot grow — "Suscripción activa" is 3.0× the French Settings status
+    /// label, "Sonido desactivado" 2.0× a quick-stat pill caption, "Caballito de
+    /// mar" 1.6× a species name that has to fit a watch complication.
+    /// Those are exactly the surfaces a language baseline exists to police.
+    /// Covers every Spanish-speaking market on one set of baselines — an `es-MX`
+    /// or `es-419` device resolves to the same `es` catalog, since region
+    /// sub-tags fall back within a language.
+    case es
     /// French. Earns an axis where Traditional Chinese does not: French copy runs
     /// roughly 15–25% longer than the English it is translated from, which is
     /// precisely the overflow a language baseline exists to catch. Covers every

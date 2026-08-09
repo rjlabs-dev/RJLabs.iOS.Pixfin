@@ -11,6 +11,12 @@
             "value" : "Aquarium scene"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escena de acuario"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",

@@ -13,6 +13,12 @@
             "value" : "Less"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -47,6 +53,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "More"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más"
           }
         },
         "fr" : {
@@ -85,6 +97,12 @@
             "value" : "Next month"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes siguiente"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -119,6 +137,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Previous month"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes anterior"
           }
         },
         "fr" : {
@@ -157,6 +181,12 @@
             "value" : "Activity calendar"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendario de actividad"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -191,6 +221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy"
           }
         },
         "fr" : {
@@ -229,6 +265,12 @@
             "value" : "Open Health"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Salud"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -263,6 +305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn on Steps in Health > Profile > Apps > Pixfin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa «Pasos» en Salud > Perfil > Apps > Pixfin."
           }
         },
         "fr" : {
@@ -301,6 +349,12 @@
             "value" : "Steps need Apple Health"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los pasos necesitan la app Salud"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -332,6 +386,12 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – %@"
+          }
+        },
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ – %@"
@@ -373,6 +433,12 @@
             "value" : "Something went wrong"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo salió mal"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -407,6 +473,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't load your weekly water logs. Please try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar tus vasos de agua de la semana. Inténtalo de nuevo."
           }
         },
         "fr" : {
@@ -445,6 +517,12 @@
             "value" : "Avg %@"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -479,6 +557,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not enough history yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay suficiente historial."
           }
         },
         "fr" : {
@@ -517,6 +601,12 @@
             "value" : "Monthly average"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media mensual"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -551,6 +641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Best day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejor día"
           }
         },
         "fr" : {
@@ -589,6 +685,12 @@
             "value" : "Best month"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejor mes"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -625,6 +727,12 @@
             "value" : "Best week"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejor semana"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -659,6 +767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "current %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "actual %@"
           }
         },
         "fr" : {
@@ -704,6 +818,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld día"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld días"
                 }
               }
             }
@@ -775,6 +907,12 @@
             "value" : "Longest streak"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Racha más larga"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -809,6 +947,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Longest streak: most days in a row you hit your goal (%@+ steps · %@+ water logs)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Racha más larga: los días seguidos que alcanzaste tu objetivo (%@ pasos o más · %@ vasos de agua o más)"
           }
         },
         "fr" : {
@@ -847,6 +991,12 @@
             "value" : "Personal bests"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récords personales"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -881,6 +1031,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unlock"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquear"
           }
         },
         "fr" : {
@@ -919,6 +1075,12 @@
             "value" : "Unlock every graph with Pixfin Premium."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea todos los gráficos con Pixfin Premium."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -953,6 +1115,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Premium graphs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gráficos premium"
           }
         },
         "fr" : {
@@ -991,6 +1159,12 @@
             "value" : "Share"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1025,6 +1199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Steps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasos"
           }
         },
         "fr" : {
@@ -1063,6 +1243,12 @@
             "value" : "Active days"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días activos"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1097,6 +1283,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "10,000+ steps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 000 pasos o más"
           }
         },
         "fr" : {
@@ -1135,6 +1327,12 @@
             "value" : "Not enough data yet — keep walking and logging to see how they connect."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay suficientes datos: sigue caminando y registrando para ver la relación."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1169,6 +1367,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Average water logs per day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media de vasos de agua al día"
           }
         },
         "fr" : {
@@ -1207,6 +1411,12 @@
             "value" : "Quieter days"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días más tranquilos"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1241,6 +1451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Under 10,000 steps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos de 10 000 pasos"
           }
         },
         "fr" : {
@@ -1279,6 +1495,12 @@
             "value" : "Steps & water"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasos y agua"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1313,6 +1535,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You drink more water on your quieter days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bebes más agua los días más tranquilos."
           }
         },
         "fr" : {
@@ -1351,6 +1579,12 @@
             "value" : "You drink more water on your active days."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bebes más agua los días activos."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1385,6 +1619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You drink about the same on active and quieter days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bebes más o menos lo mismo los días activos y los más tranquilos."
           }
         },
         "fr" : {
@@ -1423,6 +1663,12 @@
             "value" : "Total %@ ÷ %@ days = Avg %@"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total %@ ÷ %@ días = Media %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1457,6 +1703,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Biggest tank"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acuario más grande"
           }
         },
         "fr" : {
@@ -1502,6 +1754,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld creatures"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld criatura"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld criaturas"
                 }
               }
             }
@@ -1573,6 +1843,12 @@
             "value" : "Complete a tank to set your first record."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa un acuario para establecer tu primer récord."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1607,6 +1883,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fastest tank"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acuario más rápido"
           }
         },
         "fr" : {
@@ -1645,6 +1927,12 @@
             "value" : "Most in a month"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máximo en un mes"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1679,6 +1967,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ steps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pasos"
           }
         },
         "fr" : {
@@ -1724,6 +2018,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld tanks"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld acuario"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld acuarios"
                 }
               }
             }
@@ -1795,6 +2107,12 @@
             "value" : "Tank records"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récords de acuario"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1829,6 +2147,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Most-raised"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La más criada"
           }
         },
         "fr" : {
@@ -1867,6 +2191,12 @@
             "value" : "Stats"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estadísticas"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1903,6 +2233,12 @@
             "value" : "Water"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1937,6 +2273,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weekly activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actividad semanal"
           }
         },
         "fr" : {

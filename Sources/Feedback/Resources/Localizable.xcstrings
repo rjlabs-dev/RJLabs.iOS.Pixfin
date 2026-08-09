@@ -12,6 +12,12 @@
             "value" : "Send"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -46,6 +52,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "We couldn't open Mail on this device. You can reach us anytime at support@rjlabs.app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos abrir Mail en este dispositivo. Puedes escribirnos cuando quieras a support@rjlabs.app."
           }
         },
         "fr" : {
@@ -84,6 +96,12 @@
             "value" : "Couldn't open Mail"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo abrir Mail"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -118,6 +136,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Found a bug or have an idea? Tell us here…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Encontraste un fallo o tienes una idea? Cuéntanos aquí…"
           }
         },
         "fr" : {
@@ -156,6 +180,12 @@
             "value" : "Pixfin Feedback"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comentarios sobre Pixfin"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -192,6 +222,12 @@
             "value" : "Found a bug or have an idea? We read every message."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Encontraste un fallo o tienes una idea? Leemos todos los mensajes."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -226,6 +262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send Feedback"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar comentarios"
           }
         },
         "fr" : {
