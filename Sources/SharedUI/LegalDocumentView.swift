@@ -38,7 +38,17 @@ public enum LegalDocument: String, Hashable, Sendable, Identifiable, CaseIterabl
         }
     }
 
-    private static let baseURL = URL(string: "https://rjlabs.app/pixfin/")!
+    /// Version-pinned on purpose. A build hardcodes this base for its whole
+    /// lifetime, so a page change that suits the build being written can still
+    /// break every build already on the App Store — which is what happened when
+    /// the localized pages replaced the English-only ones at the unversioned
+    /// path. Pinning means a shipped build keeps the segment it was compiled
+    /// with, and so keeps rendering the page shape it shipped against: the
+    /// unversioned path stays frozen in English for those builds, while this one
+    /// serves the localized pages. Copy edits still go out without a release —
+    /// that property is unchanged. Add a new segment and bump this only for a
+    /// change that would break the builds pointing at the current one.
+    private static let baseURL = URL(string: "https://rjlabs.app/pixfin/v1/")!
 }
 
 /// A pushed, read-only legal screen. No `NavigationStack` of its own — it's a
