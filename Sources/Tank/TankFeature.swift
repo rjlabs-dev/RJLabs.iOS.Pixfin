@@ -1316,50 +1316,84 @@ struct ActiveTankScreenContent<Scene: View>: View {
         store.state.todayWaterLogCount(now: now)
     }
 
-    // Mood line and quick-stat pills share one row: the mood string on the
-    // left, pills on the right. The pills lock to their natural width
-    // (`.fixedSize` inside QuickStatPillsView), so the mood text is the
-    // flexible element — it wraps to a second line, rather than compressing
-    // the pills into a vertical strip (the failure the old stacked
-    // layout avoided). `.top` alignment pins the mood string's top edge to the
-    // pills' top edge (the capsule tops), so it reads as a header row with the
-    // pill captions hanging below.
+    // Mood line and quick-stat pills share one row when the mood line fits beside
+    // them *whole*; otherwise the mood line takes the line above and the pills
+    // keep the row to themselves.
+    //
+    // Only two things get a say here, and neither of them is the pill spacing:
+    // the pills are a fixed block (identical pills, a constant gap — see
+    // QuickStatPillsView), and the mood string is either on this line at its full
+    // width or on its own. Every attempt to make the two negotiate for the same
+    // line produced the same failure in the longer locales — the string was
+    // handed a column narrower than the words in it and came out chopped, first
+    // as "Día 3 · Subadu…", then hyphenated down a 55 pt column as "Ma-/duro".
+    // A column that narrow is not worth having, so the layout stops trying to
+    // find one.
     private var topRow: some View {
-        HStack(alignment: .top) {
-            MoodLabelView(
-                dayNumber: TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now),
-                species: tank.companionSpecies,
-                waterSegment: store.progression.computedWaterSegment
-            )
-            // Wrap to a second line when "Day N · Stage" doesn't fit beside the
-            // pills, instead of shrinking or truncating it on one line.
-            .lineLimit(2)
-            // The mood label doubles as the active screen's XCUITest root
-            // anchor: it's a single Text leaf, so the id lands on it alone and
-            // can't leak onto the pills / bars / CTA the way an id on the
-            // enclosing container would. Replaces the old ScrollView anchor,
-            // gone now that the full-bleed layout has no scroll container.
-            .accessibilityIdentifier(AccessibilityID.Tank.root)
-            Spacer(minLength: 12)
-            QuickStatPillsView(
-                daysActive: store.daysActive.count,
-                onDaysTap:     { store.send(.daysPillTapped) },
-                hydrationCount: todayWaterCount,
-                onHydrationTap: { store.send(.viewWaterLogsTapped) },
-                soundEnabled: store.soundEnabled,
-                onSoundTap: { store.send(.soundToggled) },
-                // The active screen shares a day-N progress report — postable
-                // on any day of the tank, unlike the completed screen's
-                // once-per-tank trophy portrait.
-                onShareTap: { store.send(.shareProgressTapped) },
-                shareAccessibilityID: AccessibilityID.Tank.shareProgress
-            )
+        ViewThatFits(in: .horizontal) {
+            // `.top` alignment pins the mood string's top edge to the capsule
+            // tops, so it reads as a header row with the captions hanging below.
+            HStack(alignment: .top) {
+                // Held to one line at its natural width. That is what this branch
+                // is testing: if the whole string doesn't fit beside the pills,
+                // the branch doesn't fit and the stacked one takes over.
+                moodLabel
+                    .fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 12)
+                quickStatPills
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                // The full row width to itself — wraps only if a stage name is
+                // long enough to need it, and never mid-word.
+                moodLabel
+                    .fixedSize(horizontal: false, vertical: true)
+                // Pills stay anchored top-right, where they are on every other
+                // screen; the row keeps its natural width, so the gaps are the
+                // same here as in the shared-line branch.
+                quickStatPills
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
         }
         // Only the TOP chrome adapts to the scene: the water gradient is bright
         // at the top (dark text needed over a bright scene in Light mode) but
         // dark at the bottom on EVERY journey, so the bottom bars stay white
         // (their default) — a single scene-wide color can't serve both ends.
         .sceneOverlayBackdrop(journeyID: tank.journeyID)
+    }
+
+    private var moodLabel: some View {
+        MoodLabelView(
+            dayNumber: TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now),
+            species: tank.companionSpecies,
+            waterSegment: store.progression.computedWaterSegment
+        )
+        // The mood label doubles as the active screen's XCUITest root anchor:
+        // it's a single Text leaf, so the id lands on it alone and can't leak
+        // onto the pills / bars / CTA the way an id on the enclosing container
+        // would. Replaces the old ScrollView anchor, gone now that the full-bleed
+        // layout has no scroll container. (Only one branch of the ViewThatFits is
+        // ever realized, so the id stays unique in the tree.)
+        .accessibilityIdentifier(AccessibilityID.Tank.root)
+    }
+
+    private var quickStatPills: some View {
+        QuickStatPillsView(
+            daysActive: store.daysActive.count,
+            onDaysTap:     { store.send(.daysPillTapped) },
+            hydrationCount: todayWaterCount,
+            onHydrationTap: { store.send(.viewWaterLogsTapped) },
+            soundEnabled: store.soundEnabled,
+            onSoundTap: { store.send(.soundToggled) },
+            // The active screen shares a day-N progress report — postable
+            // on any day of the tank, unlike the completed screen's
+            // once-per-tank trophy portrait.
+            onShareTap: { store.send(.shareProgressTapped) },
+            shareAccessibilityID: AccessibilityID.Tank.shareProgress
+        )
+        // The row reports one fixed width whatever it's offered, so this only
+        // stops a parent stretching it — it can't be squeezed into changing its
+        // spacing.
+        .fixedSize(horizontal: true, vertical: false)
     }
 
     private var bars: some View {

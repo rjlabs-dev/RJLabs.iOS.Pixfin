@@ -20,6 +20,25 @@ import SwiftUI
 /// live on their own right-aligned row (above the mood label), so the extra
 /// caption width never competes with the mood string. The caption doubles
 /// as the button's accessibility label.
+///
+/// **A pill's width is exactly its capsule's width**, pinned rather than derived,
+/// so the row is a plain `HStack` and the gap between two pills is the gap
+/// between two capsules. Two shapes: a count-bearing capsule (Water, Days) is a
+/// wide pill of a single fixed width; a count-less one (Sound, Share) is a circle
+/// — a `Capsule` at equal width and height.
+///
+/// Letting anything else set that width was two separate bugs. A **caption**
+/// allowed to size its pill put every capsule at a different interval (caption
+/// lengths vary by several times across the catalog — "Água" against "Sonido
+/// desactivado") and left the day-counter line beside the row too narrow to hold
+/// a single word. A **capsule** allowed to size itself did the same thing more
+/// subtly: the two-digit day count made one capsule wider than the rest, and once
+/// each is centered in an equal slot that difference reappears as slack in the
+/// gaps — one side of some, both sides of others.
+///
+/// So nothing inside a pill changes its width: a caption too wide for its capsule
+/// overhangs by up to half a gap on each side, a caption too long for that wraps
+/// and then scales down, and a count too wide for its capsule scales down.
 struct QuickStatPillsView: View {
 
     let daysActive: Int
@@ -32,10 +51,11 @@ struct QuickStatPillsView: View {
     var onHydrationTap: (() -> Void)? = nil
 
     /// Optional "Sound" toggle pill — mutes / unmutes the ambient soundscape.
-    /// Count-less; its icon (speaker wave vs slash), caption ("Sound on" /
-    /// "Sound off"), and tint all flip with state. Rightmost on the active
-    /// screen; second (before Share) on the completed screen. Declared before
-    /// `onShareTap` so both screens' call-site argument order is valid.
+    /// Count-less; its icon (speaker wave vs slash) and tint flip with state,
+    /// while the caption stays the plain "Sound" and only the VoiceOver label
+    /// spells the state out. Rightmost on the active screen; second (before
+    /// Share) on the completed screen. Declared before `onShareTap` so both
+    /// screens' call-site argument order is valid.
     var soundEnabled: Bool? = nil
     var onSoundTap: (() -> Void)? = nil
 
@@ -61,13 +81,40 @@ struct QuickStatPillsView: View {
     // Dynamic Type via @ScaledMetric.
     @ScaledMetric(relativeTo: .subheadline) private var pillContentHeight: CGFloat = 22
 
+    // Vertical inset around the capsule's content. Also half of what separates
+    // the capsule height from the content height, which is what makes the
+    // count-less pills come out round — see `pillHeight`.
+    private let pillVerticalPadding: CGFloat = 8
+
+    // Every capsule is exactly this tall, and a count-less one is exactly this
+    // *wide* too — a `Capsule` at equal width and height is a circle, which is
+    // what the Sound and Share pills are.
+    private var pillHeight: CGFloat { pillContentHeight + 2 * pillVerticalPadding }
+
+    // Width of a capsule that carries a count (Water, Days active). Sized to hold
+    // the widest such content — the calendar icon beside a two-digit day count —
+    // without shrinking it; a longer count scales down inside the capsule rather
+    // than widening it, which would put the gaps out of true.
+    @ScaledMetric(relativeTo: .subheadline) private var pillWidth: CGFloat = 62
+
+    // Gap between neighbouring pills. Constant — the row never trades it away
+    // for width. Anything that doesn't fit is the caller's problem to solve by
+    // giving the row a line of its own, which is what the tank's top row does.
+    private let pillSpacing: CGFloat = 16
+
     var body: some View {
         // Group the pills' glass in one container so the system samples and
         // renders them together (the recommended pattern for several nearby
         // Liquid Glass shapes). No `spacing:` argument — that keeps the pills as
         // distinct capsules rather than letting them morph into one blob.
         GlassEffectContainer {
-            HStack(alignment: .top, spacing: 14) {
+            // A plain row is enough because each pill is exactly as wide as its
+            // own capsule (see `pill`), so the spacing between two pills *is* the
+            // spacing between two capsules. An earlier version equalized the
+            // widths here instead, in a custom Layout, which equalized the cells
+            // but not the capsules inside them — and it's the capsules a reader
+            // measures the gaps between.
+            HStack(alignment: .top, spacing: pillSpacing) {
                 if let hydrationCount, let onHydrationTap {
                     pill(
                         count: hydrationCount.formatted(),
@@ -89,13 +136,21 @@ struct QuickStatPillsView: View {
                 // Sound toggle — sits before Share on both screens: third on the
                 // active row (Water · Days · Sound · Share) and second on the
                 // completed one (Days · Sound · Share), which drops Water.
-                // Icon + caption + tint all flip with state: speaker-wave /
-                // "Sound on" / vibrant when on, speaker-slash / "Sound off" /
-                // muted when off.
+                // Icon and tint flip with state (speaker-wave / vibrant when on,
+                // speaker-slash / muted when off); the caption stays the plain
+                // "Sound". A state-bearing caption is the longest in the row in
+                // every locale ("Sonido desactivado"), and this pill is a circle
+                // — the narrowest capsule there is — so the caption overhung far
+                // enough to crowd its neighbour. The state isn't lost: the icon
+                // and tint carry it visually, and the VoiceOver label below
+                // carries it for anyone who can't see them.
                 if let soundEnabled, let onSoundTap {
                     pill(
                         count: nil,
-                        labelKey: soundEnabled ? "Tank.Pill.SoundOn" : "Tank.Pill.SoundOff",
+                        labelKey: "Tank.Pill.Sound",
+                        accessibilityLabelKey: soundEnabled
+                            ? "Tank.Pill.SoundOn"
+                            : "Tank.Pill.SoundOff",
                         accessibilityID: AccessibilityID.Tank.soundToggle,
                         icon: soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill",
                         tint: soundEnabled ? .indigo : .secondary,
@@ -116,15 +171,31 @@ struct QuickStatPillsView: View {
         }
     }
 
+    /// - Parameter accessibilityLabelKey: overrides the visible caption as the
+    ///   VoiceOver label. Only the sound pill needs it: its caption is
+    ///   state-neutral because the icon and tint show the state, which VoiceOver
+    ///   can't read, so its label says the state in words instead.
     private func pill(
         count: String?,
         labelKey: LocalizedStringKey,
+        accessibilityLabelKey: LocalizedStringKey? = nil,
         accessibilityID: String,
         icon: String,
         tint: Color,
         onTap: @escaping () -> Void
     ) -> some View {
-        Button(action: onTap) {
+        // A count-bearing capsule is a wide pill; a count-less one (Sound, Share)
+        // is a circle. The pill takes its capsule's width exactly, which is what
+        // keeps the row's spacing honest: pills sit `pillSpacing` apart, so their
+        // *capsules* do too, whichever shape each one is.
+        let capsuleWidth = count == nil ? pillHeight : pillWidth
+        // The caption may be wider than the capsule it labels — "Sound off" under
+        // a circle — so it gets its own width and overhangs, rather than widening
+        // the pill and pushing the capsules apart. Half a gap on each side is the
+        // most it can take without reaching into its neighbour.
+        let captionWidth = capsuleWidth + pillSpacing
+
+        return Button(action: onTap) {
             VStack(spacing: 4) {
                 HStack(spacing: 6) {
                     Image(systemName: icon)
@@ -139,11 +210,21 @@ struct QuickStatPillsView: View {
                             // opaque fallback (Reduce Transparency / snapshots).
                             .sceneOverlayForegroundStyle()
                             .lineLimit(1)
+                            // Three digits still fit the uniform capsule.
+                            .minimumScaleFactor(0.7)
                     }
                 }
                 .frame(height: pillContentHeight)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .padding(.horizontal, 8)
+                .padding(.vertical, pillVerticalPadding)
+                // An exact width, never a floor. A floor looks equivalent and
+                // isn't: the two-digit day count outgrows it, so that capsule
+                // ends up wider than its neighbours, and if the row then centers
+                // each capsule in an equal slot the difference comes back as
+                // slack in the gaps — one side of some, both sides of others,
+                // which is why the Sound-to-Share gap read as visibly wider than
+                // the rest. Pinning the width is what makes the gaps equal.
+                .frame(width: capsuleWidth)
                 // Clear Liquid Glass capsule (iOS 26) — high transparency so the
                 // tank water reads through it, matching the water FAB; the top
                 // scrim keeps the count legible. `.interactive()` gives each pill
@@ -152,20 +233,32 @@ struct QuickStatPillsView: View {
                 Text(labelKey, bundle: .module)
                     .font(.caption2)
                     .sceneOverlayForegroundStyle(secondary: true)
-                    .lineLimit(1)
+                    // Bounded, because a caption allowed to size itself sizes its
+                    // pill with it, and the captions vary by several times across
+                    // the catalog ("Água" against "Sonido desactivado") — that is
+                    // what put the capsules at uneven intervals to begin with, and
+                    // starved the day-counter line beside the row.
+                    .frame(width: captionWidth)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    // Wrapping handles the multi-word captions; the scale floor
+                    // catches the single long word ("desactivado", "Compartilhar")
+                    // that has no space to break on. Shrinking a caption beats
+                    // trimming it.
+                    .minimumScaleFactor(0.7)
             }
+            // The pill reports the capsule's width, not the caption's: a caption
+            // wider than its capsule overhangs by up to half a gap on each side
+            // instead of pushing the capsules apart.
+            .frame(width: capsuleWidth)
             // Whole pill (capsule + caption) is tappable — the glass capsule
             // provides no hit region, so without this only the icon/count/caption
             // glyphs registered taps, leaving dead zones in the capsule padding.
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        // Lock each pill to its natural width — without this a tight parent
-        // row can compress the capsule and collapse the count Text into a
-        // single-character-per-line vertical strip.
-        .fixedSize(horizontal: true, vertical: true)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(labelKey, bundle: .module))
+        .accessibilityLabel(Text(accessibilityLabelKey ?? labelKey, bundle: .module))
         // Count-less action pills (Share) expose no value — label only.
         .accessibilityValue(Text(verbatim: count ?? ""))
         .accessibilityIdentifier(accessibilityID)

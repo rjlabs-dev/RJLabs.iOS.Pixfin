@@ -897,8 +897,56 @@
         }
       }
     },
+    "Tank.Pill.Sound" : {
+      "comment" : "Caption under the sound pill. State-neutral: the speaker icon and its tint carry on/off visually, and Tank.Pill.SoundOn / Tank.Pill.SoundOff carry it for VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サウンド"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "声音"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聲音"
+          }
+        }
+      }
+    },
     "Tank.Pill.SoundOff" : {
-      "comment" : "Caption + VoiceOver label for the sound pill when ambient audio is off; tapping turns it on.",
+      "comment" : "VoiceOver label for the sound pill when ambient audio is off; tapping turns it on. Not shown on screen - the visible caption is Tank.Pill.Sound.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -946,7 +994,7 @@
       }
     },
     "Tank.Pill.SoundOn" : {
-      "comment" : "Caption + VoiceOver label for the sound pill when ambient audio is on; tapping turns it off.",
+      "comment" : "VoiceOver label for the sound pill when ambient audio is on; tapping turns it off. Not shown on screen - the visible caption is Tank.Pill.Sound.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
