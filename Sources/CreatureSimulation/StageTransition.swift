@@ -32,13 +32,50 @@ public struct StageTransition: Hashable, Sendable {
         self.index = index
     }
 
-    /// How long the reducer holds `activeStageTransition` before clearing
-    /// it — the ~1.5s in-place transformation moment. The scene's SKAction
-    /// sequence (glow ring + bubble burst, old-sprite fade, new-sprite
-    /// cross-fade) is tuned to complete inside this window.
+    /// The scene's flourish, beat by beat, in seconds. `TankScene` builds its
+    /// `SKAction` sequence from exactly these values, so the window below and
+    /// the animation it is sized for cannot drift apart.
+    public enum Beat {
+
+        /// Old sprite fades back behind the glow.
+        public static let fadeOut: Double = 0.40
+
+        /// Next stage's sprite fades in, at the same resting size.
+        public static let fadeIn: Double = 0.50
+
+        /// Scale-pop out - a flourish, not a stage size change.
+        public static let popOut: Double = 0.22
+
+        /// ...and back to the constant resting scale.
+        public static let popBack: Double = 0.34
+
+        /// Wall time the whole flourish occupies. The fade-in and the scale pop
+        /// run as a group, so the longer of the two branches decides the end.
+        public static var total: Double { fadeOut + max(fadeIn, popOut + popBack) }
+    }
+
+    /// Held past the end of the flourish, so the animation is certainly
+    /// finished before per-frame swim takes the transform back. Mirrors the
+    /// margin `Reaction.duration` documents for the same handoff, and for the
+    /// same reason: the reducer's clock and the scene's `SKAction` run on
+    /// independent timelines, and the action starts a frame after the flag is
+    /// set.
+    public static let settleMargin: Double = 0.20
+
+    /// How long the reducer holds `activeStageTransition` before clearing it.
     ///
-    /// `static` (not per-instance like `Reaction.duration`) because the
-    /// window is fixed regardless of which stage was reached — `stage` /
-    /// `index` are payload for the scene + future tuning, not timing.
-    public static let duration: Duration = .milliseconds(1500)
+    /// Derived from the flourish rather than picked, because picking it is what
+    /// went wrong. This was a flat 1.5s against an animation that runs 0.96s,
+    /// so every single morph ended with **0.54 seconds of a completely frozen
+    /// creature**: no action left running, and the swim still suppressed by the
+    /// freeze guard, which meant a pixel-identical creature for a third of the
+    /// window. The eye locks onto a stationary object, and the longer it holds
+    /// still the more the resumption reads as a glitch rather than as motion.
+    /// Deriving the window means lengthening a beat cannot silently reintroduce
+    /// a dead tail, and shortening one cannot cut the animation off.
+    ///
+    /// `static` (not per-instance like `Reaction.duration`) because the window
+    /// is fixed regardless of which stage was reached - `stage` / `index` are
+    /// payload for the scene + future tuning, not timing.
+    public static let duration: Duration = .seconds(Beat.total + settleMargin)
 }

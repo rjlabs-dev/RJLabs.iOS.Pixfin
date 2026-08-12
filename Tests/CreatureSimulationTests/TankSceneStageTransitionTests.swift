@@ -101,6 +101,55 @@ struct TankSceneStageTransitionTests {
         #expect(shouldRun(transition: mature, stage: mature, lastRunKey: nil))
     }
 
+    // MARK: - The freeze window against the animation it exists for
+
+    /// `StageTransition.duration` as seconds, for comparison against the beats.
+    private var freezeSeconds: Double {
+        let parts = StageTransition.duration.components
+        return Double(parts.seconds) + Double(parts.attoseconds) * 1e-18
+    }
+
+    @Test("the freeze window is the flourish plus its settle margin, nothing more")
+    func freezeWindowIsDerivedFromTheFlourish() {
+        let expected = StageTransition.Beat.total + StageTransition.settleMargin
+        #expect(abs(freezeSeconds - expected) < 0.001)
+    }
+
+    @Test("the creature is never left frozen once the flourish has finished")
+    func noDeadTailAfterTheFlourish() {
+        // The regression this guards. The window used to be a flat 1.5s against
+        // a 0.96s animation, so every morph ended with more than half a second
+        // of a pixel-identical creature: the action was over and the swim was
+        // still suppressed. Holding still is precisely what makes the resumption
+        // read as a glitch rather than as motion.
+        let deadTail = freezeSeconds - StageTransition.Beat.total
+        #expect(deadTail > 0, "the flourish must be able to finish inside the window")
+        #expect(
+            deadTail <= 0.25,
+            "the creature sits frozen for \(deadTail)s after the flourish ends"
+        )
+    }
+
+    @Test("the window covers both branches of the closing group")
+    func flourishAccountsForTheLongerBranch() {
+        // The fade-in and the scale pop run concurrently, so the flourish is
+        // only over when the LONGER of them is. Summing the wrong one would cut
+        // the animation off mid-pop.
+        let beats = StageTransition.Beat.self
+        #expect(beats.total >= beats.fadeOut + beats.fadeIn)
+        #expect(beats.total >= beats.fadeOut + beats.popOut + beats.popBack)
+    }
+
+    @Test("every beat is a positive, sane length")
+    func beatsArePositive() {
+        let beats = StageTransition.Beat.self
+        for beat in [beats.fadeOut, beats.fadeIn, beats.popOut, beats.popBack] {
+            #expect(beat > 0)
+            #expect(beat < 2)
+        }
+        #expect(StageTransition.settleMargin > 0)
+    }
+
     // MARK: - Key
 
     @Test("the run key is stable per stage and distinct between stages")

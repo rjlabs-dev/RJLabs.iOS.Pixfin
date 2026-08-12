@@ -26,12 +26,15 @@ struct SwimParamsTests {
 
     @Test("every creature drifts far enough to be seen")
     func everyIdleClearsTheVisibleFloor() {
+        // The message has to be one interpolated literal, not two joined with
+        // `+`: the parameter is a `Comment`, which a literal becomes directly
+        // but a concatenated `String` expression does not.
         for archetype in MotionArchetype.allCases {
-            let params = idle(archetype)
+            let excursion = idle(archetype).dominantExcursion
+            let floor = SwimParams.minimumVisibleExcursion
             #expect(
-                params.dominantExcursion >= SwimParams.minimumVisibleExcursion,
-                "\(archetype) idles at \(params.dominantExcursion)pt peak-to-peak, under the "
-                + "\(SwimParams.minimumVisibleExcursion)pt floor - it will read as frozen"
+                excursion >= floor,
+                "\(archetype) idles at \(excursion)pt, under the \(floor)pt floor - reads as frozen"
             )
         }
     }

@@ -62,10 +62,10 @@ final class TankScene: SKScene {
     /// This is what keeps the swim continuous across a freeze. The swim pose is
     /// a pure function of this clock, so if it kept running while the node sat
     /// still, the pose would drift away from the motionless creature and the
-    /// first unfrozen frame would teleport it to catch up - a 1.5s stage
-    /// transition advances a squid's phase by ~2.7 radians, which is up to
-    /// twice its full sway amplitude in a single frame. Holding the clock means
-    /// the creature resumes from exactly the pose it paused in.
+    /// first unfrozen frame would teleport it to catch up - a stage transition
+    /// advances a squid's phase by more than two radians, which is most of its
+    /// full sway amplitude in a single frame. Holding the clock means the
+    /// creature resumes from exactly the pose it paused in.
     private var swimClock: TimeInterval = 0
 
     /// Whether an `SKAction` owned the creature on the previous tick, so the
@@ -910,14 +910,18 @@ final class TankScene: SKScene {
             self.creatureIntrinsicSize = baseSize
             self.applyCreatureDisplaySize()
         }
+        // Beat lengths come from `StageTransition.Beat` rather than being
+        // written here, because the reducer sizes its freeze window from the
+        // same numbers. Held apart, the window was half a second longer than
+        // the animation and every morph ended on a frozen creature.
         creatureNode.run(.sequence([
-            .fadeAlpha(to: 0.15, duration: 0.40),
+            .fadeAlpha(to: 0.15, duration: StageTransition.Beat.fadeOut),
             swap,
             .group([
-                .fadeAlpha(to: 1.0, duration: 0.50),
+                .fadeAlpha(to: 1.0, duration: StageTransition.Beat.fadeIn),
                 .sequence([
-                    .scale(to: 1.10, duration: 0.22),
-                    .scale(to: 1.00, duration: 0.34),
+                    .scale(to: 1.10, duration: StageTransition.Beat.popOut),
+                    .scale(to: 1.00, duration: StageTransition.Beat.popBack),
                 ]),
             ]),
         ]), withKey: "stageTransition")

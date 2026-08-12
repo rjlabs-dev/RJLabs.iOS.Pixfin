@@ -74,7 +74,7 @@ struct TankSceneSwimTests {
 
     // MARK: - Why the clock is held
 
-    @Test("letting the clock run through a 1.5s freeze would move the pose a long way")
+    @Test("letting the clock run through a whole freeze would move the pose a long way")
     func freeDurationWouldDisplaceThePose() {
         // The regression this guards. A stage transition holds the creature
         // still for StageTransition.duration; if the swim clock kept advancing
@@ -82,7 +82,9 @@ struct TankSceneSwimTests {
         // pose moved in the meantime. Sweep the start phase and take the worst
         // case, since the size of the jump depends on where in the cycle the
         // creature happened to be when it froze.
-        let freeze = 1.5
+        // Derived, not typed in: the freeze window is sized from the flourish,
+        // so a retuned beat must move this test with it.
+        let freeze = StageTransition.Beat.total + StageTransition.settleMargin
         var worst: CGFloat = 0
         for step in 0...200 {
             let start = Double(step) * (squid.period / 200)
