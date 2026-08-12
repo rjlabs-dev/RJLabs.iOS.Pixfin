@@ -82,12 +82,15 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
     /// margin — keep the slack.** The reducer's `clock.sleep(for:)` and
     /// the scene's `SKAction` run on independent timelines and the action
     /// starts a frame *after* the flag is set, so if `duration` only
-    /// equalled the action length the flag could clear mid-action: the
-    /// swim-freeze lifts and `applyCreature` snaps the creature to the
-    /// swim position before the (net-zero) action finishes returning to
-    /// rest. The margin guarantees the action completes its return while
-    /// still frozen; the brief at-rest hold before swim resumes is
-    /// imperceptible. (Action lengths in `TankScene.applyReaction`: leap
+    /// equalled the action length the flag could clear mid-action, cutting
+    /// the (net-zero) action short before it finished returning to rest.
+    /// The scene absorbs that gap rather than snapping across it - it
+    /// measures the leftover offset and decays it away - but the creature
+    /// still visibly glides back from wherever the action was interrupted,
+    /// which is a correction the user should never have to see. The margin
+    /// guarantees the action completes its return while still frozen, so
+    /// there is nothing to absorb; the brief at-rest hold before swim
+    /// resumes is imperceptible. (Action lengths in `TankScene.applyReaction`: leap
     /// .60 · dart .40 · flip .50 · wiggle .38 · boop .40 ·
     /// startleRecoil .66 · curiousTilt .90 · bob .88 · loop .60 ·
     /// fart-recoil .70.)

@@ -1088,24 +1088,67 @@ public struct TankView: View {
     }
 
     public var body: some View {
-        Group {
-            switch store.phase {
-            case .empty:
-                EmptyStateView(
-                    onCreateTapped: { store.send(.createFirstTankTapped) },
-                    reduceMotion: store.reduceMotion
-                )
-            case .active:
-                if let tank = store.currentTank {
-                    ActiveTankContent(store: store, tank: tank)
-                }
-            case .completed:
-                if let tank = store.currentTank {
-                    CompletedTankContent(store: store, tank: tank)
+        ZStack {
+            // The water and the creature live HERE, as a sibling of the phase
+            // switch, rather than once inside each phase's content. Separate
+            // `case` branches of a switch have distinct structural identity, so
+            // the active -> completed flip used to destroy the `.active` subtree
+            // and build the `.completed` one, taking the SpriteKit worlds inside
+            // it along with it - both the creature scene and the ambient
+            // particle field, each of which holds its own `@State` scene object.
+            //
+            // That teardown lands in the same frame the final water log sets the
+            // stage transition, because the whole progression cascade is one
+            // synchronous store turn: the tank is archived and the transition
+            // flag is set before SwiftUI renders even once. So the old scene
+            // never got a frame in which to draw the bloom, and its replacement
+            // had no record of the stage it was leaving - it took the instant
+            // swap, skipped the glow and bubble burst, and parked a fresh node
+            // at the scene origin for the rest of the freeze window. One stable
+            // position above the switch is what lets the same scene survive the
+            // flip and finish the transition it already started.
+            //
+            // Keyed on the tank's id rather than on "is there a tank", because
+            // the scene MUST reset for a DIFFERENT tank and `currentTank` never
+            // goes nil on the way there - starting a new tank replaces the
+            // completed one in place, so a plain non-nil check would silently
+            // carry the previous creature's node, swim clock and far-plane phase
+            // into it. A changed id rebuilds, an unchanged id (the completion
+            // flip writes only `completedAt`) preserves, and nil -> non-nil (the
+            // first tank, out of the empty state) inserts it fresh. Anyone
+            // changing when a tank's id is assigned is changing when this scene
+            // resets.
+            if let tankID = store.currentTank?.id {
+                TankSceneLayer(store: store)
+                    .id(tankID)
+            }
+
+            Group {
+                switch store.phase {
+                case .empty:
+                    EmptyStateView(
+                        onCreateTapped: { store.send(.createFirstTankTapped) },
+                        reduceMotion: store.reduceMotion
+                    )
+                case .active:
+                    if let tank = store.currentTank {
+                        ActiveTankContent(store: store, tank: tank)
+                    }
+                case .completed:
+                    if let tank = store.currentTank {
+                        CompletedTankContent(store: store, tank: tank)
+                    }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Moved off the `Group` and onto the stack. It is an OPAQUE fill and the
+        // phase content now sits ABOVE the scene layer, so left where it was it
+        // would paint the system background straight over the water. Down here
+        // it is the floor under everything, which is the only role it ever had:
+        // it was reachable solely through the empty state, and that supplies its
+        // own Still Water scene anyway.
         .background(.background)
         .navigationBarTitleDisplayMode(.inline)
         .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
@@ -1141,6 +1184,72 @@ public struct TankView: View {
     }
 }
 
+// MARK: - Hoisted tank scene
+
+/// The live tank visual - the shared water backdrop plus the creature-only
+/// SpriteKit scene - lifted out of the active / completed content wrappers so
+/// both phases render ONE instance of it and completing a tank never rebuilds
+/// the SpriteKit world mid-celebration. Two scene objects ride on this identity,
+/// not one: the creature scene, and the ambient particle field the backdrop
+/// owns.
+///
+/// Its own view struct rather than an inline `ZStack` in `TankView.body` so the
+/// simulation reads invalidate only this subtree, instead of re-running the
+/// whole phase switch on every keyframe step.
+///
+/// This layer must stay reachable by touch: tap, double-tap and long-press are
+/// gesture recognizers the scene installs on its own `SKView`, and everything
+/// the chrome lays over it is either non-hit-testing (the inert scene slot, the
+/// layout stacks and spacers) or a real control that should win the touch.
+private struct TankSceneLayer: View {
+
+    let store: StoreOf<TankFeature>
+
+    var body: some View {
+        ZStack {
+            TankBackgroundView(
+                keyframe: store.simulation.activeKeyframe,
+                progress: store.simulation.stepsFraction,
+                reduceMotion: store.simulation.reduceMotion
+            )
+            CreatureSimulationView(
+                store: store.scope(\.simulation, action: \.simulation)
+            )
+        }
+        // Greedy and full-bleed so this layer occupies exactly the rect the
+        // scene slot occupies inside the phase content. That slot is what the
+        // active screen measures for its band offset, and the offset decides
+        // where the creature rests, so the two rects have to agree - state it
+        // explicitly rather than relying on the children happening to be greedy.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ignoresSafeArea()
+    }
+}
+
+/// Stands in for the tank scene inside the phase content, now that the real
+/// water and creature layer is mounted one level up so it can survive the
+/// active -> completed flip.
+///
+/// It has to be both greedy and invisible. The active screen measures this
+/// slot's global midY to center the creature in the water band between the
+/// pills and the bars, so an `EmptyView` would collapse the measurement and
+/// misplace the creature - but anything that actually draws would cover the
+/// scene it is standing in for.
+///
+/// `allowsHitTesting(false)` is the load-bearing part, and it is why this is a
+/// named type rather than a `Color.clear` literal at each call site.
+/// `Color.clear` hit-tests like any other filled shape, and this slot now sits
+/// ABOVE the real `SKView` instead of being it - so without the modifier an
+/// invisible full-screen rectangle would swallow every creature tap, double-tap
+/// and long-press. That failure has no visual symptom at all: the creature
+/// simply stops reacting to touch. Keeping the rule with the type is what stops
+/// either screen from leaving it out.
+private struct TankSceneSlot: View {
+    var body: some View {
+        Color.clear.allowsHitTesting(false)
+    }
+}
+
 // MARK: - Active tank content
 
 /// Sizes the full-bleed active layout. In the running app (`fixedHeight <= 0`)
@@ -1173,21 +1282,12 @@ struct ActiveTankContent: View {
         // No ScrollView / GeometryReader — the layout is one fixed screen with
         // the water filling everything behind the floating controls.
         ActiveTankScreenContent(store: store, tank: tank, now: now) {
-            // The full-bleed tank visual, split into two layers: the reusable
-            // `TankBackgroundView` (themed gradient + ambient particles, fed from
-            // the same simulation keyframe the scene used to read) behind, and the
-            // creature-only SpriteKit scene on top. Tap + long-press are handled
-            // inside the SKScene and dispatch to the simulation store directly.
-            ZStack {
-                TankBackgroundView(
-                    keyframe: store.simulation.activeKeyframe,
-                    progress: store.simulation.stepsFraction,
-                    reduceMotion: store.simulation.reduceMotion
-                )
-                CreatureSimulationView(
-                    store: store.scope(\.simulation, action: \.simulation)
-                )
-            }
+            // The real water and creature layer is mounted by `TankView`, below
+            // this content, so it keeps one identity across the completion flip.
+            // What the slot still has to do is measure: the chrome centers the
+            // creature between the pills and the bars from this view's global
+            // midY.
+            TankSceneSlot()
         }
     }
 }
@@ -1239,8 +1339,12 @@ struct ActiveTankScreenContent<Scene: View>: View {
 
     var body: some View {
         ZStack {
-            // Full-bleed water — the scene extends under the status bar /
-            // Dynamic Island and behind the floating tab bar.
+            // Full-bleed slot for the tank visual. In the running app the water
+            // and the creature are mounted one level up, in `TankView`, so they
+            // outlive this screen's identity; what sits here is an inert
+            // stand-in whose only job is to report the rect they occupy, which
+            // extends under the status bar and behind the floating tab bar.
+            // Snapshot tests fill the same slot with a static placeholder.
             scene
                 .ignoresSafeArea()
                 // Scene's vertical center (global) = the creature's default
@@ -1439,19 +1543,15 @@ struct CompletedTankContent: View {
         // Full-bleed like the active screen — the scene fills the canvas and the
         // celebration chrome floats over it. No ScrollView / GeometryReader.
         CompletedTankScreenContent(store: store, tank: tank) {
-            // Same split composition as the active screen: the shared background
-            // behind the creature-only scene. The celebration aura layers over
-            // this inside `CompletedTankScreenContent`.
-            ZStack {
-                TankBackgroundView(
-                    keyframe: store.simulation.activeKeyframe,
-                    progress: store.simulation.stepsFraction,
-                    reduceMotion: store.simulation.reduceMotion
-                )
-                CreatureSimulationView(
-                    store: store.scope(\.simulation, action: \.simulation)
-                )
-            }
+            // As on the active screen, the real water and creature layer is
+            // mounted by `TankView` below this content - and it is deliberately
+            // the SAME instance the active screen was rendering, which is what
+            // lets the stage transition fired at the completion instant survive
+            // and play out. The celebration aura still stacks directly over this
+            // slot inside `CompletedTankScreenContent`, and since the whole phase
+            // content sits above the hoisted layer, the aura still renders over
+            // the creature.
+            TankSceneSlot()
         }
         // Replay the in-scene bloom + reset the creature offset each time the
         // completed scene appears. Lives here (with the real scene) rather than
@@ -1527,10 +1627,11 @@ struct CompletedTankScreenContent<Scene: View>: View {
 
     var body: some View {
         ZStack {
-            // Full-bleed celebration scene — the matured creature keeps swimming
-            // under a sustained aquatic aura (radiant glow + rising bubbles,
-            // Reduce-Motion-safe) held over the whole tank. The transient
-            // in-scene bloom (replayed on appearance) layers on top.
+            // Full-bleed slot for the celebration scene. The matured creature
+            // keeps swimming in the layer `TankView` mounts beneath this screen;
+            // the sustained aquatic aura (radiant glow + rising bubbles,
+            // Reduce-Motion-safe) is held over it here, and the transient
+            // in-scene bloom plays inside the scene under both.
             ZStack {
                 scene
                 // Foreground celebration overlay (the shared, palette-driven
