@@ -98,6 +98,32 @@ public struct CreatureSimulationFeature {
         /// `.stageTransitionFinished` after `StageTransition.duration`.
         public var activeStageTransition: StageTransition?
 
+        /// Whether the tank scene is on screen and drawing: the app is
+        /// foregrounded AND the tank is the visible tab. Pushed by `Tank` from
+        /// the two lifecycle signals it already tracks.
+        ///
+        /// Defaults to `true` deliberately. It gates the countdown that clears
+        /// `activeStageTransition`, so a wrong default in this direction costs
+        /// nothing (the old always-run behaviour), while defaulting to `false`
+        /// and never being told otherwise would hold the flag forever and leave
+        /// the creature frozen mid-transformation.
+        public var isVisible: Bool
+
+        /// A transformation is waiting to be seen: `activeStageTransition` is
+        /// set, but its countdown has not started because the scene was not on
+        /// screen when it was raised.
+        ///
+        /// Water can be logged from the watch while the phone is in a pocket,
+        /// and a HealthKit step delivery can land the final segment with the app
+        /// backgrounded or not even running. Both raise a real stage advance.
+        /// Left to a plain timer, the whole window would elapse against a screen
+        /// nobody is looking at, and the transformation would be gone before the
+        /// user next opened the app - the creature would simply have changed,
+        /// with no glow, no bubbles and no cross-fade. Holding the countdown
+        /// until the scene is visible is what makes the advance survive to be
+        /// watched.
+        var stageTransitionAwaitingVisibility: Bool
+
         // MARK: Detail sheet presentation
 
         /// Long-press on the creature presents this. Owned here (not on Tank)
@@ -132,6 +158,26 @@ public struct CreatureSimulationFeature {
             )
             self.activeReaction = nil
             self.activeStageTransition = nil
+            self.isVisible = true
+            self.stageTransitionAwaitingVisibility = false
+        }
+
+        /// Whether a transformation is parked waiting for someone to watch it.
+        ///
+        /// The parent checks this before sending `stageTransitionResumed`, so
+        /// coming back to the tank costs an action only when there is genuinely
+        /// a withheld advance to start.
+        public var hasParkedStageTransition: Bool {
+            activeStageTransition != nil && stageTransitionAwaitingVisibility
+        }
+
+        /// Tank pushes scene visibility down through this rather than through an
+        /// action, because it changes on every foreground and tab switch and
+        /// almost never has anything to do. The one case that does need an
+        /// effect - a parked transformation to restart - the parent asks for
+        /// explicitly via `stageTransitionResumed`.
+        public mutating func reduce(visible: Bool) {
+            isVisible = visible
         }
 
         /// Tank's core reducer calls this to push the latest rendering inputs
@@ -222,6 +268,15 @@ public struct CreatureSimulationFeature {
         /// next advance to animate).
         case stageTransitionFinished
 
+        /// Sent by the parent when the scene comes back on screen holding a
+        /// parked transformation - one raised while nothing was there to play
+        /// it. Starts the countdown that was withheld at the time.
+        ///
+        /// The parent pushes plain visibility through `reduce(visible:)` and
+        /// only sends this when `hasParkedStageTransition` says it would do
+        /// something, so the common case costs no action at all.
+        case stageTransitionResumed
+
         /// Forwarded by the parent when the tank completes (both bars at
         /// their terminal segment). Replays the stage-transition glow +
         /// bubble flourish at the creature's terminal stage. Needed for the
@@ -261,6 +316,37 @@ public struct CreatureSimulationFeature {
 
     @Dependency(\.continuousClock) var clock
     @Dependency(\.withRandomNumberGenerator) var withRandomNumberGenerator
+
+    /// Starts the countdown that clears `activeStageTransition` - but only once
+    /// the scene is actually on screen to play the transformation.
+    ///
+    /// The window exists to be watched, so spending it against a screen nobody
+    /// is looking at throws the transformation away. A watch-logged glass of
+    /// water or a HealthKit step delivery can raise a real stage advance with
+    /// the app backgrounded, and the clock keeps running through that; by the
+    /// time the user next opened the tank the flag would be long cleared and the
+    /// creature would simply have changed, with no glow, no bubbles and no
+    /// cross-fade. When that happens the advance is parked instead, and
+    /// `visibilityChanged` starts the window on return.
+    private func beginStageTransitionCountdown(state: inout State) -> Effect<Action> {
+        guard state.isVisible else {
+            state.stageTransitionAwaitingVisibility = true
+            return .none
+        }
+        state.stageTransitionAwaitingVisibility = false
+        return stageTransitionCountdown()
+    }
+
+    /// The countdown itself, with no say in whether it should run. Split from
+    /// the decision above so resuming a parked transformation is self-contained:
+    /// the parent has already decided the scene is back, and the resume path
+    /// does not have to re-derive that from state the parent wrote separately.
+    private func stageTransitionCountdown() -> Effect<Action> {
+        .run { [duration = StageTransition.duration, clock] send in
+            try? await clock.sleep(for: duration)
+            await send(.stageTransitionFinished)
+        }
+    }
 
     // MARK: Body
 
@@ -319,14 +405,21 @@ public struct CreatureSimulationFeature {
                 // rule).
                 guard state.activeStageTransition == nil else { return .none }
                 state.activeStageTransition = StageTransition(stage: stage, index: index)
-                return .run { [duration = StageTransition.duration, clock] send in
-                    try? await clock.sleep(for: duration)
-                    await send(.stageTransitionFinished)
-                }
+                return beginStageTransitionCountdown(state: &state)
 
             case .stageTransitionFinished:
                 state.activeStageTransition = nil
+                state.stageTransitionAwaitingVisibility = false
                 return .none
+
+            case .stageTransitionResumed:
+                // The scene came back holding a transformation raised while
+                // nothing could play it: start its window now, so the user
+                // watches the advance they earned while the phone was away
+                // rather than finding a creature that has silently changed.
+                guard state.hasParkedStageTransition else { return .none }
+                state.stageTransitionAwaitingVisibility = false
+                return stageTransitionCountdown()
 
             case .completionBloom:
                 guard let species = state.currentTank?.companionSpecies else {
@@ -349,10 +442,7 @@ public struct CreatureSimulationFeature {
                         stage: stage,
                         index: terminalIndex
                     )
-                    effects.append(.run { [duration = StageTransition.duration, clock] send in
-                        try? await clock.sleep(for: duration)
-                        await send(.stageTransitionFinished)
-                    })
+                    effects.append(beginStageTransitionCountdown(state: &state))
                 }
 
                 // Sustained periodic "joyful beat" so the creature keeps

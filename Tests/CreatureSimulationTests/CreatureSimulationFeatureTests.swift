@@ -812,6 +812,172 @@ struct CreatureSimulationFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [])
     }
+
+    // MARK: - A transformation raised while nobody can see it
+
+    /// State with a tank mounted and the scene off screen - the phone in a
+    /// pocket, or the user on another tab.
+    private func offScreenState(waterSegment: Int = 1) -> CreatureSimulationFeature.State {
+        var state = CreatureSimulationFeature.State()
+        state.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            waterSegment: waterSegment,
+            stepsSegment: 0,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false
+        )
+        state.reduce(visible: false)
+        return state
+    }
+
+    @Test("a stage advance raised off screen parks instead of spending its window")
+    func stageAdvanceParksWhileOffScreen() async {
+        // Water can be logged from the watch with the phone in a pocket. Left to
+        // a plain timer the whole window would elapse against a screen nobody is
+        // looking at, and the transformation would be gone by the time the user
+        // next opened the tank.
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let store = TestStore(initialState: offScreenState()) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = clock
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        let stage = Self.fishStages[1]   // fry
+        await store.send(.stageAdvanced(stage: stage, index: 1)) {
+            $0.activeStageTransition = StageTransition(stage: stage, index: 1)
+            $0.stageTransitionAwaitingVisibility = true
+        }
+
+        // Nothing is counting down: time can pass well past the window and the
+        // transformation is still held, waiting to be watched.
+        await clock.advance(by: StageTransition.duration * 4)
+        #expect(store.state.activeStageTransition != nil)
+        #expect(store.state.hasParkedStageTransition)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("coming back on screen starts the parked window, which then clears normally")
+    func parkedTransformationResumesOnReturn() async {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        var initial = offScreenState()
+        let stage = Self.fishStages[1]
+        initial.activeStageTransition = StageTransition(stage: stage, index: 1)
+        initial.stageTransitionAwaitingVisibility = true
+
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = clock
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stageTransitionResumed) {
+            $0.stageTransitionAwaitingVisibility = false
+        }
+        // Held right up to the window's end, so the whole transformation plays.
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.stageTransitionFinished) {
+            $0.activeStageTransition = nil
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("resuming with nothing parked is a no-op")
+    func resumeWithNothingParkedDoesNothing() async {
+        // The parent gates on `hasParkedStageTransition`, but returning to the
+        // tank is frequent enough that the reducer guards it too.
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: offScreenState()) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = ImmediateClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stageTransitionResumed)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("an on-screen advance is unaffected - it still counts down immediately")
+    func visibleAdvanceIsUnchanged() async {
+        // The ordinary case must not have grown a hop through the parked path.
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        var initial = offScreenState()
+        initial.reduce(visible: true)
+
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = clock
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        let stage = Self.fishStages[1]
+        await store.send(.stageAdvanced(stage: stage, index: 1)) {
+            $0.activeStageTransition = StageTransition(stage: stage, index: 1)
+        }
+        #expect(store.state.hasParkedStageTransition == false)
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.stageTransitionFinished) {
+            $0.activeStageTransition = nil
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("a completion bloom raised off screen parks too")
+    func completionBloomParksWhileOffScreen() async {
+        // The steps bar landing second completes the tank with no fresh stage
+        // advance, so the bloom is the only celebration there is - and a
+        // HealthKit step delivery lands it with the app backgrounded.
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.completedTank(species: Self.goldfish),
+            waterSegment: Self.goldfish.stageCount - 1,
+            stepsSegment: 5,
+            journey: Self.freshwaterDrift,
+            reduceMotion: true          // suppresses the celebration-beat loop
+        )
+        initial.reduce(visible: false)
+
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = clock
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        let terminalIndex = max(0, Self.goldfish.stageCount - 1)
+        let terminal = Self.goldfish.growthStage(forWaterSegment: terminalIndex)
+        await store.send(.completionBloom) {
+            $0.activeStageTransition = StageTransition(stage: terminal, index: terminalIndex)
+            $0.stageTransitionAwaitingVisibility = true
+        }
+        await clock.advance(by: StageTransition.duration * 4)
+        #expect(store.state.hasParkedStageTransition)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
 }
 
 // MARK: - Fixtures

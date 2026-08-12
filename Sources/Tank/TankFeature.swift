@@ -88,6 +88,14 @@ public struct TankFeature {
         /// Backgrounding stops the ambient loops; returning resumes them.
         public var isForeground: Bool
 
+        /// Whether the tank scene is actually on screen and drawing. Both halves
+        /// are needed and neither implies the other: backgrounding the app does
+        /// not fire the view's `onDisappear`, so `isSceneVisible` stays true with
+        /// the phone in a pocket, while switching tabs leaves the app
+        /// foregrounded. Pushed to the simulation, which uses it to hold a stage
+        /// transformation until there is someone to watch it.
+        public var canAnimateScene: Bool { isSceneVisible && isForeground }
+
         /// Loop id the ambient audio is currently playing — a journey id, or
         /// the celebration loop on a completed tank — or nil when stopped.
         /// Lets the reducer emit a play/stop effect only on a real
@@ -524,11 +532,15 @@ extension TankFeature {
 
         case let .sceneVisibilityChanged(visible):
             state.isSceneVisible = visible
-            return updateAmbientAudio(state: &state)
+            // Sequenced rather than inlined into `.merge(...)`: passing `&state`
+            // to one argument while reading it for another is overlapping access.
+            let visibilityAudio = updateAmbientAudio(state: &state)
+            return .merge(visibilityAudio, resumeParkedTransformation(state: &state))
 
         case let .foregroundChanged(foreground):
             state.isForeground = foreground
-            return updateAmbientAudio(state: &state)
+            let foregroundAudio = updateAmbientAudio(state: &state)
+            return .merge(foregroundAudio, resumeParkedTransformation(state: &state))
 
         case .ambientAudioReevaluate:
             return updateAmbientAudio(state: &state)
@@ -695,6 +707,31 @@ extension TankFeature {
 // MARK: - Simulation push
 
 extension TankFeature {
+
+    /// Pushes whether the scene can be watched down to the simulation, and when
+    /// the tank comes back holding a transformation raised while nothing could
+    /// play it, asks for the window that was withheld.
+    ///
+    /// Driven from the two view lifecycle actions rather than from
+    /// `pushSimulationInputs`, so it only writes when the answer can actually
+    /// have changed. The one path this therefore does not cover is a HealthKit
+    /// background delivery relaunching a terminated app, where no view lifecycle
+    /// runs at all - but stage advances are water-driven and that relaunch is
+    /// step-driven, and a completion arriving that way still replays its bloom
+    /// through `completedSceneAppeared` when the user opens the tank.
+    ///
+    /// Returns `.none` in the ordinary case. Foreground and tab changes are
+    /// frequent and almost never have a parked advance waiting, so the action is
+    /// sent only when it would do something.
+    private func resumeParkedTransformation(state: inout State) -> Effect<Action> {
+        // Bound before the mutating call: `canAnimateScene` is computed, so
+        // reading it is an access to the whole of `state` and would overlap the
+        // mutating access to `state.simulation` if passed inline.
+        let watchable = state.canAnimateScene
+        state.simulation.reduce(visible: watchable)
+        guard watchable, state.simulation.hasParkedStageTransition else { return .none }
+        return .send(.simulation(.stageTransitionResumed))
+    }
 
     /// Resolves the active tank's journey from the bundled catalog and pushes
     /// the latest rendering inputs into `state.simulation`. Called after
