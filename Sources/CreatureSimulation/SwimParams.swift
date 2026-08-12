@@ -66,6 +66,34 @@ public struct SwimParams: Hashable, Sendable {
         self.scalePulsePeriod = scalePulsePeriod
     }
 
+    /// Peak-to-peak travel along whichever axis the profile leans on, in scene
+    /// points.
+    ///
+    /// The dominant axis is the one that matters, because the profiles lean
+    /// different ways on purpose - a jellyfish is almost entirely vertical, a
+    /// squid almost entirely horizontal - and the eye reads whichever is larger.
+    /// Averaging the two would call a creature lively when only one axis moves.
+    public var dominantExcursion: CGFloat {
+        max(amplitudeX, amplitudeY) * 2
+    }
+
+    /// Smallest dominant excursion that still reads as a creature floating in
+    /// water rather than a sprite pinned to the glass.
+    ///
+    /// Calibrated against the seahorse, which is where this went wrong: it used
+    /// to travel 2 points peak-to-peak sideways and 4 vertically, which on a
+    /// 3x screen is 6 and 12 device pixels spread over a cycle several seconds
+    /// long. That is under the threshold at which slow movement registers at
+    /// all, so the creature read as frozen - not calm, broken. Ten points is
+    /// roughly where a drift starts being noticeable without being watched for.
+    public static let minimumVisibleExcursion: CGFloat = 10
+
+    /// Slowest full cycle that still reads as continuous motion. Amplitude
+    /// alone is not enough: a generous excursion spread over a long enough
+    /// period is just as invisible, since nothing perceptibly moves between one
+    /// glance and the next.
+    public static let maximumIdlePeriod: Double = 3.5
+
     /// The creature's constant in-place idle for the given archetype.
     ///
     /// `fraction` and `reduceMotion` are kept for call-site / signature
@@ -93,29 +121,37 @@ public struct SwimParams: Hashable, Sendable {
     private static func idle(for archetype: MotionArchetype) -> SwimParams {
         switch archetype {
         case .fish:
-            return SwimParams(baseX: 0, amplitudeX: 6, amplitudeY: 2.5, period: 2.5, rotationDeg: 2)
+            // Side-to-side arc with a little buoyancy under it.
+            return SwimParams(baseX: 0, amplitudeX: 8, amplitudeY: 4, period: 2.4, rotationDeg: 2.5)
 
         case .octopus:
-            // More vertical undulation, longer period — octopus pulse-jets
-            // rather than continuous swim.
-            return SwimParams(baseX: 0, amplitudeX: 4, amplitudeY: 5, period: 3.0, rotationDeg: 1)
+            // More vertical undulation, longer period - octopus pulse-jet
+            // rather than swim continuously.
+            return SwimParams(baseX: 0, amplitudeX: 5, amplitudeY: 8, period: 2.8, rotationDeg: 1.5)
 
         case .jellyfish:
-            // Minimal lateral motion; signature bell-pulse via the
-            // dedicated scale-pulse channel.
+            // Lateral motion stays small; the vertical drift and the signature
+            // bell-pulse on the dedicated scale channel carry it.
             return SwimParams(
-                baseX: 0, amplitudeX: 2, amplitudeY: 6, period: 2.5, rotationDeg: 0,
+                baseX: 0, amplitudeX: 3, amplitudeY: 8, period: 2.5, rotationDeg: 0,
                 scalePulseAmplitude: 0.05, scalePulsePeriod: 1.4
             )
 
         case .seahorse:
-            // Famously slow — minimal lateral motion, near-upright, small
-            // Y-axis bob.
-            return SwimParams(baseX: 0, amplitudeX: 1, amplitudeY: 2, period: 4.0, rotationDeg: 1)
+            // Character here is SLOW and UPRIGHT, not small. The old profile
+            // tried to say "calm" with amplitude - 2 points sideways over a four
+            // second cycle - and that is 6 device pixels, which reads as a
+            // sprite stuck to the glass rather than a creature hovering.
+            //
+            // So it now bobs as far as the rest of the roster and stays
+            // distinct the way a seahorse actually is: the least lateral travel
+            // of anything that swims, a pronounced vertical hover instead, and a
+            // longer cycle than the fish it should never dart about like.
+            return SwimParams(baseX: 0, amplitudeX: 4, amplitudeY: 8, period: 3.0, rotationDeg: 2)
 
         case .squid:
-            // Deliberate long-period strokes.
-            return SwimParams(baseX: 0, amplitudeX: 8, amplitudeY: 3, period: 3.5, rotationDeg: 3)
+            // Deliberate long-period strokes, the boldest lateral travel here.
+            return SwimParams(baseX: 0, amplitudeX: 9, amplitudeY: 5, period: 3.2, rotationDeg: 3)
         }
     }
 
@@ -137,27 +173,30 @@ public struct SwimParams: Hashable, Sendable {
 
         case .octopus:
             return SwimParams(
-                baseX: 0, amplitudeX: 8, amplitudeY: 10, period: 1.9, rotationDeg: 3,
+                baseX: 0, amplitudeX: 8, amplitudeY: 12, period: 1.9, rotationDeg: 3,
                 scalePulseAmplitude: 0.05, scalePulsePeriod: 1.2
             )
 
         case .jellyfish:
-            // Excited bell-pulse — bigger, quicker than the calm idle pulse.
+            // Excited bell-pulse - bigger, quicker than the calm idle pulse.
             return SwimParams(
-                baseX: 0, amplitudeX: 3, amplitudeY: 9, period: 1.8, rotationDeg: 0,
+                baseX: 0, amplitudeX: 4, amplitudeY: 11, period: 1.8, rotationDeg: 0,
                 scalePulseAmplitude: 0.10, scalePulsePeriod: 0.9
             )
 
         case .seahorse:
-            // Famously slow even when thriving — keep it modest.
+            // Reserved even when thriving, but it has to clear its own idle by
+            // a visible margin - a celebrating creature that moves less than a
+            // resting one would read as the tank having gone quiet at exactly
+            // the moment it should feel best.
             return SwimParams(
-                baseX: 0, amplitudeX: 2, amplitudeY: 5, period: 2.6, rotationDeg: 3,
+                baseX: 0, amplitudeX: 6, amplitudeY: 11, period: 2.4, rotationDeg: 4,
                 scalePulseAmplitude: 0.03, scalePulsePeriod: 1.3
             )
 
         case .squid:
             return SwimParams(
-                baseX: 0, amplitudeX: 16, amplitudeY: 6, period: 2.2, rotationDeg: 6,
+                baseX: 0, amplitudeX: 16, amplitudeY: 8, period: 2.2, rotationDeg: 6,
                 scalePulseAmplitude: 0.03, scalePulsePeriod: 1.2
             )
         }

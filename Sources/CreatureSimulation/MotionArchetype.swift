@@ -14,7 +14,10 @@ import Models
 /// from `Tank.companionSpecies.id` and stored as a derived target so the
 /// SKScene reads it once per render tick rather than re-deriving from the
 /// species each frame.
-public enum MotionArchetype: Hashable, Sendable {
+/// `CaseIterable` so the swim-profile floor can be asserted across every
+/// archetype rather than a hand-kept list - a new archetype inherits the
+/// guarantee that its creature is visibly alive instead of quietly missing it.
+public enum MotionArchetype: Hashable, Sendable, CaseIterable {
 
     /// Side-to-side swim with body-tilt — most fish (goldfish, betta, guppy,
     /// clownfish, blue tang, angelfish, anglerfish, viperfish, gulper eel,
