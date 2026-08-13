@@ -1042,49 +1042,97 @@
       }
     },
     "Tank.Pill.Water" : {
-      "comment" : "Caption of the water quick-stat pill on the home tab (also its VoiceOver label); shows today's water-log count, and tapping opens the water-log sheet",
+      "comment" : "Caption of the water quick-stat pill on the home tab (also its VoiceOver label). Reads \"Today\" rather than \"Water\" because the pill shows TODAY's water-log count while the bar below it shows the tank-cumulative one, and both were labelled the same; the drop icon already says water, so the caption disambiguates which number this is. Tapping opens the water-log sheet",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Water"
+            "value" : "Today"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agua"
+            "value" : "Hoy"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eau"
+            "value" : "Aujourd’hui"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水分"
+            "value" : "今日"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Água"
+            "value" : "Hoje"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "饮水"
+            "value" : "今天"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "飲水"
+            "value" : "今天"
+          }
+        }
+      }
+    },
+    "Tank.Pill.WaterAccessibility" : {
+      "comment" : "VoiceOver label for the water quick-stat pill. Spells out what the visible caption and the drop icon convey together on screen — the caption alone says only \"Today\", and an icon says nothing aloud",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau aujourd\u2019hui"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\u4eca\u65e5\u306e\u6c34\u5206"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\u00c1gua hoje"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\u4eca\u5929\u996e\u6c34"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\u4eca\u5929\u98f2\u6c34"
           }
         }
       }

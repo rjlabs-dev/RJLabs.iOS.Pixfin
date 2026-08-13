@@ -144,9 +144,18 @@ struct QuickStatPillsView: View {
             // measures the gaps between.
             HStack(alignment: .top, spacing: pillSpacing) {
                 if let hydrationCount, let onHydrationTap {
+                    // Caption is "Today", not "Water": this pill counts TODAY's logs while the
+                    // bar below it counts the tank's, and labelling both "Water" left two
+                    // different water numbers on one screen with the same name. The drop icon
+                    // already says water, so the caption is free to say WHICH number.
+                    //
+                    // VoiceOver gets the fuller string instead, for the same reason the sound
+                    // toggle does: the icon carries half the meaning on screen and none of it
+                    // aloud, so a spoken "Today, 2" would drop the water entirely.
                     pill(
                         count: hydrationCount.formatted(),
                         labelKey: "Tank.Pill.Water",
+                        accessibilityLabelKey: "Tank.Pill.WaterAccessibility",
                         accessibilityID: AccessibilityID.Tank.todaysHydration,
                         icon: "drop.fill",
                         tint: .blue,

@@ -181,6 +181,45 @@ public enum UITestLaunchValue: String {
     /// `AppDependencies` can't import `SharedUI`) to arm the live step ramp for the `steps` shot.
     case videoShot = "uitest-video-shot"
 
+    /// Which tank in the user's lifetime this is (1, 2, 3+), defaulting to 1.
+    ///
+    /// Exists for VARIETY across the showcase beats. Every one of them seeded tank #1, so five
+    /// consecutive shots all read "20,000 / 40,000" on the steps bar and "x / 15" on the water
+    /// bar — the same two numbers, five times, which makes the run look like one screenshot
+    /// recoloured. The ordinal is what the difficulty ramp keys off, so moving it is also the
+    /// only honest way to show the app's real range.
+    ///
+    /// It moves BOTH budgets, and that is the catch worth knowing before setting it: the steps
+    /// target goes 40k / 50k / 60k and the water target goes 15 / 23 / 30 together. A beat aimed
+    /// at a specific stage crossing via `videoWaterLogs` therefore has to be re-aimed whenever
+    /// this changes, because the segment thresholds move with the budget.
+    case videoTankOrdinal = "uitest-video-tank-ordinal"
+
+    /// Steps to seed for the tank, overriding the shot's default.
+    ///
+    /// Also variety: the default was half the tank-#1 target, so every showcase beat sat at a
+    /// tidy 50%. Real tanks are not at half. Keep it clear of the target on any beat whose water
+    /// bar fills, though — both bars full is the completion AND-gate, and tripping it mid-shot
+    /// swaps the tank for the celebration screen and ends the take.
+    case videoSteps = "uitest-video-steps"
+
+    /// How many of the seeded water logs land on TODAY, which is what the Water pill counts.
+    ///
+    /// The seed spreads its logs evenly across the tank's life, and a tank several days old puts
+    /// almost none of them inside today — so every showcase beat showed the same empty pill. This
+    /// re-times that many of them into today without changing the total, so the pill varies while
+    /// the bar underneath it stays exactly where the beat needs it.
+    ///
+    /// Absent, the logs keep the plain even spread.
+    case videoTodayWater = "uitest-video-today-water"
+
+    /// Lifetime days-active count behind that pill, defaulting to 12.
+    ///
+    /// Also variety, and worth keeping plausible against the tank ordinal: somebody on their third
+    /// tank has been at this for weeks, somebody on their first has not. Keep it at or above the
+    /// tank's own day counter, or the pill claims fewer active days than the tank has existed.
+    case videoDaysActive = "uitest-video-days-active"
+
     /// The `-<key> <value>` pair to append to `XCUIApplication.launchArguments` (test side).
     public func launchArguments(_ value: String) -> [String] { ["-\(rawValue)", value] }
 
@@ -254,7 +293,14 @@ public enum VideoShot: String, CaseIterable, Sendable {
     ///
     /// `species` appends the `videoSpecies` override — required for the five showcase beats and
     /// the clownfish completion, omitted for the goldfish opener and the screen shots.
-    public func schemeArgumentLines(species: String? = nil, waterLogs: Int? = nil) -> [String] {
+    public func schemeArgumentLines(
+        species: String? = nil,
+        waterLogs: Int? = nil,
+        tankOrdinal: Int? = nil,
+        steps: Int? = nil,
+        todayWater: Int? = nil,
+        daysActive: Int? = nil
+    ) -> [String] {
         // `-uitest-premium-entitlement` is NOT optional: without it the launch StoreKit reconcile
         // overwrites the seeded entitlement and the footage shows locked stats cards, the free
         // 3-creature gallery cap and locked encyclopedia sections — the paywall, not the product.
@@ -263,6 +309,10 @@ public enum VideoShot: String, CaseIterable, Sendable {
                      "-uitest-video-shot \(rawValue)"]
         if let species { lines.append("-uitest-video-species \(species)") }
         if let waterLogs { lines.append("-uitest-video-water-logs \(waterLogs)") }
+        if let tankOrdinal { lines.append("-uitest-video-tank-ordinal \(tankOrdinal)") }
+        if let steps { lines.append("-uitest-video-steps \(steps)") }
+        if let todayWater { lines.append("-uitest-video-today-water \(todayWater)") }
+        if let daysActive { lines.append("-uitest-video-days-active \(daysActive)") }
         switch self {
         case .gallery, .encyclopedia: lines.append("-uitest-screenshot-gallery YES")
         case .stats:                  lines.append("-uitest-screenshot-stats YES")

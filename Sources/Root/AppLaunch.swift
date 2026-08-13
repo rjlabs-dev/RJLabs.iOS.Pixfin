@@ -340,7 +340,13 @@ public enum AppLaunch {
     /// stage-up on camera.
     ///
     /// Parameterized by launch VALUES rather than a flag per shot: `videoShot` picks the setup,
-    /// `videoSpecies` picks the star, and `videoWaterLogs` aims the tap at a specific crossing.
+    /// `videoSpecies` picks the star, `videoWaterLogs` aims the tap at a specific crossing, and
+    /// `videoTankOrdinal` + `videoSteps` place the tank somewhere real on the difficulty ramp
+    /// instead of every beat sitting at tank #1, half-walked.
+    ///
+    /// Note the ordinal moves BOTH budgets together (steps 40k/50k/60k, water 15/23/30), so a
+    /// beat aimed by `videoWaterLogs` has to be re-aimed alongside it — the segment thresholds
+    /// are a fraction of the water budget, so they shift when it does.
     /// `Species.theme` resolves the biome and therefore the journey, so one species id drives the
     /// whole scene. Runs only under `uiTestRun`, after the clean-slate reset.
     private static func seedVideoStateIfRequested() {
@@ -378,23 +384,28 @@ public enum AppLaunch {
         guard let species = BundledSpeciesRepository().species(id: speciesID) else { return }
         let journey = BundledJourneyRepository().defaultJourney(for: species.theme)
 
-        // Tank #1's water budget. Hardcoded to match every other seed in this file rather than
-        // pulling `Progression` into `Root` for one DEBUG constant — keep in step with
-        // `ProgressionBudgets.waterLogsBudget(forTankOrdinal: 1)`.
-        let waterBudget = 15
-        let stepsTerminal = 40_000
-        let stepsPartial = 20_000
+        // Which tank in the user's lifetime this is. Drives BOTH budgets off the difficulty ramp,
+        // so the showcase beats can each sit at a different point in it instead of all reading the
+        // same two numbers.
+        let ordinal = min(max(UITestLaunchValue.videoTankOrdinal.stringValue.flatMap(Int.init) ?? 1, 1), 3)
+
+        // The ramp, hardcoded to match every other seed in this file rather than pulling
+        // `Progression` into `Root` for two DEBUG constants — keep in step with
+        // `ProgressionBudgets.waterLogsBudget(forTankOrdinal:)` and `stepsBudget(forTankOrdinal:)`.
+        let waterBudget = [1: 15, 2: 23, 3: 30][ordinal] ?? 15
+        let stepsTerminal = [1: 40_000, 2: 50_000, 3: 60_000][ordinal] ?? 40_000
+        let stepsPartial = stepsTerminal / 2
 
         // Pre-seeded logs decide where in its ladder the creature starts, and the step count
         // decides whether the AND-gate can trip. Only `completion` seeds terminal steps, so every
         // other shot can log water freely without a completion screen cutting the take short.
         let defaultLogs: Int
-        let seededSteps: Int
+        let defaultSteps: Int
         switch shot {
-        case .ladder:      defaultLogs = 2;               seededSteps = stepsPartial  // still stage 1; 13 taps walk the ladder
-        case .waterMorph:  defaultLogs = waterBudget - 1; seededSteps = stepsPartial  // one tap → terminal stage
-        case .completion:  defaultLogs = waterBudget - 1; seededSteps = stepsTerminal // one tap → AND-gate → bloom
-        case .gallery, .encyclopedia, .stats: return                                  // handled by the guard above
+        case .ladder:      defaultLogs = 3;               defaultSteps = stepsPartial  // still stage 1; 12 taps walk the ladder, first morph on tap 1
+        case .waterMorph:  defaultLogs = waterBudget - 1; defaultSteps = stepsPartial  // one tap → terminal stage
+        case .completion:  defaultLogs = waterBudget - 1; defaultSteps = stepsTerminal // one tap → AND-gate → bloom
+        case .gallery, .encyclopedia, .stats: return                                   // handled by the guard above
         }
 
         // `videoWaterLogs` aims the tap at a specific crossing when the shot's default one isn't
@@ -405,6 +416,15 @@ public enum AppLaunch {
             waterBudget
         )
 
+        // `videoSteps` overrides the shot's default so the beats do not all sit at a tidy half.
+        // Clamped to the target: seeding past it would fill the steps bar, and on a beat whose
+        // water bar also fills that trips the completion AND-gate and swaps the tank for the
+        // celebration screen mid-take.
+        let seededSteps = min(
+            max(UITestLaunchValue.videoSteps.stringValue.flatMap(Int.init) ?? defaultSteps, 0),
+            stepsTerminal
+        )
+
         // Back-dated so the day counter reads "Day 5" and, for `completion`, the celebration archives
         // a believable "5 days" — the spec's target pace for a first tank. `daysToComplete` is the
         // day counter (calendar-day delta + 1) read at the moment of completion, so a tank started
@@ -413,7 +433,7 @@ public enum AppLaunch {
         let tank = Tank(
             startedAt: startedAt,
             tankStartStepsSnapshot: 0,
-            tankOrdinal: 1,
+            tankOrdinal: ordinal,
             companionSpecies: species,
             journeyID: journey.id,
             waterSegmentsPerBar: max(1, species.stageCount - 1),
@@ -427,20 +447,43 @@ public enum AppLaunch {
         )
         Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
 
-        // Deliberately NOT 1. Completing a tank fires `SKStoreReviewController.requestReview()`
+        // Deliberately never 1. Completing a tank fires `SKStoreReviewController.requestReview()`
         // when `lifetimeTanksStarted == 1` AND at least 3 days are active — so with the active
-        // days seeded below, the `completion` bit would pop the App Store rating dialog straight over
-        // the completion bloom and ruin the take. The tank's OWN ordinal stays 1, so the 15-log /
-        // 40k-step budgets are untouched; only this lifetime counter moves.
-        Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 2 }
+        // days seeded below, the `completion` shot would pop the App Store rating dialog straight
+        // over the completion bloom and ruin the take. Kept at or above the tank's own ordinal
+        // too, since you cannot be on your third tank having started two.
+        Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = max(2, ordinal) }
 
         // Spread across the tank's life (all at/after `startedAt`, so the per-tank bar counts
         // every one) rather than stacked on the final day, which would skew the archived
         // per-day effort breakdown the gallery entry shows.
+        //
+        // `videoTodayWater` splits that spread in two so the Water pill has something to show:
+        // the pill counts only logs made TODAY, and an even spread across a five-day tank puts
+        // almost none there, so every showcase beat rendered the same empty pill. The requested
+        // number is placed inside today and the remainder across the days before it, which leaves
+        // the per-tank TOTAL — and therefore the water bar the beat is aimed at — untouched.
         let span = now.timeIntervalSince(startedAt)
+        let startOfToday = cal.startOfDay(for: now)
+        let todayLogs = UITestLaunchValue.videoTodayWater.stringValue
+            .flatMap(Int.init)
+            .map { min(max($0, 0), seededLogs) }
         Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog).withLock {
-            $0 = (0..<seededLogs).map {
-                HydrationEntry(loggedAt: startedAt.addingTimeInterval(span * Double($0) / Double(max(1, seededLogs))))
+            guard let todayLogs else {
+                $0 = (0..<seededLogs).map {
+                    HydrationEntry(loggedAt: startedAt.addingTimeInterval(span * Double($0) / Double(max(1, seededLogs))))
+                }
+                return
+            }
+            let earlierLogs = seededLogs - todayLogs
+            let earlierSpan = max(0, startOfToday.timeIntervalSince(startedAt))
+            // Floored so a run early in the day still spreads its logs over a real interval
+            // rather than stacking them on the same instant.
+            let todaySpan = max(3_600, now.timeIntervalSince(startOfToday))
+            $0 = (0..<earlierLogs).map {
+                HydrationEntry(loggedAt: startedAt.addingTimeInterval(earlierSpan * Double($0) / Double(max(1, earlierLogs))))
+            } + (0..<todayLogs).map {
+                HydrationEntry(loggedAt: startOfToday.addingTimeInterval(todaySpan * Double($0) / Double(max(1, todayLogs))))
             }
         }
 
@@ -452,8 +495,11 @@ public enum AppLaunch {
 
         // Comfortably more than the tank's 5-day life, so the "Days active" pill reads a real
         // number instead of the 1 the launch reset leaves behind, and stays consistent with the
-        // celebration's "days to complete".
-        let days = Set((0..<12).compactMap {
+        // celebration's "days to complete". `videoDaysActive` varies it per beat — a flat 12
+        // across every shot is the same tell as a flat step count, and it should track the tank
+        // ordinal anyway, since somebody on their third tank has been at this for weeks.
+        let activeDays = max(UITestLaunchValue.videoDaysActive.stringValue.flatMap(Int.init) ?? 12, 1)
+        let days = Set((0..<activeDays).compactMap {
             cal.date(byAdding: .day, value: -$0, to: now).map { DayKey($0, calendar: cal) }
         })
         Shared<Set<DayKey>>(wrappedValue: [], .daysActive).withLock { $0 = days }
