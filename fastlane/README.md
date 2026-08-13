@@ -39,14 +39,6 @@ Capture App Store screenshots (iPhone 6.9" + iPad 13", en-US) from the Screensho
 
 Render the marketing card carousel (day 1 → mature → roster, both aspects) into marketing/cards/
 
-### ios clips
-
-```sh
-[bundle exec] fastlane ios clips
-```
-
-Record marketing video clips (scripted screen-recordings from VideoUITests) into marketing/clips/
-
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.
