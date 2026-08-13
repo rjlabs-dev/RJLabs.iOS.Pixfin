@@ -146,15 +146,27 @@ class PixfinUITestCase: XCTestCase {
 
     /// Switches `TabView` tabs. Prefers the type-safe `id` (`AccessibilityID.Tab.*`) tagged on the
     /// `.tabItem`, but SwiftUI doesn't reliably propagate a tab item's `accessibilityIdentifier`
-    /// onto the underlying tab-bar button across iOS versions — so this falls back to the tab's
-    /// visible `label` (en-US, the only launch localization) when the id doesn't surface. This is
-    /// the one chokepoint for that uncertainty.
-    func openTab(_ id: String, label: String, timeout: TimeInterval = 5,
+    /// onto the underlying tab-bar button across iOS versions — so this needs a fallback, and this
+    /// is the one chokepoint for that uncertainty.
+    ///
+    /// `fallbackIndex` is the **locale-independent** fallback (tab bar order: 0 Tank, 1 Gallery,
+    /// 2 Settings) and is tried first when supplied. Pass it from any run that isn't in English:
+    /// the `label` fallback below matches the tab's *visible* title, so it silently stops working
+    /// the moment the app is launched with `-AppleLanguages` — which is exactly what the marketing
+    /// video capture does for its six non-English locales.
+    func openTab(_ id: String, label: String, fallbackIndex: Int? = nil, timeout: TimeInterval = 5,
                  file: StaticString = #filePath, line: UInt = #line) {
         let byId = element(id)
         if byId.waitForExistence(timeout: 2) {
             scrollIntoView(byId)
             byId.tap()
+            return
+        }
+        if let fallbackIndex {
+            let byIndex = app.tabBars.buttons.element(boundBy: fallbackIndex)
+            XCTAssertTrue(byIndex.waitForExistence(timeout: timeout),
+                          "tab '\(id)' not found at index \(fallbackIndex)", file: file, line: line)
+            byIndex.tap()
             return
         }
         let byLabel = app.tabBars.buttons[label]

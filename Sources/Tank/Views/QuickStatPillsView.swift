@@ -86,16 +86,44 @@ struct QuickStatPillsView: View {
     // count-less pills come out round — see `pillHeight`.
     private let pillVerticalPadding: CGFloat = 8
 
+    // Horizontal inset around the capsule's content, and the icon-to-count gap.
+    // Named rather than inline because `capsuleWidth` computes against them — an
+    // inline literal here and a different one there is how the count ends up
+    // clipped by a few points.
+    private let pillHorizontalPadding: CGFloat = 8
+    private let pillIconSpacing: CGFloat = 6
+
     // Every capsule is exactly this tall, and a count-less one is exactly this
     // *wide* too — a `Capsule` at equal width and height is a circle, which is
     // what the Sound and Share pills are.
     private var pillHeight: CGFloat { pillContentHeight + 2 * pillVerticalPadding }
 
-    // Width of a capsule that carries a count (Water, Days active). Sized to hold
-    // the widest such content — the calendar icon beside a two-digit day count —
-    // without shrinking it; a longer count scales down inside the capsule rather
-    // than widening it, which would put the gaps out of true.
+    // BASE width of a capsule that carries a count (Water, Days active) — a floor,
+    // not a cap. It holds the calendar icon beside a two-digit day count; a longer
+    // count widens the capsule rather than shrinking to fit, because a day counter
+    // is open-ended and "132" rendered as "1…" is worse than a wider pill.
+    //
+    // Widening is safe for the row's rhythm even though an earlier version's
+    // variable widths were not: that version equalized pills in a custom Layout
+    // and centred each capsule in its cell, so a wider capsule came back as slack
+    // in the gaps. The row is a plain HStack now (see `body`), so two capsules sit
+    // `pillSpacing` apart whatever their widths.
     @ScaledMetric(relativeTo: .subheadline) private var pillWidth: CGFloat = 62
+
+    // Pinned width for the capsule's icon, so the count's share of the capsule
+    // doesn't depend on which symbol sits beside it. Without this the pill's own
+    // geometry leaked from the symbol: `calendar` measures 20pt against
+    // `drop.fill`'s 14pt at this size, so the Days pill silently gave its count
+    // 6pt less than the Water pill and truncated first. 20pt is the widest icon
+    // used on a count pill; `.frame` centres rather than clips, so a wider glyph
+    // on some future pill just draws into the padding.
+    @ScaledMetric(relativeTo: .subheadline) private var pillIconWidth: CGFloat = 20
+
+    // Advance of one digit in the count's font. The count is monospacedDigit, so
+    // its width is exactly predictable from its length — which is what lets the
+    // capsule size itself up front, in the same pinned-width style as everything
+    // else here, instead of negotiating with the layout system at render time.
+    @ScaledMetric(relativeTo: .subheadline) private var pillDigitWidth: CGFloat = 10
 
     // Gap between neighbouring pills. Constant — the row never trades it away
     // for width. Anything that doesn't fit is the caller's problem to solve by
@@ -188,7 +216,12 @@ struct QuickStatPillsView: View {
         // is a circle. The pill takes its capsule's width exactly, which is what
         // keeps the row's spacing honest: pills sit `pillSpacing` apart, so their
         // *capsules* do too, whichever shape each one is.
-        let capsuleWidth = count == nil ? pillHeight : pillWidth
+        // Grouping separators are narrower than digits in a monospaced face, so
+        // measuring every character at a digit's advance errs wide — which is the
+        // right direction to err.
+        let countWidth = CGFloat(count?.count ?? 0) * pillDigitWidth
+        let contentWidth = 2 * pillHorizontalPadding + pillIconWidth + pillIconSpacing + countWidth
+        let capsuleWidth = count == nil ? pillHeight : max(pillWidth, contentWidth)
         // The caption may be wider than the capsule it labels — "Sound off" under
         // a circle — so it gets its own width and overhangs, rather than widening
         // the pill and pushing the capsules apart. Half a gap on each side is the
@@ -197,10 +230,13 @@ struct QuickStatPillsView: View {
 
         return Button(action: onTap) {
             VStack(spacing: 4) {
-                HStack(spacing: 6) {
+                HStack(spacing: pillIconSpacing) {
                     Image(systemName: icon)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(tint)
+                        // Pinned so the count's budget is the same on every pill,
+                        // whatever symbol this is.
+                        .frame(width: pillIconWidth)
                     // Stat pills carry a count; the Share action pill is
                     // icon-only (no number), just a glass capsule + caption.
                     if let count {
@@ -210,12 +246,15 @@ struct QuickStatPillsView: View {
                             // opaque fallback (Reduce Transparency / snapshots).
                             .sceneOverlayForegroundStyle()
                             .lineLimit(1)
-                            // Three digits still fit the uniform capsule.
+                            // Backstop only — the capsule is now sized to fit this
+                            // count exactly, so this should never engage. It stays
+                            // because a wrong-by-a-few-points estimate degrading to
+                            // slightly small text beats it degrading to "1…".
                             .minimumScaleFactor(0.7)
                     }
                 }
                 .frame(height: pillContentHeight)
-                .padding(.horizontal, 8)
+                .padding(.horizontal, pillHorizontalPadding)
                 .padding(.vertical, pillVerticalPadding)
                 // An exact width, never a floor. A floor looks equivalent and
                 // isn't: the two-digit day count outgrows it, so that capsule

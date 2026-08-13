@@ -460,7 +460,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ – %@"
+            "value" : "%@～%@"
           }
         },
         "pt" : {
@@ -472,13 +472,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ – %@"
+            "value" : "%@至%@"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ – %@"
+            "value" : "%@至%@"
           }
         }
       }

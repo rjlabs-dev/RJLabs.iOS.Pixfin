@@ -46,8 +46,11 @@ public struct CreatureNamingFeature {
             // species default, so the frame reads as a personalized creature. The naming
             // ScrollView has no scroll-to-dismiss, so typing the name in the UI test would leave
             // the keyboard covering the Confirm CTA — prefilling here (under the same flag that
-            // already suppresses auto-focus) keeps the frame clean and deterministic. Only ever
-            // set during that single scripted screenshot run.
+            // already suppresses auto-focus) keeps the frame clean and deterministic.
+            //
+            // Screenshot capture only. The marketing video used to walk this same flow and needed
+            // a different name here, but its new-tank beat was cut — the video now opens on a
+            // creature mid-growth, so nothing in it reaches this screen.
             if UITestLaunchArgument.screenshotMeet.isEnabled {
                 self.creatureName = "Azure"
             }

@@ -158,7 +158,7 @@ platform :ios do
 
   desc "Render the marketing card carousel (day 1 → mature → roster, both aspects) into marketing/cards/"
   lane :cards do |options|
-    # Unlike `screenshots` and `clips`, this drives NO simulator UI. A share card is a pure
+    # Unlike `screenshots`, this drives NO simulator UI. A share card is a pure
     # SwiftUI view over a value and is never on screen — it goes straight from ImageRenderer into
     # the share sheet — so the export lives next to the card, in SharedUITests, and this lane just
     # runs that one test.
@@ -261,79 +261,6 @@ platform :ios do
     rendered = species_ids.sum { |id| Dir[File.join(out_dir, id, "*.png")].length }
     UI.success("🖼  #{rendered} cards across #{species_ids.length} species in #{out_dir}")
   end
-
-  desc "Record marketing video clips (scripted screen-recordings from VideoUITests) into marketing/clips/"
-  lane :clips do |options|
-    # XCUITest can't record video itself, so this lane wraps each VideoUITests "shot" with
-    # `xcrun simctl io … recordVideo`: it screen-records the simulator while a single, paced UI-test
-    # function drives the real app. The captured .mov is exactly what played on screen. Each shot
-    # seeds a deterministic state (a `videoGoldfishStageUp` / `screenshotHome` / `seedNearComplete`
-    # launch flag) so the footage is repeatable and clean — no fingers, no notifications, no random
-    # state. Output (gitignored) lands in marketing/clips/<shot>.mov; recorded audio is silent by
-    # design (ambient audio is suppressed under uiTestRun) — the music + SFX go on in the edit.
-    #
-    #   fastlane clips                       # record all shots
-    #   fastlane clips shot:stage-up         # record one shot
-    #   fastlane clips device:"iPhone 16 Pro"# record on a different simulator
-    device = options[:device] || "iPhone 16 Pro Max"
-
-    # Each shot is one VideoUITests function. Recorded one at a time so each lands as its own file
-    # to cut from.
-    all_shots = {
-      "hero-swim"        => "PixfinUITests/VideoUITests/testShotHeroSwim",
-      "stage-up"         => "PixfinUITests/VideoUITests/testShotStageUp",
-      "completion-bloom" => "PixfinUITests/VideoUITests/testShotCompletionBloom",
-    }
-    shots = options[:shot] ? all_shots.select { |name, _| name == options[:shot] } : all_shots
-    UI.user_error!("Unknown shot '#{options[:shot]}'. Known: #{all_shots.keys.join(', ')}") if shots.empty?
-
-    root = project_root(BUILD_NUMBER_XCCONFIG)
-    out_dir = File.join(root, "marketing", "clips")
-    FileUtils.mkdir_p(out_dir)
-
-    # Resolve ONE booted simulator UDID for the named device and use that id for BOTH recordVideo
-    # and the test destination — so recordVideo's `booted` shorthand can't record the wrong device
-    # when several sims are up. Warm-boots with the Simulator GUI attached (a cold iOS 26 sim's AX
-    # bridge can take >60s and XCUITest fails the "AX loaded" timeout without the GUI — same reason
-    # the screenshots lane warm-boots).
-    udid = booted_simulator_udid!(device)
-
-    # Build the UI-test bundle ONCE, then run each shot without rebuilding, sharing one derived-data
-    # dir — so per-shot overhead is just launch + run, not a full rebuild each time.
-    dd = File.join(root, "build", "clips-derived-data")
-    run_tests(
-      workspace: WORKSPACE, scheme: SCHEME, testplan: "UITests",
-      build_for_testing: true, derived_data_path: dd,
-      destination: "platform=iOS Simulator,id=#{udid}",
-      number_of_retries: 0
-    )
-
-    shots.each do |name, test_id|
-      out = File.join(out_dir, "#{name}.mov")
-      FileUtils.rm_f(out)
-      UI.message("🎬 Recording #{name} → #{out}")
-
-      # Start the screen recording in the background. IMPORTANT: recordVideo finalizes the .mov on
-      # SIGINT (writes the moov atom) — a SIGKILL/SIGTERM would leave a corrupt file — so we INT it
-      # and wait for it to exit below.
-      rec_pid = spawn("xcrun", "simctl", "io", udid, "recordVideo", "--codec", "h264", "--force", out)
-
-      begin
-        run_tests(
-          workspace: WORKSPACE, scheme: SCHEME, testplan: "UITests",
-          test_without_building: true, derived_data_path: dd,
-          destination: "platform=iOS Simulator,id=#{udid}",
-          only_testing: [test_id], number_of_retries: 0
-        )
-      ensure
-        Process.kill("INT", rec_pid)
-        Process.wait(rec_pid)
-      end
-      UI.success("Saved #{out}")
-    end
-
-    UI.success("🎞  Clips in #{out_dir}")
-  end
 end
 
 # Resolve the UDID of the simulator named `device` (assuming one install, like the Snapfile), boot
@@ -345,9 +272,6 @@ end
 # for a plain unit-test run, and no GUI is required when nothing drives the UI. Returns the named
 # device when one is given (or found), otherwise the first available iPhone, so a lane that genuinely
 # doesn't care which simulator it lands on can't be broken by a runtime/device-name change.
-#
-# Distinct from `booted_simulator_udid!` below, which additionally warm-boots WITH the Simulator GUI
-# because XCUITest's accessibility bridge needs it.
 def simulator_udid!(device = nil)
   devices = `xcrun simctl list devices available`.lines
   line =
@@ -364,21 +288,6 @@ def simulator_udid!(device = nil)
   udid
 end
 
-def booted_simulator_udid!(device)
-  line = `xcrun simctl list devices available`.lines.find do |l|
-    l =~ /^\s*#{Regexp.escape(device)} \([0-9A-Fa-f-]+\)/
-  end
-  UI.user_error!("No available simulator named '#{device}'. Check `xcrun simctl list devices available`.") unless line
-  udid = line[/\(([0-9A-Fa-f-]+)\)/, 1]
-
-  UI.message("Booting #{device} (#{udid}) with the Simulator GUI…")
-  sh("open -a Simulator")                              # GUI attached so the AX bridge fully loads
-  sh("xcrun simctl boot #{udid} 2>/dev/null || true") # no-op if already booted
-  sh("xcrun simctl bootstatus #{udid}")               # block until fully booted
-  sleep(8)                                            # let the accessibility daemons settle
-  udid
-end
-
 # Absolute path to the project root. fastlane executes lanes with the working
 # directory set to the `fastlane/` folder, so the root is its parent; fall back
 # to the CWD if the layout ever differs.
@@ -392,7 +301,9 @@ end
 # directory (any path inside the repo works), so no project_root dance needed.
 def recent_commits_changelog(count)
   subjects = `git log -#{count} --pretty=format:%s`.strip
-  subjects.split("\n").map { |line| "- #{line}" }.join("\n")
+  subjects.split("
+").map { |line| "- #{line}" }.join("
+")
 end
 
 # Set the build's "What to Test" (the TestFlight beta build localization's

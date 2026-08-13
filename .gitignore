@@ -78,7 +78,18 @@ fastlane/test_output
 # App Store screenshot studio — vendored Next.js editor (ParthJadhav/app-store-screenshots), local-only
 /tools/screenshots-studio/
 
-# AI-generated marketing clips (fal renders) — large binaries, local-only
-marketing/clips/
+# Marketing clips — recordings and renders are large binaries and stay local-only, but the
+# tooling that produces them is tracked. Note the trailing `**`:
+# ignoring `marketing/clips/` outright would make the negations below impossible, because git
+# cannot re-include a path whose parent directory is itself excluded.
+marketing/clips/**
+!marketing/clips/src/
+!marketing/clips/src/**
+marketing/clips/src/__pycache__/
+# Re-exclude what the negation above accidentally re-included. A negation overrides the earlier
+# patterns it undoes, so `!marketing/clips/src/**` brings `.DS_Store` back into view despite the
+# blanket rule at the top of this file — it has to be excluded again here, inside the negated
+# tree, rather than relying on that rule.
+marketing/clips/src/**/.DS_Store
 # Rendered marketing card carousel (`fastlane cards`) — regenerable from fixtures
 marketing/cards/

@@ -415,21 +415,10 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// `(to - from) / 1 day` exactly, mirroring the live impl's contract.
     public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
         let calendar = Calendar.current
-        // App Store screenshot mode (raw key mirrors `UITestLaunchArgument.screenshotStats` —
-        // this target can't import SharedUI): return a believable varied daily series so the
-        // weekly steps chart renders full bars (the normal mock fills only today's bar).
+        // App Store screenshot / marketing-video mode (raw key mirrors
+        // `UITestLaunchArgument.screenshotStats` — this target can't import SharedUI).
         if UserDefaults.standard.bool(forKey: "uitest-screenshot-stats") {
-            let template = [8_300, 11_200, 6_900, 10_400, 9_600, 7_800, 12_100]
-            var out: [DayCount] = []
-            var cursor = from
-            var index = 0
-            while cursor < to {
-                out.append(DayCount(day: DayKey(cursor, calendar: calendar), count: template[index % template.count]))
-                guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
-                cursor = next
-                index += 1
-            }
-            return out
+            return Self.statsStepsSeries(from: from, to: to, calendar: calendar)
         }
         // Deny flag zeroes the series too (see `cumulativeSteps`).
         let total = UserDefaults.standard.bool(forKey: "uitest-deny-permissions")
@@ -473,12 +462,73 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         return averages
     }
 
+    /// Yields the seeded count once and finishes.
+    ///
+    /// This used to branch on a `steps-journey` marketing-video shot, holding the stream open and
+    /// ramping the count to the tank-#1 terminal so the steps bar filled on camera. That shot was
+    /// cut when the promoter video was re-ordered to open on the growth ladder, leaving a branch
+    /// that could never be taken; it is in git history if a walking beat ever returns.
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
         let current = Self.steps.withLock { $0 }
         return AsyncStream { continuation in
             continuation.yield(current)
             continuation.finish()
         }
+    }
+
+    /// Deterministic ~13-month daily step history for the stats fixtures.
+    ///
+    /// The previous version cycled one 7-value template across whatever window it was handed. That
+    /// was fine for the weekly chart, but the premium personal-bests card asks for a **ten-year**
+    /// window, so every record became a tie between hundreds of identical days — and `max(by:)`
+    /// keeps the first match, which put "best day" in 2016 and "best month" in 2019. The
+    /// template's ≥10k days also sat at indices 1/3/6, never adjacent, so the longest streak was
+    /// mathematically always 1 day. Next to the water card's real 345-day streak it read as broken
+    /// software, on the App Store stats screenshot and in the marketing video's stats bit alike.
+    ///
+    /// So the series is now shaped deliberately:
+    /// - the trailing week is pinned to the original template, so the weekly chart and the
+    ///   06_Stats capture render exactly as they always have;
+    /// - one unmistakable peak gives "best day" and "best week" a unique, recent answer;
+    /// - twelve consecutive goal-hitting days give "longest streak" something real to report;
+    /// - everything older varies deterministically, crossing the 10k goal often enough to look
+    ///   lived-in without ever rivalling the seeded streak;
+    /// - nothing at all is returned before the window. A real history is finite, and that empty
+    ///   prefix is what keeps every record inside the last year however far back the caller asks.
+    static func statsStepsSeries(from: Date, to: Date, calendar: Calendar) -> [DayCount] {
+        let todayStart = calendar.startOfDay(for: Date())
+        let historyDays = 400                                    // comfortably past the 12-month card
+        let recentWeek = [8_300, 11_200, 6_900, 10_400, 9_600, 7_800, 12_100]   // oldest → newest
+        let peakDaysAgo = 45
+        let peakSteps = 21_400
+        let streakDaysAgo = 30...41                              // twelve in a row, all over goal
+
+        guard let historyStart = calendar.date(byAdding: .day, value: -historyDays, to: todayStart)
+        else { return [] }
+
+        var out: [DayCount] = []
+        var cursor = max(from, historyStart)
+        while cursor < to {
+            let daysAgo = calendar.dateComponents(
+                [.day], from: calendar.startOfDay(for: cursor), to: todayStart
+            ).day ?? 0
+
+            let steps: Int
+            if daysAgo < recentWeek.count {
+                steps = recentWeek[recentWeek.count - 1 - daysAgo]
+            } else if daysAgo == peakDaysAgo {
+                steps = peakSteps
+            } else if streakDaysAgo.contains(daysAgo) {
+                steps = 10_200 + (daysAgo % 7) * 600              // 10,200 … 13,800
+            } else {
+                steps = 5_400 + (daysAgo * 4_637) % 6_200         // ~5,400 … 11,600
+            }
+
+            out.append(DayCount(day: DayKey(cursor, calendar: calendar), count: steps))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+            cursor = next
+        }
+        return out
     }
 }
 

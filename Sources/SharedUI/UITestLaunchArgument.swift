@@ -142,28 +142,188 @@ public enum UITestLaunchArgument: String {
 
     // MARK: - Marketing video capture (fastlane clips)
 
-    /// Seed a LIVE goldfish stage-up shot for `VideoUITests` + the fastlane `clips` lane: a
-    /// tank-#1 goldfish at 14 of its 15-log water budget (water bar one segment short of MATURE)
-    /// with PARTIAL steps (20k of the 40k tank-#1 budget). A single scripted quick-add water
-    /// crosses the final water segment, so the creature morphs to its mature form on camera —
-    /// while the AND-gate holds the tank open (steps not full), so no completion screen interrupts
-    /// the growth shot. Unlike the `screenshot*` seeds it does NOT freeze the pose (no
-    /// `screenshotPose`), so the goldfish keeps swimming through the morph. Read app-side in
-    /// `AppLaunch.seedVideoStateIfRequested`; passed test-side by `VideoUITests.testShotStageUp`.
-    case videoGoldfishStageUp = "uitest-video-goldfish-stage-up"
-
-    /// Seed a LIVE goldfish completion-bloom shot for `VideoUITests` + the `clips` lane: a tank-#1
-    /// goldfish at 14 of its 15-log water budget WITH steps already terminal (40k of 40k), so a
-    /// single scripted quick-add water trips the AND-gate — the completion bloom plays over the
-    /// scene and the tank archives on camera. A brand-consistent (goldfish "Goldie", sound toggle
-    /// lit) sibling to the functional `seedNearCompleteTank` seed, kept separate so the completion
-    /// e2e's seed stays untouched. Read app-side in `AppLaunch.seedVideoStateIfRequested`; passed
-    /// test-side by `VideoUITests.testShotCompletionBloom`.
-    case videoCompletionBloom = "uitest-video-completion-bloom"
+    // The marketing-video seeds are NOT here — they carry a value (which species, which shot)
+    // rather than mere presence, so they live in `UITestLaunchValue` below.
 
     /// The `-<key> YES` pair to append to `XCUIApplication.launchArguments` (test side).
     public var launchArguments: [String] { ["-\(rawValue)", "YES"] }
 
     /// Whether this flag was set for the current process (app side, DEBUG).
     public var isEnabled: Bool { UserDefaults.standard.bool(forKey: rawValue) }
+}
+
+/// Launch arguments that carry a **value** rather than mere presence — the same
+/// `NSArgumentDomain` mechanism as `UITestLaunchArgument`, just read as a string instead of a
+/// Bool (`-uitest-video-species octopus` rather than `-uitest-video-shot YES`).
+///
+/// Only the marketing-video capture needs this so far. One parameterized shot recorded once per
+/// species beats fourteen near-identical flags, and `Species.theme` means the species id alone
+/// resolves the theme, the journey and the growth-stage count.
+public enum UITestLaunchValue: String {
+
+    /// Which species stars in the shot (a `Species.id`, e.g. `octopus`, `snowflake-moray`).
+    /// Defaults to `goldfish` app-side when absent.
+    case videoSpecies = "uitest-video-species"
+
+    /// Overrides how many water logs a creature beat is seeded with, so a shot can be aimed at a
+    /// specific stage transition instead of the shot's default.
+    ///
+    /// `waterMorph` normally seeds `budget − 1`, which makes one tap trigger the creature's FINAL
+    /// morph. That is the right default — it works for any species regardless of stage count — but
+    /// the last transition isn't always the most legible one. A jellyfish's sub-adult medusa and
+    /// medusa look much alike, while young medusa → sub-adult medusa is a real change; seeding 11
+    /// puts the tap on that crossing instead (segments cross at logs 3/6/9/12/15 for its 5-segment
+    /// bar, so the 12th log is the one that matters).
+    case videoWaterLogs = "uitest-video-water-logs"
+
+    /// Which `VideoShot` to set up. Its presence is what arms the video seeding at all — there
+    /// is no separate Bool flag. Also read by `MockHealthKitService` (via this raw key, since
+    /// `AppDependencies` can't import `SharedUI`) to arm the live step ramp for the `steps` shot.
+    case videoShot = "uitest-video-shot"
+
+    /// The `-<key> <value>` pair to append to `XCUIApplication.launchArguments` (test side).
+    public func launchArguments(_ value: String) -> [String] { ["-\(rawValue)", value] }
+
+    /// The value set for the current process, or `nil` (app side, DEBUG).
+    public var stringValue: String? { UserDefaults.standard.string(forKey: rawValue) }
+}
+
+/// The shots the promoter journey video is cut from — one continuous ~35s walk through the app.
+///
+/// **A shot is not a beat.** Five of the video's ten beats are the same `waterMorph` shot with a
+/// different `videoSpecies`, so there is deliberately no `index` here: the running order lives in
+/// `montage.py`'s bit map and in the recorded filenames, which is the only place it can stay
+/// honest once one shot feeds several beats.
+///
+/// The split that matters is `seedsTank`: the shots that seat their own tank and hydration log,
+/// versus the ones taking their state from the proven `screenshot*` seeds, so the two seeding
+/// paths never fight over the same `@Shared` slices.
+public enum VideoShot: String, CaseIterable, Sendable {
+
+    /// The opener — one creature's whole life. Seeds 2 of the 15-log budget, which is still
+    /// stage 1 (the first segment doesn't cross until log 4), so tapping to 15 walks the complete
+    /// visible ladder: hatchling → fry → juvenile → sub-adult → mature.
+    case ladder
+
+    /// One water log crosses the final segment and the creature morphs. Feeds five beats, one per
+    /// showcase species — the variety run that answers "grows into what?" straight after the
+    /// opener. Seeds budget−1, so a single tap triggers the terminal morph for ANY species,
+    /// whether it has 3 stages or 7.
+    case waterMorph = "water-morph"
+
+    /// The payoff: one log trips the AND-gate, the bloom plays and the celebration card lands.
+    case completion
+
+    /// The creature roster, slow-scrolled — the collection.
+    case gallery
+
+    /// The species catalog, slow-scrolled.
+    case encyclopedia
+
+    /// The Stats sheet, opened and given a single long swipe. The closing beat: the only screen
+    /// that answers "does it actually track anything".
+    case stats
+
+    /// The creature's on-screen name for a given species, used by the seeded tanks so the
+    /// completion card reads as somebody's pet rather than a label.
+    ///
+    /// Only the species the video actually stars need an entry; anything else falls back to the
+    /// localized display name. "Sunny" matches the dev gallery roster's clownfish, so the creature
+    /// that completes in the payoff beat is the same one the gallery shows a beat later.
+    public static func creatureName(for speciesID: String) -> String? {
+        switch speciesID {
+        case "goldfish":  return "Goldie"
+        case "clownfish": return "Sunny"
+        default:          return nil
+        }
+    }
+
+    /// Whether the shot seats its own tank + hydration log. `false` for the ones whose state comes
+    /// from the paired `screenshot*` flag the test passes alongside.
+    public var seedsTank: Bool {
+        switch self {
+        case .ladder, .waterMorph, .completion:  return true
+        case .gallery, .encyclopedia, .stats:    return false
+        }
+    }
+
+    /// The full launch-argument block for capturing this shot BY HAND on a real device — paste it
+    /// as rows into Xcode → Edit Scheme → Run → Arguments → "Arguments Passed On Launch".
+    /// Recording on device rather than in the simulator is the point: the simulator drops frames
+    /// on exactly the animation-heavy moments this video is made of.
+    ///
+    /// `species` appends the `videoSpecies` override — required for the five showcase beats and
+    /// the clownfish completion, omitted for the goldfish opener and the screen shots.
+    public func schemeArgumentLines(species: String? = nil, waterLogs: Int? = nil) -> [String] {
+        // `-uitest-premium-entitlement` is NOT optional: without it the launch StoreKit reconcile
+        // overwrites the seeded entitlement and the footage shows locked stats cards, the free
+        // 3-creature gallery cap and locked encyclopedia sections — the paywall, not the product.
+        var lines = ["-uitest-run YES", "-uitest-complete-onboarding YES",
+                     "-uitest-premium-entitlement YES",
+                     "-uitest-video-shot \(rawValue)"]
+        if let species { lines.append("-uitest-video-species \(species)") }
+        if let waterLogs { lines.append("-uitest-video-water-logs \(waterLogs)") }
+        switch self {
+        case .gallery, .encyclopedia: lines.append("-uitest-screenshot-gallery YES")
+        case .stats:                  lines.append("-uitest-screenshot-stats YES")
+        default:                      break
+        }
+        return lines
+    }
+}
+
+/// The locales the promoter journey video is recorded in — one per shipping localization.
+///
+/// **Language and region are separate axes and both matter.** `-AppleLanguages` picks the
+/// String Catalog, but every number, date and weekday in the app comes from
+/// `Locale.autoupdatingCurrent`, which follows the *region*. Setting only the language would
+/// produce Japanese copy over US dates and US number grouping.
+///
+/// Both arguments land in `NSArgumentDomain` and are read by Foundation at launch, so a UI test —
+/// which drives the real app process — gets the whole locale, not just part of it. That is why
+/// video is the only surface that renders a locale completely correctly: snapshot tests can inject
+/// the *environment* locale per view, so their eagerly-resolved strings and formatted numbers stay
+/// in the process language, but here the process itself is the target locale.
+///
+/// The region for each language is chosen from where Pixfin actually sells, which is not always
+/// the obvious default — see `localeIdentifier`.
+public enum VideoLocale: String, CaseIterable, Sendable {
+
+    case english = "en"
+    case spanish = "es"
+    case french = "fr"
+    case portuguese = "pt"
+    case japanese = "ja"
+    case simplifiedChinese = "zh-Hans"
+    case traditionalChinese = "zh-Hant"
+
+    /// The `-AppleLanguages` value. Must be a plist ARRAY literal, hence the parentheses — a bare
+    /// `es` is parsed as a string and silently ignored.
+    public var languageArgumentValue: String { "(\(rawValue))" }
+
+    /// The `-AppleLocale` value: what drives number grouping, date order and the 12/24h clock.
+    ///
+    /// Two of these are deliberately not the obvious choice. **Simplified Chinese uses `zh_SG`,
+    /// not `zh_CN`** — China mainland is outside Pixfin's App Store availability, so Simplified
+    /// serves Singapore and Malaysia. **Portuguese uses `pt_BR`** because the bare `pt` catalog is
+    /// Brazilian by deliberate decision, not a neutral mid-Atlantic register. Traditional Chinese
+    /// takes Taiwan, the largest Chinese-reading market Pixfin can sell to.
+    public var localeIdentifier: String {
+        switch self {
+        case .english:            return "en_US"
+        case .spanish:            return "es_ES"
+        case .french:             return "fr_FR"
+        case .portuguese:         return "pt_BR"
+        case .japanese:           return "ja_JP"
+        case .simplifiedChinese:  return "zh_SG"
+        case .traditionalChinese: return "zh_TW"
+        }
+    }
+
+    /// The two launch arguments, ready to append to `XCUIApplication.launchArguments`. Also the
+    /// name of the locale's recording folder — `marketing/clips/<localeIdentifier>/1.mov` — so the
+    /// region stays visible in the path and in the assembled `pixfin-journey-<locale>.mp4`.
+    public var launchArguments: [String] {
+        ["-AppleLanguages", languageArgumentValue, "-AppleLocale", localeIdentifier]
+    }
 }
