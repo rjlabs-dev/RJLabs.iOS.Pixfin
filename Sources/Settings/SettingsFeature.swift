@@ -423,6 +423,16 @@ public struct SettingsFeature {
             case .languageRowTapped:
                 return [.track(.init(id: .settingsLanguageTapped))]
 
+            case .soundToggled:
+                // `enabled` is the state the tap RESULTS in, so it's the
+                // negation of what's read here: this closure runs ahead of the
+                // reducer that flips the flag, so `state.soundEnabled` is still
+                // the old value.
+                return [.track(.init(
+                    id: .settingsSoundToggled,
+                    properties: [.enabled: .bool(!state.soundEnabled)]
+                ))]
+
             case .replayOnboardingRowTapped:
                 return [.track(.init(id: .settingsReplayOnboardingTapped))]
 

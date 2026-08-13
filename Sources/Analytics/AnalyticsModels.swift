@@ -76,6 +76,7 @@ public enum AnalyticsEventId: String, Sendable {
     case settingsWidgetGuideTapped         = "settings_widget_guide_tapped"
     case settingsAppearanceChanged         = "settings_appearance_changed"
     case settingsLanguageTapped            = "settings_language_tapped"
+    case settingsSoundToggled              = "settings_sound_toggled"
     case settingsReplayOnboardingTapped    = "settings_replay_onboarding_tapped"
     case settingsPrivacyTapped             = "settings_privacy_tapped"
     case settingsTermsTapped               = "settings_terms_tapped"
@@ -114,6 +115,10 @@ public enum AnalyticsEventId: String, Sendable {
     case tankCreatureDoubleTapped          = "tank_creature_double_tapped"
     case tankCreatureLongPressed           = "tank_creature_long_pressed"
     case tankPillDaysTapped                = "tank_pill_days_tapped"
+    // Paired with `settingsSoundToggled` rather than named after the pill it
+    // sits in: the same preference is flipped from two places, and the useful
+    // read is on/off rate across both, with the id naming which surface did it.
+    case tankSoundToggled                  = "tank_sound_toggled"
     case tankCreated                       = "tank_created"
     case tankArchivedToGallery             = "tank_archived_to_gallery"
     case tankCompletionPushScheduled       = "tank_completion_push_scheduled"
@@ -158,6 +163,7 @@ public enum AnalyticsEventId: String, Sendable {
 public enum AnalyticsParameterId: String, Sendable {
     case step                  = "step"
     case granted               = "granted"
+    case enabled               = "enabled"
     case source                = "source"
     case mode                  = "mode"
     case healthKitGranted      = "health_kit_granted"

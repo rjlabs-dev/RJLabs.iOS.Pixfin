@@ -952,6 +952,15 @@ extension TankFeature {
         case .daysPillTapped:
             return [.track(.init(id: .tankPillDaysTapped))]
 
+        case .soundToggled:
+            // `enabled` is the state the tap RESULTS in, so it's the negation of
+            // what's read here: this closure runs ahead of the reducer that
+            // flips the flag, so `state.soundEnabled` is still the old value.
+            return [.track(.init(
+                id: .tankSoundToggled,
+                properties: [.enabled: .bool(!state.soundEnabled)]
+            ))]
+
         case let .newTankConfirmed(theme, journey, species, _):
             // The journey id picked at creation is part of the funnel —
             // sourced directly from the `.newTankConfirmed` payload so

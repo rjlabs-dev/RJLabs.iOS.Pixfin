@@ -823,11 +823,17 @@ struct TankFeatureTests {
         #expect(await audio.calls == [])
     }
 
-    @Test("the speaker toggle starts then stops the soundscape")
+    @Test("the speaker toggle starts then stops the soundscape, tracking the state each tap lands on")
     func soundToggleStartsThenStops() async {
         let active = Self.activeTank()
         let audio = RecordingAmbientAudioService()
-        let store = Self.makeStore(currentTank: active, soundEnabled: false, ambientAudioService: audio)
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: active,
+            soundEnabled: false,
+            ambientAudioService: audio,
+            recorder: recorder
+        )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         // Visible + foregrounded, sound still off → silent.
@@ -844,6 +850,12 @@ struct TankFeatureTests {
         }
         await store.finish()
         #expect(await audio.calls == [.play(journeyID: active.journeyID), .stop])
+        // `enabled` reports the state each tap RESULTS in — true then false —
+        // not the pre-tap state the analytics closure actually reads.
+        #expect(await recorder.commands == [
+            .track(.init(id: .tankSoundToggled, properties: [.enabled: .bool(true)])),
+            .track(.init(id: .tankSoundToggled, properties: [.enabled: .bool(false)])),
+        ])
     }
 
     // MARK: - Progress share (active tank)

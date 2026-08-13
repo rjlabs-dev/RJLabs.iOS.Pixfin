@@ -432,6 +432,8 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 
 **Two controls, one switch.** A small **speaker toggle in the bottom-right corner of the tank scene** is the primary, discoverable control — sound flips on/off right where you hear it. A **Sound row in Settings** (§3.17) mirrors it. Both read/write a single `soundEnabled` preference, so flipping either updates the other.
 
+**Analytics: each control tracks its own event, both carrying the state the tap lands on** — `tank_sound_toggled` from the §3.15 pill and `settings_sound_toggled` from the Settings row, each with `enabled` (true when the tap turns sound *on*). Two ids rather than one shared event with a `source`, matching how the share action is already split per surface (`tank_completion_share_tapped` / `gallery_share_tapped` / `stats_share_tapped`); the on/off rate is the union of the two. Since audio is opt-in and off by default (below), this is the only measurement of whether anyone turns it on at all — the pill and the row were both silent until v1.0's fix.
+
 **Respectful playback.** Audio uses the iOS `.ambient` category with `mixWithOthers`: it **obeys the hardware ring/silent switch** (a muted phone hears nothing even with the toggle on) and **mixes with other apps' audio** (never interrupts the user's music or podcast). It plays only while the tank scene is visible and the app is foregrounded; it stops on backgrounding or switching tabs.
 
 **Consistent loudness.** All journey loops are loudness-matched (≈−29 LUFS) so moving from one tank to the next never jumps in volume.

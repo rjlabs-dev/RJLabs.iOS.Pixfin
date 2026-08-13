@@ -759,13 +759,14 @@ struct SettingsFeatureTests {
         )
     }
 
-    @Test("soundToggled flips the shared soundEnabled flag both directions")
+    @Test("soundToggled flips the shared soundEnabled flag both directions and tracks the state each tap lands on")
     func soundToggleFlips() async {
+        let recorder = RecordingAnalyticsProvider()
         let sound = Shared(value: false)
         let store = TestStore(initialState: SettingsFeature.State(soundEnabled: sound)) {
             SettingsFeature()
         } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
         store.exhaustivity = .off
 
@@ -774,6 +775,14 @@ struct SettingsFeatureTests {
 
         await store.send(.soundToggled)
         #expect(sound.wrappedValue == false)
+
+        await store.finish()
+        // `enabled` reports the state each tap RESULTS in — true then false —
+        // not the pre-tap state the analytics closure actually reads.
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsSoundToggled, properties: [.enabled: .bool(true)])),
+            .track(.init(id: .settingsSoundToggled, properties: [.enabled: .bool(false)])),
+        ])
     }
 
     @Test("appearanceModeSelected writes the shared appearance mode and tracks each change")
