@@ -223,6 +223,7 @@ struct CreatureSimulationFeatureTests {
         #expect(recorded == [.track(.init(
             id: .tankCreatureTapped,
             properties: [
+                .tankId: .string(Self.tankID.uuidString),
                 .speciesId: .string("goldfish"),
                 .creatureStage: .string("hatchling"),
             ]
@@ -259,6 +260,7 @@ struct CreatureSimulationFeatureTests {
         #expect(recorded == [.track(.init(
             id: .tankCreatureTapped,
             properties: [
+                .tankId: .string(Self.tankID.uuidString),
                 .speciesId: .string("goldfish"),
                 .creatureStage: .string("hatchling"),
             ]
@@ -308,6 +310,7 @@ struct CreatureSimulationFeatureTests {
         #expect(recorded == [.track(.init(
             id: .tankCreatureDoubleTapped,
             properties: [
+                .tankId: .string(Self.tankID.uuidString),
                 .speciesId: .string("goldfish"),
                 .creatureStage: .string("hatchling"),
             ]
@@ -344,6 +347,7 @@ struct CreatureSimulationFeatureTests {
         #expect(recorded == [.track(.init(
             id: .tankCreatureDoubleTapped,
             properties: [
+                .tankId: .string(Self.tankID.uuidString),
                 .speciesId: .string("goldfish"),
                 .creatureStage: .string("hatchling"),
             ]
@@ -377,6 +381,7 @@ struct CreatureSimulationFeatureTests {
         #expect(recorded == [.track(.init(
             id: .tankCreatureDoubleTapped,
             properties: [
+                .tankId: .string(Self.tankID.uuidString),
                 .speciesId: .string("goldfish"),
                 .creatureStage: .string("fry"),
             ]
@@ -695,6 +700,7 @@ struct CreatureSimulationFeatureTests {
         #expect(recorded == [.track(.init(
             id: .tankCreatureTapped,
             properties: [
+                .tankId: .string(Self.tankID.uuidString),
                 .speciesId: .string("goldfish"),
                 .creatureStage: .string("fry"),
             ]
@@ -732,6 +738,7 @@ struct CreatureSimulationFeatureTests {
         #expect(recorded == [.track(.init(
             id: .tankCreatureLongPressed,
             properties: [
+                .tankId: .string(Self.tankID.uuidString),
                 .speciesId: .string("goldfish"),
                 .creatureStage: .string("hatchling"),
             ]
@@ -760,6 +767,7 @@ struct CreatureSimulationFeatureTests {
         #expect(recorded == [.track(.init(
             id: .tankCreatureLongPressed,
             properties: [
+                .tankId: .string(""),
                 .speciesId: .string(""),
                 .creatureStage: .string(""),
             ]

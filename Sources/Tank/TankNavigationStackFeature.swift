@@ -1,6 +1,10 @@
 import AppDependencies
 import ComposableArchitecture
 import Models
+// For `PaywallEntryPoint` — this feature never builds a paywall itself, but it
+// is the one that knows WHICH locked card the user tapped, so it names the
+// entry point when asking Tank to present.
+import Paywall
 import SwiftUI
 import ThemePicker
 
@@ -77,7 +81,7 @@ public struct TankNavigationStackFeature {
             // the pushed theme picker; dismissing it returns the user to the
             // picker with their stack position intact.
             case .path(.element(_, action: .themePicker(.delegate(.subscribePromptTapped)))):
-                state.tank.presentPaywall()
+                state.tank.presentPaywall(entryPoint: .themeLocked)
                 return .none
 
             // Journey step Continue → push the species step. Theme and
@@ -95,7 +99,7 @@ public struct TankNavigationStackFeature {
             // via Freshwater, where both journeys are free) but kept for
             // forward-compat with v1.1+ premium journeys under free themes.
             case .path(.element(_, action: .journeyPicker(.delegate(.subscribePromptTapped)))):
-                state.tank.presentPaywall()
+                state.tank.presentPaywall(entryPoint: .journeyLocked)
                 return .none
 
             // (A successful paywall purchase needs no fan-out here: the

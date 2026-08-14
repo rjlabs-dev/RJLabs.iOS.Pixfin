@@ -38,6 +38,7 @@ public enum AnalyticsEventId: String, Sendable {
     case progressionStepsBarFilled         = "progression_steps_bar_filled"
 
     // MARK: Paywall
+    case paywallViewed                     = "paywall_viewed"
     case paywallPlanSelected               = "paywall_plan_selected"
     case paywallSubscribeTapped            = "paywall_subscribe_tapped"
     case paywallPurchaseSucceeded          = "paywall_purchase_succeeded"
@@ -55,8 +56,19 @@ public enum AnalyticsEventId: String, Sendable {
     case paywallPricesRetryTapped          = "paywall_prices_retry_tapped"
 
     // MARK: WaterLog
+    /// THE canonical "a water log happened" event — the app's core habit, and
+    /// the only event that counts one. Fired once per persisted log from the
+    /// single point every path converges on (`TankFeature`), with `source`
+    /// naming which surface it came from. Water can be logged from the tank's
+    /// quick-add FAB, the water-log sheet, or the watch; before this existed
+    /// each fired a differently-named event with a different payload — and one
+    /// counted taps while another counted successes — so the product's central
+    /// number was a union of three events that disagreed on what they meant.
+    /// The per-surface events below survive alongside it, but none of them
+    /// counts a log: they measure intent (`water_log_log_tapped`), errors
+    /// (`water_log_log_failed`) and watch→phone transport (`watch_log_delivered`).
+    case waterLogged                       = "water_logged"
     case waterLogLogTapped                 = "water_log_log_tapped"
-    case waterLogLogSucceeded              = "water_log_log_succeeded"
     case waterLogLogFailed                 = "water_log_log_failed"
     case waterLogDeleteSwiped              = "water_log_delete_swiped"
     case waterLogDeleteSucceeded           = "water_log_delete_succeeded"
@@ -109,7 +121,6 @@ public enum AnalyticsEventId: String, Sendable {
     case tankViewed                        = "tank_viewed"
     case tankCreateFirstTapped             = "tank_create_first_tapped"
     case tankStartNewTapped                = "tank_start_new_tapped"
-    case tankQuickAddWaterTapped           = "tank_quick_add_water_tapped"
     case tankViewLogsTapped                = "tank_view_logs_tapped"
     case tankCreatureTapped                = "tank_creature_tapped"
     case tankCreatureDoubleTapped          = "tank_creature_double_tapped"
@@ -171,6 +182,15 @@ public enum AnalyticsParameterId: String, Sendable {
     case theme                 = "theme"
     case speciesId             = "species_id"
     case journeyId             = "journey_id"
+    /// Which surface presented the paywall. The paywall is reachable from six
+    /// places, so without this the conversion funnel can't be attributed to
+    /// the trigger — the one thing that says where the CTAs should live.
+    case entryPoint            = "entry_point"
+    /// Correlation key stitching one tank's whole life together — created →
+    /// logged → advanced → completed → archived → shared. `tank_ordinal` is
+    /// per-person stable and nearly serves, but it isn't on every tank-scoped
+    /// event and it collides across people; the id doesn't.
+    case tankId                = "tank_id"
     case isPremium             = "is_premium"
     case creatureCount         = "creature_count"
     case plan                  = "plan"

@@ -162,6 +162,7 @@ struct GalleryListFeatureTests {
             .track(.init(
                 id: .galleryRecordTapped,
                 properties: [
+                    .tankId:         .string(record.tankID.uuidString),
                     .speciesId:      .string(record.species.id),
                     .theme:          .string(record.theme.analyticsName),
                     .tankOrdinal:    .int(record.tankOrdinal),
@@ -330,6 +331,7 @@ struct GalleryListFeatureTests {
             .track(.init(
                 id: .galleryShareTapped,
                 properties: [
+                    .tankId:      .string(record.tankID.uuidString),
                     .speciesId:   .string(record.species.id),
                     .theme:       .string(record.theme.analyticsName),
                     .tankOrdinal: .int(record.tankOrdinal),

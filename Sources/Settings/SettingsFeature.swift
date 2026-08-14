@@ -221,7 +221,7 @@ public struct SettingsFeature {
                     state.isPresentingManageSubscriptions = true
                     return .none
                 case .notSubscribed:
-                    state.paywall = PaywallFeature.State()
+                    state.paywall = PaywallFeature.State(entryPoint: .settingsSubscription)
                     return .none
                 }
 

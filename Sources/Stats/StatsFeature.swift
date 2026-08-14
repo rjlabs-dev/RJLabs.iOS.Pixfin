@@ -405,7 +405,7 @@ public struct StatsFeature {
                 return .none
 
             case .unlockTapped:
-                state.paywall = PaywallFeature.State()
+                state.paywall = PaywallFeature.State(entryPoint: .statsCard)
                 return .none
 
             case .calendarPreviousMonthTapped:

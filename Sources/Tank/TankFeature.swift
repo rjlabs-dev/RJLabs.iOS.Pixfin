@@ -14,13 +14,31 @@ import SwiftUI
 import TankBackground
 import WaterLog
 
-/// Where a `quickAddWaterTapped` originated. Both entry points funnel through
-/// the same quick-add path, so this rides along purely for analytics
-/// attribution — phone is the in-app "Log" button; watch is a wrist log
-/// forwarded by `AppFeature` from `WatchSyncFeature`.
+/// Which surface a water log came from. Every path persists through this
+/// feature, so this rides along purely so the one canonical `water_logged`
+/// event can say where the log originated: `tankFab` is the in-app quick-add
+/// button, `watch` a wrist log forwarded by `AppFeature` from
+/// `WatchSyncFeature`, and `sheet` the water-log sheet's own Log button
+/// (which reaches here as `WaterLogFeature`'s `logged` delegate).
 public enum WaterLogSource: String, Sendable {
-    case phone
+    case tankFab = "tank_fab"
+    case sheet
     case watch
+}
+
+/// A persisted water log plus the surface it came from. The source is known at
+/// the tap but the log only becomes real when the repository write returns, so
+/// it travels with the result rather than being stashed on `State` — a
+/// transient field read one action later is the kind of thing a second
+/// in-flight log quietly corrupts.
+public struct WaterLogOutcome: Equatable, Sendable {
+    public let entry: HydrationEntry
+    public let source: WaterLogSource
+
+    public init(entry: HydrationEntry, source: WaterLogSource) {
+        self.entry = entry
+        self.source = source
+    }
 }
 
 /// The Home tab's root feature — the thick aggregator that owns every
@@ -256,7 +274,7 @@ public struct TankFeature {
         case soundToggled
 
         // Effect results
-        case waterLogResult(Result<HydrationEntry, Error>)
+        case waterLogResult(Result<WaterLogOutcome, Error>)
         case milestoneScheduleResult(Result<Void, Error>)
         /// Per-day breakdown for a just-archived tank, computed off the main
         /// thread (per-day steps need a HealthKit query). Patches the matching
@@ -461,22 +479,25 @@ extension TankFeature {
 
         // MARK: Quick-add water
 
-        case .quickAddWaterTapped:
+        case let .quickAddWaterTapped(source):
             guard
                 let tank = state.currentTank,
                 !tank.isCompleted
             else { return .none }
             return .run { [hydrationRepository, now] send in
                 await send(.waterLogResult(
-                    Result { try await hydrationRepository.add(on: now) }
+                    Result { WaterLogOutcome(
+                        entry: try await hydrationRepository.add(on: now),
+                        source: source
+                    ) }
                 ))
             }
 
-        case let .waterLogResult(.success(entry)):
+        case let .waterLogResult(.success(outcome)):
             state.recordActivityToday(now: now)
             return .merge(
-                .send(.progression(.waterLogged(entry))),
-                .send(.delegate(.waterLogged(entry)))
+                .send(.progression(.waterLogged(outcome.entry))),
+                .send(.delegate(.waterLogged(outcome.entry)))
             )
 
         case .waterLogResult(.failure):
@@ -931,7 +952,10 @@ extension TankFeature {
         case .onLoad:
             return [
                 .screen(.tank),
-                .track(.init(id: .tankViewed)),
+                .track(.init(
+                    id: .tankViewed,
+                    properties: state.currentTank.map { [.tankId: .string($0.id.uuidString)] } ?? [:]
+                )),
             ]
 
         case .createFirstTankTapped:
@@ -940,11 +964,15 @@ extension TankFeature {
         case .startNewTankTapped:
             return [.track(.init(id: .tankStartNewTapped))]
 
-        case let .quickAddWaterTapped(source):
-            return [.track(.init(
-                id: .tankQuickAddWaterTapped,
-                properties: [.source: .string(source.rawValue)]
-            ))]
+        // The two branches below are the only places a water log becomes real,
+        // and they emit the same event so the habit has ONE number. The tap
+        // that requested it isn't tracked: a tap that fails to persist is not
+        // a log, and the quick-add path can fail.
+        case let .waterLogResult(.success(outcome)):
+            return waterLoggedCommands(state: state, source: outcome.source)
+
+        case .waterLog(.presented(.delegate(.logged))):
+            return waterLoggedCommands(state: state, source: .sheet)
 
         case .viewWaterLogsTapped:
             return [.track(.init(id: .tankViewLogsTapped))]
@@ -961,30 +989,52 @@ extension TankFeature {
                 properties: [.enabled: .bool(!state.soundEnabled)]
             ))]
 
-        case let .newTankConfirmed(theme, journey, species, _):
-            // The journey id picked at creation is part of the funnel —
-            // sourced directly from the `.newTankConfirmed` payload so
-            // analytics records the user's explicit pick even on the same
-            // reducer pass that creates the tank.
+        // Tracked on the delegate rather than on `.newTankConfirmed`, which is
+        // where it used to live. This closure runs BEFORE the reducer, so on
+        // `.newTankConfirmed` the tank does not exist yet — and the id can't be
+        // borrowed from the `uuid` dependency either, because drawing one here
+        // would consume the very value `beginNewTank` is about to take. The
+        // delegate is emitted immediately after creation and re-enters the
+        // reducer chain, so by the time it is observed the tank is real and
+        // every property reads off it.
+        case .delegate(.tankStarted):
+            guard let tank = state.currentTank else { return [] }
             return [.track(.init(
                 id: .tankCreated,
                 properties: [
-                    .theme:       .string(theme.analyticsName),
-                    .speciesId:   .string(species.id),
-                    .journeyId:   .string(journey.id),
-                    .tankOrdinal: .int(state.lifetimeTanksStarted + 1),
+                    .tankId:      .string(tank.id.uuidString),
+                    .theme:       .string(tank.companionSpecies.theme.analyticsName),
+                    .speciesId:   .string(tank.companionSpecies.id),
+                    .journeyId:   .string(tank.journeyID),
+                    .tankOrdinal: .int(tank.tankOrdinal),
                 ]
             ))]
 
+        // THE canonical completion step. `progression_tank_completed` fires at
+        // the same instant from the child reducer, so a funnel that used both
+        // would double-count; this is the one to build on, because it is the
+        // one that says what the finished tank actually WAS.
         case .progression(.delegate(.tankCompleted)),
              .progression(.delegate(.tankCompletedOnLaunch)):
             guard let tank = state.currentTank else { return [] }
+            @Dependency(\.date.now) var now
             return [.track(.init(
                 id: .tankArchivedToGallery,
                 properties: [
+                    .tankId:         .string(tank.id.uuidString),
                     .tankOrdinal:    .int(tank.tankOrdinal),
+                    .theme:          .string(tank.companionSpecies.theme.analyticsName),
+                    .speciesId:      .string(tank.companionSpecies.id),
                     .journeyId:      .string(tank.journeyID),
                     .waterLogCount:  .int(state.progression.computedWaterLogCount),
+                    // Recomputed rather than read off the archived record: this
+                    // closure runs BEFORE the reducer stamps `completedAt` and
+                    // appends the record, so there is nothing to read yet. Same
+                    // `now` and same call `archiveCompletedTank` uses a moment
+                    // later, so the two agree by construction.
+                    .daysToComplete: .int(
+                        TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)
+                    ),
                 ]
             ))]
 
@@ -999,6 +1049,7 @@ extension TankFeature {
             return [.track(.init(
                 id: .tankCompletionShareTapped,
                 properties: [
+                    .tankId:      .string(record.tankID.uuidString),
                     .speciesId:   .string(record.species.id),
                     .theme:       .string(record.theme.analyticsName),
                     .tankOrdinal: .int(record.tankOrdinal),
@@ -1017,6 +1068,7 @@ extension TankFeature {
             return [.track(.init(
                 id: .tankProgressShareTapped,
                 properties: [
+                    .tankId:        .string(tank.id.uuidString),
                     .speciesId:     .string(tank.companionSpecies.id),
                     .theme:         .string(tank.companionSpecies.theme.analyticsName),
                     .tankOrdinal:   .int(tank.tankOrdinal),
@@ -1028,6 +1080,37 @@ extension TankFeature {
         default:
             return []
         }
+    }
+
+    /// The canonical `water_logged` payload, shared by the quick-add and sheet
+    /// branches so the two can't drift into describing the same act
+    /// differently. Carries the tank the log belongs to and the day of that
+    /// tank it landed on — without those a log is just a timestamp, and the
+    /// shape of the habit inside a tank (front-loaded? steady? tapering?) is
+    /// exactly what the difficulty ramp is tuned against.
+    ///
+    /// Returns nothing when no tank is active: the reducer guards quick-add on
+    /// an active, incomplete tank, so a log with no tank isn't a real log.
+    private static func waterLoggedCommands(
+        state: State,
+        source: WaterLogSource
+    ) -> [AnalyticsCommand] {
+        guard let tank = state.currentTank else { return [] }
+        @Dependency(\.date.now) var now
+        return [.track(.init(
+            id: .waterLogged,
+            properties: [
+                .source:      .string(source.rawValue),
+                .tankId:      .string(tank.id.uuidString),
+                .tankOrdinal: .int(tank.tankOrdinal),
+                .speciesId:   .string(tank.companionSpecies.id),
+                .dayNumber:   .int(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)),
+                // Already includes this log: the repository persisted it into
+                // the shared hydration slice before dispatching the result this
+                // closure is observing.
+                .todayCount:  .int(state.todayWaterLogCount(now: now)),
+            ]
+        ))]
     }
 }
 
@@ -1064,8 +1147,8 @@ extension TankFeature.State {
     /// Public entry point for the parent to open the paywall on this feature
     /// (e.g. when the pushed ThemePicker hits a locked theme). The paywall
     /// stays a sheet `@Presents`-style on this feature.
-    public mutating func presentPaywall() {
-        self.paywall = PaywallFeature.State()
+    public mutating func presentPaywall(entryPoint: PaywallEntryPoint) {
+        self.paywall = PaywallFeature.State(entryPoint: entryPoint)
     }
 
     /// Builds and seats a fresh `Tank` into `@Shared(.currentTank)`.
@@ -1439,7 +1522,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
             HStack {
                 Spacer()
                 QuickAddWaterButton {
-                    store.send(.quickAddWaterTapped(.phone))
+                    store.send(.quickAddWaterTapped(.tankFab))
                 }
                 .accessibilityIdentifier(AccessibilityID.Tank.quickAddWater)
             }

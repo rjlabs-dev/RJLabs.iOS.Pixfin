@@ -62,7 +62,7 @@ struct PaywallFeatureSnapshotTests {
         case pricesFailed
 
         var state: PaywallFeature.State {
-            var state = PaywallFeature.State()
+            var state = PaywallFeature.State(entryPoint: .settingsSubscription)
             // Seed the StoreKit-localized prices the running app loads on
             // `.onLoad` (the content view under test doesn't fire effects), so
             // the plan cards render real price lines. The price-load variants

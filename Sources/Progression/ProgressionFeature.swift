@@ -260,21 +260,32 @@ public struct ProgressionFeature {
             }
         }
         .analytics { state, action in
+            // Ties every progression beat to the tank it happened in, so a
+            // tank's arc — advanced, advanced, steps filled, completed — reads
+            // as one sequence instead of three unrelated counters. Empty when
+            // no tank is mounted, matching the `?? 0` ordinal beside it.
+            let tankID: AnalyticsValue = .string(state.tank?.id.uuidString ?? "")
             switch action {
             case let .delegate(.creatureAdvanced(advance)):
                 return [.track(.init(
                     id: .progressionCreatureAdvanced,
                     properties: [
+                        .tankId:             tankID,
                         .creatureStage:      .string(advance.stage.id),
                         .creatureStageIndex: .int(advance.index),
                         .tankOrdinal:        .int(state.tank?.tankOrdinal ?? 0),
                     ]
                 ))]
 
+            // Fires at the same instant as the parent's
+            // `tank_archived_to_gallery`, which is the canonical completion
+            // step — build funnels on that one, not this, or completions
+            // double-count. This stays as the progression-side beat.
             case .delegate(.tankCompleted), .delegate(.tankCompletedOnLaunch):
                 return [.track(.init(
                     id: .progressionTankCompleted,
                     properties: [
+                        .tankId:        tankID,
                         .tankOrdinal:   .int(state.tank?.tankOrdinal ?? 0),
                         .waterLogCount: .int(state.computedWaterLogCount),
                     ]
@@ -284,6 +295,7 @@ public struct ProgressionFeature {
                 return [.track(.init(
                     id: .progressionStepsBarFilled,
                     properties: [
+                        .tankId:      tankID,
                         .tankOrdinal: .int(state.tank?.tankOrdinal ?? 0),
                         .stepDelta:   .int(state.stepDelta),
                     ]

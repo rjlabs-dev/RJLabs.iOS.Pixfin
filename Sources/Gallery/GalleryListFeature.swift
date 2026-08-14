@@ -180,6 +180,7 @@ public struct GalleryListFeature {
                 return [.track(.init(
                     id: .galleryRecordTapped,
                     properties: [
+                        .tankId:          .string(record.tankID.uuidString),
                         .speciesId:       .string(record.species.id),
                         .theme:           .string(record.theme.analyticsName),
                         .tankOrdinal:     .int(record.tankOrdinal),
@@ -197,6 +198,7 @@ public struct GalleryListFeature {
                 return [.track(.init(
                     id: .galleryShareTapped,
                     properties: [
+                        .tankId:      .string(record.tankID.uuidString),
                         .speciesId:   .string(record.species.id),
                         .theme:       .string(record.theme.analyticsName),
                         .tankOrdinal: .int(record.tankOrdinal),

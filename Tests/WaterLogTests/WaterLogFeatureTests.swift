@@ -92,13 +92,12 @@ struct WaterLogFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .waterLogLogTapped)),
-            .track(.init(
-                id: .waterLogLogSucceeded,
-                properties: [.todayCount: .int(1)]
-            )),
-        ])
+        // The tap is tracked here; the SUCCESS deliberately isn't. A sheet log
+        // and a quick-add log are the same act, so both are counted once by
+        // `water_logged`, emitted by the parent where they converge — the only
+        // place that knows which tank the log belongs to. Asserting the tap
+        // alone is what locks that division in place.
+        #expect(recorded == [.track(.init(id: .waterLogLogTapped))])
     }
 
     @Test("logTapped while isLoading: no-op, repository not called")

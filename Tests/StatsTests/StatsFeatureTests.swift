@@ -531,7 +531,7 @@ struct StatsFeatureTests {
         }
 
         await store.send(.unlockTapped(.monthlyAverage)) {
-            $0.paywall = PaywallFeature.State()
+            $0.paywall = PaywallFeature.State(entryPoint: .statsCard)
         }
 
         await store.finish()
@@ -557,7 +557,7 @@ struct StatsFeatureTests {
         }
 
         await store.send(.unlockTapped(.activityCalendar)) {
-            $0.paywall = PaywallFeature.State()
+            $0.paywall = PaywallFeature.State(entryPoint: .statsCard)
         }
 
         await store.finish()
@@ -659,7 +659,7 @@ struct StatsFeatureTests {
         }
 
         await store.send(.unlockTapped(.personalBests)) {
-            $0.paywall = PaywallFeature.State()
+            $0.paywall = PaywallFeature.State(entryPoint: .statsCard)
         }
 
         await store.finish()
@@ -813,7 +813,7 @@ struct StatsFeatureTests {
         }
 
         await store.send(.unlockTapped(.stepsWater)) {
-            $0.paywall = PaywallFeature.State()
+            $0.paywall = PaywallFeature.State(entryPoint: .statsCard)
         }
 
         await store.finish()
@@ -889,7 +889,7 @@ struct StatsFeatureTests {
         }
 
         await store.send(.unlockTapped(.tankRecords)) {
-            $0.paywall = PaywallFeature.State()
+            $0.paywall = PaywallFeature.State(entryPoint: .statsCard)
         }
 
         await store.finish()
@@ -942,7 +942,7 @@ struct StatsFeatureTests {
         let monthly = [MonthAverage(month: DayKey(year: 2026, month: 6, day: 1), value: 10_900)]
         var initial = StatsFeature.State()
         initial.$entitlement.withLock { $0 = .lifetime }
-        initial.paywall = PaywallFeature.State()
+        initial.paywall = PaywallFeature.State(entryPoint: .statsCard)
         let store = TestStore(initialState: initial) {
             StatsFeature()
         } withDependencies: {
@@ -972,7 +972,7 @@ struct StatsFeatureTests {
     func paywallDismissedClearsSheet() async {
         var initial = StatsFeature.State()
         initial.$entitlement.withLock { $0 = .notSubscribed }
-        initial.paywall = PaywallFeature.State()
+        initial.paywall = PaywallFeature.State(entryPoint: .statsCard)
         let store = TestStore(initialState: initial) {
             StatsFeature()
         } withDependencies: {

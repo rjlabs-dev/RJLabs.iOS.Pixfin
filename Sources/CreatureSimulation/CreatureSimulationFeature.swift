@@ -535,6 +535,7 @@ public struct CreatureSimulationFeature {
             // guards it out, so the keys stay present for a stable schema.
             let species = state.currentTank?.companionSpecies
             let creatureProperties: [AnalyticsParameterId: AnalyticsValue] = [
+                .tankId: .string(state.currentTank?.id.uuidString ?? ""),
                 .speciesId: .string(species?.id ?? ""),
                 .creatureStage: .string(
                     species?.growthStage(forWaterSegment: state.stageIndex).id ?? ""

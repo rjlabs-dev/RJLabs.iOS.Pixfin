@@ -7,6 +7,31 @@ import SharedUI
 import SwiftUI
 import TankBackground
 
+/// Which surface presented the paywall. Carried on `PaywallFeature.State` and
+/// attached to every step of the conversion funnel, so "which surface converts"
+/// — the question that decides where the CTAs belong — is answerable.
+///
+/// The parameter is deliberately **required**: the paywall is reachable from
+/// six places, and a default would let a seventh silently report itself as one
+/// of the others. Add a case when you add an entry point; a compile error at
+/// the new call site is the whole point.
+public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
+    /// Settings → the "Pixfin Premium" / current-plan row.
+    case settingsSubscription = "settings_subscription"
+    /// New-tank flow → a subscriber-locked theme card.
+    case themeLocked          = "theme_locked"
+    /// New-tank flow → a subscriber-locked journey card. Unreachable in v1
+    /// (every premium journey sits under an already-premium theme) but wired
+    /// for v1.1+ premium journeys under free themes.
+    case journeyLocked        = "journey_locked"
+    /// Gallery → the free-tier 3-creature cap overlay.
+    case galleryFreeCap       = "gallery_free_cap"
+    /// Encyclopedia → a locked Tropical Reef / Deep Sea section.
+    case encyclopediaLocked   = "encyclopedia_locked"
+    /// Stats → a premium card's `LockedStatCard` Unlock button.
+    case statsCard            = "stats_card"
+}
+
 @Reducer
 public struct PaywallFeature {
 
@@ -23,6 +48,9 @@ public struct PaywallFeature {
 
     @ObservableState
     public struct State: Hashable {
+        /// Which surface opened this paywall. Set once at presentation and
+        /// never mutated; every conversion event reads it.
+        public let entryPoint: PaywallEntryPoint
         var selectedPlan: SubscriptionPlan
         var isLoading: Bool
         var isRestoring: Bool
@@ -44,7 +72,8 @@ public struct PaywallFeature {
         /// this through the `navigationDestination(item:)` binding.
         var legalDocument: LegalDocument?
 
-        public init() {
+        public init(entryPoint: PaywallEntryPoint) {
+            self.entryPoint = entryPoint
             self.selectedPlan = .yearly
             self.isLoading = false
             self.isRestoring = false
@@ -244,9 +273,26 @@ public struct PaywallFeature {
             }
         }
         .analytics { state, action in
+            // Every funnel step carries it, not just the view: attribution is
+            // only useful if the impression AND the conversion can be split by
+            // the same key.
+            let entryPoint: AnalyticsValue = .string(state.entryPoint.rawValue)
             switch action {
+            // `$screen` alone carried no properties, so paywall traffic was a
+            // bare count with nothing to segment. This is the impression event.
+            // Deliberately just the entry point: `is_premium` and the selected
+            // plan are both still at their initial values on this pass (the
+            // entitlement fetch hasn't landed and the plan is the yearly
+            // default), so recording them here would only ever log the
+            // defaults.
             case .onLoad:
-                return [.screen(.paywall)]
+                return [
+                    .screen(.paywall),
+                    .track(.init(
+                        id: .paywallViewed,
+                        properties: [.entryPoint: entryPoint]
+                    )),
+                ]
 
             case let .productsResponse(.success(infos)):
                 // An empty result is a soft failure (StoreKit returned nothing),
@@ -272,15 +318,19 @@ public struct PaywallFeature {
                 guard !state.isLoading, !state.isRestoring else { return [] }
                 return [.track(.init(
                     id: .paywallSubscribeTapped,
-                    properties: [.plan: .string(state.selectedPlan.rawValue)]
+                    properties: [
+                        .plan:       .string(state.selectedPlan.rawValue),
+                        .entryPoint: entryPoint,
+                    ]
                 ))]
 
             case let .purchaseComplete(.success(entitlement)):
                 return [.track(.init(
                     id: .paywallPurchaseSucceeded,
                     properties: [
-                        .plan:      .string(state.selectedPlan.rawValue),
-                        .isPremium: .bool(entitlement.isPremium),
+                        .plan:       .string(state.selectedPlan.rawValue),
+                        .isPremium:  .bool(entitlement.isPremium),
+                        .entryPoint: entryPoint,
                     ]
                 ))]
 
@@ -320,7 +370,12 @@ public struct PaywallFeature {
                 return [.track(.init(id: .paywallPrivacyTapped))]
 
             case .closeTapped:
-                return [.track(.init(id: .paywallDismissed))]
+                // Entry point on the dismissal too, so a surface's conversion
+                // rate has a denominator that isn't just impressions.
+                return [.track(.init(
+                    id: .paywallDismissed,
+                    properties: [.entryPoint: entryPoint]
+                ))]
 
             default:
                 return []
@@ -1150,7 +1205,7 @@ private struct PlanCard: View {
 
 #Preview {
     PaywallView(
-        store: Store(initialState: PaywallFeature.State()) {
+        store: Store(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         }
     )

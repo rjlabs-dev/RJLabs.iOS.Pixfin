@@ -98,7 +98,7 @@ struct TankFeatureTests {
         // populated on the first action — covered in CreatureSimulationFeatureTests.
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.quickAddWaterTapped(.phone))
+        await store.send(.quickAddWaterTapped(.tankFab))
         // No effect (no .receive), no Tank-owned state mutation expected.
     }
 
@@ -125,42 +125,109 @@ struct TankFeatureTests {
         // still verified below, which is the contract that matters.
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.quickAddWaterTapped(.phone))
+        await store.send(.quickAddWaterTapped(.tankFab))
         await store.receive(\.waterLogResult.success)
         await store.receive(\.progression.waterLogged)
         await store.receive(\.delegate.waterLogged)
     }
 
+    /// The canonical `water_logged` payload for a log made on `activeTank()` —
+    /// tank #1, a goldfish, started a day before `fixedNow` (so Day 2), with
+    /// exactly one log recorded today.
+    private static func expectedWaterLogged(source: WaterLogSource) -> AnalyticsCommand {
+        .track(.init(
+            id: .waterLogged,
+            properties: [
+                .source:      .string(source.rawValue),
+                .tankId:      .string(tankID.uuidString),
+                .tankOrdinal: .int(1),
+                .speciesId:   .string("goldfish"),
+                .dayNumber:   .int(2),
+                .todayCount:  .int(1),
+            ]
+        ))
+    }
+
     @Test(
-        "quickAddWaterTapped attributes tankQuickAddWaterTapped to its source",
-        arguments: [WaterLogSource.phone, .watch]
+        "quick-add logs the canonical water_logged with tank context, attributed to its source",
+        arguments: [WaterLogSource.tankFab, .watch]
     )
-    func quickAddTracksSource(_ source: WaterLogSource) async {
+    func quickAddTracksCanonicalWaterLogged(_ source: WaterLogSource) async {
         let entry = HydrationEntry(
             id: UUID(uuidString: "BB000000-0000-0000-0000-000000000002")!,
             loggedAt: Self.fixedNow
         )
         let recorder = RecordingAnalyticsProvider()
+        // Shared with the stub so `add` writes through the way the live
+        // repository does — `today_count` reads the hydration slice, so a stub
+        // that only returns an entry without persisting it would report 0.
+        let log = Shared<[HydrationEntry]>(value: [])
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
+            hydrationLog: log,
             now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry)),
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log),
             recorder: recorder
         )
         // One log on a fresh tank #1 stays below the first water-segment
-        // threshold, so the quick-add is the only tracked event — no stage /
-        // completion analytics to crowd the assertion.
+        // threshold, so this is the only tracked event — no stage / completion
+        // analytics to crowd the assertion.
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.quickAddWaterTapped(source))
         await store.finish()
 
+        // Tracked on the RESULT, not the tap: a tap that fails to persist is
+        // not a log. See `quickAddFailureIsNotALoggedWater` below.
+        #expect(await recorder.commands == [Self.expectedWaterLogged(source: source)])
+    }
+
+    @Test("a sheet log emits the same canonical water_logged, tagged as the sheet")
+    func sheetLogTracksCanonicalWaterLogged() async {
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "BB000000-0000-0000-0000-000000000003")!,
+            loggedAt: Self.fixedNow
+        )
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            // The sheet's own repository call already persisted the entry by the
+            // time it delegates up, so the slice is seeded rather than written
+            // through — which is also why Tank's repository is never touched here.
+            hydrationLog: Shared(value: [entry]),
+            now: Self.fixedNow,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // Present through the real path so the delegate lands on a mounted sheet.
+        await store.send(.viewWaterLogsTapped)
+        await store.send(.waterLog(.presented(.delegate(.logged(entry)))))
+        await store.finish()
+
+        // Identical shape to the quick-add case — one act, one event, one
+        // payload, differing only in which surface it names.
         #expect(await recorder.commands == [
-            .track(.init(
-                id: .tankQuickAddWaterTapped,
-                properties: [.source: .string(source.rawValue)]
-            )),
+            .track(.init(id: .tankViewLogsTapped)),
+            Self.expectedWaterLogged(source: .sheet),
         ])
+    }
+
+    @Test("a quick-add that fails to persist is not counted as a water log")
+    func quickAddFailureIsNotALoggedWater() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            now: Self.fixedNow,
+            hydrationRepository: StubHydrationRepository(addOutcome: .failure(.boom)),
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(.tankFab))
+        await store.finish()
+
+        #expect(await recorder.commands == [])
     }
 
     // MARK: - Sheet presentations
@@ -223,7 +290,7 @@ struct TankFeatureTests {
         // exhaustive diff (same concession as quickAddDispatchesEverywhere).
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.quickAddWaterTapped(.phone))
+        await store.send(.quickAddWaterTapped(.tankFab))
         await store.receive(\.waterLogResult.success)
         await store.receive(\.progression.waterLogged)
         await store.receive(\.progression.delegate.creatureAdvanced)
@@ -335,6 +402,7 @@ struct TankFeatureTests {
             .track(.init(
                 id: .tankCompletionShareTapped,
                 properties: [
+                    .tankId:      .string(record.tankID.uuidString),
                     .speciesId:   .string(record.species.id),
                     .theme:       .string(record.theme.analyticsName),
                     .tankOrdinal: .int(record.tankOrdinal),
@@ -380,6 +448,7 @@ struct TankFeatureTests {
             .track(.init(
                 id: .tankCompletionShareTapped,
                 properties: [
+                    .tankId:      .string(completed.id.uuidString),
                     .speciesId:   .string(completed.companionSpecies.id),
                     .theme:       .string(completed.companionSpecies.theme.analyticsName),
                     .tankOrdinal: .int(completed.tankOrdinal),
@@ -427,6 +496,99 @@ struct TankFeatureTests {
         await store.send(.completedSceneAppeared)
         // Tank not completed → guarded `.none`, no simulation effect.
         #expect(store.state.simulation.activeStageTransition == nil)
+    }
+
+    @Test("the archival event says what the finished tank WAS — theme, species, journey, and how long it took")
+    func tankArchivedCarriesWhatCompleted() async {
+        let clock = TestClock()
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
+            now: Self.fixedNow,
+            hydrationRepository: MockHydrationRepository(),
+            notificationsService: PassthroughNotificationsService(),
+            continuousClock: clock,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.progression(.delegate(.tankCompleted)))
+        await store.receive(\.simulation.completionBloom)
+        await store.receive(\.delegate.tankCompleted)
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.simulation.stageTransitionFinished)
+        // Same wind-down as the neighbouring completion test: Reduce Motion on,
+        // then one tick so the celebration-beat loop self-cancels and the store
+        // finishes with nothing in flight.
+        await store.send(.reduceMotionChanged(true))
+        await clock.advance(
+            by: .seconds(CreatureSimulationFeature.celebrationBeatInterval)
+        )
+        await store.receive(\.simulation.celebrationBeat)
+        await store.finish()
+
+        // Without theme / species / days-to-complete on this event, "does
+        // completion rate differ by biome?" and "do tanks really take the
+        // modelled 5 / 7.5 / 10 days?" are both unanswerable — the tank is
+        // gone from `currentTank` by the time anything else could say.
+        // `days_to_complete` is 2 because `activeTank()` started a day before
+        // `fixedNow`, and it is computed here rather than read off the
+        // archived record, which this pass hasn't written yet.
+        #expect(await recorder.commands.contains(.track(.init(
+            id: .tankArchivedToGallery,
+            properties: [
+                .tankId:         .string(Self.tankID.uuidString),
+                .tankOrdinal:    .int(1),
+                .theme:          .string(SpeciesTheme.freshwater.analyticsName),
+                .speciesId:      .string("goldfish"),
+                .journeyId:      .string(Self.activeTank().journeyID),
+                .waterLogCount:  .int(0),
+                .daysToComplete: .int(2),
+            ]
+        ))))
+    }
+
+    @Test("tank_created fires once the tank exists, carrying the id it was actually given")
+    func tankCreatedFiresAfterCreationWithRealID() async {
+        let newTankID = UUID(uuidString: "AAAAAAAA-0000-0000-0000-000000000002")!
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: nil,
+            lifetimeTanksStarted: 0,
+            now: Self.fixedNow,
+            uuid: UUIDGenerator { newTankID },
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        let freshwaterDrift = BundledJourneyRepository().defaultJourney(for: .freshwater)
+        await store.send(.newTankConfirmed(
+            theme: .freshwater,
+            journey: freshwaterDrift,
+            species: Self.goldfish,
+            name: "Goldie"
+        ))
+        await store.finish()
+
+        // Tracked on `.delegate(.tankStarted)`, not on `.newTankConfirmed`:
+        // the analytics closure runs ahead of the reducer, so on the confirm
+        // action the tank does not exist yet — and its id can't be borrowed
+        // from the `uuid` dependency either, since drawing one there would
+        // consume the value the tank itself is about to take. Asserting the
+        // REAL id here is what would catch that regression.
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .tankCreated,
+                properties: [
+                    .tankId:      .string(newTankID.uuidString),
+                    .theme:       .string(SpeciesTheme.freshwater.analyticsName),
+                    .speciesId:   .string("goldfish"),
+                    .journeyId:   .string(freshwaterDrift.id),
+                    .tankOrdinal: .int(1),
+                ]
+            )),
+        ])
     }
 
     @Test("progression.tankCompleted archives the tank and fires the celebratory haptic + in-scene bloom")
@@ -919,6 +1081,7 @@ struct TankFeatureTests {
             .track(.init(
                 id: .tankProgressShareTapped,
                 properties: [
+                    .tankId:        .string(active.id.uuidString),
                     .speciesId:     .string(active.companionSpecies.id),
                     .theme:         .string(active.companionSpecies.theme.analyticsName),
                     .tankOrdinal:   .int(active.tankOrdinal),

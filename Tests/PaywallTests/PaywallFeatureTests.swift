@@ -23,7 +23,7 @@ struct PaywallFeatureTests {
     @Test("planSelected switches the highlighted plan across recurring + lifetime")
     func planSelectedUpdatesState() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -48,7 +48,7 @@ struct PaywallFeatureTests {
     @Test("onLoad loads localized prices, then resolves the current entitlement")
     func onLoadLoadsPricesAndResolvesEntitlement() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
@@ -64,7 +64,10 @@ struct PaywallFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.screen(.paywall)])
+        #expect(recorded == [
+            .screen(.paywall),
+            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription")])),
+        ])
     }
 
     @Test("onLoad keys each plan's StoreKit-localized price into state (non-USD currency threads through verbatim)")
@@ -75,7 +78,7 @@ struct PaywallFeatureTests {
             SubscriptionProductInfo(plan: .lifetime, displayPrice: "89,99 €"),
         ]
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productInfos: euroPrices)
@@ -95,13 +98,16 @@ struct PaywallFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.screen(.paywall)])
+        #expect(recorded == [
+            .screen(.paywall),
+            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription")])),
+        ])
     }
 
     @Test("onLoad with a products-load failure flags .failed (drives the retry control); entitlement still resolves")
     func onLoadProductsFailureFlagsFailed() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productsError: StubError.boom)
@@ -118,6 +124,7 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
+            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription")])),
             .track(.init(id: .paywallPricesLoadFailed)),
         ])
     }
@@ -125,7 +132,7 @@ struct PaywallFeatureTests {
     @Test("an empty products result is treated as a soft failure (offers retry rather than stranding skeletons)")
     func emptyProductsResultFlagsFailed() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productInfos: [])
@@ -142,6 +149,7 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
+            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription")])),
             .track(.init(id: .paywallPricesLoadFailed)),
         ])
     }
@@ -149,7 +157,7 @@ struct PaywallFeatureTests {
     @Test("retryProductsTapped after a failure re-fetches and populates prices; tracks the retry")
     func retryReloadsPricesAfterFailure() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = PaywallFeature.State()
+        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
         initial.priceLoadState = .failed
         let store = TestStore(initialState: initial) {
             PaywallFeature()
@@ -175,7 +183,7 @@ struct PaywallFeatureTests {
     func retryIgnoredWhenNotFailed() async {
         let recorder = RecordingAnalyticsProvider()
         // Default state is .loading, not .failed — retry should do nothing.
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -194,7 +202,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped → success with premium entitlement: emits delegate(.subscribed)")
     func subscribeSuccessEmitsDelegate() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -215,10 +223,13 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallSubscribeTapped, properties: [.plan: .string("yearly")])),
+            .track(.init(
+                id: .paywallSubscribeTapped,
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+            )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("yearly"), .isPremium: .bool(true)]
+                properties: [.plan: .string("yearly"), .isPremium: .bool(true), .entryPoint: .string("settings_subscription")]
             )),
         ])
     }
@@ -226,7 +237,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped → success with non-premium entitlement: no delegate fires")
     func subscribeSuccessNonPremiumDoesNotFireDelegate() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -245,10 +256,13 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallSubscribeTapped, properties: [.plan: .string("yearly")])),
+            .track(.init(
+                id: .paywallSubscribeTapped,
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+            )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("yearly"), .isPremium: .bool(false)]
+                properties: [.plan: .string("yearly"), .isPremium: .bool(false), .entryPoint: .string("settings_subscription")]
             )),
         ])
     }
@@ -256,7 +270,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped → cancelled: shows cancellation message, no delegate")
     func subscribeCancelledShowsMessage() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -276,7 +290,10 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallSubscribeTapped, properties: [.plan: .string("yearly")])),
+            .track(.init(
+                id: .paywallSubscribeTapped,
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+            )),
             .track(.init(id: .paywallPurchaseCancelled, properties: [.plan: .string("yearly")])),
         ])
     }
@@ -284,7 +301,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped → generic failure: shows purchase-failed message")
     func subscribeFailureShowsErrorMessage() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -304,7 +321,10 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallSubscribeTapped, properties: [.plan: .string("yearly")])),
+            .track(.init(
+                id: .paywallSubscribeTapped,
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+            )),
             .track(.init(id: .paywallPurchaseFailed, properties: [.plan: .string("yearly")])),
         ])
     }
@@ -312,7 +332,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped → pending (Ask to Buy / deferred): dismisses the paywall, tracks pending NOT failed, no subscribed delegate")
     func subscribePendingDismissesPaywall() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -336,7 +356,10 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallSubscribeTapped, properties: [.plan: .string("yearly")])),
+            .track(.init(
+                id: .paywallSubscribeTapped,
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+            )),
             .track(.init(id: .paywallPurchasePending, properties: [.plan: .string("yearly")])),
         ])
     }
@@ -344,7 +367,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped is a no-op while another request is in flight")
     func subscribeIgnoredWhileLoading() async {
         let recorder = RecordingAnalyticsProvider()
-        var state = PaywallFeature.State()
+        var state = PaywallFeature.State(entryPoint: .settingsSubscription)
         state.isLoading = true
         let store = TestStore(initialState: state) {
             PaywallFeature()
@@ -364,7 +387,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped with lifetime selected: purchases lifetime, emits subscribed delegate")
     func subscribeLifetimeSucceeds() async {
         let recorder = RecordingAnalyticsProvider()
-        var state = PaywallFeature.State()
+        var state = PaywallFeature.State(entryPoint: .settingsSubscription)
         state.selectedPlan = .lifetime
         let store = TestStore(initialState: state) {
             PaywallFeature()
@@ -387,10 +410,13 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallSubscribeTapped, properties: [.plan: .string("lifetime")])),
+            .track(.init(
+                id: .paywallSubscribeTapped,
+                properties: [.plan: .string("lifetime"), .entryPoint: .string("settings_subscription")]
+            )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("lifetime"), .isPremium: .bool(true)]
+                properties: [.plan: .string("lifetime"), .isPremium: .bool(true), .entryPoint: .string("settings_subscription")]
             )),
         ])
     }
@@ -400,7 +426,7 @@ struct PaywallFeatureTests {
     @Test("restoreTapped → premium entitlement: emits delegate(.subscribed)")
     func restoreWithActiveSubscription() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -429,7 +455,7 @@ struct PaywallFeatureTests {
     @Test("restoreTapped → non-premium: shows nothing-to-restore message")
     func restoreWithNothingShowsMessage() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -457,7 +483,7 @@ struct PaywallFeatureTests {
     @Test("restoreTapped → failure: shows restore-failed message")
     func restoreFailureShowsErrorMessage() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -490,7 +516,7 @@ struct PaywallFeatureTests {
     @Test("closeTapped emits delegate(.dismissed)")
     func closeTappedEmitsDismissed() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -502,7 +528,9 @@ struct PaywallFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .paywallDismissed))])
+        #expect(recorded == [
+            .track(.init(id: .paywallDismissed, properties: [.entryPoint: .string("settings_subscription")])),
+        ])
     }
 
     // MARK: - Legal screens
@@ -510,7 +538,7 @@ struct PaywallFeatureTests {
     @Test("termsTapped pushes the in-app Terms web view; tracks tap")
     func termsTappedPushesTermsDocument() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -529,7 +557,7 @@ struct PaywallFeatureTests {
     @Test("privacyTapped pushes the in-app Privacy web view; tracks tap")
     func privacyTappedPushesPrivacyDocument() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State()) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -548,7 +576,7 @@ struct PaywallFeatureTests {
     @Test("system back from a legal screen clears legalDocument via binding; does not track")
     func legalDocumentBindingClears() async {
         let recorder = RecordingAnalyticsProvider()
-        var state = PaywallFeature.State()
+        var state = PaywallFeature.State(entryPoint: .settingsSubscription)
         state.legalDocument = .terms
         let store = TestStore(initialState: state) {
             PaywallFeature()
@@ -571,7 +599,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped clears prior error and restore messages")
     func subscribeClearsPriorMessages() async {
         let recorder = RecordingAnalyticsProvider()
-        var state = PaywallFeature.State()
+        var state = PaywallFeature.State(entryPoint: .settingsSubscription)
         // Any case will do — the point is that both are non-nil going in and
         // cleared on the new attempt, not which message was showing.
         state.errorMessage = .purchaseFailed
@@ -599,10 +627,13 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallSubscribeTapped, properties: [.plan: .string("yearly")])),
+            .track(.init(
+                id: .paywallSubscribeTapped,
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+            )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("yearly"), .isPremium: .bool(true)]
+                properties: [.plan: .string("yearly"), .isPremium: .bool(true), .entryPoint: .string("settings_subscription")]
             )),
         ])
     }

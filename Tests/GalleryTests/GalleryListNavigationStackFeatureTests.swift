@@ -79,7 +79,7 @@ struct GalleryListNavigationStackFeatureTests {
 
         let id = store.state.path.ids[0]
         await store.send(.path(.element(id: id, action: .encyclopedia(.delegate(.subscribePromptTapped(.tropicalReef)))))) {
-            $0.paywall = PaywallFeature.State()
+            $0.paywall = PaywallFeature.State(entryPoint: .encyclopediaLocked)
         }
     }
 
@@ -118,14 +118,14 @@ struct GalleryListNavigationStackFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.gallery(.delegate(.requestPaywall))) {
-            $0.paywall = PaywallFeature.State()
+            $0.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
         }
     }
 
     @Test("paywall delegate(.subscribed(.lifetime)) → dismisses sheet (entitlement arrives via the shared slice)")
     func paywallSubscribedDismissesSheet() async {
         var initial = GalleryListNavigationStackFeature.State()
-        initial.paywall = PaywallFeature.State()
+        initial.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
         let store = TestStore(initialState: initial) {
             GalleryListNavigationStackFeature()
         } withDependencies: {
@@ -145,7 +145,7 @@ struct GalleryListNavigationStackFeatureTests {
     @Test("paywall delegate(.dismissed) → clears sheet")
     func paywallDismissedClearsSheet() async {
         var initial = GalleryListNavigationStackFeature.State()
-        initial.paywall = PaywallFeature.State()
+        initial.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
         let store = TestStore(initialState: initial) {
             GalleryListNavigationStackFeature()
         } withDependencies: {

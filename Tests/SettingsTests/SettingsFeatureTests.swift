@@ -128,7 +128,7 @@ struct SettingsFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.subscriptionRowTapped) {
-            $0.paywall = PaywallFeature.State()
+            $0.paywall = PaywallFeature.State(entryPoint: .settingsSubscription)
         }
 
         await store.finish()
@@ -258,7 +258,7 @@ struct SettingsFeatureTests {
     func paywallSubscribedDismissesSheet() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = SettingsFeature.State()
-        initial.paywall = PaywallFeature.State()
+        initial.paywall = PaywallFeature.State(entryPoint: .settingsSubscription)
         let store = TestStore(initialState: initial) {
             SettingsFeature()
         } withDependencies: {
@@ -279,7 +279,7 @@ struct SettingsFeatureTests {
     @Test("paywall delegate(.dismissed) clears the sheet")
     func paywallDismissedClearsSheet() async {
         var initial = SettingsFeature.State()
-        initial.paywall = PaywallFeature.State()
+        initial.paywall = PaywallFeature.State(entryPoint: .settingsSubscription)
         let store = TestStore(initialState: initial) {
             SettingsFeature()
         } withDependencies: {

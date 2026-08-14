@@ -154,15 +154,15 @@ public struct WaterLogFeature {
             case .onLoad:
                 return [.screen(.waterLog)]
 
+            // Intent, not a log count. The success side is deliberately NOT
+            // tracked here: a sheet log and a quick-add log are the same act,
+            // so both are counted once, by `water_logged`, from the single
+            // point they converge on in the parent — which is also the only
+            // place that knows which tank the log belongs to. Pairing this tap
+            // with that event still gives the sheet's own success rate.
             case .logTapped:
                 guard !state.isLoading else { return [] }
                 return [.track(.init(id: .waterLogLogTapped))]
-
-            case .logComplete(.success):
-                return [.track(.init(
-                    id: .waterLogLogSucceeded,
-                    properties: [.todayCount: .int(state.todaysCount + 1)]
-                ))]
 
             case .logComplete(.failure):
                 return [.track(.init(id: .waterLogLogFailed))]

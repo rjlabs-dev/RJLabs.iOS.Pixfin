@@ -63,7 +63,7 @@ public struct GalleryListNavigationStackFeature {
                 return .none
 
             case .gallery(.delegate(.requestPaywall)):
-                state.paywall = PaywallFeature.State()
+                state.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
                 return .none
 
             case .gallery:
@@ -78,7 +78,7 @@ public struct GalleryListNavigationStackFeature {
                 // paywall sheet on top of the whole stack. The encyclopedia
                 // page stays visible underneath; the user resumes browsing
                 // when the sheet dismisses.
-                state.paywall = PaywallFeature.State()
+                state.paywall = PaywallFeature.State(entryPoint: .encyclopediaLocked)
                 return .none
 
             case .path:

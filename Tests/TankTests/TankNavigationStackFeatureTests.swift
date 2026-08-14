@@ -97,7 +97,7 @@ struct TankNavigationStackFeatureTests {
             id: id,
             action: .themePicker(.delegate(.subscribePromptTapped(.tropicalReef)))
         ))) {
-            $0.tank.paywall = PaywallFeature.State()
+            $0.tank.paywall = PaywallFeature.State(entryPoint: .themeLocked)
         }
         // Path untouched — the theme picker stays put under the sheet.
         #expect(store.state.path.count == 1)
@@ -141,7 +141,7 @@ struct TankNavigationStackFeatureTests {
             id: id,
             action: .journeyPicker(.delegate(.subscribePromptTapped(journey: Self.tropicalReefSwim)))
         ))) {
-            $0.tank.paywall = PaywallFeature.State()
+            $0.tank.paywall = PaywallFeature.State(entryPoint: .journeyLocked)
         }
 
         await store.finish()
@@ -184,7 +184,7 @@ struct TankNavigationStackFeatureTests {
         var initial = TankNavigationStackFeature.State()
         initial.path.append(.themePicker(ThemePickerFeature.State(selectedTheme: .freshwater)))
         initial.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .freshwater)))
-        initial.tank.paywall = PaywallFeature.State()
+        initial.tank.paywall = PaywallFeature.State(entryPoint: .themeLocked)
         // In production the service publishes the fresh entitlement to
         // @Shared(.iapEntitlements) before the paywall emits `.subscribed`;
         // mirror that ordering here.

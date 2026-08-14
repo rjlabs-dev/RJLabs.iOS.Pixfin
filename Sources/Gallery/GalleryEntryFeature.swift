@@ -87,6 +87,7 @@ public struct GalleryEntryFeature {
                     .track(.init(
                         id: .galleryEntryViewed,
                         properties: [
+                            .tankId:      .string(state.record.tankID.uuidString),
                             .tankOrdinal: .int(state.record.tankOrdinal),
                             .speciesId:   .string(state.record.species.id),
                             .theme:       .string(state.record.theme.analyticsName),
@@ -98,6 +99,7 @@ public struct GalleryEntryFeature {
                 return [.track(.init(
                     id: .galleryShareTapped,
                     properties: [
+                        .tankId:      .string(state.record.tankID.uuidString),
                         .speciesId:   .string(state.record.species.id),
                         .theme:       .string(state.record.theme.analyticsName),
                         .tankOrdinal: .int(state.record.tankOrdinal),
