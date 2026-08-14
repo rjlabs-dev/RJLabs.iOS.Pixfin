@@ -100,6 +100,48 @@ struct AppFeatureTests {
         ])
     }
 
+    // MARK: - Notification tap-through
+
+    @Test(
+        "a notification tap surfaces the tank tab and tracks push_opened with its kind",
+        arguments: [PushNotificationKind.milestone, .waterReminder, .other]
+    )
+    func notificationOpenedSelectsTankAndTracks(_ kind: PushNotificationKind) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) {
+            $0.selectedTab = .settings   // start elsewhere to prove the switch
+        }
+
+        await store.send(.notificationOpened(kind)) {
+            $0.selectedTab = .tank
+        }
+        await store.finish()
+
+        // The kind is on the event rather than pooled: a milestone celebration
+        // and a hydration nudge are different asks, so "do pushes bring people
+        // back" has a different answer for each.
+        #expect(await recorder.commands == [
+            .track(.init(id: .pushOpened, properties: [.pushKind: .string(kind.rawValue)])),
+        ])
+    }
+
+    @Test("a tapped notification is classified by the prefix its scheduler stamped on it")
+    func pushKindDerivesFromIdentifierPrefix() {
+        #expect(
+            PushNotificationKind(
+                identifier: NotificationsServiceImpl.milestoneIdentifierPrefix + UUID().uuidString
+            ) == .milestone
+        )
+        #expect(
+            PushNotificationKind(
+                identifier: NotificationsServiceImpl.reminderIdentifierPrefix + UUID().uuidString
+            ) == .waterReminder
+        )
+        // Anything unrecognised gets its own bucket rather than defaulting into
+        // one of the real kinds and quietly inflating it.
+        #expect(PushNotificationKind(identifier: "something.else") == .other)
+    }
+
     @Test("openURL with a widget deep link routes to widgetOpened")
     func openURLForwardsWidgetLink() async {
         let recorder = RecordingAnalyticsProvider()

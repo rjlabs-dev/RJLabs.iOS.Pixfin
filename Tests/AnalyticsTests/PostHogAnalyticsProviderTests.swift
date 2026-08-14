@@ -55,7 +55,6 @@ struct PostHogAnalyticsProviderTests {
 
         #expect(config.enableSwizzling == false)
         #expect(config.captureScreenViews == false)
-        #expect(config.captureApplicationLifecycleEvents == false)
 
         #if os(iOS) || os(macOS)
             #expect(config.capturePushNotificationSubscriptions == false)
@@ -71,6 +70,20 @@ struct PostHogAnalyticsProviderTests {
             #expect(config.sessionReplay == false)
             #expect(config.surveys == false)
         #endif
+    }
+
+    @Test("configure(_:) DOES capture app lifecycle events — the retention anchor")
+    func configureCapturesLifecycleEvents() {
+        let config = PostHogConfig(projectToken: "phc_test")
+        PostHogAnalyticsProvider.configure(config)
+
+        // The one capture switch left on, and asserted separately from the
+        // autocapture sweep above so the exception reads as deliberate rather
+        // than as a line someone forgot to turn off. These are
+        // notification-driven, not swizzled, so they observe nothing about the
+        // UI — but without them there is no install count, no version-adoption
+        // read, and nothing honest to anchor retention on.
+        #expect(config.captureApplicationLifecycleEvents == true)
     }
 
     @Test("configure(_:) disables feature flags, so setup does no launch-time network work")

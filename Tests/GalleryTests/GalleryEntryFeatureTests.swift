@@ -87,7 +87,13 @@ struct GalleryEntryFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .galleryEntryDismissed)),
+            .track(.init(
+                id: .galleryEntryDismissed,
+                properties: [
+                    .tankId:    .string(Self.record.tankID.uuidString),
+                    .speciesId: .string(Self.record.species.id),
+                ]
+            )),
         ])
     }
 

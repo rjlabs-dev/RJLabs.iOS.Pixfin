@@ -163,6 +163,12 @@ public enum AnalyticsEventId: String, Sendable {
     case statsShareTapped                  = "stats_share_tapped"
     case statsUnlockTapped                 = "stats_unlock_tapped"
 
+    // MARK: Notifications
+    /// A notification was TAPPED. `tank_completion_push_scheduled` says a push
+    /// was queued; only this says it brought anyone back, which is the half of
+    /// the re-engagement loop that was previously unmeasured.
+    case pushOpened                        = "push_opened"
+
     // MARK: Widget
     case widgetActive                      = "widget_active"
     case widgetOpened                      = "widget_opened"
@@ -212,7 +218,19 @@ public enum AnalyticsParameterId: String, Sendable {
     case feedbackMessageLength = "feedback_message_length"
     case outcome               = "outcome"
     case card                  = "card"
-    case errorMessage          = "error_message"
+    /// A stable, closed-set failure identifier — NOT a message. This replaced an
+    /// `error_message` carrying `localizedDescription`, which localized itself
+    /// into one string per shipped language and had unbounded cardinality
+    /// besides, so failures could never be grouped. See
+    /// `SubscriptionError.analyticsCode`.
+    case errorCode             = "error_code"
+    /// Purchase amount in `currency`, so revenue is analysable in PostHog rather
+    /// than inferrable from plan counts alone.
+    case revenue               = "revenue"
+    case currency              = "currency"
+    /// Which kind of notification a `push_opened` came from — the milestone
+    /// push or a water reminder.
+    case pushKind              = "push_kind"
 }
 
 public enum AnalyticsScreen: String, Sendable {

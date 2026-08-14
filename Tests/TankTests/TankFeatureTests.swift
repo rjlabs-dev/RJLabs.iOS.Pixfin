@@ -88,6 +88,49 @@ struct TankFeatureTests {
         await store.receive(\.progression.tankStarted)
     }
 
+    // MARK: - Tank viewed
+
+    @Test("onLoad names the creature on screen, so tank-tab engagement splits by species")
+    func onLoadTracksViewWithSpecies() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: Self.activeTank(), recorder: recorder)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.finish()
+
+        #expect(await recorder.commands == [
+            .screen(.tank),
+            .track(.init(
+                id: .tankViewed,
+                properties: [
+                    .tankId:    .string(Self.tankID.uuidString),
+                    .speciesId: .string("goldfish"),
+                ]
+            )),
+        ])
+    }
+
+    @Test("onLoad with no tank still reports the view, with no creature to name")
+    func onLoadWithoutTankTracksBareView() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: nil, recorder: recorder)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.finish()
+
+        // Empty rather than `species_id: ""` — the empty state genuinely has no
+        // creature, and a blank string would show up as its own species in a
+        // breakdown. (The progression events use `""` instead, because there the
+        // property has to stay present for the stage columns beside it to be
+        // readable at all.)
+        #expect(await recorder.commands == [
+            .screen(.tank),
+            .track(.init(id: .tankViewed)),
+        ])
+    }
+
     // MARK: - Quick add water
 
     @Test("quickAddWaterTapped on completed tank is a no-op")

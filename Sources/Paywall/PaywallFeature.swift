@@ -325,14 +325,20 @@ public struct PaywallFeature {
                 ))]
 
             case let .purchaseComplete(.success(entitlement)):
-                return [.track(.init(
-                    id: .paywallPurchaseSucceeded,
-                    properties: [
-                        .plan:       .string(state.selectedPlan.rawValue),
-                        .isPremium:  .bool(entitlement.isPremium),
-                        .entryPoint: entryPoint,
-                    ]
-                ))]
+                var properties: [AnalyticsParameterId: AnalyticsValue] = [
+                    .plan:       .string(state.selectedPlan.rawValue),
+                    .isPremium:  .bool(entitlement.isPremium),
+                    .entryPoint: entryPoint,
+                ]
+                // Revenue rides along only when the price fetch landed. Purchase
+                // works independently of that fetch (it re-reads the product), so
+                // this really can be missing — and an absent property is far
+                // better than a 0, which would silently drag every average down.
+                if let info = state.productInfos[state.selectedPlan] {
+                    properties[.revenue] = .decimal(info.price)
+                    properties[.currency] = .string(info.currencyCode)
+                }
+                return [.track(.init(id: .paywallPurchaseSucceeded, properties: properties))]
 
             case let .purchaseComplete(.failure(error)):
                 // Pending (deferred) is neither a failure nor a cancellation —
@@ -360,7 +366,7 @@ public struct PaywallFeature {
             case let .restoreComplete(.failure(error)):
                 return [.track(.init(
                     id: .paywallRestoreFailed,
-                    properties: [.errorMessage: .string(error.localizedDescription)]
+                    properties: [.errorCode: .string(SubscriptionError.analyticsCode(for: error))]
                 ))]
 
             case .termsTapped:

@@ -952,9 +952,18 @@ extension TankFeature {
         case .onLoad:
             return [
                 .screen(.tank),
+                // Species rides along because this is the denominator for
+                // tank-tab engagement, and species variety is a paid lever —
+                // "do people open the app more often for an octopus than a
+                // goldfish" is only answerable if the view event says which.
                 .track(.init(
                     id: .tankViewed,
-                    properties: state.currentTank.map { [.tankId: .string($0.id.uuidString)] } ?? [:]
+                    properties: state.currentTank.map {
+                        [
+                            .tankId:    .string($0.id.uuidString),
+                            .speciesId: .string($0.companionSpecies.id),
+                        ]
+                    } ?? [:]
                 )),
             ]
 

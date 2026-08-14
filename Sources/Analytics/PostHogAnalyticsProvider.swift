@@ -35,8 +35,16 @@ public struct PostHogAnalyticsProvider: AnalyticsProvider {
     /// - **No autocapture.** `enableSwizzling = false` is the master switch (it
     ///   also kills screen views, element interactions, rage clicks, session
     ///   replay and surveys); the individual flags are set anyway so the intent
-    ///   survives someone re-enabling swizzling later. Lifecycle events are
-    ///   notification-driven rather than swizzled, so they need their own flag.
+    ///   survives someone re-enabling swizzling later.
+    /// - **Lifecycle events ARE captured** — the one deliberate exception to the
+    ///   line above, and not really an exception at all: they are
+    ///   notification-driven rather than swizzled, so they capture nothing about
+    ///   what is on screen. They are `Application installed / opened / updated /
+    ///   backgrounded`, and without them the app has no anchor event for
+    ///   retention, no install count, and no version-adoption read — every
+    ///   longitudinal question would have to lean on a product event as a proxy
+    ///   for "the user came back", which no product event honestly is. They
+    ///   carry no PII, so the privacy stance below is unaffected.
     /// - **No feature flags.** Unused, and `preloadFeatureFlags` left on fires a
     ///   network request from `setup(_:)` — launch-window work is exactly what
     ///   has stalled this app's startup before.
@@ -51,7 +59,7 @@ public struct PostHogAnalyticsProvider: AnalyticsProvider {
 
         config.enableSwizzling = false
         config.captureScreenViews = false
-        config.captureApplicationLifecycleEvents = false
+        config.captureApplicationLifecycleEvents = true
 
         config.preloadFeatureFlags = false
         config.sendFeatureFlagEvent = false

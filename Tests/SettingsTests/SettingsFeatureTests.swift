@@ -383,7 +383,7 @@ struct SettingsFeatureTests {
             .track(.init(id: .settingsRestoreTapped)),
             .track(.init(
                 id: .settingsRestoreFailed,
-                properties: [.errorMessage: .string(StubError().localizedDescription)]
+                properties: [.errorCode: .string("unknown")]
             )),
         ])
     }

@@ -265,12 +265,26 @@ public struct ProgressionFeature {
             // as one sequence instead of three unrelated counters. Empty when
             // no tank is mounted, matching the `?? 0` ordinal beside it.
             let tankID: AnalyticsValue = .string(state.tank?.id.uuidString ?? "")
+            // Species is not decoration on these events — it is what makes the
+            // stage fields mean anything. Growth ladders are per-species and
+            // range 3–7 stages, so `creature_stage_index: 4` is "mature" for a
+            // 5-stage goldfish and mid-life for the 7-stage moray, and stage ids
+            // like `elver` exist for only some species. Reading the stage
+            // columns without knowing the creature silently averages across
+            // ladders that aren't comparable.
+            //
+            // `theme` is deliberately NOT carried alongside it: a species
+            // belongs to exactly one biome in the bundled catalog, so theme is
+            // derivable from species at query time and would be pure duplication
+            // here.
+            let speciesID: AnalyticsValue = .string(state.tank?.companionSpecies.id ?? "")
             switch action {
             case let .delegate(.creatureAdvanced(advance)):
                 return [.track(.init(
                     id: .progressionCreatureAdvanced,
                     properties: [
                         .tankId:             tankID,
+                        .speciesId:          speciesID,
                         .creatureStage:      .string(advance.stage.id),
                         .creatureStageIndex: .int(advance.index),
                         .tankOrdinal:        .int(state.tank?.tankOrdinal ?? 0),
@@ -286,6 +300,7 @@ public struct ProgressionFeature {
                     id: .progressionTankCompleted,
                     properties: [
                         .tankId:        tankID,
+                        .speciesId:     speciesID,
                         .tankOrdinal:   .int(state.tank?.tankOrdinal ?? 0),
                         .waterLogCount: .int(state.computedWaterLogCount),
                     ]
@@ -296,6 +311,7 @@ public struct ProgressionFeature {
                     id: .progressionStepsBarFilled,
                     properties: [
                         .tankId:      tankID,
+                        .speciesId:   speciesID,
                         .tankOrdinal: .int(state.tank?.tankOrdinal ?? 0),
                         .stepDelta:   .int(state.stepDelta),
                     ]

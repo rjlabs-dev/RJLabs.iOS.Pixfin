@@ -260,7 +260,14 @@ public final class SubscriptionServiceImpl: SubscriptionService {
         let products = try await Product.products(for: SubscriptionPlan.allCases.map(\.productID))
         return SubscriptionPlan.allCases.compactMap { plan in
             guard let product = products.first(where: { $0.id == plan.productID }) else { return nil }
-            return SubscriptionProductInfo(plan: plan, displayPrice: product.displayPrice)
+            return SubscriptionProductInfo(
+                plan: plan,
+                displayPrice: product.displayPrice,
+                // The numeric pair, for analytics — see the field docs. Taken
+                // from StoreKit rather than parsed back out of `displayPrice`.
+                price: product.price,
+                currencyCode: product.priceFormatStyle.currencyCode
+            )
         }
     }
 

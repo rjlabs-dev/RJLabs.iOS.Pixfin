@@ -87,6 +87,7 @@ struct ProgressionFeatureTests {
                 id: .progressionTankCompleted,
                 properties: [
                     .tankId:        .string(Self.tankId1.uuidString),
+                    .speciesId:     .string("goldfish"),
                     .tankOrdinal:   .int(1),
                     .waterLogCount: .int(15),
                 ]
@@ -200,6 +201,7 @@ struct ProgressionFeatureTests {
                 id: .progressionCreatureAdvanced,
                 properties: [
                     .tankId:             .string(Self.tankId1.uuidString),
+                    .speciesId:          .string("goldfish"),
                     .creatureStage:      .string("fry"),
                     .creatureStageIndex: .int(1),
                     .tankOrdinal:        .int(1),
@@ -247,6 +249,7 @@ struct ProgressionFeatureTests {
                 id: .progressionCreatureAdvanced,
                 properties: [
                     .tankId:             .string(Self.tankId1.uuidString),
+                    .speciesId:          .string("goldfish"),
                     .creatureStage:      .string("mature"),
                     .creatureStageIndex: .int(4),
                     .tankOrdinal:        .int(1),
@@ -256,6 +259,7 @@ struct ProgressionFeatureTests {
                 id: .progressionTankCompleted,
                 properties: [
                     .tankId:        .string(Self.tankId1.uuidString),
+                    .speciesId:     .string("goldfish"),
                     .tankOrdinal:   .int(1),
                     .waterLogCount: .int(15),
                 ]
@@ -298,6 +302,7 @@ struct ProgressionFeatureTests {
                 id: .progressionCreatureAdvanced,
                 properties: [
                     .tankId:             .string(Self.tankId1.uuidString),
+                    .speciesId:          .string("goldfish"),
                     .creatureStage:      .string("mature"),
                     .creatureStageIndex: .int(4),
                     .tankOrdinal:        .int(1),
@@ -337,6 +342,7 @@ struct ProgressionFeatureTests {
                 id: .progressionCreatureAdvanced,
                 properties: [
                     .tankId:             .string(Self.tankId1.uuidString),
+                    .speciesId:          .string("goldfish"),
                     .creatureStage:      .string("sub-adult"),
                     .creatureStageIndex: .int(3),
                     .tankOrdinal:        .int(1),
@@ -537,6 +543,7 @@ struct ProgressionFeatureTests {
                 id: .progressionStepsBarFilled,
                 properties: [
                     .tankId:      .string(Self.tankId1.uuidString),
+                    .speciesId:   .string("goldfish"),
                     .tankOrdinal: .int(1),
                     .stepDelta:   .int(40_000),
                 ]
@@ -573,6 +580,7 @@ struct ProgressionFeatureTests {
                 id: .progressionStepsBarFilled,
                 properties: [
                     .tankId:      .string(Self.tankId1.uuidString),
+                    .speciesId:   .string("goldfish"),
                     .tankOrdinal: .int(1),
                     .stepDelta:   .int(40_000),
                 ]
@@ -581,6 +589,7 @@ struct ProgressionFeatureTests {
                 id: .progressionTankCompleted,
                 properties: [
                     .tankId:        .string(Self.tankId1.uuidString),
+                    .speciesId:     .string("goldfish"),
                     .tankOrdinal:   .int(1),
                     .waterLogCount: .int(15),
                 ]

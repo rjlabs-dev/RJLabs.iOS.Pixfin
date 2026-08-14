@@ -107,7 +107,15 @@ public struct GalleryEntryFeature {
                 ))]
 
             case .dismissTapped:
-                return [.track(.init(id: .galleryEntryDismissed))]
+                // Same record as the `viewed` event above, so per-species dwell
+                // and bounce are a subtraction rather than a join.
+                return [.track(.init(
+                    id: .galleryEntryDismissed,
+                    properties: [
+                        .tankId:    .string(state.record.tankID.uuidString),
+                        .speciesId: .string(state.record.species.id),
+                    ]
+                ))]
 
             default:
                 return []

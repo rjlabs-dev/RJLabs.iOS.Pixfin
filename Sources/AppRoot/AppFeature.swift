@@ -55,6 +55,10 @@ public struct AppFeature {
         case widgetConfigsLoaded([WidgetFamilyKind])
         case openURL(URL)
         case widgetOpened(WidgetFamilyKind)
+        /// The user tapped one of Pixfin's notifications. Delivered by
+        /// `NotificationPresenter`'s delegate callback, which is the only place
+        /// iOS reports a tap at all.
+        case notificationOpened(PushNotificationKind)
     }
 
     public init() {}
@@ -88,6 +92,16 @@ public struct AppFeature {
                     .run { [widgetInfoService] send in
                         await send(.widgetConfigsLoaded(widgetInfoService.installedFamilies()))
                     },
+                    // Notification taps, for the lifetime of the process. The
+                    // stream is created and buffered at type-load rather than
+                    // here, because a tap is frequently what launched the app —
+                    // so it is delivered before this subscription exists, and
+                    // would otherwise be dropped exactly when it matters most.
+                    .run { send in
+                        for await kind in NotificationPresenter.openedNotifications {
+                            await send(.notificationOpened(kind))
+                        }
+                    },
                     // Reconcile @Shared(.iapEntitlements) with StoreKit on
                     // launch — the service publishes the slice every feature
                     // gates on, and this first touch also starts its lifetime
@@ -113,6 +127,14 @@ public struct AppFeature {
             case let .openURL(url):
                 guard let family = WidgetDeepLink.family(from: url) else { return .none }
                 return .send(.widgetOpened(family))
+
+            // A tapped notification is always about the tank — the milestone
+            // push celebrates a completion, a reminder asks for a water log, and
+            // both live on the Home tab. Surfacing it mirrors the widget
+            // tap-through; `.analytics` records `push_opened`.
+            case .notificationOpened:
+                state.selectedTab = .tank
+                return .none
 
             case .widgetOpened:
                 state.selectedTab = .tank
@@ -203,6 +225,14 @@ public struct AppFeature {
                 return [.track(.init(
                     id: .widgetOpened,
                     properties: [.family: .string(family.rawValue)]
+                ))]
+
+            // Closes the re-engagement loop: `tank_completion_push_scheduled`
+            // says a push went out, and this says it brought someone back.
+            case let .notificationOpened(kind):
+                return [.track(.init(
+                    id: .pushOpened,
+                    properties: [.pushKind: .string(kind.rawValue)]
                 ))]
 
             default:

@@ -393,7 +393,7 @@ public struct SettingsFeature {
             case let .restoreComplete(.failure(error)):
                 return [.track(.init(
                     id: .settingsRestoreFailed,
-                    properties: [.errorMessage: .string(error.localizedDescription)]
+                    properties: [.errorCode: .string(SubscriptionError.analyticsCode(for: error))]
                 ))]
 
             case .healthKitRowTapped:

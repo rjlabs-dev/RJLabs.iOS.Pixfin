@@ -12,6 +12,15 @@ import Testing
 @MainActor
 struct PaywallFeatureTests {
 
+    /// Eurozone prices — deliberately non-USD, with a decimal COMMA in the
+    /// display string, so any code that reconstructs a number by parsing the
+    /// formatted price fails loudly instead of silently reading 34,99 as 3499.
+    fileprivate static let euroProducts = [
+        SubscriptionProductInfo(plan: .monthly,  displayPrice: "5,99 €",  price: 5.99,  currencyCode: "EUR"),
+        SubscriptionProductInfo(plan: .yearly,   displayPrice: "34,99 €", price: 34.99, currencyCode: "EUR"),
+        SubscriptionProductInfo(plan: .lifetime, displayPrice: "89,99 €", price: 89.99, currencyCode: "EUR"),
+    ]
+
     init() { uncheckedUseMainSerialExecutor = true }
 
     private static let trialEntitlement = Entitlement(
@@ -72,11 +81,7 @@ struct PaywallFeatureTests {
 
     @Test("onLoad keys each plan's StoreKit-localized price into state (non-USD currency threads through verbatim)")
     func onLoadThreadsLocalizedCurrency() async {
-        let euroPrices = [
-            SubscriptionProductInfo(plan: .monthly,  displayPrice: "5,99 €"),
-            SubscriptionProductInfo(plan: .yearly,   displayPrice: "34,99 €"),
-            SubscriptionProductInfo(plan: .lifetime, displayPrice: "89,99 €"),
-        ]
+        let euroPrices = Self.euroProducts
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
             PaywallFeature()
@@ -232,6 +237,42 @@ struct PaywallFeatureTests {
                 properties: [.plan: .string("yearly"), .isPremium: .bool(true), .entryPoint: .string("settings_subscription")]
             )),
         ])
+    }
+
+    @Test("a purchase with loaded prices reports revenue in the buyer's own currency")
+    func subscribeSuccessReportsRevenue() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        // Eurozone prices, so the assertion would fail if anything hardcoded a
+        // USD figure or parsed the localized "34,99 €" string back to a number.
+        initial.productInfos = Dictionary(
+            Self.euroProducts.map { ($0.plan, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(
+                purchase: .success(Self.trialEntitlement)
+            )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.subscribeTapped)
+        await store.receive(\.purchaseComplete.success)
+        await store.finish()
+
+        #expect(await recorder.commands.contains(.track(.init(
+            id: .paywallPurchaseSucceeded,
+            properties: [
+                .plan:       .string("yearly"),
+                .isPremium:  .bool(true),
+                .entryPoint: .string("settings_subscription"),
+                .revenue:    .decimal(34.99),
+                .currency:   .string("EUR"),
+            ]
+        ))))
     }
 
     @Test("subscribeTapped → success with non-premium entitlement: no delegate fires")
@@ -506,7 +547,7 @@ struct PaywallFeatureTests {
             .track(.init(id: .paywallRestoreTapped)),
             .track(.init(
                 id: .paywallRestoreFailed,
-                properties: [.errorMessage: .string(StubError.boom.localizedDescription)]
+                properties: [.errorCode: .string("unknown")]
             )),
         ])
     }
