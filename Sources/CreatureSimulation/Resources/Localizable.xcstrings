@@ -5,6 +5,12 @@
       "comment" : "VoiceOver label spoken for the tank scene when no tank is loaded yet (briefly visible during state transitions).",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquarium-Szene"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

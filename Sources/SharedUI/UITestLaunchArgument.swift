@@ -340,6 +340,7 @@ public enum VideoShot: String, CaseIterable, Sendable {
 public enum VideoLocale: String, CaseIterable, Sendable {
 
     case english = "en"
+    case german = "de"
     case spanish = "es"
     case french = "fr"
     case portuguese = "pt"
@@ -361,6 +362,7 @@ public enum VideoLocale: String, CaseIterable, Sendable {
     public var localeIdentifier: String {
         switch self {
         case .english:            return "en_US"
+        case .german:             return "de_DE"
         case .spanish:            return "es_ES"
         case .french:             return "fr_FR"
         case .portuguese:         return "pt_BR"

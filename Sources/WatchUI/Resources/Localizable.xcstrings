@@ -4,6 +4,12 @@
     "WatchApp.Glance.DayStage %lld %@" : {
       "comment" : "Watch tank-glance caption. %1 = day number, %2 = localized growth-stage name.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag %1$lld · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -51,6 +57,12 @@
     "WatchApp.Glance.Empty" : {
       "comment" : "Watch glance empty state shown when there is no active tank.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein aktives Becken.\nStarte eins auf dem iPhone."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -98,6 +110,12 @@
     "WatchApp.Water.LogButton" : {
       "comment" : "Watch primary action button: log a glass of water.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eintragen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -145,6 +163,12 @@
     "WatchApp.Water.NoTank" : {
       "comment" : "Watch water-log page empty state when there is no active tank to log into.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein aktives Becken.\nStarte eins auf dem iPhone."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -192,6 +216,12 @@
     "WatchApp.Water.Queued" : {
       "comment" : "Transient hint when a watch log was queued because the phone was unreachable.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausstehend"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -239,6 +269,12 @@
     "WatchApp.Water.TodayLabel" : {
       "comment" : "Caption under the watch today-water count.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "heute"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

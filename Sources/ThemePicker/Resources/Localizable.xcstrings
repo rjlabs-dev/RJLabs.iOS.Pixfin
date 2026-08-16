@@ -5,6 +5,12 @@
       "comment" : "Description shown on the Bioluminescent Drift journey card",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leuchtende Funken weisen den Weg durch den Abgrund."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53,6 +59,12 @@
       "comment" : "Display name of the Bioluminescent Drift journey",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biolumineszenz-Drift"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +113,12 @@
       "comment" : "Description shown on the Deep Sea Descent journey card",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinke durch die Dämmerzone hinab in die Tiefe."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +167,12 @@
       "comment" : "Display name of the Deep Sea Descent journey",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefsee-Abstieg"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -197,6 +221,12 @@
       "comment" : "Description shown on the Freshwater Drift journey card",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein sanftes Treiben flussabwärts, während sich der Balken füllt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -245,6 +275,12 @@
       "comment" : "Display name of the Freshwater Drift journey",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süßwasser-Drift"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +329,12 @@
       "comment" : "Description shown on the Marine Snow journey card",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blasser Schnee rieselt durch die stille Tiefe."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -341,6 +383,12 @@
       "comment" : "Display name of the Marine Snow journey",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meeresschnee"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -389,6 +437,12 @@
       "comment" : "Description shown on the Moonlit Reef journey card",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treibe über ein mondbeschienenes Riff, während silbriges Licht auf dem Wasser flimmert."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -437,6 +491,12 @@
       "comment" : "Display name of the Moonlit Reef journey",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mondlicht-Riff"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -485,6 +545,12 @@
       "comment" : "Description shown on the Quiet Pond journey card",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stilles Wasser mit treibenden Pollen und tanzenden Lichtflecken."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -533,6 +599,12 @@
       "comment" : "Display name of the Quiet Pond journey",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stiller Teich"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -581,6 +653,12 @@
       "comment" : "Description shown on the Sunset Reef journey card",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warmes Licht über dem Riff zur goldenen Stunde."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -629,6 +707,12 @@
       "comment" : "Display name of the Sunset Reef journey",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abendlicht-Riff"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -677,6 +761,12 @@
       "comment" : "Description shown on the Tropical Reef Swim journey card",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieh durchs Riff, während Blasen hinter dir hertanzen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -725,6 +815,12 @@
       "comment" : "Display name of the Tropical Reef Swim journey",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tageslicht-Riff"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -773,6 +869,12 @@
       "comment" : "Primary CTA on the journey step — commits the selected journey",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -821,6 +923,12 @@
       "comment" : "Inline label shown on locked premium journey cells, prompting the user to subscribe",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Abo freischalten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -869,6 +977,12 @@
       "comment" : "Subtitle below the screen title, framing the picker action",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle die Szene, durch die dein Tier schwimmen wird."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -917,6 +1031,12 @@
       "comment" : "Navigation title at the top of the journey picker screen",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szene wählen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -965,6 +1085,12 @@
       "comment" : "Final CTA on the naming step — emits .delegate(.confirmed(...))",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Becken starten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1013,6 +1139,12 @@
       "comment" : "Primary CTA on the theme step — commits the selected theme",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1061,6 +1193,12 @@
       "comment" : "CTA on the species step — advances to the naming step in the new-tank flow",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1109,6 +1247,12 @@
       "comment" : "Inline label shown on locked premium theme cells, prompting the user to subscribe",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Abo freischalten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1157,6 +1301,12 @@
       "comment" : "Placeholder for the creature-name TextField on the naming step",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name deines Tiers"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1205,6 +1355,12 @@
       "comment" : "Subtitle on the creature-naming step",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib deinem neuen Begleiter einen Namen. Bis das Becken fertig ist, kannst du den Namen jederzeit ändern."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1253,6 +1409,12 @@
       "comment" : "Navigation title for the creature-naming step",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tier benennen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1301,6 +1463,12 @@
       "comment" : "Subtitle on the species-selection step",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle das Meerestier, das dein Becken bewohnen wird."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1349,6 +1517,12 @@
       "comment" : "Navigation title for the species-selection step",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tier wählen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1397,6 +1571,12 @@
       "comment" : "Subtitle below the screen title, framing the picker action",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle ein Thema für dein nächstes Becken. Bei jedem neuen Becken kannst du es wechseln."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1445,6 +1625,12 @@
       "comment" : "Display name of the Deep Sea theme",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefsee"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1493,6 +1679,12 @@
       "comment" : "Short pitch under the Deep Sea theme name",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skurrile Leuchtwesen – Anglerfisch, Qualle, Riesenkalmar und mehr"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1541,6 +1733,12 @@
       "comment" : "Display name of the Freshwater theme",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süßwasser"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1589,6 +1787,12 @@
       "comment" : "Short pitch under the Freshwater theme name",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhige Flussfische – Goldfisch, Kampffisch, Guppy"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1637,6 +1841,12 @@
       "comment" : "Display name of the Tropical Reef theme",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tropisches Riff"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1685,6 +1895,12 @@
       "comment" : "Short pitch under the Tropical Reef theme name",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buntes Riffleben – Clownfisch, Oktopus, Seepferdchen und mehr"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1733,6 +1949,12 @@
       "comment" : "Navigation title at the top of the theme picker screen",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thema wählen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

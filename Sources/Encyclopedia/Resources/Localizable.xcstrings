@@ -6,6 +6,12 @@
       "comment" : "IUCN Red List label",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vom Aussterben bedroht"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -54,6 +60,12 @@
       "comment" : "IUCN Red List label",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungenügende Datengrundlage"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -102,6 +114,12 @@
       "comment" : "IUCN Red List label",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stark gefährdet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -150,6 +168,12 @@
       "comment" : "IUCN Red List label",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gefährdet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -198,6 +222,12 @@
       "comment" : "IUCN Red List label",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potenziell gefährdet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -246,6 +276,12 @@
       "comment" : "IUCN Red List label",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefährdet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +329,12 @@
     "Encyclopedia.Detail.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verhalten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -341,6 +383,12 @@
       "comment" : "Header above the species facts",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wusstest du schon?"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -388,6 +436,12 @@
     "Encyclopedia.Detail.Diet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ernährung"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -435,6 +489,12 @@
     "Encyclopedia.Detail.Habitat" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebensraum"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -482,6 +542,12 @@
     "Encyclopedia.Detail.Lifespan" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebensdauer"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -529,6 +595,12 @@
     "Encyclopedia.Detail.Range" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbreitung"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -576,6 +648,12 @@
     "Encyclopedia.Detail.Size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größe"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -624,6 +702,12 @@
       "comment" : "Header above the life-stage list",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebensstadien"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -672,6 +756,12 @@
       "comment" : "Subtitle on the locked Deep Sea section CTA",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anglerfische, Pelikanaale, Quallen und der legendäre Riesenkalmar."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -720,6 +810,12 @@
       "comment" : "Title on the locked Deep Sea section CTA",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Abo die Tiefsee entdecken"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -768,6 +864,12 @@
       "comment" : "Subtitle on the locked Tropical Reef section CTA",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clownfische, Doktorfische, Seepferdchen, Oktopusse und mehr."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -816,6 +918,12 @@
       "comment" : "Title on the locked Tropical Reef section CTA",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Abo das Tropische Riff entdecken"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -864,6 +972,12 @@
       "comment" : "Theme section header",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefsee"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -912,6 +1026,12 @@
       "comment" : "Theme section header",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süßwasser"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -960,6 +1080,12 @@
       "comment" : "Theme section header",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tropisches Riff"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1029,6 +1155,12 @@
     "Encyclopedia.Species.angelfish.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhig und majestätisch, doch Paare werden territorial, wenn sie ihre Eier bewachen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1077,6 +1209,12 @@
       "comment" : "Angelfish — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Skalar gehört zur Gattung Pterophyllum und ist ein echter Buntbarsch, kein Verwandter der marinen Kaiserfische. Sein hoher, scheibenförmiger Körper und die lang ausgezogenen Rücken- und Afterflossen geben ihm die elegante, drachenartige Silhouette, die ihn seit über hundert Jahren zu einem Liebling der Aquaristik macht.\n\nJahrzehntelange Selektion hat viele Zuchtformen hervorgebracht – darunter Silber, Marmor, Koi und langflossige „Schleier“-Varianten. Skalare sind klug und werden zutraulich genug, um die Fütterungszeit zu erkennen; zugleich sind sie halbaggressive Buntbarsche, die ihr Revier verteidigen und Mitbewohner fressen, die in ihr Maul passen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1124,6 +1262,12 @@
     "Encyclopedia.Species.angelfish.Diet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allesfresser und Lauerjäger; frisst Insekten, Larven, kleine Fische und Krebstiere."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1171,6 +1315,12 @@
     "Encyclopedia.Species.angelfish.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihr abgeflachter Körper lässt sie zwischen versunkenen Baumwurzeln in überfluteten Regenwäldern hindurchgleiten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1218,6 +1368,12 @@
     "Encyclopedia.Species.angelfish.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie stammen aus den langsam fließenden Gewässern der Flusssysteme von Amazonas, Orinoco und Essequibo in Südamerika."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1265,6 +1421,12 @@
     "Encyclopedia.Species.angelfish.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verpaarte Tiere führen aufwendige Balztänze auf und betreuen ihre Brut gemeinsam."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1312,6 +1474,12 @@
     "Encyclopedia.Species.angelfish.Habitat" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warme, langsame, pflanzenreiche Schwarzwasserflüsse und überflutete Wälder mit Totholz."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1359,6 +1527,12 @@
     "Encyclopedia.Species.angelfish.Lifespan" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8–10 Jahre"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1406,6 +1580,12 @@
     "Encyclopedia.Species.angelfish.Name" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skalar"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1453,6 +1633,12 @@
     "Encyclopedia.Species.angelfish.Range" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazonasbecken"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1500,6 +1686,12 @@
     "Encyclopedia.Species.angelfish.Size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zu 15 cm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1547,6 +1739,12 @@
     "Encyclopedia.Species.anglerfish.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hängt fast bewegungslos im Wasser, um Energie zu sparen, und lockt Beute mit seiner Leuchtangel."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1595,6 +1793,12 @@
       "comment" : "Anglerfish — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Tiefsee-Anglerfische umfassen mehr als zweihundert Arten, die fast alle durch die Angel des Weibchens gekennzeichnet sind – ein umgebildeter Flossenstrahl mit leuchtender Spitze, der vor einem riesigen, bezahnten Maul baumelt. Die vertraute kugelige, dunkelhäutige „Monster“-Gestalt gehört dem Weibchen; es kann ein Vielfaches der Größe des Männchens erreichen.\n\nNahrung ist in der lichtlosen Tiefe knapp, deshalb sind Anglerfische aufs Lauern spezialisiert statt aufs Jagen. Ein Weibchen hängt nahezu bewegungslos im Wasser und spart Energie; dank dehnbarem Magen und weit aufklappbaren Kiefern kann es Beute von fast eigener Größe verschlingen, wenn sich einmal etwas in seine Reichweite verirrt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1642,6 +1846,12 @@
     "Encyclopedia.Species.anglerfish.Diet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lauernder Fleischfresser; verschlingt Fische und Krebstiere von fast eigener Größe."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1689,6 +1899,12 @@
     "Encyclopedia.Species.anglerfish.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Licht ihrer Angel stammt von symbiotischen Bakterien, die in der fleischigen Spitze leben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1736,6 +1952,12 @@
     "Encyclopedia.Species.anglerfish.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie leben Tausende Meter unter der Oberfläche, wo niemals Sonnenlicht hingelangt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1783,6 +2005,12 @@
     "Encyclopedia.Species.anglerfish.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei manchen Arten verwächst das winzige Männchen dauerhaft mit dem Weibchen und teilt lebenslang dessen Blutkreislauf."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1830,6 +2058,12 @@
     "Encyclopedia.Species.anglerfish.Habitat" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Mitternachtszone und die Tiefsee, oft weit unter 1.000 m, wo kein Licht hinreicht."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1877,6 +2111,12 @@
     "Encyclopedia.Species.anglerfish.Lifespan" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1924,6 +2164,12 @@
     "Encyclopedia.Species.anglerfish.Name" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anglerfisch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1971,6 +2217,12 @@
     "Encyclopedia.Species.anglerfish.Range" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefsee"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2018,6 +2270,12 @@
     "Encyclopedia.Species.anglerfish.Size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weibchen bis zu ~20 cm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2065,6 +2323,12 @@
     "Encyclopedia.Species.betta.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einzelgängerisch und territorial; Männchen verteidigen ihr Revier und drohen jedem Rivalen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2113,6 +2377,12 @@
       "comment" : "Betta — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der wissenschaftlich als Betta splendens bezeichnete Siamesische Kampffisch wird für die wehenden Flossen und satten Farben der Männchen geschätzt, die von Rot über Blau und Türkis bis zu metallischem Kupfer reichen. Männchen sind ausgeprägt territorial – zwei von ihnen spreizen beim Anblick des anderen die Kiemendeckel und gehen aufeinander los –, woher der Name und eine lange Tradition südostasiatischer Fischkämpfe rühren.\n\nGenerationen gezielter Zucht haben zahlreiche Flossenformen hervorgebracht, vom breiten Halfmoon über den zackigen Crowntail bis zum lang herabhängenden Veiltail. Männchen bauen schwimmende „Schaumnester“ aus speichelumhüllten Luftblasen für ihre Eier; die meisten gehaltenen Kampffische werden zwei bis vier Jahre alt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2160,6 +2430,12 @@
     "Encyclopedia.Species.betta.Diet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fleischfresser; frisst Insekten, Larven und kleine Wirbellose an der Wasseroberfläche."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2207,6 +2483,12 @@
     "Encyclopedia.Species.betta.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kampffische können dank ihres Labyrinthorgans Luft von über der Wasseroberfläche schnappen – praktisch in sauerstoffarmen Reisfeldern."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2254,6 +2536,12 @@
     "Encyclopedia.Species.betta.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In freier Natur leben sie in flachen Bächen, Gräben und Überschwemmungsflächen in Thailand, Kambodscha und Vietnam."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2301,6 +2589,12 @@
     "Encyclopedia.Species.betta.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wildformen sind durch Lebensraumverlust gefährdet; die bunten Kampffische, die du im Handel siehst, sind gezielt gezüchtete Nachkommen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2348,6 +2642,12 @@
     "Encyclopedia.Species.betta.Habitat" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warmes, flaches, stehendes Süßwasser – Reisfelder, Überschwemmungsflächen und träge Gräben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2395,6 +2695,12 @@
     "Encyclopedia.Species.betta.Lifespan" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2–4 Jahre"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2442,6 +2748,12 @@
     "Encyclopedia.Species.betta.Name" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siamesischer Kampffisch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2489,6 +2801,12 @@
     "Encyclopedia.Species.betta.Range" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Südostasien"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2536,6 +2854,12 @@
     "Encyclopedia.Species.betta.Size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6–8 cm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2583,6 +2907,12 @@
     "Encyclopedia.Species.blue-tang.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieht in lockeren Schwärmen übers Riff und flüchtet bei Gefahr in Riffspalten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2631,6 +2961,12 @@
       "comment" : "Blue Tang — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paracanthurus hepatus – der Paletten-Doktorfisch, auch Palettenchirurg genannt – ist an seinem tief königsblauen Körper, der markanten schwarzen „Paletten“-Zeichnung und der leuchtend gelben Schwanzflosse sofort zu erkennen. Seine Bekanntheit wuchs enorm, nachdem die Figur Dorie die Art einem großen Publikum nahebrachte.\n\nAls Pflanzenfresser des Riffs spielt er eine wichtige ökologische Rolle: Er hält schnell wachsende Algen in Schach, damit das Riff nicht überwuchert wird. Der Paletten-Doktorfisch lässt sich nur sehr schwer nachzüchten, weshalb die meisten Aquarienfische noch immer aus dem Meer stammen – ein Druck, der Aquarianer und Forschende dazu bewogen hat, die ersten Nachzuchten zu entwickeln."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2678,6 +3014,12 @@
     "Encyclopedia.Species.blue-tang.Diet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überwiegend pflanzenfressend; weidet Algen am Riff ab und nimmt auch treibendes Plankton auf."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2725,6 +3067,12 @@
     "Encyclopedia.Species.blue-tang.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein einklappbarer Stachel nahe der Schwanzwurzel schnellt zur Verteidigung heraus wie ein Klappmesser."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2772,6 +3120,12 @@
     "Encyclopedia.Species.blue-tang.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie ziehen in Schwärmen über tropische Riffe von Ostafrika bis Samoa und weiden dabei Algen ab."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2819,6 +3173,12 @@
     "Encyclopedia.Species.blue-tang.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jungtiere sind leuchtend gelb mit blauen Akzenten; das berühmte Ganzblau zeigt sich erst bei ausgewachsenen Tieren."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2866,6 +3226,12 @@
     "Encyclopedia.Species.blue-tang.Habitat" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klare, strömungsreiche Außenriffe; schwebt oft im freien Wasser über dem Riff."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2913,6 +3279,12 @@
     "Encyclopedia.Species.blue-tang.Lifespan" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zu 20 Jahre"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2960,6 +3332,12 @@
     "Encyclopedia.Species.blue-tang.Name" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paletten-Doktorfisch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3007,6 +3385,12 @@
     "Encyclopedia.Species.blue-tang.Range" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indopazifik"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3054,6 +3438,12 @@
     "Encyclopedia.Species.blue-tang.Size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25–30 cm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3101,6 +3491,12 @@
     "Encyclopedia.Species.clownfish.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebt in einer kleinen Rangordnung innerhalb einer Anemone und verlässt sie kaum."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3149,6 +3545,12 @@
       "comment" : "Clownfish — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clownfische – auch Anemonenfische genannt – umfassen rund dreißig kleine, auffällig gezeichnete Riffbewohner; am bekanntesten ist der orange-weiße Ocellaris, den ein Kinofilm berühmt gemacht hat. Robust und wenig wanderfreudig, zählen sie zu den bekanntesten und einsteigerfreundlichsten Meerwasserfischen.\n\nIhre berühmte Partnerschaft mit Anemonen ist eine echte Symbiose zum beiderseitigen Nutzen: Die nesselnden Tentakel der Anemone schützen den Clownfisch vor Fressfeinden, während der Fisch anemonenfressende Arten vertreibt, Parasiten entfernt und Futterreste fallen lässt, die sein Wirt aufnehmen kann. Ein Clownfisch entfernt sich selten mehr als einen Meter von seiner Anemone."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3196,6 +3598,12 @@
     "Encyclopedia.Species.clownfish.Diet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allesfresser; weidet Algen, Plankton und kleine Krebstiere nahe seiner Anemone."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3243,6 +3651,12 @@
     "Encyclopedia.Species.clownfish.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clownfische sind dank einer schützenden Schleimschicht auf der Haut immun gegen Anemonennesseln."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3290,6 +3704,12 @@
     "Encyclopedia.Species.clownfish.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Clownfisch wird als Männchen geboren; das dominante Tier einer Gruppe kann bei Bedarf zum Weibchen werden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3337,6 +3757,12 @@
     "Encyclopedia.Species.clownfish.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie leben paarweise oder in kleinen Gruppen in einer einzigen Anemone und verteidigen sie entschlossen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3384,6 +3810,12 @@
     "Encyclopedia.Species.clownfish.Habitat" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warme, flache tropische Riffe und Lagunen, immer an eine Wirtsanemone gebunden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3431,6 +3863,12 @@
     "Encyclopedia.Species.clownfish.Lifespan" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6–10 Jahre"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3478,6 +3916,12 @@
     "Encyclopedia.Species.clownfish.Name" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clownfisch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3525,6 +3969,12 @@
     "Encyclopedia.Species.clownfish.Range" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indopazifik"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3572,6 +4022,12 @@
     "Encyclopedia.Species.clownfish.Size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8–11 cm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3619,6 +4075,12 @@
     "Encyclopedia.Species.giant-squid.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein einzelgängerischer Räuber der Tiefe, der nur äußerst selten lebend gesichtet wird."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3667,6 +4129,12 @@
       "comment" : "Giant Squid — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Architeuthis dux, der Riesenkalmar, ist eines der größten bekannten wirbellosen Tiere; überliefert sind Gesamtlängen von bis zu zwölf oder dreizehn Metern – wovon allerdings ein Großteil auf die beiden langen Fangtentakel entfällt. Dazu kommen acht kürzere Arme, alle besetzt mit Saugnäpfen, deren Ränder scharfe, zahnartige Ringe tragen.\n\nJahrhundertelang kannte man ihn nur von angeschwemmten Kadavern oder Netzfängen, was die alten Kraken-Legenden nährte. Erst 2004 wurde ein lebender Riesenkalmar in seiner Tiefe fotografiert und Jahre später erstmals gefilmt – ein Maß dafür, wie wenig wir von der Tiefsee bisher überhaupt gesehen haben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3714,6 +4182,12 @@
     "Encyclopedia.Species.giant-squid.Diet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jagt Tiefseefische und andere Kalmare und ergreift sie mit zwei langen Tentakeln."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3761,6 +4235,12 @@
     "Encyclopedia.Species.giant-squid.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre Augen sind die größten im Tierreich – so groß wie Essteller –, um schwaches Licht in der Tiefe wahrzunehmen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3808,6 +4288,12 @@
     "Encyclopedia.Species.giant-squid.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie leben weltweit in der Tiefsee und werden nur selten lebend von Menschen gesehen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3855,6 +4341,12 @@
     "Encyclopedia.Species.giant-squid.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pottwale jagen sie in der Tiefe, und viele Wale tragen ringförmige Narben von Kalmarsaugnäpfen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3902,6 +4394,12 @@
     "Encyclopedia.Species.giant-squid.Habitat" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die offene Tiefsee, meist 300–1.000 m tief entlang der Kontinentalhänge."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3949,6 +4447,12 @@
     "Encyclopedia.Species.giant-squid.Lifespan" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa 5 Jahre"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3996,6 +4500,12 @@
     "Encyclopedia.Species.giant-squid.Name" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riesenkalmar"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4043,6 +4553,12 @@
     "Encyclopedia.Species.giant-squid.Range" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefsee"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4090,6 +4606,12 @@
     "Encyclopedia.Species.giant-squid.Size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zu ~13 m"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4137,6 +4659,12 @@
     "Encyclopedia.Species.goldfish.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friedlich und gesellig; gründelt am Boden und fühlt sich in Gruppen am wohlsten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4185,6 +4713,12 @@
       "comment" : "Goldfish — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Goldfisch ist einer der ältesten domestizierten Fische und wurde in China über mehr als tausend Jahre aus der unscheinbar gefärbten Wildform der Karausche gezüchtet. Jahrhunderte der Zucht haben Dutzende Zierformen hervorgebracht – vom schlanken Gemeinen Goldfisch und Kometenschweif bis zu Hochzuchtformen wie Schleierschwanz, Oranda und Blasenauge, jede mit ihren eigenen übersteigerten Flossen, ihrer Körperform und Färbung.\n\nSie sind bemerkenswert robust und langlebig: Ein gut gehaltener Goldfisch erreicht 10 bis 15 Jahre, Teichfische leben mitunter Jahrzehnte und werden über 30 Zentimeter groß. Trotz ihres Rufs als „Glasschüssel“-Fische sind sie aktive, gesellige Tiere, die viel Platz und gut gefiltertes Wasser brauchen und das Wasser für ihre Größe erstaunlich stark belasten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4232,6 +4766,12 @@
     "Encyclopedia.Species.goldfish.Diet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allesfresser; frisst Pflanzen, Algen, Insekten, kleine Krebstiere und Detritus."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4279,6 +4819,12 @@
     "Encyclopedia.Species.goldfish.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goldfische erkennen ihre Halter wieder und lernen sogar, durch Reifen zu schwimmen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4326,6 +4872,12 @@
     "Encyclopedia.Species.goldfish.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ursprünglich in langsamen Flüssen und Teichen Ostasiens beheimatet, werden sie seit der Tang-Dynastie als Haustiere gehalten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4373,6 +4925,12 @@
     "Encyclopedia.Species.goldfish.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Gedächtnis eines Goldfischs hält Monate an, nicht drei Sekunden – der alte Mythos ist längst widerlegt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4420,6 +4978,12 @@
     "Encyclopedia.Species.goldfish.Habitat" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhiges, langsam fließendes Süßwasser – Teiche, Seen und krautige, träge Flüsse."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4467,6 +5031,12 @@
     "Encyclopedia.Species.goldfish.Lifespan" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10–15 Jahre"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4514,6 +5084,12 @@
     "Encyclopedia.Species.goldfish.Name" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goldfisch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4561,6 +5137,12 @@
     "Encyclopedia.Species.goldfish.Range" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostasien"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4608,6 +5190,12 @@
     "Encyclopedia.Species.goldfish.Size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15–30 cm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4655,6 +5243,12 @@
     "Encyclopedia.Species.gulper-eel.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein langsamer Einzelgänger, der durch die Tiefsee treibt und fast nie lebend gesehen wird."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4703,6 +5297,12 @@
       "comment" : "Gulper Eel — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Pelikanaal (Eurypharynx pelecanoides) ist einer der sonderbarsten Bewohner der Tiefsee – hinter einem Kopf, den ein enormes, lockeres, ballonartiges Maul beherrscht, zieht ein schlanker, peitschenartiger Körper her, der den größten Teil seiner Länge ausmacht. Seine Augen sind dagegen winzig und darauf ausgelegt, schwaches Lichtflackern wahrzunehmen, statt scharfe Bilder zu erzeugen.\n\nSo monströs dieser Rachen wirkt: Der Pelikanaal frisst überwiegend kleine Krebstiere und andere winzige Beute, und seine Zähne sind entsprechend klein. Lebend begegnet man ihm kaum; fast alles, was man über ihn weiß, stammt aus Tiefsee-Schleppnetzen und einigen wenigen Zufallsaufnahmen von Tauchrobotern."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4750,6 +5350,12 @@
     "Encyclopedia.Species.gulper-eel.Diet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frisst kleine Krebstiere, Fische und Kalmare, die ihm im Dunkeln begegnen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4797,6 +5403,12 @@
     "Encyclopedia.Species.gulper-eel.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sein Kiefer klappt auf wie ein Pelikanschnabel und öffnet einen Kehlsack, der einen ganzen Schwall Wasser verschlingt – samt der darin treibenden kleinen Beute."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4844,6 +5456,12 @@
     "Encyclopedia.Species.gulper-eel.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er gleitet durch die bathyale und die abyssale Zone aller Ozeane, weit unterhalb der Reichweite des Sonnenlichts."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4891,6 +5509,12 @@
     "Encyclopedia.Species.gulper-eel.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein langer, peitschendünner Schwanz mit leuchtendem Organ an der Spitze lockt neugierige Beute in die Falle."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4938,6 +5562,12 @@
     "Encyclopedia.Species.gulper-eel.Habitat" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die lichtlose Tiefsee, etwa 500–3.000 m tief im freien Wasser."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4985,6 +5615,12 @@
     "Encyclopedia.Species.gulper-eel.Lifespan" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5032,6 +5668,12 @@
     "Encyclopedia.Species.gulper-eel.Name" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pelikanaal"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5079,6 +5721,12 @@
     "Encyclopedia.Species.gulper-eel.Range" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefsee"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5126,6 +5774,12 @@
     "Encyclopedia.Species.gulper-eel.Size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zu ~80 cm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5173,6 +5827,12 @@
     "Encyclopedia.Species.guppy.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiver, geselliger Schwarmfisch; Männchen spreizen ihre Flossen unablässig vor den Weibchen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5221,6 +5881,12 @@
       "comment" : "Guppy — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Guppy (Poecilia reticulata) zählt zu den beliebtesten und am häufigsten gehaltenen Aquarienfischen der Welt – geschätzt, weil er klein, friedlich und endlos abwechslungsreich ist. Die Männchen sind die Prachtstücke: gerade einmal ein paar Zentimeter lang, aber übersät mit schillernden Punkten und mit langen, gemusterten Schwanzflossen; die Weibchen sind größer und deutlich schlichter.\n\nGuppys vermehren sich so leicht, dass sie den Beinamen „Millionenfisch“ tragen, und dank ihrer Robustheit vertragen sie sehr unterschiedliche Temperaturen und Wasserwerte. Ebendiese Zähigkeit hat sie zum festen Bestandteil des Biologieunterrichts gemacht – und zu einem Mittel der Mückenbekämpfung: Man setzt sie aus, damit sie die Larven fressen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5268,6 +5934,12 @@
     "Encyclopedia.Species.guppy.Diet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allesfresser; frisst Algen, winzige Wirbellose und Mückenlarven."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5315,6 +5987,12 @@
     "Encyclopedia.Species.guppy.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guppys bringen lebende Junge zur Welt, statt Eier zu legen – etwas, das die meisten Fische nie tun."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5362,6 +6040,12 @@
     "Encyclopedia.Species.guppy.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ursprünglich stammen sie aus den Bächen Trinidads und der Guayanas; heute leben sie wild auf allen Kontinenten außer der Antarktis."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5409,6 +6093,12 @@
     "Encyclopedia.Species.guppy.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschiedene Populationen entwickeln je nach den örtlichen Fressfeinden unterschiedliche Farben – kräftigere, wo es weniger Feinde gibt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5456,6 +6146,12 @@
     "Encyclopedia.Species.guppy.Habitat" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warme Süß- und Brackgewässer – Bäche, Teiche und Gräben, meist nahe der Oberfläche."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5503,6 +6199,12 @@
     "Encyclopedia.Species.guppy.Lifespan" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–3 Jahre"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5550,6 +6252,12 @@
     "Encyclopedia.Species.guppy.Name" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guppy"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5597,6 +6305,12 @@
     "Encyclopedia.Species.guppy.Range" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Südamerika"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5644,6 +6358,12 @@
     "Encyclopedia.Species.guppy.Size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3–6 cm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5691,6 +6411,12 @@
     "Encyclopedia.Species.jellyfish.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treibt passiv mit der Strömung und pulsiert vor allem, um nahe der Oberfläche zu bleiben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5739,6 +6465,12 @@
       "comment" : "Jellyfish — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ohrenqualle (Gattung Aurelia) ist die blasse, untertassenförmige Qualle, die die meisten Menschen vor Augen haben – fast durchsichtig, mit vier rosafarbenen, hufeisenförmigen Ringen, die durch die Oberseite des Schirms schimmern. Diese Ringe sind ihre Geschlechtsorgane, gut sichtbar durch ein Gewebe, das kaum mehr ist als lebendes Wasser.\n\nSie ernährt sich, indem sie Plankton und winzige Tiere in einem Film aus klebrigem Schleim über dem Schirm fängt und den Fang zum Mund befördert; ihr Nesselgift reicht kaum für ein leichtes Prickeln auf der Haut. Ohrenquallen durchlaufen ein festsitzendes Polypenstadium, bevor sie frei schwimmende Medusen werden, und sammeln sich unter passenden Bedingungen zu millionenstarken „Blüten“."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5786,6 +6518,12 @@
     "Encyclopedia.Species.jellyfish.Diet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtrierer; nimmt Plankton, Fischeier und winzige Wirbellose auf, die im Schleim hängen bleiben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5833,6 +6571,12 @@
     "Encyclopedia.Species.jellyfish.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quallen bestehen zu über 95 % aus Wasser und haben weder Gehirn noch Herz noch Knochen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5880,6 +6624,12 @@
     "Encyclopedia.Species.jellyfish.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie treiben weltweit durch Küstenmeere, angetrieben vom langsamen Zusammenziehen ihres Schirms."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5927,6 +6677,12 @@
     "Encyclopedia.Species.jellyfish.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine andere Qualle, Turritopsis dohrnii, kann ihren Lebenszyklus bis zum Polypenstadium zurückdrehen – scheinbare biologische Unsterblichkeit."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5974,6 +6730,12 @@
     "Encyclopedia.Species.jellyfish.Habitat" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhige Küstengewässer, Buchten und Häfen, nahe der Oberfläche treibend."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6021,6 +6783,12 @@
     "Encyclopedia.Species.jellyfish.Lifespan" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa 1 Jahr"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6068,6 +6836,12 @@
     "Encyclopedia.Species.jellyfish.Name" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohrenqualle"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6115,6 +6889,12 @@
     "Encyclopedia.Species.jellyfish.Range" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küstenmeere"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6162,6 +6942,12 @@
     "Encyclopedia.Species.jellyfish.Size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schirm 25–40 cm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6209,6 +6995,12 @@
     "Encyclopedia.Species.octopus.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einzelgängerisch, neugierig und nachtaktiv; verlässt sich auf Tarnung und Höhlen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6257,6 +7049,12 @@
       "comment" : "Octopus — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit rund dreihundert Arten sind Oktopusse die berühmtesten unter den Kopffüßern. Da ihm ein inneres Skelett fehlt, kann ein Oktopus seinen ganzen weichen Körper durch jede Öffnung zwängen, die groß genug für seinen papageienartigen Schnabel ist – den einzigen harten Körperteil, den er besitzt.\n\nSie sind zudem unübertroffene Verwandlungskünstler: Pigmentzellen, sogenannte Chromatophoren, die über lichtreflektierenden Zellen liegen, erlauben es einem Oktopus, Farbe und sogar Hautstruktur im Bruchteil einer Sekunde zu ändern und vor dem Hintergrund von Fels, Sand oder Riff zu verschwinden. Die meisten Nervenzellen eines Oktopus sitzen in den Armen statt im Gehirn, sodass jeder Arm mit einer gewissen Eigenständigkeit schmecken, tasten und reagieren kann.\n\nDie meisten Arten sind kurzlebig, werden nur ein bis zwei Jahre alt und sterben bald nach der Fortpflanzung."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6304,6 +7102,12 @@
     "Encyclopedia.Species.octopus.Diet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fleischfresser; jagt Krabben, Muscheln und andere Schalentiere und bricht oder bohrt sie auf."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6351,6 +7155,12 @@
     "Encyclopedia.Species.octopus.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oktopusse lösen Rätsel, öffnen Schraubgläser und nutzen Werkzeuge wie Kokosnussschalen als tragbaren Unterschlupf."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6398,6 +7208,12 @@
     "Encyclopedia.Species.octopus.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie leben weltweit in Höhlen an Felsriffen und jagen in der Dämmerung Krabben und Muscheln."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6445,6 +7261,12 @@
     "Encyclopedia.Species.octopus.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei ihrer drei Herzen pumpen Blut zu den Kiemen; das dritte hört beim Schwimmen auf zu schlagen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6492,6 +7314,12 @@
     "Encyclopedia.Species.octopus.Habitat" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Felsriffe, Spalten und Meeresböden von Gezeitentümpeln bis in die Tiefe; Unterschlupf in Höhlen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6539,6 +7367,12 @@
     "Encyclopedia.Species.octopus.Lifespan" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–2 Jahre"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6586,6 +7420,12 @@
     "Encyclopedia.Species.octopus.Name" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oktopus"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6633,6 +7473,12 @@
     "Encyclopedia.Species.octopus.Range" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weltweit"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6680,6 +7526,12 @@
     "Encyclopedia.Species.octopus.Size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zu ~1 m"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6727,6 +7579,12 @@
     "Encyclopedia.Species.seahorse.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein langsamer Einzelgänger; viele Arten bilden dauerhafte monogame Paare."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6775,6 +7633,12 @@
       "comment" : "Seahorse — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seepferdchen (Gattung Hippocampus) gehören zu den ungewöhnlichsten Fischen des Meeres – sie schwimmen aufrecht, angetrieben von einer rasch flatternden Rückenflosse, und steuern mit winzigen Brustflossen hinter dem Kopf. Es gibt etwa sechsundvierzig Arten, von Riesen, die länger sind als eine Hand, bis zu Zwergen kaum größer als ein Fingernagel.\n\nSie sind geduldige Lauerjäger und saugen winzige Garnelen und Plankton mit einem schnellen, hörbaren Klicken durch ihre lange Röhrenschnauze ein. Manche Arten gehen dauerhafte Paarbindungen ein und begrüßen ihren Partner jeden Morgen mit einem langsamen Balztanz. Als langsame Schwimmer, die einem Fleckchen Lebensraum treu bleiben, sind Seepferdchen durch Lebensraumverlust sowie durch Fang für die traditionelle Medizin und den Souvenirhandel gefährdet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6822,6 +7686,12 @@
     "Encyclopedia.Species.seahorse.Diet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fleischfresser; saugt winzige Garnelen und Plankton durch seine Röhrenschnauze ein."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6869,6 +7739,12 @@
     "Encyclopedia.Species.seahorse.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seepferdchen gehören zu den ganz wenigen Tieren, bei denen das Männchen schwanger wird – das Weibchen legt seine Eier in dessen Bruttasche, wo sie befruchtet werden und heranwachsen, bis er die vollständig entwickelten Jungen entlässt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6916,6 +7792,12 @@
     "Encyclopedia.Species.seahorse.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre Augen bewegen sich unabhängig voneinander, sodass ein Seepferdchen gleichzeitig in zwei Richtungen nach Beute und Feinden späht."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6963,6 +7845,12 @@
     "Encyclopedia.Species.seahorse.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie haben keine Schuppen – stattdessen schützt sie ein Panzer aus ringförmigen Knochenplatten unter der Haut vor Fressfeinden."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7010,6 +7898,12 @@
     "Encyclopedia.Species.seahorse.Habitat" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flache Seegraswiesen, Mangroven und Riffe, wo es sich mit dem Schwanz festhalten kann."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7057,6 +7951,12 @@
     "Encyclopedia.Species.seahorse.Lifespan" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–5 Jahre"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7104,6 +8004,12 @@
     "Encyclopedia.Species.seahorse.Name" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seepferdchen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7151,6 +8057,12 @@
     "Encyclopedia.Species.seahorse.Range" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warme Küsten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7198,6 +8110,12 @@
     "Encyclopedia.Species.seahorse.Size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1,5–35 cm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7245,6 +8163,12 @@
     "Encyclopedia.Species.snowflake-moray.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versteckt lebend und überwiegend nachtaktiv; für eine Muräne ungewöhnlich friedfertig."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7293,6 +8217,12 @@
       "comment" : "Snowflake Moray Eel — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Schneeflocken-Muräne (Echidna nebulosa) ist eine kleine, vergleichsweise friedliche Muräne mit cremefarben-schwarzer Zeichnung – und damit eine der wenigen ihrer Familie, die häufig in Heimaquarien gehalten wird. Sie bleibt meist deutlich unter einem Meter, verbringt den Tag in Riffspalten und kommt vor allem nachts hervor.\n\nDa sie schlecht sieht, jagt sie vor allem mit dem Geruchssinn und schiebt ihren Kopf auf Futtersuche durch das Riff. Das aufgerissene Maul, das Muränen so bedrohlich wirken lässt, dient meist nur der Atmung: Die Muräne pumpt Wasser über die Kiemen, indem sie die Kiefer immer wieder öffnet und schließt – eine Drohgebärde ist das nicht."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7340,6 +8270,12 @@
     "Encyclopedia.Species.snowflake-moray.Diet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knackt Krabben, Garnelen und andere hartschalige Beute mit stumpfen, gerundeten Zähnen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7387,6 +8323,12 @@
     "Encyclopedia.Species.snowflake-moray.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre blattförmigen Leptocephalus-Larven treiben monatelang in den Strömungen des offenen Ozeans, bevor sie sich an einem Riff niederlassen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7434,6 +8376,12 @@
     "Encyclopedia.Species.snowflake-moray.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anders als viele Muränen sind Schneeflocken-Muränen auf das Knacken von Schalen spezialisiert – ihre stumpfen Zähne erlauben die Jagd auf Krabben, Garnelen und kleine Weichtiere."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7481,6 +8429,12 @@
     "Encyclopedia.Species.snowflake-moray.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muränen besitzen im Schlund einen zweiten Kiefer, der nach vorn schnellt und Beute hinabzieht – einer der ungewöhnlichsten Fressmechanismen unter den Fischen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7528,6 +8482,12 @@
     "Encyclopedia.Species.snowflake-moray.Habitat" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flache Riffdächer, Geröll und Gezeitentümpel; tagsüber in Spalten verborgen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7575,6 +8535,12 @@
     "Encyclopedia.Species.snowflake-moray.Lifespan" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zu 15 Jahre"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7622,6 +8588,12 @@
     "Encyclopedia.Species.snowflake-moray.Name" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneeflocken-Muräne"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7669,6 +8641,12 @@
     "Encyclopedia.Species.snowflake-moray.Range" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indopazifik"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7716,6 +8694,12 @@
     "Encyclopedia.Species.snowflake-moray.Size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50–75 cm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7763,6 +8747,12 @@
     "Encyclopedia.Species.viperfish.Behavior" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein einzelgängerischer Lauerjäger, der täglich Hunderte Meter auf- und absteigt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7811,6 +8801,12 @@
       "comment" : "Viperfish — short intro paragraph",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trotz eines Gesichts wie aus einem Albtraum ist der Viperfisch (Gattung Chauliodus) ein schlankes Tier von nur etwa dreißig Zentimetern Länge. Rund neun Arten durchstreifen die Tiefsee, sofort kenntlich an den überdimensionalen Fangzähnen und dem langen, weit ausgezogenen ersten Strahl der Rückenflosse.\n\nWie viele Tiefseejäger ist er ein täglicher Pendler: Im Schutz der Nacht steigt er in die nahrungsreicheren Oberflächenschichten auf und sinkt tagsüber zurück ins Dunkel. Der Wirbel direkt hinter dem Kopf ist zu einem eingebauten Stoßdämpfer umgebildet und fängt den Aufprall ab, wenn der Fisch vorschnellt und schnelle Beute auf seine Zähne aufspießt."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7858,6 +8854,12 @@
     "Encyclopedia.Species.viperfish.Diet" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fleischfresser; spießt Fische und Krebstiere auf seine überdimensionalen Fangzähne auf."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7905,6 +8907,12 @@
     "Encyclopedia.Species.viperfish.Fact1" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seine unteren Fangzähne sind so lang, dass sie an den Augen vorbeiragen – zum Schlucken klappt der Viperfisch den ganzen Schädel nach hinten, um das Maul weit zu öffnen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7952,6 +8960,12 @@
     "Encyclopedia.Species.viperfish.Fact2" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein leuchtendes Photophor an der Spitze eines langen Rückenflossenstrahls dient als Köder und baumelt über dem Kopf, um neugierige Beute anzulocken."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7999,6 +9013,12 @@
     "Encyclopedia.Species.viperfish.Fact3" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihen kleiner Photophoren am Bauch lassen die Silhouette mit dem schwachen Licht von oben verschmelzen – ein Tiefseetrick namens Gegenbeleuchtung."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8046,6 +9066,12 @@
     "Encyclopedia.Species.viperfish.Habitat" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagsüber die offene Tiefsee, nachts auf Nahrungssuche nahe der Oberfläche."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8093,6 +9119,12 @@
     "Encyclopedia.Species.viperfish.Lifespan" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbekannt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8140,6 +9172,12 @@
     "Encyclopedia.Species.viperfish.Name" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viperfisch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8187,6 +9225,12 @@
     "Encyclopedia.Species.viperfish.Range" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefsee"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8234,6 +9278,12 @@
     "Encyclopedia.Species.viperfish.Size" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa 30 cm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8282,6 +9332,12 @@
       "comment" : "Top-of-screen navigation title",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lexikon"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

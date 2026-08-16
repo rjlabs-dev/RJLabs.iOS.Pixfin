@@ -4,6 +4,12 @@
     "Complication.Day %lld" : {
       "comment" : "Day counter on the rectangular tank complication. %1 = day number.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag %lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -51,6 +57,12 @@
     "Complication.Description" : {
       "comment" : "Tank complication description shown in the watch-face gallery.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Fortschritt deines Beckens bei Wasser und Schritten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -98,6 +110,12 @@
     "Complication.DisplayName" : {
       "comment" : "Tank complication name shown in the watch-face gallery.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Becken"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -145,6 +163,12 @@
     "Complication.Empty" : {
       "comment" : "Complication state when there is no active tank.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Becken"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

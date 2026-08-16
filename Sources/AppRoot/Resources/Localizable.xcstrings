@@ -5,6 +5,12 @@
       "comment" : "Tab bar label for the Gallery tab",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galerie"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53,6 +59,12 @@
       "comment" : "Tab bar label for the Settings tab",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +113,12 @@
       "comment" : "Tab bar label for the Tank (home) tab",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Becken"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

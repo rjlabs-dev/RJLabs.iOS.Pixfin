@@ -7,6 +7,12 @@
       "comment" : "Low end of the activity-calendar heatmap legend (Less … More)",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weniger"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -55,6 +61,12 @@
       "comment" : "High end of the activity-calendar heatmap legend (Less … More)",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +115,12 @@
       "comment" : "Accessibility label for the next-month chevron on the activity-calendar card",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Monat"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -151,6 +169,12 @@
       "comment" : "Accessibility label for the previous-month chevron on the activity-calendar card",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voriger Monat"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -199,6 +223,12 @@
       "comment" : "Section header above the activity-calendar card (a month heatmap of steps or water)",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivitätskalender"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -247,6 +277,12 @@
       "comment" : "Spoken-only suffix on the activity-calendar cell that is today, so VoiceOver conveys the today ring (e.g. \"May 21, Today, Steps 5,200\")",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -295,6 +331,12 @@
       "comment" : "Button label that opens the Health app so the user can grant Pixfin steps access",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health öffnen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +385,12 @@
       "comment" : "Body copy explaining the Health app path to turn on steps access",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiviere „Schritte“ in Health > Profil > Apps > Pixfin."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -391,6 +439,12 @@
       "comment" : "Headline shown in the steps half when HealthKit access is denied",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte brauchen Apple Health"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -439,6 +493,12 @@
       "comment" : "Rolling 7-day window header (e.g. \"May 13 – May 19\"); first param is the inclusive window start, second is the inclusive window end",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ – %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -487,6 +547,12 @@
       "comment" : "Title shown on stats error alerts",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas ist schiefgelaufen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -535,6 +601,12 @@
       "comment" : "Error message when loading the 7-day water-log counts fails",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Wassereinträge der Woche konnten nicht geladen werden. Bitte versuche es erneut."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -583,6 +655,12 @@
       "comment" : "Average line below a monthly chart's title (Steps or Water). Placeholder is the rounded mean of the per-month daily-averages. Renders as \"Avg 10,745\".",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ø %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -631,6 +709,12 @@
       "comment" : "Shown in a premium Monthly average chart (steps or water) when there isn't enough history to chart",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht genug Daten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -679,6 +763,12 @@
       "comment" : "Section header above the Monthly average card (daily-average steps and water per month, last 12 months)",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monatsdurchschnitt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -727,6 +817,12 @@
       "comment" : "Row label in the Personal bests card — the single best day for a metric",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bester Tag"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -775,6 +871,12 @@
       "comment" : "Row label in the Personal bests card — the single best calendar month for a metric",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bester Monat"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -823,6 +925,12 @@
       "comment" : "Row label in the Personal bests card — the best rolling 7-day total for a metric",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beste Woche"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -871,6 +979,12 @@
       "comment" : "Caption beside the longest streak showing the ongoing run; placeholder is the current-streak count",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aktuell %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -919,6 +1033,24 @@
       "comment" : "A streak length in days on the Personal bests card; placeholder is the day count",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1033,6 +1165,12 @@
       "comment" : "Row label in the Personal bests card — the longest-streak record",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längste Serie"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1081,6 +1219,12 @@
       "comment" : "Footnote under the Personal bests card explaining what 'longest streak' measures. First placeholder is the steps goal, second is the water-log goal.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längste Serie: die meisten Tage in Folge, an denen du dein Ziel erreicht hast (%@+ Schritte · %@+ Wassereinträge)"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1129,6 +1273,12 @@
       "comment" : "Section header above the Personal bests card (all-time records for steps + water)",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestwerte"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1177,6 +1327,12 @@
       "comment" : "Button label on a locked premium stats card; opens the paywall",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freischalten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1225,6 +1381,12 @@
       "comment" : "Body copy on the lock overlay of a premium-only stats card",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte mit Pixfin Premium alle Grafiken frei."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1273,6 +1435,12 @@
       "comment" : "Headline on the lock overlay of a premium-only stats card",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium-Grafiken"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1321,6 +1489,12 @@
       "comment" : "Accessibility label for the share button in the stats screen toolbar (shares a weekly-summary card)",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1369,6 +1543,12 @@
       "comment" : "Heading above the daily-steps bar chart",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1417,6 +1597,12 @@
       "comment" : "Steps & water card — label for the group of days the user hit the step goal",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktive Tage"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1465,6 +1651,12 @@
       "comment" : "Steps & water card — the step range that defines an active day",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10.000+ Schritte"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1513,6 +1705,12 @@
       "comment" : "Shown in the Steps & water card when there aren't enough activity levels with data to compare",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht genug Daten – bleib in Bewegung und trage Wasser ein, um den Zusammenhang zu sehen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1561,6 +1759,12 @@
       "comment" : "Steps & water card — caption clarifying that the two figures are average daily water logs",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchschnittliche Wassereinträge pro Tag"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1609,6 +1813,12 @@
       "comment" : "Steps & water card — label for the group of days the user didn't hit the step goal",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhigere Tage"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1657,6 +1867,12 @@
       "comment" : "Steps & water card — the step range that defines a quieter day",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter 10.000 Schritten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1705,6 +1921,12 @@
       "comment" : "Section header above the Steps & water card (average water by activity level)",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte & Wasser"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1753,6 +1975,12 @@
       "comment" : "Steps & water verdict line — water intake is higher on lower-activity days",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An ruhigeren Tagen trinkst du mehr Wasser."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1801,6 +2029,12 @@
       "comment" : "Steps & water verdict line — water intake is higher on higher-activity days",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An aktiven Tagen trinkst du mehr Wasser."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1849,6 +2083,12 @@
       "comment" : "Steps & water verdict line — water intake is roughly the same regardless of activity",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An aktiven und ruhigeren Tagen trinkst du etwa gleich viel."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1897,6 +2137,12 @@
       "comment" : "Calculation row below each chart's title. Placeholders, in order: period total (locale-formatted), bar count (locale-formatted, always 7 in v1), and rounded daily average (locale-formatted). Renders as \"Total 25,000 ÷ 7 days = Avg 3,571\" in en-US. The ÷ and = render verbatim; translators can reorder the words and adjust spacing for languages where the formula reads differently.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesamt %@ ÷ %@ Tage = Ø %@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1945,6 +2191,12 @@
       "comment" : "Row label in the Tank records card — the single tank with the most steps accumulated",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größtes Becken"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1993,6 +2245,24 @@
       "comment" : "The value on the 'Most in a month' record — how many creatures were raised that month",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tier"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tiere"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -2107,6 +2377,12 @@
       "comment" : "Shown in the premium Tank records card when no tanks have been completed yet",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließe ein Becken ab, um deinen ersten Rekord aufzustellen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2155,6 +2431,12 @@
       "comment" : "Row label in the Tank records card — the tank completed in the fewest days",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnellstes Becken"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2203,6 +2485,12 @@
       "comment" : "Row label in the Tank records card — the calendar month with the most creatures raised",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekordmonat"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2251,6 +2539,12 @@
       "comment" : "The value on the 'Biggest tank' record; placeholder is the formatted step total (e.g. \"142,300 steps\")",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Schritte"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2299,6 +2593,24 @@
       "comment" : "The context line on the 'Most-raised' record — how many tanks of that species (e.g. \"3 tanks\")",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Becken"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Becken"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -2413,6 +2725,12 @@
       "comment" : "Section header above the premium Tank records card (lifetime records across the archived roster)",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Becken-Rekorde"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2461,6 +2779,12 @@
       "comment" : "Row label in the Tank records card — the species raised most often",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Häufigste Art"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2509,6 +2833,12 @@
       "comment" : "Navigation title of the weekly stats sheet",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistik"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2557,6 +2887,12 @@
       "comment" : "Heading above the daily-water-log bar chart",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wasser"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2605,6 +2941,12 @@
       "comment" : "Section header shown above the weekly steps + water card on the stats screen",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochenaktivität"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

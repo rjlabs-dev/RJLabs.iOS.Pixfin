@@ -545,6 +545,7 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
 				es,
 				fr,
 				ja,

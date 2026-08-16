@@ -890,6 +890,30 @@ struct SettingsSection<Content: View>: View {
     }
 }
 
+private extension View {
+
+    /// Lets a settings-row title take a second line instead of truncating.
+    ///
+    /// Every row here is `icon · title · Spacer · trailing`, and the title and
+    /// the trailing element compete for one line with no priority between
+    /// them, so the longer string is the one that gets cut. That is the title
+    /// in almost every language, because English is the short one.
+    ///
+    /// It is a layout problem rather than a copy one, which is worth stating
+    /// because the obvious fix is to shorten the offending string. Measured
+    /// against the ~202pt of text space a row has on an iPhone: of the
+    /// subscription row's five titles only German's "Pixfin-Abo" fits beside
+    /// its own longest status, and on the Spanish row *no* sensible title
+    /// survives "Suscripción activa" — not even "Plan Pixfin". Shortening the
+    /// copy would have to be repeated per language and would still break on
+    /// whichever status is longest.
+    ///
+    /// Wrapping costs row height in the long locales and loses no text.
+    func settingsRowTitleWraps() -> some View {
+        fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 struct SettingsRow<Trailing: View>: View {
 
     let icon: String
@@ -928,6 +952,7 @@ struct SettingsRow<Trailing: View>: View {
                 Text(titleKey, bundle: .module)
                     .font(.body)
                     .foregroundStyle(.primary)
+                    .settingsRowTitleWraps()
                 Spacer()
                 trailing()
                 if isInteractive {
@@ -987,6 +1012,7 @@ struct SettingsToggleRow: View {
                 Text(titleKey, bundle: .module)
                     .font(.body)
                     .foregroundStyle(.primary)
+                    .settingsRowTitleWraps()
                 Spacer()
                 Toggle("", isOn: .constant(isOn))
                     .labelsHidden()
@@ -1023,6 +1049,7 @@ struct SettingsSelectionRow: View {
                 Text(titleKey, bundle: .module)
                     .font(.body)
                     .foregroundStyle(.primary)
+                    .settingsRowTitleWraps()
                 Spacer()
                 if isSelected {
                     Image(systemName: "checkmark")

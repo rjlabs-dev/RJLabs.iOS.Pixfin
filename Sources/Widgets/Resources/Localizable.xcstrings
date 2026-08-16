@@ -4,6 +4,12 @@
     "Widget.Complete" : {
       "comment" : "Caption shown on the widget once the tank is finished.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Becken fertig!"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -51,6 +57,12 @@
     "Widget.Day %lld" : {
       "comment" : "Compact day counter on the small + rectangular widget. %1 = day number.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag %lld"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -98,6 +110,12 @@
     "Widget.Day.Stage %lld %@" : {
       "comment" : "Widget caption: day number + the creature's current growth-stage name. %1 = day number, %2 = stage name (e.g. \"Juvenile\").",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag %1$lld · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -145,6 +163,12 @@
     "Widget.Description" : {
       "comment" : "Widget description shown in the widget gallery.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Aquarium und der heutige Fortschritt auf einen Blick."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -192,6 +216,12 @@
     "Widget.DisplayName" : {
       "comment" : "Widget name shown in the widget gallery.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin-Becken"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -239,6 +269,12 @@
     "Widget.Empty" : {
       "comment" : "Widget state when there is no active tank yet.",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Becken starten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

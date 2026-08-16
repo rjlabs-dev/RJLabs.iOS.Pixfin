@@ -57,6 +57,21 @@ public enum DeviceConfig: String, CaseIterable, Sendable {
 /// show that copy changed, never that it is right.
 public enum SnapshotLanguage: String, CaseIterable, Sendable {
     case en
+    /// German. The clearest case yet that the aggregate is the wrong measure:
+    /// its median is 1.12× English — *below* French's 1.19× and level with
+    /// Spanish and Portuguese — yet its tail is the most punishing in the set,
+    /// and it lands on the two most constrained canvases in the app.
+    /// "Ausgewachsen" is 2.0× every other locale's terminal growth stage
+    /// ("Mature" / "Maduro"), and that string renders both in the watch
+    /// complication and in the day-counter line that shares a row with four
+    /// quick-stat pills. "Einstellungen" is 1.62× the others on the tab-bar
+    /// label — and unlike Spanish, which can pick Apple's short "Ajustes",
+    /// German has no shorter option, since "Einstellungen" *is* Apple's own.
+    /// "Kampffisch" is 2.0× a species name every other locale leaves as the
+    /// untranslated "Betta", so German is the only language where that gallery
+    /// caption has length at all. Compound nouns are why: German builds one
+    /// long word where Romance languages use short ones with spaces to break at.
+    case de
     /// Spanish. Earns an axis for a different reason than French does. Measured
     /// across the catalogs, Spanish is *shorter* than French on balance (median
     /// 0.97× its length), so the aggregate expansion French already covers. What

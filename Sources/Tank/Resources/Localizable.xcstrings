@@ -37,6 +37,12 @@
       "comment" : "Label above the per-tank steps progress bar",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85,6 +91,12 @@
       "comment" : "Label above the per-tank water progress bar",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wasser"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -133,6 +145,12 @@
       "comment" : "Share button on the completion celebration screen (TODO no-op in v1)",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -181,6 +199,12 @@
       "comment" : "Primary CTA on the completed tank scene — opens the new-tank flow",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Becken starten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -229,6 +253,12 @@
       "comment" : "Hero text on the tank-completion celebration screen",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Becken fertig!"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -277,6 +307,12 @@
       "comment" : "Body of the milestone push notification fired on tank completion",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Tier ist ausgewachsen. Öffne Pixfin und feiere mit."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -325,6 +361,12 @@
       "comment" : "Title of the milestone push notification fired on tank completion",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Becken fertig!"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -373,6 +415,12 @@
       "comment" : "Caption under the days-to-complete stat cell on the completed tank scene",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "benötigte Tage"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -421,6 +469,12 @@
       "comment" : "Caption under the total-steps stat cell on the completed tank scene",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte gesamt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -469,6 +523,12 @@
       "comment" : "Caption under the water-logs stat cell on the completed tank scene",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wassereinträge"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -517,6 +577,12 @@
       "comment" : "Secondary line under the 'Tank complete!' title. %@ = the localized species common name (Tank.Species.<id>), e.g. 'goldfish', 'gulper eel'",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist jetzt ausgewachsen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -565,6 +631,12 @@
       "comment" : "Primary CTA on the empty state — opens the new-tank flow",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstes Becken anlegen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -613,6 +685,12 @@
       "comment" : "Hero text shown on the empty state before the user has a tank",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Riff wartet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -661,6 +739,12 @@
       "comment" : "Subtitle below the empty-state hero text",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle ein Thema und eine Szene, suche dir ein Tier aus, gib ihm einen Namen – und lass es wachsen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -709,6 +793,12 @@
       "comment" : "Body of the error alert shown when a water log fails to save",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir konnten diesen Wassereintrag nicht speichern. Bitte versuche es erneut."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -757,6 +847,12 @@
       "comment" : "Title of the error alert shown when a water log fails to save",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wasser konnte nicht eingetragen werden"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -805,6 +901,12 @@
       "comment" : "Day-counter line above the tank scene. %1$lld = 1-based calendar day; %2$@ = localized current growth-stage name (e.g. 'Hatchling')",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag %1$lld · %2$@"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -853,6 +955,12 @@
       "comment" : "VoiceOver label for the days-active pill (icon + count visually); the value is read alongside the count.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktive Tage"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -901,6 +1009,12 @@
       "comment" : "Caption under the sound pill. State-neutral: the speaker icon and its tint carry on/off visually, and Tank.Pill.SoundOn / Tank.Pill.SoundOff carry it for VoiceOver.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -949,6 +1063,12 @@
       "comment" : "VoiceOver label for the sound pill when ambient audio is off; tapping turns it on. Not shown on screen - the visible caption is Tank.Pill.Sound.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton aus"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -997,6 +1117,12 @@
       "comment" : "VoiceOver label for the sound pill when ambient audio is on; tapping turns it off. Not shown on screen - the visible caption is Tank.Pill.Sound.",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton an"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1045,6 +1171,12 @@
       "comment" : "Caption of the water quick-stat pill on the home tab (also its VoiceOver label). Reads \"Today\" rather than \"Water\" because the pill shows TODAY's water-log count while the bar below it shows the tank-cumulative one, and both were labelled the same; the drop icon already says water, so the caption disambiguates which number this is. Tapping opens the water-log sheet",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1093,6 +1225,12 @@
       "comment" : "VoiceOver label for the water quick-stat pill. Spells out what the visible caption and the drop icon convey together on screen — the caption alone says only \"Today\", and an icon says nothing aloud",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wasser heute"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1108,31 +1246,31 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eau aujourd\u2019hui"
+            "value" : "Eau aujourd’hui"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\u4eca\u65e5\u306e\u6c34\u5206"
+            "value" : "今日の水分"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\u00c1gua hoje"
+            "value" : "Água hoje"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\u4eca\u5929\u996e\u6c34"
+            "value" : "今天饮水"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "\u4eca\u5929\u98f2\u6c34"
+            "value" : "今天飲水"
           }
         }
       }
@@ -1141,6 +1279,12 @@
       "comment" : "Primary CTA label — taps log a single water entry",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wasser eintragen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1189,6 +1333,12 @@
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Skalar"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1237,6 +1387,12 @@
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Anglerfisch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1285,6 +1441,12 @@
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Kampffisch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1333,6 +1495,12 @@
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Paletten-Doktorfisch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1381,6 +1549,12 @@
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Clownfisch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1429,6 +1603,12 @@
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Riesenkalmar"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1477,6 +1657,12 @@
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Goldfisch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1525,6 +1711,12 @@
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Pelikanaal"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1573,6 +1765,12 @@
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Guppy"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1621,6 +1819,12 @@
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Ohrenqualle"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1669,6 +1873,12 @@
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Oktopus"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1717,6 +1927,12 @@
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Seepferdchen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1765,6 +1981,12 @@
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Schneeflocken-Muräne"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1813,6 +2035,12 @@
       "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Viperfisch"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

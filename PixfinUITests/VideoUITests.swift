@@ -73,6 +73,7 @@ import XCTest
 /// | Localization         | -AppleLanguages | -AppleLocale |
 /// | -------------------- | --------------- | ------------ |
 /// | English              | `(en)`          | `en_US`      |
+/// | German               | `(de)`          | `de_DE`      |
 /// | Spanish              | `(es)`          | `es_ES`      |
 /// | French               | `(fr)`          | `fr_FR`      |
 /// | Portuguese           | `(pt)`          | `pt_BR`      |
@@ -98,8 +99,8 @@ final class VideoUITests: PixfinUITestCase {
     /// (which String Catalog) and the region (which number, date and clock formats) — via
     /// `VideoLocale`, so there is no way to set one and forget the other.
     ///
-    /// `.english` · `.spanish` · `.french` · `.portuguese` · `.japanese` · `.simplifiedChinese` ·
-    /// `.traditionalChinese`
+    /// `.english` · `.german` · `.spanish` · `.french` · `.portuguese` · `.japanese` ·
+    /// `.simplifiedChinese` · `.traditionalChinese`
     private let recordingLocale: VideoLocale = .english
 
     // MARK: - 1 · One creature's whole life

@@ -5,6 +5,12 @@
       "comment" : "Placeholder shown inside the rename TextField when the user clears their creature's name — falls back to the species id (lowercase, e.g. \"goldfish\") so the field never reads as empty",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name deines Tiers"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53,6 +59,12 @@
       "comment" : "Stat label under the day-counter value on the creature-detail sheet's per-tank stats grid",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +113,12 @@
       "comment" : "Stat label under the per-tank-steps value on the creature-detail sheet's per-tank stats grid",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +167,12 @@
       "comment" : "Stat label under the per-tank-water-logs value on the creature-detail sheet's per-tank stats grid",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wassereinträge"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -197,6 +221,12 @@
       "comment" : "Navigation title for the creature-detail sheet",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Tier"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",

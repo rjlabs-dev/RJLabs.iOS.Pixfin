@@ -5,6 +5,12 @@
       "comment" : "Forward CTA on a permission screen whose access is already granted (replayed tour) — advances to the next screen",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53,6 +59,12 @@
       "comment" : "Forward CTA on the final (notifications) permission screen whose access is already granted — completes the tour",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101,6 +113,12 @@
       "comment" : "Primary CTA on onboarding pitch screens",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -149,6 +167,12 @@
       "comment" : "Secondary CTA on permission screens — advances without invoking the system sheet",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt nicht"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -197,6 +221,12 @@
       "comment" : "Onboarding screen 1 — subhead",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trinke Wasser, und dein Tier wächst heran; geh spazieren, und es erkundet die Welt. Ein echtes Meerestier – Fisch, Oktopus, Qualle oder Seepferdchen –, dem es gut geht, wenn du gut auf dich achtest."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -245,6 +275,12 @@
       "comment" : "Onboarding screen 1 — headline",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Fisch, der mit dir wächst"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +329,12 @@
       "comment" : "Onboarding screen 3 — subhead",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe ein Meerestier an, um seine Art und seine Welt kennenzulernen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -341,6 +383,12 @@
       "comment" : "Onboarding screen 3 — headline",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echte Arten, echte Geschichten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -389,6 +437,12 @@
       "comment" : "Error message when HealthKit authorization request fails",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung zu Apple Health fehlgeschlagen. Du kannst den Zugriff später in der Health-App erlauben."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -437,6 +491,12 @@
       "comment" : "Error message when notification authorization request fails",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen konnten nicht aktiviert werden. Du kannst sie später in den Einstellungen einschalten."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -485,6 +545,12 @@
       "comment" : "Dismiss button on the error alert",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -533,6 +599,12 @@
       "comment" : "Title for the error alert",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas ist schiefgelaufen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -581,6 +653,12 @@
       "comment" : "Confirmation shown on the HealthKit screen when Health access is already granted (replayed tour), in place of the Connect CTA",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health ist bereits verbunden"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -629,6 +707,12 @@
       "comment" : "Explanation shown on the HealthKit screen when access was already decided and the system sheet won't reappear — the user must enable it in the Health app",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Zugriff auf Apple Health ist deaktiviert. Öffne Health und erlaube den Zugriff unter Profil > Apps > Pixfin."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -677,6 +761,12 @@
       "comment" : "CTA on the HealthKit screen shown when access was denied — opens the Health app so the user can re-enable Pixfin's access",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health öffnen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -725,6 +815,12 @@
       "comment" : "Onboarding screen 4 — subhead. Mentions the canonical 250 mL sample size so users see in Apple Health what each Pixfin water log writes (volume isn't tracked in-app, but HealthKit's `dietaryWater` API requires a quantity).",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir lesen deine Schritte aus Apple Health und schreiben deine Wasseraufnahme zurück. Pro Eintrag werden 250 ml (etwa ein Glas) gespeichert. Wir geben diese Daten niemals weiter."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -773,6 +869,12 @@
       "comment" : "Onboarding screen 4 — headline",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health verbinden"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -821,6 +923,12 @@
       "comment" : "Primary CTA on the notifications screen — requests notification permission",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -869,6 +977,12 @@
       "comment" : "Explanation shown on the notifications screen when notifications were previously denied — the system won't re-prompt, so the user must enable them in iOS Settings",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen sind ausgeschaltet. Schalte sie in den Einstellungen ein, um Bescheid zu bekommen, wenn etwas aufblüht."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -917,6 +1031,12 @@
       "comment" : "Confirmation shown on the notifications screen when notifications are already enabled (replayed tour), in place of the Allow CTA",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen sind bereits eingeschaltet"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -965,6 +1085,12 @@
       "comment" : "CTA on the notifications screen shown when notifications were denied — opens iOS Settings so the user can re-enable them",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1013,6 +1139,12 @@
       "comment" : "Onboarding screen 5 — subhead",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lass dich benachrichtigen, wenn in deinem Aquarium etwas aufblüht."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1061,6 +1193,12 @@
       "comment" : "Onboarding screen 5 — headline",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleib auf dem Laufenden"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1109,6 +1247,12 @@
       "comment" : "Onboarding screen 2 — subhead",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieh zu, wie dein Aquarium im Widget auf dem Home-Bildschirm zum Leben erwacht."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1157,6 +1301,12 @@
       "comment" : "Onboarding screen 2 — headline",
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkt auf dem Home-Bildschirm"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
