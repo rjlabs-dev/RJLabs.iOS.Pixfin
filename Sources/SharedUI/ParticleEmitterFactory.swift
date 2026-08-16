@@ -117,6 +117,27 @@ private enum ShapeMetrics {
     /// side and back the other, so this is the resolution of both.
     static let tomoeSampleCount = 44
 
+    // MARK: Cloud band (瑞雲)
+
+    // The stylised cloud of Japanese art — a horizontal band of rounded lobes,
+    // larger through the middle, which is what dragons are drawn riding. Built
+    // from overlapping circles rather than a traced outline: opaque fills merge,
+    // so a handful of ellipses produce the lobed silhouette directly and the
+    // shape stays adjustable by moving one lobe rather than re-deriving a path.
+
+    /// Lobe centres (offset from the canvas centre) and radii, left to right.
+    /// The lower pair flatten the underside, which is what keeps the form
+    /// reading as a cloud band rather than as a bunch of grapes.
+    static let cloudLobes: [(dx: CGFloat, dy: CGFloat, radius: CGFloat)] = [
+        (-11.0,  1.5, 3.2),
+        ( -6.0, -1.0, 4.6),
+        ( -0.5, -2.5, 5.6),
+        (  5.0, -1.0, 4.8),
+        ( 10.0,  1.5, 3.4),
+        ( -3.0,  2.5, 4.0),
+        (  3.0,  2.5, 4.0),
+    ]
+
     // MARK: Snow crystal
 
     // A 6-fold dendrite, so `snow-viewing` stops drawing the shared dot — it
@@ -267,6 +288,8 @@ public enum ParticleEmitterFactory {
             configureWhitewater(emitter)
         case .baitfish:
             configureBaitfish(emitter)
+        case .clouds:
+            configureClouds(emitter)
         }
 
         return emitter
@@ -690,6 +713,40 @@ public enum ParticleEmitterFactory {
         ]))
     }
 
+    /// 瑞雲 at the crest of `dragon-gate` — warm gold, additively blended so the
+    /// bands glow rather than sit on the water like cut paper.
+    ///
+    /// **It rises.** Every other water cue in this journey falls, and the
+    /// inversion is the story: the carp spends the whole climb pushing against
+    /// a current, and at the top the medium itself begins carrying it upward.
+    /// `.fireflies` is the only other kind with a positive `yAcceleration`, and
+    /// it earns it the same way.
+    ///
+    /// Large, slow and sparse. Clouds are big objects, so a density anywhere
+    /// near the whitewater's reads as fog rather than as a few auspicious
+    /// bands; they also barely rotate, because a cloud band that tumbles stops
+    /// being a horizon and starts being litter.
+    private static func configureClouds(_ e: SKEmitterNode) {
+        e.particleTexture = Self.cloudTexture
+        e.particleColor = UIColor(red: 1.0, green: 0.87, blue: 0.55, alpha: 1.0)  // auspicious gold.
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .add
+        e.particleAlpha = 0.34           // Low: additive over a large area goes to white fast.
+        e.particleAlphaRange = 0.14
+        e.particleAlphaSpeed = -0.06
+        e.particleScale = 0.75           // The largest particle in the catalog.
+        e.particleScaleRange = 0.25
+        e.particleScaleSpeed = 0.04      // Swell gently, as cloud does.
+        e.particleSpeed = 7
+        e.particleSpeedRange = 4
+        e.emissionAngle = .pi / 2        // Upward.
+        e.emissionAngleRange = .pi / 3
+        e.particleLifetime = 9.0         // Long: they hang rather than pass.
+        e.particleLifetimeRange = 3.0
+        e.yAcceleration = 3              // Rising — the ascent, inverted from the falls.
+        e.particleRotationRange = .pi / 12   // A little tilt; a band stays a band.
+    }
+
     // MARK: - Procedural textures
 
     /// A small white-circle texture that the non-additive kinds use as
@@ -881,6 +938,35 @@ public enum ParticleEmitterFactory {
     }()
 
     // MARK: Maple
+
+    /// A white 瑞雲 — the lobed cloud band Japanese art puts under its dragons.
+    ///
+    /// Overlapping opaque circles filled as one path. A traced outline would be
+    /// more faithful to a woodblock print and completely wasted here: at the
+    /// size this renders, what survives is the lobed *profile*, and circles give
+    /// that for free while staying trivially adjustable — move one lobe rather
+    /// than re-derive an outline.
+    private static let cloudTexture: SKTexture = {
+        let size = ShapeMetrics.textureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            let band = UIBezierPath()
+            for lobe in ShapeMetrics.cloudLobes {
+                band.append(UIBezierPath(ovalIn: CGRect(
+                    x: centre.x + lobe.dx - lobe.radius,
+                    y: centre.y + lobe.dy - lobe.radius,
+                    width: lobe.radius * 2,
+                    height: lobe.radius * 2
+                )))
+            }
+            UIColor.white.setFill()
+            band.fill()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
 
     /// A white 6-fold dendrite: six arms, each carrying three pairs of side
     /// branches that shorten toward the tip.

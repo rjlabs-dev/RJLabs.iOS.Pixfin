@@ -108,6 +108,20 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
     /// journey.
     case leaves
 
+    /// 瑞雲 — the auspicious cloud band Japanese art draws dragons riding on.
+    /// A lobed horizontal form, gold, drifting **upward**: it paints the crest
+    /// of `dragon-gate`, where the carp completes its transformation.
+    ///
+    /// Deliberately not fog. The name is `clouds` rather than `mist` because
+    /// the silhouette is the kumogata motif — a band of rounded lobes — and a
+    /// future author reaching for "mist" would reasonably expect a soft vapour
+    /// and get something else.
+    ///
+    /// It is also the only kind that **rises** apart from `.fireflies`, and
+    /// that is the point: the whitewater below it falls, so the direction
+    /// inverts exactly at the moment the fish becomes a dragon.
+    case clouds
+
     /// A distant school of baitfish, drifting across the water column and
     /// flicking their tails as they go.
     ///
