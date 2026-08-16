@@ -20,9 +20,27 @@ import Testing
 struct CreatureSpriteResolutionTests {
 
     /// Bundled-species ids whose `Assets.xcassets` sprite folders have
-    /// shipped under `SharedUI`. Extend as new species sprites land
-    /// (betta / guppy / jellyfish / … are still on the SF-Symbol stub).
-    static let shippedSpeciesIDs: Set<String> = ["goldfish", "octopus", "gulper-eel"]
+    /// shipped under `SharedUI`. Extend as new species sprites land.
+    ///
+    /// This is **all fourteen marine species** — every stage plus the hero
+    /// card. The list previously named only three, which left the other
+    /// eleven's imageset names unguarded long after they shipped; each one
+    /// here was checked to resolve every stage before being added.
+    ///
+    /// **Satoyama's seven are deliberately absent**: their art is still
+    /// outstanding, so they render through `symbolPlaceholder` and would fail
+    /// this guard by design rather than by regression. Add each one here as
+    /// its folder lands — that is exactly when this test starts protecting the
+    /// `<id>-<stage.id>` naming contract for it, and the contract is easy to
+    /// get wrong on ids like `gilled-larva` and `mussel-embryo`.
+    static let shippedSpeciesIDs: Set<String> = [
+        // Freshwater
+        "goldfish", "betta", "guppy",
+        // Tropical Reef
+        "clownfish", "blue-tang", "angelfish", "seahorse", "octopus", "snowflake-moray",
+        // Deep Sea
+        "anglerfish", "viperfish", "gulper-eel", "jellyfish", "giant-squid",
+    ]
 
     @Test("every shipped bundled species resolves a sprite for every growth stage")
     func shippedBundledSpeciesResolveEveryStage() {

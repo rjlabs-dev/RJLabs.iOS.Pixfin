@@ -34,10 +34,11 @@ public protocol JourneyRepository: Sendable {
     func journey(id: Journey.ID) -> Journey?
 
     /// The canonical first-pick journey for a theme. Always returns a value
-    /// (the catalog guarantees at least one journey per theme). v1 defaults:
-    /// `freshwater-drift`, `tropical-reef-swim`, `deep-sea-descent` —
-    /// the second journey per theme (`quiet-pond`, `sunset-reef`,
-    /// `bioluminescent-drift`) is reachable only via the "Pick a scene"
+    /// (the catalog guarantees at least one journey per theme). Defaults:
+    /// `freshwater-drift`, `tropical-reef-swim`, `deep-sea-descent`,
+    /// `dragon-gate` — every other journey in a theme (`quiet-pond`,
+    /// `sunset-reef`, `moonlit-reef`, `bioluminescent-drift`, `marine-snow`,
+    /// and Satoyama's other four) is reachable only via the "Pick a scene"
     /// step at tank creation.
     func defaultJourney(for theme: SpeciesTheme) -> Journey
 }
@@ -79,6 +80,7 @@ public struct BundledJourneyRepository: JourneyRepository {
         case .freshwater:    return JourneyID.freshwaterDrift
         case .tropicalReef:  return JourneyID.tropicalReefSwim
         case .deepSea:       return JourneyID.deepSeaDescent
+        case .satoyama:      return JourneyID.dragonGate
         }
     }
 }
@@ -99,6 +101,11 @@ extension BundledJourneyRepository {
         public static let deepSeaDescent         = "deep-sea-descent"
         public static let bioluminescentDrift    = "bioluminescent-drift"
         public static let marineSnow             = "marine-snow"
+        public static let dragonGate             = "dragon-gate"
+        public static let fireflyDusk            = "firefly-dusk"
+        public static let petalRaft              = "petal-raft"
+        public static let mapleFall              = "maple-fall"
+        public static let snowViewing            = "snow-viewing"
     }
 
     /// The bundled catalog. Order is the public display order in the
@@ -152,9 +159,19 @@ extension BundledJourneyRepository {
             keyframes: Self.makeKeyframes(
                 gradientColorIDs: Self.tropicalReefSwimStops,  // dedicated vivid turquoise palette
                 hueRamp: { Double($0) * 4.0 },           // 0/4/8/12/16/20 — water deepens gently as you progress
-                particle: .bubbles,                      // calm bubbles, clearly present from day 1
-                intensityRamp: { progress in 0.50 + progress * 0.25 },  // 0.50 → 0.75, visible even at the start
-                particleSpeed: 0.5                        // slow, gentle rise (not a fast stream)
+                // A distant school rather than bubbles. Reefs have bait balls,
+                // and this was one of three journeys still drawing the plain
+                // shared dot — on the flagship *paid* daytime reef, which is the
+                // worst place in the app to look generic. The school also gives
+                // the scene depth that a rising particle cannot: fish hold their
+                // depth and drift across, so they read as "behind the creature"
+                // instead of "in front of the backdrop".
+                particle: .baitfish,
+                // Far sparser than a bubble field: fish are individually legible,
+                // so the same density would read as a wall. Starts as a scattering
+                // and builds into a real shoal.
+                intensityRamp: { progress in 0.10 + progress * 0.18 },  // 0.10 → 0.28
+                particleSpeed: 0.7                        // an unhurried cruise
             ),
             isPremium: true,
             displayNameKey: "Journey.TropicalReefSwim.Name",
@@ -252,6 +269,144 @@ extension BundledJourneyRepository {
             displayNameKey: "Journey.MarineSnow.Name",
             descriptionKey: "Journey.MarineSnow.Description"
         ),
+
+        // MARK: Satoyama
+        // Four of the five are a **year** rather than a depth — spring blossom,
+        // summer firefly dusk, autumn maple, winter snow — which is the axis no
+        // ocean theme has. `dragon-gate` is the fifth and is the theme's myth
+        // rather than a season. Every one ships its own dedicated palette (the
+        // first theme where that is true of all of them), so `Theme.Satoyama.*`
+        // stays purely the gallery / picker identity green.
+        Journey(
+            id: JourneyID.dragonGate,
+            theme: .satoyama,
+            keyframes: Self.makeKeyframes(
+                gradientColorIDs: Self.dragonGateStops,
+                // 0/−12/−24/−36/−48/−58. Even 12° steps except the last, which
+                // eases to 10 so the crest settles on gold instead of
+                // overshooting into the oranges the autumn journey owns.
+                hueRamp: { segment in segment < 5 ? Double(segment) * -12.0 : -58.0 },
+                // Falling whitewater from the very first keyframe, the fastest
+                // particle speed in the catalog.
+                //
+                // **This journey used to open on a still pond.** Keyframes 0–1
+                // drifted `.pollen` before switching to the cataract at 2, which
+                // made it the only journey to change particle kind mid-run. It
+                // was cut because of where the switch actually landed: the
+                // keyframe is chosen from the *steps* fraction, so the falls did
+                // not appear until 12,000 of a tank's 40,000 steps — the pond was
+                // 30% of the journey and 100% of what a new user saw, and it drew
+                // `.pollen`'s plain dot. The flagship Satoyama scene opened on the
+                // least distinctive frame in the theme. Now it opens on the falls.
+                //
+                // Deliberately *not* `.bubbles`. Bubbles rise, so that layer
+                // drifted along with the climbing carp and quietly worked against
+                // the one thing this journey depicts; `.whitewater` falls past it,
+                // which is what makes the ascent read as an ascent.
+                //
+                // Endpoints are the old falls-half values (0.35 → 0.75), now
+                // spread across six keyframes instead of four — so day one gets
+                // the density the old keyframe 2 had, and the climb still visibly
+                // thickens rather than starting at its ceiling.
+                particle: .whitewater,
+                // Density note, because the numbers look implausibly small:
+                // birth rate is `intensity × 120 × areaFactor`, and areaFactor is
+                // ~3.3 on an iPhone (the scene is far larger than the 320² box the
+                // 120/sec was tuned against). Concurrent count is that × lifetime.
+                // A shaped, legible particle needs an order of magnitude less
+                // intensity than a 6 pt dot before it reads as a field rather
+                // than a wall.
+                // Density is calibrated against `maple-fall` (0.20 → 0.70 with a
+                // similarly-sized leaf), which reads well on device — not against
+                // the raw birth-rate arithmetic, which badly under-counts what the
+                // scene actually tolerates. Adjust *relative to maple-fall*: a
+                // bigger or busier particle wants proportionally less.
+                //
+                // A touch under maple-fall: swirls are larger than leaves and
+                // blend additively, so they stack rather than occlude.
+                intensityRamp: { progress in 0.28 + progress * 0.34 },  // 0.28 → 0.62
+                particleSpeed: 1.4,
+                lightRays: .twilight
+            ),
+            isPremium: true,
+            displayNameKey: "Journey.DragonGate.Name",
+            descriptionKey: "Journey.DragonGate.Description"
+        ),
+        Journey(
+            id: JourneyID.fireflyDusk,
+            theme: .satoyama,
+            keyframes: Self.makeKeyframes(
+                gradientColorIDs: Self.fireflyDuskStops,
+                hueRamp: { Double($0) * 3.0 },            // 0/3/6/9/12/15 — dusk warms as it deepens
+                particle: .fireflies,
+                // The steepest intensity ramp in the catalog (0.10 → 0.80):
+                // one or two early sparks becoming a full swarm is the whole
+                // point of the scene, and it is the reward for walking.
+                intensityRamp: { progress in 0.10 + progress * 0.70 },
+                particleSpeed: 0.3,                        // the slowest — fireflies wander
+                lightRays: .moonlight
+            ),
+            isPremium: true,
+            displayNameKey: "Journey.FireflyDusk.Name",
+            descriptionKey: "Journey.FireflyDusk.Description"
+        ),
+        Journey(
+            id: JourneyID.petalRaft,
+            theme: .satoyama,
+            keyframes: Self.makeKeyframes(
+                gradientColorIDs: Self.petalRaftStops,
+                hueRamp: { Double($0) * 4.0 },            // 0/4/8/12/16/20 — rose deepens toward dusk
+                // Roughly a third of maple-fall, because each particle is now a
+                // *clump* of four petals rather than one — so a given count
+                // carries about four times the visual mass. See the calibration
+                // note on dragon-gate.
+                particle: .petals,
+                intensityRamp: { progress in 0.05 + progress * 0.19 },  // 0.05 → 0.24
+                particleSpeed: 0.5
+                // No light rays: 花筏 is a surface phenomenon, and shafts from
+                // above would fight the petals for the eye.
+            ),
+            isPremium: true,
+            displayNameKey: "Journey.PetalRaft.Name",
+            descriptionKey: "Journey.PetalRaft.Description"
+        ),
+        Journey(
+            id: JourneyID.mapleFall,
+            theme: .satoyama,
+            keyframes: Self.makeKeyframes(
+                gradientColorIDs: Self.mapleFallStops,
+                hueRamp: { Double($0) * -4.0 },           // 0/−4/−8/−12/−16/−20 — persimmon toward deep red
+                particle: .leaves,
+                intensityRamp: { progress in 0.20 + progress * 0.50 },  // 0.20 → 0.70
+                particleSpeed: 0.5,
+                lightRays: .twilight
+            ),
+            isPremium: true,
+            displayNameKey: "Journey.MapleFall.Name",
+            descriptionKey: "Journey.MapleFall.Description"
+        ),
+        Journey(
+            id: JourneyID.snowViewing,
+            theme: .satoyama,
+            keyframes: Self.makeKeyframes(
+                gradientColorIDs: Self.snowViewingStops,
+                // The flattest ramp in the catalog. A snow scene that visibly
+                // changes hue stops reading as cold; the progression is carried
+                // by the snowfall thickening instead.
+                hueRamp: { Double($0) * -2.0 },           // 0/−2/−4/−6/−8/−10
+                // About half maple-fall: crystals are individually legible where
+                // the old dot was anonymous, so the field thins to stay readable
+                // — but nowhere near as sparse as the raw arithmetic suggests.
+                // See the calibration note on dragon-gate.
+                particle: .snow,
+                intensityRamp: { progress in 0.10 + progress * 0.25 },  // 0.10 → 0.35
+                particleSpeed: 0.4
+                // No light rays: an overcast winter sky has no shafts in it.
+            ),
+            isPremium: true,
+            displayNameKey: "Journey.SnowViewing.Name",
+            descriptionKey: "Journey.SnowViewing.Description"
+        ),
     ]
 
     private static let freshwaterStops = [
@@ -324,6 +479,79 @@ extension BundledJourneyRepository {
         "Journey.MarineSnow.Stop4",
     ]
 
+    // MARK: Satoyama palettes
+    //
+    // Every Satoyama journey ships its own stops — none render over
+    // `Theme.Satoyama.*`, which stays the gallery / picker identity green.
+    // Measured at Stop2 the five sit at 93° / 276° / 340° / 30° / 45°, each
+    // clearing its nearest already-shipped palette by at least 17°; eight of
+    // the ten palettes that predate this theme are packed into the 186°–231°
+    // arc, because everything before Satoyama is ocean.
+
+    /// Dragon Gate: a green mountain-stream palette, **not** the fire-red the
+    /// 登竜門 legend suggests to a Western eye. Three reasons, and the last is
+    /// the one that settles it. The ryū is a *water* deity (Ryūjin); 青龍
+    /// Seiryū, the Azure Dragon of the East, is canonically blue-green and
+    /// canonically spring; and the fire-breathing red dragon is a European
+    /// import. Mechanically: koi is red-on-white, so on warm water the theme's
+    /// flagship species dissolves into its own background. The −58° ramp is
+    /// what carries the myth instead, landing on gold at the crest — which is
+    /// exactly where the transformation happens.
+    private static let dragonGateStops = [
+        "Journey.DragonGate.Stop1",
+        "Journey.DragonGate.Stop2",
+        "Journey.DragonGate.Stop3",
+        "Journey.DragonGate.Stop4",
+    ]
+
+    /// Firefly Dusk: deep purple twilight — the only violet-dominant palette
+    /// in the app, and the darkest of the five, so the yellow-green
+    /// `.fireflies` glow has something to burn against. The one Satoyama
+    /// journey deliberately kept *out* of `SceneOverlay.brightInLightJourneyIDs`,
+    /// so its over-water chrome stays white even in Light mode.
+    private static let fireflyDuskStops = [
+        "Journey.FireflyDusk.Stop1",
+        "Journey.FireflyDusk.Stop2",
+        "Journey.FireflyDusk.Stop3",
+        "Journey.FireflyDusk.Stop4",
+    ]
+
+    /// Petal Raft: rose-pink water. **A stylisation, not a mistake** — real
+    /// 花筏 is petals rafting on green-brown water. Pixfin is a 2D cartoon and
+    /// Reef Swim's turquoise is exactly as stylised; pink is the single most
+    /// unclaimed slot in the app's palette space and makes the strongest
+    /// paywall tile in the catalog. Don't "correct" it to brown.
+    private static let petalRaftStops = [
+        "Journey.PetalRaft.Stop1",
+        "Journey.PetalRaft.Stop2",
+        "Journey.PetalRaft.Stop3",
+        "Journey.PetalRaft.Stop4",
+    ]
+
+    /// Maple Fall: warm persimmon. The tightest pairing in the whole catalog —
+    /// 17° from `Theme.TropicalReef` at Stop2 and closer at Stop1 — and it
+    /// survives on saturation (61% against 37%) and on trajectory: TropicalReef
+    /// runs 22° → 13° → **174° → 178°**, abandoning warm for teal halfway down,
+    /// while this stays warm all the way to the floor. They diverge exactly
+    /// where a gradient is read, which is why the near-miss is acceptable.
+    private static let mapleFallStops = [
+        "Journey.MapleFall.Stop1",
+        "Journey.MapleFall.Stop2",
+        "Journey.MapleFall.Stop3",
+        "Journey.MapleFall.Stop4",
+    ]
+
+    /// Snow Viewing: warm-neutral near-greyscale (7% saturation), the least
+    /// saturated palette in the app. Paired with the flattest hue ramp for the
+    /// same reason — a winter scene that visibly shifts hue stops reading as
+    /// cold.
+    private static let snowViewingStops = [
+        "Journey.SnowViewing.Stop1",
+        "Journey.SnowViewing.Stop2",
+        "Journey.SnowViewing.Stop3",
+        "Journey.SnowViewing.Stop4",
+    ]
+
     /// Builds the `segmentsPerBar + 1` keyframe sequence shared by every v1
     /// journey. Callers supply the gradient stops, per-segment hue ramp,
     /// particle kind, intensity ramp, and particle speed; all other keyframe
@@ -340,6 +568,47 @@ extension BundledJourneyRepository {
         lightRays: LightRays? = nil,
         segmentsPerBar: Int = 5
     ) -> [Keyframe] {
+        makeKeyframes(
+            gradientColorIDs: gradientColorIDs,
+            hueRamp: hueRamp,
+            lightRays: lightRays,
+            segmentsPerBar: segmentsPerBar
+        ) { _, progress in
+            ParticleConfig(
+                kind: particle,
+                intensity: intensityRamp(progress),
+                speed: particleSpeed
+            )
+        }
+    }
+
+    /// The general form: the particle layer is resolved **per keyframe**, so a
+    /// journey can change particle kind, intensity and speed independently at
+    /// every segment.
+    ///
+    /// `ParticleConfig` has always lived on `Keyframe` rather than on `Journey`
+    /// precisely so this was possible. **No shipped journey currently uses it**:
+    /// `dragon-gate` briefly did — a still pond that became a waterfall — but
+    /// that opening was cut, so every journey in the catalog is single-kind
+    /// again and reaches this through the convenience overload above.
+    ///
+    /// It is kept rather than inlined because the convenience overload is
+    /// written in terms of it, which leaves exactly one keyframe-construction
+    /// path instead of two that can drift. Treat the switching capability as
+    /// supported-but-unexercised: the next journey that wants it works, but
+    /// nothing is currently guarding it.
+    ///
+    /// The closure receives both the raw `segment` index and the normalized
+    /// `progress` fraction: phase boundaries ("switch at keyframe 2") are
+    /// naturally expressed against the index, continuous ramps against the
+    /// fraction, and a journey like `dragon-gate` wants both at once.
+    private static func makeKeyframes(
+        gradientColorIDs: [String],
+        hueRamp: (Int) -> Double,
+        lightRays: LightRays? = nil,
+        segmentsPerBar: Int = 5,
+        particleForSegment: (Int, Double) -> ParticleConfig
+    ) -> [Keyframe] {
         let segments = max(1, segmentsPerBar)
         return (0...segments).map { segment in
             let progress = Double(segment) / Double(segments)
@@ -347,11 +616,7 @@ extension BundledJourneyRepository {
                 segment: segment,
                 gradientColorIDs: gradientColorIDs,
                 hueShiftDegrees: hueRamp(segment),
-                particleConfig: ParticleConfig(
-                    kind: particle,
-                    intensity: intensityRamp(progress),
-                    speed: particleSpeed
-                ),
+                particleConfig: particleForSegment(segment, progress),
                 lightRays: lightRays
             )
         }

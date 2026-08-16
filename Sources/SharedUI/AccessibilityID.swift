@@ -70,6 +70,7 @@ public enum AccessibilityID {
             case .freshwater:   "create-tank.theme.freshwater"
             case .tropicalReef: "create-tank.theme.tropical-reef"
             case .deepSea:      "create-tank.theme.deep-sea"
+            case .satoyama:     "create-tank.theme.satoyama"
             }
         }
         public static let themeContinue = "create-tank.theme.continue"
@@ -257,6 +258,7 @@ public enum AccessibilityID {
             case .freshwater:   "encyclopedia.locked.freshwater"
             case .tropicalReef: "encyclopedia.locked.tropical-reef"
             case .deepSea:      "encyclopedia.locked.deep-sea"
+            case .satoyama:     "encyclopedia.locked.satoyama"
             }
         }
         /// The pushed species detail screen (root anchor on its `ScrollView`). Dismissed via the

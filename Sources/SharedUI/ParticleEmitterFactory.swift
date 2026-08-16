@@ -1,0 +1,1050 @@
+// `#if os(iOS)`, not `#if canImport(SpriteKit)` — and the difference is the
+// whole reason this file can live in `SharedUI` at all. SpriteKit *is*
+// available on watchOS, so the canImport guard lets this compile there, where
+// `UIGraphicsImageRenderer` does not exist and every procedural texture below
+// fails to build. That never came up while these emitters lived in
+// `CreatureSimulation` and `TankBackground`, because neither target is built
+// for watchOS; moving them into a target the watch links is what exposed it.
+// Matches the existing `SharingService` / `LegalDocumentView` guards.
+#if os(iOS)
+import Models
+import SpriteKit
+import UIKit
+
+/// Tuning constants for the two procedural shape textures and the firefly's
+/// alpha sequence.
+///
+/// Deliberately **outside** the `@MainActor` factory below. They are immutable
+/// `Sendable` numbers with no isolation requirement of their own, and the
+/// textures that consume them are `@MainActor` statics whose initializers run
+/// lazily on first access — referencing actor-isolated statics from inside
+/// another static's initializer is exactly the shape Swift 6 strict concurrency
+/// objects to. Hoisting them here sidesteps that and keeps them greppable as
+/// the knobs they are.
+///
+/// They are knobs on purpose: both shapes render far smaller than their 32 pt
+/// canvas (~14.4 pt for a petal at scale 0.45, ~17.6 pt for a leaf at 0.55), so
+/// they want tuning against the real on-screen size rather than against the
+/// texture. A magic number buried in a `CGPath` builder is not tunable in
+/// practice, which is the whole reason these are named.
+private enum ShapeMetrics {
+
+    /// Canvas edge for the two shaped textures. 32 pt matches `glowTexture`,
+    /// comfortably above the sizes these actually render at, so the silhouettes
+    /// downsample smoothly rather than showing their own rasterisation.
+    static let textureSize = CGSize(width: 32, height: 32)
+
+    // MARK: Petal raft
+
+    // 花筏 is petals **joined into a drifting mass on the water**, not petals
+    // falling through the air — that is 花吹雪, a different word for a different
+    // phenomenon. The texture is therefore a *clump*, and the emitter rafts it
+    // sideways rather than dropping it.
+
+    /// Length of one petal in the clump.
+    static let petalLength: CGFloat = 13
+
+    /// Half-width of one petal at its widest.
+    static let petalHalfWidth: CGFloat = 4
+
+    /// How far the notch at the petal's tip cuts back toward the base. **The
+    /// one number that decides whether the shape reads as sakura**: a cherry
+    /// petal is notched and a plum petal is round, and at this size the notch
+    /// is close to the only distinguishing feature that survives.
+    static let petalNotchDepth: CGFloat = 3
+
+    /// Half-width of the notch's opening at the tip. Paired with
+    /// `petalNotchDepth` — widening one without the other turns the V into
+    /// either a slit or a shallow scoop.
+    static let petalNotchHalfWidth: CGFloat = 1.8
+
+    /// The clump: per-petal offset from the canvas centre, rotation and scale.
+    /// Hand-placed rather than generated because a raft wants to look *settled* —
+    /// petals lying across one another at rest, not radiating from a point.
+    static let petalRaftLayout: [(dx: CGFloat, dy: CGFloat, angle: CGFloat, scale: CGFloat)] = [
+        (-4.5, -1.5,  0.35, 1.00),
+        ( 3.5, -4.0, -0.95, 0.90),
+        (-1.5,  4.0,  2.40, 0.95),
+        ( 5.5,  2.5,  1.70, 0.85),
+    ]
+
+    // MARK: Maple
+
+    /// Number of lobes on the maple silhouette. Five is momiji (*Acer
+    /// palmatum*); the polar function derives the whole outline from this, so
+    /// changing it genuinely changes the species rather than nudging the art.
+    static let mapleLobes: Double = 5
+
+    /// Exponent on the lobe function. Below 1 it fattens each lobe while
+    /// keeping the cuts between them narrow and full-depth — so **lower is a
+    /// more deeply incised leaf**, higher tends toward a plain pentagon. Around
+    /// 0.35 reads as maple at the size this renders.
+    static let mapleSharpness: Double = 0.35
+
+    /// Angular width of the fan the lobes are drawn across, in radians —
+    /// roughly 215°, centred on straight up. A maple leaf fans upward from its
+    /// stem rather than closing into a full rosette, so sweeping the whole
+    /// circle here would produce a snowflake instead.
+    static let mapleFanSweep: Double = 215 * .pi / 180
+
+    /// Maximum lobe radius, in points on the 32 pt canvas.
+    static let mapleMaxRadius: Double = 14
+
+    // MARK: Tomoe (whitewater)
+
+    // 巴 — the comma-swirl. Not a flourish: tomoe is the traditional Japanese
+    // rendering of a **whirlpool**, which is what water at the foot of a
+    // cataract actually does. It replaced a tapered falling streak that was
+    // physically wrong (a waterfall churns, it does not rain) and read as a
+    // smear rather than an object.
+    //
+    // Being a swirl also drops a constraint the streak had: a streak must be
+    // drawn pointing the way it travels, because `SKEmitterNode` never orients
+    // a particle to its velocity. A tomoe reads at any rotation, so it is free
+    // to spin — and the spin is the churn.
+
+    /// Distance from the motif's centre to the spine of the curling tail.
+    static let tomoeSpineRadius: CGFloat = 8
+
+    /// Half-thickness of the tail at the head, tapering to nothing at the tip.
+    static let tomoeHeadRadius: CGFloat = 4.5
+
+    /// How far the tail wraps around the centre, in radians (~240°). Much less
+    /// reads as a bean; much more and the tail closes on its own head.
+    static let tomoeSweep: CGFloat = 4.2
+
+    /// Points sampled along the tail's spine — the boundary is walked out one
+    /// side and back the other, so this is the resolution of both.
+    static let tomoeSampleCount = 44
+
+    // MARK: Snow crystal
+
+    // A 6-fold dendrite, so `snow-viewing` stops drawing the shared dot — it
+    // was the theme's last plain-circle journey. Japan has drawn these
+    // deliberately since 雪華図説 (Doi Toshitsura, 1832), which sets the bar
+    // when tuning: the motif is expected to be *recognisable*.
+
+    /// Length of a primary arm from the centre.
+    static let crystalArmLength: CGFloat = 13
+
+    /// Where the side branches meet each arm, as a fraction along it.
+    static let crystalBranchPositions: [CGFloat] = [0.34, 0.58, 0.78]
+
+    /// Each branch's length as a fraction of the arm. Shorter toward the tip,
+    /// which is what makes a dendrite read as growth rather than as an emoji.
+    static let crystalBranchLengths: [CGFloat] = [0.36, 0.26, 0.16]
+
+    /// Angle a branch leaves its arm at, in radians (~55°).
+    static let crystalBranchAngle: CGFloat = 0.96
+
+    /// Stroke width. A dendrite is linear, so it is drawn rather than filled;
+    /// this has to survive being scaled to roughly 14 pt on screen.
+    static let crystalLineWidth: CGFloat = 2.0
+
+    // MARK: Baitfish
+
+    // The silhouette faces **left**, which is not arbitrary: `SKEmitterNode`
+    // never orients a particle to its velocity, so heading is baked into the
+    // texture, and the driver's steps-parallax current is negative (leftward).
+    // A right-facing fish would swim backwards once the user started walking.
+
+    /// Snout, in points from the left edge of the 32 pt canvas.
+    static let baitfishNoseX: CGFloat = 3
+
+    /// Where the body ends and the caudal fin begins.
+    static let baitfishTailJointX: CGFloat = 21
+
+    /// Tip of the tail fin. Body-to-tail proportion is the only thing that
+    /// still reads at ~7 pt; anything finer is below a pixel.
+    static let baitfishTailTipX: CGFloat = 29
+
+    /// Half-height of the body at its widest.
+    static let baitfishBodyHalfHeight: CGFloat = 5.5
+
+    /// Half-spread of the tail fin's fork at the tip.
+    static let baitfishTailHalfSpread: CGFloat = 6
+
+    /// How far the fork cuts back into the tail. Without it the fin is a
+    /// triangle and the fish reads as an arrowhead.
+    static let baitfishTailNotchDepth: CGFloat = 3.5
+
+    /// Peak yaw of the tail-beat, in radians. Small on purpose — a distant
+    /// school weaving, not a fish thrashing.
+    static let baitfishYawAmplitude: CGFloat = 0.16
+
+    /// Duration of a half tail-beat, in seconds.
+    static let baitfishYawHalfBeat: TimeInterval = 0.28
+
+    // MARK: Firefly blink
+
+    /// Peak brightness of a firefly's blink. Named because it appears twice in
+    /// the keyframe sequence and the two must match — a mismatched pair reads
+    /// as a fade rather than a blink.
+    static let fireflyPeakAlpha = 0.75
+
+    /// Trough of the mid-life dip. Deliberately non-zero: a genji firefly's
+    /// flash softens rather than cutting out, and a true zero makes the mote
+    /// vanish and reappear, which reads as two particles.
+    static let fireflyDipAlpha = 0.30
+}
+
+/// The single factory for every ambient `SKEmitterNode` in the app, one
+/// configuration per `ParticleKind`.
+///
+/// **This used to be two files.** `CreatureSimulation/ParticleEmitters.swift`
+/// and `TankBackground/AmbientEmitterConfig.swift` were verbatim copies of one
+/// another, and the second one's header asked every future change to be
+/// mirrored by hand. That held for the six original kinds and stopped being
+/// reasonable the moment a theme arrived wanting four new ones: eight
+/// configure functions plus two procedural textures, authored twice, with the
+/// two copies free to drift in every value that isn't load-bearing enough for
+/// someone to notice. Both call sites depend on `SharedUI`, which is the only
+/// target below both of them that can hold view-layer code, so the factory
+/// lives here and the duplicate pair is gone.
+///
+/// Lives in `SharedUI` rather than `Models` because an `SKEmitterNode` is
+/// rendering, not domain data — `Models` is the bottom of the DAG and stays
+/// free of UIKit and SpriteKit.
+///
+/// The watch and complication targets also link `SharedUI`, which is why the
+/// `#if os(iOS)` above is load-bearing rather than tidy: this file compiles
+/// **out** of the watch entirely, so it costs those targets nothing at all —
+/// no code, no assets. Neither of them could call it anyway, since neither
+/// depends on `CreatureSimulation` or `TankBackground`.
+///
+/// Every texture here is **procedural** — generated in code, never an image
+/// asset — so a new particle shape costs no bundle weight and no art
+/// pipeline. Colour is applied at runtime through `particleColor` +
+/// `particleColorBlendFactor = 1.0` against a white silhouette mask, which is
+/// why the two shaped textures below draw in white and say nothing about hue.
+///
+/// The scene calls `make(kind:)` once when the active particle kind changes
+/// (cached against the driver's `lastParticleKind` so successive same-kind
+/// segments don't recreate the emitter), then drives `particleBirthRate` and
+/// `particleSpeed` per render tick from the keyframe's `intensity` and
+/// `speed` fields.
+///
+/// `@MainActor` because `SKEmitterNode.init()` and every property setter is
+/// main-actor-isolated under Swift 6 strict concurrency. Both call sites
+/// already run on main, so the isolation matches reality without changing
+/// behavior.
+@MainActor
+public enum ParticleEmitterFactory {
+
+    /// Returns a configured emitter for the given particle kind. Caller is
+    /// responsible for adding it to the scene tree and updating birth rate
+    /// + speed each tick from `ParticleConfig`.
+    public static func make(kind: ParticleKind) -> SKEmitterNode {
+        let emitter = SKEmitterNode()
+        emitter.particleTexture = sharedDotTexture
+        emitter.particlePositionRange = CGVector(dx: 320, dy: 320)
+        emitter.zPosition = -1   // Sit behind the creature, in front of backdrop.
+
+        switch kind {
+        case .bubbles:
+            configureBubbles(emitter)
+        case .pollen:
+            configurePollen(emitter)
+        case .rust:
+            configureRust(emitter)
+        case .marineSnow:
+            configureMarineSnow(emitter)
+        case .bioluminescence:
+            configureBioluminescence(emitter)
+        case .moonlight:
+            configureMoonlight(emitter)
+        case .dust:
+            configureDust(emitter)
+        case .fireflies:
+            configureFireflies(emitter)
+        case .petals:
+            configurePetals(emitter)
+        case .leaves:
+            configureLeaves(emitter)
+        case .snow:
+            configureSnow(emitter)
+        case .whitewater:
+            configureWhitewater(emitter)
+        case .baitfish:
+            configureBaitfish(emitter)
+        }
+
+        return emitter
+    }
+
+    // MARK: - Per-kind configurations
+
+    /// Rising spherical bubbles. The default for the three original "default"
+    /// journeys — small, fast-rising, additive blend so they read crisp
+    /// against any backdrop color.
+    private static func configureBubbles(_ e: SKEmitterNode) {
+        e.particleColor = .white
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .add
+        e.particleAlpha = 0.6
+        e.particleAlphaRange = 0.3
+        e.particleAlphaSpeed = -0.4
+        e.particleScale = 0.5
+        e.particleScaleRange = 0.3
+        e.particleSpeed = 30
+        e.particleSpeedRange = 15
+        e.emissionAngle = .pi / 2     // Straight up.
+        e.emissionAngleRange = .pi / 6
+        e.particleLifetime = 4.0
+        e.particleLifetimeRange = 1.5
+        e.yAcceleration = 8           // Gentle rise above natural buoyancy.
+    }
+
+    /// Pollen dots drifting on surface currents. Slow horizontal drift,
+    /// slight vertical sway, no blend (subtle, not glowy).
+    private static func configurePollen(_ e: SKEmitterNode) {
+        e.particleColor = UIColor(red: 0.95, green: 0.85, blue: 0.4, alpha: 1.0)
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .alpha
+        e.particleAlpha = 0.5
+        e.particleAlphaRange = 0.2
+        e.particleAlphaSpeed = -0.15
+        e.particleScale = 0.3
+        e.particleScaleRange = 0.15
+        e.particleSpeed = 10
+        e.particleSpeedRange = 5
+        e.emissionAngle = 0           // Horizontal drift.
+        e.emissionAngleRange = .pi    // Allow any horizontal direction.
+        e.particleLifetime = 8.0
+        e.particleLifetimeRange = 3.0
+        e.yAcceleration = -2          // Very slow sink — pollen drifts down.
+    }
+
+    /// Rust flakes drifting through midwater currents. Reserved for a
+    /// future Titanic-style wreck journey. Orange-brown tint, slow
+    /// downward drift with horizontal sway.
+    private static func configureRust(_ e: SKEmitterNode) {
+        e.particleColor = UIColor(red: 0.7, green: 0.35, blue: 0.15, alpha: 1.0)
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .alpha
+        e.particleAlpha = 0.7
+        e.particleAlphaRange = 0.2
+        e.particleAlphaSpeed = -0.1
+        e.particleScale = 0.4
+        e.particleScaleRange = 0.2
+        e.particleScaleSpeed = -0.02  // Flakes shrink as they drift away.
+        e.particleSpeed = 15
+        e.particleSpeedRange = 8
+        e.emissionAngle = -.pi / 2    // Downward drift.
+        e.emissionAngleRange = .pi / 4
+        e.particleLifetime = 6.0
+        e.particleLifetimeRange = 2.0
+        e.yAcceleration = -8          // Sink steadily.
+        e.xAcceleration = 3           // Gentle current pushes them sideways.
+    }
+
+    /// Marine snow — falling organic detritus, the signature of the marine-snow
+    /// journey. A cool-white, wide-size-range snowfall over the cold slate
+    /// palette: bigger, denser, and a touch faster than a suspended drift so it
+    /// reads as real snow rather than a few pale specks.
+    ///
+    /// Note this is **detritus sinking through still deep water**, not weather:
+    /// the near-vertical `.pi / 8` spread and absent `xAcceleration` are what
+    /// make it read that way, and are exactly why the Satoyama winter journey
+    /// gets its own `.snow` rather than reusing this (see `configureSnow`).
+    private static func configureMarineSnow(_ e: SKEmitterNode) {
+        e.particleColor = UIColor(red: 0.88, green: 0.92, blue: 1.0, alpha: 1.0)  // cool white, matches the slate palette.
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .alpha
+        e.particleAlpha = 0.55
+        e.particleAlphaRange = 0.2
+        e.particleAlphaSpeed = -0.04
+        e.particleScale = 0.3         // Bigger flakes...
+        e.particleScaleRange = 0.22   // ...with a wide size spread so it reads as real snowfall.
+        e.particleSpeed = 11
+        e.particleSpeedRange = 6
+        e.emissionAngle = -.pi / 2    // Strictly downward.
+        e.emissionAngleRange = .pi / 8   // A little lateral variance so flakes aren't a rigid column.
+        e.particleLifetime = 11.0
+        e.particleLifetimeRange = 4.0
+        e.yAcceleration = -5          // A touch heavier sink than a suspended drift.
+    }
+
+    /// Glowing motes — bioluminescent plankton. Cyan tint, additive blend
+    /// over the soft `glowTexture` so each particle reads as a halo with
+    /// falloff rather than a discrete bright dot. Used by the
+    /// `bioluminescent-drift` journey.
+    private static func configureBioluminescence(_ e: SKEmitterNode) {
+        // Override the default `sharedDotTexture` with the radial-gradient
+        // glow sprite. Under `.add` blend mode the falloff is what produces
+        // the actual bloom.
+        e.particleTexture = Self.glowTexture
+        e.particleColor = UIColor(red: 0.3, green: 0.85, blue: 1.0, alpha: 1.0)
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .add    // Additive — reads as glow against dark backgrounds.
+        e.particleAlpha = 0.8
+        e.particleAlphaRange = 0.3
+        e.particleAlphaSpeed = -0.2
+        // Scale chosen so the bright core stays comparable to the prior
+        // hard-dot particle (~4 pt across) while the halo extends a couple
+        // of points beyond. The glow texture is 32 pt vs the dot's 12 pt,
+        // so a smaller scale here keeps the visible centre tight.
+        e.particleScale = 0.30
+        e.particleScaleRange = 0.2
+        e.particleScaleSpeed = 0.05   // Slight grow over lifetime.
+        e.particleSpeed = 12
+        e.particleSpeedRange = 6
+        e.emissionAngle = 0
+        e.emissionAngleRange = 2 * .pi   // All directions.
+        e.particleLifetime = 5.0
+        e.particleLifetimeRange = 2.0
+    }
+
+    /// Cool moonlight glints — pale silver-white motes catching the light on
+    /// a reef after dark. Shares the soft `glowTexture` + additive blend of
+    /// `.bioluminescence` so it reads as a gentle glow, but a silver-white
+    /// (near-white with a faint blue cast) tint instead of cyan, dimmer,
+    /// smaller, and slower — so the moonlit reef is clearly not the abyssal
+    /// bioluminescent drift. Used by the `moonlit-reef` journey.
+    private static func configureMoonlight(_ e: SKEmitterNode) {
+        e.particleTexture = Self.glowTexture
+        e.particleColor = UIColor(red: 0.82, green: 0.88, blue: 1.0, alpha: 1.0)  // silver-white, faint blue cast.
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .add       // Additive glow, like moonlight catching motes.
+        e.particleAlpha = 0.55           // Softer than biolum's 0.8 — glints, not bright plankton.
+        e.particleAlphaRange = 0.25
+        e.particleAlphaSpeed = -0.15
+        e.particleScale = 0.22           // Smaller, tighter glints than the biolum halo.
+        e.particleScaleRange = 0.15
+        e.particleScaleSpeed = 0.02      // Barely grow over lifetime.
+        e.particleSpeed = 7              // Slow, suspended shimmer.
+        e.particleSpeedRange = 4
+        e.emissionAngle = 0
+        e.emissionAngleRange = 2 * .pi   // Drift in all directions.
+        e.particleLifetime = 7.0         // Linger longer than biolum for a calm feel.
+        e.particleLifetimeRange = 2.5
+        e.yAcceleration = -1             // The faintest settling drift.
+    }
+
+    /// Kicked-up silt and debris — fine particulate clouds. Reserved for
+    /// ancient-ruins / disturbed-sand journeys. Gray, low alpha, slow
+    /// horizontal drift.
+    private static func configureDust(_ e: SKEmitterNode) {
+        e.particleColor = UIColor(white: 0.55, alpha: 1.0)
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .alpha
+        e.particleAlpha = 0.3
+        e.particleAlphaRange = 0.1
+        e.particleAlphaSpeed = -0.1
+        e.particleScale = 0.2
+        e.particleScaleRange = 0.1
+        e.particleSpeed = 6
+        e.particleSpeedRange = 3
+        e.emissionAngle = 0
+        e.emissionAngleRange = 2 * .pi   // Drifts in any direction.
+        e.particleLifetime = 7.0
+        e.particleLifetimeRange = 3.0
+    }
+
+    // MARK: Satoyama kinds
+
+    /// Fireflies rising off a summer stream — the signature of `firefly-dusk`,
+    /// and the **only kind in the catalog that rises rather than falls or
+    /// hangs** (`yAcceleration` +2). Yellow-green over the soft `glowTexture`
+    /// with additive blend, so a mote is a halo rather than a hard dot.
+    ///
+    /// This is also the first kind to use `particleAlphaSequence`. Every other
+    /// kind fades linearly out via `particleAlphaSpeed`, which pops a particle
+    /// in at full brightness — acceptable for a bubble and wrong for a firefly,
+    /// which has to fade *in* as well. The sequence additionally dips and
+    /// re-brightens once mid-life, so each mote reads as a slow blink rather
+    /// than a lamp: genji fireflies flash on a famously regular rhythm (roughly
+    /// every 4 seconds in eastern Japan, every 2 in the west), and one dip over
+    /// a ~4s lifetime lands in that band. Setting the sequence makes SpriteKit
+    /// ignore `particleAlpha` / `particleAlphaRange` / `particleAlphaSpeed`
+    /// entirely, so the peak alpha lives in the sequence values, not above.
+    private static func configureFireflies(_ e: SKEmitterNode) {
+        e.particleTexture = Self.glowTexture
+        e.particleColor = UIColor(red: 0.78, green: 0.95, blue: 0.35, alpha: 1.0)  // yellow-green firefly glow.
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .add
+        e.particleAlphaSequence = SKKeyframeSequence(
+            keyframeValues: [
+                0.0,
+                ShapeMetrics.fireflyPeakAlpha,
+                ShapeMetrics.fireflyDipAlpha,
+                ShapeMetrics.fireflyPeakAlpha,
+                0.0,
+            ],
+            times: [0.0, 0.20, 0.45, 0.70, 1.0]
+        )
+        e.particleScale = 0.26
+        e.particleScaleRange = 0.10
+        e.particleSpeed = 6              // Slow, wandering — they are not in a hurry.
+        e.particleSpeedRange = 3
+        e.emissionAngle = .pi / 2        // Biased upward, off the water.
+        e.emissionAngleRange = .pi       // ...but wide enough to wander sideways.
+        e.particleLifetime = 4.0
+        e.particleLifetimeRange = 1.5
+        e.yAcceleration = 2              // The one kind that rises.
+    }
+
+    /// 花筏 — clumps of sakura petals rafting on the water, the signature of
+    /// `petal-raft`. Pale rose over the procedural `petalRaftTexture`.
+    ///
+    /// **This drifts sideways; it does not fall.** The journey's name is the
+    /// specification: 花筏 is the raft petals form *once they are on the water*,
+    /// while petals falling through the air are 花吹雪 — a different word for a
+    /// different phenomenon. The first cut drew single petals dropping, which
+    /// made the scene a blossom blizzard wearing the raft's name. Emission is
+    /// therefore horizontal, `yAcceleration` is nearly nothing (a raft floats),
+    /// and the rotation is a lazy turn rather than a tumble.
+    ///
+    /// Long-lived (10s ± 3) and slow, because a raft lingers and crosses the
+    /// frame. Alpha blend, not additive: petals are opaque objects catching
+    /// light, not glows.
+    private static func configurePetals(_ e: SKEmitterNode) {
+        e.particleTexture = Self.petalRaftTexture
+        e.particleColor = UIColor(red: 0.97, green: 0.82, blue: 0.86, alpha: 1.0)  // pale sakura rose.
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .alpha
+        e.particleAlpha = 0.78
+        e.particleAlphaRange = 0.15
+        e.particleAlphaSpeed = -0.03
+        e.particleScale = 0.5            // A clump, so larger than a single petal was.
+        e.particleScaleRange = 0.18
+        e.particleSpeed = 6              // An unhurried drift, not a fall.
+        e.particleSpeedRange = 3
+        e.emissionAngle = .pi            // Sideways, with the current — rafting.
+        e.emissionAngleRange = .pi / 5
+        e.particleLifetime = 10.0        // Long: rafts linger and cross the frame.
+        e.particleLifetimeRange = 3.0
+        e.yAcceleration = -1             // Barely sinks. A raft floats.
+        e.xAcceleration = -3             // Its own drift; the driver adds the current.
+        e.particleRotationRange = 2 * .pi   // Random initial orientation...
+        e.particleRotationSpeed = 0.18      // ...and a lazy turn, not a tumble.
+    }
+
+    /// Momiji leaves falling — the signature of `maple-fall` (紅葉). Burnt
+    /// orange-red over the procedural `mapleTexture`.
+    ///
+    /// The heaviest, largest and fastest-tumbling of the three falling kinds:
+    /// a maple leaf outweighs a petal and a snowflake both. `particleRotation*`
+    /// matters more here than anywhere else — a five-lobed silhouette that
+    /// doesn't rotate reads as a static sprite sliding down the screen, which
+    /// is the exact failure the shaped texture exists to avoid.
+    private static func configureLeaves(_ e: SKEmitterNode) {
+        e.particleTexture = Self.mapleTexture
+        e.particleColor = UIColor(red: 0.85, green: 0.35, blue: 0.18, alpha: 1.0)  // burnt momiji orange-red.
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .alpha
+        e.particleAlpha = 0.75
+        e.particleAlphaRange = 0.2
+        e.particleAlphaSpeed = -0.05
+        e.particleScale = 0.55
+        e.particleScaleRange = 0.20
+        e.particleSpeed = 10
+        e.particleSpeedRange = 5
+        e.emissionAngle = -.pi / 2
+        e.emissionAngleRange = .pi / 3
+        e.particleLifetime = 9.0
+        e.particleLifetimeRange = 3.0
+        e.yAcceleration = -6             // Heavier than a petal.
+        e.xAcceleration = 3
+        e.particleRotationRange = 2 * .pi
+        e.particleRotationSpeed = 1.0    // The fastest tumble of the three.
+    }
+
+    /// Snowfall over a frozen pond — the signature of `snow-viewing` (雪見).
+    /// Near-white 6-fold crystals on the procedural `snowCrystalTexture`.
+    ///
+    /// This was the theme's **last plain-dot journey**: it drew the shared
+    /// circle while every other Satoyama scene had a silhouette of its own. A
+    /// dendrite is a recognisable object where a disc is not, which is the
+    /// whole difference between weather and confetti.
+    ///
+    /// **Deliberately not `.marineSnow`.** That kind's `.pi / 8` spread and
+    /// absent `xAcceleration` describe detritus sinking through still deep
+    /// water; weather needs the opposite. Here the spread is `±.pi / 2.5`, the
+    /// fall is the fastest in the catalog (14 ± 9) and `xAcceleration` is 6 —
+    /// wind-driven, not settling. Reusing the marine emitter would also have
+    /// made Satoyama's winter scene and the Deep Sea abyss share a look
+    /// outright, which is precisely what per-journey particle kinds exist to
+    /// prevent.
+    private static func configureSnow(_ e: SKEmitterNode) {
+        e.particleTexture = Self.snowCrystalTexture
+        e.particleColor = UIColor(red: 0.97, green: 0.98, blue: 1.0, alpha: 1.0)  // near-white, faintest cool cast.
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .alpha
+        e.particleAlpha = 0.85           // The most opaque kind — snow reads solid.
+        e.particleAlphaRange = 0.15
+        e.particleAlphaSpeed = -0.05
+        // Larger than the old dot had to be: a dendrite's branches are strokes,
+        // and below roughly 12 pt on screen they stop resolving and the crystal
+        // collapses back into the blob it replaced.
+        e.particleScale = 0.55
+        e.particleScaleRange = 0.20      // Wide spread: near flakes big, far ones small.
+        e.particleSpeed = 14             // The fastest fall in the catalog.
+        e.particleSpeedRange = 9
+        e.emissionAngle = -.pi / 2
+        e.emissionAngleRange = .pi / 2.5 // Wind-blown, not a column.
+        e.particleLifetime = 8.0
+        e.particleLifetimeRange = 3.0
+        e.yAcceleration = -7
+        e.xAcceleration = 6              // Driven sideways.
+        e.particleRotationRange = 2 * .pi   // Every crystal lands at its own angle...
+        e.particleRotationSpeed = 0.22      // ...and turns slowly as it falls.
+    }
+
+    /// Falling whitewater, drawn as 巴 tomoe swirls — the whole of
+    /// `dragon-gate`. Near-white with a faint cyan cast, additively blended so
+    /// overlapping swirls stack into bright froth against the green water
+    /// rather than flattening into a grey wash.
+    ///
+    /// **The swirl replaced a tapered streak, and it is more correct rather
+    /// than merely prettier.** A streak says *rain*; water at the foot of a
+    /// cataract churns. Tomoe is also the motif Japan has used for whirlpools
+    /// for centuries, so on a 登竜門 waterfall it is the native symbol, not a
+    /// decoration. And because a swirl reads at any rotation — unlike a streak,
+    /// which must point the way it travels — it is free to spin, which is what
+    /// finally makes the layer read as churn.
+    ///
+    /// Two values keep it water rather than fast snow: the **narrow** emission
+    /// spread (a cataract is directional; weather is not) and the strong
+    /// negative `yAcceleration`, since real falling water accelerates. It is
+    /// the fastest and shortest-lived layer in the catalog — each swirl only
+    /// has to sweep past the climbing carp and be gone.
+    private static func configureWhitewater(_ e: SKEmitterNode) {
+        e.particleTexture = Self.tomoeTexture
+        e.particleColor = UIColor(red: 0.90, green: 0.97, blue: 1.0, alpha: 1.0)  // aerated white, faint cyan.
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .add
+        e.particleAlpha = 0.42           // Lower than the streak's: swirls overlap more.
+        e.particleAlphaRange = 0.22
+        e.particleAlphaSpeed = -0.25     // Thin out as they fall away.
+        e.particleScale = 0.62           // Bigger — a swirl has to show its curl.
+        e.particleScaleRange = 0.28
+        e.particleSpeed = 26
+        e.particleSpeedRange = 14
+        e.emissionAngle = -.pi / 2       // Straight down.
+        e.emissionAngleRange = .pi / 8   // Narrow — a cataract, not a snowstorm.
+        e.particleLifetime = 2.2         // The shortest in the catalog.
+        e.particleLifetimeRange = 0.8
+        e.yAcceleration = -28            // Gravity. Swirls visibly gather speed.
+        // The churn. A tomoe reads at any rotation, so unlike a streak it is
+        // free to spin — and a spinning swirl dragged downward is what water at
+        // the foot of a falls actually does.
+        e.particleRotationRange = 2 * .pi
+        e.particleRotationSpeed = 1.4
+    }
+
+    /// A distant school of baitfish. The first kind to use **`particleAction`**,
+    /// which runs an arbitrary `SKAction` on every particle — here a looping
+    /// tail-beat, so each fish weaves instead of sliding.
+    ///
+    /// **The school desynchronises for free.** Every particle runs the same
+    /// action, which would normally mean the whole shoal beats in lockstep and
+    /// reads as a mechanism — but particles are born at staggered times and the
+    /// action starts at birth, so the phase spread comes from the birth rate. No
+    /// randomisation is needed, and none is available: `particleAction` takes
+    /// one action for the emitter.
+    ///
+    /// Two things make it read as *distance* rather than as debris: it is faint
+    /// and small, so it never competes with the tank's own creature, and
+    /// `yAcceleration` is zero — fish hold their depth, and any sink at all
+    /// makes them read as falling litter.
+    ///
+    /// Reduce Motion needs nothing here. The driver clamps intensity and zeroes
+    /// the parallax current, and the tail-beat is small, per-particle and
+    /// incoherent — the ambient motion Conventions §6.8 keeps, not the coherent
+    /// optical flow it suppresses.
+    private static func configureBaitfish(_ e: SKEmitterNode) {
+        e.particleTexture = Self.baitfishTexture
+        e.particleColor = UIColor(red: 0.82, green: 0.88, blue: 0.94, alpha: 1.0)  // silver, faint blue.
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .alpha     // Opaque fish, not a glow.
+        e.particleAlpha = 0.5            // Hazed by the water column — this sells distance.
+        e.particleAlphaRange = 0.15
+        e.particleAlphaSpeed = -0.05
+        e.particleScale = 0.26
+        e.particleScaleRange = 0.10
+        e.particleSpeed = 16
+        e.particleSpeedRange = 7
+        e.emissionAngle = .pi            // Leftward, matching the texture's facing.
+        e.emissionAngleRange = .pi / 12  // Narrow: a school holds a heading.
+        e.particleLifetime = 6.0         // Long enough to cross the frame.
+        e.particleLifetimeRange = 2.0
+        e.yAcceleration = 0              // Fish hold depth; any sink reads as litter.
+        e.xAcceleration = -6             // Their own swimming; the driver adds the current.
+        e.particleRotationRange = .pi / 10   // Slight heading variation across the school.
+
+        // The tail-beat. Net rotation over one cycle is zero (+a, −2a, +a), so
+        // fish weave around their heading instead of slowly spinning. Eased
+        // rather than linear because a tail is slowest at the extremes.
+        let amplitude = ShapeMetrics.baitfishYawAmplitude
+        let beat = ShapeMetrics.baitfishYawHalfBeat
+        func yaw(_ angle: CGFloat, _ duration: TimeInterval) -> SKAction {
+            let action = SKAction.rotate(byAngle: angle, duration: duration)
+            action.timingMode = .easeInEaseOut
+            return action
+        }
+        e.particleAction = .repeatForever(.sequence([
+            yaw(amplitude, beat),
+            yaw(-amplitude * 2, beat * 2),
+            yaw(amplitude, beat),
+        ]))
+    }
+
+    // MARK: - Procedural textures
+
+    /// A small white-circle texture that the non-additive kinds use as
+    /// their base sprite. Cached as a static so we don't re-render the
+    /// texture per emitter. Access is `@MainActor`-isolated via the
+    /// enclosing enum.
+    private static let sharedDotTexture: SKTexture = {
+        let size = CGSize(width: 12, height: 12)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { ctx in
+            UIColor.white.setFill()
+            ctx.cgContext.fillEllipse(in: CGRect(origin: .zero, size: size))
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear   // Smooth circle, not pixelated.
+        return texture
+    }()
+
+    /// Soft radial-gradient texture used by the additive glow particles
+    /// (`.bioluminescence`, `.moonlight`, `.fireflies`). Bright opaque centre
+    /// fading to a fully transparent edge — under `.add` blend mode the
+    /// falloff lets overlapping halos stack into real bloom instead of a flat
+    /// field of bright dots. Rendered larger than the shared dot so the
+    /// gradient has room to fade smoothly; per-kind `particleScale` keeps the
+    /// visible bright core close to the dot's footprint with halo extending
+    /// outward.
+    private static let glowTexture: SKTexture = {
+        let size = CGSize(width: 32, height: 32)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { ctx in
+            let cg = ctx.cgContext
+            let mid = CGPoint(x: size.width / 2, y: size.height / 2)
+            let radius = size.width / 2
+            let colors = [
+                UIColor.white.withAlphaComponent(1.0).cgColor,
+                UIColor.white.withAlphaComponent(0.35).cgColor,
+                UIColor.white.withAlphaComponent(0.0).cgColor,
+            ] as CFArray
+            let locations: [CGFloat] = [0.0, 0.45, 1.0]
+            guard let gradient = CGGradient(
+                colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                colors: colors,
+                locations: locations
+            ) else { return }
+            cg.drawRadialGradient(
+                gradient,
+                startCenter: mid, startRadius: 0,
+                endCenter: mid, endRadius: radius,
+                options: []
+            )
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    // MARK: Petal
+
+    /// One sakura petal, centred on the origin and pointing up (−y), ready to
+    /// be transformed into the clump below. An ovate blade: two bowed flanks
+    /// meeting at a notched tip.
+    private static func petalPath() -> UIBezierPath {
+        let halfLength = ShapeMetrics.petalLength / 2
+        let halfWidth = ShapeMetrics.petalHalfWidth
+        let notchHalf = ShapeMetrics.petalNotchHalfWidth
+        let notchDepth = ShapeMetrics.petalNotchDepth
+
+        let path = UIBezierPath()
+        path.move(to: CGPoint(x: 0, y: halfLength))                        // base
+        path.addQuadCurve(                                                  // left flank
+            to: CGPoint(x: -notchHalf, y: -halfLength),
+            controlPoint: CGPoint(x: -halfWidth * 1.3, y: 0)
+        )
+        path.addQuadCurve(                                                  // the notch
+            to: CGPoint(x: notchHalf, y: -halfLength),
+            controlPoint: CGPoint(x: 0, y: -halfLength + notchDepth)
+        )
+        path.addQuadCurve(                                                  // right flank
+            to: CGPoint(x: 0, y: halfLength),
+            controlPoint: CGPoint(x: halfWidth * 1.3, y: 0)
+        )
+        path.close()
+        return path
+    }
+
+    /// A white 花筏 — several petals lying across one another as one drifting
+    /// clump.
+    ///
+    /// **This is the shape the journey is named for.** A single falling petal
+    /// is 花吹雪, the blossom blizzard; 花筏 is the raft they form once they are
+    /// on the water. Overlapping fills merge in a single `fill()`, so the clump
+    /// comes out as one silhouette with an irregular outline rather than four
+    /// separate petals — which is exactly what makes it read as an object.
+    private static let petalRaftTexture: SKTexture = {
+        let size = ShapeMetrics.textureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            let clump = UIBezierPath()
+            for petal in ShapeMetrics.petalRaftLayout {
+                let path = petalPath()
+                var transform = CGAffineTransform(
+                    translationX: centre.x + petal.dx,
+                    y: centre.y + petal.dy
+                )
+                transform = transform.rotated(by: petal.angle)
+                transform = transform.scaledBy(x: petal.scale, y: petal.scale)
+                path.apply(transform)
+                clump.append(path)
+            }
+            UIColor.white.setFill()
+            clump.fill()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    // MARK: Whitewater
+
+    /// A white 巴 tomoe — the comma-swirl Japan has used for whirlpools and
+    /// thunder for centuries, and what the `dragon-gate` cataract is drawn from.
+    ///
+    /// Built by walking a **tapering tail around a circular spine**: at each
+    /// sample the half-thickness shrinks from `tomoeHeadRadius` to zero, so the
+    /// outer boundary is swept one way and the inner boundary back, meeting at
+    /// a natural point. Sampling a function rather than placing control points
+    /// is the same choice the maple leaf makes, for the same reason — sweep,
+    /// spine radius and head size stay tunable instead of frozen into a path.
+    ///
+    /// The head is capped with two quadratic curves rather than `addArc`:
+    /// `UIBezierPath`'s arc direction flips with the context's handedness,
+    /// which is a trap in a y-down `UIGraphicsImageRenderer` canvas.
+    private static let tomoeTexture: SKTexture = {
+        let size = ShapeMetrics.textureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            let spineR = ShapeMetrics.tomoeSpineRadius
+            let headR = ShapeMetrics.tomoeHeadRadius
+            let sweep = ShapeMetrics.tomoeSweep
+            let samples = ShapeMetrics.tomoeSampleCount
+            let start: CGFloat = -.pi / 2
+
+            // Spine point offset outward by `offset`. y is subtracted because
+            // the canvas grows downward.
+            func point(_ t: CGFloat, offset: CGFloat) -> CGPoint {
+                let theta = start + sweep * t
+                let r = spineR + offset
+                return CGPoint(x: centre.x + r * cos(theta), y: centre.y - r * sin(theta))
+            }
+            // Half-thickness tapers linearly to a point at the tail tip.
+            func halfWidth(_ t: CGFloat) -> CGFloat { headR * (1 - t) }
+
+            let path = UIBezierPath()
+            path.move(to: point(0, offset: halfWidth(0)))
+            for step in 1...samples {
+                let t = CGFloat(step) / CGFloat(samples)
+                path.addLine(to: point(t, offset: halfWidth(t)))
+            }
+            for step in stride(from: samples - 1, through: 0, by: -1) {
+                let t = CGFloat(step) / CGFloat(samples)
+                path.addLine(to: point(t, offset: -halfWidth(t)))
+            }
+            // Round the head, bulging away from the direction of sweep.
+            let outer = point(0, offset: headR)
+            let inner = point(0, offset: -headR)
+            let cap = CGPoint(x: sin(start), y: cos(start))
+            let apex = CGPoint(
+                x: centre.x + spineR * cos(start) + headR * cap.x,
+                y: centre.y - spineR * sin(start) + headR * cap.y
+            )
+            path.addQuadCurve(
+                to: apex,
+                controlPoint: CGPoint(x: inner.x + headR * cap.x, y: inner.y + headR * cap.y)
+            )
+            path.addQuadCurve(
+                to: outer,
+                controlPoint: CGPoint(x: outer.x + headR * cap.x, y: outer.y + headR * cap.y)
+            )
+            path.close()
+
+            UIColor.white.setFill()
+            path.fill()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    // MARK: Maple
+
+    /// A white 6-fold dendrite: six arms, each carrying three pairs of side
+    /// branches that shorten toward the tip.
+    ///
+    /// **Stroked, not filled** — a dendrite is linear, and a filled hexagram
+    /// reads as a star rather than as ice. That makes `crystalLineWidth` the
+    /// number to watch: the crystal renders at roughly 14 pt, so the strokes
+    /// are close to a point wide and thinning them loses the branches entirely.
+    private static let snowCrystalTexture: SKTexture = {
+        let size = ShapeMetrics.textureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            let arm = ShapeMetrics.crystalArmLength
+            let path = UIBezierPath()
+
+            for index in 0..<6 {
+                let angle = CGFloat(index) * .pi / 3
+                let direction = CGPoint(x: cos(angle), y: -sin(angle))
+                path.move(to: centre)
+                path.addLine(to: CGPoint(
+                    x: centre.x + direction.x * arm,
+                    y: centre.y + direction.y * arm
+                ))
+
+                for (position, length) in zip(
+                    ShapeMetrics.crystalBranchPositions,
+                    ShapeMetrics.crystalBranchLengths
+                ) {
+                    let root = CGPoint(
+                        x: centre.x + direction.x * arm * position,
+                        y: centre.y + direction.y * arm * position
+                    )
+                    for side in [ShapeMetrics.crystalBranchAngle, -ShapeMetrics.crystalBranchAngle] {
+                        let theta = angle + side
+                        path.move(to: root)
+                        path.addLine(to: CGPoint(
+                            x: root.x + cos(theta) * arm * length,
+                            y: root.y - sin(theta) * arm * length
+                        ))
+                    }
+                }
+            }
+
+            path.lineWidth = ShapeMetrics.crystalLineWidth
+            path.lineCapStyle = .round
+            UIColor.white.setStroke()
+            path.stroke()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    /// A white baitfish silhouette facing left: a spindle body closed by a
+    /// forked caudal fin.
+    ///
+    /// Two quadratic curves make the body — a symmetric spindle is the right
+    /// read for an anchovy or sardine, and at ~7 pt long a more accurate
+    /// profile would be indistinguishable. The fork is the one detail worth
+    /// spending geometry on: without it the fin collapses to a triangle and the
+    /// whole thing reads as an arrowhead pointing the wrong way.
+    private static let baitfishTexture: SKTexture = {
+        let size = ShapeMetrics.textureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let midY = size.height / 2
+            let nose = ShapeMetrics.baitfishNoseX
+            let joint = ShapeMetrics.baitfishTailJointX
+            let tip = ShapeMetrics.baitfishTailTipX
+            let halfH = ShapeMetrics.baitfishBodyHalfHeight
+            let spread = ShapeMetrics.baitfishTailHalfSpread
+            let notch = ShapeMetrics.baitfishTailNotchDepth
+            // Widest point sits forward of centre, as a fish's does.
+            let bellyX = nose + (joint - nose) * 0.45
+
+            let path = UIBezierPath()
+            path.move(to: CGPoint(x: nose, y: midY))
+            path.addQuadCurve(
+                to: CGPoint(x: joint, y: midY),
+                controlPoint: CGPoint(x: bellyX, y: midY - halfH)
+            )
+            path.addQuadCurve(
+                to: CGPoint(x: nose, y: midY),
+                controlPoint: CGPoint(x: bellyX, y: midY + halfH)
+            )
+            path.close()
+
+            // Forked caudal fin, appended so one fill covers both.
+            let tail = UIBezierPath()
+            tail.move(to: CGPoint(x: joint, y: midY))
+            tail.addLine(to: CGPoint(x: tip, y: midY - spread))
+            tail.addLine(to: CGPoint(x: tip - notch, y: midY))
+            tail.addLine(to: CGPoint(x: tip, y: midY + spread))
+            tail.close()
+            path.append(tail)
+
+            UIColor.white.setFill()
+            path.fill()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    /// A white momiji-leaf silhouette, derived from a polar radius function
+    /// rather than hand-placed control points:
+    ///
+    /// ```
+    /// r(θ) = maxR · |cos(lobes · (θ − π/2) / 2)| ^ sharpness
+    /// ```
+    ///
+    /// The absolute cosine hits zero every `2π / lobes`, which is what cuts
+    /// the outline into five lobes; the fractional exponent fattens each lobe
+    /// while leaving those cuts narrow and full-depth. Sampling a function
+    /// instead of placing points means `ShapeMetrics.mapleLobes` and `mapleSharpness` stay
+    /// genuinely tunable — the alternative is a frozen path nobody can adjust
+    /// without redrawing it.
+    ///
+    /// Serration along the lobe edges is deliberately skipped: at ~17.6 pt
+    /// rendered it is sub-pixel, so it would cost fidelity in the texture and
+    /// buy nothing on screen.
+    private static let mapleTexture: SKTexture = {
+        let size = ShapeMetrics.textureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            // Centre sits above the canvas midpoint so the stem has room below.
+            let centre = CGPoint(x: size.width / 2, y: size.height * 0.60)
+            let maxR = ShapeMetrics.mapleMaxRadius
+            let sampleCount = 160
+
+            let start = Double.pi / 2 - ShapeMetrics.mapleFanSweep / 2
+            let path = UIBezierPath()
+            path.move(to: centre)
+
+            for step in 0...sampleCount {
+                let theta = start + ShapeMetrics.mapleFanSweep * Double(step) / Double(sampleCount)
+                let lobe = abs(cos(ShapeMetrics.mapleLobes * (theta - Double.pi / 2) / 2))
+                let r = maxR * pow(lobe, ShapeMetrics.mapleSharpness)
+                // UIKit y grows downward, so subtract to put θ = π/2 at the top.
+                let point = CGPoint(
+                    x: centre.x + CGFloat(r * cos(theta)),
+                    y: centre.y - CGFloat(r * sin(theta))
+                )
+                path.addLine(to: point)
+            }
+            path.close()
+
+            UIColor.white.setFill()
+            path.fill()
+
+            // Short stem down from the centre. Stroked rather than filled —
+            // at this size a filled taper is indistinguishable from a line.
+            let stem = UIBezierPath()
+            stem.move(to: centre)
+            stem.addLine(to: CGPoint(x: centre.x, y: size.height - 2))
+            stem.lineWidth = 1.5
+            stem.lineCapStyle = .round
+            UIColor.white.setStroke()
+            stem.stroke()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+}
+#endif

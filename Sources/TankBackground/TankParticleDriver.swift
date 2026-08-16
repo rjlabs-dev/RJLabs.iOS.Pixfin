@@ -1,5 +1,6 @@
 #if canImport(SpriteKit)
 import Models
+import SharedUI
 import SpriteKit
 
 /// Per-tick driver for the reusable background's ambient particle layer.
@@ -8,10 +9,14 @@ import SpriteKit
 /// (birth-rate ramp, spawn-box area normalization, per-kind base-speed capture,
 /// and the steps-driven horizontal "current" parallax), extracted into a small
 /// stateful object so a creature-less `SKScene` can drive the emitter the same
-/// way the live tank does — identical density, speed, and flow. The duplication
-/// is deliberate and temporary while `TankBackground` ships additively; folding
-/// the two copies into one source is a later step. Any change to the ambient
-/// particle behavior must be mirrored in the creature-scene copy.
+/// way the live tank does — identical density, speed, and flow. Any change to
+/// that per-tick behavior still has to be mirrored in the creature-scene copy.
+///
+/// **The emitter *configurations* are no longer duplicated.** This driver used
+/// to sit alongside a verbatim copy of the creature scene's emitter factory;
+/// both now call the single `SharedUI.ParticleEmitterFactory`, so per-kind
+/// colour, blend, drift and texture are authored exactly once. What remains
+/// duplicated is only the per-tick driving logic above.
 ///
 /// `@MainActor` because it allocates and mutates `SKEmitterNode`s, which are
 /// main-actor-isolated under Swift 6 strict concurrency. The only caller is the
@@ -22,7 +27,7 @@ final class TankParticleDriver {
     private var particleEmitter: SKEmitterNode?
     private var lastParticleKind: ParticleKind?
 
-    /// Per-kind base `particleSpeed` captured from `AmbientEmitterConfig.make`
+    /// Per-kind base `particleSpeed` captured from `ParticleEmitterFactory.make`
     /// when the emitter is (re)created. The per-tick speed is computed as
     /// `base * config.speed` from this — NOT by reading back the emitter's
     /// current `particleSpeed`, which would re-apply the multiplier every
@@ -30,13 +35,26 @@ final class TankParticleDriver {
     /// journey whose `speed != 1.0` (e.g. quiet-pond 0.6, moonlit-reef 0.4).
     private var particleBaseSpeed: CGFloat = 30
 
+    /// Per-kind base `xAcceleration` captured from `ParticleEmitterFactory.make`,
+    /// so the steps-driven parallax current can be **composed onto** a kind's own
+    /// horizontal drift instead of replacing it.
+    ///
+    /// This used to be missing, and the effect was silent: the tick below
+    /// assigned `xAcceleration` outright, so every kind that ships its own
+    /// sideways carry — `.petals` (4), `.leaves` (3), `.snow` (6), `.rust` (3) —
+    /// had it overwritten on the first frame. At `stepsFraction` 0 the
+    /// replacement value is 0, so on day one those kinds fell in dead vertical
+    /// lines, which is precisely the difference that is supposed to separate
+    /// wind-blown `.snow` from the near-vertical `.marineSnow` column.
+    private var particleBaseXAcceleration: CGFloat = 0
+
     /// `reduceMotionIntensityCeiling` (= 0.15) is high enough that the scene
     /// doesn't read as broken (a couple of particles drifting) and low enough
     /// that it can never approach the prior 0.85–0.90 ceilings that prompted
     /// the accessibility tuning.
     private static let reduceMotionIntensityCeiling: Double = 0.15
 
-    /// Edge of the original fixed spawn box (`AmbientEmitterConfig.make` ships
+    /// Edge of the original fixed spawn box (`ParticleEmitterFactory.make` ships
     /// 320×320). Kept as the density anchor: the 120/sec max birth rate was
     /// tuned against this area, so birth rate scales by the live box area
     /// relative to it to hold density constant as the box grows with the scene.
@@ -76,14 +94,15 @@ final class TankParticleDriver {
         }
         if particleEmitter == nil || lastParticleKind != config.kind {
             particleEmitter?.removeFromParent()
-            let emitter = AmbientEmitterConfig.make(kind: config.kind)
-            particleBaseSpeed = emitter.particleSpeed   // capture the per-kind base once.
+            let emitter = ParticleEmitterFactory.make(kind: config.kind)
+            particleBaseSpeed = emitter.particleSpeed   // capture the per-kind bases once...
+            particleBaseXAcceleration = emitter.xAcceleration   // ...including horizontal drift.
             scene.addChild(emitter)
             particleEmitter = emitter
             lastParticleKind = config.kind
         }
         // Fill the tank edge-to-edge: spawn the ambient field across the whole
-        // scene rather than the fixed 320pt box `AmbientEmitterConfig.make`
+        // scene rather than the fixed 320pt box `ParticleEmitterFactory.make`
         // ships. The emitter sits at the centered origin (anchorPoint 0.5/0.5),
         // so a position range equal to the scene size covers [-size/2, +size/2]
         // on both axes. Recomputed each tick because the scene resizes to its
@@ -116,13 +135,24 @@ final class TankParticleDriver {
         particleEmitter?.particleSpeed = particleBaseSpeed * CGFloat(max(0.1, config.speed))
         // Parallax: a leftward current that strengthens with steps, so the
         // particle field flows past a stationary creature → reads as the
-        // creature travelling rightward. v1 kinds (bubbles / pollen /
-        // bioluminescence) carry no intrinsic xAcceleration, so driving it
-        // directly is correct; a future kind with its own horizontal drift
-        // would need this composed onto that base instead.
-        // Reduce Motion suppresses the step-driven travel current entirely.
+        // creature travelling rightward.
+        //
+        // **Composed onto the kind's own drift, not assigned over it.** The
+        // original three kinds (bubbles / pollen / bioluminescence) carried no
+        // intrinsic `xAcceleration`, so assigning directly was indistinguishable
+        // from composing and this read as a plain assignment for a long time.
+        // It stopped being harmless the moment kinds with real sideways carry
+        // shipped: a straight assignment zeroed `.petals`, `.leaves` and
+        // `.snow` on day one, and capped them at the parallax value thereafter.
+        //
+        // Reduce Motion suppresses the step-driven travel current entirely —
+        // that is the coherent, full-field, vection-inducing half. A kind's own
+        // drift is small, per-particle and incoherent, so it survives, which is
+        // the split Conventions §6.8 asks for: suppress optical flow, keep
+        // ambient motion.
         let f = reduceMotion ? 0 : max(0, min(1, stepsFraction))
-        particleEmitter?.xAcceleration = CGFloat(f) * Self.maxParallaxCurrent
+        particleEmitter?.xAcceleration =
+            particleBaseXAcceleration + CGFloat(f) * Self.maxParallaxCurrent
     }
 }
 #endif

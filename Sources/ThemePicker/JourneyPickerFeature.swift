@@ -362,8 +362,26 @@ private struct JourneyCell: View {
     /// for the kind of ambient layer the user is choosing (bubbles vs.
     /// pollen vs. bioluminescence). Falls back to a generic wave symbol
     /// if a future journey ships with no particle layer.
+    ///
+    /// **It reads the *last* keyframe, and which end it reads stopped being
+    /// academic.** Every journey up to Satoyama held one particle kind for its
+    /// whole run, so first / last / any were the same lookup — which is why
+    /// this read `first` for as long as it didn't matter. `dragon-gate`
+    /// switches kind mid-journey (`.pollen` on the still pond at keyframes
+    /// 0–1, `.bubbles` once it reaches the falls), so the two ends now
+    /// disagree for exactly one journey: `first` advertises the quiet opening,
+    /// `last` advertises the payoff the card is selling. The payoff wins.
+    ///
+    /// This is a no-op for the other twelve journeys — they are single-kind
+    /// end to end, so their icons are unchanged.
+    ///
+    /// Symbols are kept distinct from their nearest neighbour rather than
+    /// merely apt: `.leaves` avoids `.pollen`'s leaf (the two can appear in the
+    /// same Satoyama picker), and `.snow` takes the weather cloud while
+    /// `.marineSnow` keeps the bare flake — which is the real distinction
+    /// between those two kinds anyway.
     private var symbolName: String {
-        switch journey.keyframes.first?.particleConfig?.kind {
+        switch journey.keyframes.last?.particleConfig?.kind {
         case .bubbles:          return "bubbles.and.sparkles.fill"
         case .pollen:           return "leaf.fill"
         case .bioluminescence:  return "sparkles"
@@ -371,6 +389,12 @@ private struct JourneyCell: View {
         case .marineSnow:       return "snowflake"
         case .rust:             return "smoke.fill"
         case .dust:             return "wind"
+        case .fireflies:        return "sparkle"
+        case .petals:           return "camera.macro"
+        case .leaves:           return "tree.fill"
+        case .snow:             return "cloud.snow.fill"
+        case .whitewater:       return "drop.fill"
+        case .baitfish:         return "fish.fill"
         case .none:             return "water.waves"
         }
     }

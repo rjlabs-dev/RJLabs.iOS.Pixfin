@@ -6,9 +6,22 @@ import Foundation
 /// behave at each segment of the bar — e.g., a freshwater journey ramps up
 /// bubbles as the tank matures, a Titanic descent journey switches from
 /// marine snow at shallow segments to swirling rust flakes as the user
-/// "descends" toward the wreck. v1 only paints `.bubbles`; the other kinds
-/// are placeholders so future journeys can use them without a model
-/// migration.
+/// "descends" toward the wreck.
+///
+/// **The per-keyframe `kind` switch is supported but currently unexercised.**
+/// Every shipped journey holds one kind for its whole run, which makes this
+/// field look like a per-journey setting that merely happens to be stored per
+/// keyframe. `dragon-gate` did briefly use it — a still pond drifting
+/// `.pollen` before switching to the falls — but that opening was cut, because
+/// the keyframe is chosen from the *steps* fraction and the switch therefore
+/// did not land until 12,000 of a tank's 40,000 steps: the quiet phase was
+/// what every new user saw, and the flagship scene opened on a plain dot.
+///
+/// The capability itself is sound and cheap — renderers cache the emitter
+/// against the last-seen kind and rebuild on change, so a switch costs one
+/// allocation at the boundary. Just be aware nothing currently guards it, and
+/// that a phase gated behind a later keyframe is a phase most users never
+/// reach.
 public struct ParticleConfig: Hashable, Codable, Sendable {
 
     public let kind: ParticleKind
@@ -78,4 +91,50 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
 
     /// Reserved for ancient-ruins journeys: kicked-up silt and debris.
     case dust
+
+    /// Yellow-green fireflies rising off a summer stream, blinking as they
+    /// go. The **only kind that rises** — every other falls or hangs — and
+    /// the only one whose alpha is driven by a keyframe sequence rather than
+    /// a linear fade, so a mote can fade *in* and pulse instead of popping
+    /// on at full brightness. Used by the `firefly-dusk` journey.
+    case fireflies
+
+    /// Sakura petals rafting down and tumbling as they fall — 花筏, the
+    /// spring scene. Used by the `petal-raft` journey.
+    case petals
+
+    /// Momiji maple leaves falling — 紅葉, the autumn scene. The largest and
+    /// fastest-tumbling of the falling kinds. Used by the `maple-fall`
+    /// journey.
+    case leaves
+
+    /// A distant school of baitfish, drifting across the water column and
+    /// flicking their tails as they go.
+    ///
+    /// The first kind whose particles **animate individually** rather than just
+    /// translating: each fish runs a looping tail-beat, and because particles
+    /// are born at staggered times the school desynchronises on its own. Reads
+    /// as depth rather than as debris — the layer is deliberately faint and
+    /// small, so it sits behind the tank's own creature instead of competing
+    /// with it.
+    case baitfish
+
+    /// Falling whitewater — aerated streaks tumbling down a cataract, the
+    /// second half of the `dragon-gate` climb. The only kind drawn as an
+    /// elongated streak rather than a dot or a leaf shape, and the only one
+    /// with real gravity behind it: it falls fast and accelerates.
+    ///
+    /// It replaced `.bubbles` there for a reason beyond looking better. The
+    /// carp is meant to be climbing *against* the current, and bubbles rise —
+    /// so the old layer moved with the fish and quietly contradicted the
+    /// journey it was illustrating. Water falling past it is the cue that
+    /// makes the ascent read.
+    case whitewater
+
+    /// Wind-driven snowfall over a frozen pond — 雪見, the winter scene.
+    /// Deliberately **not** `.marineSnow`: that kind is a near-vertical
+    /// column with no lateral acceleration, which is right for detritus
+    /// sinking through still deep water and wrong for weather. Used by the
+    /// `snow-viewing` journey.
+    case snow
 }

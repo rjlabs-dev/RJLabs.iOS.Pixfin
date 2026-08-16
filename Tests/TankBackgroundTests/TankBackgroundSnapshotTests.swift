@@ -57,7 +57,7 @@ struct TankBackgroundSnapshotTests {
     /// foreground-over-background composition, minus the creature. `reduceMotion`
     /// is `true` so the aura renders its settled static frame (no `.onAppear`
     /// animation, no one-shot burst) and the snapshot is deterministic.
-    @Test(arguments: [SpeciesTheme.freshwater, .tropicalReef, .deepSea], Theme.allCases)
+    @Test(arguments: SpeciesTheme.allCases, Theme.allCases)
     func aura(speciesTheme: SpeciesTheme, theme: Theme) {
         for device in DeviceConfig.allCases {
             let palette = speciesTheme.galleryGradientColors
@@ -94,6 +94,16 @@ struct TankBackgroundSnapshotTests {
         case moonlitReef
         case deepSeaDescent
         case marineSnow
+        // Satoyama. All five ship dedicated palettes, so each is a distinct
+        // gradient rather than a hue variant of a shared one; `dragonGateCrest`
+        // is sampled at full progress because that journey's -58 ramp only
+        // reaches its gold payoff on the final keyframe.
+        case dragonGateStart
+        case dragonGateCrest
+        case fireflyDusk
+        case petalRaft
+        case mapleFall
+        case snowViewing
 
         private var journeyID: String {
             switch self {
@@ -104,14 +114,22 @@ struct TankBackgroundSnapshotTests {
             case .moonlitReef:      return BundledJourneyRepository.JourneyID.moonlitReef
             case .deepSeaDescent:   return BundledJourneyRepository.JourneyID.deepSeaDescent
             case .marineSnow:       return BundledJourneyRepository.JourneyID.marineSnow
+            case .dragonGateStart, .dragonGateCrest:
+                return BundledJourneyRepository.JourneyID.dragonGate
+            case .fireflyDusk:      return BundledJourneyRepository.JourneyID.fireflyDusk
+            case .petalRaft:        return BundledJourneyRepository.JourneyID.petalRaft
+            case .mapleFall:        return BundledJourneyRepository.JourneyID.mapleFall
+            case .snowViewing:      return BundledJourneyRepository.JourneyID.snowViewing
             }
         }
 
         private var progress: Double {
             switch self {
-            case .freshwaterStart: return 0.0
-            case .freshwaterFull:  return 1.0
-            default:               return 0.5
+            case .freshwaterStart:  return 0.0
+            case .dragonGateStart:  return 0.0
+            case .freshwaterFull:   return 1.0
+            case .dragonGateCrest:  return 1.0
+            default:                return 0.5
             }
         }
 

@@ -340,6 +340,9 @@ private struct ThemeCell: View {
         case .freshwater:   return "fish.fill"
         case .tropicalReef: return "circle.hexagongrid.fill"
         case .deepSea:      return "circle.dotted"
+        // Not another aquatic glyph: Satoyama is the non-ocean theme, and a
+        // leaf is the only symbol in the set that says so at a glance.
+        case .satoyama:     return "leaf.fill"
         }
     }
 
@@ -348,6 +351,7 @@ private struct ThemeCell: View {
         case .freshwater:   return "ThemePicker.Theme.Freshwater.Name"
         case .tropicalReef: return "ThemePicker.Theme.TropicalReef.Name"
         case .deepSea:      return "ThemePicker.Theme.DeepSea.Name"
+        case .satoyama:     return "ThemePicker.Theme.Satoyama.Name"
         }
     }
 
@@ -356,6 +360,7 @@ private struct ThemeCell: View {
         case .freshwater:   return "ThemePicker.Theme.Freshwater.Subtitle"
         case .tropicalReef: return "ThemePicker.Theme.TropicalReef.Subtitle"
         case .deepSea:      return "ThemePicker.Theme.DeepSea.Subtitle"
+        case .satoyama:     return "ThemePicker.Theme.Satoyama.Subtitle"
         }
     }
 }

@@ -134,6 +134,29 @@ struct ThemePickerFeatureTests {
         ])
     }
 
+    @Test("themeTapped(.satoyama) when free → no selection, delegate(.subscribePromptTapped); tracks locked")
+    func themeTappedSatoyamaWhenFreeEmitsDelegate() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: ThemePickerFeature.State()) {
+            ThemePickerFeature()
+        } withDependencies: {            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.themeTapped(.satoyama))
+        await store.receive(\.delegate.subscribePromptTapped, .satoyama)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        // The analytics value is the frozen kebab-case `analyticsName`, not the
+        // raw value — a funnel comparing themes breaks if these ever diverge.
+        #expect(recorded == [
+            .track(.init(
+                id: .themePickerLocked,
+                properties: [.theme: .string("satoyama")]
+            )),
+        ])
+    }
+
     // MARK: - themeTapped: premium theme — unlocked for premium users
 
     @Test("themeTapped(.tropicalReef) when premium selects; tracks selected with isPremium=true")
@@ -157,6 +180,33 @@ struct ThemePickerFeatureTests {
                 id: .themePickerSelected,
                 properties: [
                     .theme:     .string("tropical-reef"),
+                    .isPremium: .bool(true),
+                ]
+            )),
+        ])
+    }
+
+    @Test("themeTapped(.satoyama) when premium selects; tracks selected with isPremium=true")
+    func themeTappedSatoyamaWhenPremiumSelects() async {
+        let recorder = RecordingAnalyticsProvider()
+        let initial = ThemePickerFeature.State()
+        initial.$entitlement.withLock { $0 = .lifetime }
+        let store = TestStore(initialState: initial) {
+            ThemePickerFeature()
+        } withDependencies: {            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.themeTapped(.satoyama)) {
+            $0.selectedTheme = .satoyama
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .themePickerSelected,
+                properties: [
+                    .theme:     .string("satoyama"),
                     .isPremium: .bool(true),
                 ]
             )),

@@ -148,6 +148,138 @@ extension BundledSpeciesRepository {
         GrowthStage(id: "mature",         nameKey: "GrowthStage.Mature"),
     ]
 
+    // MARK: Satoyama growth-stage tables
+    //
+    // The Satoyama roster is the first to reach outside the fishes, so three of
+    // the seven ladders below are not growth series at all — an arthropod that
+    // skips larval development entirely, a reptile, and an insect that
+    // undergoes complete metamorphosis. The schema needed nothing new for any
+    // of them, which is the point of per-species stage lists.
+
+    /// 3-stage direct-developing freshwater crab: hatchling → juvenile →
+    /// adult. The short ladder is the *fact*, not a shortcut. Almost every
+    /// crab hatches as a planktonic zoea and passes through a megalopa before
+    /// it looks remotely crab-shaped; *Geothelphusa dehaani* develops
+    /// **directly** and hatches as a miniature crab, which is exactly why a
+    /// mountain-stream species can complete its whole life cycle in fresh
+    /// water with no drift to the sea. Inventing a larval segment to reach
+    /// five would misstate the one thing this animal is known for.
+    private static let directDevelopingCrabStages: [GrowthStage] = [
+        GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
+        GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "adult",     nameKey: "GrowthStage.Adult"),
+    ]
+
+    /// 4-stage medaka lifecycle: hatchling → fry → juvenile → adult. No
+    /// sub-adult phase because there is nothing to draw in it — medaka reach
+    /// sexual maturity in two to three months, so the juvenile→adult step is
+    /// quick and visually undivided.
+    private static let medakaStages: [GrowthStage] = [
+        GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
+        GrowthStage(id: "fry",       nameKey: "GrowthStage.Fry"),
+        GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "adult",     nameKey: "GrowthStage.Adult"),
+    ]
+
+    /// 4-stage pond-turtle lifecycle: hatchling → juvenile → sub-adult →
+    /// adult — the standard herpetological ladder, and the app's only
+    /// reptile. Terminal stage is `adult` rather than `mature`: for a turtle
+    /// the shell is grown and the animal simply keeps living, with no further
+    /// visible change to mark.
+    private static let pondTurtleStages: [GrowthStage] = [
+        GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
+        GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "sub-adult", nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "adult",     nameKey: "GrowthStage.Adult"),
+    ]
+
+    /// 5-stage bitterling lifecycle: mussel embryo → fry → juvenile →
+    /// sub-adult → mature.
+    ///
+    /// Stage 1 is the species' single most remarkable fact rather than a
+    /// generic egg phase. Bitterlings spawn **inside the gill chamber of a
+    /// living freshwater mussel** — the female places eggs there through a
+    /// long ovipositor — and the embryos develop inside the mollusc,
+    /// protected, until they swim out as fry. The mussel is paid back: its
+    /// own larvae clamp onto the fish and ride away. That mutual dependence
+    /// is why draining a satoyama channel kills the fish twice over, and it
+    /// deserves a segment of its own.
+    private static let bitterlingStages: [GrowthStage] = [
+        GrowthStage(id: "mussel-embryo", nameKey: "GrowthStage.MusselEmbryo"),
+        GrowthStage(id: "fry",           nameKey: "GrowthStage.Fry"),
+        GrowthStage(id: "juvenile",      nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "sub-adult",     nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "mature",        nameKey: "GrowthStage.Mature"),
+    ]
+
+    /// 5-stage koi lifecycle in the **nishikigoi hobby's own age classes**:
+    /// hatchling → chigyo (稚魚, fry) → tosai (当歳, in its first year) →
+    /// nisai (two-year-old) → sansai (three-year-old).
+    ///
+    /// This is the one ladder in the catalog that deliberately isn't the
+    /// generic fish series, and the departure *is* the educational hook —
+    /// these are the real terms breeders and shows use worldwide, untranslated,
+    /// and they are the only thing that makes a koi tank read differently from
+    /// a goldfish tank. `sansai` is terminal because that is the age a koi's
+    /// pattern is considered set and it is judged as a serious show fish, not
+    /// because the animal stops: koi live for decades.
+    ///
+    /// Localization follows the `leptocephalus` precedent — a technical term
+    /// is adapted to each locale's orthography rather than translated away or
+    /// left raw.
+    private static let koiStages: [GrowthStage] = [
+        GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
+        GrowthStage(id: "chigyo",    nameKey: "GrowthStage.Chigyo"),
+        GrowthStage(id: "tosai",     nameKey: "GrowthStage.Tosai"),
+        GrowthStage(id: "nisai",     nameKey: "GrowthStage.Nisai"),
+        GrowthStage(id: "sansai",    nameKey: "GrowthStage.Sansai"),
+    ]
+
+    /// 5-stage genji-firefly lifecycle: egg → larva → late instar → pupa →
+    /// adult. The catalog's first **complete metamorphosis** — a holometabolous
+    /// insect, not a growth series, so the stages are genuinely different
+    /// animals rather than sizes of one.
+    ///
+    /// The larva is *aquatic*: it spends roughly nine months in clean flowing
+    /// water eating *Semisulcospira* snails, then crawls out onto the bank to
+    /// pupate in a chamber in the soil. Needing clean water **and** a managed
+    /// bank is satoyama compressed into one animal. Splitting that long larval
+    /// phase at the final instar is a real entomological distinction (larvae
+    /// pass through about six) and is what gives the ladder a fifth drawable
+    /// stage instead of one segment covering three quarters of the life.
+    ///
+    /// Worth knowing when the sprites are drawn: the eggs and the pupa glow
+    /// too, not just the adult.
+    private static let fireflyStages: [GrowthStage] = [
+        GrowthStage(id: "egg",         nameKey: "GrowthStage.Egg"),
+        GrowthStage(id: "larva",       nameKey: "GrowthStage.Larva"),
+        GrowthStage(id: "late-instar", nameKey: "GrowthStage.LateInstar"),
+        GrowthStage(id: "pupa",        nameKey: "GrowthStage.Pupa"),
+        GrowthStage(id: "adult",       nameKey: "GrowthStage.Adult"),
+    ]
+
+    /// 7-stage Japanese giant salamander lifecycle: hatchling (yolk sac) →
+    /// gilled larva → late larva → metamorph → juvenile → sub-adult → adult.
+    /// Ties the snowflake moray for the longest ladder in the app and earns
+    /// every segment: it hatches with a yolk sac, spends about three years as
+    /// a larva with prominent external gills, and then genuinely metamorphoses
+    /// — losing them — before a decades-long adulthood.
+    ///
+    /// Two things to keep straight when drawing it. *Andrias japonicus* is
+    /// **not neotenic** (that is the axolotl, which keeps its gills for life),
+    /// so the gill loss at `metamorph` is the ladder's visual turning point.
+    /// But it does stay **fully aquatic** for life, so unlike the firefly it
+    /// never leaves the tank.
+    private static let giantSalamanderStages: [GrowthStage] = [
+        GrowthStage(id: "hatchling",   nameKey: "GrowthStage.Hatchling"),
+        GrowthStage(id: "gilled-larva", nameKey: "GrowthStage.GilledLarva"),
+        GrowthStage(id: "late-larva",  nameKey: "GrowthStage.LateLarva"),
+        GrowthStage(id: "metamorph",   nameKey: "GrowthStage.Metamorph"),
+        GrowthStage(id: "juvenile",    nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "sub-adult",   nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "adult",       nameKey: "GrowthStage.Adult"),
+    ]
+
     static let catalog: [Species] = [
         // MARK: Freshwater (free)
         Species(
@@ -270,6 +402,101 @@ extension BundledSpeciesRepository {
             conservationStatus: .leastConcern,
             growthStages: squidStages,
             symbolPlaceholder: "fish.fill"
+        ),
+
+        // MARK: Satoyama (paid)
+        //
+        // The first non-ocean roster, and the most taxonomically varied in the
+        // app: a crustacean, three ray-finned fishes, a reptile, an insect and
+        // an amphibian. Seven distinct silhouettes, and exactly **one brown
+        // species** (the salamander) so the grid never reads as a row of the
+        // same animal in different sizes.
+        //
+        // `symbolPlaceholder` matters more here than anywhere else in the
+        // catalog. For the fourteen marine species it is a defensive path
+        // nothing hits, because their sprites all shipped; Satoyama's art is
+        // still outstanding, so these symbols are what actually renders in the
+        // tank, gallery and picker today. They are therefore chosen per
+        // silhouette rather than defaulted to `fish.fill` — the roster's whole
+        // pitch is that these are not all fish, and seven identical fish
+        // glyphs would flatly contradict it on first sight.
+        //
+        // On the conservation badges: each is the assessment that is honestly
+        // defensible for the species as a whole, with the sharper local story
+        // left to the encyclopedia prose, which has room to be precise. Medaka
+        // are a case in point — globally unthreatened (they are farmed
+        // worldwide as a lab model and an ornamental) while Japan's own Red
+        // List rates them Vulnerable after the rice-paddy collapse that is
+        // this theme's entire thesis. A badge cannot hold both; the text can.
+        Species(
+            id: "freshwater-crab",
+            theme: .satoyama,
+            scientificName: "Geothelphusa dehaani",
+            conservationStatus: .leastConcern,
+            growthStages: directDevelopingCrabStages,
+            // No crab glyph exists in SF Symbols; `ant.fill` is the only
+            // many-legged arthropod silhouette available and reads far closer
+            // than any fish.
+            symbolPlaceholder: "ant.fill"
+        ),
+        Species(
+            id: "medaka",
+            theme: .satoyama,
+            scientificName: "Oryzias latipes",
+            conservationStatus: .leastConcern,
+            growthStages: medakaStages,
+            symbolPlaceholder: "fish.fill"
+        ),
+        Species(
+            id: "japanese-pond-turtle",
+            theme: .satoyama,
+            scientificName: "Mauremys japonica",
+            conservationStatus: .nearThreatened,
+            growthStages: pondTurtleStages,
+            symbolPlaceholder: "tortoise.fill"
+        ),
+        Species(
+            id: "rosy-bitterling",
+            theme: .satoyama,
+            scientificName: "Rhodeus ocellatus",
+            conservationStatus: .leastConcern,
+            growthStages: bitterlingStages,
+            symbolPlaceholder: "fish.fill"
+        ),
+        Species(
+            id: "koi",
+            theme: .satoyama,
+            // Modern taxonomy places nishikigoi on the Amur carp, **not** the
+            // European common carp (*C. carpio*) they are still routinely
+            // filed under. Worth getting right in a theme whose selling point
+            // is that the biology is real.
+            scientificName: "Cyprinus rubrofuscus",
+            conservationStatus: .leastConcern,
+            growthStages: koiStages,
+            symbolPlaceholder: "fish.fill"
+        ),
+        Species(
+            id: "genji-firefly",
+            theme: .satoyama,
+            scientificName: "Luciola cruciata",
+            // Unassessed by the IUCN, which `.dataDeficient` states honestly;
+            // local populations have declined sharply with stream
+            // canalisation, which the encyclopedia entry says properly.
+            conservationStatus: .dataDeficient,
+            growthStages: fireflyStages,
+            // Fireflies are beetles, so the ladybug glyph is not a
+            // near-enough approximation — it is the right order.
+            symbolPlaceholder: "ladybug.fill"
+        ),
+        // 7-stage species — ties the snowflake moray for the longest ladder
+        // in the catalog, and the only amphibian.
+        Species(
+            id: "giant-salamander",
+            theme: .satoyama,
+            scientificName: "Andrias japonicus",
+            conservationStatus: .vulnerable,
+            growthStages: giantSalamanderStages,
+            symbolPlaceholder: "lizard.fill"
         ),
     ]
 }

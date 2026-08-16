@@ -1,3392 +1,4472 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "Bar" : {},
-    "Common.Alert.OK" : {
-      "comment" : "Default OK button on alert",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
+  "sourceLanguage": "en",
+  "strings": {
+    "Bar": {},
+    "Common.Alert.OK": {
+      "comment": "Default OK button on alert",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "好"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "好"
-          }
-        }
-      }
-    },
-    "GrowthStage.Adult" : {
-      "comment" : "Terminal life stage of species that don't have a 'mature' phase distinct from adulthood (octopus, gulper eel, giant squid)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erwachsen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adult"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adulto"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adulte"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adulto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "成体"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adulto"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "成体"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "成體"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好"
           }
         }
       }
     },
-    "GrowthStage.Elver" : {
-      "comment" : "Eel small just-pigmented juvenile stage between glass eel and full juvenile",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Steigaal"
+    "GrowthStage.Adult": {
+      "comment": "Terminal life stage of species that don't have a 'mature' phase distinct from adulthood (octopus, gulper eel, giant squid)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erwachsen"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elver"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adult"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anguila joven"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adulto"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anguillette"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adulte"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anguilletta"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adulto"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "稚ウナギ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成体"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enguia-pigmentada"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adulto"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "线鳗"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成体"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "線鰻"
-          }
-        }
-      }
-    },
-    "GrowthStage.Ephyra" : {
-      "comment" : "Cnidarian (jellyfish) free-swimming juvenile stage budded from the strobila",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ephyra"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ephyra"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Éfira"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Éphyra"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Efira"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "エフィラ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Éfira"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "碟状幼体"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "碟狀幼體"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成體"
           }
         }
       }
     },
-    "GrowthStage.Fry" : {
-      "comment" : "Egg-laying fish early free-swimming juvenile (post-hatchling)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Brütling"
+    "GrowthStage.Chigyo": {
+      "comment": "Koi stage 2 - 稚魚, the fry. Keep the hobby term (see GrowthStage.Leptocephalus for the same convention)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chigyo"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fry"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chigyo"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alevín"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chigyo"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alevin"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chigyo"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avannotto"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chigyo"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "稚魚"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稚魚"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alevino"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chigyo"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "鱼苗"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稚鱼"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "魚苗"
-          }
-        }
-      }
-    },
-    "GrowthStage.GlassEel" : {
-      "comment" : "Eel transparent post-metamorphosis stage between leptocephalus and elver",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glasaal"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glass eel"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Angula"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Civelle"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cieca"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "シラスウナギ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enguia-de-vidro"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "玻璃鳗"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "玻璃鰻"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稚魚"
           }
         }
       }
     },
-    "GrowthStage.Hatchling" : {
-      "comment" : "Egg-laying fish stage immediately after hatching",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlüpfling"
+    "GrowthStage.Egg": {
+      "comment": "Firefly stage 1 - the egg, which glows faintly",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ei"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hatchling"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egg"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alevín vitelino"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huevo"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alevin vésiculé"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Œuf"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appena schiuso"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uovo"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ふ化直後"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卵"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recém-eclodido"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovo"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初孵仔鱼"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卵"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初孵仔魚"
-          }
-        }
-      }
-    },
-    "GrowthStage.Juvenile" : {
-      "comment" : "Mid-life immature stage shared across most species",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jungtier"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Juvenile"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Juvenil"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Juvénile"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giovanile"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "幼魚"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Juvenil"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "幼体"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "幼體"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卵"
           }
         }
       }
     },
-    "GrowthStage.Larva" : {
-      "comment" : "Distinct planktonic larval stage of species that have one (blue tang, anglerfish, viperfish)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larve"
+    "GrowthStage.Elver": {
+      "comment": "Eel small just-pigmented juvenile stage between glass eel and full juvenile",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steigaal"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larva"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elver"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larva"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anguila joven"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larve"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anguillette"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larva"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anguilletta"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "幼生"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稚ウナギ"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larva"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enguia-pigmentada"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "浮游幼体"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "线鳗"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "浮游幼體"
-          }
-        }
-      }
-    },
-    "GrowthStage.Leptocephalus" : {
-      "comment" : "Eel-specific transparent ribbon-like or leaf-shaped larva (gulper eel, moray eel)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leptocephalus"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leptocephalus"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leptocéfalo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leptocéphale"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leptocefalo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "レプトケファルス"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leptocéfalo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "柳叶鳗"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "柳葉鰻"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "線鰻"
           }
         }
       }
     },
-    "GrowthStage.Mature" : {
-      "comment" : "Terminal stage of species with a sustained reproductive adulthood (most fish)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausgewachsen"
+    "GrowthStage.Ephyra": {
+      "comment": "Cnidarian (jellyfish) free-swimming juvenile stage budded from the strobila",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ephyra"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mature"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ephyra"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maduro"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éfira"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mature"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éphyra"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maturo"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Efira"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "成魚"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エフィラ"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maduro"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Éfira"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "成鱼"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "碟状幼体"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "成魚"
-          }
-        }
-      }
-    },
-    "GrowthStage.Medusa" : {
-      "comment" : "Jellyfish terminal stage — the free-swimming bell-shaped adult",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meduse"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medusa"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medusa"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Méduse"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medusa"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "成体クラゲ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medusa"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水母体"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水母體"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "碟狀幼體"
           }
         }
       }
     },
-    "GrowthStage.Newborn" : {
-      "comment" : "Livebearer fish stage — born live, fully formed (guppy)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neugeboren"
+    "GrowthStage.Fry": {
+      "comment": "Egg-laying fish early free-swimming juvenile (post-hatchling)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brütling"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Newborn"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fry"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recién nacido"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alevín"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nouveau-né"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alevin"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neonato"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avannotto"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生まれたて"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稚魚"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recém-nascido"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alevino"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初生幼鱼"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鱼苗"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "初生幼魚"
-          }
-        }
-      }
-    },
-    "GrowthStage.Paralarva" : {
-      "comment" : "Cephalopod (octopus, squid) post-hatch larval stage",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paralarve"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paralarva"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paralarva"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paralarve"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paralarva"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "パララーバ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paralarva"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "拟幼体"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "擬幼體"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "魚苗"
           }
         }
       }
     },
-    "GrowthStage.Polyp" : {
-      "comment" : "Cnidarian sessile early stage (jellyfish lifecycle)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polyp"
+    "GrowthStage.GilledLarva": {
+      "comment": "Giant salamander stage 2 - the larva with prominent external gills",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiemenlarve"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polyp"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gilled larva"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pólipo"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva branquial"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polype"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larve à branchies"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polipo"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva branchiata"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ポリプ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外鰓幼生"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pólipo"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva branquial"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "螅状体"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有鳃幼体"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "螅狀體"
-          }
-        }
-      }
-    },
-    "GrowthStage.Strobila" : {
-      "comment" : "Jellyfish segmenting stage that buds off ephyrae",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strobila"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strobila"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estróbila"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strobile"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strobila"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ストロビラ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estróbila"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "横裂体"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "橫裂體"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有鰓幼體"
           }
         }
       }
     },
-    "GrowthStage.SubAdult" : {
-      "comment" : "Pre-mature stage shared across fish, octopus, squid",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subadult"
+    "GrowthStage.GlassEel": {
+      "comment": "Eel transparent post-metamorphosis stage between leptocephalus and elver",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glasaal"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sub-adult"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glass eel"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subadulto"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angula"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subadulte"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Civelle"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subadulto"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cieca"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "若魚"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シラスウナギ"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subadulto"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enguia-de-vidro"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "亚成体"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "玻璃鳗"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "亞成體"
-          }
-        }
-      }
-    },
-    "GrowthStage.SubAdultMedusa" : {
-      "comment" : "Jellyfish near-mature medusa stage",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subadulte Meduse"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sub-adult medusa"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medusa subadulta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Méduse subadulte"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medusa subadulta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "亜成体クラゲ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medusa subadulta"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "亚成水母体"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "亞成水母體"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "玻璃鰻"
           }
         }
       }
     },
-    "GrowthStage.YolkSacLarva" : {
-      "comment" : "Eel earliest post-hatch larval stage with attached yolk sac, barely mobile",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dottersacklarve"
+    "GrowthStage.Hatchling": {
+      "comment": "Egg-laying fish stage immediately after hatching",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüpfling"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yolk-sac larva"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hatchling"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larva vitelina"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alevín vitelino"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larve vésiculée"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alevin vésiculé"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larva vitellina"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appena schiuso"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "卵黄嚢期幼生"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふ化直後"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Larva vitelina"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recém-eclodido"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "卵黄囊幼体"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "初孵仔鱼"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "卵黃囊幼體"
-          }
-        }
-      }
-    },
-    "GrowthStage.YoungMedusa" : {
-      "comment" : "Jellyfish early free-swimming medusa stage",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Junge Meduse"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Young medusa"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medusa joven"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeune méduse"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medusa giovane"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "若クラゲ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medusa jovem"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "幼水母体"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "幼水母體"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "初孵仔魚"
           }
         }
       }
     },
-    "Journey.DeepSeaDescent.Description" : {
-      "comment" : "One-line description of the deep-sea-descent journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sink dem Abgrund entgegen, während dein Becken wächst."
+    "GrowthStage.Juvenile": {
+      "comment": "Mid-life immature stage shared across most species",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jungtier"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sink toward the abyss as your tank matures."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juvenile"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desciende hacia el abismo a medida que tu acuario madura."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juvenil"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plongez vers les abysses à mesure que votre aquarium mûrit."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juvénile"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scendi verso l’abisso mentre il tuo acquario matura."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giovanile"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水槽が育つにつれて、深海へと沈んでいきます。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幼魚"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desça rumo ao abismo enquanto seu aquário amadurece."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juvenil"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "随着鱼缸成长，向深渊沉去。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幼体"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "隨著魚缸成長，向深淵沉去。"
-          }
-        }
-      }
-    },
-    "Journey.DeepSeaDescent.Name" : {
-      "comment" : "Display name for the deep-sea-descent journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tiefsee-Abstieg"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deep Sea Descent"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descenso abisal"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descente abyssale"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discesa abissale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "深海への降下"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descida ao Mar Profundo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "深海下潜"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "深海下潛"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幼體"
           }
         }
       }
     },
-    "Journey.FreshwaterDrift.Description" : {
-      "comment" : "One-line description of the freshwater-drift journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein ruhiger Teich, der deinen Tag begleitet."
+    "GrowthStage.Larva": {
+      "comment": "Distinct planktonic larval stage of species that have one (blue tang, anglerfish, viperfish)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larve"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A calm pond, drifting alongside your day."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un estanque tranquilo que acompaña tu día."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un étang paisible, au fil de votre journée."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larve"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uno stagno tranquillo che accompagna la tua giornata."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "穏やかな池で、一日をゆっくりと漂います。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幼生"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um lago calmo que acompanha o seu dia sem pressa."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "平静的池塘，伴你度过一天。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浮游幼体"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "平靜的池塘，伴你度過一天。"
-          }
-        }
-      }
-    },
-    "Journey.FreshwaterDrift.Name" : {
-      "comment" : "Display name for the freshwater-drift journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Süßwasser-Drift"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Freshwater Drift"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deriva de agua dulce"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dérive en eau douce"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deriva d’acqua dolce"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "淡水のただよい"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deriva de Água Doce"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "淡水漂流"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "淡水漂流"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浮游幼體"
           }
         }
       }
     },
-    "Journey.TropicalReefSwim.Description" : {
-      "comment" : "One-line description of the tropical-reef-swim journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gleite über ein sonnenwarmes Riff."
+    "GrowthStage.LateInstar": {
+      "comment": "Firefly stage 3 - the final larval instar, larger and close to pupating",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reife Larve"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glide across a sun-warmed reef."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Late instar"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deslízate sobre un arrecife bañado por el sol."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva tardía"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glissez au-dessus d’un récif baigné de soleil."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larve âgée"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scivola su una barriera corallina scaldata dal sole."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva matura"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "陽ざしに温まったサンゴ礁を泳ぎ渡ります。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終齢幼虫"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deslize pelo recife deixando um rastro de bolhas."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva tardia"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "滑过阳光温暖的珊瑚礁。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "末龄幼虫"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "滑過陽光溫暖的珊瑚礁。"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "末齡幼蟲"
           }
         }
       }
     },
-    "Journey.TropicalReefSwim.Name" : {
-      "comment" : "Display name for the tropical-reef-swim journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tageslicht-Riff"
+    "GrowthStage.LateLarva": {
+      "comment": "Giant salamander stage 3 - a large larva whose gills are beginning to regress",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Späte Larve"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tropical Reef Swim"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Late larva"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nado por el arrecife"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva avanzada"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nage sur le récif"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larve tardive"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuotata tra i coralli"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva avanzata"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サンゴ礁の遊泳"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "後期幼生"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nado no Recife Tropical"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva avançada"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "热带珊瑚礁畅游"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后期幼体"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "熱帶珊瑚礁暢游"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "後期幼體"
           }
         }
       }
     },
-    "Legal.Loading" : {
-      "comment" : "Accessibility label for the progress bar shown while a legal document page loads",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seite wird geladen"
+    "GrowthStage.Leptocephalus": {
+      "comment": "Eel-specific transparent ribbon-like or leaf-shaped larva (gulper eel, moray eel)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leptocephalus"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loading page"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leptocephalus"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cargando la página"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leptocéfalo"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chargement de la page"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leptocéphale"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Caricamento della pagina"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leptocefalo"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ページを読み込み中"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レプトケファルス"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carregando a página"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leptocéfalo"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在载入页面"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "柳叶鳗"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在載入頁面"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "柳葉鰻"
           }
         }
       }
     },
-    "Legal.Privacy.Title" : {
-      "comment" : "Navigation-bar title for the Privacy Policy screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datenschutzrichtlinie"
+    "GrowthStage.Mature": {
+      "comment": "Terminal stage of species with a sustained reproductive adulthood (most fish)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewachsen"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privacy Policy"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mature"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Política de privacidad"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maduro"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Politique de confidentialité"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mature"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Informativa sulla privacy"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maturo"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プライバシーポリシー"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成魚"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Política de Privacidade"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maduro"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "隐私政策"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成鱼"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "隱私政策"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成魚"
           }
         }
       }
     },
-    "Legal.Terms.Title" : {
-      "comment" : "Navigation-bar title for the Terms of Service screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nutzungsbedingungen"
+    "GrowthStage.Medusa": {
+      "comment": "Jellyfish terminal stage — the free-swimming bell-shaped adult",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meduse"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terms of Service"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medusa"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Términos de servicio"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medusa"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conditions d’utilisation"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Méduse"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termini di servizio"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medusa"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "利用規約"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成体クラゲ"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termos de Serviço"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medusa"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "服务条款"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水母体"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "服務條款"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水母體"
           }
         }
       }
     },
-    "Share.Caption.Completion %@" : {
-      "comment" : "Pre-filled share-sheet caption for the completed-creature portrait card. %@ is the creature's name.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ist groß geworden 🐠 #Pixfin"
+    "GrowthStage.Metamorph": {
+      "comment": "Giant salamander stage 4 - just metamorphosed, having lost the external gills",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metamorph"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ is all grown up 🐠 #Pixfin"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metamorph"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ya está en su etapa adulta 🐠 #Pixfin"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metamorfo"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ a fini de grandir 🐠 #Pixfin"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Métamorphe"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ha finito di crescere 🐠 #Pixfin"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metamorfo"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ が大きく育ちました 🐠 #Pixfin"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "変態期"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ cresceu por completo 🐠 #Pixfin"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metamorfo"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 已经长大啦 🐠 #Pixfin"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "变态期"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 已經長大啦 🐠 #Pixfin"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "變態期"
           }
         }
       }
     },
-    "Share.Caption.Progress %lld %@" : {
-      "comment" : "Pre-filled share-sheet caption for the in-progress tank card. %1 is the tank day number, %2 the creature's name.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tag %1$lld mit %2$@ 🐠 #Pixfin"
+    "GrowthStage.MusselEmbryo": {
+      "comment": "Bitterling stage 1 - the embryo developing inside a living host mussel",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muschel-Embryo"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Day %1$lld raising %2$@ 🐠 #Pixfin"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mussel embryo"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Día %1$lld criando a %2$@ 🐠 #Pixfin"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embrión en concha"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jour %1$lld avec %2$@ 🐠 #Pixfin"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embryon en moule"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giorno %1$lld con %2$@ 🐠 #Pixfin"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embrione in cozza"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@ を育てて %1$lld日目 🐠 #Pixfin"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貝の中の胚"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dia %1$lld criando %2$@ 🐠 #Pixfin"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embrião na concha"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "养育 %2$@ 的第 %1$lld 天 🐠 #Pixfin"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蚌内胚胎"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "養育 %2$@ 的第 %1$lld 天 🐠 #Pixfin"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蚌內胚胎"
           }
         }
       }
     },
-    "Share.Caption.Roster %lld" : {
-      "comment" : "Pre-filled share-sheet caption for the creature-roster card. %lld is the lifetime creatures-raised count.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Tier in Pixfin großgezogen 🐠 #Pixfin"
+    "GrowthStage.Newborn": {
+      "comment": "Livebearer fish stage — born live, fully formed (guppy)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neugeboren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Newborn"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recién nacido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau-né"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neonato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生まれたて"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recém-nascido"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "初生幼鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "初生幼魚"
+          }
+        }
+      }
+    },
+    "GrowthStage.Nisai": {
+      "comment": "Koi stage 4 - a two-year-old koi. Keep the hobby term",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nisai"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nisai"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nisai"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nisai"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nisai"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "二歳"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nisai"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "二岁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "二歲"
+          }
+        }
+      }
+    },
+    "GrowthStage.Paralarva": {
+      "comment": "Cephalopod (octopus, squid) post-hatch larval stage",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paralarve"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paralarva"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paralarva"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paralarve"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paralarva"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パララーバ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paralarva"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拟幼体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "擬幼體"
+          }
+        }
+      }
+    },
+    "GrowthStage.Polyp": {
+      "comment": "Cnidarian sessile early stage (jellyfish lifecycle)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polyp"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polyp"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pólipo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polype"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polipo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポリプ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pólipo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "螅状体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "螅狀體"
+          }
+        }
+      }
+    },
+    "GrowthStage.Pupa": {
+      "comment": "Firefly stage 4 - the pupa, in a chamber in the bank; it glows too",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puppe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pupa"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pupa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nymphe"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pupa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蛹"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pupa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蛹"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蛹"
+          }
+        }
+      }
+    },
+    "GrowthStage.Sansai": {
+      "comment": "Koi terminal stage - a three-year-old koi, the age its pattern is considered set. Keep the hobby term",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sansai"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sansai"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sansai"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sansai"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sansai"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三歳"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sansai"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三岁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三歲"
+          }
+        }
+      }
+    },
+    "GrowthStage.Strobila": {
+      "comment": "Jellyfish segmenting stage that buds off ephyrae",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strobila"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strobila"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estróbila"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strobile"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strobila"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ストロビラ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estróbila"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "横裂体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "橫裂體"
+          }
+        }
+      }
+    },
+    "GrowthStage.SubAdult": {
+      "comment": "Pre-mature stage shared across fish, octopus, squid",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subadult"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sub-adult"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subadulto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subadulte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subadulto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若魚"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subadulto"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亚成体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亞成體"
+          }
+        }
+      }
+    },
+    "GrowthStage.SubAdultMedusa": {
+      "comment": "Jellyfish near-mature medusa stage",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subadulte Meduse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sub-adult medusa"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medusa subadulta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Méduse subadulte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medusa subadulta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亜成体クラゲ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medusa subadulta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亚成水母体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亞成水母體"
+          }
+        }
+      }
+    },
+    "GrowthStage.Tosai": {
+      "comment": "Koi stage 3 - 当歳, a koi in its first year. Keep the hobby term",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tosai"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tosai"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tosai"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tosai"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tosai"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当歳"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tosai"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当岁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當歲"
+          }
+        }
+      }
+    },
+    "GrowthStage.YolkSacLarva": {
+      "comment": "Eel earliest post-hatch larval stage with attached yolk sac, barely mobile",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dottersacklarve"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yolk-sac larva"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva vitelina"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larve vésiculée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva vitellina"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卵黄嚢期幼生"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Larva vitelina"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卵黄囊幼体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卵黃囊幼體"
+          }
+        }
+      }
+    },
+    "GrowthStage.YoungMedusa": {
+      "comment": "Jellyfish early free-swimming medusa stage",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Junge Meduse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Young medusa"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medusa joven"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeune méduse"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medusa giovane"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若クラゲ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medusa jovem"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幼水母体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幼水母體"
+          }
+        }
+      }
+    },
+    "Journey.DeepSeaDescent.Description": {
+      "comment": "One-line description of the deep-sea-descent journey",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sink dem Abgrund entgegen, während dein Becken wächst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sink toward the abyss as your tank matures."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desciende hacia el abismo a medida que tu acuario madura."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plongez vers les abysses à mesure que votre aquarium mûrit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scendi verso l’abisso mentre il tuo acquario matura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水槽が育つにつれて、深海へと沈んでいきます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desça rumo ao abismo enquanto seu aquário amadurece."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随着鱼缸成长，向深渊沉去。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隨著魚缸成長，向深淵沉去。"
+          }
+        }
+      }
+    },
+    "Journey.DeepSeaDescent.Name": {
+      "comment": "Display name for the deep-sea-descent journey",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiefsee-Abstieg"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep Sea Descent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descenso abisal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descente abyssale"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discesa abissale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深海への降下"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descida ao Mar Profundo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深海下潜"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深海下潛"
+          }
+        }
+      }
+    },
+    "Journey.FreshwaterDrift.Description": {
+      "comment": "One-line description of the freshwater-drift journey",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein ruhiger Teich, der deinen Tag begleitet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A calm pond, drifting alongside your day."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un estanque tranquilo que acompaña tu día."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un étang paisible, au fil de votre journée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno stagno tranquillo che accompagna la tua giornata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "穏やかな池で、一日をゆっくりと漂います。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um lago calmo que acompanha o seu dia sem pressa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平静的池塘，伴你度过一天。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平靜的池塘，伴你度過一天。"
+          }
+        }
+      }
+    },
+    "Journey.FreshwaterDrift.Name": {
+      "comment": "Display name for the freshwater-drift journey",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süßwasser-Drift"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freshwater Drift"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deriva de agua dulce"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dérive en eau douce"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deriva d’acqua dolce"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡水のただよい"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deriva de Água Doce"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡水漂流"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡水漂流"
+          }
+        }
+      }
+    },
+    "Journey.TropicalReefSwim.Description": {
+      "comment": "One-line description of the tropical-reef-swim journey",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gleite über ein sonnenwarmes Riff."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glide across a sun-warmed reef."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deslízate sobre un arrecife bañado por el sol."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glissez au-dessus d’un récif baigné de soleil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scivola su una barriera corallina scaldata dal sole."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "陽ざしに温まったサンゴ礁を泳ぎ渡ります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deslize pelo recife deixando um rastro de bolhas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑过阳光温暖的珊瑚礁。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑過陽光溫暖的珊瑚礁。"
+          }
+        }
+      }
+    },
+    "Journey.TropicalReefSwim.Name": {
+      "comment": "Display name for the tropical-reef-swim journey",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tageslicht-Riff"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tropical Reef Swim"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nado por el arrecife"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nage sur le récif"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuotata tra i coralli"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サンゴ礁の遊泳"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nado no Recife Tropical"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "热带珊瑚礁畅游"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "熱帶珊瑚礁暢游"
+          }
+        }
+      }
+    },
+    "Legal.Loading": {
+      "comment": "Accessibility label for the progress bar shown while a legal document page loads",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seite wird geladen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando la página"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement de la page"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caricamento della pagina"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ページを読み込み中"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carregando a página"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在载入页面"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入頁面"
+          }
+        }
+      }
+    },
+    "Legal.Privacy.Title": {
+      "comment": "Navigation-bar title for the Privacy Policy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzrichtlinie"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Politique de confidentialité"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informativa sulla privacy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシーポリシー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de Privacidade"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私政策"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱私政策"
+          }
+        }
+      }
+    },
+    "Legal.Terms.Title": {
+      "comment": "Navigation-bar title for the Terms of Service screen",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzungsbedingungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms of Service"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Términos de servicio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conditions d’utilisation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termini di servizio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用規約"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termos de Serviço"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务条款"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服務條款"
+          }
+        }
+      }
+    },
+    "Share.Caption.Completion %@": {
+      "comment": "Pre-filled share-sheet caption for the completed-creature portrait card. %@ is the creature's name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist groß geworden 🐠 #Pixfin"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is all grown up 🐠 #Pixfin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ya está en su etapa adulta 🐠 #Pixfin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a fini de grandir 🐠 #Pixfin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ha finito di crescere 🐠 #Pixfin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ が大きく育ちました 🐠 #Pixfin"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cresceu por completo 🐠 #Pixfin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已经长大啦 🐠 #Pixfin"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已經長大啦 🐠 #Pixfin"
+          }
+        }
+      }
+    },
+    "Share.Caption.Progress %lld %@": {
+      "comment": "Pre-filled share-sheet caption for the in-progress tank card. %1 is the tank day number, %2 the creature's name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag %1$lld mit %2$@ 🐠 #Pixfin"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day %1$lld raising %2$@ 🐠 #Pixfin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día %1$lld criando a %2$@ 🐠 #Pixfin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jour %1$lld avec %2$@ 🐠 #Pixfin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giorno %1$lld con %2$@ 🐠 #Pixfin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ を育てて %1$lld日目 🐠 #Pixfin"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dia %1$lld criando %2$@ 🐠 #Pixfin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "养育 %2$@ 的第 %1$lld 天 🐠 #Pixfin"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "養育 %2$@ 的第 %1$lld 天 🐠 #Pixfin"
+          }
+        }
+      }
+    },
+    "Share.Caption.Roster %lld": {
+      "comment": "Pre-filled share-sheet caption for the creature-roster card. %lld is the lifetime creatures-raised count.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Tier in Pixfin großgezogen 🐠 #Pixfin"
                 }
               },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Tiere in Pixfin großgezogen 🐠 #Pixfin"
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Tiere in Pixfin großgezogen 🐠 #Pixfin"
                 }
               }
             }
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld creatures raised in Pixfin 🐠 #Pixfin"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld creatures raised in Pixfin 🐠 #Pixfin"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld criaturas criadas en Pixfin 🐠 #Pixfin"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld criaturas criadas en Pixfin 🐠 #Pixfin"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld créatures élevées dans Pixfin 🐠 #Pixfin"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld créatures élevées dans Pixfin 🐠 #Pixfin"
           }
         },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld creatura allevata in Pixfin 🐠 #Pixfin"
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld creatura allevata in Pixfin 🐠 #Pixfin"
                 }
               },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld creature allevate in Pixfin 🐠 #Pixfin"
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld creature allevate in Pixfin 🐠 #Pixfin"
                 }
               }
             }
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin で %lld匹の生き物を育てました 🐠 #Pixfin"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin で %lld匹の生き物を育てました 🐠 #Pixfin"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld criaturas criadas no Pixfin 🐠 #Pixfin"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld criaturas criadas no Pixfin 🐠 #Pixfin"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 Pixfin 养育了 %lld 位伙伴 🐠 #Pixfin"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Pixfin 养育了 %lld 位伙伴 🐠 #Pixfin"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 Pixfin 養育了 %lld 位夥伴 🐠 #Pixfin"
-          }
-        }
-      }
-    },
-    "Share.Caption.Stats" : {
-      "comment" : "Pre-filled share-sheet caption for the weekly stats card.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meine Woche in Pixfin 🐠 #Pixfin"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My week in Pixfin 🐠 #Pixfin"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mi semana en Pixfin 🐠 #Pixfin"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ma semaine dans Pixfin 🐠 #Pixfin"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La mia settimana in Pixfin 🐠 #Pixfin"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今週の Pixfin 🐠 #Pixfin"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minha semana no Pixfin 🐠 #Pixfin"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "我在 Pixfin 的一周 🐠 #Pixfin"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "我在 Pixfin 的一週 🐠 #Pixfin"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Pixfin 養育了 %lld 位夥伴 🐠 #Pixfin"
           }
         }
       }
     },
-    "Share.Portrait.FullyGrown" : {
-      "comment" : "Banner above a matured creature on the completion share card.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ausgewachsen"
+    "Share.Caption.Stats": {
+      "comment": "Pre-filled share-sheet caption for the weekly stats card.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Woche in Pixfin 🐠 #Pixfin"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fully grown"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My week in Pixfin 🐠 #Pixfin"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya creció"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi semana en Pixfin 🐠 #Pixfin"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adulte"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ma semaine dans Pixfin 🐠 #Pixfin"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Piena maturità"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mia settimana in Pixfin 🐠 #Pixfin"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完全に成長"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今週の Pixfin 🐠 #Pixfin"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maturidade plena"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minha semana no Pixfin 🐠 #Pixfin"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完全长大"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我在 Pixfin 的一周 🐠 #Pixfin"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完全長大"
-          }
-        }
-      }
-    },
-    "Share.Progress.Day %lld" : {
-      "comment" : "Headline day counter on the in-progress share card.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tag %lld"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Day %lld"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Día %lld"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jour %lld"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giorno %lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld日目"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dia %lld"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "第 %lld 天"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "第 %lld 天"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我在 Pixfin 的一週 🐠 #Pixfin"
           }
         }
       }
     },
-    "Share.Progress.Today" : {
-      "comment" : "Label above today's step + water contribution on the in-progress share card.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heute"
+    "Share.Portrait.FullyGrown": {
+      "comment": "Banner above a matured creature on the completion share card.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewachsen"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fully grown"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoy"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya creció"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aujourd’hui"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adulte"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oggi"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piena maturità"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完全に成長"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoje"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maturidade plena"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今天"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完全长大"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今天"
-          }
-        }
-      }
-    },
-    "Share.Roster.Raised" : {
-      "comment" : "Caption under the lifetime creature count on the marketing roster card.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Großgezogene Tiere"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creatures raised"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Criaturas criadas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créatures élevées"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Creature allevate"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "育てた生き物"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Criaturas criadas"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已养育伙伴"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已養育夥伴"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完全長大"
           }
         }
       }
     },
-    "Share.Stat.Days" : {
-      "comment" : "Caption under the days-to-complete stat on the completion share card.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tage"
+    "Share.Progress.Day %lld": {
+      "comment": "Headline day counter on the in-progress share card.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag %lld"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Days"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day %lld"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Días"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día %lld"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jours"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jour %lld"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giorni"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giorno %lld"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "日数"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld日目"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dias"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dia %lld"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "天数"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 天"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "天數"
-          }
-        }
-      }
-    },
-    "Share.Stat.Steps" : {
-      "comment" : "Caption under the total-steps stat on the completion share card.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schritte"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Steps"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pasos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "歩数"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passos"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "步数"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "步數"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 天"
           }
         }
       }
     },
-    "Share.Stat.Water" : {
-      "comment" : "Caption under the total-water-logs stat on the completion share card.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wasser"
+    "Share.Progress.Today": {
+      "comment": "Label above today's step + water contribution on the in-progress share card.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Water"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agua"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eau"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd’hui"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acqua"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oggi"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水分"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Água"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoje"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "饮水"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "飲水"
-          }
-        }
-      }
-    },
-    "Share.Stats.AllTime" : {
-      "comment" : "Section header above the all-time records on the premium stats share card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rekorde"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All-time"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Histórico"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Depuis le début"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Record di sempre"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "通算"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desde o início"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "历史纪录"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "歷史紀錄"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
           }
         }
       }
     },
-    "Share.Stats.DateRange %@ %@" : {
-      "comment" : "Date range header on the shareable weekly-stats card. %1$@ = window start (e.g. \"May 13\"), %2$@ = window end inclusive (e.g. \"May 19\").",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ – %2$@"
+    "Share.Roster.Raised": {
+      "comment": "Caption under the lifetime creature count on the marketing roster card.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Großgezogene Tiere"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ – %2$@"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creatures raised"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ – %2$@"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criaturas criadas"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ – %2$@"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créatures élevées"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ – %2$@"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creature allevate"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ – %2$@"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "育てた生き物"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ – %2$@"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criaturas criadas"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ – %2$@"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已养育伙伴"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ – %2$@"
-          }
-        }
-      }
-    },
-    "Species.angelfish.Name" : {
-      "comment" : "Display name for the angelfish species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skalar"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Angelfish"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pez escalar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scalaire"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scalare"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "エンゼルフィッシュ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acará-bandeira"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "神仙鱼"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "神仙魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已養育夥伴"
           }
         }
       }
     },
-    "Species.anglerfish.Name" : {
-      "comment" : "Display name for the anglerfish species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anglerfisch"
+    "Share.Stat.Days": {
+      "comment": "Caption under the days-to-complete stat on the completion share card.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tage"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anglerfish"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rape abisal"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Baudroie abyssale"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jours"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rana pescatrice"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giorni"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チョウチンアンコウ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日数"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peixe-pescador"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dias"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "鮟鱇"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "天数"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "鮟鱇"
-          }
-        }
-      }
-    },
-    "Species.betta.Name" : {
-      "comment" : "Display name (casual) for the betta species — shown wherever a species is labelled. The Encyclopedia keeps the formal 'Siamese Fighting Fish'.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kampffisch"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Betta"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Betta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Betta"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Betta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ベタ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Betta"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "斗鱼"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "鬥魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "天數"
           }
         }
       }
     },
-    "Species.blue-tang.Name" : {
-      "comment" : "Display name for the blue-tang species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paletten-Doktorfisch"
+    "Share.Stat.Steps": {
+      "comment": "Caption under the total-steps stat on the completion share card.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritte"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blue Tang"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pez cirujano azul"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasos"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chirurgien bleu"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pesce chirurgo blu"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passi"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ナンヨウハギ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歩数"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cirurgião-azul"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passos"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "蓝倒吊"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "步数"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "藍倒吊"
-          }
-        }
-      }
-    },
-    "Species.clownfish.Name" : {
-      "comment" : "Display name for the clownfish species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clownfisch"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clownfish"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pez payaso"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poisson-clown"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pesce pagliaccio"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "カクレクマノミ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peixe-palhaço"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "小丑鱼"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "小丑魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "步數"
           }
         }
       }
     },
-    "Species.giant-squid.Name" : {
-      "comment" : "Display name for the giant-squid species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Riesenkalmar"
+    "Share.Stat.Water": {
+      "comment": "Caption under the total-water-logs stat on the completion share card.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wasser"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giant Squid"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calamar gigante"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agua"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calmar géant"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eau"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calamaro gigante"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acqua"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ダイオウイカ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水分"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lula-gigante"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Água"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "大王乌贼"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "饮水"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "大王烏賊"
-          }
-        }
-      }
-    },
-    "Species.goldfish.Name" : {
-      "comment" : "Display name for the goldfish species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Goldfisch"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Goldfish"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pez dorado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poisson rouge"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pesce rosso"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キンギョ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peixe-dourado"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "金鱼"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "金魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飲水"
           }
         }
       }
     },
-    "Species.gulper-eel.Name" : {
-      "comment" : "Display name for the gulper-eel species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pelikanaal"
+    "Share.Stats.AllTime": {
+      "comment": "Section header above the all-time records on the premium stats share card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rekorde"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gulper Eel"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All-time"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pez pelícano"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histórico"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grandgousier pélican"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis le début"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pesce pellicano"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record di sempre"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フクロウナギ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通算"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enguia-pelicano"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde o início"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "宽咽鱼"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "历史纪录"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "寬咽魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歷史紀錄"
           }
         }
       }
     },
-    "Species.guppy.Name" : {
-      "comment" : "Display name for the guppy species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guppy"
+    "Share.Stats.DateRange %@ %@": {
+      "comment": "Date range header on the shareable weekly-stats card. %1$@ = window start (e.g. \"May 13\"), %2$@ = window end inclusive (e.g. \"May 19\").",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %2$@"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guppy"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %2$@"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guppy"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %2$@"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guppy"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %2$@"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guppy"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %2$@"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "グッピー"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %2$@"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guppy"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %2$@"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "孔雀鱼"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %2$@"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "孔雀魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %2$@"
           }
         }
       }
     },
-    "Species.jellyfish.Name" : {
-      "comment" : "Display name for the jellyfish species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ohrenqualle"
+    "Species.angelfish.Name": {
+      "comment": "Display name for the angelfish species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skalar"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moon Jellyfish"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angelfish"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medusa luna"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pez escalar"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Méduse lune"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scalaire"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Medusa quadrifoglio"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scalare"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ミズクラゲ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エンゼルフィッシュ"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Água-viva-da-lua"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acará-bandeira"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "海月水母"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "神仙鱼"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "海月水母"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "神仙魚"
           }
         }
       }
     },
-    "Species.octopus.Name" : {
-      "comment" : "Display name for the octopus species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oktopus"
+    "Species.anglerfish.Name": {
+      "comment": "Display name for the anglerfish species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anglerfisch"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Octopus"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anglerfish"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulpo"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rape abisal"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poulpe"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baudroie abyssale"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polpo"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rana pescatrice"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タコ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チョウチンアンコウ"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Polvo"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peixe-pescador"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "章鱼"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鮟鱇"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "章魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鮟鱇"
           }
         }
       }
     },
-    "Species.seahorse.Name" : {
-      "comment" : "Display name for the seahorse species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seepferdchen"
+    "Species.betta.Name": {
+      "comment": "Display name (casual) for the betta species — shown wherever a species is labelled. The Encyclopedia keeps the formal 'Siamese Fighting Fish'.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kampffisch"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seahorse"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betta"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Caballito de mar"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betta"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hippocampe"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betta"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cavalluccio marino"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betta"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タツノオトシゴ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ベタ"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cavalo-marinho"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betta"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "海马"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "斗鱼"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "海馬"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鬥魚"
           }
         }
       }
     },
-    "Species.snowflake-moray.Name" : {
-      "comment" : "Display name for the snowflake-moray species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schneeflocken-Muräne"
+    "Species.blue-tang.Name": {
+      "comment": "Display name for the blue-tang species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paletten-Doktorfisch"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Snowflake Moray"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blue Tang"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Morena copo de nieve"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pez cirujano azul"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Murène flocon de neige"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chirurgien bleu"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Murena fiocco di neve"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesce chirurgo blu"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ユリウツボ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ナンヨウハギ"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moreia-floco-de-neve"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cirurgião-azul"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "雪花斑裸胸鳝"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蓝倒吊"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "雪花斑裸胸鱔"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "藍倒吊"
           }
         }
       }
     },
-    "Species.viperfish.Name" : {
-      "comment" : "Display name for the viperfish species — shown wherever a species is labelled",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Viperfisch"
+    "Species.clownfish.Name": {
+      "comment": "Display name for the clownfish species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clownfisch"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Viperfish"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clownfish"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pez víbora"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pez payaso"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poisson-vipère"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poisson-clown"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pesce vipera"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesce pagliaccio"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ホウライエソ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カクレクマノミ"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peixe-víbora"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peixe-palhaço"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "蝰鱼"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小丑鱼"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "蝰魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小丑魚"
           }
         }
       }
     },
-    "Value" : {}
+    "Species.freshwater-crab.Name": {
+      "comment": "Species common name - Geothelphusa dehaani",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süßwasserkrabbe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freshwater crab"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cangrejo de río"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crabe d'eau douce"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Granchio d'acqua dolce"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サワガニ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caranguejo de rio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本溪蟹"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本溪蟹"
+          }
+        }
+      }
+    },
+    "Species.genji-firefly.Name": {
+      "comment": "Species common name - Luciola cruciata",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genji-Leuchtkäfer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genji firefly"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luciérnaga genji"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luciole genji"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lucciola genji"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲンジボタル"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaga-lume genji"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "源氏萤"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "源氏螢"
+          }
+        }
+      }
+    },
+    "Species.giant-salamander.Name": {
+      "comment": "Species common name - Andrias japonicus",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riesensalamander"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giant salamander"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salamandra gigante"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salamandre géante"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salamandra gigante"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オオサンショウウオ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salamandra-gigante"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大鲵"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大鯢"
+          }
+        }
+      }
+    },
+    "Species.giant-squid.Name": {
+      "comment": "Display name for the giant-squid species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riesenkalmar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giant Squid"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calamar gigante"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calmar géant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calamaro gigante"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダイオウイカ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lula-gigante"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大王乌贼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大王烏賊"
+          }
+        }
+      }
+    },
+    "Species.goldfish.Name": {
+      "comment": "Display name for the goldfish species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goldfisch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goldfish"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pez dorado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poisson rouge"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesce rosso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キンギョ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peixe-dourado"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金魚"
+          }
+        }
+      }
+    },
+    "Species.gulper-eel.Name": {
+      "comment": "Display name for the gulper-eel species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pelikanaal"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gulper Eel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pez pelícano"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grandgousier pélican"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesce pellicano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フクロウナギ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enguia-pelicano"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "宽咽鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寬咽魚"
+          }
+        }
+      }
+    },
+    "Species.guppy.Name": {
+      "comment": "Display name for the guppy species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guppy"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guppy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guppy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guppy"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guppy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グッピー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guppy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "孔雀鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "孔雀魚"
+          }
+        }
+      }
+    },
+    "Species.japanese-pond-turtle.Name": {
+      "comment": "Species common name - Mauremys japonica. German drops 'Japanische' for width; the theme already establishes Japan",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sumpfschildkröte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japanese pond turtle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galápago japonés"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tortue du Japon"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testuggine palustre"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ニホンイシガメ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cágado japonês"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本石龟"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本石龜"
+          }
+        }
+      }
+    },
+    "Species.jellyfish.Name": {
+      "comment": "Display name for the jellyfish species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohrenqualle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moon Jellyfish"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medusa luna"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Méduse lune"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medusa quadrifoglio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミズクラゲ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Água-viva-da-lua"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海月水母"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海月水母"
+          }
+        }
+      }
+    },
+    "Species.koi.Name": {
+      "comment": "Species common name - Cyprinus rubrofuscus, the ornamental nishikigoi",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koi"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koï"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錦鯉"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carpa koi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锦鲤"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錦鯉"
+          }
+        }
+      }
+    },
+    "Species.medaka.Name": {
+      "comment": "Species common name - Oryzias latipes",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medaka"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medaka"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medaka"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Médaka"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medaka"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メダカ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medaka"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青鳉"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青鱂"
+          }
+        }
+      }
+    },
+    "Species.octopus.Name": {
+      "comment": "Display name for the octopus species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oktopus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Octopus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulpo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poulpe"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polpo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タコ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polvo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "章鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "章魚"
+          }
+        }
+      }
+    },
+    "Species.rosy-bitterling.Name": {
+      "comment": "Species common name - Rhodeus ocellatus",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitterling"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosy bitterling"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amarguillo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouvière"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rodeo amaro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バラタナゴ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitterling"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高体鳑鲏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高體鰟鮍"
+          }
+        }
+      }
+    },
+    "Species.seahorse.Name": {
+      "comment": "Display name for the seahorse species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seepferdchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seahorse"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caballito de mar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hippocampe"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cavalluccio marino"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タツノオトシゴ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cavalo-marinho"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海马"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海馬"
+          }
+        }
+      }
+    },
+    "Species.snowflake-moray.Name": {
+      "comment": "Display name for the snowflake-moray species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schneeflocken-Muräne"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snowflake Moray"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Morena copo de nieve"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Murène flocon de neige"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Murena fiocco di neve"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ユリウツボ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moreia-floco-de-neve"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪花斑裸胸鳝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪花斑裸胸鱔"
+          }
+        }
+      }
+    },
+    "Species.viperfish.Name": {
+      "comment": "Display name for the viperfish species — shown wherever a species is labelled",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viperfisch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viperfish"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pez víbora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poisson-vipère"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesce vipera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホウライエソ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peixe-víbora"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝰鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝰魚"
+          }
+        }
+      }
+    },
+    "Value": {}
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

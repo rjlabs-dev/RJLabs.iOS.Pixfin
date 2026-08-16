@@ -932,7 +932,7 @@ final class TankScene: SKScene {
     /// the creature and emits a finite count fast (rather than the
     /// continuous ambient stream the journey layer uses).
     private func makeBubbleBurst() -> SKEmitterNode {
-        let e = ParticleEmitters.make(kind: .bubbles)
+        let e = ParticleEmitterFactory.make(kind: .bubbles)
         e.particlePositionRange = CGVector(dx: 70, dy: 70)
         e.numParticlesToEmit = 28
         e.particleBirthRate = 240
@@ -951,7 +951,7 @@ final class TankScene: SKScene {
     /// from the creature's rear into open water — clearly visible and
     /// expressive.
     private func makeFartBurst() -> SKEmitterNode {
-        let e = ParticleEmitters.make(kind: .bubbles)
+        let e = ParticleEmitterFactory.make(kind: .bubbles)
         // Wide spawn box + low birth rate so the 16 particles emit over
         // ~0.5s and scatter along the rise rather than overlapping into a
         // single clump (numParticlesToEmit / particleBirthRate ≈ 0.5s).
@@ -976,15 +976,24 @@ final class TankScene: SKScene {
     }
 
     /// Theme-tinted glow color for the transition ring: soft cyan
-    /// (Freshwater), warm gold (Tropical Reef), cool indigo (Deep Sea).
-    /// Inline `UIColor` literals match the scene/particle layer's existing
-    /// convention (see `ParticleEmitters`) — the cartoon scene tints are
+    /// (Freshwater), warm gold (Tropical Reef), cool indigo (Deep Sea), warm
+    /// green-gold (Satoyama). Inline `UIColor` literals match the
+    /// scene/particle layer's existing convention (see
+    /// `SharedUI.ParticleEmitterFactory`) — the cartoon scene tints are
     /// mode-invariant and live outside the asset-catalog chrome layer.
+    ///
+    /// Satoyama's tint is a warm green-gold rather than the moss of its
+    /// gradient: this ring is drawn *over* the scene, and a moss ring on
+    /// moss-to-rose water would read as a smudge on four of its five
+    /// journeys. Warm-gold is the one hue that stays legible across all five,
+    /// and it doubles as the colour the `dragon-gate` hue ramp lands on at
+    /// the crest — so the completion flourish and the myth's payoff agree.
     private static func transitionTint(for theme: SpeciesTheme) -> UIColor {
         switch theme {
         case .freshwater:   return UIColor(red: 0.45, green: 0.85, blue: 0.95, alpha: 1)
         case .tropicalReef: return UIColor(red: 1.00, green: 0.82, blue: 0.35, alpha: 1)
         case .deepSea:      return UIColor(red: 0.58, green: 0.56, blue: 0.96, alpha: 1)
+        case .satoyama:     return UIColor(red: 0.85, green: 0.90, blue: 0.45, alpha: 1)
         }
     }
 

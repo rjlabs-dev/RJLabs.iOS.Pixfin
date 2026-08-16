@@ -284,7 +284,14 @@ struct Carousel {
     /// selling rather than six copies of one creature.
     private var roster: [CreatureRosterCard.RosterCreature] {
         let catalog = BundledSpeciesRepository()
-        let remaining = catalog.allSpecies().filter { $0.id != species.id }
+        // Only species whose hero art has actually shipped. These cards are
+        // marketing assets, so a species still on its `symbolPlaceholder`
+        // would put a grey SF Symbol in the middle of a carousel slide — the
+        // in-app fallback is correct, but it is not something to publish.
+        // Satoyama's seven are the current absentees; they join the round-robin
+        // automatically as their heroes land, with no change needed here.
+        let remaining = catalog.allSpecies()
+            .filter { $0.id != species.id && $0.uiImage(.hero) != nil }
 
         // Round-robin across the themes rather than sorting BY theme: sorting
         // groups them, so taking the first five lands five species from

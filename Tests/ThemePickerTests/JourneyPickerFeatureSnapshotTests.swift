@@ -52,6 +52,11 @@ struct JourneyPickerFeatureSnapshotTests {
         case freshwaterFreeWithDriftSelected
         case tropicalReefPremiumNoSelection
         case deepSeaPremiumWithBioluminescentSelected
+        /// Satoyama's five-journey list is the longest in the picker, and its
+        /// cards are the only ones whose palettes are neither blue nor teal -
+        /// so this is the variant that shows the picker holding a rose, a
+        /// purple and a near-greyscale card side by side.
+        case satoyamaPremiumWithDragonGateSelected
 
         var state: JourneyPickerFeature.State {
             switch self {
@@ -66,6 +71,13 @@ struct JourneyPickerFeatureSnapshotTests {
                 state.availableJourneys = journeys
                 state.$entitlement.withLock { $0 = .notSubscribed }
                 state.selectedJourney = journeys.first { $0.id == BundledJourneyRepository.JourneyID.freshwaterDrift }
+                return state
+            case .satoyamaPremiumWithDragonGateSelected:
+                var state = JourneyPickerFeature.State(theme: .satoyama)
+                let journeys = BundledJourneyRepository().journeys(in: .satoyama)
+                state.availableJourneys = journeys
+                state.$entitlement.withLock { $0 = .lifetime }
+                state.selectedJourney = journeys.first { $0.id == BundledJourneyRepository.JourneyID.dragonGate }
                 return state
             case .tropicalReefPremiumNoSelection:
                 var state = JourneyPickerFeature.State(theme: .tropicalReef)

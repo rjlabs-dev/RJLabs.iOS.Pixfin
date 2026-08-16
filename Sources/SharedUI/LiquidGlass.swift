@@ -148,17 +148,27 @@ public extension EnvironmentValues {
 }
 
 /// The single place that decides which journey scenes are **bright in Light
-/// mode**, so over-water text/chrome flips to dark there. The four below use
-/// light gradients (freshwater / turquoise reef-swim / warm sunset); every other
-/// journey is a dark palette that reads white in both appearances. Kept next to
-/// the chrome helpers that consume it so the light/dark text decision lives in
-/// one spot. Ids are the stable, permanent journey ids.
+/// mode**, so over-water text/chrome flips to dark there. The listed journeys
+/// use light gradients (freshwater / turquoise reef-swim / warm sunset, and
+/// four of Satoyama's five); every other journey is a dark palette that reads
+/// white in both appearances. Kept next to the chrome helpers that consume it
+/// so the light/dark text decision lives in one spot. Ids are the stable,
+/// permanent journey ids.
+///
+/// **`firefly-dusk` is the deliberate omission.** It is the one Satoyama scene
+/// dark enough in Light mode to want white chrome, which is the entire point of
+/// a dusk palette — adding it here to "finish the set" would put dark text on
+/// deep purple water.
 public enum SceneOverlay {
     static let brightInLightJourneyIDs: Set<String> = [
         "freshwater-drift",
         "quiet-pond",
         "tropical-reef-swim",
         "sunset-reef",
+        "dragon-gate",
+        "petal-raft",
+        "maple-fall",
+        "snow-viewing",
     ]
 
     public static func isBrightInLightMode(journeyID: String) -> Bool {

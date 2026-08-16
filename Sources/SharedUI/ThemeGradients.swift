@@ -32,6 +32,19 @@ extension SpeciesTheme {
                 Color("Theme.DeepSea.Stop3", bundle: .module),
                 Color("Theme.DeepSea.Stop4", bundle: .module),
             ]
+        case .satoyama:
+            // Moss green — the theme's gallery / picker identity, and
+            // deliberately far from Freshwater's cool green-blue (77° against
+            // 197°) so the app's two green-adjacent themes never blur into
+            // each other in the gallery grid. Note this is *only* the identity
+            // tint: unlike the other three themes, none of Satoyama's five
+            // journeys render over these stops — each ships its own palette.
+            return [
+                Color("Theme.Satoyama.Stop1", bundle: .module),
+                Color("Theme.Satoyama.Stop2", bundle: .module),
+                Color("Theme.Satoyama.Stop3", bundle: .module),
+                Color("Theme.Satoyama.Stop4", bundle: .module),
+            ]
         }
     }
 }

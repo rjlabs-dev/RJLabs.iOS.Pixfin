@@ -564,10 +564,16 @@ struct PaywallScreenContent: View {
             .init(id: "species",
                   content: .creatures(Array(creatures.prefix(4)), columns: 2),
                   titleKey: "Paywall.Gallery.Species"),
+            // All three premium themes, one band each. Satoyama's moss green
+            // is doing real work on this tile: two blue bands read as one
+            // product with a brightness slider, and the third band is the only
+            // thing on the strip that says the paid tier is somewhere else
+            // entirely rather than deeper.
             .init(id: "themes",
                   content: .gradientBands([
                       SpeciesTheme.tropicalReef.galleryGradientColors,
                       SpeciesTheme.deepSea.galleryGradientColors,
+                      SpeciesTheme.satoyama.galleryGradientColors,
                   ]),
                   titleKey: "Paywall.Gallery.Themes"),
             .init(id: "journeys",
@@ -592,6 +598,16 @@ struct PaywallScreenContent: View {
     /// Viperfish (2.6:1) and the seahorse (tall & thin) are deliberately left out —
     /// they shrink to nothing in a square cell. They still ship in-app; this is
     /// only the paywall preview.
+    ///
+    /// **Satoyama's seven are deliberately absent until their hero art lands.**
+    /// `PaywallCreatureGrid` falls back to a species' SF Symbol when its hero
+    /// imageset hasn't shipped — correct behaviour in-app, and the wrong thing
+    /// on the single highest-value conversion surface in the product, where a
+    /// row of grey glyphs beside finished sprites reads as an unfinished app
+    /// rather than a bigger roster. The theme band above already sells Satoyama
+    /// on colour with no art dependency at all. Add koi, the pond turtle and
+    /// the giant salamander here once their heroes exist — they are the three
+    /// with the most square-friendly silhouettes.
     private static let showcaseSpecies: [Species] = [
         // The prominent 2×2 Species tile (prefix 4) — highest fill + most variety:
         "octopus", "jellyfish", "angelfish", "anglerfish",

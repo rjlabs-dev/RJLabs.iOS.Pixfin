@@ -1,2318 +1,2738 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "%@ / %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ / %2$@"
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ / %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ / %2$@"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ / %2$@"
-          }
-        }
-      }
-    },
-    "%lld / %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld / %2$lld"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld / %2$lld"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ / %2$@"
           }
         }
       }
     },
-    "Tank.Bar.Steps.Label" : {
-      "comment" : "Label above the per-tank steps progress bar",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schritte"
+    "%lld / %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld / %2$lld"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Steps"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pasos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "歩数"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passos"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "步数"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "步數"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld / %2$lld"
           }
         }
       }
     },
-    "Tank.Bar.Water.Label" : {
-      "comment" : "Label above the per-tank water progress bar",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wasser"
+    "Tank.Bar.Steps.Label": {
+      "comment": "Label above the per-tank steps progress bar",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritte"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Water"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steps"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agua"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasos"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eau"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acqua"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passi"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水分"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歩数"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Água"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passos"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "饮水"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "步数"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "飲水"
-          }
-        }
-      }
-    },
-    "Tank.Completion.CTA.Share" : {
-      "comment" : "Share button on the completion celebration screen (TODO no-op in v1)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teilen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Share"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartir"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partager"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Condividi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "共有"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compartilhar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "分享"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "分享"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "步數"
           }
         }
       }
     },
-    "Tank.Completion.CTA.StartNew" : {
-      "comment" : "Primary CTA on the completed tank scene — opens the new-tank flow",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neues Becken starten"
+    "Tank.Bar.Water.Label": {
+      "comment": "Label above the per-tank water progress bar",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wasser"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start a new tank"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crear un acuario nuevo"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agua"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créer un nouvel aquarium"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eau"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea un nuovo acquario"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acqua"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新しい水槽を始める"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水分"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Começar um novo aquário"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Água"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "开始新的鱼缸"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "饮水"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開始新的魚缸"
-          }
-        }
-      }
-    },
-    "Tank.Completion.Hero" : {
-      "comment" : "Hero text on the tank-completion celebration screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Becken fertig!"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tank complete!"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Acuario completo!"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aquarium terminé !"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acquario completato!"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水槽が完成！"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aquário completo!"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "鱼缸完成！"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "魚缸完成！"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飲水"
           }
         }
       }
     },
-    "Tank.Completion.Push.Body" : {
-      "comment" : "Body of the milestone push notification fired on tank completion",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Tier ist ausgewachsen. Öffne Pixfin und feiere mit."
+    "Tank.Completion.CTA.Share": {
+      "comment": "Share button on the completion celebration screen (TODO no-op in v1)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilen"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your creature has matured. Open Pixfin to celebrate."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu criatura ha alcanzado la madurez. Abre Pixfin para celebrarlo."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre créature est arrivée à maturité. Ouvrez Pixfin pour fêter ça."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partager"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua creatura è diventata adulta. Apri Pixfin per festeggiare."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生き物が大きく育ちました。Pixfin を開いてお祝いしましょう。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua criatura amadureceu. Abra o Pixfin para comemorar."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhar"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的伙伴已经长大了。打开 Pixfin 一起庆祝吧。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的夥伴已經長大了。開啟 Pixfin 一起慶祝吧。"
-          }
-        }
-      }
-    },
-    "Tank.Completion.Push.Title" : {
-      "comment" : "Title of the milestone push notification fired on tank completion",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Becken fertig!"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tank complete!"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Acuario completo!"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aquarium terminé !"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acquario completato!"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水槽が完成！"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aquário completo!"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "鱼缸完成！"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "魚缸完成！"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分享"
           }
         }
       }
     },
-    "Tank.Completion.Stat.Days" : {
-      "comment" : "Caption under the days-to-complete stat cell on the completed tank scene",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "benötigte Tage"
+    "Tank.Completion.CTA.StartNew": {
+      "comment": "Primary CTA on the completed tank scene — opens the new-tank flow",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neues Becken starten"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "days to complete"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start a new tank"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "días en total"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear un acuario nuevo"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "jours au total"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer un nouvel aquarium"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "giorni in totale"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un nuovo acquario"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完成までの日数"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい水槽を始める"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dias até completar"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começar um novo aquário"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完成天数"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始新的鱼缸"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完成天數"
-          }
-        }
-      }
-    },
-    "Tank.Completion.Stat.Steps" : {
-      "comment" : "Caption under the total-steps stat cell on the completed tank scene",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schritte gesamt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "total steps"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pasos en total"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pas au total"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "passi in totale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "合計歩数"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "passos no total"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "总步数"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "總步數"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始新的魚缸"
           }
         }
       }
     },
-    "Tank.Completion.Stat.WaterLogs" : {
-      "comment" : "Caption under the water-logs stat cell on the completed tank scene",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wassereinträge"
+    "Tank.Completion.Hero": {
+      "comment": "Hero text on the tank-completion celebration screen",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Becken fertig!"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "water logs"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tank complete!"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "vasos de agua"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Acuario completo!"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "verres d’eau"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquarium terminé !"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bicchieri d’acqua"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acquario completato!"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水分記録"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水槽が完成！"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "copos de água"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquário completo!"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "饮水次数"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鱼缸完成！"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "飲水次數"
-          }
-        }
-      }
-    },
-    "Tank.Completion.Subtitle %@" : {
-      "comment" : "Secondary line under the 'Tank complete!' title. %@ = the localized species common name (Tank.Species.<id>), e.g. 'goldfish', 'gulper eel'",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ist jetzt ausgewachsen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your %@ has fully matured."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu %@ ha alcanzado la madurez plena."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre %@ est arrivé à pleine maturité."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ha raggiunto la piena maturità."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@が完全に成長しました。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ atingiu a maturidade plena."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的%@已经完全长大了。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的%@已經完全長大了。"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "魚缸完成！"
           }
         }
       }
     },
-    "Tank.EmptyState.CTA" : {
-      "comment" : "Primary CTA on the empty state — opens the new-tank flow",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erstes Becken anlegen"
+    "Tank.Completion.Push.Body": {
+      "comment": "Body of the milestone push notification fired on tank completion",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Tier ist ausgewachsen. Öffne Pixfin und feiere mit."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create your first tank"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your creature has matured. Open Pixfin to celebrate."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea tu primer acuario"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu criatura ha alcanzado la madurez. Abre Pixfin para celebrarlo."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Créer votre premier aquarium"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre créature est arrivée à maturité. Ouvrez Pixfin pour fêter ça."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea il tuo primo acquario"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua creatura è diventata adulta. Apri Pixfin per festeggiare."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最初の水槽をつくる"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生き物が大きく育ちました。Pixfin を開いてお祝いしましょう。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Criar seu primeiro aquário"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua criatura amadureceu. Abra o Pixfin para comemorar."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "创建你的第一个鱼缸"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的伙伴已经长大了。打开 Pixfin 一起庆祝吧。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "建立你的第一個魚缸"
-          }
-        }
-      }
-    },
-    "Tank.EmptyState.Hero" : {
-      "comment" : "Hero text shown on the empty state before the user has a tank",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Riff wartet"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your reef awaits"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu arrecife te espera"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre récif vous attend"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua barriera corallina ti aspetta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "リーフが待っています"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu recife espera por você"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的珊瑚礁正在等待"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的珊瑚礁正在等待"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的夥伴已經長大了。開啟 Pixfin 一起慶祝吧。"
           }
         }
       }
     },
-    "Tank.EmptyState.Subtitle" : {
-      "comment" : "Subtitle below the empty-state hero text",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle ein Thema und eine Szene, suche dir ein Tier aus, gib ihm einen Namen – und lass es wachsen."
+    "Tank.Completion.Push.Title": {
+      "comment": "Title of the milestone push notification fired on tank completion",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Becken fertig!"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick a theme and a scene, choose a creature, give it a name — and start growing."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tank complete!"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige un tema y una escena, escoge una criatura, ponle nombre y verás cómo crece."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¡Acuario completo!"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez un thème et une scène, choisissez une créature, donnez-lui un nom — et regardez-la grandir."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquarium terminé !"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli un tema e una scena, poi una creatura, dalle un nome e falla crescere."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acquario completato!"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "テーマとシーンを選び、生き物を決めて名前をつけたら、育て始めましょう。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水槽が完成！"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha um tema e um cenário, encontre a sua criatura, dê um nome a ela — e comece a criar."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquário completo!"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "挑选主题与场景，选一位伙伴，为它起个名字——然后开始成长吧。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鱼缸完成！"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "挑選主題與場景，選一位夥伴，為它起個名字——然後開始成長吧。"
-          }
-        }
-      }
-    },
-    "Tank.Error.SaveFailed.Body" : {
-      "comment" : "Body of the error alert shown when a water log fails to save",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir konnten diesen Wassereintrag nicht speichern. Bitte versuche es erneut."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "We couldn't record this water log. Please try again."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No pudimos registrar este vaso de agua. Inténtalo de nuevo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible d’enregistrer ce verre d’eau. Veuillez réessayer."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non siamo riusciti a registrare questo bicchiere. Riprova."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水分の記録を保存できませんでした。もう一度お試しください。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível registrar este copo de água. Tente novamente."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法记录这次饮水，请重试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法記錄這次飲水，請重試。"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "魚缸完成！"
           }
         }
       }
     },
-    "Tank.Error.SaveFailed.Title" : {
-      "comment" : "Title of the error alert shown when a water log fails to save",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wasser konnte nicht eingetragen werden"
+    "Tank.Completion.Stat.Days": {
+      "comment": "Caption under the days-to-complete stat cell on the completed tank scene",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "benötigte Tage"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't log water"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "days to complete"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo registrar el vaso"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "días en total"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrement impossible"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jours au total"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bicchiere non registrato"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "giorni in totale"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水分を記録できませんでした"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成までの日数"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível registrar a água"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dias até completar"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法记录饮水"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成天数"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法記錄飲水"
-          }
-        }
-      }
-    },
-    "Tank.Mood.Line %lld %@" : {
-      "comment" : "Day-counter line above the tank scene. %1$lld = 1-based calendar day; %2$@ = localized current growth-stage name (e.g. 'Hatchling')",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tag %1$lld · %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Day %1$lld · %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Día %1$lld · %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jour %1$lld · %2$@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giorno %1$lld · %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld日目・%2$@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dia %1$lld · %2$@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "第 %1$lld 天 · %2$@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "第 %1$lld 天 · %2$@"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成天數"
           }
         }
       }
     },
-    "Tank.Pill.DaysActive" : {
-      "comment" : "VoiceOver label for the days-active pill (icon + count visually); the value is read alongside the count.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktive Tage"
+    "Tank.Completion.Stat.Steps": {
+      "comment": "Caption under the total-steps stat cell on the completed tank scene",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritte gesamt"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Days active"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "total steps"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Días activos"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pasos en total"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jours actifs"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pas au total"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giorni attivi"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "passi in totale"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "活動日数"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合計歩数"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dias ativos"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "passos no total"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "活跃天数"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "总步数"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "活躍天數"
-          }
-        }
-      }
-    },
-    "Tank.Pill.Sound" : {
-      "comment" : "Caption under the sound pill. State-neutral: the speaker icon and its tint carry on/off visually, and Tank.Pill.SoundOn / Tank.Pill.SoundOff carry it for VoiceOver.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sound"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonido"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suono"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サウンド"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Som"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "声音"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "聲音"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "總步數"
           }
         }
       }
     },
-    "Tank.Pill.SoundOff" : {
-      "comment" : "VoiceOver label for the sound pill when ambient audio is off; tapping turns it on. Not shown on screen - the visible caption is Tank.Pill.Sound.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton aus"
+    "Tank.Completion.Stat.WaterLogs": {
+      "comment": "Caption under the water-logs stat cell on the completed tank scene",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wassereinträge"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sound off"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "water logs"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonido desactivado"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vasos de agua"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son coupé"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "verres d’eau"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suono disattivato"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bicchieri d’acqua"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サウンドオフ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水分記録"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Som desativado"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "copos de água"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "声音关闭"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "饮水次数"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "聲音關閉"
-          }
-        }
-      }
-    },
-    "Tank.Pill.SoundOn" : {
-      "comment" : "VoiceOver label for the sound pill when ambient audio is on; tapping turns it off. Not shown on screen - the visible caption is Tank.Pill.Sound.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton an"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sound on"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonido activado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son activé"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suono attivato"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サウンドオン"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Som ativado"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "声音开启"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "聲音開啟"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "飲水次數"
           }
         }
       }
     },
-    "Tank.Pill.Water" : {
-      "comment" : "Caption of the water quick-stat pill on the home tab (also its VoiceOver label). Reads \"Today\" rather than \"Water\" because the pill shows TODAY's water-log count while the bar below it shows the tank-cumulative one, and both were labelled the same; the drop icon already says water, so the caption disambiguates which number this is. Tapping opens the water-log sheet",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heute"
+    "Tank.Completion.Subtitle %@": {
+      "comment": "Secondary line under the 'Tank complete!' title. %@ = the localized species common name (Tank.Species.<id>), e.g. 'goldfish', 'gulper eel'",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist jetzt ausgewachsen."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your %@ has fully matured."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoy"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu %@ ha alcanzado la madurez plena."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aujourd’hui"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre %@ a atteint sa pleine maturité."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oggi"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ha raggiunto la piena maturità."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@が完全に成長しました。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoje"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ atingiu a maturidade plena."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今天"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的%@已经完全长大了。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今天"
-          }
-        }
-      }
-    },
-    "Tank.Pill.WaterAccessibility" : {
-      "comment" : "VoiceOver label for the water quick-stat pill. Spells out what the visible caption and the drop icon convey together on screen — the caption alone says only \"Today\", and an icon says nothing aloud",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wasser heute"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Water today"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agua hoy"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eau aujourd’hui"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acqua oggi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今日の水分"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Água hoje"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今天饮水"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "今天飲水"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的%@已經完全長大了。"
           }
         }
       }
     },
-    "Tank.QuickAdd.Label" : {
-      "comment" : "Primary CTA label — taps log a single water entry",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wasser eintragen"
+    "Tank.EmptyState.CTA": {
+      "comment": "Primary CTA on the empty state — opens the new-tank flow",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstes Becken anlegen"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log water"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your first tank"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir vaso"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea tu primer acuario"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter un verre"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer votre premier aquarium"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiungi bicchiere"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea il tuo primo acquario"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水分を記録"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初の水槽をつくる"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrar água"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar seu primeiro aquário"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "记录饮水"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建你的第一个鱼缸"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記錄飲水"
-          }
-        }
-      }
-    },
-    "Tank.Species.angelfish" : {
-      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Skalar"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "angelfish"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pez escalar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "scalaire"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo scalare"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "エンゼルフィッシュ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu acará-bandeira"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "神仙鱼"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "神仙魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立你的第一個魚缸"
           }
         }
       }
     },
-    "Tank.Species.anglerfish" : {
-      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Anglerfisch"
+    "Tank.EmptyState.Hero": {
+      "comment": "Hero text shown on the empty state before the user has a tank",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Riff wartet"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "anglerfish"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your reef awaits"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "rape abisal"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu arrecife te espera"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "baudroie abyssale"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre récif vous attend"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua rana pescatrice"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua barriera corallina ti aspetta"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チョウチンアンコウ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リーフが待っています"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu peixe-pescador"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu recife espera por você"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "鮟鱇"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的珊瑚礁正在等待"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "鮟鱇"
-          }
-        }
-      }
-    },
-    "Tank.Species.betta" : {
-      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Kampffisch"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "betta"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "betta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "betta"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo betta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ベタ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu betta"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "斗鱼"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "鬥魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的珊瑚礁正在等待"
           }
         }
       }
     },
-    "Tank.Species.blue-tang" : {
-      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Paletten-Doktorfisch"
+    "Tank.EmptyState.Subtitle": {
+      "comment": "Subtitle below the empty-state hero text",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle ein Thema und eine Szene, suche dir ein Tier aus, gib ihm einen Namen – und lass es wachsen."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "blue tang"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a theme and a scene, choose a creature, give it a name — and start growing."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pez cirujano azul"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un tema y una escena, escoge una criatura, ponle nombre y verás cómo crece."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "chirurgien bleu"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez un thème et une scène, choisissez une créature, donnez-lui un nom — et regardez-la grandir."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo pesce chirurgo blu"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli un tema e una scena, poi una creatura, dalle un nome e falla crescere."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ナンヨウハギ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テーマとシーンを選び、生き物を決めて名前をつけたら、育て始めましょう。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu cirurgião-azul"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha um tema e um cenário, encontre a sua criatura, dê um nome a ela — e comece a criar."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "蓝倒吊"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "挑选主题与场景，选一位伙伴，为它起个名字——然后开始成长吧。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "藍倒吊"
-          }
-        }
-      }
-    },
-    "Tank.Species.clownfish" : {
-      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Clownfisch"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "clownfish"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pez payaso"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "poisson-clown"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo pesce pagliaccio"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "カクレクマノミ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu peixe-palhaço"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "小丑鱼"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "小丑魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "挑選主題與場景，選一位夥伴，為它起個名字——然後開始成長吧。"
           }
         }
       }
     },
-    "Tank.Species.giant-squid" : {
-      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Riesenkalmar"
+    "Tank.Error.SaveFailed.Body": {
+      "comment": "Body of the error alert shown when a water log fails to save",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir konnten diesen Wassereintrag nicht speichern. Bitte versuche es erneut."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "giant squid"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn't record this water log. Please try again."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "calamar gigante"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pudimos registrar este vaso de agua. Inténtalo de nuevo."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "calmar géant"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer ce verre d’eau. Veuillez réessayer."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo calamaro gigante"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non siamo riusciti a registrare questo bicchiere. Riprova."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ダイオウイカ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水分の記録を保存できませんでした。もう一度お試しください。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua lula-gigante"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível registrar este copo de água. Tente novamente."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "大王乌贼"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法记录这次饮水，请重试。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "大王烏賊"
-          }
-        }
-      }
-    },
-    "Tank.Species.goldfish" : {
-      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Goldfisch"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "goldfish"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pez dorado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "poisson rouge"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo pesce rosso"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "キンギョ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu peixe-dourado"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "金鱼"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "金魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法記錄這次飲水，請重試。"
           }
         }
       }
     },
-    "Tank.Species.gulper-eel" : {
-      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Pelikanaal"
+    "Tank.Error.SaveFailed.Title": {
+      "comment": "Title of the error alert shown when a water log fails to save",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wasser konnte nicht eingetragen werden"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "gulper eel"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't log water"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pez pelícano"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo registrar el vaso"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "grandgousier pélican"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrement impossible"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo pesce pellicano"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bicchiere non registrato"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フクロウナギ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水分を記録できませんでした"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua enguia-pelicano"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível registrar a água"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "宽咽鱼"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法记录饮水"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "寬咽魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法記錄飲水"
           }
         }
       }
     },
-    "Tank.Species.guppy" : {
-      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Guppy"
+    "Tank.Mood.Line %lld %@": {
+      "comment": "Day-counter line above the tank scene. %1$lld = 1-based calendar day; %2$@ = localized current growth-stage name (e.g. 'Hatchling')",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag %1$lld · %2$@"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "guppy"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day %1$lld · %2$@"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "guppy"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día %1$lld · %2$@"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "guppy"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jour %1$lld · %2$@"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo guppy"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giorno %1$lld · %2$@"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "グッピー"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld日目・%2$@"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu guppy"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dia %1$lld · %2$@"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "孔雀鱼"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %1$lld 天 · %2$@"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "孔雀魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %1$lld 天 · %2$@"
           }
         }
       }
     },
-    "Tank.Species.jellyfish" : {
-      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Ohrenqualle"
+    "Tank.Pill.DaysActive": {
+      "comment": "VoiceOver label for the days-active pill (icon + count visually); the value is read alongside the count.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktive Tage"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "jellyfish"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days active"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "medusa luna"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días activos"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "méduse lune"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jours actifs"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua medusa"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giorni attivi"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ミズクラゲ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活動日数"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua água-viva"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dias ativos"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水母"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活跃天数"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水母"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活躍天數"
           }
         }
       }
     },
-    "Tank.Species.octopus" : {
-      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Oktopus"
+    "Tank.Pill.Sound": {
+      "comment": "Caption under the sound pill. State-neutral: the speaker icon and its tint carry on/off visually, and Tank.Pill.SoundOn / Tank.Pill.SoundOff carry it for VoiceOver.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "octopus"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pulpo"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonido"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "poulpe"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo polpo"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suono"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タコ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サウンド"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu polvo"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Som"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "章鱼"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声音"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "章魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聲音"
           }
         }
       }
     },
-    "Tank.Species.seahorse" : {
-      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Seepferdchen"
+    "Tank.Pill.SoundOff": {
+      "comment": "VoiceOver label for the sound pill when ambient audio is off; tapping turns it on. Not shown on screen - the visible caption is Tank.Pill.Sound.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton aus"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "seahorse"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound off"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "caballito de mar"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonido desactivado"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hippocampe"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son coupé"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo cavalluccio marino"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suono disattivato"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タツノオトシゴ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サウンドオフ"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu cavalo-marinho"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Som desativado"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "海马"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声音关闭"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "海馬"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聲音關閉"
           }
         }
       }
     },
-    "Tank.Species.snowflake-moray" : {
-      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Schneeflocken-Muräne"
+    "Tank.Pill.SoundOn": {
+      "comment": "VoiceOver label for the sound pill when ambient audio is on; tapping turns it off. Not shown on screen - the visible caption is Tank.Pill.Sound.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton an"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "snowflake moray"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound on"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "morena copo de nieve"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonido activado"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "murène flocon de neige"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son activé"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua murena fiocco di neve"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suono attivato"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ユリウツボ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サウンドオン"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua moreia-floco-de-neve"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Som ativado"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "雪花斑裸胸鳝"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声音开启"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "雪花斑裸胸鱔"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聲音開啟"
           }
         }
       }
     },
-    "Tank.Species.viperfish" : {
-      "comment" : "Species common name interpolated into Tank.Completion.Subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Viperfisch"
+    "Tank.Pill.Water": {
+      "comment": "Caption of the water quick-stat pill on the home tab (also its VoiceOver label). Reads \"Today\" rather than \"Water\" because the pill shows TODAY's water-log count while the bar below it shows the tank-cumulative one, and both were labelled the same; the drop icon already says water, so the caption disambiguates which number this is. Tapping opens the water-log sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "viperfish"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pez víbora"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "poisson-vipère"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd’hui"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo pesce vipera"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oggi"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ホウライエソ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu peixe-víbora"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoje"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "蝰鱼"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "蝰魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
+          }
+        }
+      }
+    },
+    "Tank.Pill.WaterAccessibility": {
+      "comment": "VoiceOver label for the water quick-stat pill. Spells out what the visible caption and the drop icon convey together on screen — the caption alone says only \"Today\", and an icon says nothing aloud",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wasser heute"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agua hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eau aujourd’hui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acqua oggi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日の水分"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Água hoje"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天饮水"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天飲水"
+          }
+        }
+      }
+    },
+    "Tank.QuickAdd.Label": {
+      "comment": "Primary CTA label — taps log a single water entry",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wasser eintragen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log water"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir vaso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un verre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi bicchiere"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水分を記録"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar água"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录饮水"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記錄飲水"
+          }
+        }
+      }
+    },
+    "Tank.Species.angelfish": {
+      "comment": "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Skalar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "angelfish"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pez escalar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "scalaire"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo scalare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エンゼルフィッシュ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu acará-bandeira"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "神仙鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "神仙魚"
+          }
+        }
+      }
+    },
+    "Tank.Species.anglerfish": {
+      "comment": "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Anglerfisch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "anglerfish"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rape abisal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "baudroie abyssale"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua rana pescatrice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チョウチンアンコウ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu peixe-pescador"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鮟鱇"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鮟鱇"
+          }
+        }
+      }
+    },
+    "Tank.Species.betta": {
+      "comment": "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Kampffisch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "betta"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "betta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "betta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo betta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ベタ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu betta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "斗鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鬥魚"
+          }
+        }
+      }
+    },
+    "Tank.Species.blue-tang": {
+      "comment": "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Paletten-Doktorfisch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "blue tang"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pez cirujano azul"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chirurgien bleu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo pesce chirurgo blu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ナンヨウハギ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu cirurgião-azul"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蓝倒吊"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "藍倒吊"
+          }
+        }
+      }
+    },
+    "Tank.Species.clownfish": {
+      "comment": "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Clownfisch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "clownfish"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pez payaso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "poisson-clown"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo pesce pagliaccio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カクレクマノミ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu peixe-palhaço"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小丑鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小丑魚"
+          }
+        }
+      }
+    },
+    "Tank.Species.freshwater-crab": {
+      "comment": "Species name for the tank-completion subtitle. de/it/pt carry their own gendered determiner because the possessive agrees with the noun; the other locales keep it in the format string.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Süßwasserkrabbe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "freshwater crab"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cangrejo de río"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "crabe d’eau douce"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo granchio d’acqua dolce"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サワガニ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu caranguejo de rio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本溪蟹"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本溪蟹"
+          }
+        }
+      }
+    },
+    "Tank.Species.genji-firefly": {
+      "comment": "Species name for the tank-completion subtitle. de/it/pt carry their own gendered determiner because the possessive agrees with the noun; the other locales keep it in the format string.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Genji-Leuchtkäfer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "genji firefly"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "luciérnaga genji"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "luciole genji"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua lucciola genji"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲンジボタル"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu vaga-lume genji"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "源氏萤"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "源氏螢"
+          }
+        }
+      }
+    },
+    "Tank.Species.giant-salamander": {
+      "comment": "Species name for the tank-completion subtitle. de/it/pt carry their own gendered determiner because the possessive agrees with the noun; the other locales keep it in the format string.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Riesensalamander"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "giant salamander"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "salamandra gigante"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "salamandre géante"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua salamandra gigante"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オオサンショウウオ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua salamandra-gigante"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大鲵"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大鯢"
+          }
+        }
+      }
+    },
+    "Tank.Species.giant-squid": {
+      "comment": "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Riesenkalmar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "giant squid"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "calamar gigante"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "calmar géant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo calamaro gigante"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダイオウイカ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua lula-gigante"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大王乌贼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大王烏賊"
+          }
+        }
+      }
+    },
+    "Tank.Species.goldfish": {
+      "comment": "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Goldfisch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "goldfish"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pez dorado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "poisson rouge"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo pesce rosso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キンギョ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu peixe-dourado"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金魚"
+          }
+        }
+      }
+    },
+    "Tank.Species.gulper-eel": {
+      "comment": "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Pelikanaal"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gulper eel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pez pelícano"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "grandgousier pélican"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo pesce pellicano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フクロウナギ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua enguia-pelicano"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "宽咽鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寬咽魚"
+          }
+        }
+      }
+    },
+    "Tank.Species.guppy": {
+      "comment": "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Guppy"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "guppy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "guppy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "guppy"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo guppy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グッピー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu guppy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "孔雀鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "孔雀魚"
+          }
+        }
+      }
+    },
+    "Tank.Species.japanese-pond-turtle": {
+      "comment": "Species name for the tank-completion subtitle. de/it/pt carry their own gendered determiner because the possessive agrees with the noun; the other locales keep it in the format string.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Sumpfschildkröte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japanese pond turtle"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "galápago japonés"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tortue du Japon"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua testuggine palustre"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ニホンイシガメ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu cágado japonês"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本石龟"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本石龜"
+          }
+        }
+      }
+    },
+    "Tank.Species.jellyfish": {
+      "comment": "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Ohrenqualle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jellyfish"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "medusa luna"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "méduse lune"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua medusa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ミズクラゲ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua água-viva"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水母"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水母"
+          }
+        }
+      }
+    },
+    "Tank.Species.koi": {
+      "comment": "Species name for the tank-completion subtitle. de/it/pt carry their own gendered determiner because the possessive agrees with the noun; the other locales keep it in the format string.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Koi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "koi"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "koi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "koï"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo koi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錦鯉"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua carpa koi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锦鲤"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錦鯉"
+          }
+        }
+      }
+    },
+    "Tank.Species.medaka": {
+      "comment": "Species name for the tank-completion subtitle. de/it/pt carry their own gendered determiner because the possessive agrees with the noun; the other locales keep it in the format string.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Medaka"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "medaka"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "medaka"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "médaka"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo medaka"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メダカ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu medaka"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青鳉"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青鱂"
+          }
+        }
+      }
+    },
+    "Tank.Species.octopus": {
+      "comment": "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Oktopus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "octopus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pulpo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "poulpe"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo polpo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タコ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu polvo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "章鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "章魚"
+          }
+        }
+      }
+    },
+    "Tank.Species.rosy-bitterling": {
+      "comment": "Species name for the tank-completion subtitle. de/it/pt carry their own gendered determiner because the possessive agrees with the noun; the other locales keep it in the format string.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Bitterling"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rosy bitterling"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "amarguillo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bouvière"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo rodeo amaro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バラタナゴ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu bitterling"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高体鳑鲏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高體鰟鮍"
+          }
+        }
+      }
+    },
+    "Tank.Species.seahorse": {
+      "comment": "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Seepferdchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seahorse"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "caballito de mar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hippocampe"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo cavalluccio marino"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タツノオトシゴ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu cavalo-marinho"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海马"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海馬"
+          }
+        }
+      }
+    },
+    "Tank.Species.snowflake-moray": {
+      "comment": "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Schneeflocken-Muräne"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "snowflake moray"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "morena copo de nieve"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "murène flocon de neige"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua murena fiocco di neve"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ユリウツボ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua moreia-floco-de-neve"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪花斑裸胸鳝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪花斑裸胸鱔"
+          }
+        }
+      }
+    },
+    "Tank.Species.viperfish": {
+      "comment": "Species common name interpolated into Tank.Completion.Subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Viperfisch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "viperfish"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pez víbora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "poisson-vipère"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo pesce vipera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホウライエソ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu peixe-víbora"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝰鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝰魚"
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

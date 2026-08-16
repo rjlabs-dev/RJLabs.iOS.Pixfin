@@ -82,6 +82,43 @@ struct JourneyPickerFeatureTests {
         ])
     }
 
+    @Test("onLoad in Satoyama as premium user loads all five journeys; viewed records isPremium=true")
+    func onLoadSatoyamaPremiumUser() async {
+        let recorder = RecordingAnalyticsProvider()
+        let initial = JourneyPickerFeature.State(theme: .satoyama)
+        initial.$entitlement.withLock { $0 = .lifetime }
+        let store = TestStore(initialState: initial) {
+            JourneyPickerFeature()
+        } withDependencies: {
+            $0.journeyRepository = BundledJourneyRepository()
+            $0.analyticsService  = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // Five is the longest journey list in the picker, and all five are
+        // pickable from day one — there is no staged rollout behind this.
+        let satoyamaJourneys = BundledJourneyRepository().journeys(in: .satoyama)
+        #expect(satoyamaJourneys.count == 5)
+        #expect(satoyamaJourneys.allSatisfy { $0.isPremium })
+        #expect(satoyamaJourneys.contains { $0.id == BundledJourneyRepository.JourneyID.snowViewing })
+
+        await store.send(.onLoad) {
+            $0.availableJourneys = satoyamaJourneys
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .screen(.themePickerJourney),
+            .track(.init(
+                id: .themePickerJourneyViewed,
+                properties: [
+                    .theme:     .string("satoyama"),
+                    .isPremium: .bool(true),
+                ]
+            )),
+        ])
+    }
+
     // MARK: - journeyTapped: free journey always selectable
 
     @Test("journeyTapped(freshwater-drift) selects regardless of entitlement; tracks selected with isPremium=false")

@@ -1,2226 +1,2946 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "Journey.BioluminescentDrift.Description" : {
-      "comment" : "Description shown on the Bioluminescent Drift journey card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leuchtende Funken weisen den Weg durch den Abgrund."
+  "sourceLanguage": "en",
+  "strings": {
+    "Journey.BioluminescentDrift.Description": {
+      "comment": "Description shown on the Bioluminescent Drift journey card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leuchtende Funken weisen den Weg durch den Abgrund."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Glowing motes light the path through the abyss."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glowing motes light the path through the abyss."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Motas luminosas iluminan el camino a través del abismo."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motas luminosas iluminan el camino a través del abismo."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des particules lumineuses éclairent le chemin vers les abysses."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des particules lumineuses éclairent le chemin vers les abysses."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Granelli luminosi rischiarano il cammino nell’abisso."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Granelli luminosi rischiarano il cammino nell’abisso."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "光る粒が深淵への道を照らします。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "光る粒が深淵への道を照らします。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partículas luminosas iluminam o caminho pelo abismo."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partículas luminosas iluminam o caminho pelo abismo."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "点点微光，照亮深渊中的路径。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点点微光，照亮深渊中的路径。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "點點微光，照亮深淵中的路徑。"
-          }
-        }
-      }
-    },
-    "Journey.BioluminescentDrift.Name" : {
-      "comment" : "Display name of the Bioluminescent Drift journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Biolumineszenz-Drift"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bioluminescent Drift"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deriva bioluminiscente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dérive bioluminescente"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deriva bioluminescente"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生物発光のただよい"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deriva Bioluminescente"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生物荧光漂流"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生物螢光漂流"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點點微光，照亮深淵中的路徑。"
           }
         }
       }
     },
-    "Journey.DeepSeaDescent.Description" : {
-      "comment" : "Description shown on the Deep Sea Descent journey card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sinke durch die Dämmerzone hinab in die Tiefe."
+    "Journey.BioluminescentDrift.Name": {
+      "comment": "Display name of the Bioluminescent Drift journey",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biolumineszenz-Drift"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sink past the twilight zone into the deep."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bioluminescent Drift"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desciende más allá de la zona crepuscular, hacia las profundidades."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deriva bioluminiscente"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descendez au-delà de la zone crépusculaire, vers les profondeurs."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dérive bioluminescente"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scendi oltre la zona crepuscolare, verso le profondità."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deriva bioluminescente"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "薄明帯を抜けて、深海へ沈んでいきます。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生物発光のただよい"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desça além da zona crepuscular rumo às profundezas."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deriva Bioluminescente"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "穿过弱光层，沉入深海。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生物荧光漂流"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "穿過弱光層，沉入深海。"
-          }
-        }
-      }
-    },
-    "Journey.DeepSeaDescent.Name" : {
-      "comment" : "Display name of the Deep Sea Descent journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tiefsee-Abstieg"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deep Sea Descent"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descenso abisal"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descente abyssale"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discesa abissale"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "深海への降下"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descida ao Mar Profundo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "深海下潜"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "深海下潛"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生物螢光漂流"
           }
         }
       }
     },
-    "Journey.FreshwaterDrift.Description" : {
-      "comment" : "Description shown on the Freshwater Drift journey card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein sanftes Treiben flussabwärts, während sich der Balken füllt."
+    "Journey.DeepSeaDescent.Description": {
+      "comment": "Description shown on the Deep Sea Descent journey card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinke durch die Dämmerzone hinab in die Tiefe."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A gentle drift downstream as the bar fills."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sink past the twilight zone into the deep."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una deriva suave río abajo mientras la barra se llena."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desciende más allá de la zona crepuscular, hacia las profundidades."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une douce dérive au fil de l’eau à mesure que la barre se remplit."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descendez au-delà de la zone crépusculaire, vers les profondeurs."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una dolce deriva a valle mentre la barra si riempie."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scendi oltre la zona crepuscolare, verso le profondità."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "バーが満ちるにつれ、ゆるやかに流れをくだります。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "薄明帯を抜けて、深海へ沈んでいきます。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma deriva suave rio abaixo conforme a barra enche."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desça além da zona crepuscular rumo às profundezas."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "随着进度条填满，顺流轻轻漂去。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "穿过弱光层，沉入深海。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "隨著進度條填滿，順流輕輕漂去。"
-          }
-        }
-      }
-    },
-    "Journey.FreshwaterDrift.Name" : {
-      "comment" : "Display name of the Freshwater Drift journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Süßwasser-Drift"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Freshwater Drift"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deriva de agua dulce"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dérive en eau douce"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deriva d’acqua dolce"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "淡水のただよい"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deriva de Água Doce"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "淡水漂流"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "淡水漂流"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "穿過弱光層，沉入深海。"
           }
         }
       }
     },
-    "Journey.MarineSnow.Description" : {
-      "comment" : "Description shown on the Marine Snow journey card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blasser Schnee rieselt durch die stille Tiefe."
+    "Journey.DeepSeaDescent.Name": {
+      "comment": "Display name of the Deep Sea Descent journey",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiefsee-Abstieg"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pale snow drifts down through the silent deep."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep Sea Descent"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una nieve pálida cae por las profundidades silenciosas."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descenso abisal"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une neige pâle tombe lentement dans le silence des profondeurs."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descente abyssale"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una neve pallida scende nelle profondità silenziose."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discesa abissale"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "静かな深海に、白い雪が降りそそぎます。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深海への降下"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma neve pálida desce pelas profundezas silenciosas."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descida ao Mar Profundo"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "苍白的雪花，在寂静的深海中缓缓飘落。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深海下潜"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "蒼白的雪花，在寂靜的深海中緩緩飄落。"
-          }
-        }
-      }
-    },
-    "Journey.MarineSnow.Name" : {
-      "comment" : "Display name of the Marine Snow journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meeresschnee"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marine Snow"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nieve marina"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neige marine"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neve marina"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "マリンスノー"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neve Marinha"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "海洋雪"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "海洋雪"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深海下潛"
           }
         }
       }
     },
-    "Journey.MoonlitReef.Description" : {
-      "comment" : "Description shown on the Moonlit Reef journey card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Treibe über ein mondbeschienenes Riff, während silbriges Licht auf dem Wasser flimmert."
+    "Journey.DragonGate.Description": {
+      "comment": "Description shown on the Dragon Gate journey card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwimme stromaufwärts zum Wasserfall, wo aus einem Karpfen ein Drache wird."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drift a moonlit reef as silver light dapples the water."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swim upstream toward the falls, where a carp becomes a dragon."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recorre un arrecife donde la luna platea el agua."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remonta la corriente hacia la cascada, donde una carpa se vuelve dragón."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dérivez sur un récif où la lune argente l’eau."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remontez le courant vers la cascade, là où une carpe devient dragon."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scivola su una barriera corallina mentre la luna screzia d’argento l’acqua."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risali la corrente verso la cascata, dove una carpa diventa drago."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "銀の光がゆれる月夜のサンゴ礁を漂います。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滝を目指して流れをさかのぼると、鯉は龍になります。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Percorra um recife ao luar enquanto a luz prateada salpica a água."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suba a correnteza até a cachoeira, onde uma carpa vira dragão."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "银色月光洒在水面，漫游月夜下的珊瑚礁。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逆流而上，游向瀑布——鲤鱼在那里化作真龙。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "銀色月光灑在水面，漫游月夜下的珊瑚礁。"
-          }
-        }
-      }
-    },
-    "Journey.MoonlitReef.Name" : {
-      "comment" : "Display name of the Moonlit Reef journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mondlicht-Riff"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moonlit Reef"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrecife a la luz de la luna"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Récif au clair de lune"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barriera al chiaro di luna"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "月夜のサンゴ礁"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recife ao Luar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "月光珊瑚礁"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "月光珊瑚礁"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逆流而上，游向瀑布——鯉魚在那裡化作真龍。"
           }
         }
       }
     },
-    "Journey.QuietPond.Description" : {
-      "comment" : "Description shown on the Quiet Pond journey card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stilles Wasser mit treibenden Pollen und tanzenden Lichtflecken."
+    "Journey.DragonGate.Name": {
+      "comment": "Display name of the Dragon Gate journey (登竜門)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drachentor"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calm waters with drifting pollen and dappled light."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dragon Gate"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aguas tranquilas con polen a la deriva y luz tamizada."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puerta del Dragón"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des eaux calmes, du pollen à la dérive et une lumière tamisée."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porte du Dragon"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acque calme, polline alla deriva e luce screziata."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porta del Drago"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "花粉が舞い、木もれ日がゆれる静かな水辺。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登竜門"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Águas calmas com pólen à deriva e luz filtrada."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portão do Dragão"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "平静的水面，飘浮的花粉与斑驳的光影。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登龙门"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "平靜的水面，飄浮的花粉與斑駁的光影。"
-          }
-        }
-      }
-    },
-    "Journey.QuietPond.Name" : {
-      "comment" : "Display name of the Quiet Pond journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stiller Teich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quiet Pond"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estanque tranquilo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Étang paisible"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stagno tranquillo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "静かな池"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lago Tranquilo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "静谧池塘"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "靜謐池塘"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登龍門"
           }
         }
       }
     },
-    "Journey.SunsetReef.Description" : {
-      "comment" : "Description shown on the Sunset Reef journey card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warmes Licht über dem Riff zur goldenen Stunde."
+    "Journey.FireflyDusk.Description": {
+      "comment": "Description shown on the Firefly Dusk journey card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Dämmerung sinkt, und über dem Bach treiben Leuchtkäfer."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Warm light over the reef at golden hour."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dusk falls and the stream fills with drifting fireflies."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Luz cálida sobre el arrecife a la hora dorada."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cae la tarde y el arroyo se llena de luciérnagas a la deriva."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une lumière chaude sur le récif à l’heure dorée."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le soir tombe et le ruisseau se remplit de lucioles."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Luce calda sulla barriera nell’ora dorata."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scende la sera e il ruscello si riempie di lucciole."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "黄金色の光に包まれたサンゴ礁。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日が暮れ、小川はゆらめく蛍でいっぱいになります。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Luz quente sobre o recife na hora dourada."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A noite cai e o riacho se enche de vaga-lumes à deriva."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "黄昏时分，暖光洒满珊瑚礁。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暮色降临，溪流上飘满了流萤。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "黃昏時分，暖光灑滿珊瑚礁。"
-          }
-        }
-      }
-    },
-    "Journey.SunsetReef.Name" : {
-      "comment" : "Display name of the Sunset Reef journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abendlicht-Riff"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sunset Reef"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrecife al atardecer"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Récif au couchant"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barriera al tramonto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "夕暮れのサンゴ礁"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recife ao Pôr do Sol"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "日落珊瑚礁"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "日落珊瑚礁"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暮色降臨，溪流上飄滿了流螢。"
           }
         }
       }
     },
-    "Journey.TropicalReefSwim.Description" : {
-      "comment" : "Description shown on the Tropical Reef Swim journey card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zieh durchs Riff, während Blasen hinter dir hertanzen."
+    "Journey.FireflyDusk.Name": {
+      "comment": "Display name of the Firefly Dusk journey (蛍)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leuchtkäfer-Dämmerung"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cruise the reef as bubbles trail in your wake."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firefly Dusk"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Surca el arrecife dejando una estela de burbujas."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atardecer de luciérnagas"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filez le long du récif en laissant un sillage de bulles."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crépuscule aux lucioles"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Costeggia la barriera corallina lasciandoti dietro una scia di bolle."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crepuscolo di lucciole"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "泡を引きながら、サンゴ礁を泳ぎ抜けます。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蛍の夕暮れ"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deslize pelo recife deixando um rastro de bolhas."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anoitecer de Vaga-lumes"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "巡游珊瑚礁，身后拖着一串气泡。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "流萤黄昏"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "巡游珊瑚礁，身後拖著一串氣泡。"
-          }
-        }
-      }
-    },
-    "Journey.TropicalReefSwim.Name" : {
-      "comment" : "Display name of the Tropical Reef Swim journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tageslicht-Riff"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tropical Reef Swim"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nado por el arrecife"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nage sur le récif"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuotata tra i coralli"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サンゴ礁の遊泳"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nado no Recife Tropical"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "热带珊瑚礁畅游"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "熱帶珊瑚礁暢游"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "流螢黃昏"
           }
         }
       }
     },
-    "JourneyPicker.CTA.Continue" : {
-      "comment" : "Primary CTA on the journey step — commits the selected journey",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weiter"
+    "Journey.FreshwaterDrift.Description": {
+      "comment": "Description shown on the Freshwater Drift journey card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein sanftes Treiben flussabwärts, während sich der Balken füllt."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A gentle drift downstream as the bar fills."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una deriva suave río abajo mientras la barra se llena."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuer"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une douce dérive au fil de l’eau à mesure que la barre se remplit."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continua"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una dolce deriva a valle mentre la barra si riempie."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "続ける"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーが満ちるにつれ、ゆるやかに流れをくだります。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma deriva suave rio abaixo conforme a barra enche."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "继续"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随着进度条填满，顺流轻轻漂去。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "繼續"
-          }
-        }
-      }
-    },
-    "JourneyPicker.Locked.Subtitle" : {
-      "comment" : "Inline label shown on locked premium journey cells, prompting the user to subscribe",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit Abo freischalten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subscribe to unlock"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suscríbete para desbloquear"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "S’abonner pour débloquer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abbonati per sbloccarla"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "登録して解除"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assine para liberar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "订阅即可解锁"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "訂閱即可解鎖"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隨著進度條填滿，順流輕輕漂去。"
           }
         }
       }
     },
-    "JourneyPicker.Subtitle" : {
-      "comment" : "Subtitle below the screen title, framing the picker action",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle die Szene, durch die dein Tier schwimmen wird."
+    "Journey.FreshwaterDrift.Name": {
+      "comment": "Display name of the Freshwater Drift journey",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süßwasser-Drift"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick the scene your creature will swim through."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freshwater Drift"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige la escena que recorrerá tu criatura."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deriva de agua dulce"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez la scène que votre créature va traverser."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dérive en eau douce"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli la scena che la tua creatura attraverserà."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deriva d’acqua dolce"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生き物が泳ぐシーンを選びましょう。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡水のただよい"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha o cenário por onde sua criatura vai nadar."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deriva de Água Doce"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择你的伙伴将要畅游的场景。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡水漂流"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選擇你的夥伴將要暢游的場景。"
-          }
-        }
-      }
-    },
-    "JourneyPicker.Title" : {
-      "comment" : "Navigation title at the top of the journey picker screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Szene wählen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick a scene"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir una escena"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir une scène"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli una scena"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "シーンを選ぶ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha um cenário"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择场景"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選擇場景"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡水漂流"
           }
         }
       }
     },
-    "ThemePicker.CTA.Confirm" : {
-      "comment" : "Final CTA on the naming step — emits .delegate(.confirmed(...))",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Becken starten"
+    "Journey.MapleFall.Description": {
+      "comment": "Description shown on the Maple Fall journey card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotes Ahornlaub wirbelt herab aufs Wasser."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start tank"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red maple leaves spin down onto the water."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crear acuario"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hojas rojas de arce giran al caer sobre el agua."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Démarrer l’aquarium"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des feuilles d’érable rouges tourbillonnent sur l’eau."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea acquario"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foglie rosse d’acero volteggiano sull’acqua."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水槽を始める"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "赤いもみじが、くるくると水面に舞い落ちます。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Criar aquário"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folhas vermelhas de bordo giram ao cair sobre a água."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "开始鱼缸"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "红枫叶打着旋，飘落到水面上。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開始魚缸"
-          }
-        }
-      }
-    },
-    "ThemePicker.CTA.Continue" : {
-      "comment" : "Primary CTA on the theme step — commits the selected theme",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weiter"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continua"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "続ける"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "继续"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "繼續"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紅楓葉打著旋，飄落到水面上。"
           }
         }
       }
     },
-    "ThemePicker.CTA.SpeciesContinue" : {
-      "comment" : "CTA on the species step — advances to the naming step in the new-tank flow",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weiter"
+    "Journey.MapleFall.Name": {
+      "comment": "Display name of the Maple Fall journey (紅葉)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahornlaub"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maple Fall"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arces de otoño"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuer"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Érables d’automne"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continua"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aceri d’autunno"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "続ける"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紅葉"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuar"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bordos de Outono"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "继续"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "红叶时节"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "繼續"
-          }
-        }
-      }
-    },
-    "ThemePicker.Locked.Subtitle" : {
-      "comment" : "Inline label shown on locked premium theme cells, prompting the user to subscribe",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit Abo freischalten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subscribe to unlock"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suscríbete para desbloquear"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "S’abonner pour débloquer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abbonati per sbloccarlo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "登録して解除"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assine para liberar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "订阅即可解锁"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "訂閱即可解鎖"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紅葉時節"
           }
         }
       }
     },
-    "ThemePicker.Naming.Placeholder" : {
-      "comment" : "Placeholder for the creature-name TextField on the naming step",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name deines Tiers"
+    "Journey.MarineSnow.Description": {
+      "comment": "Description shown on the Marine Snow journey card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blasser Schnee rieselt durch die stille Tiefe."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name your creature"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pale snow drifts down through the silent deep."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ponle nombre a tu criatura"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una nieve pálida cae por las profundidades silenciosas."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nommez votre créature"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une neige pâle tombe lentement dans le silence des profondeurs."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dai un nome alla tua creatura"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una neve pallida scende nelle profondità silenziose."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生き物に名前をつける"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静かな深海に、白い雪が降りそそぎます。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dê um nome à sua criatura"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma neve pálida desce pelas profundezas silenciosas."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "给你的伙伴起个名字"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "苍白的雪花，在寂静的深海中缓缓飘落。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "給你的夥伴起個名字"
-          }
-        }
-      }
-    },
-    "ThemePicker.Step.Naming.Subtitle" : {
-      "comment" : "Subtitle on the creature-naming step",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gib deinem neuen Begleiter einen Namen. Bis das Becken fertig ist, kannst du den Namen jederzeit ändern."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Give your new companion a name. You can rename them any time before the tank completes."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ponle nombre a tu nueva criatura. Puedes cambiarlo en cualquier momento antes de que el acuario se complete."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Donnez un nom à votre nouveau compagnon. Vous pourrez le changer à tout moment avant la fin de l’aquarium."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dai un nome al tuo nuovo compagno. Puoi cambiarne il nome quando vuoi, finché l’acquario non è completo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新しい相棒に名前をつけましょう。水槽が完成するまでは、いつでも変更できます。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dê um nome ao seu novo companheiro. Você pode mudar o nome quando quiser, até o aquário ser concluído."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "给你的新伙伴起个名字。在鱼缸完成之前，你随时可以改名。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "給你的新夥伴起個名字。在魚缸完成之前，你隨時可以改名。"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蒼白的雪花，在寂靜的深海中緩緩飄落。"
           }
         }
       }
     },
-    "ThemePicker.Step.Naming.Title" : {
-      "comment" : "Navigation title for the creature-naming step",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tier benennen"
+    "Journey.MarineSnow.Name": {
+      "comment": "Display name of the Marine Snow journey",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meeresschnee"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Name your creature"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marine Snow"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nombrar la criatura"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieve marina"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nommer la créature"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neige marine"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nome della creatura"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neve marina"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "名前をつける"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マリンスノー"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dê um nome à sua criatura"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neve Marinha"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "给伙伴起名"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海洋雪"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "給夥伴起名"
-          }
-        }
-      }
-    },
-    "ThemePicker.Step.Species.Subtitle" : {
-      "comment" : "Subtitle on the species-selection step",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle das Meerestier, das dein Becken bewohnen wird."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick the marine creature that will star in your tank."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige la criatura marina que protagonizará tu acuario."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez la créature marine qui sera la vedette de votre aquarium."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli la creatura marina che sarà la protagonista del tuo acquario."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水槽の主役になる海の生き物を選びましょう。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha a criatura marinha que vai ser a estrela do seu aquário."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择将在你鱼缸中担任主角的海洋生物。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選擇將在你魚缸中擔任主角的海洋生物。"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海洋雪"
           }
         }
       }
     },
-    "ThemePicker.Step.Species.Title" : {
-      "comment" : "Navigation title for the species-selection step",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tier wählen"
+    "Journey.MoonlitReef.Description": {
+      "comment": "Description shown on the Moonlit Reef journey card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treibe über ein mondbeschienenes Riff, während silbriges Licht auf dem Wasser flimmert."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick a creature"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drift a moonlit reef as silver light dapples the water."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir una criatura"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recorre un arrecife donde la luna platea el agua."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir une créature"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dérivez sur un récif où la lune argente l’eau."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli una creatura"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scivola su una barriera corallina mentre la luna screzia d’argento l’acqua."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生き物を選ぶ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "銀の光がゆれる月夜のサンゴ礁を漂います。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha uma criatura"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Percorra um recife ao luar enquanto a luz prateada salpica a água."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择伙伴"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "银色月光洒在水面，漫游月夜下的珊瑚礁。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選擇夥伴"
-          }
-        }
-      }
-    },
-    "ThemePicker.Subtitle" : {
-      "comment" : "Subtitle below the screen title, framing the picker action",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle ein Thema für dein nächstes Becken. Bei jedem neuen Becken kannst du es wechseln."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick a theme for your next tank. You can change it whenever you start a new one."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige un tema para tu próximo acuario. Puedes cambiarlo cada vez que empieces uno nuevo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisissez un thème pour votre prochain aquarium. Vous pourrez en changer à chaque nouvel aquarium."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli un tema per il tuo prossimo acquario. Puoi cambiarlo ogni volta che ne inizi uno nuovo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次の水槽のテーマを選びましょう。新しい水槽を始めるたびに変更できます。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha um tema para o seu próximo aquário. Você pode escolher outro sempre que começar um novo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "为下一个鱼缸挑选一个主题。每次开始新鱼缸时都可以更换。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "為下一個魚缸挑選一個主題。每次開始新魚缸時都可以更換。"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "銀色月光灑在水面，漫游月夜下的珊瑚礁。"
           }
         }
       }
     },
-    "ThemePicker.Theme.DeepSea.Name" : {
-      "comment" : "Display name of the Deep Sea theme",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tiefsee"
+    "Journey.MoonlitReef.Name": {
+      "comment": "Display name of the Moonlit Reef journey",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mondlicht-Riff"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deep Sea"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moonlit Reef"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abismo"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrecife a la luz de la luna"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abysses"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récif au clair de lune"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abissi"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barriera al chiaro di luna"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "深海"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月夜のサンゴ礁"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mar Profundo"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recife ao Luar"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "深海"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月光珊瑚礁"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "深海"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月光珊瑚礁"
           }
         }
       }
     },
-    "ThemePicker.Theme.DeepSea.Subtitle" : {
-      "comment" : "Short pitch under the Deep Sea theme name",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skurrile Leuchtwesen – Anglerfisch, Qualle, Riesenkalmar und mehr"
+    "Journey.PetalRaft.Description": {
+      "comment": "Description shown on the Petal Raft journey card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirschblüten sammeln sich auf stillem Wasser und treiben davon."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bioluminescent oddities — anglerfish, jellyfish, giant squid and more"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cherry petals gather on still water and drift as one."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rarezas bioluminiscentes: rape, medusa, calamar gigante y más"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los pétalos de cerezo se juntan en el agua quieta y flotan a la vez."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Curiosités bioluminescentes — baudroie, méduse, calmar géant et plus"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les pétales de cerisier se rassemblent sur l’eau calme et dérivent ensemble."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stranezze bioluminescenti: rana pescatrice, medusa, calamaro gigante e altro"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I petali di ciliegio si raccolgono sull’acqua ferma e scivolano insieme."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "発光する不思議な生き物たち。チョウチンアンコウ、クラゲ、ダイオウイカほか"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "桜の花びらが水面に集まり、筏のように流れます。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raridades bioluminescentes — peixe-pescador, água-viva, lula-gigante e mais"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pétalas de cerejeira se juntam na água parada e flutuam como uma só."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生物荧光的奇特居民——鮟鱇、水母、大王乌贼等"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "樱花花瓣聚在静水上，连成一片漂流。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生物螢光的奇特居民——鮟鱇、水母、大王烏賊等"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "櫻花花瓣聚在靜水上，連成一片漂流。"
           }
         }
       }
     },
-    "ThemePicker.Theme.Freshwater.Name" : {
-      "comment" : "Display name of the Freshwater theme",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Süßwasser"
+    "Journey.PetalRaft.Name": {
+      "comment": "Display name of the Petal Raft journey (花筏)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blütenfloß"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Freshwater"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petal Raft"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agua dulce"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balsa de pétalos"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eau douce"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Radeau de pétales"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acqua dolce"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zattera di petali"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "淡水"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "花筏"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Água Doce"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balsa de Pétalas"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "淡水"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "花筏"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "淡水"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "花筏"
           }
         }
       }
     },
-    "ThemePicker.Theme.Freshwater.Subtitle" : {
-      "comment" : "Short pitch under the Freshwater theme name",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ruhige Flussfische – Goldfisch, Kampffisch, Guppy"
+    "Journey.QuietPond.Description": {
+      "comment": "Description shown on the Quiet Pond journey card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stilles Wasser mit treibenden Pollen und tanzenden Lichtflecken."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calm river fish — goldfish, betta, guppy"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calm waters with drifting pollen and dappled light."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peces de río tranquilos: pez dorado, betta, guppy"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguas tranquilas con polen a la deriva y luz tamizada."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poissons de rivière paisibles — poisson rouge, betta, guppy"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des eaux calmes, du pollen à la dérive et une lumière tamisée."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tranquilli pesci di fiume: pesce rosso, betta, guppy"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acque calme, polline alla deriva e luce screziata."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "穏やかな川の魚たち。キンギョ、ベタ、グッピー"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "花粉が舞い、木もれ日がゆれる静かな水辺。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peixes de rio tranquilos — peixe-dourado, betta, guppy"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Águas calmas com pólen à deriva e luz filtrada."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "平静河流中的鱼——金鱼、斗鱼、孔雀鱼"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平静的水面，飘浮的花粉与斑驳的光影。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "平靜河流中的魚——金魚、鬥魚、孔雀魚"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平靜的水面，飄浮的花粉與斑駁的光影。"
           }
         }
       }
     },
-    "ThemePicker.Theme.TropicalReef.Name" : {
-      "comment" : "Display name of the Tropical Reef theme",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tropisches Riff"
+    "Journey.QuietPond.Name": {
+      "comment": "Display name of the Quiet Pond journey",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stiller Teich"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tropical Reef"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiet Pond"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arrecife tropical"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estanque tranquilo"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Récif tropical"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étang paisible"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Barriera corallina"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stagno tranquillo"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "サンゴ礁"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静かな池"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recife Tropical"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lago Tranquilo"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "热带珊瑚礁"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静谧池塘"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "熱帶珊瑚礁"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "靜謐池塘"
           }
         }
       }
     },
-    "ThemePicker.Theme.TropicalReef.Subtitle" : {
-      "comment" : "Short pitch under the Tropical Reef theme name",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buntes Riffleben – Clownfisch, Oktopus, Seepferdchen und mehr"
+    "Journey.SnowViewing.Description": {
+      "comment": "Description shown on the Snow Viewing journey card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leise fällt Schnee auf einen Teich, still unter dem Eis."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vivid reef life — clownfish, octopus, seahorse and more"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snow falls quietly on a pond gone still beneath the ice."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vida vibrante del arrecife: pez payaso, pulpo, caballito de mar y más"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La nieve cae en silencio sobre un estanque quieto bajo el hielo."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vie récifale éclatante — poisson-clown, poulpe, hippocampe et plus"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La neige tombe en silence sur un étang immobile sous la glace."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La vita brillante della barriera: pesce pagliaccio, polpo, cavalluccio marino e altro"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La neve scende in silenzio su uno stagno fermo sotto il ghiaccio."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "色あざやかなリーフの生き物。カクレクマノミ、タコ、タツノオトシゴほか"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氷の下で静まった池に、雪がしんしんと降ります。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vida vibrante do recife — peixe-palhaço, polvo, cavalo-marinho e mais"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A neve cai em silêncio sobre um lago parado sob o gelo."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "缤纷的礁石生命——小丑鱼、章鱼、海马等"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪静静落下，池水在冰层下沉睡。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "繽紛的礁石生命——小丑魚、章魚、海馬等"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪靜靜落下，池水在冰層下沉睡。"
           }
         }
       }
     },
-    "ThemePicker.Title" : {
-      "comment" : "Navigation title at the top of the theme picker screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thema wählen"
+    "Journey.SnowViewing.Name": {
+      "comment": "Display name of the Snow Viewing journey (雪見)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schneebetrachtung"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose a theme"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snow Viewing"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir un tema"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contemplar la nieve"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir un thème"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contempler la neige"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli un tema"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contemplare la neve"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "テーマを選ぶ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪見"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha um tema"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contemplar a Neve"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择主题"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪见"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選擇主題"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪見"
+          }
+        }
+      }
+    },
+    "Journey.SunsetReef.Description": {
+      "comment": "Description shown on the Sunset Reef journey card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warmes Licht über dem Riff zur goldenen Stunde."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warm light over the reef at golden hour."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luz cálida sobre el arrecife a la hora dorada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une lumière chaude sur le récif à l’heure dorée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luce calda sulla barriera nell’ora dorata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黄金色の光に包まれたサンゴ礁。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luz quente sobre o recife na hora dourada."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黄昏时分，暖光洒满珊瑚礁。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黃昏時分，暖光灑滿珊瑚礁。"
+          }
+        }
+      }
+    },
+    "Journey.SunsetReef.Name": {
+      "comment": "Display name of the Sunset Reef journey",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abendlicht-Riff"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunset Reef"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrecife al atardecer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récif au couchant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barriera al tramonto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夕暮れのサンゴ礁"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recife ao Pôr do Sol"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日落珊瑚礁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日落珊瑚礁"
+          }
+        }
+      }
+    },
+    "Journey.TropicalReefSwim.Description": {
+      "comment": "Description shown on the Tropical Reef Swim journey card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zieh durchs Riff, während Blasen hinter dir hertanzen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cruise the reef as bubbles trail in your wake."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surca el arrecife dejando una estela de burbujas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filez le long du récif en laissant un sillage de bulles."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Costeggia la barriera corallina lasciandoti dietro una scia di bolle."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "泡を引きながら、サンゴ礁を泳ぎ抜けます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deslize pelo recife deixando um rastro de bolhas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "巡游珊瑚礁，身后拖着一串气泡。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "巡游珊瑚礁，身後拖著一串氣泡。"
+          }
+        }
+      }
+    },
+    "Journey.TropicalReefSwim.Name": {
+      "comment": "Display name of the Tropical Reef Swim journey",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tageslicht-Riff"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tropical Reef Swim"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nado por el arrecife"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nage sur le récif"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuotata tra i coralli"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サンゴ礁の遊泳"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nado no Recife Tropical"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "热带珊瑚礁畅游"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "熱帶珊瑚礁暢游"
+          }
+        }
+      }
+    },
+    "JourneyPicker.CTA.Continue": {
+      "comment": "Primary CTA on the journey step — commits the selected journey",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
+          }
+        }
+      }
+    },
+    "JourneyPicker.Locked.Subtitle": {
+      "comment": "Inline label shown on locked premium journey cells, prompting the user to subscribe",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Abo freischalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscribe to unlock"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suscríbete para desbloquear"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’abonner pour débloquer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbonati per sbloccarla"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登録して解除"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assine para liberar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "订阅即可解锁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訂閱即可解鎖"
+          }
+        }
+      }
+    },
+    "JourneyPicker.Subtitle": {
+      "comment": "Subtitle below the screen title, framing the picker action",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle die Szene, durch die dein Tier schwimmen wird."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the scene your creature will swim through."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige la escena que recorrerá tu criatura."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez la scène que votre créature va traverser."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli la scena che la tua creatura attraverserà."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生き物が泳ぐシーンを選びましょう。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha o cenário por onde sua criatura vai nadar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择你的伙伴将要畅游的场景。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇你的夥伴將要暢游的場景。"
+          }
+        }
+      }
+    },
+    "JourneyPicker.Title": {
+      "comment": "Navigation title at the top of the journey picker screen",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szene wählen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a scene"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir una escena"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir une scène"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli una scena"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シーンを選ぶ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha um cenário"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择场景"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇場景"
+          }
+        }
+      }
+    },
+    "ThemePicker.CTA.Confirm": {
+      "comment": "Final CTA on the naming step — emits .delegate(.confirmed(...))",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Becken starten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start tank"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear acuario"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer l’aquarium"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea acquario"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水槽を始める"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar aquário"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始鱼缸"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始魚缸"
+          }
+        }
+      }
+    },
+    "ThemePicker.CTA.Continue": {
+      "comment": "Primary CTA on the theme step — commits the selected theme",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
+          }
+        }
+      }
+    },
+    "ThemePicker.CTA.SpeciesContinue": {
+      "comment": "CTA on the species step — advances to the naming step in the new-tank flow",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
+          }
+        }
+      }
+    },
+    "ThemePicker.Locked.Subtitle": {
+      "comment": "Inline label shown on locked premium theme cells, prompting the user to subscribe",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Abo freischalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscribe to unlock"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suscríbete para desbloquear"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’abonner pour débloquer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbonati per sbloccarlo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登録して解除"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assine para liberar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "订阅即可解锁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訂閱即可解鎖"
+          }
+        }
+      }
+    },
+    "ThemePicker.Naming.Placeholder": {
+      "comment": "Placeholder for the creature-name TextField on the naming step",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name deines Tiers"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your creature"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponle nombre a tu criatura"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nommez votre créature"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dai un nome alla tua creatura"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生き物に名前をつける"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dê um nome à sua criatura"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "给你的伙伴起个名字"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "給你的夥伴起個名字"
+          }
+        }
+      }
+    },
+    "ThemePicker.Step.Naming.Subtitle": {
+      "comment": "Subtitle on the creature-naming step",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib deinem neuen Begleiter einen Namen. Bis das Becken fertig ist, kannst du den Namen jederzeit ändern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give your new companion a name. You can rename them any time before the tank completes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponle nombre a tu nueva criatura. Puedes cambiarlo en cualquier momento antes de que el acuario se complete."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donnez un nom à votre nouveau compagnon. Vous pourrez le changer à tout moment avant la fin de l’aquarium."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dai un nome al tuo nuovo compagno. Puoi cambiarne il nome quando vuoi, finché l’acquario non è completo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい相棒に名前をつけましょう。水槽が完成するまでは、いつでも変更できます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dê um nome ao seu novo companheiro. Você pode mudar o nome quando quiser, até o aquário ser concluído."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "给你的新伙伴起个名字。在鱼缸完成之前，你随时可以改名。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "給你的新夥伴起個名字。在魚缸完成之前，你隨時可以改名。"
+          }
+        }
+      }
+    },
+    "ThemePicker.Step.Naming.Title": {
+      "comment": "Navigation title for the creature-naming step",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tier benennen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name your creature"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombrar la criatura"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nommer la créature"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome della creatura"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前をつける"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dê um nome à sua criatura"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "给伙伴起名"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "給夥伴起名"
+          }
+        }
+      }
+    },
+    "ThemePicker.Step.Species.Subtitle": {
+      "comment": "Subtitle on the species-selection step",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle das Meerestier, das dein Becken bewohnen wird."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick the marine creature that will star in your tank."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige la criatura marina que protagonizará tu acuario."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez la créature marine qui sera la vedette de votre aquarium."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli la creatura marina che sarà la protagonista del tuo acquario."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水槽の主役になる海の生き物を選びましょう。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha a criatura marinha que vai ser a estrela do seu aquário."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择将在你鱼缸中担任主角的海洋生物。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇將在你魚缸中擔任主角的海洋生物。"
+          }
+        }
+      }
+    },
+    "ThemePicker.Step.Species.Title": {
+      "comment": "Navigation title for the species-selection step",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tier wählen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a creature"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir una criatura"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir une créature"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli una creatura"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生き物を選ぶ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha uma criatura"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择伙伴"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇夥伴"
+          }
+        }
+      }
+    },
+    "ThemePicker.Subtitle": {
+      "comment": "Subtitle below the screen title, framing the picker action",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle ein Thema für dein nächstes Becken. Bei jedem neuen Becken kannst du es wechseln."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a theme for your next tank. You can change it whenever you start a new one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un tema para tu próximo acuario. Puedes cambiarlo cada vez que empieces uno nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez un thème pour votre prochain aquarium. Vous pourrez en changer à chaque nouvel aquarium."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli un tema per il tuo prossimo acquario. Puoi cambiarlo ogni volta che ne inizi uno nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の水槽のテーマを選びましょう。新しい水槽を始めるたびに変更できます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha um tema para o seu próximo aquário. Você pode escolher outro sempre que começar um novo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为下一个鱼缸挑选一个主题。每次开始新鱼缸时都可以更换。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為下一個魚缸挑選一個主題。每次開始新魚缸時都可以更換。"
+          }
+        }
+      }
+    },
+    "ThemePicker.Theme.DeepSea.Name": {
+      "comment": "Display name of the Deep Sea theme",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiefsee"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep Sea"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abismo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abysses"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abissi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深海"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mar Profundo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深海"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深海"
+          }
+        }
+      }
+    },
+    "ThemePicker.Theme.DeepSea.Subtitle": {
+      "comment": "Short pitch under the Deep Sea theme name",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skurrile Leuchtwesen – Anglerfisch, Qualle, Riesenkalmar und mehr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bioluminescent oddities — anglerfish, jellyfish, giant squid and more"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rarezas bioluminiscentes: rape, medusa, calamar gigante y más"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curiosités bioluminescentes — baudroie, méduse, calmar géant et plus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stranezze bioluminescenti: rana pescatrice, medusa, calamaro gigante e altro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "発光する不思議な生き物たち。チョウチンアンコウ、クラゲ、ダイオウイカほか"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raridades bioluminescentes — peixe-pescador, água-viva, lula-gigante e mais"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生物荧光的奇特居民——鮟鱇、水母、大王乌贼等"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生物螢光的奇特居民——鮟鱇、水母、大王烏賊等"
+          }
+        }
+      }
+    },
+    "ThemePicker.Theme.Freshwater.Name": {
+      "comment": "Display name of the Freshwater theme",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süßwasser"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freshwater"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agua dulce"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eau douce"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acqua dolce"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡水"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Água Doce"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡水"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡水"
+          }
+        }
+      }
+    },
+    "ThemePicker.Theme.Freshwater.Subtitle": {
+      "comment": "Short pitch under the Freshwater theme name",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruhige Flussfische – Goldfisch, Kampffisch, Guppy"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calm river fish — goldfish, betta, guppy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peces de río tranquilos: pez dorado, betta, guppy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poissons de rivière paisibles — poisson rouge, betta, guppy"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tranquilli pesci di fiume: pesce rosso, betta, guppy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "穏やかな川の魚たち。キンギョ、ベタ、グッピー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peixes de rio tranquilos — peixe-dourado, betta, guppy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平静河流中的鱼——金鱼、斗鱼、孔雀鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平靜河流中的魚——金魚、鬥魚、孔雀魚"
+          }
+        }
+      }
+    },
+    "ThemePicker.Theme.Satoyama.Name": {
+      "comment": "Display name of the Satoyama theme. The kanji rides along in the Latin-script locales as the term is unfamiliar there; ja/zh drop the romanization and keep 里山 alone.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satoyama 里山"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satoyama 里山"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satoyama 里山"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satoyama 里山"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satoyama 里山"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "里山"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satoyama 里山"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "里山"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "里山"
+          }
+        }
+      }
+    },
+    "ThemePicker.Theme.Satoyama.Subtitle": {
+      "comment": "Short pitch under the Satoyama theme name",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japans Landgewässer – Koi, Leuchtkäfer, Riesensalamander und mehr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japanese countryside waters — koi, firefly, giant salamander and more"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguas del campo japonés: koi, luciérnaga, salamandra gigante y más"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les eaux de la campagne japonaise — koï, luciole, salamandre géante et plus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acque della campagna giapponese: koi, lucciola, salamandra gigante e altro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本の里の水辺。ニシキゴイ、ゲンジボタル、オオサンショウウオほか"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Águas do campo japonês — carpa koi, vaga-lume, salamandra-gigante e mais"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本乡野的水畔——锦鲤、源氏萤、大鲵等"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本鄉野的水畔——錦鯉、源氏螢、大鯢等"
+          }
+        }
+      }
+    },
+    "ThemePicker.Theme.TropicalReef.Name": {
+      "comment": "Display name of the Tropical Reef theme",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tropisches Riff"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tropical Reef"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrecife tropical"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récif tropical"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barriera corallina"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サンゴ礁"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recife Tropical"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "热带珊瑚礁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "熱帶珊瑚礁"
+          }
+        }
+      }
+    },
+    "ThemePicker.Theme.TropicalReef.Subtitle": {
+      "comment": "Short pitch under the Tropical Reef theme name",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buntes Riffleben – Clownfisch, Oktopus, Seepferdchen und mehr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vivid reef life — clownfish, octopus, seahorse and more"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vida vibrante del arrecife: pez payaso, pulpo, caballito de mar y más"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vie récifale éclatante — poisson-clown, poulpe, hippocampe et plus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La vita brillante della barriera: pesce pagliaccio, polpo, cavalluccio marino e altro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "色あざやかなリーフの生き物。カクレクマノミ、タコ、タツノオトシゴほか"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vida vibrante do recife — peixe-palhaço, polvo, cavalo-marinho e mais"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缤纷的礁石生命——小丑鱼、章鱼、海马等"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繽紛的礁石生命——小丑魚、章魚、海馬等"
+          }
+        }
+      }
+    },
+    "ThemePicker.Title": {
+      "comment": "Navigation title at the top of the theme picker screen",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thema wählen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a theme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir un tema"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un thème"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli un tema"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テーマを選ぶ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha um tema"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择主题"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇主題"
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

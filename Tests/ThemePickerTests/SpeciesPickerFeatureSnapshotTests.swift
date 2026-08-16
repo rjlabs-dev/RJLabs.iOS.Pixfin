@@ -55,6 +55,11 @@ struct SpeciesPickerFeatureSnapshotTests {
         case freshwaterFirstSelected
         case tropicalReefWithSelection
         case deepSeaWithSelection
+        /// Satoyama is the widest roster in the app at seven, and the only one
+        /// whose cells are still rendering `symbolPlaceholder` rather than hero
+        /// art - so this variant is also the check that a seven-cell grid of
+        /// mixed silhouettes still lays out.
+        case satoyamaWithSelection
 
         var state: SpeciesPickerFeature.State {
             switch self {
@@ -73,6 +78,15 @@ struct SpeciesPickerFeatureSnapshotTests {
                 let species = Self.species(.freshwater)
                 state.availableSpecies = species
                 state.selectedSpecies = species.first
+                return state
+            case .satoyamaWithSelection:
+                var state = SpeciesPickerFeature.State(
+                    theme: .satoyama,
+                    journey: Self.journey(.satoyama)
+                )
+                let species = Self.species(.satoyama)
+                state.availableSpecies = species
+                state.selectedSpecies = species.first { $0.id == "koi" }
                 return state
             case .tropicalReefWithSelection:
                 var state = SpeciesPickerFeature.State(
