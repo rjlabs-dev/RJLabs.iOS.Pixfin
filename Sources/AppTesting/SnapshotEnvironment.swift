@@ -18,19 +18,30 @@ public enum Theme: String, CaseIterable, Sendable {
 /// and `width: CGFloat` (for `.frame(width: device.width).image(layout: .sizeThatFits, ...)`).
 /// Pick whichever the snapshot strategy needs — `config` for viewport-bounded
 /// snapshots, `width` for `.sizeThatFits` snapshots of scrollable content.
+///
+/// **The iPhone case is the narrowest canvas the app runs on, deliberately.**
+/// A snapshot baseline's job is to catch content that no longer fits, so the
+/// axis is worth nothing unless it renders the device where things stop fitting
+/// first — 375pt (iPhone 12/13 mini, and the same width as the SE) rather than
+/// the 390pt of a 13 Pro. Every wider iPhone has slack the mini doesn't, so a
+/// layout that holds here holds everywhere; the reverse isn't true, which is how
+/// a too-long localized string can pass the suite and still clip on a real phone.
 public enum DeviceConfig: String, CaseIterable, Sendable {
     case iPhone, iPad
 
     public var config: ViewImageConfig {
         switch self {
-        case .iPhone: return .iPhone13Pro
+        // No `iPhone12Mini` preset exists, but the 12 mini and 13 mini are the
+        // same 5.4" canvas — 375 × 812 @3x, same notch, same safe-area insets —
+        // so this config *is* the iPhone 12 mini.
+        case .iPhone: return .iPhone13Mini
         case .iPad:   return .iPadPro12_9
         }
     }
 
     public var width: CGFloat {
         switch self {
-        case .iPhone: return 390   // iPhone 13 Pro portrait
+        case .iPhone: return 375   // iPhone 12 mini portrait
         case .iPad:   return 1024  // iPad Pro 12.9 portrait
         }
     }

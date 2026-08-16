@@ -1745,22 +1745,36 @@ struct CompletedTankScreenContent<Scene: View>: View {
         self.scene = scene()
     }
 
-    /// Localized common name for the matured creature's species (e.g.
-    /// "goldfish", "gulper eel"). The key is runtime-built per species, so
-    /// it's resolved via `String(localized:)` rather than a
-    /// `LocalizedStringKey` interpolation (SwiftUI would fold the species
-    /// into a `%@` and miss the per-species entries — same trap the
-    /// Encyclopedia lookup documents). Falls back to the raw id if a future
-    /// species ships without a `Tank.Species.<id>` entry (matches the
-    /// gallery cell's id-display precedent).
-    private var speciesDisplayName: String {
+    /// Localized common name for the matured creature's species, as a `Text`
+    /// so the lookup is deferred to render time.
+    ///
+    /// Two separate traps shape this, and the obvious spelling hits both. The
+    /// key is built at runtime, so it **must** reach `LocalizedStringKey` as a
+    /// `String` variable: writing `LocalizedStringKey("Tank.Species.\(id)")`
+    /// inline picks the `StringInterpolation` overload, which asks for
+    /// `Tank.Species.%@` and renders the formatted key. And the result has to
+    /// stay a `Text` rather than a resolved `String`, because
+    /// `String(localized:)` reads the *process* language — interpolating one
+    /// here put the English "goldfish" inside an otherwise-German sentence
+    /// ("goldfish ist jetzt ausgewachsen." where the catalog has "Dein
+    /// Goldfisch"). Interpolating a `Text` into the surrounding format leaves
+    /// both halves to follow the environment locale.
+    ///
+    /// The eager lookup below is a presence probe only and is never rendered:
+    /// it preserves the raw-id fallback for a future species that ships
+    /// without a `Tank.Species.<id>` entry (matching the gallery cell's
+    /// id-display precedent). A key that exists but lacks one translation
+    /// still resolves through the base localization, so the probe fires only
+    /// when the entry is absent everywhere.
+    private var speciesDisplayName: Text {
         let id = tank.companionSpecies.id
         let key = "Tank.Species.\(id)"
-        let resolved = String(
+        let hasCatalogEntry = String(
             localized: String.LocalizationValue(key),
             bundle: .module
-        )
-        return resolved == key ? id : resolved
+        ) != key
+        guard hasCatalogEntry else { return Text(verbatim: id) }
+        return Text(LocalizedStringKey(key), bundle: .module)
     }
 
     var body: some View {

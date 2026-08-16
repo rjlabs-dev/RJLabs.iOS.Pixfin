@@ -75,13 +75,24 @@ struct StepsWaterView: View {
 
     /// One side of the comparison: the group name, the step range that defines
     /// it, and its average water logs.
+    ///
+    /// Both labels are `fixedSize`d vertically because the two tiles share an
+    /// `HStack` at `maxWidth: .infinity`, so each gets half the width and its
+    /// height is proposed ambiguously. Left to negotiate, the labels take that
+    /// as a single line and tail-truncate rather than wrapping into the room
+    /// below them — which is not a hypothetical: it cost German its last
+    /// character ("Unter 10.000 Schritt…"), and clipped the *bold* group name
+    /// in Spanish, French and Italian ("Giorni più tranq…"). The number below
+    /// is short and monospaced, so it is left to size itself.
     private func tile(title: LocalizedStringKey, detail: LocalizedStringKey, average: Double) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title, bundle: .module)
                 .font(.subheadline.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
             Text(detail, bundle: .module)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             Text(average.formatted(.number.precision(.fractionLength(1))))
                 .font(.title2.weight(.bold))
                 .monospacedDigit()
