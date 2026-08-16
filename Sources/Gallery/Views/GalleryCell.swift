@@ -35,13 +35,29 @@ struct GalleryCell: View {
                 }
 
             VStack(alignment: .leading, spacing: 2) {
+                // The creature's name is unbounded user input, so one line and
+                // an ellipsis is the only honest handling: there is no width at
+                // which an arbitrary typed string is guaranteed to fit.
                 Text(verbatim: record.creatureName)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
+                // The species caption is the opposite case, and must never
+                // clip. It is a bounded, app-authored string, and the species
+                // is what the cell is *for* — a roster that renders "Murena
+                // fiocco di neve · 14 giorni" as "Murena fiocco di neve · 14…"
+                // has dropped the collectible's identity to save one line. So
+                // no line limit at all rather than a raised one: two lines
+                // clears the current worst case (33 characters, Italian and
+                // French, against roughly 27 per line in a ~165pt cell), but a
+                // cap would only sit there waiting for a longer species or a
+                // larger Dynamic Type size. `fixedSize` is what makes the wrap
+                // actually happen — the cell is measured with an ambiguous
+                // height, which collapses an unpinned `Text` back to one line
+                // and tail-truncates it.
                 speciesAndDaysCaption
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
