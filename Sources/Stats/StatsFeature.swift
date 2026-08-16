@@ -1396,6 +1396,8 @@ struct ConnectAppleHealthPrompt: View {
                 .accessibilityHidden(true)
             Text("Stats.ConnectHealth.Title", bundle: .module)
                 .font(.headline)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text("Stats.ConnectHealth.Message", bundle: .module)
                 .font(.subheadline)

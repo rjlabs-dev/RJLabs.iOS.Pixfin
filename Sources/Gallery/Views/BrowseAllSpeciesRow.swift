@@ -25,6 +25,7 @@ struct BrowseAllSpeciesRow: View {
                     Text("Gallery.BrowseAllSpecies.Title", bundle: .module)
                         .font(.headline)
                         .sceneOverlayForegroundStyle()
+                        .fixedSize(horizontal: false, vertical: true)
                     Text("Gallery.BrowseAllSpecies.Subtitle", bundle: .module)
                         .font(.subheadline)
                         .sceneOverlayForegroundStyle(secondary: true)

@@ -90,6 +90,21 @@ public enum SnapshotLanguage: String, CaseIterable, Sendable {
     /// French-speaking market on one set of baselines — a `fr-CA` device resolves
     /// to the same `fr` catalog, since region sub-tags fall back within a language.
     case fr
+    /// Italian. The fourth Romance language on the axis, and by the aggregate the most
+    /// redundant-looking yet: its median is 1.18× English, a hair *under* French's 1.19×
+    /// and level with Spanish and Portuguese. Its tail lands somewhere none of those three
+    /// reach: the **tab bar**, where it is the widest in the catalog at 28 characters
+    /// across the three labels ("Acquario" · "Galleria" · "Impostazioni") against German's
+    /// 26 and French's 23. That is a different failure mode from German's: German pressures
+    /// the bar with one long compound, Italian with three medium labels at once, which is
+    /// what a three-slot bar distributing its width actually breaks on. And like German,
+    /// Italian has no escape hatch, since where Spanish can reach for Apple's short "Ajustes",
+    /// Apple's Italian for Settings *is* "Impostazioni". It also carries the longest
+    /// day-counter line (27 against a 24-25 field) and ties French for the longest gallery
+    /// caption ("Murena fiocco di neve · 10 giorni"), both canvases that cannot grow.
+    /// Covers Italy, Switzerland and San Marino on one set of baselines; an `it-CH` device
+    /// resolves to the same `it` catalog, since region sub-tags fall back within a language.
+    case it
     case ja
     /// Portuguese. On the aggregate it looks redundant — its median length is
     /// 1.14× English, *below* French's 1.19× and level with Spanish — but the

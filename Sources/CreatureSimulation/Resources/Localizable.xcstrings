@@ -29,6 +29,12 @@
             "value" : "Scène d’aquarium"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scena dell’acquario"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",

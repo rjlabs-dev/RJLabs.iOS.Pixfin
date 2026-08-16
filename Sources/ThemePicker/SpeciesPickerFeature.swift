@@ -233,6 +233,7 @@ private struct SpeciesCell: View {
                     species.displayNameText
                         .font(.headline)
                         .sceneOverlayForegroundStyle()
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(species.scientificName)
                         .font(.subheadline.italic())
                         .sceneOverlayForegroundStyle(secondary: true)

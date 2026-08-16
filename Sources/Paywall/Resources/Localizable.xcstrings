@@ -29,6 +29,12 @@
             "value" : "Politique de confidentialité"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informativa sulla privacy"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81,6 +87,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restaurer les achats"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina acquisti"
           }
         },
         "ja" : {
@@ -137,6 +149,12 @@
             "value" : "Acheter à vie"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acquista a vita"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -189,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "S’abonner au mois"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbonati al piano mensile"
           }
         },
         "ja" : {
@@ -245,6 +269,12 @@
             "value" : "Commencer l’essai gratuit"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia la prova gratuita"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -297,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conditions d’utilisation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termini di servizio"
           }
         },
         "ja" : {
@@ -353,6 +389,12 @@
             "value" : "Toujours gratuit"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sempre gratis"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -405,6 +447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Widget d’écran d’accueil, Apple Watch et synchronisation iCloud — gratuits à vie · Thème et encyclopédie Eau douce · Nom des créatures · Jusqu’à 3 créatures élevées · Sans publicité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget nella schermata Home, Apple Watch e sincronizzazione iCloud: gratis per sempre · Tema ed enciclopedia Acqua dolce · Nomi personalizzati per le tue creature · Fino a 3 creature allevate · Nessuna pubblicità"
           }
         },
         "ja" : {
@@ -461,6 +509,12 @@
             "value" : "Gratuit"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -513,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce qui est inclus ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa è incluso?"
           }
         },
         "ja" : {
@@ -569,6 +629,12 @@
             "value" : "Tout le contenu Gratuit · Les 14 espèces — poulpe, méduse, hippocampe et plus · Thèmes Récif tropical et Abysses · Scènes premium · Collection illimitée · Les 3 encyclopédies · Statistiques et records avancés"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto il piano Gratis · Tutte e 14 le specie: polpo, medusa, cavalluccio marino e altre · Temi Barriera corallina e Abissi · Scene premium · Collezione illimitata · Tutte e 3 le enciclopedie · Statistiche avanzate e record"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -621,6 +687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mensuel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensile"
           }
         },
         "ja" : {
@@ -677,6 +749,12 @@
             "value" : "Recommandé"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consigliato"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -729,6 +807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tout le contenu Mensuel · Meilleur rapport qualité-prix"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto il piano Mensile · Il miglior rapporto qualità-prezzo"
           }
         },
         "ja" : {
@@ -785,6 +869,12 @@
             "value" : "Annuel"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuale"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -837,6 +927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "7 jours d’essai gratuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 giorni di prova gratuita"
           }
         },
         "ja" : {
@@ -893,6 +989,12 @@
             "value" : "Les abonnements se renouvellent automatiquement sauf résiliation au moins 24 heures avant la fin de la période en cours. Gérez ou résiliez à tout moment dans les réglages de votre compte App Store. Le paiement sera débité de votre compte Apple à la confirmation de l’achat."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli abbonamenti si rinnovano automaticamente, a meno che non vengano annullati almeno 24 ore prima della fine del periodo in corso. Puoi gestirli o annullarli quando vuoi nelle impostazioni del tuo account App Store. L’addebito verrà effettuato sul tuo account Apple al momento della conferma dell’acquisto."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -945,6 +1047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Achat unique. Débloque toutes les fonctionnalités premium à vie sur ce compte Apple. Restaurez-le sur un nouvel appareil avec « Restaurer les achats »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acquisto unico. Sblocca per sempre tutte le funzioni premium su questo account Apple. Su un nuovo dispositivo, usa «Ripristina acquisti»."
           }
         },
         "ja" : {
@@ -1001,6 +1109,12 @@
             "value" : "Achat annulé."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acquisto annullato."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1053,6 +1167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’achat n’a pas pu être finalisé. Veuillez réessayer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile completare l’acquisto. Riprova."
           }
         },
         "ja" : {
@@ -1109,6 +1229,12 @@
             "value" : "Impossible de restaurer les achats. Veuillez réessayer."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile ripristinare gli acquisti. Riprova."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1161,6 +1287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un aperçu de ce qui vous attend"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un assaggio di quello che ti aspetta"
           }
         },
         "ja" : {
@@ -1217,6 +1349,12 @@
             "value" : "Scènes"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scene"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1269,6 +1407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espèces"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Specie"
           }
         },
         "ja" : {
@@ -1325,6 +1469,12 @@
             "value" : "Statistiques"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistiche"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1377,6 +1527,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thèmes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temi"
           }
         },
         "ja" : {
@@ -1433,6 +1589,12 @@
             "value" : "Galerie illimitée"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galleria illimitata"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1485,6 +1647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous préférez payer une seule fois ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferisci pagare una volta sola?"
           }
         },
         "ja" : {
@@ -1541,6 +1709,12 @@
             "value" : "%@ · Paiement unique, à vous pour toujours"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Pagamento unico, tuo per sempre"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1593,6 +1767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À vie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A vita"
           }
         },
         "ja" : {
@@ -1649,6 +1829,12 @@
             "value" : "%@ / mois"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / mese"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1701,6 +1887,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mensuel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensile"
           }
         },
         "ja" : {
@@ -1757,6 +1949,12 @@
             "value" : "Environ 50 % d’économie"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risparmia ~50%"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1809,6 +2007,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ / an · 7 jours d’essai gratuit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / anno · 7 giorni di prova gratuita"
           }
         },
         "ja" : {
@@ -1865,6 +2069,12 @@
             "value" : "Annuel"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuale"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1917,6 +2127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de charger les tarifs. Touchez pour réessayer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile caricare i prezzi. Tocca per riprovare"
           }
         },
         "ja" : {
@@ -1973,6 +2189,12 @@
             "value" : "Chargement du tarif"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caricamento del prezzo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2025,6 +2247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun achat actif à restaurer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun acquisto attivo da ripristinare."
           }
         },
         "ja" : {
@@ -2081,6 +2309,12 @@
             "value" : "Élevez toute la faune marine — poulpe, méduse, hippocampe, murène — du récif jusqu’aux abysses, et gardez chaque créature élevée, pour toujours."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai crescere tutta la fauna marina, dal polpo alla medusa, dal cavalluccio marino alla murena, dalla barriera agli abissi, e conserva per sempre ogni creatura che allevi."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2133,6 +2367,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Élevez chaque créature"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleva ogni creatura"
           }
         },
         "ja" : {

@@ -30,6 +30,12 @@
             "value" : "Envoyer"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -82,6 +88,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible d’ouvrir Mail sur cet appareil. Vous pouvez nous écrire à tout moment à support@rjlabs.app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile aprire Mail su questo dispositivo. Puoi scriverci quando vuoi a support@rjlabs.app."
           }
         },
         "ja" : {
@@ -138,6 +150,12 @@
             "value" : "Impossible d’ouvrir Mail"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile aprire Mail"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -190,6 +208,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dites-nous tout ici…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raccontaci qui…"
           }
         },
         "ja" : {
@@ -246,6 +270,12 @@
             "value" : "Commentaires Pixfin"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feedback su Pixfin"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -300,6 +330,12 @@
             "value" : "Un bug ou une idée ? Nous lisons chaque message."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai trovato un problema o hai un’idea? Leggiamo ogni messaggio."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -352,6 +388,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Envoyer un commentaire"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia un feedback"
           }
         },
         "ja" : {

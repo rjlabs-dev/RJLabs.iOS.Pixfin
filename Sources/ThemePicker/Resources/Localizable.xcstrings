@@ -29,6 +29,12 @@
             "value" : "Des particules lumineuses éclairent le chemin vers les abysses."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Granelli luminosi rischiarano il cammino nell’abisso."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81,6 +87,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dérive bioluminescente"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deriva bioluminescente"
           }
         },
         "ja" : {
@@ -137,6 +149,12 @@
             "value" : "Descendez au-delà de la zone crépusculaire, vers les profondeurs."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scendi oltre la zona crepuscolare, verso le profondità."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -189,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descente abyssale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discesa abissale"
           }
         },
         "ja" : {
@@ -245,6 +269,12 @@
             "value" : "Une douce dérive au fil de l’eau à mesure que la barre se remplit."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una dolce deriva a valle mentre la barra si riempie."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -297,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dérive en eau douce"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deriva d’acqua dolce"
           }
         },
         "ja" : {
@@ -353,6 +389,12 @@
             "value" : "Une neige pâle tombe lentement dans le silence des profondeurs."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una neve pallida scende nelle profondità silenziose."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -405,6 +447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neige marine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neve marina"
           }
         },
         "ja" : {
@@ -461,6 +509,12 @@
             "value" : "Dérivez sur un récif où la lune argente l’eau."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scivola su una barriera corallina mentre la luna screzia d’argento l’acqua."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -513,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Récif au clair de lune"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barriera al chiaro di luna"
           }
         },
         "ja" : {
@@ -569,6 +629,12 @@
             "value" : "Des eaux calmes, du pollen à la dérive et une lumière tamisée."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acque calme, polline alla deriva e luce screziata."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -621,6 +687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étang paisible"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stagno tranquillo"
           }
         },
         "ja" : {
@@ -677,6 +749,12 @@
             "value" : "Une lumière chaude sur le récif à l’heure dorée."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luce calda sulla barriera nell’ora dorata."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -729,6 +807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Récif au couchant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barriera al tramonto"
           }
         },
         "ja" : {
@@ -785,6 +869,12 @@
             "value" : "Filez le long du récif en laissant un sillage de bulles."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Costeggia la barriera corallina lasciandoti dietro una scia di bolle."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -837,6 +927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nage sur le récif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuotata tra i coralli"
           }
         },
         "ja" : {
@@ -893,6 +989,12 @@
             "value" : "Continuer"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -945,6 +1047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "S’abonner pour débloquer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbonati per sbloccarla"
           }
         },
         "ja" : {
@@ -1001,6 +1109,12 @@
             "value" : "Choisissez la scène que votre créature va traverser."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli la scena che la tua creatura attraverserà."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1053,6 +1167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisir une scène"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una scena"
           }
         },
         "ja" : {
@@ -1109,6 +1229,12 @@
             "value" : "Démarrer l’aquarium"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea acquario"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1161,6 +1287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua"
           }
         },
         "ja" : {
@@ -1217,6 +1349,12 @@
             "value" : "Continuer"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1269,6 +1407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "S’abonner pour débloquer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbonati per sbloccarlo"
           }
         },
         "ja" : {
@@ -1325,6 +1469,12 @@
             "value" : "Nommez votre créature"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dai un nome alla tua creatura"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1377,6 +1527,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Donnez un nom à votre nouveau compagnon. Vous pourrez le changer à tout moment avant la fin de l’aquarium."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dai un nome al tuo nuovo compagno. Puoi cambiarne il nome quando vuoi, finché l’acquario non è completo."
           }
         },
         "ja" : {
@@ -1433,6 +1589,12 @@
             "value" : "Nommer la créature"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome della creatura"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1485,6 +1647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez la créature marine qui sera la vedette de votre aquarium."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli la creatura marina che sarà la protagonista del tuo acquario."
           }
         },
         "ja" : {
@@ -1541,6 +1709,12 @@
             "value" : "Choisir une créature"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una creatura"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1593,6 +1767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez un thème pour votre prochain aquarium. Vous pourrez en changer à chaque nouvel aquarium."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un tema per il tuo prossimo acquario. Puoi cambiarlo ogni volta che ne inizi uno nuovo."
           }
         },
         "ja" : {
@@ -1649,6 +1829,12 @@
             "value" : "Abysses"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abissi"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1701,6 +1887,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Curiosités bioluminescentes — baudroie, méduse, calmar géant et plus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stranezze bioluminescenti: rana pescatrice, medusa, calamaro gigante e altro"
           }
         },
         "ja" : {
@@ -1757,6 +1949,12 @@
             "value" : "Eau douce"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acqua dolce"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1809,6 +2007,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poissons de rivière paisibles — poisson rouge, betta, guppy"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tranquilli pesci di fiume: pesce rosso, betta, guppy"
           }
         },
         "ja" : {
@@ -1865,6 +2069,12 @@
             "value" : "Récif tropical"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barriera corallina"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1919,6 +2129,12 @@
             "value" : "Vie récifale éclatante — poisson-clown, poulpe, hippocampe et plus"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vita brillante della barriera: pesce pagliaccio, polpo, cavalluccio marino e altro"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1971,6 +2187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisir un thème"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un tema"
           }
         },
         "ja" : {

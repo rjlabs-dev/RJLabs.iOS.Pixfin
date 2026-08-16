@@ -29,6 +29,12 @@
             "value" : "Découvrez tous les poissons, poulpes, méduses et hippocampes de Pixfin."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scopri tutti i pesci, i polpi, le meduse e i cavallucci marini di Pixfin."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81,6 +87,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parcourir les espèces"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sfoglia tutte le specie"
           }
         },
         "ja" : {
@@ -137,6 +149,12 @@
             "value" : "Partager la collection"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi la collezione"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -189,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partager"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi"
           }
         },
         "ja" : {
@@ -245,6 +269,12 @@
             "value" : "%1$@ · %2$lld jours"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld giorni"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -297,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuez à marcher et à vous hydrater — votre première créature grandit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua a camminare e a bere acqua: la tua prima creatura sta già crescendo."
           }
         },
         "ja" : {
@@ -353,6 +389,12 @@
             "value" : "Votre récif vous attend"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua barriera corallina ti aspetta"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -405,6 +447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record · Jour %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picco · Giorno %lld"
           }
         },
         "ja" : {
@@ -461,6 +509,12 @@
             "value" : "Pas"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passi"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -513,6 +567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Détail de l’aquarium"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andamento dell’acquario"
           }
         },
         "ja" : {
@@ -569,6 +629,12 @@
             "value" : "Eau"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acqua"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -621,6 +687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Partager"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi"
           }
         },
         "ja" : {
@@ -677,6 +749,12 @@
             "value" : "%1$@ · Stade %2$lld sur %3$lld"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Fase %2$lld di %3$lld"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -729,6 +807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stade de croissance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fase di crescita"
           }
         },
         "ja" : {
@@ -785,6 +869,12 @@
             "value" : "Jours"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -837,6 +927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passi"
           }
         },
         "ja" : {
@@ -893,6 +989,12 @@
             "value" : "Verres d’eau"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bicchieri d’acqua"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -945,6 +1047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Touchez pour conserver toute votre collection."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca per conservare tutta la collezione."
           }
         },
         "ja" : {
@@ -1001,6 +1109,12 @@
             "value" : "S’abonner pour conserver"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbonati per conservarle"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1053,6 +1167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Créatures élevées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creature allevate"
           }
         },
         "ja" : {
@@ -1109,6 +1229,12 @@
             "value" : "Jours actifs"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni attivi"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1161,6 +1287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passi"
           }
         },
         "ja" : {
@@ -1217,6 +1349,12 @@
             "value" : "Verres d’eau"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bicchieri d’acqua"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1269,6 +1407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Galerie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galleria"
           }
         },
         "ja" : {

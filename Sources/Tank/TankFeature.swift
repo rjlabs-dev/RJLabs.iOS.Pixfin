@@ -1843,6 +1843,7 @@ struct CompletedTankScreenContent<Scene: View>: View {
                 // snapshot / Reduce-Transparency fallback.
                 .sceneOverlayForegroundStyle()
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 // Doubles as the completed screen's XCUITest root anchor — a
                 // single Text leaf, so the id lands on it alone (can't leak onto

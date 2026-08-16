@@ -29,6 +29,12 @@
             "value" : "Continuer"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81,6 +87,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fine"
           }
         },
         "ja" : {
@@ -137,6 +149,12 @@
             "value" : "Suivant"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avanti"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -189,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus tard"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ora"
           }
         },
         "ja" : {
@@ -245,6 +269,12 @@
             "value" : "Buvez de l’eau et elle grandit ; marchez et elle explore. Une véritable créature marine — poisson, poulpe, méduse ou hippocampe — qui s’épanouit quand vous prenez soin de vous."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevi acqua e crescerà; cammina ed esplorerà. Una vera creatura marina, che sia un pesce, un polpo, una medusa o un cavalluccio marino, che sta bene quando ti prendi cura di te."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -297,6 +327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un poisson qui grandit avec vous"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un pesce che cresce con te"
           }
         },
         "ja" : {
@@ -353,6 +389,12 @@
             "value" : "Touchez une créature marine pour découvrir son espèce et le monde où elle vit."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca una creatura marina per scoprire la sua specie e il mondo in cui vive."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -405,6 +447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vraies espèces, vraies histoires"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Specie vere, storie vere"
           }
         },
         "ja" : {
@@ -461,6 +509,12 @@
             "value" : "Impossible de se connecter à Apple Santé. Vous pourrez autoriser l’accès plus tard dans l’app Santé."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile collegarsi a Salute. Puoi autorizzare l’accesso più tardi nell’app Salute."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -515,6 +569,12 @@
             "value" : "Impossible d’activer les notifications. Vous pourrez les activer plus tard dans les Réglages."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile attivare le notifiche. Puoi attivarle più tardi in Impostazioni."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -564,6 +624,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
@@ -623,6 +689,12 @@
             "value" : "Une erreur est survenue"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualcosa è andato storto"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -675,6 +747,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Santé est déjà connecté"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salute è già collegata"
           }
         },
         "ja" : {
@@ -731,6 +809,12 @@
             "value" : "L’accès à Apple Santé est désactivé. Ouvrez Santé, puis autorisez l’accès dans Profil > Apps > Pixfin."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accesso a Salute è disattivato. Apri Salute e autorizza l’accesso in Profilo > App > Pixfin."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -783,6 +867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir Santé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Salute"
           }
         },
         "ja" : {
@@ -839,6 +929,12 @@
             "value" : "Nous lirons vos pas depuis Apple Santé et y enregistrerons votre consommation d’eau. Chaque verre enregistre 250 ml (environ une tasse). Ces données ne sont jamais partagées."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggeremo i tuoi passi da Salute, dove registreremo anche il tuo consumo d’acqua. Ogni bicchiere che registri vale 250 ml. Non condividiamo mai questi dati."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -891,6 +987,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecter Santé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collega Salute"
           }
         },
         "ja" : {
@@ -947,6 +1049,12 @@
             "value" : "Autoriser"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -999,6 +1107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les notifications sont désactivées. Activez-les dans les Réglages pour être prévenu à chaque éclosion."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le notifiche sono disattivate. Attivale in Impostazioni per ricevere un avviso quando qualcosa sboccia."
           }
         },
         "ja" : {
@@ -1055,6 +1169,12 @@
             "value" : "Les notifications sont déjà activées"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le notifiche sono già attive"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1107,6 +1227,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvrir les Réglages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Impostazioni"
           }
         },
         "ja" : {
@@ -1163,6 +1289,12 @@
             "value" : "Soyez prévenu quand votre aquarium s’épanouit."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricevi un avviso quando qualcosa sboccia nel tuo acquario."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1215,6 +1347,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restez informé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resta aggiornato"
           }
         },
         "ja" : {
@@ -1271,6 +1409,12 @@
             "value" : "Regardez votre aquarium prendre vie dans le widget de votre écran d’accueil."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda il tuo acquario prendere vita nel widget della schermata Home."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1323,6 +1467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Directement sur votre écran d’accueil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proprio sulla schermata Home"
           }
         },
         "ja" : {

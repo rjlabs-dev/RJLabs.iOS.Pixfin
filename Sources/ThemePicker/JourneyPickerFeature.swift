@@ -278,6 +278,7 @@ private struct JourneyCell: View {
                     Text(LocalizedStringKey(journey.displayNameKey), bundle: .module)
                         .font(.headline)
                         .sceneOverlayForegroundStyle()
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(LocalizedStringKey(journey.descriptionKey), bundle: .module)
                         .font(.subheadline)
                         .sceneOverlayForegroundStyle(secondary: true)

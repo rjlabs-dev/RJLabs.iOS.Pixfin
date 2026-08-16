@@ -25,6 +25,7 @@ struct GalleryEmptyStateView: View {
                 .font(.title3.weight(.semibold))
                 .sceneOverlayForegroundStyle()
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             Text("Gallery.EmptyState.Subtitle", bundle: .module)
                 .font(.body)

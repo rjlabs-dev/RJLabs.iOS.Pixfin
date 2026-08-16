@@ -30,6 +30,12 @@
             "value" : "OK"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -82,6 +88,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adulte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adulto"
           }
         },
         "ja" : {
@@ -138,6 +150,12 @@
             "value" : "Anguillette"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anguilletta"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -190,6 +208,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Éphyra"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efira"
           }
         },
         "ja" : {
@@ -246,6 +270,12 @@
             "value" : "Alevin"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avannotto"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -298,6 +328,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Civelle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cieca"
           }
         },
         "ja" : {
@@ -354,6 +390,12 @@
             "value" : "Alevin vésiculé"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appena schiuso"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -406,6 +448,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Juvénile"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giovanile"
           }
         },
         "ja" : {
@@ -462,6 +510,12 @@
             "value" : "Larve"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larva"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -514,6 +568,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leptocéphale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leptocefalo"
           }
         },
         "ja" : {
@@ -570,6 +630,12 @@
             "value" : "Mature"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maturo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -622,6 +688,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Méduse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medusa"
           }
         },
         "ja" : {
@@ -678,6 +750,12 @@
             "value" : "Nouveau-né"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neonato"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -730,6 +808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paralarve"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paralarva"
           }
         },
         "ja" : {
@@ -786,6 +870,12 @@
             "value" : "Polype"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polipo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -838,6 +928,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Strobile"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strobila"
           }
         },
         "ja" : {
@@ -894,6 +990,12 @@
             "value" : "Subadulte"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subadulto"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -946,6 +1048,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Méduse subadulte"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medusa subadulta"
           }
         },
         "ja" : {
@@ -1002,6 +1110,12 @@
             "value" : "Larve vésiculée"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larva vitellina"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1054,6 +1168,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jeune méduse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medusa giovane"
           }
         },
         "ja" : {
@@ -1110,6 +1230,12 @@
             "value" : "Plongez vers les abysses à mesure que votre aquarium mûrit."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scendi verso l’abisso mentre il tuo acquario matura."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1162,6 +1288,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descente abyssale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discesa abissale"
           }
         },
         "ja" : {
@@ -1218,6 +1350,12 @@
             "value" : "Un étang paisible, au fil de votre journée."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uno stagno tranquillo che accompagna la tua giornata."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1270,6 +1408,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dérive en eau douce"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deriva d’acqua dolce"
           }
         },
         "ja" : {
@@ -1326,6 +1470,12 @@
             "value" : "Glissez au-dessus d’un récif baigné de soleil."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scivola su una barriera corallina scaldata dal sole."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1378,6 +1528,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nage sur le récif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuotata tra i coralli"
           }
         },
         "ja" : {
@@ -1434,6 +1590,12 @@
             "value" : "Chargement de la page"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caricamento della pagina"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1486,6 +1648,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Politique de confidentialité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informativa sulla privacy"
           }
         },
         "ja" : {
@@ -1542,6 +1710,12 @@
             "value" : "Conditions d’utilisation"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termini di servizio"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1596,6 +1770,12 @@
             "value" : "%@ a fini de grandir 🐠 #Pixfin"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ha finito di crescere 🐠 #Pixfin"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1648,6 +1828,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jour %1$lld avec %2$@ 🐠 #Pixfin"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorno %1$lld con %2$@ 🐠 #Pixfin"
           }
         },
         "ja" : {
@@ -1716,6 +1902,24 @@
             "value" : "%lld créatures élevées dans Pixfin 🐠 #Pixfin"
           }
         },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld creatura allevata in Pixfin 🐠 #Pixfin"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld creature allevate in Pixfin 🐠 #Pixfin"
+                }
+              }
+            }
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1768,6 +1972,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ma semaine dans Pixfin 🐠 #Pixfin"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mia settimana in Pixfin 🐠 #Pixfin"
           }
         },
         "ja" : {
@@ -1824,6 +2034,12 @@
             "value" : "Adulte"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piena maturità"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1876,6 +2092,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jour %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorno %lld"
           }
         },
         "ja" : {
@@ -1932,6 +2154,12 @@
             "value" : "Aujourd’hui"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggi"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1984,6 +2212,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Créatures élevées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creature allevate"
           }
         },
         "ja" : {
@@ -2040,6 +2274,12 @@
             "value" : "Jours"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2092,6 +2332,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passi"
           }
         },
         "ja" : {
@@ -2148,6 +2394,12 @@
             "value" : "Eau"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acqua"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2202,6 +2454,12 @@
             "value" : "Depuis le début"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record di sempre"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2251,6 +2509,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@"
+          }
+        },
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ – %2$@"
@@ -2310,6 +2574,12 @@
             "value" : "Scalaire"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scalare"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2364,6 +2634,12 @@
             "value" : "Baudroie abyssale"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rana pescatrice"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2413,6 +2689,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betta"
+          }
+        },
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Betta"
@@ -2472,6 +2754,12 @@
             "value" : "Chirurgien bleu"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesce chirurgo blu"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2524,6 +2812,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poisson-clown"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesce pagliaccio"
           }
         },
         "ja" : {
@@ -2580,6 +2874,12 @@
             "value" : "Calmar géant"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calamaro gigante"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2632,6 +2932,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poisson rouge"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesce rosso"
           }
         },
         "ja" : {
@@ -2688,6 +2994,12 @@
             "value" : "Grandgousier pélican"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesce pellicano"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2737,6 +3049,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guppy"
+          }
+        },
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guppy"
@@ -2796,6 +3114,12 @@
             "value" : "Méduse lune"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medusa quadrifoglio"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2848,6 +3172,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poulpe"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polpo"
           }
         },
         "ja" : {
@@ -2904,6 +3234,12 @@
             "value" : "Hippocampe"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cavalluccio marino"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2958,6 +3294,12 @@
             "value" : "Murène flocon de neige"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Murena fiocco di neve"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3010,6 +3352,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poisson-vipère"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesce vipera"
           }
         },
         "ja" : {

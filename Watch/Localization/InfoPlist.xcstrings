@@ -29,6 +29,12 @@
             "value" : "Pixfin"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -78,6 +84,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin"
+          }
+        },
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin"
@@ -137,6 +149,12 @@
             "value" : "Pixfin lit votre nombre de pas quotidien pour faire grandir votre aquarium."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin legge il tuo conteggio giornaliero dei passi per far crescere il tuo acquario."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -189,6 +207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin enregistre votre consommation d’eau dans Apple Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin salva il tuo consumo d’acqua nell’app Salute."
           }
         },
         "ja" : {

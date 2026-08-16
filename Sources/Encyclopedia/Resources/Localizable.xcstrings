@@ -30,6 +30,12 @@
             "value" : "En danger critique"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In pericolo critico"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -82,6 +88,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Données insuffisantes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dati insufficienti"
           }
         },
         "ja" : {
@@ -138,6 +150,12 @@
             "value" : "En danger"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In pericolo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -190,6 +208,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Préoccupation mineure"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rischio minimo"
           }
         },
         "ja" : {
@@ -246,6 +270,12 @@
             "value" : "Quasi menacé"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quasi minacciata"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -300,6 +330,12 @@
             "value" : "Vulnérable"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vulnerabile"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -351,6 +387,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comportement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comportamento"
           }
         },
         "ja" : {
@@ -407,6 +449,12 @@
             "value" : "Le saviez-vous ?"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo sapevi?"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -460,6 +508,12 @@
             "value" : "Régime alimentaire"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alimentazione"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -508,6 +562,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitat"
+          }
+        },
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Habitat"
@@ -566,6 +626,12 @@
             "value" : "Longévité"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longevità"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -619,6 +685,12 @@
             "value" : "Répartition"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distribuzione"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -670,6 +742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taille"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimensioni"
           }
         },
         "ja" : {
@@ -726,6 +804,12 @@
             "value" : "Stades de vie"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasi della vita"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -778,6 +862,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Baudroies, grandgousiers, méduses et le légendaire calmar géant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rane pescatrici, pesci pellicano, meduse e il leggendario calamaro gigante."
           }
         },
         "ja" : {
@@ -834,6 +924,12 @@
             "value" : "S’abonner pour explorer les Abysses"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbonati per esplorare gli Abissi"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -886,6 +982,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poissons-clowns, chirurgiens bleus, hippocampes, poulpes et bien d’autres."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesci pagliaccio, pesci chirurgo blu, cavallucci marini, polpi e molto altro."
           }
         },
         "ja" : {
@@ -942,6 +1044,12 @@
             "value" : "S’abonner pour explorer le Récif tropical"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbonati per esplorare la Barriera corallina"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -994,6 +1102,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abysses"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abissi"
           }
         },
         "ja" : {
@@ -1050,6 +1164,12 @@
             "value" : "Eau douce"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acqua dolce"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1102,6 +1222,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Récif tropical"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barriera corallina"
           }
         },
         "ja" : {
@@ -1179,6 +1305,12 @@
             "value" : "Calme et majestueux, mais les couples deviennent territoriaux quand ils gardent leurs œufs."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calmo e maestoso, ma le coppie diventano territoriali quando sorvegliano le uova."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1231,6 +1363,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le scalaire d’eau douce appartient au genre Pterophyllum et, malgré son nom anglais, est un véritable cichlidé plutôt qu’un parent des poissons-anges marins. Son corps haut en forme de disque et ses longues nageoires dorsale et anale lui donnent cette silhouette élégante, en cerf-volant, qui en fait un favori des aquariums depuis plus d’un siècle.\n\nDes décennies de sélection ont produit de nombreuses souches domestiques — argentée, marbrée, koï et les formes « voile » à longues nageoires, entre autres. Les scalaires sont intelligents et deviennent assez familiers pour reconnaître l’heure du repas, mais ce sont aussi des cichlidés semi-agressifs qui défendent leur territoire et avalent les colocataires assez petits pour tenir dans leur bouche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo scalare d’acqua dolce appartiene al genere Pterophyllum e, nonostante il nome inglese «angelfish», è un vero ciclide e non un parente dei pesci angelo marini. Il corpo alto e discoidale e le lunghe pinne dorsale e anale gli danno quella silhouette elegante, simile a un aquilone, che ne ha fatto un beniamino degli acquari da oltre un secolo.\n\nDecenni di selezione hanno prodotto molte varietà domestiche: argentata, marmorizzata, koi e le forme a pinne lunghe dette «velo», tra le altre. Gli scalari sono intelligenti e arrivano a riconoscere l’ora del pasto, ma sono anche ciclidi semiaggressivi che difendono il territorio e mangiano i compagni di vasca abbastanza piccoli da stare loro in bocca."
           }
         },
         "ja" : {
@@ -1286,6 +1424,12 @@
             "value" : "Omnivore chasseur à l’affût ; consomme insectes, larves, petits poissons et crustacés."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onnivoro che caccia all’agguato; mangia insetti, larve, pesciolini e crostacei."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1337,6 +1481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leur corps aplati leur permet de se faufiler entre les racines immergées des forêts inondées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il corpo appiattito gli permette di infilarsi tra le radici sommerse delle foreste allagate."
           }
         },
         "ja" : {
@@ -1392,6 +1542,12 @@
             "value" : "Originaire des eaux lentes des bassins de l’Amazone, de l’Orénoque et de l’Essequibo, en Amérique du Sud."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È originario delle acque lente dei bacini del Rio delle Amazzoni, dell’Orinoco e dell’Essequibo, in Sudamerica."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1443,6 +1599,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les couples formés exécutent d’élaborées parades nuptiales et élèvent leurs alevins à deux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le coppie affiatate eseguono elaborate danze di corteggiamento e crescono i piccoli insieme."
           }
         },
         "ja" : {
@@ -1498,6 +1660,12 @@
             "value" : "Rivières d’eaux noires chaudes, lentes et végétalisées, et forêts inondées parsemées de bois immergé."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiumi caldi e lenti dalle acque nere, ricchi di vegetazione, e foreste allagate con legni sommersi."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1549,6 +1717,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "8 à 10 ans"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8-10 anni"
           }
         },
         "ja" : {
@@ -1604,6 +1778,12 @@
             "value" : "Scalaire"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scalare"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1655,6 +1835,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bassin amazonien"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bacino amazzonico"
           }
         },
         "ja" : {
@@ -1710,6 +1896,12 @@
             "value" : "Jusqu’à 15 cm"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fino a 15 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1761,6 +1953,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reste presque immobile pour économiser son énergie et attire ses proies avec son leurre lumineux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resta quasi immobile per risparmiare energia e attira le prede con la sua esca luminosa."
           }
         },
         "ja" : {
@@ -1817,6 +2015,12 @@
             "value" : "Les baudroies abyssales forment un groupe de plus de deux cents espèces, presque toutes définies par le leurre de la femelle — un rayon de nageoire modifié terminé par un bulbe lumineux, suspendu devant une gueule caverneuse hérissée de dents. La silhouette familière, globuleuse et sombre, du « monstre » est celle de la femelle ; elle peut être bien des fois plus grande que le mâle.\n\nLa nourriture est rare dans les profondeurs obscures, aussi la baudroie est-elle faite pour attendre plutôt que pour poursuivre. La femelle reste quasiment immobile, économisant son énergie, et son estomac extensible et ses mâchoires articulées lui permettent d’avaler une proie presque aussi grosse qu’elle lors des rares occasions où l’une d’elles passe à sa portée."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le rane pescatrici abissali sono un gruppo di oltre duecento specie, quasi tutte definite dall’esca della femmina: un raggio della pinna modificato, con in punta un bulbo luminoso, che pende davanti a una bocca cavernosa irta di denti. La classica sagoma da «mostro», globosa e di pelle scura, è quella della femmina, che può essere molte volte più grande del maschio.\n\nIl cibo scarseggia nelle profondità senza luce, così la rana pescatrice è fatta per aspettare più che per inseguire. La femmina resta quasi immobile, risparmiando energia, e lo stomaco elastico e le mascelle snodate le permettono di inghiottire prede grandi quasi quanto lei nelle rare occasioni in cui una capita a tiro."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1868,6 +2072,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carnivore à l’affût ; avale poissons et crustacés presque aussi gros qu’elle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnivora che caccia all’agguato; inghiotte pesci e crostacei grandi quasi quanto lei."
           }
         },
         "ja" : {
@@ -1923,6 +2133,12 @@
             "value" : "Leur leurre bioluminescent est alimenté par des bactéries symbiotiques vivant à l’intérieur du bulbe charnu."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La sua esca bioluminescente è alimentata da batteri simbionti che vivono dentro il bulbo carnoso."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1974,6 +2190,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elles vivent à des milliers de mètres sous la surface, là où la lumière du soleil ne parvient jamais."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vive a migliaia di metri sotto la superficie, dove la luce del sole non arriva mai."
           }
         },
         "ja" : {
@@ -2029,6 +2251,12 @@
             "value" : "Chez certaines espèces, le minuscule mâle fusionne définitivement avec la femelle et partage sa circulation sanguine à vie."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In alcune specie il minuscolo maschio si fonde per sempre con la femmina e ne condivide il sangue per tutta la vita."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2080,6 +2308,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les zones bathyale et abyssale, souvent bien au-delà de 1 000 m, là où aucune lumière ne parvient."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le zone batiale e abissale, spesso ben oltre i 1.000 m, dove non arriva la luce."
           }
         },
         "ja" : {
@@ -2135,6 +2369,12 @@
             "value" : "Inconnue"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sconosciuta"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2186,6 +2426,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Baudroie abyssale"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rana pescatrice"
           }
         },
         "ja" : {
@@ -2241,6 +2487,12 @@
             "value" : "Océan profond"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oceano profondo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2294,6 +2546,12 @@
             "value" : "Femelles jusqu’à ~20 cm"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Femmine fino a ~20 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2345,6 +2603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solitaire et territorial ; les mâles défendent leur coin et se dressent face au moindre rival."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solitario e territoriale; i maschi difendono il loro angolo e aprono gli opercoli davanti a qualsiasi rivale."
           }
         },
         "ja" : {
@@ -2401,6 +2665,12 @@
             "value" : "Scientifiquement connu sous le nom de Betta splendens, le combattant du Siam est prisé pour les nageoires flottantes du mâle et ses couleurs saturées, du rouge au bleu en passant par le turquoise et le cuivre métallisé. Les mâles sont farouchement territoriaux — deux d’entre eux déploient leurs opercules et s’affrontent à vue — ce qui a valu à ce poisson son nom commun et une longue histoire dans les traditions de combats de poissons d’Asie du Sud-Est.\n\nDes générations de sélection ont produit toute une gamme de formes de nageoire caudale, du large halfmoon au crowntail hérissé en passant par le voile traînant. Les mâles construisent des « nids de bulles » flottants faits de poches d’air enrobées de salive pour y déposer leurs œufs, et la plupart des bettas maintenus en aquarium vivent de deux à quatre ans."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noto scientificamente come Betta splendens, il pesce combattente del Siam è apprezzato per le ampie pinne del maschio e per i colori saturi, che spaziano dal rosso al blu, al turchese e al rame metallico. I maschi sono intensamente territoriali (due di loro aprono gli opercoli e si affrontano a vista) ed è da qui che vengono sia il nome comune sia una lunga tradizione di combattimenti di pesci nel Sud-est asiatico.\n\nGenerazioni di selezione hanno prodotto un’intera gamma di code, dall’ampia halfmoon alla crowntail spinosa fino alla coda a velo. I maschi costruiscono «nidi di bolle» galleggianti, fatti di sacche d’aria rivestite di saliva, per accogliere le uova, e la maggior parte dei betta d’acquario vive dai due ai quattro anni."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2452,6 +2722,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carnivore ; se nourrit d’insectes, de larves et de petits invertébrés à la surface."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnivoro; si nutre di insetti, larve e piccoli invertebrati in superficie."
           }
         },
         "ja" : {
@@ -2507,6 +2783,12 @@
             "value" : "Les bettas peuvent avaler de l’air au-dessus de la surface grâce à leur labyrinthe — bien pratique dans les rizières pauvres en oxygène."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I betta riescono a inghiottire aria dalla superficie grazie all’organo labirintico: molto utile nelle risaie povere di ossigeno."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2558,6 +2840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À l’état sauvage, ils vivent dans les ruisseaux peu profonds, les fossés et les plaines inondables de Thaïlande, du Cambodge et du Vietnam."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In natura vivono in ruscelli poco profondi, fossi e pianure alluvionali di Thailandia, Cambogia e Vietnam."
           }
         },
         "ja" : {
@@ -2613,6 +2901,12 @@
             "value" : "Les bettas sauvages sont vulnérables à cause de la perte de leur habitat ; les variétés colorées vendues en animalerie en sont les descendants sélectionnés."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I betta selvatici sono vulnerabili per la perdita dell’habitat; le varietà colorate che si vedono in negozio ne sono i discendenti selezionati."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2664,6 +2958,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eaux douces chaudes, peu profondes et stagnantes — rizières, plaines inondables et fossés lents."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acque dolci calde, poco profonde e ferme: risaie, pianure alluvionali e fossi lenti."
           }
         },
         "ja" : {
@@ -2719,6 +3019,12 @@
             "value" : "2 à 4 ans"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2-4 anni"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2770,6 +3076,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Combattant du Siam"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesce combattente del Siam"
           }
         },
         "ja" : {
@@ -2825,6 +3137,12 @@
             "value" : "Asie du Sud-Est"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sud-est asiatico"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2878,6 +3196,12 @@
             "value" : "6 à 8 cm"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6-8 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2929,6 +3253,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parcourt le récif en bancs lâches et se réfugie dans les anfractuosités à la moindre alerte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percorre la barriera in banchi radi e si rifugia nelle fessure al minimo allarme."
           }
         },
         "ja" : {
@@ -2985,6 +3315,12 @@
             "value" : "Paracanthurus hepatus — appelé aussi chirurgien bleu à queue jaune ou chirurgien hippocampe — se reconnaît immédiatement à son corps d’un bleu royal profond, à sa marque noire caractéristique en forme de palette et à sa queue jaune vif. Sa notoriété a explosé depuis que le personnage de Dory a fait connaître l’espèce au grand public.\n\nHerbivore du récif, il joue un rôle écologique important en limitant les algues à croissance rapide pour que le récif ne soit pas étouffé. Le chirurgien bleu est notoirement difficile à reproduire en captivité, si bien que la plupart des individus d’aquarium sont encore prélevés dans la nature — une pression qui a poussé aquariophiles et scientifiques à développer les premières souches nées en captivité."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paracanthurus hepatus, chiamato anche chirurgo reale o chirurgo tavolozza, si riconosce all’istante per il corpo di un blu reale intenso, la marcata macchia nera a forma di tavolozza e la coda giallo brillante. La sua fama è cresciuta enormemente da quando il personaggio di Dory ha fatto conoscere la specie al grande pubblico.\n\nDa erbivoro della barriera svolge un ruolo ecologico importante: tiene a bada le alghe a crescita rapida perché la barriera non venga soffocata. Il pesce chirurgo blu è notoriamente difficile da riprodurre in cattività, così la maggior parte degli esemplari d’acquario viene ancora prelevata in natura: una pressione che ha spinto appassionati e scienziati a sviluppare i primi soggetti nati in cattività."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3036,6 +3372,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Surtout herbivore, il broute les algues du récif ; consomme aussi le plancton à la dérive."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soprattutto erbivoro: bruca le alghe della barriera e mangia anche il plancton alla deriva."
           }
         },
         "ja" : {
@@ -3091,6 +3433,12 @@
             "value" : "Une épine rétractile près de la queue peut se déployer comme un cran d’arrêt pour se défendre."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una spina retrattile vicino alla coda può scattare fuori come un coltello a serramanico per difendersi."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3142,6 +3490,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ils parcourent en bancs les récifs tropicaux, de l’Afrique de l’Est aux Samoa, en broutant les algues."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percorrono in banchi le barriere tropicali, dall’Africa orientale alle Samoa, brucando alghe."
           }
         },
         "ja" : {
@@ -3197,6 +3551,12 @@
             "value" : "Les juvéniles sont jaune vif avec des touches de bleu ; la fameuse robe entièrement bleue n’apparaît qu’à l’âge adulte."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I giovani sono giallo vivo con tocchi di blu; il famoso blu pieno compare solo negli adulti."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3248,6 +3608,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Récifs externes clairs et balayés par les courants, souvent en pleine eau au-dessus du récif."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barriere esterne limpide e battute dalla corrente, spesso in acqua libera sopra la barriera."
           }
         },
         "ja" : {
@@ -3303,6 +3669,12 @@
             "value" : "Jusqu’à 20 ans"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fino a 20 anni"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3354,6 +3726,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chirurgien bleu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesce chirurgo blu"
           }
         },
         "ja" : {
@@ -3409,6 +3787,12 @@
             "value" : "Indo-Pacifique"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indo-Pacifico"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3462,6 +3846,12 @@
             "value" : "25 à 30 cm"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25-30 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3513,6 +3903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vit selon une petite hiérarchie au sein d’une même anémone et s’en éloigne rarement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vive in una piccola gerarchia dentro un solo anemone e se ne allontana di rado."
           }
         },
         "ja" : {
@@ -3569,6 +3965,12 @@
             "value" : "Les poissons-clowns — aussi appelés poissons-anémones — forment un groupe d’une trentaine de petits poissons de récif aux motifs marqués, le plus connu étant l’ocellaris orange et blanc popularisé par le cinéma. Robustes et peu enclins à s’éloigner, ce sont parmi les poissons marins d’aquarium les plus reconnaissables et les plus accessibles aux débutants.\n\nLeur célèbre association avec les anémones est un véritable mutualisme : les tentacules urticants de l’anémone abritent le poisson-clown des prédateurs, tandis que celui-ci chasse les poissons mangeurs d’anémones, la débarrasse de ses parasites et lui laisse des restes de nourriture qu’elle peut absorber. Un poisson-clown s’éloigne rarement de plus d’un mètre de l’anémone où il habite."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I pesci pagliaccio, detti anche pesci degli anemoni, sono un gruppo di una trentina di specie di piccoli pesci di barriera dai colori marcati; il più noto è l’ocellaris arancione e bianco reso celebre dal cinema. Robusti e poco inclini ad allontanarsi, sono tra i pesci marini d’acquario più riconoscibili e adatti ai principianti.\n\nLa loro famosa alleanza con gli anemoni è un vero mutualismo: i tentacoli urticanti dell’anemone riparano il pesce pagliaccio dai predatori, mentre lui scaccia i pesci che mangiano gli anemoni, lo ripulisce dai parassiti e lascia cadere avanzi di cibo che l’ospite può assorbire. Un pesce pagliaccio si allontana raramente più di un metro dall’anemone che è la sua casa."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3620,6 +4022,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omnivore ; broute algues, plancton et petits crustacés à proximité de son anémone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onnivoro; bruca le alghe e si nutre di plancton e piccoli crostacei vicino al suo anemone."
           }
         },
         "ja" : {
@@ -3675,6 +4083,12 @@
             "value" : "Les poissons-clowns sont insensibles aux piqûres de l’anémone grâce à une couche de mucus protecteur sur leur peau."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il pesce pagliaccio è immune alle punture dell’anemone grazie a uno strato di muco protettivo sulla pelle."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3726,6 +4140,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les poissons-clowns naissent mâles ; le poisson dominant d’un groupe peut changer de sexe et devenir femelle au besoin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti i pesci pagliaccio nascono maschi; l’esemplare dominante del gruppo può cambiare sesso e diventare femmina se serve."
           }
         },
         "ja" : {
@@ -3781,6 +4201,12 @@
             "value" : "Ils vivent en couples ou en petits groupes dans une seule anémone, qu’ils défendent farouchement contre les intrus."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vivono in coppia o in piccoli gruppi dentro un unico anemone, che difendono con ferocia dagli intrusi."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3832,6 +4258,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Récifs et lagons tropicaux chauds et peu profonds, toujours liés à une anémone hôte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barriere e lagune tropicali calde e poco profonde; vive sempre legato a un anemone ospite."
           }
         },
         "ja" : {
@@ -3887,6 +4319,12 @@
             "value" : "6 à 10 ans"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6-10 anni"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3938,6 +4376,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poisson-clown"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesce pagliaccio"
           }
         },
         "ja" : {
@@ -3993,6 +4437,12 @@
             "value" : "Indo-Pacifique"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indo-Pacifico"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4046,6 +4496,12 @@
             "value" : "8 à 11 cm"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8-11 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4097,6 +4553,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prédateur solitaire des grands fonds, très rarement observé vivant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un predatore solitario di acque profonde che molto raramente si vede vivo."
           }
         },
         "ja" : {
@@ -4153,6 +4615,12 @@
             "value" : "Architeuthis dux, le calmar géant, est l’un des plus grands invertébrés jamais connus, avec des longueurs totales rapportées allant jusqu’à douze ou treize mètres — même si l’essentiel tient à ses deux longs tentacules de capture. En plus de ceux-ci, il possède huit bras plus courts, tous garnis de ventouses cerclées d’un anneau denté acéré.\n\nPendant des siècles, on ne le connaissait que par des carcasses échouées ou remontées dans les filets, ce qui a nourri les vieilles légendes du kraken. Un calmar géant vivant n’a été photographié dans son milieu qu’en 2004, et filmé que des années plus tard — une bonne mesure du peu que l’humanité a réellement vu des grands fonds."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Architeuthis dux, il calamaro gigante, è uno dei più grandi invertebrati mai conosciuti, con lunghezze totali riportate fino a dodici o tredici metri, anche se buona parte è data dai due lunghi tentacoli di caccia. Oltre a quelli ha otto braccia più corte, tutte rivestite di ventose bordate da anelli affilati simili a denti.\n\nPer secoli lo si conobbe solo dalle carcasse spiaggiate o tirate su nelle reti, il che alimentò le antiche leggende del kraken. Un calamaro gigante vivo fu fotografato nelle sue profondità naturali solo nel 2004, e filmato lì solo anni dopo: la misura di quanto poco l’essere umano abbia davvero visto dell’oceano profondo."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4204,6 +4672,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chasse poissons abyssaux et autres calmars, qu’il saisit avec ses deux longs tentacules."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caccia pesci abissali e altri calamari, afferrandoli con i due lunghi tentacoli."
           }
         },
         "ja" : {
@@ -4259,6 +4733,12 @@
             "value" : "Ses yeux sont les plus grands du règne animal — de la taille d’une assiette — pour capter la moindre lueur en profondeur."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I suoi occhi sono i più grandi del regno animale, grandi come piatti da tavola, per cogliere la luce fioca delle profondità."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4310,6 +4790,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il vit dans les grands fonds du monde entier et n’est qu’exceptionnellement observé vivant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vive nell’oceano profondo in tutto il mondo e solo di rado è stato visto vivo."
           }
         },
         "ja" : {
@@ -4365,6 +4851,12 @@
             "value" : "Les cachalots les chassent en profondeur, et beaucoup portent des cicatrices circulaires laissées par les ventouses."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I capodogli lo cacciano nelle profondità, e molti portano cicatrici circolari lasciate dalle ventose del calamaro."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4416,6 +4908,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La haute mer profonde, surtout entre 300 et 1 000 m le long des talus continentaux."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’oceano aperto profondo, per lo più tra i 300 e i 1.000 m lungo le scarpate continentali."
           }
         },
         "ja" : {
@@ -4471,6 +4969,12 @@
             "value" : "Environ 5 ans"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circa 5 anni"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4522,6 +5026,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calmar géant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calamaro gigante"
           }
         },
         "ja" : {
@@ -4577,6 +5087,12 @@
             "value" : "Océan profond"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oceano profondo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4630,6 +5146,12 @@
             "value" : "Jusqu’à ~13 m"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fino a ~13 m"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4681,6 +5203,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paisible et sociable ; fouille le fond et se porte mieux en groupe."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pacifico e socievole; cerca cibo sul fondo e sta meglio in gruppo."
           }
         },
         "ja" : {
@@ -4737,6 +5265,12 @@
             "value" : "Le poisson rouge est l’un des plus anciens poissons domestiqués, sélectionné en Chine depuis bien plus de mille ans à partir d’une carpe sauvage terne. Des siècles d’élevage ont produit des dizaines de formes ornementales — du poisson rouge commun et de la comète, tout en longueur, aux variétés fantaisie comme le queue-de-voile, l’oranda ou le bulle-d’eau, chacune avec ses nageoires, sa silhouette et ses couleurs exagérées.\n\nIls sont remarquablement robustes et vivent longtemps : un poisson rouge bien entretenu peut atteindre 10 à 15 ans, et les poissons de bassin vivent parfois des décennies et dépassent 30 centimètres. Malgré leur réputation de poissons de bocal, ce sont des animaux actifs et sociables qui s’épanouissent dans une eau spacieuse et bien filtrée, et qui produisent une quantité surprenante de déchets pour leur taille."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il pesce rosso è uno dei pesci addomesticati più antichi: in Cina viene selezionato da ben oltre mille anni a partire da una carpa selvatica dai colori spenti. Secoli di selezione hanno prodotto decine di forme ornamentali: dal pesce rosso comune e dal cometa, affusolati, alle varietà di fantasia come il coda a ventaglio, l’oranda e l’occhio a bolla, ognuna con pinne, forma del corpo e colorazione tutte sue, portate all’eccesso.\n\nSono straordinariamente robusti e longevi: un pesce rosso ben tenuto può arrivare a 10 o 15 anni, e quelli da laghetto a volte vivono decenni e superano i 30 centimetri. Nonostante la fama di pesci «da boccia», sono animali attivi e socievoli che stanno bene in acque ampie e ben filtrate, e producono una quantità sorprendente di rifiuti organici per la loro taglia."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4788,6 +5322,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Brouteur omnivore ; mange plantes, algues, insectes, petits crustacés et détritus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onnivoro che fruga sul fondo: mangia piante, alghe, insetti, piccoli crostacei e detriti."
           }
         },
         "ja" : {
@@ -4843,6 +5383,12 @@
             "value" : "Les poissons rouges reconnaissent leur propriétaire à la vue et peuvent apprendre à traverser des cerceaux."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I pesci rossi riconoscono a vista i loro padroni e possono imparare a nuotare attraverso i cerchi."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4894,6 +5440,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Originaires des rivières lentes et des étangs d’Asie de l’Est, ils sont élevés comme animaux de compagnie depuis la dynastie Tang."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originario di fiumi lenti e laghetti dell’Asia orientale, è tenuto come animale domestico fin dalla dinastia Tang."
           }
         },
         "ja" : {
@@ -4949,6 +5501,12 @@
             "value" : "La mémoire d’un poisson rouge dure des mois, pas trois secondes — le vieux mythe a été démenti bien des fois."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La memoria di un pesce rosso dura mesi, non tre secondi: il vecchio mito è stato smentito molte volte."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5000,6 +5558,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eaux douces calmes et lentes — étangs, lacs et rivières paresseuses envahies de végétation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acque dolci calme e a corso lento: laghetti, laghi e fiumi pigri ricchi di vegetazione."
           }
         },
         "ja" : {
@@ -5055,6 +5619,12 @@
             "value" : "10 à 15 ans"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10-15 anni"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5106,6 +5676,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poisson rouge"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesce rosso"
           }
         },
         "ja" : {
@@ -5161,6 +5737,12 @@
             "value" : "Asie de l’Est"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asia orientale"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5214,6 +5796,12 @@
             "value" : "15 à 30 cm"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15-30 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5265,6 +5853,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un dériveur abyssal lent et solitaire, presque jamais observé vivant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un vagabondo abissale lento e solitario, che quasi mai si vede vivo."
           }
         },
         "ja" : {
@@ -5321,6 +5915,12 @@
             "value" : "Le grandgousier, ou « anguille pélican » (Eurypharynx pelecanoides), est l’un des habitants les plus étranges des grands fonds — l’essentiel de sa longueur tient à un corps grêle en forme de fouet traînant derrière une tête dominée par une gueule énorme, lâche et gonflable comme un ballon. Ses yeux, en revanche, sont minuscules, faits pour capter de faibles lueurs plutôt que pour former des images nettes.\n\nMalgré cette gueule apparemment taillée pour des monstres, le grandgousier se nourrit surtout de petits crustacés et d’autres proies menues, et ses dents sont à l’avenant. On le rencontre rarement vivant : presque tout ce que l’on en sait provient d’animaux remontés par des chaluts profonds et de quelques observations fortuites de caméras sous-marines."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il pesce pellicano (Eurypharynx pelecanoides) è uno degli abitanti più strani dell’oceano profondo: quasi tutta la sua lunghezza è un corpo sottile e flessuoso come una frusta che si prolunga dietro una testa dominata da una bocca enorme, molle e simile a un palloncino. Gli occhi, al contrario, sono minuscoli, fatti per cogliere deboli bagliori di luce più che per formare immagini nitide.\n\nAnche se quell’apertura sembra costruita per i mostri, il pesce pellicano mangia soprattutto piccoli crostacei e altre prede minute, e i denti sono altrettanto piccoli. Di rado lo si incontra vivo: quasi tutto ciò che se ne sa viene da esemplari tirati su con reti a strascico profonde e da una manciata di avvistamenti fortuiti con telecamere di grande profondità."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5372,6 +5972,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mange les petits crustacés, poissons et calmars croisés dans l’obscurité."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mangia piccoli crostacei, pesci e calamari che incontra nel buio."
           }
         },
         "ja" : {
@@ -5427,6 +6033,12 @@
             "value" : "Sa mâchoire se décroche comme le bec d’un pélican, ouvrant une poche qui engloutit d’un coup toute l’eau devant elle — et les proies minuscules qui y dérivent."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mascella si disarticola come il becco di un pellicano e apre una sacca che inghiotte in un colpo solo tutta l’acqua davanti a sé, insieme alle piccole prede che vi galleggiano."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5478,6 +6090,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il glisse dans les zones bathyale et abyssale de tous les océans, bien au-delà de la portée du soleil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scivola nelle zone batiale e abissale di tutti gli oceani, molto al di sotto della luce del sole."
           }
         },
         "ja" : {
@@ -5533,6 +6151,12 @@
             "value" : "Une longue queue fine comme un fouet, terminée par un organe lumineux, attire les proies curieuses dans le piège."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una coda lunga e sottile come una frusta, con in punta un organo luminoso, attira le prede curiose nella trappola."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5584,6 +6208,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les grands fonds sans lumière, en pleine eau, entre 500 et 3 000 m environ."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le profondità senza luce, in acqua libera, tra i 500 e i 3.000 m circa."
           }
         },
         "ja" : {
@@ -5639,6 +6269,12 @@
             "value" : "Inconnue"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sconosciuta"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5690,6 +6326,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grandgousier pélican"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesce pellicano"
           }
         },
         "ja" : {
@@ -5745,6 +6387,12 @@
             "value" : "Océan profond"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oceano profondo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5798,6 +6446,12 @@
             "value" : "Jusqu’à ~80 cm"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fino a ~80 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5849,6 +6503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poisson grégaire, actif et sociable ; les mâles déploient sans cesse leurs nageoires devant les femelles."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesce gregario, attivo e socievole; i maschi ostentano di continuo le pinne davanti alle femmine."
           }
         },
         "ja" : {
@@ -5905,6 +6565,12 @@
             "value" : "Le guppy (Poecilia reticulata) compte parmi les poissons d’aquarium les plus populaires et les plus répandus au monde, apprécié parce qu’il est petit, paisible et infiniment varié. Les mâles sont les vedettes — à peine quelques centimètres, mais éclaboussés de taches irisées et prolongés d’une queue aux motifs élaborés — tandis que les femelles sont plus grandes et bien plus discrètes.\n\nLes guppys se reproduisent si facilement qu’ils ont gagné le surnom de « poisson million », et leur robustesse leur permet de tolérer une large gamme de températures et de conditions d’eau. Cette même résistance en a fait un incontournable des cours de biologie et un outil de lutte contre les moustiques, où on les introduit pour manger les larves."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il guppy (Poecilia reticulata) è tra i pesci d’acquario più popolari e diffusi al mondo, apprezzato perché è piccolo, pacifico e infinitamente vario. I maschi sono lo spettacolo (lunghi appena pochi centimetri, ma cosparsi di macchie iridescenti e con code lunghe e fantasiose), mentre le femmine sono più grandi e molto più sobrie.\n\nI guppy si riproducono con tanta facilità da essersi guadagnati il soprannome di «pesce milione», e la loro robustezza permette loro di tollerare un’ampia gamma di temperature e condizioni dell’acqua. Proprio quella resistenza li ha resi un classico delle aule di biologia e uno strumento di lotta alle zanzare: vengono immessi nell’acqua per mangiarne le larve."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5956,6 +6622,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Omnivore ; mange algues, minuscules invertébrés et larves de moustiques."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onnivoro; mangia alghe, invertebrati minuscoli e larve di zanzara."
           }
         },
         "ja" : {
@@ -6011,6 +6683,12 @@
             "value" : "Les guppys mettent au monde des petits vivants au lieu de pondre des œufs — ce que la plupart des poissons ne font jamais."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I guppy partoriscono piccoli già formati invece di deporre uova, cosa che la maggior parte dei pesci non fa mai."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6062,6 +6740,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Originaires des ruisseaux de Trinité et des Guyanes, ils vivent aujourd’hui à l’état sauvage sur tous les continents sauf l’Antarctique."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originari dei ruscelli di Trinidad e delle Guyane, oggi vivono allo stato libero in tutti i continenti tranne l’Antartide."
           }
         },
         "ja" : {
@@ -6117,6 +6801,12 @@
             "value" : "Chaque population développe des couleurs différentes selon les prédateurs locaux — des teintes plus vives là où ils sont moins nombreux."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni popolazione sviluppa colori diversi a seconda dei predatori locali: meno predatori ci sono, più i colori sono accesi."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6168,6 +6858,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ruisseaux, mares et fossés d’eau douce ou saumâtre chaude, généralement près de la surface."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruscelli, stagni e fossi di acqua calda, dolce o salmastra, di solito vicino alla superficie."
           }
         },
         "ja" : {
@@ -6223,6 +6919,12 @@
             "value" : "1 à 3 ans"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1-3 anni"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6271,6 +6973,12 @@
           }
         },
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guppy"
+          }
+        },
+        "it" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guppy"
@@ -6329,6 +7037,12 @@
             "value" : "Amérique du Sud"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sudamerica"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6382,6 +7096,12 @@
             "value" : "3 à 6 cm"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3-6 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6433,6 +7153,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dérive passivement au gré des courants et pulse son ombrelle surtout pour rester près de la surface."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Va alla deriva con le correnti e contrae l’ombrella soprattutto per restare vicino alla superficie."
           }
         },
         "ja" : {
@@ -6489,6 +7215,12 @@
             "value" : "La méduse lune (genre Aurelia) est cette méduse pâle en forme de soucoupe que tout le monde a en tête — presque transparente, avec quatre anneaux rosés en fer à cheval visibles au travers de son ombrelle. Ces anneaux sont ses organes reproducteurs, faciles à voir à travers des tissus qui ne sont guère plus que de l’eau vivante.\n\nElle se nourrit en piégeant plancton et petits animaux dans un film de mucus collant tendu sur son ombrelle, puis en amenant sa prise vers sa bouche ; sa piqûre est trop faible pour faire plus que légèrement picoter la peau humaine. Les méduses lunes passent par un stade polype fixé avant de devenir des adultes nageurs et, dans de bonnes conditions, elles se rassemblent en « blooms » qui peuvent compter des millions d’individus."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La medusa quadrifoglio (genere Aurelia) è quella medusa pallida a forma di piattino che quasi tutti si immaginano: quasi trasparente, con quattro anelli rosati a ferro di cavallo visibili attraverso la sommità dell’ombrella. Quegli anelli sono i suoi organi riproduttivi, facili da vedere attraverso un tessuto che è poco più di acqua viva.\n\nSi nutre intrappolando plancton e animaletti in una pellicola di muco appiccicoso stesa sull’ombrella e portando poi il bottino alla bocca; la sua puntura è troppo debole per fare più che pizzicare appena la pelle umana. Le meduse quadrifoglio attraversano una fase di polipo fisso prima di diventare adulte a vita libera e, nelle condizioni giuste, si radunano in «fioriture» che possono contarsi a milioni."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6540,6 +7272,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filtreuse ; capture plancton, œufs de poisson et minuscules invertébrés dans son mucus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtratrice; cattura nel muco plancton, uova di pesce e invertebrati minuscoli."
           }
         },
         "ja" : {
@@ -6595,6 +7333,12 @@
             "value" : "Les méduses sont composées à plus de 95 % d’eau et n’ont ni cerveau, ni cœur, ni os."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le meduse sono acqua per oltre il 95% e non hanno cervello, cuore né ossa."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6646,6 +7390,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elles dérivent dans les mers côtières du monde entier, propulsées par la lente contraction de leur ombrelle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanno alla deriva nei mari costieri di tutto il mondo, spinte dalla lenta contrazione dell’ombrella."
           }
         },
         "ja" : {
@@ -6701,6 +7451,12 @@
             "value" : "Une autre méduse, Turritopsis dohrnii, peut ramener son cycle de vie au stade de polype — une apparente immortalité biologique."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un’altra medusa, Turritopsis dohrnii, può riavvolgere il proprio ciclo vitale fino alla fase di polipo: un’apparente immortalità biologica."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6752,6 +7508,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eaux côtières calmes, baies et ports, à la dérive près de la surface."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acque costiere tranquille, baie e porti, alla deriva vicino alla superficie."
           }
         },
         "ja" : {
@@ -6807,6 +7569,12 @@
             "value" : "Environ 1 an"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circa 1 anno"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6858,6 +7626,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Méduse lune"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medusa quadrifoglio"
           }
         },
         "ja" : {
@@ -6913,6 +7687,12 @@
             "value" : "Mers côtières"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mari costieri"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6966,6 +7746,12 @@
             "value" : "Ombrelle de 25 à 40 cm"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ombrella 25-40 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7017,6 +7803,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solitaire, curieux et nocturne ; compte sur son camouflage et son abri pour rester en sécurité."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solitario, curioso e notturno; per stare al sicuro conta sul camuffamento e sulla tana."
           }
         },
         "ja" : {
@@ -7073,6 +7865,12 @@
             "value" : "Avec environ trois cents espèces, les poulpes sont les plus célèbres des céphalopodes. Dépourvu de squelette interne, un poulpe peut faire couler tout son corps mou par n’importe quelle ouverture assez grande pour laisser passer son bec de perroquet, la seule partie dure qu’il possède.\n\nCe sont aussi des maîtres du changement à vue : des cellules pleines de pigments, les chromatophores, superposées à des cellules réfléchissantes, permettent au poulpe de changer de couleur et même de texture de peau en une fraction de seconde pour disparaître contre la roche, le sable ou le corail. La plupart des neurones d’un poulpe se trouvent dans ses bras plutôt que dans son cerveau, si bien que chaque bras peut goûter, toucher et réagir avec une certaine autonomie.\n\nLa plupart des espèces ont une vie brève, d’un an ou deux, et meurent peu après s’être reproduites."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con circa trecento specie, i polpi sono i più celebri fra i cefalopodi. Non avendo scheletro interno, un polpo può far colare tutto il suo corpo molle attraverso qualsiasi fessura abbastanza grande per il becco simile a quello di un pappagallo, l’unica parte dura che possiede.\n\nSono anche trasformisti senza rivali: cellule cariche di pigmento chiamate cromatofori, stese sopra altre cellule che riflettono la luce, permettono al polpo di cambiare colore e persino la trama della pelle in una frazione di secondo, per confondersi con la roccia, la sabbia o la barriera. La maggior parte dei suoi neuroni sta nelle braccia e non nel cervello, così ogni braccio può assaggiare, toccare e reagire con una certa autonomia.\n\nQuasi tutte le specie hanno vita breve: sopravvivono solo un anno o due e muoiono poco dopo essersi riprodotte."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7124,6 +7922,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chasseur carnivore de crabes, de coquillages et d’autres mollusques, qu’il force ou perce pour les ouvrir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cacciatore carnivoro di granchi, vongole e altri animali dal guscio duro, che apre facendo leva o perforando."
           }
         },
         "ja" : {
@@ -7179,6 +7983,12 @@
             "value" : "Les poulpes savent résoudre des casse-têtes, ouvrir des bocaux et utiliser des outils comme des coques de noix de coco en guise d’abri portatif."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I polpi risolvono rompicapi, aprono barattoli e usano strumenti, come i gusci di cocco a mo’ di rifugio portatile."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7230,6 +8040,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ils vivent dans des tanières sur les récifs rocheux du monde entier et chassent crabes et coquillages au crépuscule."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vivono in tane sulle scogliere rocciose di tutto il mondo e cacciano granchi e vongole all’imbrunire."
           }
         },
         "ja" : {
@@ -7285,6 +8101,12 @@
             "value" : "Deux de leurs trois cœurs envoient le sang vers les branchies ; le troisième cesse de battre quand ils nagent."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due dei loro tre cuori pompano sangue alle branchie; il terzo smette di battere quando nuotano."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7336,6 +8158,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Récifs rocheux, anfractuosités et fonds marins, des cuvettes de marée aux grands fonds, à l’abri dans une tanière."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scogliere rocciose, fessure e fondali dalle pozze di marea alle profondità, al riparo di una tana."
           }
         },
         "ja" : {
@@ -7391,6 +8219,12 @@
             "value" : "1 à 2 ans"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1-2 anni"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7442,6 +8276,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poulpe"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polpo"
           }
         },
         "ja" : {
@@ -7497,6 +8337,12 @@
             "value" : "Monde entier"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto il mondo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7550,6 +8396,12 @@
             "value" : "Jusqu’à ~1 m"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fino a ~1 m"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7601,6 +8453,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dériveur lent et solitaire ; de nombreuses espèces forment des couples monogames durables."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuotatore lento e solitario; molte specie formano coppie monogame durature."
           }
         },
         "ja" : {
@@ -7657,6 +8515,12 @@
             "value" : "Les hippocampes (genre Hippocampus) comptent parmi les poissons les plus insolites de l’océan — ils nagent à la verticale, propulsés par une nageoire dorsale qui bat à toute vitesse, et se dirigent grâce à de minuscules nageoires pectorales situées derrière la tête. On en dénombre environ quarante-six espèces, des géants plus longs qu’une main aux pygmées pas plus grands qu’un ongle.\n\nCe sont de patients chasseurs à l’affût, qui aspirent de minuscules crevettes et du plancton par un long museau tubulaire dans un claquement rapide et audible. Certaines espèces forment des liens de couple durables et saluent leur partenaire chaque matin par une lente parade nuptiale. Nageurs lents et très attachés à un même coin d’habitat, les hippocampes sont vulnérables à la perte de leur habitat et aux prélèvements destinés à la médecine traditionnelle et au commerce de curiosités."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I cavallucci marini (genere Hippocampus) sono tra i pesci più insoliti dell’oceano: nuotano in posizione eretta, spinti da una pinna dorsale che vibra rapidissima, e si dirigono con minuscole pinne pettorali dietro la testa. Le specie sono circa quarantasei, dai giganti più lunghi di una mano ai pigmei non più grandi di un’unghia.\n\nSono cacciatori pazienti che attendono in agguato e aspirano gamberetti minuscoli e plancton attraverso un lungo muso tubolare, con uno schiocco rapido e udibile. Alcune specie formano legami di coppia duraturi e salutano il compagno ogni mattina con una lenta danza di corteggiamento. Nuotatori lenti e affezionati a un solo tratto di habitat, i cavallucci marini sono vulnerabili alla perdita dell’ambiente in cui vivono e alla cattura per la medicina tradizionale e il commercio di souvenir."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7708,6 +8572,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carnivore ; aspire minuscules crevettes et plancton par son museau tubulaire."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnivoro; aspira gamberetti minuscoli e plancton attraverso il muso tubolare."
           }
         },
         "ja" : {
@@ -7763,6 +8633,12 @@
             "value" : "Les hippocampes font partie des très rares animaux chez qui c’est le mâle qui assure la gestation — la femelle dépose ses œufs dans la poche incubatrice du mâle, où ils sont fécondés et se développent jusqu’à ce qu’il libère les jeunes entièrement formés."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I cavallucci marini sono tra i pochissimi animali in cui è il maschio a restare incinto: la femmina depone le uova nella tasca incubatrice del maschio, dove vengono fecondate e si sviluppano finché lui non libera i piccoli già formati."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7814,6 +8690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leurs yeux bougent indépendamment, si bien qu’un hippocampe peut guetter proies et prédateurs dans deux directions à la fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I loro occhi si muovono in modo indipendente, così un cavalluccio può cercare prede e sorvegliare i predatori in due direzioni insieme."
           }
         },
         "ja" : {
@@ -7869,6 +8751,12 @@
             "value" : "Ils n’ont pas d’écailles — des plaques osseuses disposées en anneaux sous la peau les protègent des prédateurs."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non hanno squame: al loro posto, placche ossee disposte ad anelli sotto la pelle li corazzano contro i predatori."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7920,6 +8808,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Herbiers marins peu profonds, mangroves et récifs où il peut s’accrocher avec sa queue."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Praterie marine poco profonde, mangrovie e barriere dove può aggrapparsi con la coda."
           }
         },
         "ja" : {
@@ -7975,6 +8869,12 @@
             "value" : "1 à 5 ans"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1-5 anni"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8026,6 +8926,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hippocampe"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cavalluccio marino"
           }
         },
         "ja" : {
@@ -8081,6 +8987,12 @@
             "value" : "Côtes chaudes"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coste calde"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8134,6 +9046,12 @@
             "value" : "1,5 à 35 cm"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1,5-35 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8185,6 +9103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Discrète et surtout nocturne ; étonnamment docile pour une murène."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiva e per lo più notturna; sorprendentemente docile per una murena."
           }
         },
         "ja" : {
@@ -8241,6 +9165,12 @@
             "value" : "La murène flocon de neige (Echidna nebulosa) est une petite murène relativement paisible au motif crème et noir, ce qui en fait l’une des rares murènes couramment maintenues en aquarium domestique. Elle reste généralement bien en dessous du mètre et passe la journée blottie dans les anfractuosités du récif, pour n’en sortir qu’à la nuit tombée.\n\nDotée d’une vue médiocre, elle chasse surtout à l’odorat, glissant la tête entre les coraux à la recherche de nourriture. La gueule béante qui donne aux murènes cet air menaçant n’est en réalité que leur respiration — l’animal fait passer l’eau sur ses branchies en ouvrant et refermant sans cesse les mâchoires, sans rien menacer alentour."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La murena fiocco di neve (Echidna nebulosa) è una murena piccola e relativamente pacifica, con un disegno color crema e nero che ne ha fatto una delle poche murene tenute abitualmente negli acquari domestici. Di solito resta ben sotto il metro e passa la giornata infilata nelle fessure della barriera, uscendo soprattutto di notte.\n\nCon una vista scarsa, caccia in gran parte con l’olfatto, infilando la testa nella barriera in cerca di cibo. Quella bocca spalancata che fa sembrare minacciose le murene è soprattutto respirazione: la murena pompa acqua sulle branchie aprendo e chiudendo le mascelle di continuo, non per minacciare chi le sta vicino."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8292,6 +9222,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Broie crabes, crevettes et autres proies à carapace avec ses dents émoussées et arrondies."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con i denti tozzi e arrotondati frantuma granchi, gamberi e altre prede corazzate."
           }
         },
         "ja" : {
@@ -8347,6 +9283,12 @@
             "value" : "Leurs larves leptocéphales en forme de feuille peuvent dériver des mois dans les courants du large avant de se fixer sur un récif."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le sue larve leptocefale, a forma di foglia, possono restare alla deriva per mesi nelle correnti oceaniche prima di insediarsi su una barriera corallina."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8398,6 +9340,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contrairement à beaucoup de murènes, les flocons de neige sont spécialisées dans le broyage des carapaces — leurs dents émoussées leur permettent de chasser crabes, crevettes et petits mollusques."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A differenza di molte murene, la fiocco di neve è specializzata nel frantumare i gusci: i denti tozzi le permettono di cacciare granchi, gamberi e piccoli molluschi."
           }
         },
         "ja" : {
@@ -8453,6 +9401,12 @@
             "value" : "Les murènes possèdent une seconde paire de mâchoires au fond de la gorge, qui se projette vers l’avant pour tirer la proie — l’un des mécanismes d’alimentation les plus insolites du monde des poissons."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le murene hanno una seconda mascella dentro la gola che scatta in avanti per trascinare giù la preda: uno dei meccanismi di alimentazione più insoliti fra i pesci."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8504,6 +9458,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Platiers récifaux peu profonds, éboulis et cuvettes de marée, à l’abri des anfractuosités le jour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piane di barriera poco profonde, detriti e pozze di marea; di giorno si rifugia nelle fessure."
           }
         },
         "ja" : {
@@ -8559,6 +9519,12 @@
             "value" : "Jusqu’à 15 ans"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fino a 15 anni"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8610,6 +9576,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Murène flocon de neige"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Murena fiocco di neve"
           }
         },
         "ja" : {
@@ -8665,6 +9637,12 @@
             "value" : "Indo-Pacifique"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indo-Pacifico"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8718,6 +9696,12 @@
             "value" : "50 à 75 cm"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "50-75 cm"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8769,6 +9753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prédateur solitaire à l’affût, qui migre chaque jour sur des centaines de mètres de profondeur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predatore solitario che caccia all’agguato e migra ogni giorno su e giù per centinaia di metri."
           }
         },
         "ja" : {
@@ -8825,6 +9815,12 @@
             "value" : "Malgré un visage de cauchemar, le poisson-vipère (genre Chauliodus) est un animal élancé d’une trentaine de centimètres seulement. Environ neuf espèces patrouillent les grands fonds, immédiatement reconnaissables à leurs crocs démesurés et au premier rayon très allongé de leur nageoire dorsale.\n\nComme beaucoup de chasseurs abyssaux, c’est un migrateur quotidien : il remonte vers les eaux de surface, plus riches en nourriture, à la faveur de la nuit, et redescend dans l’obscurité le jour venu. La vertèbre située juste derrière sa tête s’est transformée en amortisseur intégré, qui absorbe le choc quand le poisson se jette sur une proie rapide et l’empale sur ses crocs."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nonostante un muso da incubo, il pesce vipera (genere Chauliodus) è un animale snello lungo solo una trentina di centimetri. Circa nove specie pattugliano l’oceano profondo, riconoscibili all’istante per le zanne smisurate e per il lungo primo raggio della pinna dorsale.\n\nCome molti cacciatori abissali fa il pendolare ogni giorno: sale col favore della notte verso le acque superficiali, più ricche di cibo, e di giorno torna a sprofondare nel buio. La vertebra subito dietro la testa è modificata in un ammortizzatore incorporato, che attutisce l’impatto quando il pesce si lancia e infilza sulle zanne una preda veloce."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8876,6 +9872,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carnivore qui empale poissons et crustacés sur ses crocs démesurés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnivoro che infilza pesci e crostacei sulle sue zanne smisurate."
           }
         },
         "ja" : {
@@ -8931,6 +9933,12 @@
             "value" : "Ses crocs inférieurs sont si longs qu’ils dépassent les yeux — le poisson-vipère avale ses proies en basculant tout son crâne vers l’arrière pour ouvrir grand la gueule."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le zanne inferiori sono così lunghe da curvarsi oltre gli occhi: per inghiottire, il pesce vipera apre la bocca ruotando all’indietro l’intero cranio."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8982,6 +9990,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un photophore lumineux au bout d’une longue épine dorsale sert de leurre de pêche, se balançant au-dessus de la tête pour attirer les proies curieuses."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un fotoforo luminoso sulla punta di un lungo raggio della pinna dorsale fa da esca da pesca, penzolando sopra la testa per attirare le prede curiose."
           }
         },
         "ja" : {
@@ -9037,6 +10051,12 @@
             "value" : "Des rangées de petits photophores le long du ventre camouflent sa silhouette contre la faible lumière venue d’en haut — une astuce abyssale appelée contre-illumination."
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File di piccoli fotofori lungo il ventre camuffano la sagoma contro la debole luce che viene dall’alto: un trucco abissale chiamato controilluminazione."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9088,6 +10108,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le large profond le jour, avec une remontée vers la surface pour se nourrir la nuit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mare aperto profondo di giorno; di notte sale verso la superficie per nutrirsi."
           }
         },
         "ja" : {
@@ -9143,6 +10169,12 @@
             "value" : "Inconnue"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sconosciuta"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9194,6 +10226,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poisson-vipère"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesce vipera"
           }
         },
         "ja" : {
@@ -9249,6 +10287,12 @@
             "value" : "Océan profond"
           }
         },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oceano profondo"
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9300,6 +10344,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Environ 30 cm"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circa 30 cm"
           }
         },
         "ja" : {
@@ -9354,6 +10404,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encyclopédie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enciclopedia"
           }
         },
         "ja" : {

@@ -42,6 +42,7 @@ struct EmptyStateView: View {
                         .font(.title2.bold())
                         .sceneOverlayForegroundStyle()
                         .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                     Text("Tank.EmptyState.Subtitle", bundle: .module)
                         .font(.body)

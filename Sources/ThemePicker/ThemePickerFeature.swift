@@ -255,6 +255,7 @@ private struct ThemeCell: View {
                     Text(nameKey, bundle: .module)
                         .font(.headline)
                         .sceneOverlayForegroundStyle()
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(subtitleKey, bundle: .module)
                         .font(.subheadline)
                         .sceneOverlayForegroundStyle(secondary: true)
