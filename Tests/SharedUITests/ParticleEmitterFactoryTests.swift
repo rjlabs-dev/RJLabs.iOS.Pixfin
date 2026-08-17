@@ -114,20 +114,6 @@ struct ParticleEmitterFactoryTests {
         #expect(ParticleEmitterFactory.make(kind: .fireflies).yAcceleration > 0)
     }
 
-    /// The crest inverts the climb. `dragon-gate` spends four keyframes dropping
-    /// whitewater past a carp swimming up against it, then switches to cloud
-    /// bands that **rise** — the medium stops resisting and starts carrying,
-    /// which is the transformation stated in motion rather than in copy. Make
-    /// `.clouds` fall and the myth reads backwards.
-    @Test("cloud bands rise where the whitewater below them falls")
-    func cloudsInvertTheClimb() {
-        let clouds = ParticleEmitterFactory.make(kind: .clouds)
-        let water = ParticleEmitterFactory.make(kind: .whitewater)
-        #expect(clouds.yAcceleration > 0, "the crest lifts")
-        #expect(water.yAcceleration < 0, "the climb falls past you")
-        #expect(clouds.particleScale > water.particleScale, "cloud bands are the largest kind")
-    }
-
     /// `.snow` is not a retint of `.marineSnow`: it is wind-driven weather, so
     /// it spreads wider and is carried sideways, where marine snow is a
     /// near-vertical column of detritus sinking through still deep water.
@@ -150,7 +136,7 @@ struct ParticleEmitterFactoryTests {
     @Test("every shaped kind overrides the default dot texture")
     func shapedKindsCarryTheirOwnTexture() {
         let dot = ParticleEmitterFactory.make(kind: .bubbles).particleTexture
-        for kind in [ParticleKind.petals, .leaves, .snow, .whitewater, .baitfish, .clouds] {
+        for kind in [ParticleKind.petals, .leaves, .snow, .whitewater, .baitfish] {
             let texture = ParticleEmitterFactory.make(kind: kind).particleTexture
             #expect(texture !== dot, "\(kind) fell back to the shared dot")
         }

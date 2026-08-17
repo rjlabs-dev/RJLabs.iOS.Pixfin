@@ -286,52 +286,48 @@ extension BundledJourneyRepository {
                 // eases to 10 so the crest settles on gold instead of
                 // overshooting into the oranges the autumn journey owns.
                 hueRamp: { segment in segment < 5 ? Double(segment) * -12.0 : -58.0 },
-                lightRays: .twilight
-            ) { segment, _ in
-                // **Two acts, and where the boundary sits is this journey's whole
-                // lesson.** It originally opened on a still pond — `.pollen` at
-                // keyframes 0–1, cataract from 2 — and that was cut, because the
-                // keyframe is chosen from the *steps* fraction: a phase living at
-                // keyframes 0–1 owns the first 12,000 of a tank's 40,000 steps, so
-                // the quiet act was 100% of what a new user saw and the flagship
-                // Satoyama scene opened on a plain dot.
+                // Falling whitewater from the very first keyframe, the fastest
+                // particle speed in the catalog.
                 //
-                // The switch is back, at the other end. Keyframes 4–5 begin at
-                // 28,000 steps — the last ~30% of the bar — so this act is a
-                // *reward for finishing* rather than a gate on starting. Same
-                // mechanism, used forwards instead of backwards.
-                if segment >= 4 {
-                    // The crest. 瑞雲: gold cloud bands, what Japanese art draws
-                    // dragons riding, arriving exactly where the −58° hue ramp
-                    // lands on gold. Sparse (they are the largest particle in the
-                    // catalog) and **rising**, so the medium that fought the carp
-                    // the whole way up starts carrying it instead.
-                    let crest = Double(segment - 4)                 // 0 … 1
-                    return ParticleConfig(
-                        kind: .clouds,
-                        intensity: 0.06 + crest * 0.06,             // 0.06 → 0.12
-                        speed: 0.35
-                    )
-                }
-                // The climb. Falling whitewater drawn as 巴 tomoe swirls —
-                // deliberately *not* `.bubbles`, which rise, and so would drift
-                // along with the climbing carp and quietly contradict the one
-                // thing this journey depicts.
+                // **This journey used to open on a still pond.** Keyframes 0–1
+                // drifted `.pollen` before switching to the cataract at 2, which
+                // made it the only journey to change particle kind mid-run. It
+                // was cut because of where the switch actually landed: the
+                // keyframe is chosen from the *steps* fraction, so the falls did
+                // not appear until 12,000 of a tank's 40,000 steps — the pond was
+                // 30% of the journey and 100% of what a new user saw, and it drew
+                // `.pollen`'s plain dot. The flagship Satoyama scene opened on the
+                // least distinctive frame in the theme. Now it opens on the falls.
                 //
+                // Deliberately *not* `.bubbles`. Bubbles rise, so that layer
+                // drifted along with the climbing carp and quietly worked against
+                // the one thing this journey depicts; `.whitewater` falls past it,
+                // which is what makes the ascent read as an ascent.
+                //
+                // Endpoints are the old falls-half values (0.35 → 0.75), now
+                // spread across six keyframes instead of four — so day one gets
+                // the density the old keyframe 2 had, and the climb still visibly
+                // thickens rather than starting at its ceiling.
+                particle: .whitewater,
+                // Density note, because the numbers look implausibly small:
+                // birth rate is `intensity × 120 × areaFactor`, and areaFactor is
+                // ~3.3 on an iPhone (the scene is far larger than the 320² box the
+                // 120/sec was tuned against). Concurrent count is that × lifetime.
+                // A shaped, legible particle needs an order of magnitude less
+                // intensity than a 6 pt dot before it reads as a field rather
+                // than a wall.
                 // Density is calibrated against `maple-fall` (0.20 → 0.70 with a
                 // similarly-sized leaf), which reads well on device — not against
                 // the raw birth-rate arithmetic, which badly under-counts what the
-                // scene tolerates. A touch under maple-fall, because swirls are
-                // larger than leaves and blend additively, so they stack rather
-                // than occlude. The peak now lands at keyframe 3, the top of the
-                // climb, instead of at the end of the journey.
-                let climb = Double(segment) / 3.0                   // 0 … 1
-                return ParticleConfig(
-                    kind: .whitewater,
-                    intensity: 0.28 + climb * 0.34,                 // 0.28 → 0.62
-                    speed: 1.4
-                )
-            },
+                // scene actually tolerates. Adjust *relative to maple-fall*: a
+                // bigger or busier particle wants proportionally less.
+                //
+                // A touch under maple-fall: swirls are larger than leaves and
+                // blend additively, so they stack rather than occlude.
+                intensityRamp: { progress in 0.28 + progress * 0.34 },  // 0.28 → 0.62
+                particleSpeed: 1.4,
+                lightRays: .twilight
+            ),
             isPremium: true,
             displayNameKey: "Journey.DragonGate.Name",
             descriptionKey: "Journey.DragonGate.Description"
@@ -591,18 +587,16 @@ extension BundledJourneyRepository {
     /// every segment.
     ///
     /// `ParticleConfig` has always lived on `Keyframe` rather than on `Journey`
-    /// precisely so this was possible, and `dragon-gate` is the journey that
-    /// uses it: falling whitewater for the climb, gold cloud bands at the crest.
+    /// precisely so this was possible. **No shipped journey currently uses it**:
+    /// `dragon-gate` briefly did — a still pond that became a waterfall — but
+    /// that opening was cut, so every journey in the catalog is single-kind
+    /// again and reaches this through the convenience overload above.
     ///
-    /// **Where the boundary sits matters more than the capability does.** That
-    /// same journey first used this for a quiet *opening* act, which was cut —
-    /// the keyframe is chosen from the *steps* fraction, so an early phase owns
-    /// a new user's entire first impression while a late one is a reward for
-    /// finishing. Establish a scene's identity at keyframe 0; use a switch to
-    /// **pay it off** further along, never to withhold it.
-    ///
-    /// The convenience overload above is written in terms of this one, so there
-    /// is a single keyframe-construction path rather than two that can drift.
+    /// It is kept rather than inlined because the convenience overload is
+    /// written in terms of it, which leaves exactly one keyframe-construction
+    /// path instead of two that can drift. Treat the switching capability as
+    /// supported-but-unexercised: the next journey that wants it works, but
+    /// nothing is currently guarding it.
     ///
     /// The closure receives both the raw `segment` index and the normalized
     /// `progress` fraction: phase boundaries ("switch at keyframe 2") are

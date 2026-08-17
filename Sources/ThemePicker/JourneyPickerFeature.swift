@@ -395,10 +395,6 @@ private struct JourneyCell: View {
         case .snow:             return "cloud.snow.fill"
         case .whitewater:       return "drop.fill"
         case .baitfish:         return "fish.fill"
-        // Not `cloud.fill`: `.snow` already owns `cloud.snow.fill`, and the two
-        // sit side by side in the Satoyama picker. The haze reads as gold light
-        // through cloud, which is what the crest actually is.
-        case .clouds:           return "sun.haze.fill"
         case .none:             return "water.waves"
         }
     }

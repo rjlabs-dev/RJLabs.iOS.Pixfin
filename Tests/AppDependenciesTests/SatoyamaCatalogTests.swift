@@ -125,44 +125,33 @@ struct SatoyamaCatalogTests {
         }
     }
 
-    /// **Whitewater from keyframe 0, and that boundary is the point of the
-    /// test.** The keyframe is chosen from the *steps* fraction, so anything
-    /// gated behind keyframe 2 does not appear until 12,000 of a tank's 40,000
-    /// steps. This journey used to open on two keyframes of drifting `.pollen`,
-    /// which made a new user's entire first impression of the flagship Satoyama
-    /// scene the plain shared dot. Re-introducing an *opening* phase brings that
-    /// back, so the assertion is deliberately on keyframe 0 — a later phase
-    /// (the crest, below) is fine and is a different thing entirely.
-    @Test("dragon-gate paints whitewater from keyframe 0")
+    /// **Whitewater from the very first keyframe, and that boundary is the
+    /// point of the test.** The keyframe is chosen from the *steps* fraction, so
+    /// anything gated behind keyframe 2 does not appear until 12,000 of a tank's
+    /// 40,000 steps. This journey used to open on two keyframes of drifting
+    /// `.pollen`, which meant a new user's entire first impression of the
+    /// flagship Satoyama scene was the plain shared dot. Re-introducing any
+    /// opening phase here re-introduces that, so the assertion is deliberately
+    /// on keyframe 0 rather than on the set of kinds.
+    @Test("dragon-gate paints whitewater from keyframe 0, not just after the climb")
     func dragonGateOpensOnWhitewater() throws {
         let journey = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.dragonGate))
         #expect(journey.keyframes.first?.particleConfig?.kind == .whitewater)
-    }
-
-    /// The second act. Keyframes 4–5 begin at 28,000 of 40,000 steps, so the
-    /// crest is a reward for finishing rather than a gate on starting — the
-    /// same per-keyframe switch the cut opening used, pointed the right way.
-    @Test("dragon-gate switches to gold cloud bands at the crest")
-    func dragonGateCrestSwitchesToClouds() throws {
-        let journey = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.dragonGate))
-        let kinds = journey.keyframes.map { $0.particleConfig?.kind }
-        #expect(kinds == [.whitewater, .whitewater, .whitewater, .whitewater, .clouds, .clouds])
+        #expect(journey.keyframes.map { $0.particleConfig?.kind }
+                    .allSatisfy { $0 == .whitewater })
     }
 
     /// Not `.bubbles`, and the reason is narrative rather than cosmetic: bubbles
     /// **rise**, so that layer drifted along with the climbing carp and worked
-    /// against the one thing the climb depicts. `.whitewater` falls past it.
+    /// against the one thing this journey depicts. `.whitewater` falls past it.
     /// Swapping it back would quietly undo the ascent cue, which is the sort of
     /// change that looks harmless in a diff.
-    ///
-    /// The crest is exempt on purpose: `.clouds` rises, and that inversion *is*
-    /// the transformation.
-    @Test("dragon-gate's climb uses falling whitewater, never rising bubbles")
+    @Test("dragon-gate uses falling whitewater, never rising bubbles")
     func dragonGateDoesNotRise() throws {
         let journey = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.dragonGate))
-        let climb = Set(journey.keyframes.prefix(4).compactMap { $0.particleConfig?.kind })
-        #expect(climb == [.whitewater])
-        #expect(!climb.contains(.bubbles))
+        let kinds = Set(journey.keyframes.compactMap { $0.particleConfig?.kind })
+        #expect(kinds == [.whitewater])
+        #expect(!kinds.contains(.bubbles))
     }
 
     /// The density still has somewhere to go — the falls thicken as the carp
@@ -180,11 +169,8 @@ struct SatoyamaCatalogTests {
     @Test("dragon-gate's whitewater thickens across the climb")
     func dragonGateThickens() throws {
         let journey = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.dragonGate))
-        // The *climb* only. Comparing against the last keyframe would now compare
-        // whitewater to clouds, which are tuned on different scales entirely.
-        let climb = journey.keyframes.prefix(4).compactMap { $0.particleConfig }
-        let first = try #require(climb.first)
-        let last = try #require(climb.last)
+        let first = try #require(journey.keyframes.first?.particleConfig)
+        let last = try #require(journey.keyframes.last?.particleConfig)
         #expect(last.intensity > first.intensity, "the falls should thicken, not start full")
         #expect(
             first.intensity >= last.intensity * 0.4,
