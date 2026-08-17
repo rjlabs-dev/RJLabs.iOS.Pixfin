@@ -343,6 +343,11 @@ private struct ThemeCell: View {
         // Not another aquatic glyph: Satoyama is the non-ocean theme, and a
         // leaf is the only symbol in the set that says so at a glance.
         case .satoyama:     return "leaf.fill"
+        // A tree, not another leaf: Amazon is the second non-ocean theme, so it
+        // needs to say "not the sea" the way Satoyama's leaf does *and* stay
+        // distinct from it. A flooded forest is the one thing a tree standing in
+        // water says on its own.
+        case .amazon:       return "tree.fill"
         }
     }
 
@@ -352,6 +357,7 @@ private struct ThemeCell: View {
         case .tropicalReef: return "ThemePicker.Theme.TropicalReef.Name"
         case .deepSea:      return "ThemePicker.Theme.DeepSea.Name"
         case .satoyama:     return "ThemePicker.Theme.Satoyama.Name"
+        case .amazon:       return "ThemePicker.Theme.Amazon.Name"
         }
     }
 
@@ -361,6 +367,7 @@ private struct ThemeCell: View {
         case .tropicalReef: return "ThemePicker.Theme.TropicalReef.Subtitle"
         case .deepSea:      return "ThemePicker.Theme.DeepSea.Subtitle"
         case .satoyama:     return "ThemePicker.Theme.Satoyama.Subtitle"
+        case .amazon:       return "ThemePicker.Theme.Amazon.Subtitle"
         }
     }
 }

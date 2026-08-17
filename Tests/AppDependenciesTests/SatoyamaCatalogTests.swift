@@ -262,10 +262,10 @@ struct SatoyamaCatalogTests {
     func idsAreUnique() {
         let speciesIDs = species.allSpecies().map(\.id)
         #expect(Set(speciesIDs).count == speciesIDs.count)
-        #expect(speciesIDs.count == 21, "14 marine + 7 Satoyama")
+        #expect(speciesIDs.count == 28, "13 marine + 7 Satoyama + 8 Amazon (angelfish moved to Amazon)")
 
         let journeyIDs = journeys.allJourneys().map(\.id)
         #expect(Set(journeyIDs).count == journeyIDs.count)
-        #expect(journeyIDs.count == 13, "8 marine + 5 Satoyama")
+        #expect(journeyIDs.count == 17, "8 marine + 5 Satoyama + 4 Amazon")
     }
 }

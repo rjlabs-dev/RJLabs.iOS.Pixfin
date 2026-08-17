@@ -15,7 +15,8 @@ struct SpeciesThemeTests {
         #expect(SpeciesTheme.tropicalReef.rawValue == "tropicalReef")
         #expect(SpeciesTheme.deepSea.rawValue == "deepSea")
         #expect(SpeciesTheme.satoyama.rawValue == "satoyama")
-        #expect(SpeciesTheme.allCases.count == 4)
+        #expect(SpeciesTheme.amazon.rawValue == "amazon")
+        #expect(SpeciesTheme.allCases.count == 5)
     }
 
     /// The analytics dimension is kebab-case by convention (matching `Journey.id`
@@ -27,6 +28,7 @@ struct SpeciesThemeTests {
         #expect(SpeciesTheme.tropicalReef.analyticsName == "tropical-reef")
         #expect(SpeciesTheme.deepSea.analyticsName == "deep-sea")
         #expect(SpeciesTheme.satoyama.analyticsName == "satoyama")
+        #expect(SpeciesTheme.amazon.analyticsName == "amazon")
 
         let names = SpeciesTheme.allCases.map(\.analyticsName)
         #expect(Set(names).count == names.count, "analytics names must be unique")
@@ -41,12 +43,12 @@ struct SpeciesThemeTests {
     }
 
     /// Adding a case is safe in the direction that matters: every tank archived
-    /// before Satoyama shipped still decodes. (The reverse is not true and
+    /// before Amazon shipped still decodes. (The reverse is not true and
     /// cannot be made true — an older build cannot decode a newer case — which
     /// is exactly why the raw value is frozen from here on.)
-    @Test("themes that predate Satoyama still round-trip through Codable")
+    @Test("themes that predate Amazon still round-trip through Codable")
     func legacyValuesStillDecode() throws {
-        for raw in ["freshwater", "tropicalReef", "deepSea"] {
+        for raw in ["freshwater", "tropicalReef", "deepSea", "satoyama"] {
             let data = Data("\"\(raw)\"".utf8)
             let decoded = try JSONDecoder().decode(SpeciesTheme.self, from: data)
             #expect(decoded.rawValue == raw)

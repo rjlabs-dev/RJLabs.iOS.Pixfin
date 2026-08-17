@@ -327,4 +327,15 @@ public enum LightRays: String, Hashable, Codable, Sendable, CaseIterable {
     /// Cool blue light welling down from the surface — the deep-sea descent's
     /// twilight zone, where the last of the surface light still reaches.
     case twilight
+
+    /// Warm gold light broken by leaf shadow — the igapó's flooded forest,
+    /// where the canopy stands in the water and the light arrives dappled.
+    ///
+    /// The first style that is **not a clean fan**. Its shafts are cut into
+    /// segments along their length, staggered so the gaps never line up into
+    /// horizontal bands; the two marine styles keep an unbroken span and render
+    /// exactly as they always have. Warm rather than green on purpose: a green
+    /// ray over green water is invisible, and canopy light genuinely is golden
+    /// where it breaks through.
+    case canopy
 }

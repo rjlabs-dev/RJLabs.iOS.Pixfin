@@ -9,28 +9,37 @@ import SwiftUI
 /// live in `SharedUI/Resources/Assets.xcassets`.
 extension SpeciesTheme {
 
-    public var galleryGradientColors: [Color] {
+    /// Asset-catalog names of this theme's four gradient stops, in order.
+    ///
+    /// Exposed separately from `galleryGradientColors` because a named-color
+    /// lookup that misses returns a *blank* `Color` rather than failing, so the
+    /// only way to guard these strings is to hand them to a test that can ask
+    /// the catalog whether they resolve. Same reasoning as the creature sprite
+    /// atlas, which shipped two silently-nil imagesets before it was guarded.
+    /// Spelled out literally rather than generated from a prefix so a name is
+    /// still greppable from the asset folder it points at.
+    public var galleryGradientColorIDs: [String] {
         switch self {
         case .freshwater:
             return [
-                Color("Theme.Freshwater.Stop1", bundle: .module),
-                Color("Theme.Freshwater.Stop2", bundle: .module),
-                Color("Theme.Freshwater.Stop3", bundle: .module),
-                Color("Theme.Freshwater.Stop4", bundle: .module),
+                "Theme.Freshwater.Stop1",
+                "Theme.Freshwater.Stop2",
+                "Theme.Freshwater.Stop3",
+                "Theme.Freshwater.Stop4",
             ]
         case .tropicalReef:
             return [
-                Color("Theme.TropicalReef.Stop1", bundle: .module),
-                Color("Theme.TropicalReef.Stop2", bundle: .module),
-                Color("Theme.TropicalReef.Stop3", bundle: .module),
-                Color("Theme.TropicalReef.Stop4", bundle: .module),
+                "Theme.TropicalReef.Stop1",
+                "Theme.TropicalReef.Stop2",
+                "Theme.TropicalReef.Stop3",
+                "Theme.TropicalReef.Stop4",
             ]
         case .deepSea:
             return [
-                Color("Theme.DeepSea.Stop1", bundle: .module),
-                Color("Theme.DeepSea.Stop2", bundle: .module),
-                Color("Theme.DeepSea.Stop3", bundle: .module),
-                Color("Theme.DeepSea.Stop4", bundle: .module),
+                "Theme.DeepSea.Stop1",
+                "Theme.DeepSea.Stop2",
+                "Theme.DeepSea.Stop3",
+                "Theme.DeepSea.Stop4",
             ]
         case .satoyama:
             // Moss green — the theme's gallery / picker identity, and
@@ -40,12 +49,31 @@ extension SpeciesTheme {
             // tint: unlike the other three themes, none of Satoyama's five
             // journeys render over these stops — each ships its own palette.
             return [
-                Color("Theme.Satoyama.Stop1", bundle: .module),
-                Color("Theme.Satoyama.Stop2", bundle: .module),
-                Color("Theme.Satoyama.Stop3", bundle: .module),
-                Color("Theme.Satoyama.Stop4", bundle: .module),
+                "Theme.Satoyama.Stop1",
+                "Theme.Satoyama.Stop2",
+                "Theme.Satoyama.Stop3",
+                "Theme.Satoyama.Stop4",
+            ]
+        case .amazon:
+            // Jungle green — a deeper, more saturated green than Satoyama's
+            // moss (124° against 77°, and 18° clear of the Kelp Garden scene's
+            // 142°). Unlike Satoyama, these stops do double duty: they are the
+            // gallery / picker identity *and* the water two of the four Amazon
+            // journeys actually render over, which is why the flooded-forest
+            // and river-storm hue ramps are only a few degrees wide — the green
+            // window is narrow and a big rotation would walk this gradient into
+            // a neighbour at one end or the other.
+            return [
+                "Theme.Amazon.Stop1",
+                "Theme.Amazon.Stop2",
+                "Theme.Amazon.Stop3",
+                "Theme.Amazon.Stop4",
             ]
         }
+    }
+
+    public var galleryGradientColors: [Color] {
+        galleryGradientColorIDs.map { Color($0, bundle: .module) }
     }
 }
 

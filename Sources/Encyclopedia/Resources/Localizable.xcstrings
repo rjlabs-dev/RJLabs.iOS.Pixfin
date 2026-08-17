@@ -836,6 +836,126 @@
         }
       }
     },
+    "Encyclopedia.Locked.Amazon.Subtitle": {
+      "comment": "Locked-section cell subtitle - names four of the eight species",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piranhas, Zitteraale, der rosa Flussdelfin und der Arapaima des überschwemmten Waldes."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piranhas, electric eels, the pink river dolphin, and the arapaima of the flooded forest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pirañas, anguilas eléctricas, el delfín rosado y el arapaima del bosque inundado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piranhas, anguilles électriques, le dauphin rose et l’arapaïma de la forêt inondée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piranha, anguille elettriche, il delfino rosa e l’arapaima della foresta allagata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピラニア、デンキウナギ、アマゾンカワイルカ、そして氾濫原の森のピラルク。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piranhas, enguias-elétricas, o boto-cor-de-rosa e o pirarucu do igapó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "食人鱼、电鳗、亚马逊河豚，以及泛滥林中的巨骨舌鱼。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "食人魚、電鰻、亞馬遜河豚，以及氾濫林中的巨骨舌魚。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Locked.Amazon.Title": {
+      "comment": "Locked-section cell title for free users - opens the paywall on tap",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Abo den Amazonas entdecken"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscribe to explore the Amazon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suscríbete para explorar el Amazonas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’abonner pour explorer l’Amazonie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbonati per esplorare l’Amazzonia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登録してアマゾンを探検しよう"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assine para explorar a Amazônia"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "订阅以探索亚马逊"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訂閱以探索亞馬遜"
+          }
+        }
+      }
+    },
     "Encyclopedia.Locked.DeepSea.Subtitle": {
       "comment": "Subtitle on the locked Deep Sea section CTA",
       "extractionState": "manual",
@@ -1192,6 +1312,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "訂閱以探索熱帶珊瑚礁"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Section.Amazon": {
+      "comment": "Encyclopedia section header - matches the theme card's title",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazonas"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazon River"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazonas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazonie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazzonia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アマゾン川"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazônia"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亚马逊河"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亞馬遜河"
           }
         }
       }
@@ -2754,6 +2934,666 @@
           "stringUnit": {
             "state": "translated",
             "value": "雌魚最長約 20 公分"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.arapaima.Behavior": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es muss Luft atmen. Das Auftauchen ist so laut, dass Fischer die Tiere am Geräusch orten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It has to breathe air, and the surfacing gulp is loud enough that fishers find them by sound."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesita respirar aire, y el bocado en la superficie suena tanto que los pescadores lo localizan de oído."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il doit respirer de l’air, et le bruit qu’il fait en remontant suffit aux pêcheurs pour le repérer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deve respirare aria, e il rumore che fa risalendo basta ai pescatori per individuarlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空気呼吸をしなければならず、浮上して息を吸う音が大きいため、漁師は音で居場所を突き止めます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precisa respirar ar, e a golfada na superfície é tão alta que os pescadores o localizam pelo som."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠必须呼吸空气，而浮出水面吞气的声响很大，渔民靠听声就能找到牠。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠必須呼吸空氣，而浮出水面吞氣的聲響很大，漁民靠聽聲就能找到牠。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.arapaima.Description": {
+      "comment": "Species detail - air breathing, armour, head-gland care",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Arapaima gehört zu den größten Süßwasserfischen überhaupt und atmet Luft. Seine Schwimmblase ist innen lungenartig ausgekleidet, sodass er in warmem, sauerstoffarmem Wasser leben kann, in dem andere Fische ersticken – aber er muss dafür regelmäßig an die Oberfläche. Seine Schuppen sind in Schichten aufgebaut und so hart, dass Piranhas kaum durchkommen; Materialforscher haben sie als Vorbild für Schutzpanzer untersucht.\n\nDie Brutpflege ist das Ungewöhnlichste an ihm. Die Jungfische bleiben als dichte Wolke direkt über dem Kopf des Vaters und fressen ein weißes Sekret, das aus Drüsen an seinem Schädel austritt. Es ernährt sie und hält den Schwarm zugleich zusammen. Der Arapaima wird stark befischt; in Brasilien halten ihn heute vielerorts Fangquoten der Flussgemeinden am Leben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The arapaima is one of the largest freshwater fish alive, and it breathes air. Its swim bladder is lined with lung-like tissue, which lets it live in warm, oxygen-poor water that would suffocate other fish — at the cost of having to surface. Its scales are built in layers and are tough enough that piranhas struggle with them; materials researchers have studied them as a model for body armour.\n\nThe parental care is the strangest thing about it. The young stay in a dense cloud directly above the father's head, feeding on a white secretion released from glands in his skull. It nourishes them and holds the shoal together at the same time. Arapaima are heavily fished; in much of Brazil what keeps them going now is catch quotas set by the river communities themselves."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El arapaima es uno de los peces de agua dulce más grandes que existen, y respira aire. Su vejiga natatoria está revestida de tejido parecido al pulmonar, lo que le permite vivir en aguas cálidas y pobres en oxígeno donde otros peces se ahogarían, a cambio de tener que subir a la superficie. Sus escamas están formadas por capas y son tan duras que las pirañas apenas las atraviesan; se han estudiado como modelo para blindajes.\n\nLo más extraño es su cuidado parental. Las crías se mantienen en una nube densa justo encima de la cabeza del padre y se alimentan de una secreción blanca que sale de unas glándulas de su cráneo. Las nutre y a la vez mantiene unido al cardumen. El arapaima está muy pescado; en buena parte de Brasil lo que hoy lo sostiene son las cuotas de captura que fijan las propias comunidades ribereñas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’arapaïma est l’un des plus grands poissons d’eau douce vivants, et il respire de l’air. Sa vessie natatoire est tapissée d’un tissu proche du poumon, ce qui lui permet de vivre dans des eaux chaudes et pauvres en oxygène où d’autres poissons étoufferaient, au prix de devoir remonter. Ses écailles sont faites de couches superposées, assez dures pour résister aux piranhas ; des chercheurs en matériaux les ont étudiées comme modèle de blindage.\n\nLe plus étrange reste les soins parentaux. Les jeunes se tiennent en nuage serré juste au-dessus de la tête du père et se nourrissent d’une sécrétion blanche émise par des glandes de son crâne. Elle les nourrit et maintient le banc groupé. L’arapaïma est très pêché ; dans une bonne partie du Brésil, ce sont aujourd’hui les quotas fixés par les communautés riveraines qui le maintiennent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’arapaima è uno dei più grandi pesci d’acqua dolce viventi, e respira aria. La sua vescica natatoria è rivestita di tessuto simile a un polmone, il che gli permette di vivere in acque calde e povere di ossigeno dove altri pesci soffocherebbero, al prezzo di dover risalire. Le squame sono costruite a strati e sono così dure che i piranha fanno fatica; sono state studiate come modello per corazze.\n\nLa cosa più strana sono le cure parentali. I piccoli restano in una nuvola fitta proprio sopra la testa del padre e si nutrono di una secrezione bianca emessa da ghiandole del suo cranio. Li nutre e insieme tiene unito il banco. L’arapaima è molto pescato; in buona parte del Brasile oggi lo sostengono le quote di cattura fissate dalle comunità dei fiumi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピラルクは現生では最大級の淡水魚で、しかも空気呼吸をします。うきぶくろの内側が肺のような組織で覆われているため、ほかの魚なら窒息するような暖かく酸素の少ない水でも生きられます。そのかわり、定期的に浮上しなければなりません。うろこは層構造で、ピラニアでもなかなか歯が立たないほど硬く、防護材料の手本として研究されてきました。\n\nもっとも変わっているのは子育てです。仔魚は父親の頭のすぐ上に密な雲のようにかたまり、父の頭骨の腺から出る白い分泌物を食べます。それが栄養になると同時に、群れをまとめる役目も果たしています。ピラルクは漁の圧力が強く、ブラジルの多くの地域では今、川沿いの集落自身が定めた漁獲枠が本種を支えています。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O pirarucu é um dos maiores peixes de água doce vivos, e respira ar. Sua bexiga natatória é revestida por tecido parecido com pulmão, o que lhe permite viver em águas quentes e pobres em oxigênio, onde outros peixes sufocariam, ao custo de ter de subir à superfície. Suas escamas são feitas em camadas e são duras a ponto de as piranhas terem dificuldade com elas; pesquisadores de materiais já as estudaram como modelo de blindagem.\n\nO mais estranho é o cuidado parental. Os filhotes ficam numa nuvem densa logo acima da cabeça do pai, comendo uma secreção branca liberada por glândulas do crânio dele. Ela os alimenta e ao mesmo tempo mantém o cardume unido. O pirarucu é muito pescado; em boa parte do Brasil, o que hoje o sustenta são as cotas de captura definidas pelas próprias comunidades ribeirinhas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "巨骨舌鱼是现存最大的淡水鱼之一，而且用空气呼吸。牠的鳔内壁覆有类似肺的组织，因此能生活在其他鱼会窒息的温热缺氧水域里——代价是必须定时浮上水面。牠的鳞片由多层构成，坚硬到连食人鱼都难以咬穿，材料学者曾把它当作防护装甲的范本来研究。\n\n最奇特的是牠的育幼方式。幼鱼密集成云，紧贴在父亲头顶上方，取食从父亲头骨腺体中渗出的白色分泌物。这既是养分，也把鱼群聚拢在一起。巨骨舌鱼捕捞压力很大；在巴西许多地方，如今支撑牠的是沿河社区自己订下的捕捞配额。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "巨骨舌魚是現存最大的淡水魚之一，而且用空氣呼吸。牠的鰾內壁覆有類似肺的組織，因此能生活在其他魚會窒息的溫熱缺氧水域裡——代價是必須定時浮上水面。牠的鱗片由多層構成，堅硬到連食人魚都難以咬穿，材料學者曾把它當作防護裝甲的範本來研究。\n\n最奇特的是牠的育幼方式。幼魚密集成雲，緊貼在父親頭頂上方，取食從父親頭骨腺體中滲出的白色分泌物。這既是養分，也把魚群聚攏在一起。巨骨舌魚捕撈壓力很大；在巴西許多地方，如今支撐牠的是沿河社區自己訂下的捕撈配額。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.arapaima.Diet": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor allem Fische, dazu alles, was es an der Oberfläche erwischt – Vögel und kleine Säuger."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostly fish, plus whatever it can take at the surface: birds and small mammals."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobre todo peces, y además lo que pueda atrapar en la superficie: aves y pequeños mamíferos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surtout des poissons, plus tout ce qu’il peut saisir en surface : oiseaux et petits mammifères."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soprattutto pesci, più tutto ciò che riesce a prendere in superficie: uccelli e piccoli mammiferi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おもに魚。水面で捕らえられるものなら鳥や小型の哺乳類も食べます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobretudo peixes, além do que conseguir pegar na superfície: aves e pequenos mamíferos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以鱼为主，也会捕食水面上能够到的一切：鸟类和小型哺乳动物。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以魚為主，也會捕食水面上能夠到的一切：鳥類和小型哺乳動物。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.arapaima.Fact1": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es muss an die Oberfläche, um zu atmen: Seine Schwimmblase ist innen lungenartig ausgekleidet und arbeitet wie eine Lunge."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It has to surface to breathe: its swim bladder is lined with lung-like tissue and works as a lung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiene que subir a respirar: su vejiga natatoria está revestida de tejido pulmonar y funciona como un pulmón."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il doit remonter pour respirer : sa vessie natatoire est tapissée de tissu pulmonaire et fonctionne comme un poumon."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deve risalire per respirare: la sua vescica natatoria è rivestita di tessuto polmonare e funziona da polmone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "呼吸のために浮上しなければなりません。うきぶくろの内側が肺のような組織で覆われ、肺として働いているからです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precisa subir para respirar: sua bexiga natatória é revestida de tecido pulmonar e funciona como um pulmão."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠必须浮上水面呼吸：鳔内壁覆有类似肺的组织，起着肺的作用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠必須浮上水面呼吸：鰾內壁覆有類似肺的組織，起著肺的作用。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.arapaima.Fact2": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seine geschichteten Schuppen halten Piranhabissen stand und wurden von Materialforschern als Vorbild für Schutzpanzer untersucht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its layered scales resist piranha bites, and materials researchers have studied them as a model for body armour."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus escamas en capas resisten los mordiscos de las pirañas, y se han estudiado como modelo para blindajes corporales."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses écailles en couches résistent aux morsures de piranhas, et des chercheurs en matériaux les ont étudiées comme modèle de blindage."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le sue squame a strati resistono ai morsi dei piranha, e sono state studiate come modello per corazze."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "層構造のうろこはピラニアの咬みつきにも耐え、防護装甲の手本として研究されてきました。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suas escamas em camadas resistem a mordidas de piranha, e já foram estudadas como modelo para blindagem corporal."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠的多层鳞片能抵挡食人鱼的撕咬，材料学者曾把它当作防护装甲的范本研究。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠的多層鱗片能抵擋食人魚的撕咬，材料學者曾把它當作防護裝甲的範本研究。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.arapaima.Fact3": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Jungfische halten sich als Wolke direkt über dem Kopf des Vaters und fressen ein weißes Sekret aus Drüsen in seinem Schädel."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The young shoal in a cloud right above the father's head, feeding on a white secretion from glands in his skull."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las crías se agrupan en una nube justo encima de la cabeza del padre y comen una secreción blanca que sale de unas glándulas de su cráneo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les jeunes se rassemblent en nuage juste au-dessus de la tête du père et se nourrissent d’une sécrétion blanche issue de glandes de son crâne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I piccoli si raccolgono in una nuvola sopra la testa del padre e si nutrono di una secrezione bianca prodotta da ghiandole del suo cranio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仔魚は父親の頭のすぐ上に雲のように群れ、頭骨の腺から出る白い分泌物を食べます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os filhotes se juntam numa nuvem logo acima da cabeça do pai, comendo uma secreção branca que sai de glândulas do crânio dele."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幼鱼聚成一团，就悬在父亲头顶上方，取食从牠头骨腺体渗出的白色分泌物。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幼魚聚成一團，就懸在父親頭頂上方，取食從牠頭骨腺體滲出的白色分泌物。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.arapaima.Habitat": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auenseen und langsames, sauerstoffarmes Wasser; taucht alle 10–20 Minuten zum Atmen auf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Floodplain lakes and slow, oxygen-poor water; surfaces to breathe every 10–20 minutes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagunas de inundación y aguas lentas y pobres en oxígeno; sube a respirar cada 10–20 minutos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lacs de plaine inondable et eaux lentes pauvres en oxygène ; remonte respirer toutes les 10 à 20 minutes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laghi di piena e acque lente e povere di ossigeno; risale a respirare ogni 10–20 minuti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氾濫原の湖や、酸素の乏しい流れのゆるい水域。10〜20分ごとに呼吸のため浮上します。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagos de várzea e águas lentas e pobres em oxigênio; sobe para respirar a cada 10–20 minutos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "泛滥平原上的湖泊与缺氧的缓流水域；每隔10–20分钟浮上水面呼吸一次。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氾濫平原上的湖泊與缺氧的緩流水域；每隔10–20分鐘浮上水面呼吸一次。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.arapaima.Lifespan": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwa 20 Jahre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Around 20 years"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unos 20 años"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Environ 20 ans"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circa 20 anni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約20年"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca de 20 anos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "约20年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約20年"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.arapaima.Name": {
+      "comment": "Species common name",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arapaima"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arapaima"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arapaima"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arapaïma"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arapaima"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピラルク"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pirarucu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "巨骨舌鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "巨骨舌魚"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.arapaima.Range": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazonasbecken"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazon basin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenca del Amazonas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bassin de l’Amazone"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacino del Rio delle Amazzoni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アマゾン川水系"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacia amazônica"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亚马逊流域"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亞馬遜流域"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.arapaima.Size": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis ~3 m"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to ~3 m"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta ~3 m"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu’à ~3 m"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fino a ~3 m"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大約3m"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Até ~3 m"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体长可达约3米"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "體長可達約3公尺"
           }
         }
       }
@@ -4704,6 +5544,666 @@
           "stringUnit": {
             "state": "translated",
             "value": "8–11 公分"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.electric-eel.Behavior": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als erwachsenes Tier fast blind; es orientiert und jagt, indem es sein eigenes schwaches elektrisches Feld liest."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nearly blind as an adult; it navigates and hunts by reading its own low-voltage electric field."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De adulta es casi ciega; se orienta y caza leyendo su propio campo eléctrico de bajo voltaje."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presque aveugle à l’âge adulte ; elle s’oriente et chasse en lisant son propre champ électrique de faible tension."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da adulta è quasi cieca; si orienta e caccia leggendo il proprio campo elettrico a bassa tensione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成魚はほとんど目が見えません。自分が出す弱い電場を読み取って、位置を知り、獲物を探します。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adulta, é quase cega; orienta-se e caça lendo o próprio campo elétrico de baixa voltagem."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成体几乎失明；靠读取自身发出的低压电场来定位和捕猎。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成體幾乎失明；靠讀取自身發出的低壓電場來定位和捕獵。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.electric-eel.Description": {
+      "comment": "Species detail - not an eel, and the 2019 three-way split",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Zitteraal ist kein Aal. Er ist ein Messerfisch und damit näher mit Welsen und Karpfen verwandt als mit den echten Aalen, denen er nur äußerlich ähnelt. Fast sein ganzer Körper besteht aus drei elektrischen Organen; die eigentlichen Eingeweide sind vorn auf etwa ein Fünftel der Länge zusammengedrängt.\n\nZwei Spannungen erfüllen zwei Aufgaben. Ein schwaches, ständiges Feld dient der Orientierung in Wasser, in dem man nichts sieht. Der starke Schlag ist Waffe: 2019 wurde die Gattung in drei Arten aufgeteilt, und bei Electrophorus voltai wurden 860 Volt gemessen – die stärkste bioelektrische Entladung, die je bei einem Tier festgestellt wurde."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The electric eel is not an eel. It is a knifefish, more closely related to catfish and carp than to the true eels it resembles. Almost all of its body is given over to three electric organs; the actual organs of life are packed into the front fifth.\n\nTwo voltages do two jobs. A weak, continuous field is for finding the way through water nothing can see through. The strong discharge is the weapon: in 2019 the genus was split into three species, and Electrophorus voltai was measured at 860 volts, the strongest bioelectric discharge ever recorded from an animal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La anguila eléctrica no es una anguila. Es un pez cuchillo, más emparentado con los bagres y las carpas que con las anguilas verdaderas a las que se parece. Casi todo su cuerpo lo ocupan tres órganos eléctricos; los órganos vitales van apretados en la quinta parte delantera.\n\nDos voltajes cumplen dos funciones. Un campo débil y continuo le sirve para orientarse en un agua donde no se ve nada. La descarga fuerte es el arma: en 2019 el género se dividió en tres especies, y en Electrophorus voltai se midieron 860 voltios, la descarga bioeléctrica más potente jamás registrada en un animal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’anguille électrique n’est pas une anguille. C’est un poisson-couteau, plus proche des poissons-chats et des carpes que des vraies anguilles auxquelles elle ressemble. Presque tout son corps est occupé par trois organes électriques ; les organes vitaux sont tassés dans le cinquième avant.\n\nDeux tensions, deux usages. Un champ faible et continu lui sert à se repérer dans une eau où l’on ne voit rien. La décharge forte est l’arme : en 2019, le genre a été scindé en trois espèces, et Electrophorus voltai a été mesuré à 860 volts, la plus forte décharge bioélectrique jamais enregistrée chez un animal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’anguilla elettrica non è un’anguilla. È un pesce coltello, più imparentato con i pesci gatto e le carpe che con le vere anguille a cui somiglia. Quasi tutto il corpo è occupato da tre organi elettrici; gli organi vitali sono stipati nel quinto anteriore.\n\nDue tensioni per due compiti. Un campo debole e continuo serve a orientarsi in un’acqua in cui non si vede nulla. La scarica forte è l’arma: nel 2019 il genere è stato diviso in tre specie, e in Electrophorus voltai sono stati misurati 860 volt, la scarica bioelettrica più potente mai registrata in un animale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デンキウナギはウナギではありません。ナイフフィッシュの仲間で、姿の似た本物のウナギよりも、ナマズやコイに近い魚です。体のほとんどは三つの発電器官で占められ、生きるための内臓は前から五分の一ほどのところに押しこめられています。\n\n電圧は二種類あり、役割も二つです。弱い電場をたえず出しているのは、何も見えない水の中で位置を知るため。強い放電は武器です。2019年にこの属は三種に分けられ、そのうちのエレクトロフォルス・ボルタイでは860ボルトが計測されました。動物で記録された最強の生体電気放電です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A enguia-elétrica não é uma enguia. É um peixe-faca, mais aparentado com bagres e carpas do que com as enguias de verdade com que se parece. Quase todo o corpo é ocupado por três órgãos elétricos; os órgãos vitais ficam espremidos no quinto dianteiro.\n\nDuas voltagens, duas funções. Um campo fraco e contínuo serve para se localizar numa água em que não se enxerga nada. A descarga forte é a arma: em 2019 o gênero foi dividido em três espécies, e em Electrophorus voltai mediram-se 860 volts, a descarga bioelétrica mais forte já registrada em um animal."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电鳗并不是鳗。牠属于裸背电鳗类，与鲇和鲤的亲缘关系反而比与外形相似的真鳗更近。身体几乎全被三个发电器官占据，真正的内脏挤在前面五分之一的部分里。\n\n两种电压，两种用途。持续放出的弱电场用来在看不透的水里定位；强放电则是武器。2019年该属被拆分为三种，其中的伏打电鳗（Electrophorus voltai）测得860伏特，是动物身上记录到的最强生物电放电。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電鰻並不是鰻。牠屬於裸背電鰻類，與鯰和鯉的親緣關係反而比與外形相似的真鰻更近。身體幾乎全被三個發電器官占據，真正的內臟擠在前面五分之一的部分裡。\n\n兩種電壓，兩種用途。持續放出的弱電場用來在看不透的水裡定位；強放電則是武器。2019年該屬被拆分為三種，其中的伏打電鰻（Electrophorus voltai）測得860伏特，是動物身上記錄到的最強生物電放電。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.electric-eel.Diet": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fische, Krebstiere und Amphibien, die vor dem Verschlingen betäubt werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fish, crustaceans and amphibians, stunned before being swallowed whole."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peces, crustáceos y anfibios, aturdidos antes de tragárselos enteros."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poissons, crustacés et amphibiens, étourdis avant d’être avalés entiers."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesci, crostacei e anfibi, storditi prima di essere inghiottiti interi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "魚、甲殻類、両生類。感電させて動きを止めてから丸のみにします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peixes, crustáceos e anfíbios, atordoados antes de serem engolidos inteiros."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鱼、甲壳类和两栖动物，先电晕再整条吞下。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "魚、甲殼類和兩棲動物，先電暈再整條吞下。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.electric-eel.Fact1": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er ist gar kein Aal, sondern ein Messerfisch – näher mit Welsen und Karpfen verwandt als mit den echten Aalen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is not an eel at all but a knifefish, more closely related to catfish and carp than to any true eel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es una anguila sino un pez cuchillo, más emparentado con bagres y carpas que con cualquier anguila verdadera."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n’est pas une anguille mais un poisson-couteau, plus proche des poissons-chats et des carpes que de n’importe quelle vraie anguille."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è affatto un’anguilla ma un pesce coltello, più imparentato con pesci gatto e carpe che con qualsiasi anguilla vera."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そもそもウナギではなくナイフフィッシュの仲間で、本物のウナギよりナマズやコイに近い魚です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é enguia coisa nenhuma, e sim um peixe-faca, mais aparentado com bagres e carpas do que com qualquer enguia de verdade."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠根本不是鳗，而是裸背电鳗类，与鲇、鲤的亲缘关系比与任何真鳗都近。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠根本不是鰻，而是裸背電鰻類，與鯰、鯉的親緣關係比與任何真鰻都近。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.electric-eel.Fact2": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei Electrophorus voltai wurden 860 Volt gemessen: die stärkste bioelektrische Entladung, die je bei einem Tier festgestellt wurde."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Electrophorus voltai has been measured at 860 volts, the strongest bioelectric discharge ever recorded from an animal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En Electrophorus voltai se han medido 860 voltios: la descarga bioeléctrica más potente registrada en un animal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Electrophorus voltai a été mesuré à 860 volts : la plus forte décharge bioélectrique jamais enregistrée chez un animal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Electrophorus voltai sono stati misurati 860 volt: la scarica bioelettrica più potente mai registrata in un animale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エレクトロフォルス・ボルタイでは860ボルトが計測されています。動物で記録された最強の生体電気放電です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em Electrophorus voltai já se mediram 860 volts: a descarga bioelétrica mais forte registrada em um animal."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伏打电鳗测得过860伏特，是动物身上记录到的最强生物电放电。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伏打電鰻測得過860伏特，是動物身上記錄到的最強生物電放電。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.electric-eel.Fact3": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er muss Luft atmen. Die Mundschleimhaut ist stark durchblutet und arbeitet wie eine Lunge; ohne Zugang zur Oberfläche ertrinkt er."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It has to breathe air. The lining of its mouth is richly supplied with blood and works like a lung; kept from the surface, it drowns."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesita respirar aire. La mucosa de su boca está muy irrigada y funciona como un pulmón; si no puede subir, se ahoga."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle doit respirer de l’air. La muqueuse de sa bouche, très vascularisée, fait office de poumon ; empêchée de remonter, elle se noie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deve respirare aria. La mucosa della bocca è molto irrorata e funziona come un polmone; se non può risalire, annega."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空気呼吸が欠かせません。口の内壁には血管が密に走っていて肺のように働くので、水面に出られないと溺れてしまいます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precisa respirar ar. A mucosa da boca é muito irrigada e funciona como um pulmão; impedida de subir, ela se afoga."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠必须呼吸空气。口腔内壁布满血管，作用相当于肺；若无法浮上水面，就会溺死。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠必須呼吸空氣。口腔內壁布滿血管，作用相當於肺；若無法浮上水面，就會溺死。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.electric-eel.Habitat": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trübes, sauerstoffarmes Stillwasser und Sümpfe; kommt alle paar Minuten zum Luftholen hoch."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turbid, oxygen-poor slow water and swamps; surfaces every few minutes to gulp air."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguas lentas y turbias, pobres en oxígeno, y pantanos; sube a tragar aire cada pocos minutos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eaux lentes, troubles et pauvres en oxygène, et marécages ; remonte avaler de l’air toutes les quelques minutes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acque lente e torbide, povere di ossigeno, e paludi; risale a inghiottire aria ogni pochi minuti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "濁って酸素の少ない緩流や湿地。数分おきに水面へ上がって空気を飲みこみます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Águas paradas e turvas, pobres em oxigênio, e brejos; sobe para engolir ar a cada poucos minutos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浑浊、缺氧的缓流与沼泽；每隔几分钟就浮上水面吞一口空气。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "混濁、缺氧的緩流與沼澤；每隔幾分鐘就浮上水面吞一口空氣。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.electric-eel.Lifespan": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20 Jahre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20 years"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20 años"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20 ans"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20 anni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15〜20年"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20 anos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20年"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.electric-eel.Name": {
+      "comment": "Species common name",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zitteraal"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Electric eel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anguila eléctrica"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anguille électrique"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anguilla elettrica"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デンキウナギ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enguia-elétrica"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电鳗"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電鰻"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.electric-eel.Range": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oberer Amazonas, Flüsse des Brasilianischen Schilds"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upland Amazon, the Brazilian Shield rivers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazonia alta, ríos del Escudo Brasileño"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haute Amazonie, rivières du bouclier brésilien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alta Amazzonia, fiumi dello Scudo brasiliano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アマゾン上流、ブラジル楯状地の河川"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazônia de terras altas, rios do Escudo Brasileiro"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亚马逊上游，巴西地盾诸河"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亞馬遜上游，巴西地盾諸河"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.electric-eel.Size": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis ~2,5 m"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to ~2.5 m"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta ~2,5 m"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu’à ~2,5 m"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fino a ~2,5 m"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大約2.5m"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Até ~2,5 m"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体长可达约2.5米"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "體長可達約2.5公尺"
           }
         }
       }
@@ -12568,6 +14068,2646 @@
         }
       }
     },
+    "Encyclopedia.Species.piranha.Behavior": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwärmt zur Sicherheit, nicht zur Jagd – der Schwarm schützt vor Kaimanen, Flussdelfinen und größeren Fischen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shoals for safety rather than for hunting: the shoal is a defence against caimans, river dolphins and larger fish."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forma cardúmenes por seguridad, no para cazar: el grupo la protege de caimanes, delfines de río y peces mayores."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se rassemble en banc pour se protéger, non pour chasser : le banc est une défense contre les caïmans, les dauphins et les gros poissons."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forma banchi per sicurezza, non per cacciare: il banco è una difesa contro caimani, delfini di fiume e pesci più grandi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群れるのは狩りのためではなく身を守るためです。群れはカイマンやカワイルカ、大型魚に対する防御になります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forma cardumes por segurança, não para caçar: o cardume é defesa contra jacarés, botos e peixes maiores."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结群是为了自保而非捕猎：鱼群是对付凯门鳄、河豚和大型鱼类的防御。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結群是為了自保而非捕獵：魚群是對付凱門鱷、河豚和大型魚類的防禦。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.piranha.Description": {
+      "comment": "Species detail - reputation against reality",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaum ein Fisch hat einen schlechteren Ruf und verdient ihn weniger. Der Rote Piranha hat tatsächlich rasiermesserscharfe, dreieckige Zähne und einen kräftigen Biss, aber er ist überwiegend Aasfresser und Gelegenheitsjäger. Einen großen Teil des Jahres frisst er Insekten, Samen und Früchte, die ins Wasser fallen, sowie Fische, die bereits tot oder verletzt sind.\n\nAuch das Schwärmen wird missverstanden. Ein Schwarm Piranhas ist kein Jagdrudel, sondern eine Verteidigung: Im Amazonas fressen Kaimane, Flussdelfine und größere Fische Piranhas, und in der Gruppe zu stehen senkt für jedes einzelne Tier das Risiko."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Few fish have a worse reputation or deserve it less. The red-bellied piranha does have triangular razor teeth and a powerful bite, but it is mostly a scavenger and an opportunist. Through much of the year it eats insects, seeds and fruit that fall into the water, along with fish that are already dead or injured.\n\nThe shoaling is misread too. A group of piranhas is not a hunting pack but a defence: in the Amazon, caimans, river dolphins and larger fish eat piranhas, and standing in a crowd lowers any one animal's odds of being the one taken."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pocos peces tienen peor fama y menos motivos para tenerla. La piraña roja sí tiene dientes triangulares afiladísimos y una mordida potente, pero es sobre todo carroñera y oportunista. Buena parte del año come insectos, semillas y frutos caídos al agua, además de peces ya muertos o heridos.\n\nTambién se malinterpreta el cardumen. Un grupo de pirañas no es una jauría de caza sino una defensa: en el Amazonas los caimanes, los delfines de río y los peces grandes comen pirañas, y estar en grupo reduce la probabilidad de ser la elegida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peu de poissons ont plus mauvaise réputation et la méritent moins. Le piranha rouge a bien des dents triangulaires tranchantes et une morsure puissante, mais c’est surtout un charognard et un opportuniste. Une grande partie de l’année, il mange des insectes, des graines et des fruits tombés à l’eau, ainsi que des poissons déjà morts ou blessés.\n\nLe banc est mal compris lui aussi. Un groupe de piranhas n’est pas une meute de chasse mais une défense : en Amazonie, les caïmans, les dauphins et les gros poissons mangent des piranhas, et rester en groupe réduit le risque pour chacun."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pochi pesci hanno una fama peggiore e la meritano meno. Il piranha rosso ha davvero denti triangolari affilatissimi e un morso potente, ma è soprattutto un mangiatore di carogne e un opportunista. Per buona parte dell’anno mangia insetti, semi e frutti caduti in acqua, oltre a pesci già morti o feriti.\n\nAnche il banco viene frainteso. Un gruppo di piranha non è un branco da caccia ma una difesa: in Amazzonia caimani, delfini di fiume e pesci più grandi mangiano piranha, e stare in gruppo abbassa per ciascuno la probabilità di essere il preso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これほど評判が悪く、しかもその評判に値しない魚も珍しいでしょう。アカピラニアはたしかに三角形の鋭い歯と強い咬合力をもっていますが、実際にはおもに腐肉食で、機会があれば襲うという程度です。一年の多くは、水に落ちた昆虫や種子、果実、それにすでに死んだ魚や弱った魚を食べています。\n\n群れも誤解されています。ピラニアの群れは狩りの集団ではなく防御です。アマゾンではカイマンやカワイルカ、大型魚がピラニアを食べるので、群れの中にいれば自分が選ばれる確率が下がるのです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poucos peixes têm fama pior e merecem menos. A piranha-vermelha tem mesmo dentes triangulares afiadíssimos e uma mordida forte, mas é sobretudo carniceira e oportunista. Boa parte do ano come insetos, sementes e frutos que caem na água, além de peixes já mortos ou feridos.\n\nO cardume também é mal interpretado. Um grupo de piranhas não é uma matilha de caça e sim uma defesa: na Amazônia, jacarés, botos e peixes maiores comem piranhas, e ficar em grupo reduz a chance de qualquer uma delas ser a escolhida."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "很少有鱼名声这么差，又这么不该背这个名声。红腹食人鱼确实长着三角形的利齿，咬合力也强，但牠主要是腐食者和机会主义者。一年中的大部分时间，牠吃的是落进水里的昆虫、种子和果实，以及已经死掉或受伤的鱼。\n\n结群同样被误读了。一群食人鱼不是猎队，而是防御：在亚马逊，凯门鳄、河豚和大型鱼都吃食人鱼，待在群里能降低自己被挑中的概率。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "很少有魚名聲這麼差，又這麼不該背這個名聲。紅腹食人魚確實長著三角形的利齒，咬合力也強，但牠主要是腐食者和機會主義者。一年中的大部分時間，牠吃的是落進水裡的昆蟲、種子和果實，以及已經死掉或受傷的魚。\n\n結群同樣被誤讀了。一群食人魚不是獵隊，而是防禦：在亞馬遜，凱門鱷、河豚和大型魚都吃食人魚，待在群裡能降低自己被挑中的機率。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.piranha.Diet": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fische, Insekten, Krebstiere, Samen und Früchte; einen Großteil des Jahres lebt er von Aas."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fish, insects, crustaceans, seeds and fruit; for much of the year it scavenges."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peces, insectos, crustáceos, semillas y frutos; buena parte del año se alimenta de carroña."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poissons, insectes, crustacés, graines et fruits ; une bonne partie de l’année, il se nourrit de charognes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesci, insetti, crostacei, semi e frutti; per buona parte dell’anno si nutre di carogne."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "魚、昆虫、甲殻類、種子や果実。一年の多くを腐肉食で過ごします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peixes, insetos, crustáceos, sementes e frutos; boa parte do ano é carniceira."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鱼、昆虫、甲壳类、种子和果实；一年中有很长时间以腐食为生。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "魚、昆蟲、甲殼類、種子和果實；一年中有很長時間以腐食為生。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.piranha.Fact1": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Ruf als Fressmaschine geht auf eine gestellte Vorführung von 1913 zurück: Für Theodore Roosevelt wurde ein abgesperrter, tagelang ausgehungerter Schwarm gefüttert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The feeding-frenzy reputation traces to a staged display in 1913, when a netted-off, deliberately starved shoal was fed for Theodore Roosevelt to watch."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fama de frenesí devorador viene de una exhibición montada en 1913: se alimentó ante Theodore Roosevelt un cardumen acorralado y hambreado a propósito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La réputation de frénésie remonte à une démonstration mise en scène en 1913 : un banc encerclé et affamé exprès fut nourri devant Theodore Roosevelt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fama di frenesia alimentare risale a una dimostrazione allestita nel 1913: un banco chiuso in una rete e affamato apposta venne nutrito davanti a Theodore Roosevelt."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「群がって食い尽くす」という評判は、1913年に仕組まれた見世物に由来します。網で囲って何日も飢えさせた群れに、セオドア・ルーズベルトの前で餌を与えたのです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A fama de frenesi alimentar vem de uma demonstração armada em 1913: um cardume cercado e propositalmente faminto foi alimentado diante de Theodore Roosevelt."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「群起噬咬」的名声源自1913年一场刻意安排的表演：人们用网围住鱼群、饿了好几天，再当着西奥多·罗斯福的面投食。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「群起噬咬」的名聲源自1913年一場刻意安排的表演：人們用網圍住魚群、餓了好幾天，再當著西奧多·羅斯福的面投食。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.piranha.Fact2": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Schwarm dient dem Schutz, nicht dem Angriff. Piranhas stehen im Amazonas selbst weit unten in der Nahrungskette."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shoal is protection, not attack. In the Amazon, piranhas are themselves well down the food chain."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El cardumen es protección, no ataque. En el Amazonas la piraña está bastante abajo en la cadena alimentaria."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le banc protège, il n’attaque pas. En Amazonie, le piranha est lui-même assez bas dans la chaîne alimentaire."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il banco protegge, non attacca. In Amazzonia il piranha sta piuttosto in basso nella catena alimentare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "群れは攻撃ではなく防御のためです。アマゾンではピラニア自身が食物連鎖のかなり下のほうにいます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O cardume é proteção, não ataque. Na Amazônia, a piranha está bem embaixo na cadeia alimentar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结群是为了保护，不是为了进攻。在亚马逊，食人鱼自己就处在食物链相当靠下的位置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結群是為了保護，不是為了進攻。在亞馬遜，食人魚自己就處在食物鏈相當靠下的位置。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.piranha.Fact3": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manche verwandte Arten leben fast ausschließlich von den Flossen anderer Fische – sie beißen ein Stück ab und lassen das Tier weiterleben, sodass die Flosse nachwächst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some related species live almost entirely on the fins of other fish, taking a bite and leaving the animal alive so the fin grows back."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunas especies emparentadas viven casi solo de las aletas de otros peces: arrancan un bocado y dejan vivo al animal, de modo que la aleta vuelve a crecer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certaines espèces voisines vivent presque uniquement des nageoires d’autres poissons : elles en prélèvent un morceau et laissent l’animal en vie, si bien que la nageoire repousse."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcune specie affini vivono quasi solo delle pinne di altri pesci: ne staccano un morso e lasciano vivo l’animale, così la pinna ricresce."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近縁のなかには、ほかの魚のひれだけをほぼ専門に食べる種もいます。ひと口かじって相手は生かしておくので、ひれはまた生えてきます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algumas espécies aparentadas vivem quase só das nadadeiras de outros peixes: arrancam uma mordida e deixam o animal vivo, de modo que a nadadeira volta a crescer."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有些近缘种几乎只吃别的鱼的鳍：咬下一口就放对方活着离开，鳍还会再长回来。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有些近緣種幾乎只吃別的魚的鰭：咬下一口就放對方活著離開，鰭還會再長回來。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.piranha.Habitat": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langsame Flüsse, Auenseen und überschwemmter Wald."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slow rivers, floodplain lakes and flooded forest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ríos lentos, lagunas de inundación y bosque inundado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rivières lentes, lacs de plaine inondable et forêt inondée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiumi lenti, laghi di piena e foresta allagata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "流れのゆるやかな川、氾濫原の湖、そして冠水した森。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rios lentos, lagos de várzea e igapó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水流缓慢的河道、泛滥平原上的湖泊，以及泛滥林。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水流緩慢的河道、氾濫平原上的湖泊，以及氾濫林。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.piranha.Lifespan": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20 Jahre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20 years"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20 años"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20 ans"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20 anni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10〜20年"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20 anos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20年"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.piranha.Name": {
+      "comment": "Species common name",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roter Piranha"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red-bellied piranha"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piraña roja"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piranha rouge"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piranha rosso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカピラニア"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piranha-vermelha"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "红腹食人鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紅腹食人魚"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.piranha.Range": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazonas, Orinoco und Paraguay–Paraná"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazon, Orinoco and Paraguay–Paraná rivers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazonas, Orinoco y Paraguay–Paraná"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazone, Orénoque et Paraguay–Paraná"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rio delle Amazzoni, Orinoco e Paraguay–Paraná"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アマゾン川・オリノコ川・パラグアイ〜パラナ川"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazonas, Orinoco e Paraguai–Paraná"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亚马逊河、奥里诺科河与巴拉圭–巴拉那河"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亞馬遜河、奧里諾科河與巴拉圭–巴拉那河"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.piranha.Size": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis ~33 cm"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to ~33 cm"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta ~33 cm"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu’à ~33 cm"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fino a ~33 cm"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大約33cm"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Até ~33 cm"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体长可达约33厘米"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "體長可達約33公分"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.poison-frog.Behavior": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monogam, was unter Amphibien fast einmalig ist; ein Paar zieht die Kaulquappen einzeln in getrennten Bromelienpfützen groß."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monogamous, which almost no amphibian is; a pair raises its tadpoles one at a time in separate bromeliad pools."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monógama, algo casi único entre los anfibios; la pareja cría a los renacuajos de uno en uno en charcas de bromelia separadas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monogame, ce que presque aucun amphibien n’est ; le couple élève ses têtards un par un dans des flaques de broméliacées séparées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monogama, cosa quasi unica tra gli anfibi; la coppia alleva i girini uno alla volta in pozze di bromelia separate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "両生類ではほとんど例のない一夫一妻です。つがいはオタマジャクシを一匹ずつ、別々のアナナスの水たまりで育てます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monogâmica, o que quase nenhum anfíbio é; o casal cria os girinos um de cada vez em poças de bromélia separadas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行一夫一妻制，这在两栖类中几乎绝无仅有；配偶把蝌蚪一只只分养在不同的凤梨水洼里。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行一夫一妻制，這在兩棲類中幾乎絕無僅有；配偶把蝌蚪一隻隻分養在不同的鳳梨水窪裡。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.poison-frog.Description": {
+      "comment": "Species detail - mimicry and monogamy",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranitomeya imitator ist das Lehrbuchbeispiel für Müllersche Mimikry bei einem Wirbeltier. In verschiedenen Tälern Nordperus trägt sie verschiedene Farbmuster, und jedes davon gleicht der giftigen Art, die dort ebenfalls vorkommt. Beide Arten gewinnen dabei: Ein Räuber, der eine schlechte Erfahrung macht, meidet anschließend beide.\n\nIhre Monogamie hängt an der Größe ihrer Kinderstube. Eine Bromelienpfütze fasst kaum Nahrung, deshalb legt das Weibchen jeder Kaulquappe unbefruchtete Eier als Futter hinein – und dafür muss das Männchen es immer wieder herbeirufen. Zwei Elterntiere sind nötig, und so bleiben Paare zusammen. Das Gift stammt übrigens aus der Nahrung: Nachzuchten, die keine Waldameisen fressen, sind völlig ungiftig."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranitomeya imitator is the textbook case of Müllerian mimicry in a vertebrate. In different valleys of northern Peru it wears different colour patterns, and each one matches the toxic species that lives alongside it there. Both species gain: a predator that learns the lesson once avoids them both afterwards.\n\nIts monogamy comes down to the size of the nursery. A bromeliad pool holds almost nothing to eat, so the female drops unfertilised eggs into it to feed each tadpole — and the male has to keep calling her back to do it. Two parents are needed, so pairs stay together. The toxins, incidentally, come from the diet: captive-bred frogs that never eat forest ants are entirely harmless."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranitomeya imitator es el caso de manual del mimetismo mülleriano en un vertebrado. En distintos valles del norte de Perú luce distintos patrones de color, y cada uno coincide con la especie tóxica que vive allí junto a ella. Ganan las dos: un depredador que aprende la lección una vez evita después a ambas.\n\nSu monogamia depende del tamaño de la guardería. Una charca de bromelia casi no contiene alimento, así que la hembra deja caer en ella huevos sin fecundar para alimentar a cada renacuajo, y el macho tiene que llamarla una y otra vez para que lo haga. Hacen falta dos progenitores, y por eso las parejas se mantienen. Las toxinas, por cierto, vienen de la dieta: los ejemplares criados en cautividad, que nunca comen hormigas del bosque, son del todo inofensivos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranitomeya imitator est le cas d’école du mimétisme müllérien chez un vertébré. Dans les différentes vallées du nord du Pérou, elle porte des motifs différents, et chacun correspond à l’espèce toxique qui vit là avec elle. Les deux y gagnent : un prédateur qui retient la leçon une fois les évite ensuite toutes les deux.\n\nSa monogamie tient à la taille de la nurserie. Une flaque de broméliacée ne contient presque rien à manger, alors la femelle y dépose des œufs non fécondés pour nourrir chaque têtard, et le mâle doit la rappeler sans cesse pour cela. Il faut deux parents, et les couples restent donc ensemble. Les toxines, du reste, viennent du régime alimentaire : les animaux nés en captivité, qui ne mangent jamais de fourmis de forêt, sont tout à fait inoffensifs."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranitomeya imitator è il caso da manuale di mimetismo mülleriano in un vertebrato. In valli diverse del Perù settentrionale porta disegni diversi, e ognuno corrisponde alla specie tossica che vive lì insieme a lei. Ci guadagnano entrambe: un predatore che impara la lezione una volta poi le evita tutte e due.\n\nLa sua monogamia dipende dalle dimensioni della nursery. Una pozza di bromelia non contiene quasi nulla da mangiare, così la femmina vi lascia cadere uova non fecondate per nutrire ogni girino, e il maschio deve richiamarla di continuo perché lo faccia. Servono due genitori, e per questo le coppie restano insieme. Le tossine, del resto, vengono dalla dieta: gli esemplari allevati in cattività, che non mangiano mai formiche di foresta, sono del tutto innocui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ラニトメヤ・イミタトルは、脊椎動物におけるミュラー型擬態の教科書的な例です。ペルー北部では谷ごとに色や模様が違い、そのどれもが同じ谷に暮らす有毒種とそっくりになっています。両方の種が得をします。一度こりた捕食者は、以後どちらも避けるからです。\n\n一夫一妻でいる理由は、子育て場所の小ささにあります。アナナスの水たまりには餌になるものがほとんどないので、雌はオタマジャクシ一匹ごとに無精卵を産み落として餌にします。そのたびに雄が雌を呼び戻さなければなりません。親が二匹必要だからこそ、つがいは連れ添うのです。なお毒は食べ物由来で、森のアリを食べずに育った飼育個体はまったく無毒です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ranitomeya imitator é o caso de manual de mimetismo mülleriano em um vertebrado. Em vales diferentes do norte do Peru ela usa padrões de cor diferentes, e cada um combina com a espécie tóxica que vive ali ao seu lado. As duas ganham: um predador que aprende a lição uma vez passa a evitar ambas.\n\nA monogamia dela é uma questão de tamanho do berçário. Uma poça de bromélia quase não tem o que comer, então a fêmea deixa cair ali ovos não fecundados para alimentar cada girino — e o macho precisa chamá-la de volta toda vez. São necessários dois pais, e por isso os casais permanecem juntos. As toxinas, aliás, vêm da dieta: exemplares criados em cativeiro, que nunca comem formigas de floresta, são completamente inofensivos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拟态箭毒蛙（Ranitomeya imitator）是脊椎动物中缪勒氏拟态的教科书案例。在秘鲁北部不同的山谷里，牠呈现不同的色斑，而每一种都与当地同域生活的有毒物种相似。两方都获益：捕食者吃过一次亏，此后对两者都敬而远之。\n\n牠之所以一夫一妻，是因为育儿场太小。凤梨积水里几乎没有可吃的东西，于是雌蛙为每只蝌蚪产下未受精卵当作食物——而每一次都得由雄蛙把牠唤回来。养育需要两位家长，配偶因此长期相守。顺带一提，毒素来自食物：人工繁育、从未吃过林中蚂蚁的个体完全无毒。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "擬態箭毒蛙（Ranitomeya imitator）是脊椎動物中繆勒氏擬態的教科書案例。在秘魯北部不同的山谷裡，牠呈現不同的色斑，而每一種都與當地同域生活的有毒物種相似。兩方都獲益：捕食者吃過一次虧，此後對兩者都敬而遠之。\n\n牠之所以一夫一妻，是因為育兒場太小。鳳梨積水裡幾乎沒有可吃的東西，於是雌蛙為每隻蝌蚪產下未受精卵當作食物——而每一次都得由雄蛙把牠喚回來。養育需要兩位家長，配偶因此長期相守。順帶一提，毒素來自食物：人工繁育、從未吃過林中螞蟻的個體完全無毒。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.poison-frog.Diet": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ameisen, Milben und andere winzige Wirbellose – daher stammt auch das Gift."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ants, mites and other tiny invertebrates, which is also where the toxins come from."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hormigas, ácaros y otros invertebrados diminutos, de donde salen además las toxinas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fourmis, acariens et autres invertébrés minuscules, d’où viennent aussi les toxines."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formiche, acari e altri invertebrati minuscoli, da cui vengono anche le tossine."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アリやダニなど、ごく小さな無脊椎動物。毒もここから来ています。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formigas, ácaros e outros invertebrados minúsculos, de onde vêm também as toxinas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蚂蚁、螨类等极小的无脊椎动物——牠的毒素也来自于此。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "螞蟻、蟎類等極小的無脊椎動物——牠的毒素也來自於此。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.poison-frog.Fact1": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie ist das Lehrbuchbeispiel Müllerscher Mimikry bei einem Wirbeltier: In jedem Tal ähnelt sie der giftigen Art, die dort lebt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is the textbook case of Müllerian mimicry in a vertebrate: in each valley it resembles the toxic species that lives there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es el caso de manual del mimetismo mülleriano en un vertebrado: en cada valle se parece a la especie tóxica que vive allí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est le cas d’école du mimétisme müllérien chez un vertébré : dans chaque vallée, elle ressemble à l’espèce toxique qui y vit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È il caso da manuale di mimetismo mülleriano in un vertebrato: in ogni valle somiglia alla specie tossica che vi abita."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "脊椎動物のミュラー型擬態として教科書に載る例です。谷ごとに、そこに暮らす有毒種に似せています。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É o caso de manual de mimetismo mülleriano em um vertebrado: em cada vale ela se parece com a espécie tóxica que vive ali."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠是脊椎动物缪勒氏拟态的教科书案例：在每一条山谷里，牠都模仿当地那种有毒的近亲。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠是脊椎動物繆勒氏擬態的教科書案例：在每一條山谷裡，牠都模仿當地那種有毒的近親。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.poison-frog.Fact2": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie gehört zu den ganz wenigen monogamen Amphibien: Ein Paar zieht die Kaulquappen einzeln groß, und das Weibchen legt jeder unbefruchtete Eier als Futter hin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is one of very few monogamous amphibians: a pair raises tadpoles one at a time, the female feeding each on unfertilised eggs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es uno de los poquísimos anfibios monógamos: la pareja cría a los renacuajos de uno en uno y la hembra alimenta a cada uno con huevos sin fecundar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est l’un des très rares amphibiens monogames : le couple élève les têtards un par un, la femelle nourrissant chacun d’œufs non fécondés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È uno dei pochissimi anfibi monogami: la coppia alleva i girini uno alla volta e la femmina nutre ciascuno con uova non fecondate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "きわめて数少ない一夫一妻の両生類です。つがいはオタマジャクシを一匹ずつ育て、雌はそれぞれに無精卵を餌として与えます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É um dos pouquíssimos anfíbios monogâmicos: o casal cria os girinos um de cada vez, e a fêmea alimenta cada um com ovos não fecundados."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠是极少数一夫一妻的两栖动物之一：配偶把蝌蚪一只只分开养大，雌蛙为每只产下未受精卵当作食物。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠是極少數一夫一妻的兩棲動物之一：配偶把蝌蚪一隻隻分開養大，雌蛙為每隻產下未受精卵當作食物。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.poison-frog.Fact3": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Gift stammt aus der Nahrung. Nachzuchten, die nie Waldameisen fressen, sind völlig ungiftig."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The toxins come from the diet. Captive-bred frogs that never eat forest ants are entirely harmless."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las toxinas vienen de la dieta. Los ejemplares criados en cautividad, que nunca comen hormigas del bosque, son del todo inofensivos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les toxines viennent du régime alimentaire. Les animaux nés en captivité, qui ne mangent jamais de fourmis de forêt, sont totalement inoffensifs."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tossine vengono dalla dieta. Gli esemplari nati in cattività, che non mangiano mai formiche di foresta, sono del tutto innocui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毒は食べ物に由来します。森のアリを食べずに育った飼育個体はまったく無毒です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As toxinas vêm da dieta. Exemplares criados em cativeiro, que nunca comem formigas de floresta, são completamente inofensivos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毒素来自食物。人工繁育、从未吃过林中蚂蚁的个体完全无毒。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毒素來自食物。人工繁育、從未吃過林中螞蟻的個體完全無毒。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.poison-frog.Habitat": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterwuchs des Nebelwaldes; laicht in dem Wasser, das sich in Bromelien sammelt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud-forest understorey; it breeds in the water held by bromeliads."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sotobosque del bosque nuboso; se reproduce en el agua que retienen las bromelias."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous-bois de forêt de nuages ; elle se reproduit dans l’eau retenue par les broméliacées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sottobosco della foresta nebulosa; si riproduce nell’acqua raccolta dalle bromelie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雲霧林の林床。アナナス類の葉にたまった水で繁殖します。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sub-bosque de floresta nublada; reproduz-se na água acumulada nas bromélias."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云雾林的林下层；在凤梨科植物积住的水里繁殖。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雲霧林的林下層；在鳳梨科植物積住的水裡繁殖。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.poison-frog.Lifespan": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis ~15 Jahre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to ~15 years"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta ~15 años"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu’à ~15 ans"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fino a ~15 anni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最長約15年"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Até ~15 anos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最长约15年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最長約15年"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.poison-frog.Name": {
+      "comment": "Species common name",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pfeilgiftfrosch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mimic poison frog"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rana venenosa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dendrobate"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rana freccia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヤドクガエル"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rã-flecha"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "箭毒蛙"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "箭毒蛙"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.poison-frog.Range": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nordperu, Region San Martín"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Northern Peru, the San Martín region"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Norte de Perú, región de San Martín"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nord du Pérou, région de San Martín"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perù settentrionale, regione di San Martín"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペルー北部、サンマルティン州"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Norte do Peru, região de San Martín"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "秘鲁北部圣马丁大区"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "秘魯北部聖馬丁大區"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.poison-frog.Size": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwa 2 cm"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About 2 cm"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unos 2 cm"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Environ 2 cm"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circa 2 cm"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約2cm"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca de 2 cm"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "约2厘米"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約2公分"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-dolphin.Behavior": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meist allein oder zu zweit; langsam, neugierig auf Boote und ständig echoortend in Wasser, durch das man nicht hindurchsehen kann."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usually alone or in pairs; slow, curious about boats, and echolocating constantly in water nothing can see through."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suele ir solo o en pareja; lento, curioso con las barcas y ecolocalizando sin parar en un agua por la que no se ve nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le plus souvent seul ou par deux ; lent, curieux des bateaux, et écholocalisant sans cesse dans une eau où l’on ne voit rien."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di solito solitario o in coppia; lento, curioso verso le barche ed ecolocalizza di continuo in un’acqua in cui non si vede nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふつうは単独か二頭で行動します。動きはゆっくりで、舟に興味を示し、見通しのきかない水の中でたえず反響定位をしています。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Costuma andar sozinho ou em duplas; lento, curioso com barcos e ecolocalizando sem parar numa água em que não se enxerga nada."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通常独行或成对；动作缓慢，对船只好奇，并在浑浊到看不透的水里不停回声定位。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通常獨行或成對；動作緩慢，對船隻好奇，並在混濁到看不透的水裡不停回聲定位。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-dolphin.Description": {
+      "comment": "Species detail - the app's only mammal",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Boto ist auf das Leben zwischen Bäumen gebaut. Seine Halswirbel sind nicht verschmolzen, wie es bei Meeresdelfinen der Fall ist, sodass er den Kopf drehen und sich zwischen überfluteten Stämmen hindurchwinden kann. Rückenflosse hat er kaum, dafür breite Brustflossen zum Manövrieren, und eine lange, mit Borsten besetzte Schnauze, mit der er im Bodenschlamm nach Beute tastet.\n\nKälber kommen grau zur Welt und werden mit den Jahren rosa. Ein großer Teil dieser Farbe ist Narbengewebe: Die rosigsten Tiere sind gewöhnlich die Männchen, die am meisten gekämpft haben. Am Amazonas heißt es, ein Boto könne nachts als Mann in weißem Hut an Land gehen – der Encantado. Die Art gilt als stark gefährdet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The boto is built for a life among trees. Its neck vertebrae are unfused, where a marine dolphin's are welded together, so it can turn its head and work its way between drowned trunks. It has barely any dorsal fin, broad pectorals for manoeuvring, and a long bristled snout for feeling through bottom mud.\n\nCalves are born grey and pinken with age. Much of that colour is scar tissue: the pinkest animals are usually the males that have fought the most. Along the Amazon it is said that a boto can step ashore at night as a man in a white hat — the encantado. The species is endangered."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El boto está hecho para vivir entre árboles. Sus vértebras cervicales no están fusionadas, como sí lo están en los delfines marinos, así que puede girar la cabeza y abrirse paso entre troncos anegados. Apenas tiene aleta dorsal, sus pectorales son anchas para maniobrar y el hocico, largo y cubierto de cerdas, le sirve para tantear el fango del fondo.\n\nLas crías nacen grises y se vuelven rosadas con los años. Buena parte de ese color es tejido cicatricial: los ejemplares más rosados suelen ser los machos que más han peleado. En el Amazonas se cuenta que un boto puede salir de noche a tierra convertido en un hombre de sombrero blanco: el encantado. La especie está en peligro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le boto est fait pour vivre entre les arbres. Ses vertèbres cervicales ne sont pas soudées, contrairement à celles des dauphins marins, ce qui lui permet de tourner la tête et de se faufiler entre les troncs noyés. Il n’a presque pas de nageoire dorsale, de larges pectorales pour manœuvrer, et un long rostre garni de soies pour tâter la vase.\n\nLes petits naissent gris et rosissent avec l’âge. Une bonne part de cette couleur est du tissu cicatriciel : les plus roses sont en général les mâles qui se sont le plus battus. Sur l’Amazone, on raconte qu’un boto peut sortir de l’eau la nuit sous les traits d’un homme au chapeau blanc — l’encantado. L’espèce est en danger."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il boto è fatto per vivere tra gli alberi. Le sue vertebre cervicali non sono saldate, come invece accade nei delfini marini, così può girare la testa e infilarsi tra i tronchi sommersi. Ha una pinna dorsale appena accennata, pettorali larghe per manovrare e un lungo rostro coperto di setole per tastare il fango del fondo.\n\nI piccoli nascono grigi e diventano rosa con gli anni. Buona parte di quel colore è tessuto cicatriziale: gli individui più rosa sono di solito i maschi che hanno combattuto di più. Lungo il Rio delle Amazzoni si racconta che di notte un boto possa uscire dall’acqua come un uomo con il cappello bianco: l’encantado. La specie è in pericolo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アマゾンカワイルカは、木々のあいだで暮らすためにできています。海のイルカでは癒合している頸椎が離れたままなので、首を回し、水に沈んだ幹のあいだを縫って進めます。背びれはほとんどなく、胸びれは広くて小回りがきき、長い吻には感覚毛が生えていて、泥の底を探るのに使います。\n\n仔は灰色で生まれ、年を重ねるにつれて桃色になります。その色の多くは傷あとです。いちばん桃色が濃いのは、たいてい最もよく争ってきた雄です。アマゾン流域では、ボトは夜になると白い帽子の男として岸に上がるといわれます。エンカンタード、「魅入られた者」です。絶滅危惧種に指定されています。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O boto é feito para viver entre árvores. Suas vértebras cervicais não são fundidas, como são nos golfinhos marinhos, então ele consegue virar a cabeça e passar entre troncos submersos. Quase não tem nadadeira dorsal, tem peitorais largas para manobrar e um focinho longo e cheio de cerdas para tatear a lama do fundo.\n\nOs filhotes nascem cinzentos e vão ficando rosados com os anos. Boa parte dessa cor é tecido cicatricial: os mais rosados costumam ser os machos que mais brigaram. No Amazonas se conta que o boto pode sair à terra de noite como um homem de chapéu branco — o encantado. A espécie está em perigo de extinção."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亚马逊河豚天生适合在树林间生活。海豚的颈椎彼此愈合，牠的却没有，因此能转动头部，在被水淹没的树干之间穿行。牠几乎没有背鳍，胸鳍宽大便于转向，长长的吻上生着感觉毛，用来在泥底摸索猎物。\n\n幼豚出生时是灰色，随年岁渐渐转粉。这层颜色大半来自疤痕组织：最粉的往往是打斗最多的雄性。亚马逊沿岸流传着一个说法——河豚会在夜里上岸，化作戴白帽的男人，也就是「恩坎塔多」。本种已被列为濒危。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亞馬遜河豚天生適合在樹林間生活。海豚的頸椎彼此癒合，牠的卻沒有，因此能轉動頭部，在被水淹沒的樹幹之間穿行。牠幾乎沒有背鰭，胸鰭寬大便於轉向，長長的吻上生著感覺毛，用來在泥底摸索獵物。\n\n幼豚出生時是灰色，隨年歲漸漸轉粉。這層顏色大半來自疤痕組織：最粉的往往是打鬥最多的雄性。亞馬遜沿岸流傳著一個說法——河豚會在夜裡上岸，化作戴白帽的男人，也就是「恩坎塔多」。本種已被列為瀕危。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-dolphin.Diet": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über vierzig Fischarten, dazu Krabben und kleine Flussschildkröten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More than forty species of fish, plus crabs and small river turtles."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más de cuarenta especies de peces, además de cangrejos y pequeñas tortugas de río."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus de quarante espèces de poissons, ainsi que des crabes et de petites tortues de rivière."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più di quaranta specie di pesci, oltre a granchi e piccole tartarughe di fiume."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "40種を超える魚のほか、カニや小型のカメも食べます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais de quarenta espécies de peixes, além de caranguejos e tartaruguinhas de rio."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "四十多种鱼，此外还有蟹和小型淡水龟。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "四十多種魚，此外還有蟹和小型淡水龜。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-dolphin.Fact1": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seine Halswirbel sind nicht verschmolzen, deshalb kann er den Kopf um fast 90 Grad drehen – etwas, das kein Meeresdelfin vermag."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its neck vertebrae are unfused, so it can turn its head almost 90 degrees — something no marine dolphin can do."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus vértebras cervicales no están fusionadas, así que puede girar la cabeza casi 90 grados: algo que ningún delfín marino consigue."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses vertèbres cervicales ne sont pas soudées : il peut tourner la tête de près de 90 degrés, ce dont aucun dauphin marin n’est capable."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le sue vertebre cervicali non sono saldate, quindi può girare la testa di quasi 90 gradi: cosa che nessun delfino marino riesce a fare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "頸椎が癒合していないため、首を90度近くまで回せます。海のイルカにはできない芸当です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suas vértebras cervicais não são fundidas, então ele vira a cabeça quase 90 graus — algo que nenhum golfinho marinho consegue."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠的颈椎没有愈合，因此头部能转动近90度——这是海豚做不到的。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠的頸椎沒有癒合，因此頭部能轉動近90度——這是海豚做不到的。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-dolphin.Fact2": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Rosa stammt großenteils von Narben. Die rosigsten Tiere sind meist die Männchen mit den meisten Kämpfen hinter sich."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pink is largely scar tissue. The pinkest animals tend to be the males with the most fights behind them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El rosa es en buena medida tejido cicatricial. Los más rosados suelen ser los machos con más peleas a la espalda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le rose vient en grande partie des cicatrices. Les plus roses sont souvent les mâles qui se sont le plus battus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il rosa è in gran parte tessuto cicatriziale. I più rosa sono di solito i maschi con più combattimenti alle spalle."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "桃色の大半は傷あとです。色が濃い個体ほど、たいていは争いを重ねてきた雄です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O rosa é em boa parte tecido cicatricial. Os mais rosados costumam ser os machos com mais brigas nas costas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那层粉色大半是疤痕组织。颜色最粉的，往往是打斗经历最多的雄性。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那層粉色大半是疤痕組織。顏色最粉的，往往是打鬥經歷最多的雄性。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-dolphin.Fact3": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Legende nach geht ein Boto nachts als Mann in weißem Hut an Land. Der Encantado ist eine der bekanntesten Geschichten Amazoniens."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legend says a boto comes ashore at night as a man in a white hat. The encantado is one of the best-known stories in Amazonia."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuenta la leyenda que el boto sale de noche a tierra como un hombre de sombrero blanco. El encantado es uno de los relatos más conocidos de la Amazonía."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La légende veut qu’un boto sorte de l’eau la nuit sous les traits d’un homme au chapeau blanc. L’encantado est l’un des récits les plus connus d’Amazonie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La leggenda vuole che di notte il boto esca a riva come un uomo con il cappello bianco. L’encantado è una delle storie più note dell’Amazzonia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伝説では、ボトは夜になると白い帽子の男の姿で岸に上がるといわれます。エンカンタードはアマゾンでもっとも知られた物語のひとつです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diz a lenda que o boto sai à terra de noite como um homem de chapéu branco. O encantado é uma das histórias mais conhecidas da Amazônia."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "传说河豚会在夜里上岸，化作一位戴白帽的男子。「恩坎塔多」是亚马逊最有名的故事之一。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳說河豚會在夜裡上岸，化作一位戴白帽的男子。「恩坎塔多」是亞馬遜最有名的故事之一。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-dolphin.Habitat": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauptströme und Nebenflüsse – bei Hochwasser schwimmt er in den überschwemmten Wald hinein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Main channels and tributaries, and at high water the flooded forest itself."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cauces principales y afluentes; con la creciente entra en el bosque inundado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chenaux principaux et affluents ; aux hautes eaux, il entre dans la forêt inondée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canali principali e affluenti; con la piena entra nella foresta allagata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本流と支流。増水期には氾濫原の森の中まで泳いで入ります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canais principais e afluentes; na cheia, entra no próprio igapó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主河道与支流；涨水时会一直游进泛滥林里。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主河道與支流；漲水時會一直游進氾濫林裡。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-dolphin.Lifespan": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwa 30 Jahre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Around 30 years"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unos 30 años"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Environ 30 ans"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circa 30 anni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約30年"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca de 30 anos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "约30年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約30年"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-dolphin.Name": {
+      "comment": "Species common name",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazonasdelfin"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazon river dolphin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delfín rosado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dauphin rose"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delfino rosa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アマゾンカワイルカ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boto"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亚马逊河豚"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亞馬遜河豚"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-dolphin.Range": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazonas- und Orinoco-Becken"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazon and Orinoco basins"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuencas del Amazonas y el Orinoco"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bassins de l’Amazone et de l’Orénoque"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacini di Rio delle Amazzoni e Orinoco"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アマゾン川・オリノコ川水系"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacias do Amazonas e do Orinoco"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亚马逊河与奥里诺科河流域"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亞馬遜河與奧里諾科河流域"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-dolphin.Size": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis ~2,5 m"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to ~2.5 m"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta ~2,5 m"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu’à ~2,5 m"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fino a ~2,5 m"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大約2.5m"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Até ~2,5 m"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体长可达约2.5米"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "體長可達約2.5公尺"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-stingray.Behavior": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbringt den Tag halb eingegraben und jagt über Tastsinn; der Schwanzstachel dient nur der Verteidigung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spends the day part-buried and hunts by touch; the tail spine is purely defensive."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasa el día medio enterrada y caza al tacto; el aguijón de la cola es solo defensivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passe la journée à demi enfouie et chasse au toucher ; l’aiguillon caudal est purement défensif."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passa la giornata mezzo insabbiato e caccia al tatto; l’aculeo caudale è solo difensivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日中は半ば砂に埋もれ、触覚で獲物を探します。尾のとげは防御のためだけのものです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passa o dia meio enterrada e caça pelo tato; o ferrão da cauda é apenas defensivo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白天半埋在沙中，靠触觉觅食；尾刺只用于自卫。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白天半埋在沙中，靠觸覺覓食；尾刺只用於自衛。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-stingray.Description": {
+      "comment": "Species detail - the freshwater-only story and live birth",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stachelrochen der Gattung Potamotrygon sind vollständig ins Süßwasser übergesiedelt und haben dabei etwas verloren, was fast alle anderen Rochen behalten haben: die Fähigkeit, Harnstoff im Blut zu speichern und so den Salzgehalt des Meeres auszugleichen. Sie können nicht ins Meer zurück. Ihre Vorfahren gelangten vermutlich vor Millionen von Jahren aus dem Pazifik ins Amazonasbecken, als die Anden das Land anhoben und ein Binnenmeer allmählich aussüßte.\n\nDer Ocellenrochen trägt orange umringte Augenflecken auf einer sandfarbenen Scheibe – eine Tarnung, die auf gesprenkeltem Flussgrund verschwindet. Er bringt lebende Junge zur Welt, die als vollständige Miniaturen der Eltern erscheinen: kein Ei, keine Larve, kein Zwischenschritt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stingrays of the genus Potamotrygon moved into fresh water for good, and in doing so lost something nearly every other ray kept: the ability to hold urea in the blood and balance the salt of the sea. They cannot go back to it. Their ancestors most likely arrived from the Pacific millions of years ago, when the rising Andes trapped an inland sea that slowly turned fresh.\n\nThe ocellate river stingray wears orange-ringed eyespots on a sand-coloured disc, a pattern that vanishes against dappled river bottom. It bears live young that arrive as complete miniatures of their parents: no egg, no larva, no stage in between."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las rayas del género Potamotrygon se instalaron en el agua dulce para siempre y, al hacerlo, perdieron algo que casi todas las demás rayas conservan: la capacidad de retener urea en la sangre y compensar la sal del mar. Ya no pueden volver a él. Sus antepasados llegaron probablemente desde el Pacífico hace millones de años, cuando el levantamiento de los Andes encerró un mar interior que fue endulzándose.\n\nLa raya de río lleva ocelos anillados de naranja sobre un disco color arena, un dibujo que desaparece contra el fondo moteado. Pare crías vivas que nacen como miniaturas completas de sus padres: sin huevo, sin larva, sin ningún paso intermedio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les raies du genre Potamotrygon se sont installées définitivement en eau douce et y ont perdu ce que presque toutes les autres raies ont gardé : la capacité de retenir l’urée dans le sang pour compenser le sel de la mer. Elles ne peuvent plus y retourner. Leurs ancêtres seraient venus du Pacifique il y a des millions d’années, quand la montée des Andes a enfermé une mer intérieure qui s’est peu à peu adoucie.\n\nLa raie ocellée porte des ocelles cerclés d’orange sur un disque couleur sable, un motif qui disparaît sur un fond de rivière tacheté. Elle met au monde des petits vivants, miniatures complètes de leurs parents : pas d’œuf, pas de larve, aucune étape intermédiaire."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le razze del genere Potamotrygon si sono trasferite in acqua dolce per sempre e così facendo hanno perso qualcosa che quasi tutte le altre razze hanno conservato: la capacità di trattenere urea nel sangue per bilanciare il sale del mare. Non possono più tornarci. I loro antenati arrivarono probabilmente dal Pacifico milioni di anni fa, quando il sollevamento delle Ande racchiuse un mare interno che a poco a poco divenne dolce.\n\nIl trigone ocellato porta ocelli cerchiati d’arancio su un disco color sabbia, un disegno che sparisce sul fondale screziato. Partorisce piccoli vivi che arrivano come miniature complete dei genitori: nessun uovo, nessuna larva, nessuno stadio intermedio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポタモトリゴン属のエイは完全に淡水へ移り住み、その過程でほかのほとんどのエイが保っているものを失いました。血中に尿素をため、海水の塩分と釣り合いを取る能力です。もう海には戻れません。祖先は数百万年前、アンデスの隆起が内海を閉じこめ、それがしだいに淡水化したときに太平洋から入ってきたと考えられています。\n\nオセレイトスティングレイは砂色の体盤にオレンジで縁取られた眼状斑を並べており、まだらな川底ではその模様が消えてしまいます。仔は卵でも幼生でもなく、親をそのまま小さくした姿で生まれます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As arraias do gênero Potamotrygon passaram de vez para a água doce e, ao fazê-lo, perderam algo que quase todas as outras arraias mantiveram: a capacidade de reter ureia no sangue e equilibrar o sal do mar. Não conseguem mais voltar para ele. Seus ancestrais provavelmente chegaram do Pacífico há milhões de anos, quando o soerguimento dos Andes isolou um mar interior que foi aos poucos ficando doce.\n\nA arraia-de-rio traz ocelos contornados de laranja sobre um disco cor de areia, um desenho que some contra o fundo malhado. Pare filhotes vivos, miniaturas completas dos pais: sem ovo, sem larva, sem nenhuma etapa intermediária."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "魟属（Potamotrygon）的淡水魟彻底迁入了淡水，也因此失去了几乎所有其他魟鱼都保留的本领：在血液中蓄积尿素以平衡海水的盐分。它们再也回不去海里了。它们的祖先大约在数百万年前从太平洋进入，当时安第斯山脉隆起，围出一片内海，海水逐渐变淡。\n\n珍珠魟的沙色体盘上排列着橙色镶边的眼斑，在斑驳的河床上几乎看不见。它直接产下幼体，一出生就是父母的完整缩影：没有卵，没有幼生，中间没有任何阶段。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "魟屬（Potamotrygon）的淡水魟徹底遷入了淡水，也因此失去了幾乎所有其他魟魚都保留的本領：在血液中蓄積尿素以平衡海水的鹽分。牠們再也回不去海裡了。牠們的祖先大約在數百萬年前從太平洋進入，當時安地斯山脈隆起，圍出一片內海，海水逐漸變淡。\n\n珍珠魟的沙色體盤上排列著橙色鑲邊的眼斑，在斑駁的河床上幾乎看不見。牠直接產下幼體，一出生就是父母的完整縮影：沒有卵，沒有幼生，中間沒有任何階段。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-stingray.Diet": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weichtiere, Krebstiere und kleine Fische, zermahlen mit flachen Zahnplatten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Molluscs, crustaceans and small fish, crushed with flattened tooth plates."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moluscos, crustáceos y peces pequeños, triturados con placas dentales planas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mollusques, crustacés et petits poissons, broyés par des plaques dentaires aplaties."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Molluschi, crostacei e piccoli pesci, frantumati con placche dentarie appiattite."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貝類や甲殻類、小魚。平たい歯板ですりつぶします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moluscos, crustáceos e peixes pequenos, triturados com placas dentárias achatadas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "软体动物、甲壳类和小鱼，用扁平的齿板碾碎。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "軟體動物、甲殼類和小魚，用扁平的齒板碾碎。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-stingray.Fact1": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flussrochen bringen lebende Junge zur Welt – fertige Miniaturen der Eltern, ohne Ei- oder Larvenstadium."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "River stingrays give birth to live young — finished miniatures of their parents, with no egg or larval stage at all."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las rayas de río paren crías vivas: miniaturas acabadas de sus padres, sin fase de huevo ni de larva."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les raies de rivière mettent au monde des petits vivants, miniatures achevées de leurs parents, sans œuf ni larve."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I trigoni fluviali partoriscono piccoli vivi: miniature finite dei genitori, senza uovo né larva."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡水エイは卵も幼生の時期も経ず、親をそのまま小さくした姿の仔を産みます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As arraias-de-rio parem filhotes vivos: miniaturas prontas dos pais, sem fase de ovo nem de larva."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡水魟直接产下幼体——父母的完整缩影，完全没有卵期或幼生期。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡水魟直接產下幼體——父母的完整縮影，完全沒有卵期或幼生期。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-stingray.Fact2": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anders als fast alle Rochen können sie kein Salzwasser vertragen: Ihnen fehlt die Harnstoff-Speicherung, mit der Meeresrochen ihren Salzhaushalt regeln."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlike almost every other ray, they cannot tolerate salt water: they have lost the urea retention that marine rays use to keep their salt balance."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A diferencia de casi todas las rayas, no toleran el agua salada: han perdido la retención de urea con la que las rayas marinas regulan su equilibrio salino."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrairement à presque toutes les raies, elles ne supportent pas l’eau salée : elles ont perdu la rétention d’urée dont les raies marines se servent pour régler leur équilibre salin."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A differenza di quasi tutte le razze non tollerano l’acqua salata: hanno perso la ritenzione di urea con cui le razze marine regolano l’equilibrio salino."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほとんどのエイと違って海水に耐えられません。海のエイが塩分調節に使う尿素の保持能力を失っているためです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ao contrário de quase todas as arraias, não toleram água salgada: perderam a retenção de ureia que as arraias marinhas usam para manter o equilíbrio salino."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与几乎所有魟鱼不同，牠们无法忍受海水：它们已失去海生魟鱼用来维持盐分平衡的尿素蓄积能力。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "與幾乎所有魟魚不同，牠們無法忍受海水：牠們已失去海生魟魚用來維持鹽分平衡的尿素蓄積能力。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-stingray.Fact3": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Stachel ist reine Verteidigung. Ein aufgeschreckter Rochen flieht; gestochen wird meist, wer versehentlich auf einen eingegrabenen tritt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sting is defence only. A startled ray flees; people are hurt when they step on one buried in the sand without seeing it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El aguijón es solo defensa. Una raya asustada huye; las picaduras ocurren cuando alguien pisa sin querer una enterrada en la arena."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’aiguillon ne sert qu’à la défense. Une raie surprise s’enfuit ; les piqûres arrivent quand on marche sans le voir sur un animal enfoui dans le sable."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’aculeo serve solo alla difesa. Un trigone spaventato fugge; le punture avvengono quando si calpesta senza vederlo un animale insabbiato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "とげは防御専用です。驚いたエイは逃げるだけで、刺されるのはたいてい砂に潜った個体をうっかり踏んだときです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ferrão é só defesa. Uma arraia assustada foge; os acidentes acontecem quando alguém pisa sem ver em uma enterrada na areia."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尾刺只用于自卫。受惊的魟会立刻逃走；被刺伤多半是有人没看见、踩到了埋在沙里的个体。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尾刺只用於自衛。受驚的魟會立刻逃走；被刺傷多半是有人沒看見、踩到了埋在沙裡的個體。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-stingray.Habitat": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandige Flachwasserzonen und Uferränder; gräbt sich ein, bis nur die Augen herausschauen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sandy shallows and river margins, where it buries itself with only the eyes showing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bajos arenosos y orillas; se entierra dejando fuera solo los ojos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauts-fonds sableux et berges ; il s’enfouit en ne laissant dépasser que les yeux."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bassifondi sabbiosi e rive; si insabbia lasciando fuori solo gli occhi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "砂底の浅瀬や岸辺。目だけを出して砂に潜っています。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baixios arenosos e margens; enterra-se deixando de fora apenas os olhos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沙质浅滩与河岸，常把身体埋进沙里，只露出双眼。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沙質淺灘與河岸，常把身體埋進沙裡，只露出雙眼。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-stingray.Lifespan": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20 Jahre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20 years"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20 años"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20 ans"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20 anni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15〜20年"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20 anos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15–20年"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-stingray.Name": {
+      "comment": "Species common name",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flussrochen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "River stingray"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raya de río"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raie de rivière"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trigone fluviale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡水エイ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arraia-de-rio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡水魟"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡水魟"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-stingray.Range": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazonas-, Orinoco- und Paraná-Becken"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazon, Orinoco and Paraná basins"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuencas del Amazonas, el Orinoco y el Paraná"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bassins de l’Amazone, de l’Orénoque et du Paraná"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacini di Rio delle Amazzoni, Orinoco e Paraná"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アマゾン川・オリノコ川・パラナ川水系"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacias do Amazonas, do Orinoco e do Paraná"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亚马逊河、奥里诺科河与巴拉那河流域"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亞馬遜河、奧里諾科河與巴拉那河流域"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.river-stingray.Size": {
+      "comment": "Quick fact - disc width",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis ~50 cm breit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to ~50 cm across"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta ~50 cm de ancho"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu’à ~50 cm de large"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fino a ~50 cm di larghezza"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体盤幅 最大約50cm"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Até ~50 cm de largura"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体盘宽可达约50厘米"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "體盤寬可達約50公分"
+          }
+        }
+      }
+    },
     "Encyclopedia.Species.rosy-bitterling.Behavior": {
       "comment": "Rosy bitterling (Rhodeus ocellatus) - Behavior",
       "extractionState": "manual",
@@ -13874,6 +18014,666 @@
           "stringUnit": {
             "state": "translated",
             "value": "1.5–35 公分"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.silver-arowana.Behavior": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zieht dicht unter der Oberfläche mit nach oben gerichtetem Maul; kann weit aus dem Wasser springen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cruises just under the surface with an upturned mouth, and can leap well clear of the water."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navega justo bajo la superficie con la boca dirigida hacia arriba y salta muy por encima del agua."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Croise juste sous la surface, la bouche tournée vers le haut, et peut bondir bien au-dessus de l’eau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naviga appena sotto la superficie con la bocca rivolta all’insù e può saltare ben fuori dall’acqua."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上向きの口で水面のすぐ下を進み、水面から高く跳びあがることができます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Circula logo abaixo da superfície com a boca voltada para cima e salta bem acima da água."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以朝上的口在水面下方巡游，能跃出水面相当高。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以朝上的口在水面下方巡游，能躍出水面相當高。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.silver-arowana.Description": {
+      "comment": "Species detail - mouthbrooding father and the leap",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arowanas gehören zu den Knochenzünglern, einer sehr alten Fischfamilie, und sind darauf gebaut, an der Wasseroberfläche zu jagen. Der Rücken ist gerade, das Maul öffnet sich nach oben wie eine Falltür, und zwei Barteln an der Unterlippe ertasten, was auf dem Wasser treibt. Am Ufer Amazoniens heißt der Fisch auch Wasseraffe, weil er springt.\n\nDas Männchen nimmt die befruchteten Eier ins Maul und behält sie dort etwa zwei Monate lang, während es kaum frisst. Was schließlich herausschwimmt, ist kein gewöhnlicher Brütling: Die Jungfische tragen noch einen Dottersack, der größer ist als ihr eigener Kopf, und schwimmen wochenlang mit diesem Gepäck umher, bis er aufgezehrt ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arowanas are bony-tongued fish, a very old family, and they are built to hunt at the surface. The back is straight, the mouth opens upward like a trapdoor, and two barbels on the lower lip feel for whatever is drifting on top. Along the Amazon the fish is also called the water monkey, for the jumping.\n\nThe male takes the fertilised eggs into his mouth and keeps them there for around two months, barely feeding. What finally swims out is not an ordinary fry: the young still carry a yolk sac larger than their own heads, and go about with that luggage for weeks until it is used up."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las arowanas son peces de lengua ósea, una familia muy antigua, y están hechas para cazar en la superficie. El dorso es recto, la boca se abre hacia arriba como una trampilla y dos barbillas en el labio inferior tantean lo que flota. En la Amazonía también la llaman mono de agua, por los saltos.\n\nEl macho se mete los huevos fecundados en la boca y los guarda unos dos meses, casi sin comer. Lo que acaba saliendo no es un alevín corriente: las crías llevan todavía un saco vitelino más grande que su propia cabeza y nadan con ese equipaje durante semanas, hasta agotarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les arowanas sont des poissons à langue osseuse, une famille très ancienne, et ils sont faits pour chasser en surface. Le dos est droit, la bouche s’ouvre vers le haut comme une trappe, et deux barbillons sur la lèvre inférieure tâtent ce qui dérive au-dessus. En Amazonie, on l’appelle aussi le singe d’eau, à cause des sauts.\n\nLe mâle prend les œufs fécondés dans sa bouche et les y garde environ deux mois, en ne mangeant presque pas. Ce qui en sort n’est pas un alevin ordinaire : les jeunes portent encore un sac vitellin plus gros que leur propre tête, et se déplacent avec ce bagage pendant des semaines, jusqu’à l’avoir épuisé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le arowana sono pesci dalla lingua ossea, una famiglia molto antica, e sono fatte per cacciare in superficie. Il dorso è dritto, la bocca si apre verso l’alto come una botola e due barbigli sul labbro inferiore tastano ciò che galleggia. In Amazzonia il pesce è chiamato anche scimmia d’acqua, per via dei salti.\n\nIl maschio prende in bocca le uova fecondate e le tiene lì per circa due mesi, mangiando pochissimo. Quello che alla fine esce non è un avannotto qualsiasi: i piccoli portano ancora un sacco vitellino più grande della loro stessa testa e nuotano con quel bagaglio per settimane, finché non è consumato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アロワナは骨舌魚類という非常に古い系統の魚で、水面で狩りをするようにできています。背は一直線で、口は跳ね上げ戸のように上向きに開き、下唇の二本のひげが水面を漂うものを探ります。アマゾン沿岸では、その跳躍ぶりから「水の猿」とも呼ばれます。\n\n雄は受精卵を口に含み、ほとんど餌をとらないまま二か月ほど守りつづけます。やがて泳ぎ出てくるのはふつうの稚魚ではありません。仔は自分の頭より大きな卵黄嚢を抱えたままで、それを使いきるまで何週間もその荷物とともに泳ぎます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os aruanãs são peixes de língua óssea, uma família muito antiga, e são feitos para caçar na superfície. O dorso é reto, a boca se abre para cima como um alçapão e dois barbilhões no lábio inferior tateiam o que estiver boiando. Na Amazônia o peixe também é chamado de macaco d'água, por causa dos saltos.\n\nO macho leva os ovos fecundados para dentro da boca e os mantém ali por cerca de dois meses, quase sem comer. O que sai no fim não é um alevino comum: os filhotes ainda carregam um saco vitelino maior que a própria cabeça e andam com essa bagagem por semanas, até gastá-la."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "银龙鱼属于骨舌鱼类，一个非常古老的家族，天生就是为在水面捕食而生的。牠背部平直，口向上开合，像一扇活板门，下唇的两根须用来探测水面上漂着的东西。在亚马逊沿岸，人们也因为牠的跳跃叫牠「水猴子」。\n\n雄鱼把受精卵含进嘴里，几乎不进食地守上大约两个月。最后游出来的并不是普通鱼苗：幼鱼还挂着比自己脑袋还大的卵黄囊，带着这份行李游上好几周，直到耗尽为止。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "銀龍魚屬於骨舌魚類，一個非常古老的家族，天生就是為在水面捕食而生的。牠背部平直，口向上開合，像一扇活板門，下唇的兩根鬚用來探測水面上漂著的東西。在亞馬遜沿岸，人們也因為牠的跳躍叫牠「水猴子」。\n\n雄魚把受精卵含進嘴裡，幾乎不進食地守上大約兩個月。最後游出來的並不是普通魚苗：幼魚還掛著比自己腦袋還大的卵黃囊，帶著這份行李游上好幾週，直到耗盡為止。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.silver-arowana.Diet": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles an der Oberfläche – Insekten, Spinnen, kleine Fische und Beute, nach der es springt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anything at the surface: insects, spiders, small fish, and prey it jumps for."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo lo que haya en la superficie: insectos, arañas, peces pequeños y presas por las que salta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout ce qui se trouve en surface : insectes, araignées, petits poissons, et des proies qu’il attrape en sautant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto ciò che sta in superficie: insetti, ragni, pesciolini e prede per cui salta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水面にあるものなら何でも。昆虫、クモ、小魚、そして跳びあがって捕らえる獲物。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo o que estiver na superfície: insetos, aranhas, peixinhos e presas que ele pega pulando."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水面上的一切：昆虫、蜘蛛、小鱼，以及牠跃起捕捉的猎物。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水面上的一切：昆蟲、蜘蛛、小魚，以及牠躍起捕捉的獵物。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.silver-arowana.Fact1": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Männchen trägt Eier und Jungfische etwa zwei Monate lang im Maul und frisst in dieser Zeit kaum etwas."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The male carries the eggs and then the fry in his mouth for around two months, barely eating the whole time."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El macho lleva los huevos y luego las crías en la boca durante unos dos meses, y apenas come en todo ese tiempo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mâle garde les œufs puis les alevins dans sa bouche pendant environ deux mois, sans presque rien manger."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il maschio porta in bocca prima le uova e poi gli avannotti per circa due mesi, mangiando quasi nulla per tutto il tempo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雄は卵を、続いて仔魚を、二か月ほど口の中で守ります。その間ほとんど何も食べません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macho carrega os ovos e depois os filhotes na boca por cerca de dois meses, quase sem comer nesse tempo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雄鱼把卵、随后把仔鱼含在口中约两个月，这段时间几乎不进食。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雄魚把卵、隨後把仔魚含在口中約兩個月，這段時間幾乎不進食。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.silver-arowana.Fact2": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Jungfische schwimmen mit einem Dottersack umher, der größer ist als ihr eigener Kopf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The fry swim around carrying a yolk sac larger than their own heads."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las crías nadan cargando un saco vitelino más grande que su propia cabeza."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les alevins nagent en portant un sac vitellin plus gros que leur propre tête."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli avannotti nuotano portandosi dietro un sacco vitellino più grande della loro testa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仔魚は、自分の頭より大きな卵黄嚢を抱えたまま泳ぎまわります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os filhotes nadam carregando um saco vitelino maior que a própria cabeça."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仔鱼挂着比自己脑袋还大的卵黄囊四处游动。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仔魚掛著比自己腦袋還大的卵黃囊四處游動。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.silver-arowana.Fact3": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es springt aus dem Wasser, um Insekten und Spinnen von überhängenden Zweigen zu holen – daher der Name Wasseraffe."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It leaps clear of the water to take insects and spiders off overhanging branches, which is how it earned the name water monkey."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salta fuera del agua para arrancar insectos y arañas de las ramas que cuelgan; de ahí el nombre de mono de agua."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il bondit hors de l’eau pour cueillir insectes et araignées sur les branches basses, d’où son surnom de singe d’eau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salta fuori dall’acqua per prendere insetti e ragni dai rami sporgenti: da qui il nome di scimmia d’acqua."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水面から跳びあがって、垂れ下がった枝から昆虫やクモをさらいます。「水の猿」という呼び名はここから来ています。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ele salta para fora da água para tirar insetos e aranhas dos galhos baixos, e é daí que vem o apelido de macaco d'água."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠会跃出水面，从垂下的枝条上叼走昆虫和蜘蛛——「水猴子」这个名字就是这么来的。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠會躍出水面，從垂下的枝條上叼走昆蟲和蜘蛛——「水猴子」這個名字就是這麼來的。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.silver-arowana.Habitat": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oberflächennahes Wasser im überschwemmten Wald und in langsamen Schwarzwasserläufen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surface water of the flooded forest and slow blackwater channels."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguas superficiales del bosque inundado y canales lentos de aguas negras."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eaux de surface de la forêt inondée et chenaux lents d’eaux noires."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acque di superficie della foresta allagata e canali lenti di acque nere."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氾濫原の森の表層や、流れのゆるい黒い水の水路。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Águas de superfície do igapó e canais lentos de águas pretas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "泛滥林的表层水域，以及流速缓慢的黑水河道。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氾濫林的表層水域，以及流速緩慢的黑水河道。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.silver-arowana.Lifespan": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20 Jahre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20 years"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20 años"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20 ans"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20 anni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10〜20年"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20 anos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10–20年"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.silver-arowana.Name": {
+      "comment": "Species common name",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silberarowana"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silver arowana"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arowana plateada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arowana argenté"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arowana argentata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シルバーアロワナ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aruanã"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "银龙鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "銀龍魚"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.silver-arowana.Range": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazonas- und Essequibo-Becken"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amazon and Essequibo basins"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuencas del Amazonas y el Essequibo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bassins de l’Amazone et de l’Essequibo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacini di Rio delle Amazzoni ed Essequibo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アマゾン川・エセキボ川水系"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacias do Amazonas e do Essequibo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亚马逊河与埃塞奎博河流域"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亞馬遜河與埃塞奎博河流域"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.silver-arowana.Size": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis ~1,2 m"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to ~1.2 m"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta ~1,2 m"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu’à ~1,2 m"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fino a ~1,2 m"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大約1.2m"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Até ~1,2 m"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体长可达约1.2米"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "體長可達約1.2公尺"
           }
         }
       }

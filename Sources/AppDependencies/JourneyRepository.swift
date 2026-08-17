@@ -36,10 +36,10 @@ public protocol JourneyRepository: Sendable {
     /// The canonical first-pick journey for a theme. Always returns a value
     /// (the catalog guarantees at least one journey per theme). Defaults:
     /// `freshwater-drift`, `tropical-reef-swim`, `deep-sea-descent`,
-    /// `dragon-gate` — every other journey in a theme (`quiet-pond`,
-    /// `sunset-reef`, `moonlit-reef`, `bioluminescent-drift`, `marine-snow`,
-    /// and Satoyama's other four) is reachable only via the "Pick a scene"
-    /// step at tank creation.
+    /// `dragon-gate`, `flooded-forest` — every other journey in a theme
+    /// (`quiet-pond`, `sunset-reef`, `moonlit-reef`, `bioluminescent-drift`,
+    /// `marine-snow`, Satoyama's other four and Amazon's other three) is
+    /// reachable only via the "Pick a scene" step at tank creation.
     func defaultJourney(for theme: SpeciesTheme) -> Journey
 }
 
@@ -81,6 +81,7 @@ public struct BundledJourneyRepository: JourneyRepository {
         case .tropicalReef:  return JourneyID.tropicalReefSwim
         case .deepSea:       return JourneyID.deepSeaDescent
         case .satoyama:      return JourneyID.dragonGate
+        case .amazon:        return JourneyID.floodedForest
         }
     }
 }
@@ -106,6 +107,10 @@ extension BundledJourneyRepository {
         public static let petalRaft              = "petal-raft"
         public static let mapleFall              = "maple-fall"
         public static let snowViewing            = "snow-viewing"
+        public static let floodedForest          = "flooded-forest"
+        public static let riverStorm             = "river-storm"
+        public static let blackwaterNight        = "blackwater-night"
+        public static let nightLilies            = "night-lilies"
     }
 
     /// The bundled catalog. Order is the public display order in the
@@ -407,6 +412,106 @@ extension BundledJourneyRepository {
             displayNameKey: "Journey.SnowViewing.Name",
             descriptionKey: "Journey.SnowViewing.Description"
         ),
+
+        // MARK: Amazon
+        // Two daylight scenes on the theme's own jungle-green stops and two
+        // night scenes on dedicated palettes — the freshwater arrangement
+        // (`freshwater-drift` / `quiet-pond`) rather than Satoyama's, where
+        // every journey ships its own stops.
+        //
+        // **The hue ramps are deliberately flat**, and this is the one thing not
+        // to "improve". The usable green window is about 31° wide, and the
+        // theme gradient already spends 10 of it (Stop1 120° → Stop4 129°). A
+        // Satoyama-sized rotation would walk Stop1 down into `dragon-gate`'s
+        // 93° or Stop4 up into the Kelp Garden scene's 140°. Amazon's journeys
+        // differentiate on **particles and rays**, not on hue travel — which is
+        // why all four particle kinds are new.
+        Journey(
+            id: JourneyID.floodedForest,
+            theme: .amazon,
+            keyframes: Self.makeKeyframes(
+                gradientColorIDs: Self.amazonStops,
+                hueRamp: { Double($0) * -1.0 },           // 0/−1/−2/−3/−4/−5 — the flattest ramp in the catalog
+                particle: .seedfall,
+                // A little under maple-fall (0.20 → 0.70), which is the on-device
+                // reference for a shaped falling particle — see the calibration
+                // note on dragon-gate. A samara is larger than a leaf and spins,
+                // so it carries more visual mass per particle.
+                intensityRamp: { progress in 0.18 + progress * 0.44 },  // 0.18 → 0.62
+                particleSpeed: 1.0,
+                lightRays: .canopy
+            ),
+            isPremium: true,
+            displayNameKey: "Journey.FloodedForest.Name",
+            descriptionKey: "Journey.FloodedForest.Description"
+        ),
+        Journey(
+            id: JourneyID.riverStorm,
+            theme: .amazon,
+            keyframes: Self.makeKeyframes(
+                gradientColorIDs: Self.amazonStops,
+                // Starts offset **warm** and crosses zero as the storm lands —
+                // quiet-pond's shape, and the reason these two journeys can share
+                // the theme gradient without reading as one scene: they travel
+                // through it in opposite directions from different starting
+                // points. Pre-storm light is warm; the squall cools it.
+                hueRamp: { 4.0 - Double($0) * 2.0 },       // +4/+2/0/−2/−4/−6
+                particle: .rainstrike,
+                // Ties `firefly-dusk` (0.10 → 0.80) for the widest intensity
+                // range in the catalog, and for the same kind of reason: the
+                // scene *is* the storm arriving, so the first keyframe is a few
+                // stray strikes and the last is a downpour. Two journeys where
+                // the endpoints are the content.
+                intensityRamp: { progress in 0.15 + progress * 0.70 },  // 0.15 → 0.85
+                particleSpeed: 1.3
+                // No light rays: the point of a storm is that the sky has closed.
+            ),
+            isPremium: true,
+            displayNameKey: "Journey.RiverStorm.Name",
+            descriptionKey: "Journey.RiverStorm.Description"
+        ),
+        Journey(
+            id: JourneyID.blackwaterNight,
+            theme: .amazon,
+            keyframes: Self.makeKeyframes(
+                gradientColorIDs: Self.blackwaterNightStops,
+                hueRamp: { Double($0) * 1.0 },            // 0/1/2/3/4/5 — barely moves; the dark does the work
+                particle: .eyeshine,
+                // **The sparsest layer in the app**, though only narrowly ahead
+                // of `petal-raft` (0.05 → 0.24) — and sparse for a different
+                // reason. Petal-raft thins out because each particle is a clump
+                // of four petals carrying four times the visual mass; here the
+                // emptiness *is* the effect. A handful of eye-pairs watching
+                // from the dark is unnerving; a field of them is fairy lights.
+                // It will look wrong beside every other scene's density and it
+                // is not.
+                intensityRamp: { progress in 0.04 + progress * 0.18 },  // 0.04 → 0.22
+                particleSpeed: 0.5,
+                lightRays: .moonlight
+            ),
+            isPremium: true,
+            displayNameKey: "Journey.BlackwaterNight.Name",
+            descriptionKey: "Journey.BlackwaterNight.Description"
+        ),
+        Journey(
+            id: JourneyID.nightLilies,
+            theme: .amazon,
+            keyframes: Self.makeKeyframes(
+                gradientColorIDs: Self.nightLiliesStops,
+                hueRamp: { Double($0) * -1.0 },           // 0/−1/−2/−3/−4/−5 — magenta easing toward violet
+                particle: .lilypetal,
+                // Under half of maple-fall. A 25 pt strap is the largest single
+                // silhouette in the catalog and it is near-white on dark violet,
+                // so it reads at a density that would be invisible for a dot.
+                intensityRamp: { progress in 0.12 + progress * 0.38 },  // 0.12 → 0.50
+                particleSpeed: 0.6
+                // No light rays: the lilies open *at night*, and shafts from
+                // above would contradict the one fact the scene is about.
+            ),
+            isPremium: true,
+            displayNameKey: "Journey.NightLilies.Name",
+            descriptionKey: "Journey.NightLilies.Description"
+        ),
     ]
 
     private static let freshwaterStops = [
@@ -550,6 +655,55 @@ extension BundledJourneyRepository {
         "Journey.SnowViewing.Stop2",
         "Journey.SnowViewing.Stop3",
         "Journey.SnowViewing.Stop4",
+    ]
+
+    // MARK: Amazon palettes
+    //
+    // Only two, because Amazon's daylight journeys render over the theme's own
+    // stops — the Freshwater arrangement rather than Satoyama's, where all five
+    // journeys ship dedicated palettes. Measured at Stop2 the three Amazon
+    // palettes sit at 124° / 250° / 295°, each clearing its nearest
+    // already-shipped neighbour by at least 18°.
+
+    /// The theme's jungle green, doing double duty: the gallery / picker
+    /// identity **and** the water `flooded-forest` and `river-storm` render
+    /// over. It is 18° off the Kelp Garden scene, 31° off `dragon-gate` and 47°
+    /// off Satoyama's moss, so the app's four green-ish palettes stay separable.
+    private static let amazonStops = [
+        "Theme.Amazon.Stop1",
+        "Theme.Amazon.Stop2",
+        "Theme.Amazon.Stop3",
+        "Theme.Amazon.Stop4",
+    ]
+
+    /// Blackwater Night: indigo, and **dark even in its Light variant** — the
+    /// `firefly-dusk` precedent. Tannin-stained river water at night is close to
+    /// black, and the amber eyeshine needs something genuinely dark to burn
+    /// against. Kept out of `SceneOverlay.brightInLightJourneyIDs` for the same
+    /// reason firefly-dusk is.
+    ///
+    /// Its Stop4 lands 8° from firefly-dusk's, the tightest pairing in the
+    /// catalog — both are the *floor* of their gradient, which is where hues
+    /// converge. They separate on brightness instead (V15 against V29), and
+    /// they belong to different themes, so they only ever meet on the paywall
+    /// strip.
+    private static let blackwaterNightStops = [
+        "Journey.BlackwaterNight.Stop1",
+        "Journey.BlackwaterNight.Stop2",
+        "Journey.BlackwaterNight.Stop3",
+        "Journey.BlackwaterNight.Stop4",
+    ]
+
+    /// Night Lilies: magenta at the surface easing to violet at depth. Takes the
+    /// widest window left in the app's palette space, which is also why the
+    /// lily field is *not* the obvious green — green here would fight both the
+    /// theme gradient and the yellow-green frog, and there was nothing to gain
+    /// from a fourth green.
+    private static let nightLiliesStops = [
+        "Journey.NightLilies.Stop1",
+        "Journey.NightLilies.Stop2",
+        "Journey.NightLilies.Stop3",
+        "Journey.NightLilies.Stop4",
     ]
 
     /// Builds the `segmentsPerBar + 1` keyframe sequence shared by every v1

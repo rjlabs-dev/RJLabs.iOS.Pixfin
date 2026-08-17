@@ -137,4 +137,62 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
     /// sinking through still deep water and wrong for weather. Used by the
     /// `snow-viewing` journey.
     case snow
+
+    // MARK: Amazon kinds
+    //
+    // Amazon is the first theme where **no journey draws a round particle**.
+    // Eight of the thirteen kinds above are circles — five on the shared dot,
+    // three on the glow — and Satoyama only missed a clean sweep because
+    // `firefly-dusk` is a glow blob. All four below are silhouettes.
+
+    /// Winged seeds turning down through the flooded forest — the signature of
+    /// `flooded-forest` (igapó).
+    ///
+    /// Not a fruit: a fruit is a blob, and winged seeds are what Amazon canopy
+    /// trees actually shed. Frugivorous fish rising to eat them is the igapó's
+    /// defining ecology, so the seed is the one object that says *flooded
+    /// forest* rather than merely *green water*.
+    ///
+    /// Its texture carries the seed's mass **off the canvas centre**, because
+    /// `SKEmitterNode` rotates a particle about the texture's centre — so an
+    /// off-centre weight turns plain spin into an orbit, which is what
+    /// autorotation looks like. Same class of trick as baking the heading into
+    /// the baitfish silhouette.
+    case seedfall
+
+    /// Rain hitting the water — the signature of `river-storm` (rios voadores).
+    ///
+    /// **The motion is the novel part, not the shape.** Every other kind
+    /// travels one way for its whole life; this one is emitted downward fast
+    /// against a *positive* `yAcceleration`, so it punches in, decelerates,
+    /// stalls and drifts back up. Nothing else in the catalog reverses
+    /// direction, and it happens to be exactly what a raindrop does to a water
+    /// surface, which is why it reads without explanation.
+    case rainstrike
+
+    /// Caiman eyeshine — pairs of amber lights holding still in the dark, the
+    /// signature of `blackwater-night`.
+    ///
+    /// **The pairing is the recognition.** One light is anything; two at a
+    /// fixed spacing is an animal looking at you. It is the only kind whose
+    /// texture draws two separated objects as a single particle.
+    ///
+    /// It is also **by far the sparsest layer in the app**, and deliberately so
+    /// — see `configureEyeshine`. A handful of pairs watching from the dark is
+    /// unnerving; a field of them is fairy lights.
+    case eyeshine
+
+    /// Petals shed by night-blooming giant water lilies — the signature of
+    /// `night-lilies` (vitória-régia).
+    ///
+    /// Long lance-shaped straps, not the short notched blades of `.petals`: at
+    /// an aspect of 5.2 against sakura's 1.6, and with **no notch** (the notch
+    /// is the sakura signature, so its absence is the distinguisher rather than
+    /// an omission), the two never read as the same thing.
+    ///
+    /// The second kind to use `particleAction` after `.baitfish`. A 25 pt strap
+    /// planes rather than tumbling, so it rocks on a slow eased oscillation
+    /// instead of taking the constant `particleRotationSpeed` every other
+    /// falling kind uses.
+    case lilypetal
 }

@@ -46,8 +46,12 @@ struct ParticleEmitterFactoryTests {
     func baitfishAnimate() {
         let emitter = ParticleEmitterFactory.make(kind: .baitfish)
         #expect(emitter.particleAction != nil, "baitfish should run a per-particle action")
-        // No other kind animates; if one starts, it should be a deliberate choice.
-        for kind in ParticleKind.allCases where kind != .baitfish {
+        // Exactly two kinds animate, and both had to argue for it: the school's
+        // tail-beat, and the lily petal's rock (a 25 pt strap planes if you give
+        // it the constant spin every other falling kind takes). A third starting
+        // to animate should be a deliberate choice, not a copy-paste.
+        let animating: Set<ParticleKind> = [.baitfish, .lilypetal]
+        for kind in ParticleKind.allCases where !animating.contains(kind) {
             #expect(
                 ParticleEmitterFactory.make(kind: kind).particleAction == nil,
                 "\(kind) unexpectedly animates"
@@ -96,7 +100,7 @@ struct ParticleEmitterFactoryTests {
     /// on day one. If a kind is added here, check `TankParticleDriver`.
     @Test("kinds with intrinsic horizontal drift actually declare it")
     func intrinsicDriftIsDeclared() {
-        for kind in [ParticleKind.petals, .leaves, .snow, .rust, .baitfish] {
+        for kind in [ParticleKind.petals, .leaves, .snow, .rust, .baitfish, .seedfall, .lilypetal] {
             #expect(
                 ParticleEmitterFactory.make(kind: kind).xAcceleration != 0,
                 "\(kind) should declare its own horizontal drift"
@@ -136,10 +140,106 @@ struct ParticleEmitterFactoryTests {
     @Test("every shaped kind overrides the default dot texture")
     func shapedKindsCarryTheirOwnTexture() {
         let dot = ParticleEmitterFactory.make(kind: .bubbles).particleTexture
-        for kind in [ParticleKind.petals, .leaves, .snow, .whitewater, .baitfish] {
+        let shaped: [ParticleKind] = [
+            .petals, .leaves, .snow, .whitewater, .baitfish,
+            .seedfall, .rainstrike, .eyeshine, .lilypetal,
+        ]
+        for kind in shaped {
             let texture = ParticleEmitterFactory.make(kind: kind).particleTexture
             #expect(texture !== dot, "\(kind) fell back to the shared dot")
         }
+    }
+
+    /// Amazon is the first theme where **no journey draws a round particle**.
+    /// Eight of the thirteen older kinds are circles — five on the shared dot,
+    /// three on the glow — and Satoyama only missed a clean sweep because
+    /// `firefly-dusk` is a glow blob. Reverting any of these four to either
+    /// shared texture would be invisible in a diff and would quietly undo that.
+    @Test("no Amazon kind falls back to either shared round texture")
+    func amazonKindsAreAllSilhouettes() {
+        let dot = ParticleEmitterFactory.make(kind: .bubbles).particleTexture
+        let glow = ParticleEmitterFactory.make(kind: .fireflies).particleTexture
+        for kind in [ParticleKind.seedfall, .rainstrike, .eyeshine, .lilypetal] {
+            let texture = ParticleEmitterFactory.make(kind: kind).particleTexture
+            #expect(texture !== dot, "\(kind) fell back to the shared dot")
+            #expect(texture !== glow, "\(kind) fell back to the shared glow")
+        }
+    }
+
+    // MARK: - Amazon kinds
+
+    /// **The one kind in the catalog that reverses direction.** It is emitted
+    /// downward fast into a *positive* `yAcceleration`, so it punches in,
+    /// decelerates, stalls and drifts back up — which is what a raindrop does to
+    /// a water surface, and is the entire reason this kind exists. Flip the sign
+    /// and it becomes an ordinary fast-falling layer indistinguishable from
+    /// whitewater.
+    @Test("rainstrike is thrown downward against an upward acceleration")
+    func rainstrikeStallsAndReturns() {
+        let rain = ParticleEmitterFactory.make(kind: .rainstrike)
+        #expect(isClose(rain.emissionAngle, -.pi / 2), "it should be thrown straight down")
+        #expect(rain.particleSpeed > 20, "and thrown hard")
+        #expect(rain.yAcceleration > 0, "against an UPWARD acceleration — this is the kind")
+        // Every other vertically-meaningful kind moves one way for its whole life.
+        #expect(ParticleEmitterFactory.make(kind: .whitewater).yAcceleration < 0)
+
+        // A coronet has an up. Spinning it throws away the one cue saying which
+        // way the water surface is.
+        #expect(rain.particleRotationSpeed == 0, "a crown must not spin")
+        #expect(rain.particleRotationRange < .pi / 4, "and must stay near upright")
+    }
+
+    /// Autorotation is the one thing everybody knows about a winged seed, and it
+    /// comes from two halves that only work together: a spin faster than any
+    /// other falling kind, and a texture whose mass sits off the canvas centre
+    /// so that spin comes out as an orbit. This guards the half that is a
+    /// number; the offset is guarded by the comment on
+    /// `ShapeMetrics.samaraSeedOffset`.
+    ///
+    /// Note it is **not** the fastest in the catalog outright — `.whitewater`
+    /// spins faster still, but that is a whirlpool churning rather than
+    /// something falling, so the comparison that matters is against the other
+    /// things dropping out of a canopy.
+    @Test("seedfall spins faster than any other falling kind")
+    func seedfallAutorotates() {
+        let seed = ParticleEmitterFactory.make(kind: .seedfall)
+        #expect(seed.yAcceleration < 0, "seeds fall")
+        for kind in [ParticleKind.leaves, .petals, .snow, .marineSnow, .lilypetal] {
+            #expect(
+                ParticleEmitterFactory.make(kind: kind).particleRotationSpeed
+                    < seed.particleRotationSpeed,
+                "\(kind) spins at least as fast as the samara"
+            )
+        }
+    }
+
+    /// Eyes hold position the way the baitfish hold depth — and more so, since
+    /// they hold it in both axes. Anything that drifts reads as a floating light
+    /// rather than as an animal looking at you.
+    @Test("eyeshine holds still and blinks rather than fading")
+    func eyeshineHoldsPosition() {
+        let eyes = ParticleEmitterFactory.make(kind: .eyeshine)
+        #expect(eyes.yAcceleration == 0, "eyes do not sink")
+        #expect(eyes.xAcceleration == 0, "or drift sideways")
+        #expect(eyes.particleSpeed < 5, "a crawl at most")
+        #expect(eyes.particleRotationSpeed == 0, "spinning eyes would be absurd")
+        // The blink is a keyframe sequence, not a linear fade. Only the two
+        // kinds that actually blink use one.
+        #expect(eyes.particleAlphaSequence != nil, "the blink needs a sequence")
+    }
+
+    /// The lily petal rocks; it does not tumble. A constant spin on a 25 pt
+    /// strap makes it plane like a thrown card, which is why this kind reaches
+    /// for `particleAction` instead — the second and only other kind that does.
+    @Test("lilypetal rocks on an action instead of taking a constant spin")
+    func lilyPetalRocksRatherThanTumbling() {
+        let petal = ParticleEmitterFactory.make(kind: .lilypetal)
+        #expect(petal.particleAction != nil, "the rock is an action")
+        #expect(petal.particleRotationSpeed == 0, "and must not be doubled by a constant spin")
+        #expect(petal.particleRotationRange > .pi, "though it still starts at any angle")
+        // Contrast with Satoyama's petal, which rafts sideways where this sinks.
+        #expect(petal.yAcceleration < 0, "lily petals sink")
+        #expect(ParticleEmitterFactory.make(kind: .petals).particleRotationSpeed > 0)
     }
 
     // MARK: - Petal rafts

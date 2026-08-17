@@ -564,16 +564,18 @@ struct PaywallScreenContent: View {
             .init(id: "species",
                   content: .creatures(Array(creatures.prefix(4)), columns: 2),
                   titleKey: "Paywall.Gallery.Species"),
-            // All three premium themes, one band each. Satoyama's moss green
-            // is doing real work on this tile: two blue bands read as one
-            // product with a brightness slider, and the third band is the only
-            // thing on the strip that says the paid tier is somewhere else
-            // entirely rather than deeper.
+            // All four premium themes, one band each — and the two green ones
+            // are doing the real work. Two blue bands read as one product with
+            // a brightness slider; Satoyama's moss and Amazon's jungle green
+            // are what say the paid tier is somewhere else entirely rather than
+            // deeper. They are 47° apart at Stop2, which is the whole reason
+            // this tile can carry two greens without them reading as one.
             .init(id: "themes",
                   content: .gradientBands([
                       SpeciesTheme.tropicalReef.galleryGradientColors,
                       SpeciesTheme.deepSea.galleryGradientColors,
                       SpeciesTheme.satoyama.galleryGradientColors,
+                      SpeciesTheme.amazon.galleryGradientColors,
                   ]),
                   titleKey: "Paywall.Gallery.Themes"),
             .init(id: "journeys",
@@ -599,17 +601,29 @@ struct PaywallScreenContent: View {
     /// they shrink to nothing in a square cell. They still ship in-app; this is
     /// only the paywall preview.
     ///
-    /// **Satoyama's seven are deliberately absent until their hero art lands.**
-    /// `PaywallCreatureGrid` falls back to a species' SF Symbol when its hero
-    /// imageset hasn't shipped — correct behaviour in-app, and the wrong thing
-    /// on the single highest-value conversion surface in the product, where a
-    /// row of grey glyphs beside finished sprites reads as an unfinished app
-    /// rather than a bigger roster. The theme band above already sells Satoyama
-    /// on colour with no art dependency at all. Add koi, the pond turtle and
-    /// the giant salamander here once their heroes exist — they are the three
-    /// with the most square-friendly silhouettes.
+    /// **Satoyama's seven and Amazon's seven art-less species are deliberately
+    /// absent until their heroes land.** `PaywallCreatureGrid` falls back to a
+    /// species' SF Symbol when its hero imageset hasn't shipped — correct
+    /// behaviour in-app, and the wrong thing on the single highest-value
+    /// conversion surface in the product, where a row of grey glyphs beside
+    /// finished sprites reads as an unfinished app rather than a bigger roster.
+    /// The theme bands above already sell both themes on colour with no art
+    /// dependency at all.
+    ///
+    /// Add koi, the pond turtle and the giant salamander once their heroes
+    /// exist — the three most square-friendly Satoyama silhouettes — and the
+    /// river stingray and the poison frog from Amazon, which are the two
+    /// roundest things in that roster. The boto and the arapaima are long
+    /// fish and will shrink like the viperfish does.
+    ///
+    /// Amazon is **not** unrepresented in the meantime: the angelfish was
+    /// always here and its sprites shipped long ago; the biology correction
+    /// that moved it out of Tropical Reef quietly made this grid's premium
+    /// showcase span four themes instead of three.
     private static let showcaseSpecies: [Species] = [
-        // The prominent 2×2 Species tile (prefix 4) — highest fill + most variety:
+        // The prominent 2×2 Species tile (prefix 4) — highest fill + most
+        // variety, and one species from each of Deep Sea, Tropical Reef and
+        // Amazon (the angelfish):
         "octopus", "jellyfish", "angelfish", "anglerfish",
         // …rounded out for the 3×3 Unlimited-gallery tile (prefix 9):
         "clownfish", "giant-squid", "gulper-eel", "snowflake-moray", "blue-tang",

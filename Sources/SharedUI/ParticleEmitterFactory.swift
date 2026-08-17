@@ -186,6 +186,138 @@ private enum ShapeMetrics {
     /// flash softens rather than cutting out, and a true zero makes the mote
     /// vanish and reappear, which reads as two particles.
     static let fireflyDipAlpha = 0.30
+
+    // MARK: Samara (seedfall)
+    //
+    // A maple-key paddle: a seed lobe **fused into** a broad asymmetric blade.
+    // The fusion is the whole design. Four earlier cuts drew a round seed on the
+    // end of a tapering blade, and every one of them read as an exclamation
+    // mark — that topology is punctuation whichever way up it sits, and a blade
+    // that is widest where it attaches is the whitewater tomoe besides. So the
+    // seed is part of the outline rather than a bead stuck to it, and the blade
+    // is widest in its **outer** half.
+
+    /// Half-width of the seed lobe.
+    static let samaraSeedRadius: CGFloat = 3.6
+
+    /// How far the lobe sits from the **canvas centre**. Load-bearing rather
+    /// than cosmetic: `SKEmitterNode` rotates a particle about the texture's
+    /// centre, so off-centre mass turns spin into an orbit — which is what a
+    /// falling samara's autorotation actually looks like. Centre the lobe and
+    /// the seed spins on the spot like a propeller boss.
+    static let samaraSeedOffset: CGFloat = 7.5
+
+    /// Lobe elongation along the blade axis. A circle here reads as a bead
+    /// welded to a stick; an ovoid merges into the blade's root.
+    static let samaraSeedElongation: CGFloat = 1.25
+
+    /// Blade length from the lobe's centre.
+    static let samaraWingLength: CGFloat = 18
+
+    /// Peak half-width of the blade's bulging outer edge.
+    static let samaraWingHalfWidth: CGFloat = 4.4
+
+    /// Sideways lean of the blade tip. A **monotonic** lean, not a
+    /// there-and-back bow: a `sin(πt)` camber returns to zero at the tip, which
+    /// hooks the blade back over the seed and turns the silhouette into a comma.
+    static let samaraWingCamber: CGFloat = 5.0
+
+    /// Exponent that pushes the blade's widest point outward. Above 1 moves the
+    /// bulge toward the tip (1.3 puts it near 60% of the way out); at 1 it sits
+    /// at the middle and the blade starts reading as a leaf.
+    static let samaraWingShoulder: CGFloat = 1.3
+
+    /// Half-width of the blade's inner edge, which stays nearly straight. The
+    /// asymmetry against `samaraWingHalfWidth` is what makes it a key rather
+    /// than a symmetric lens.
+    static let samaraLeadingEdge: CGFloat = 1.2
+
+    // MARK: Splash crown (rainstrike)
+    //
+    // A coronet — a low mound on the surface throwing three uneven jets, the
+    // outer two shedding a droplet off the tip.
+    //
+    // **This replaced a bulb-over-tapering-tail with two beads below it**, which
+    // is the obvious way to draw a raindrop and is an exclamation mark at every
+    // rotation, lean and bead placement tried. Four cuts, all punctuation. A
+    // coronet has no glyph twin, and it is what a drop striking water actually
+    // makes — the shape Edgerton's milk-drop photograph made famous.
+
+    /// The mound's centre line, in points from the top of the canvas. The jets
+    /// rise from here, so it sits low enough to leave the tallest one room.
+    static let crownBaseline: CGFloat = 24
+
+    /// Half-width of the disturbed-surface mound.
+    static let crownBaseHalfWidth: CGFloat = 4.2
+
+    /// Half-height of the mound. Flattened, because it is a surface being
+    /// pushed up rather than a droplet sitting on top of one.
+    static let crownBaseHalfHeight: CGFloat = 2.2
+
+    /// The jets: angle from vertical, length, half-width at the root, and the
+    /// radius and gap of the droplet shed off the tip (radius 0 = no droplet).
+    /// Uneven on purpose — three matched prongs read as a graphic, and a real
+    /// coronet is ragged. Root widths are the number to watch: the crystal's
+    /// experience says a feature much under ~1 pt on screen stops resolving,
+    /// and these render around 3 pt.
+    static let crownJets: [(angle: CGFloat, length: CGFloat, halfWidth: CGFloat,
+                            bead: CGFloat, beadGap: CGFloat)] = [
+        (-0.38, 15, 2.0, 2.0, 2.6),
+        ( 0.05, 20, 2.2, 0.0, 0.0),
+        ( 0.32, 12, 1.7, 1.3, 2.2),
+    ]
+
+    // MARK: Eye pair (eyeshine)
+    //
+    // Two narrow **vertical** almond lenses. Vertical is what reads reptile — a
+    // caiman has a slit pupil, where a round one is a mammal and two circles are
+    // the plain dot this whole rule exists to avoid.
+
+    /// Half-height of one lens. Tall against its width: the slit is the point.
+    static let eyeLensHalfHeight: CGFloat = 4.5
+
+    /// Half-width of one lens at its widest.
+    static let eyeLensHalfWidth: CGFloat = 1.6
+
+    /// Centre-to-centre spacing of the pair. **The pairing is the recognition**,
+    /// so this is the one number that decides whether the particle reads as an
+    /// animal or as two unrelated specks.
+    static let eyePairSpacing: CGFloat = 9
+
+    /// Open-eye brightness. Named because it appears three times in the blink
+    /// sequence and all three must match.
+    static let eyeshinePeakAlpha = 0.85
+
+    /// The blink's trough. Near-zero, unlike the firefly's softening dip: this
+    /// is a lid closing, not a lamp dimming.
+    static let eyeshineBlinkAlpha = 0.05
+
+    // MARK: Lily petal (lilypetal)
+
+    /// Length of the strap. Against `lilyPetalHalfWidth` this is an aspect of
+    /// 5.2, where the sakura petal's is 1.6 — measured so the two can never be
+    /// mistaken for one another.
+    static let lilyPetalLength: CGFloat = 25
+
+    /// Half-width at the widest point. **There is no notch**: the notch is the
+    /// sakura signature, so its absence here is the distinguisher rather than a
+    /// missing detail.
+    static let lilyPetalHalfWidth: CGFloat = 2.4
+
+    /// Sideways bow along the strap's length. Keep it **below**
+    /// `lilyPetalHalfWidth`, or the inner edge turns convex too and the petal
+    /// becomes a crescent moon — the first cut used 3.5 and did exactly that.
+    static let lilyPetalCurl: CGFloat = 1.8
+
+    /// Exponent on the width profile. Below 1 fattens the shoulders, which is
+    /// what makes it a lance-shaped strap rather than a pointed lens.
+    static let lilyPetalFullness: CGFloat = 0.65
+
+    /// Peak rock of the petal, in radians.
+    static let lilyPetalRockAmplitude: CGFloat = 0.22
+
+    /// Duration of a half rock, in seconds.
+    static let lilyPetalRockHalfBeat: TimeInterval = 1.1
 }
 
 /// The single factory for every ambient `SKEmitterNode` in the app, one
@@ -267,6 +399,14 @@ public enum ParticleEmitterFactory {
             configureWhitewater(emitter)
         case .baitfish:
             configureBaitfish(emitter)
+        case .seedfall:
+            configureSeedfall(emitter)
+        case .rainstrike:
+            configureRainstrike(emitter)
+        case .eyeshine:
+            configureEyeshine(emitter)
+        case .lilypetal:
+            configureLilyPetal(emitter)
         }
 
         return emitter
@@ -690,6 +830,181 @@ public enum ParticleEmitterFactory {
         ]))
     }
 
+    // MARK: Amazon kinds
+
+    /// Winged seeds turning down through the flooded forest — the signature of
+    /// `flooded-forest`. Warm ochre over the procedural `samaraTexture`.
+    ///
+    /// **Ochre rather than green, and that is not a taste call.** This journey
+    /// renders over the jungle-green theme stops, and a green particle on green
+    /// water is invisible; the layer has to sit against its backdrop, which for
+    /// a green scene means warm.
+    ///
+    /// `particleRotationSpeed` is the fastest of the falling kinds — above the
+    /// maple's 1.0 and well above the snow's 0.22, which at this size reads as a
+    /// dead leaf rather than a seed. (Only the whitewater tomoe spins faster,
+    /// and that is a whirlpool, not a fall.) Paired with the texture's
+    /// off-centre mass the spin comes out as an orbit: autorotation, which is
+    /// the one thing everybody knows about these seeds.
+    private static func configureSeedfall(_ e: SKEmitterNode) {
+        e.particleTexture = Self.samaraTexture
+        e.particleColor = UIColor(red: 0.78, green: 0.58, blue: 0.30, alpha: 1.0)  // warm ochre.
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .alpha
+        e.particleAlpha = 0.72
+        e.particleAlphaRange = 0.18
+        e.particleAlphaSpeed = -0.04
+        e.particleScale = 0.5
+        e.particleScaleRange = 0.18
+        e.particleSpeed = 11
+        e.particleSpeedRange = 5
+        e.emissionAngle = -.pi / 2
+        e.emissionAngleRange = .pi / 4
+        e.particleLifetime = 9.0
+        e.particleLifetimeRange = 3.0
+        e.yAcceleration = -8
+        e.xAcceleration = 2              // A seed on the wing does not fall straight.
+        e.particleRotationRange = 2 * .pi
+        e.particleRotationSpeed = 1.2    // Faster than any other falling kind.
+    }
+
+    /// Rain striking the water — the signature of `river-storm`. Near-white with
+    /// a faint green cast over the procedural `crownTexture`, additively blended
+    /// so overlapping strikes stack into froth rather than flattening into a
+    /// grey wash (the same reasoning as the whitewater tomoe).
+    ///
+    /// **The motion is what makes this kind, not the silhouette.** It is emitted
+    /// downward fast into a *positive* `yAcceleration`, so it punches in,
+    /// decelerates, stalls around 1.7s and drifts back up — the only kind in the
+    /// catalog that reverses direction. It is also literally what a raindrop
+    /// does to a water surface, which is why the reversal reads as behaviour
+    /// rather than as a bug.
+    ///
+    /// Rotation is pinned near zero. A coronet has an up, and spinning it would
+    /// throw away the one cue that says which way the surface is.
+    private static func configureRainstrike(_ e: SKEmitterNode) {
+        e.particleTexture = Self.crownTexture
+        e.particleColor = UIColor(red: 0.90, green: 1.0, blue: 0.94, alpha: 1.0)  // near-white, faint green.
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .add
+        e.particleAlpha = 0.5
+        e.particleAlphaRange = 0.2
+        e.particleAlphaSpeed = -0.15
+        e.particleScale = 0.5
+        e.particleScaleRange = 0.16
+        e.particleSpeed = 24
+        e.particleSpeedRange = 10
+        e.emissionAngle = -.pi / 2       // Straight down, hard.
+        e.emissionAngleRange = .pi / 10  // Narrow: rain falls one way.
+        e.particleLifetime = 3.2
+        e.particleLifetimeRange = 1.2
+        e.yAcceleration = 14             // POSITIVE. Against the motion — it stalls and returns.
+        e.particleRotationRange = .pi / 8   // ±π/16. A coronet holds its up.
+        e.particleRotationSpeed = 0
+    }
+
+    /// Caiman eyeshine over blackwater — the signature of `blackwater-night`.
+    /// Amber-orange over the procedural `eyePairTexture`, additive: a tapetum
+    /// lucidum returns light rather than reflecting a surface, and amber is the
+    /// indigo palette's complement so the pairs sit forward of the water.
+    ///
+    /// **This layer is meant to be by far the sparsest in the app** — a fraction
+    /// of any other kind's density. That is the effect, not an oversight: a
+    /// handful of pairs watching from the dark is unnerving, and a field of them
+    /// is fairy lights. It will look broken next to every other layer, and
+    /// someone will eventually raise it; the answer is that the emptiness around
+    /// each pair is doing the work.
+    ///
+    /// Near-stillness for the same reason. Eyes hold position the way the
+    /// baitfish hold depth, so speed is a crawl and both accelerations are zero
+    /// — anything that drifts reads as a floating light rather than an animal.
+    private static func configureEyeshine(_ e: SKEmitterNode) {
+        e.particleTexture = Self.eyePairTexture
+        e.particleColor = UIColor(red: 1.0, green: 0.62, blue: 0.24, alpha: 1.0)  // tapetum amber.
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .add
+        // A **reptile** blink, not a firefly pulse: hard on, a long hold, one
+        // fast flick shut and open. The dip spans 5% of the lifetime, and that
+        // speed is the entire difference between a blink and a pulse — widen it
+        // and this becomes `.fireflies` in another colour. Staggered births
+        // desynchronise the layer for free, exactly as they do for the school.
+        e.particleAlphaSequence = SKKeyframeSequence(
+            keyframeValues: [
+                0.0,
+                ShapeMetrics.eyeshinePeakAlpha,
+                ShapeMetrics.eyeshinePeakAlpha,
+                ShapeMetrics.eyeshineBlinkAlpha,
+                ShapeMetrics.eyeshinePeakAlpha,
+                0.0,
+            ],
+            times: [0.0, 0.06, 0.42, 0.47, 0.55, 1.0]
+        )
+        e.particleScale = 0.85           // The motif fills little of its canvas.
+        e.particleScaleRange = 0.2
+        e.particleSpeed = 3              // A crawl. Eyes hold position.
+        e.particleSpeedRange = 1.5
+        e.emissionAngle = 0
+        e.emissionAngleRange = 2 * .pi   // What drift there is goes anywhere.
+        e.particleLifetime = 9.0
+        e.particleLifetimeRange = 3.0
+        e.yAcceleration = 0
+        e.xAcceleration = 0
+        e.particleRotationRange = .pi / 10  // ±π/20. Spinning eyes would be absurd.
+        e.particleRotationSpeed = 0
+    }
+
+    /// Petals shed by night-blooming giant water lilies — the signature of
+    /// `night-lilies`. Near-white with a rose cast over the procedural
+    /// `lilyPetalTexture`.
+    ///
+    /// The colour is the flower's own trick: *Victoria amazonica* opens white on
+    /// its first night and is pink by its second, so a white-to-rose petal is
+    /// both nights at once. Alpha blend, not additive — petals are objects
+    /// catching moonlight, not glows.
+    ///
+    /// **It rocks rather than tumbles**, which is why this is the second kind
+    /// after `.baitfish` to use `particleAction`. Every other falling kind takes
+    /// a constant `particleRotationSpeed`, and a 25 pt strap given a constant
+    /// spin planes like a thrown card.
+    private static func configureLilyPetal(_ e: SKEmitterNode) {
+        e.particleTexture = Self.lilyPetalTexture
+        e.particleColor = UIColor(red: 0.98, green: 0.92, blue: 0.95, alpha: 1.0)  // white, rose cast.
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .alpha
+        e.particleAlpha = 0.8
+        e.particleAlphaRange = 0.15
+        e.particleAlphaSpeed = -0.03
+        e.particleScale = 0.6            // A thin strap needs the size to resolve.
+        e.particleScaleRange = 0.18
+        e.particleSpeed = 6              // A slow sink on still night water.
+        e.particleSpeedRange = 3
+        e.emissionAngle = -.pi / 2
+        e.emissionAngleRange = .pi / 3
+        e.particleLifetime = 11.0        // The longest-lived kind in the catalog.
+        e.particleLifetimeRange = 4.0
+        e.yAcceleration = -3             // Barely heavier than the water.
+        e.xAcceleration = 2
+        e.particleRotationRange = 2 * .pi   // Random initial orientation...
+        e.particleRotationSpeed = 0         // ...but no constant spin; the action rocks it.
+
+        // Net rotation over one cycle is zero (+a, −2a, +a), so a petal rocks
+        // around its heading instead of slowly winding up — the same constraint
+        // the baitfish tail-beat is built on. Eased, because a rock is slowest
+        // at the extremes.
+        let amplitude = ShapeMetrics.lilyPetalRockAmplitude
+        let beat = ShapeMetrics.lilyPetalRockHalfBeat
+        func rock(_ angle: CGFloat, _ duration: TimeInterval) -> SKAction {
+            let action = SKAction.rotate(byAngle: angle, duration: duration)
+            action.timingMode = .easeInEaseOut
+            return action
+        }
+        e.particleAction = .repeatForever(.sequence([
+            rock(amplitude, beat),
+            rock(-amplitude * 2, beat * 2),
+            rock(amplitude, beat),
+        ]))
+    }
+
     // MARK: - Procedural textures
 
     /// A small white-circle texture that the non-additive kinds use as
@@ -1041,6 +1356,215 @@ public enum ParticleEmitterFactory {
             stem.lineCapStyle = .round
             UIColor.white.setStroke()
             stem.stroke()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    // MARK: Amazon textures
+
+    /// A white winged seed: a lobe fused into a broad, leaning, asymmetric blade.
+    ///
+    /// Built from three sampled functions rather than placed control points, the
+    /// same choice the maple leaf and the tomoe make: `root` is the seed's own
+    /// bulk decaying fast up the blade, `leading` the nearly-straight inner
+    /// edge, `trailing` the bulging outer one. Sampling keeps camber, shoulder
+    /// and the two edge widths tunable against the ~14 pt this renders at.
+    ///
+    /// The lobe sits **below the canvas centre** on purpose — see
+    /// `ShapeMetrics.samaraSeedOffset`; that offset is what turns the emitter's
+    /// spin into an orbit.
+    private static let samaraTexture: SKTexture = {
+        let size = ShapeMetrics.textureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let seedR = ShapeMetrics.samaraSeedRadius
+            let seed = CGPoint(x: size.width / 2,
+                               y: size.height / 2 + ShapeMetrics.samaraSeedOffset)
+            let length = ShapeMetrics.samaraWingLength
+            let samples = 70
+
+            // Blade axis. y is subtracted because the canvas grows downward.
+            func axis(_ t: CGFloat) -> CGPoint {
+                CGPoint(x: seed.x + ShapeMetrics.samaraWingCamber * pow(t, 1.25),
+                        y: seed.y - length * t)
+            }
+            func root(_ t: CGFloat) -> CGFloat { seedR * pow(1 - t, 3) }
+            func leading(_ t: CGFloat) -> CGFloat {
+                root(t) + ShapeMetrics.samaraLeadingEdge * pow(sin(.pi * t), 0.5)
+            }
+            func trailing(_ t: CGFloat) -> CGFloat {
+                let bulge = pow(sin(.pi * pow(t, ShapeMetrics.samaraWingShoulder)), 0.7)
+                return root(t) + ShapeMetrics.samaraWingHalfWidth * bulge
+            }
+
+            let path = UIBezierPath()
+            path.move(to: CGPoint(x: axis(0).x - leading(0), y: axis(0).y))
+            for step in 1...samples {
+                let t = CGFloat(step) / CGFloat(samples)
+                path.addLine(to: CGPoint(x: axis(t).x - leading(t), y: axis(t).y))
+            }
+            for step in stride(from: samples, through: 0, by: -1) {
+                let t = CGFloat(step) / CGFloat(samples)
+                path.addLine(to: CGPoint(x: axis(t).x + trailing(t), y: axis(t).y))
+            }
+            path.close()
+
+            // The lobe, appended so one fill unions it with the blade's root.
+            let lobeHeight = seedR * ShapeMetrics.samaraSeedElongation
+            path.append(UIBezierPath(ovalIn: CGRect(
+                x: seed.x - seedR, y: seed.y - lobeHeight,
+                width: seedR * 2, height: lobeHeight * 2
+            )))
+
+            UIColor.white.setFill()
+            path.fill()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    /// A white splash coronet: a low mound throwing three uneven jets, the outer
+    /// two shedding a droplet.
+    ///
+    /// Every piece is appended to one path and filled once, so the mound and the
+    /// jet roots merge into a single silhouette instead of reading as a mound
+    /// with three sticks balanced on it — the same union the petal raft relies
+    /// on.
+    private static let crownTexture: SKTexture = {
+        let size = ShapeMetrics.textureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let base = CGPoint(x: size.width / 2, y: ShapeMetrics.crownBaseline)
+            let path = UIBezierPath(ovalIn: CGRect(
+                x: base.x - ShapeMetrics.crownBaseHalfWidth,
+                y: base.y - ShapeMetrics.crownBaseHalfHeight,
+                width: ShapeMetrics.crownBaseHalfWidth * 2,
+                height: ShapeMetrics.crownBaseHalfHeight * 2
+            ))
+
+            for jet in ShapeMetrics.crownJets {
+                // Unit vector along the jet; y negated for the downward canvas.
+                let along = CGPoint(x: sin(jet.angle), y: -cos(jet.angle))
+                let across = CGPoint(x: -along.y, y: along.x)
+
+                func spine(_ t: CGFloat) -> CGPoint {
+                    CGPoint(x: base.x + along.x * jet.length * t,
+                            y: base.y + along.y * jet.length * t)
+                }
+                func halfWidth(_ t: CGFloat) -> CGFloat { jet.halfWidth * pow(1 - t, 0.8) }
+
+                let samples = 40
+                let spike = UIBezierPath()
+                spike.move(to: CGPoint(x: spine(0).x - across.x * halfWidth(0),
+                                       y: spine(0).y - across.y * halfWidth(0)))
+                for step in 1...samples {
+                    let t = CGFloat(step) / CGFloat(samples)
+                    spike.addLine(to: CGPoint(x: spine(t).x - across.x * halfWidth(t),
+                                              y: spine(t).y - across.y * halfWidth(t)))
+                }
+                for step in stride(from: samples, through: 0, by: -1) {
+                    let t = CGFloat(step) / CGFloat(samples)
+                    spike.addLine(to: CGPoint(x: spine(t).x + across.x * halfWidth(t),
+                                              y: spine(t).y + across.y * halfWidth(t)))
+                }
+                spike.close()
+                path.append(spike)
+
+                guard jet.bead > 0 else { continue }
+                let tip = spine(1)
+                let droplet = CGPoint(x: tip.x + along.x * jet.beadGap,
+                                      y: tip.y + along.y * jet.beadGap)
+                path.append(UIBezierPath(ovalIn: CGRect(
+                    x: droplet.x - jet.bead, y: droplet.y - jet.bead,
+                    width: jet.bead * 2, height: jet.bead * 2
+                )))
+            }
+
+            UIColor.white.setFill()
+            path.fill()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    /// A white pair of narrow vertical almond lenses — caiman eyeshine.
+    ///
+    /// Two lenses, two quadratic curves each, one fill. The control points sit
+    /// at twice the half-width because a quadratic deviates half its control
+    /// offset — the same correction `petalPath` makes.
+    private static let eyePairTexture: SKTexture = {
+        let size = ShapeMetrics.textureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            let halfHeight = ShapeMetrics.eyeLensHalfHeight
+            let halfWidth = ShapeMetrics.eyeLensHalfWidth
+            let pair = UIBezierPath()
+
+            for side in [CGFloat(-1), CGFloat(1)] {
+                let x = centre.x + side * ShapeMetrics.eyePairSpacing / 2
+                let top = CGPoint(x: x, y: centre.y - halfHeight)
+                let bottom = CGPoint(x: x, y: centre.y + halfHeight)
+                let lens = UIBezierPath()
+                lens.move(to: top)
+                lens.addQuadCurve(to: bottom,
+                                  controlPoint: CGPoint(x: x - halfWidth * 2, y: centre.y))
+                lens.addQuadCurve(to: top,
+                                  controlPoint: CGPoint(x: x + halfWidth * 2, y: centre.y))
+                lens.close()
+                pair.append(lens)
+            }
+
+            UIColor.white.setFill()
+            pair.fill()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    /// A white lily petal: a long lance-shaped strap, bowed along its length and
+    /// pointed at both ends.
+    ///
+    /// The bow is applied as a lateral offset on the spine rather than a true
+    /// perpendicular sweep. The spine never tilts more than ~15°, and the width
+    /// has already closed to nothing where it tilts most, so the difference is
+    /// below a pixel at the size this renders.
+    private static let lilyPetalTexture: SKTexture = {
+        let size = ShapeMetrics.textureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            let length = ShapeMetrics.lilyPetalLength
+            let samples = 60
+
+            func spine(_ t: CGFloat) -> CGPoint {
+                CGPoint(x: centre.x + ShapeMetrics.lilyPetalCurl * sin(.pi * t),
+                        y: centre.y - length / 2 + length * t)
+            }
+            func halfWidth(_ t: CGFloat) -> CGFloat {
+                pow(sin(.pi * t), ShapeMetrics.lilyPetalFullness)
+                    * ShapeMetrics.lilyPetalHalfWidth
+            }
+
+            let path = UIBezierPath()
+            path.move(to: CGPoint(x: spine(0).x - halfWidth(0), y: spine(0).y))
+            for step in 1...samples {
+                let t = CGFloat(step) / CGFloat(samples)
+                path.addLine(to: CGPoint(x: spine(t).x - halfWidth(t), y: spine(t).y))
+            }
+            for step in stride(from: samples, through: 0, by: -1) {
+                let t = CGFloat(step) / CGFloat(samples)
+                path.addLine(to: CGPoint(x: spine(t).x + halfWidth(t), y: spine(t).y))
+            }
+            path.close()
+
+            UIColor.white.setFill()
+            path.fill()
         }
         let texture = SKTexture(image: image)
         texture.filteringMode = .linear

@@ -1,0 +1,340 @@
+import Models
+import Testing
+
+@testable import AppDependencies
+
+/// Bundled-catalog guards for the Amazon River theme.
+///
+/// Same purpose as the Satoyama guards: the catalog is pure data, so its
+/// failure mode is not a crash but shipping something subtly wrong that nothing
+/// notices. These pin the parts that are frozen forever once released, are
+/// load-bearing for rendering, or are easy to undo while editing a neighbour.
+///
+/// The cross-catalog invariants that span every theme (a default journey per
+/// theme, globally-unique ids, catalog totals) live once in
+/// `SatoyamaCatalogTests` rather than being copied per theme.
+struct AmazonCatalogTests {
+
+    private let species = BundledSpeciesRepository()
+    private let journeys = BundledJourneyRepository()
+
+    // MARK: - Roster
+
+    /// Eight, and the ids are frozen. Every id doubles as the sprite-asset
+    /// prefix, the localization-key segment and an analytics value, so a rename
+    /// after release breaks archived tanks' art and splits funnel queries in two.
+    @Test("Amazon ships exactly the eight expected species ids")
+    func rosterIsTheEightFrozenIDs() {
+        let ids = species.species(in: .amazon).map(\.id).sorted()
+        #expect(ids == [
+            "angelfish",
+            "arapaima",
+            "electric-eel",
+            "piranha",
+            "poison-frog",
+            "river-dolphin",
+            "river-stingray",
+            "silver-arowana",
+        ])
+    }
+
+    // MARK: - The angelfish correction
+
+    /// *Pterophyllum scalare* is a South American cichlid, so its home is Amazon
+    /// and always was — Tropical Reef was the error. The test that matters is
+    /// that **only the theme moved**: the id, the ladder and therefore every
+    /// shipped sprite, hero card, photo and localized string are untouched, which
+    /// is what makes an already-archived angelfish keep rendering. A
+    /// `GalleryRecord` persists the species id and re-reads the theme from this
+    /// catalog, so a "tidy-up" that renamed the id to match the new theme would
+    /// silently orphan those records' art.
+    @Test("the angelfish moved themes without changing anything else about it")
+    func angelfishMovedThemeOnly() throws {
+        let angelfish = try #require(species.species(id: "angelfish"))
+        #expect(angelfish.theme == .amazon)
+        #expect(angelfish.scientificName == "Pterophyllum scalare")
+
+        let stages = angelfish.growthStages.map(\.id)
+        #expect(stages == ["hatchling", "fry", "juvenile", "sub-adult", "mature"])
+    }
+
+    /// The other half of the move: it is gone from the reef, which drops to five.
+    @Test("Tropical Reef no longer lists the angelfish and is down to five")
+    func tropicalReefLostTheAngelfish() {
+        let reef = species.species(in: .tropicalReef).map(\.id).sorted()
+        #expect(reef == ["blue-tang", "clownfish", "octopus", "seahorse", "snowflake-moray"])
+    }
+
+    // MARK: - Stage ladders
+
+    /// Stage counts drive the water bar's segment count (`stageCount - 1`), and
+    /// each is a biological claim rather than a tuning knob. Pin them so a
+    /// "let's make these consistent" edit has to argue with the biology first.
+    @Test("each Amazon species keeps its biologically-grounded stage count")
+    func stageCountsMatchBiology() {
+        let expected: [String: Int] = [
+            "river-stingray": 3,   // live-bearer - no egg, no larva
+            "river-dolphin": 4,    // standard cetacean ladder
+            "angelfish": 5,
+            "piranha": 5,
+            "electric-eel": 5,
+            "silver-arowana": 5,
+            "arapaima": 6,
+            "poison-frog": 6,      // complete metamorphosis
+        ]
+        for (id, count) in expected {
+            let match = species.species(id: id)
+            #expect(match?.stageCount == count, "\(id) should have \(count) stages")
+        }
+    }
+
+    /// The arowana's first stage is the species' most remarkable fact, the same
+    /// way the bitterling's mussel embryo is: the father mouthbroods for about
+    /// two months and the fry he releases still carry a yolk sac bigger than
+    /// their heads. Collapsing it to a generic `hatchling` throws that away.
+    ///
+    /// It is also **not** the moray's `yolk-sac-larva`. The two ids look like
+    /// duplicates and are not — different animals at different developmental
+    /// points, sharing no sprite — so merging them to save one localization key
+    /// would misname whichever one lost.
+    @Test("the arowana starts as a yolk-sac fry, distinct from the moray's yolk-sac larva")
+    func arowanaStartsWithItsYolkSac() throws {
+        let arowana = try #require(species.species(id: "silver-arowana"))
+        #expect(arowana.growthStages.first?.id == "yolk-sac-fry")
+
+        let moray = try #require(species.species(id: "snowflake-moray"))
+        #expect(moray.growthStages.first?.id == "yolk-sac-larva")
+    }
+
+    /// Stage 2 is real: arapaima young shoal directly above the father's head,
+    /// feeding on a pheromone-bearing secretion from glands in his skull. It
+    /// reads like padding to reach six and is not.
+    @Test("the arapaima keeps its head-gland larval stage")
+    func arapaimaKeepsTheHeadGlandStage() throws {
+        let arapaima = try #require(species.species(id: "arapaima"))
+        let stages = arapaima.growthStages.map(\.id)
+        #expect(stages == [
+            "hatchling", "head-gland-larva", "fingerling", "juvenile", "sub-adult", "adult",
+        ])
+    }
+
+    /// Three tadpole segments is the honest encoding of an anuran — hind limbs
+    /// emerge well before forelimbs, and the froglet still carries a tail stub —
+    /// not a way to pad the ladder out to six.
+    @Test("the poison frog's ladder is a real metamorphosis, tadpole split in three")
+    func poisonFrogMetamorphoses() throws {
+        let frog = try #require(species.species(id: "poison-frog"))
+        let stages = frog.growthStages.map(\.id)
+        #expect(stages == [
+            "egg", "tadpole", "hind-limb-tadpole", "four-limb-tadpole", "froglet", "adult",
+        ])
+    }
+
+    /// Two ladders end on `adult` where the generic fish series ends on
+    /// `mature`, and the difference is meant: `mature` says "grown to breeding
+    /// size and still the same animal", which undersells a last transition that
+    /// changes the body plan. Normalising them to `mature` would flatten that.
+    @Test("the arowana and the electric eel terminate on adult, not mature")
+    func adultTerminatedLaddersStayAdult() {
+        #expect(species.species(id: "silver-arowana")?.growthStages.last?.id == "adult")
+        #expect(species.species(id: "electric-eel")?.growthStages.last?.id == "adult")
+        #expect(species.species(id: "piranha")?.growthStages.last?.id == "mature")
+    }
+
+    // MARK: - Placeholders
+
+    /// Amazon's art has not shipped, so `symbolPlaceholder` is the *live*
+    /// rendering path for seven of the eight rather than a defensive fallback
+    /// (the angelfish arrives with its sprites already in the bundle). The three
+    /// picked out below are what stop the roster rendering as a row of identical
+    /// fish glyphs.
+    @Test("the non-fish and the eel carry silhouette-appropriate placeholders")
+    func placeholdersBreakUpTheFishGrid() {
+        #expect(species.species(id: "river-stingray")?.symbolPlaceholder == "diamond.fill")
+        #expect(species.species(id: "electric-eel")?.symbolPlaceholder == "bolt.fill")
+        #expect(species.species(id: "poison-frog")?.symbolPlaceholder == "lizard.fill")
+    }
+
+    /// Every stage id must resolve to a `GrowthStage.<Name>` localization key. A
+    /// stage carrying an empty or malformed key renders as a raw key string in
+    /// the day-counter line, which is the kind of thing that ships unnoticed.
+    @Test("every Amazon growth stage declares a GrowthStage localization key")
+    func everyStageHasANameKey() {
+        for creature in species.species(in: .amazon) {
+            for stage in creature.growthStages {
+                #expect(
+                    stage.nameKey.hasPrefix("GrowthStage."),
+                    "\(creature.id)/\(stage.id) has nameKey \(stage.nameKey)"
+                )
+                #expect(!stage.id.isEmpty)
+            }
+        }
+    }
+
+    // MARK: - Journey catalog
+
+    @Test("Amazon ships exactly the four expected journey ids")
+    func journeyRosterIsTheFourFrozenIDs() {
+        let ids = journeys.journeys(in: .amazon).map(\.id).sorted()
+        #expect(ids == ["blackwater-night", "flooded-forest", "night-lilies", "river-storm"])
+    }
+
+    @Test("flooded-forest is the theme default, and every Amazon journey is premium")
+    func defaultAndGating() {
+        #expect(journeys.defaultJourney(for: .amazon).id
+                    == BundledJourneyRepository.JourneyID.floodedForest)
+        for journey in journeys.journeys(in: .amazon) {
+            #expect(journey.isPremium, "\(journey.id) should be premium")
+            #expect(journey.segmentsPerBar == 5)
+            #expect(journey.keyframes.count == 6, "\(journey.id): segmentsPerBar + 1 keyframes")
+        }
+    }
+
+    /// Each journey's particle kind is distinct — the thing that stops four
+    /// scenes on two gradients reading as hue variants of one another. All four
+    /// kinds are new to this theme, which is deliberate: with the hue ramps as
+    /// flat as they are, the particles are carrying almost the whole difference.
+    @Test("the four Amazon journeys each paint a different, brand-new particle kind")
+    func journeysUseDistinctNewKinds() throws {
+        let expected: [String: ParticleKind] = [
+            "flooded-forest":   .seedfall,
+            "river-storm":      .rainstrike,
+            "blackwater-night": .eyeshine,
+            "night-lilies":     .lilypetal,
+        ]
+        for (id, kind) in expected {
+            let journey = try #require(journeys.journey(id: id))
+            let kinds = Set(journey.keyframes.compactMap { $0.particleConfig?.kind })
+            #expect(kinds == [kind], "\(id) should paint only \(kind)")
+        }
+    }
+
+    /// **Amazon is the first theme where no journey draws a round particle.**
+    /// Eight of the thirteen older kinds are circles, and Satoyama only missed a
+    /// clean sweep because `firefly-dusk` is a glow blob. Repointing any Amazon
+    /// journey at an older kind would quietly undo that, and it would look like
+    /// a harmless one-word change.
+    @Test("no Amazon journey reuses a pre-existing particle kind")
+    func noAmazonJourneyReusesAnOlderKind() {
+        let amazonKinds: Set<ParticleKind> = [.seedfall, .rainstrike, .eyeshine, .lilypetal]
+        for journey in journeys.journeys(in: .amazon) {
+            for keyframe in journey.keyframes {
+                guard let kind = keyframe.particleConfig?.kind else {
+                    Issue.record("\(journey.id) has a keyframe with no particle layer")
+                    continue
+                }
+                #expect(amazonKinds.contains(kind), "\(journey.id) paints \(kind)")
+            }
+        }
+    }
+
+    /// The two daylight journeys share the theme gradient — the Freshwater
+    /// arrangement, not Satoyama's where every journey ships its own stops —
+    /// and the two night scenes each get a dedicated palette.
+    @Test("Amazon's daylight journeys wear the theme stops; its night scenes do not")
+    func paletteAssignment() throws {
+        for id in ["flooded-forest", "river-storm"] {
+            let journey = try #require(journeys.journey(id: id))
+            for keyframe in journey.keyframes {
+                #expect(keyframe.gradientColorIDs.count == 4)
+                for stop in keyframe.gradientColorIDs {
+                    #expect(stop.hasPrefix("Theme.Amazon"), "\(id) renders over \(stop)")
+                }
+            }
+        }
+        let dedicated = ["blackwater-night": "Journey.BlackwaterNight",
+                         "night-lilies": "Journey.NightLilies"]
+        for (id, prefix) in dedicated {
+            let journey = try #require(journeys.journey(id: id))
+            for keyframe in journey.keyframes {
+                #expect(keyframe.gradientColorIDs.count == 4)
+                for stop in keyframe.gradientColorIDs {
+                    #expect(stop.hasPrefix(prefix), "\(id) renders over \(stop)")
+                }
+            }
+        }
+    }
+
+    /// **The flat ramps are the point, not an omission.** The usable green
+    /// window is about 31° wide and the theme gradient already spends 10 of it,
+    /// so a Satoyama-sized rotation walks Stop1 into `dragon-gate`'s green or
+    /// Stop4 into the Kelp Garden scene's. Amazon differentiates on particles
+    /// and rays instead — which is exactly why all four kinds are new. Anyone
+    /// widening these to "give the journeys more progression" has to break this
+    /// test first.
+    @Test("Amazon's hue ramps stay inside a narrow band")
+    func hueRampsStayFlat() throws {
+        for journey in journeys.journeys(in: .amazon) {
+            let ramp = journey.keyframes.map(\.hueShiftDegrees)
+            let travel = (ramp.max() ?? 0) - (ramp.min() ?? 0)
+            #expect(travel <= 10, "\(journey.id) rotates \(travel)°, which is not flat")
+        }
+        // river-storm is the one that crosses zero: pre-storm light is warm and
+        // the squall cools it. That sign change is what keeps it distinct from
+        // flooded-forest, which shares its gradient.
+        let storm = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.riverStorm))
+        let ramp = storm.keyframes.map(\.hueShiftDegrees)
+        #expect(ramp == [4, 2, 0, -2, -4, -6])
+    }
+
+    /// Density endpoints, because they are the only lever that distinguishes
+    /// several of these scenes and they are easy to "normalise" by eye.
+    /// `river-storm` sits at the catalog's widest range (tied with
+    /// `firefly-dusk`, which is why this asserts it reaches the maximum rather
+    /// than exceeding everything), and `blackwater-night` holds the lowest
+    /// ceiling — narrowly, over `petal-raft`'s 0.24. See the comment on its
+    /// catalog entry for why the sparseness is the effect and not an oversight.
+    @Test("river-storm sits at the catalog's widest density range; blackwater-night its lowest ceiling")
+    func densityEndpoints() throws {
+        func endpoints(_ id: String) throws -> (first: Double, last: Double) {
+            let journey = try #require(journeys.journey(id: id))
+            let first = try #require(journey.keyframes.first?.particleConfig?.intensity)
+            let last = try #require(journey.keyframes.last?.particleConfig?.intensity)
+            return (first, last)
+        }
+
+        let storm = try endpoints("river-storm")
+        let widest = journeys.allJourneys()
+            .compactMap { journey -> Double? in
+                guard let first = journey.keyframes.first?.particleConfig?.intensity,
+                      let last = journey.keyframes.last?.particleConfig?.intensity
+                else { return nil }
+                return last - first
+            }
+            .max() ?? 0
+        #expect(storm.last - storm.first == widest, "river-storm should reach the widest range")
+
+        let night = try endpoints("blackwater-night")
+        for journey in journeys.allJourneys() where journey.id != "blackwater-night" {
+            let ceiling = journey.keyframes.last?.particleConfig?.intensity ?? 0
+            #expect(ceiling > night.last, "\(journey.id) is sparser than blackwater-night")
+        }
+    }
+
+    // MARK: - Light rays
+
+    /// `.canopy` is the first ray style that is not a clean fan, and the only
+    /// journey that uses it. The two night scenes take opposite calls for the
+    /// same reason: `blackwater-night` keeps moonlight because a river at night
+    /// has a sky over it, while `night-lilies` has none — the flowers open at
+    /// night, and shafts from above would contradict the one fact the scene is
+    /// about.
+    @Test("only flooded-forest uses canopy rays, and the lily field uses none")
+    func lightRaysAssignment() throws {
+        let forest = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.floodedForest))
+        #expect(forest.keyframes.allSatisfy { $0.lightRays == .canopy })
+
+        let lilies = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.nightLilies))
+        #expect(lilies.keyframes.allSatisfy { $0.lightRays == nil })
+
+        let storm = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.riverStorm))
+        #expect(storm.keyframes.allSatisfy { $0.lightRays == nil }, "a storm has closed the sky")
+
+        // No other journey in the app should quietly pick up canopy rays: it is
+        // a warm gold dapple, wrong over every palette but the jungle green.
+        for journey in journeys.allJourneys() where journey.theme != .amazon {
+            #expect(journey.keyframes.allSatisfy { $0.lightRays != .canopy },
+                    "\(journey.id) should not use canopy rays")
+        }
+    }
+}

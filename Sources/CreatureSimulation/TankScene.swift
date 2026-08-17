@@ -994,6 +994,14 @@ final class TankScene: SKScene {
         case .tropicalReef: return UIColor(red: 1.00, green: 0.82, blue: 0.35, alpha: 1)
         case .deepSea:      return UIColor(red: 0.58, green: 0.56, blue: 0.96, alpha: 1)
         case .satoyama:     return UIColor(red: 0.85, green: 0.90, blue: 0.45, alpha: 1)
+        // Amber, for the same reason Satoyama's ring is gold: the ring is drawn
+        // *over* the scene, and Amazon's water runs jungle green on two journeys,
+        // indigo on one and violet on the last, so a ring in any of those hues
+        // would smudge into at least one of them. Amber sits at least 90° from
+        // all three. It is also the exact tint of the `.eyeshine` particle, so
+        // the completion flourish and the theme's most distinctive layer agree —
+        // Satoyama's ring makes the same bargain with dragon-gate's crest.
+        case .amazon:       return UIColor(red: 1.00, green: 0.62, blue: 0.24, alpha: 1)
         }
     }
 

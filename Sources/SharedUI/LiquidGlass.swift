@@ -149,16 +149,20 @@ public extension EnvironmentValues {
 
 /// The single place that decides which journey scenes are **bright in Light
 /// mode**, so over-water text/chrome flips to dark there. The listed journeys
-/// use light gradients (freshwater / turquoise reef-swim / warm sunset, and
-/// four of Satoyama's five); every other journey is a dark palette that reads
+/// use light gradients (freshwater / turquoise reef-swim / warm sunset, four of
+/// Satoyama's five, and Amazon's two daylight scenes of four); every other
+/// journey is a dark palette that reads
 /// white in both appearances. Kept next to the chrome helpers that consume it
 /// so the light/dark text decision lives in one spot. Ids are the stable,
 /// permanent journey ids.
 ///
-/// **`firefly-dusk` is the deliberate omission.** It is the one Satoyama scene
-/// dark enough in Light mode to want white chrome, which is the entire point of
-/// a dusk palette — adding it here to "finish the set" would put dark text on
-/// deep purple water.
+/// **The night scenes are deliberate omissions, and there are now three.**
+/// `firefly-dusk` is the one Satoyama scene dark enough in Light mode to want
+/// white chrome, which is the entire point of a dusk palette. Amazon's
+/// `blackwater-night` and `night-lilies` are darker still — measured at the top
+/// stop in Light appearance, firefly-dusk opens at V77, night-lilies at V68 and
+/// blackwater-night at V58 — so all three keep white chrome. Adding any of them
+/// here to "finish the set" would put dark text on deep purple water.
 public enum SceneOverlay {
     static let brightInLightJourneyIDs: Set<String> = [
         "freshwater-drift",
@@ -169,6 +173,11 @@ public enum SceneOverlay {
         "petal-raft",
         "maple-fall",
         "snow-viewing",
+        // Amazon's two daylight scenes. Both render over the jungle-green theme
+        // stops, which open at V88 in Light appearance — squarely in pale-scene
+        // territory alongside freshwater-drift and quiet-pond.
+        "flooded-forest",
+        "river-storm",
     ]
 
     public static func isBrightInLightMode(journeyID: String) -> Bool {

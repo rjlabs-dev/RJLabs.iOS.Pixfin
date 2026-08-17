@@ -18,11 +18,24 @@ public enum SpeciesTheme: String, Hashable, Codable, Sendable, CaseIterable {
     /// a `Species.id` or a `Journey.id`.
     case satoyama
 
+    /// The flooded forest, the blackwater channel and the storm-fed main stem —
+    /// the app's second non-ocean theme and its largest roster at eight.
+    ///
+    /// It is also where the angelfish belongs: *Pterophyllum scalare* is a South
+    /// American cichlid that shares nothing but a name with the saltwater
+    /// angelfishes, so it moved here from Tropical Reef as a biology correction
+    /// rather than a reshuffle. Its `Species.id` is untouched, which is what
+    /// makes the move safe — a theme is re-read from the catalog at render time,
+    /// while the id is what archived tanks actually persist.
+    ///
+    /// Same freezing rule as `satoyama`: the raw value is fixed from here on.
+    case amazon
+
     public var isPremium: Bool {
         switch self {
         case .freshwater:
             return false
-        case .tropicalReef, .deepSea, .satoyama:
+        case .tropicalReef, .deepSea, .satoyama, .amazon:
             return true
         }
     }
@@ -37,6 +50,7 @@ public enum SpeciesTheme: String, Hashable, Codable, Sendable, CaseIterable {
         case .tropicalReef: "tropical-reef"
         case .deepSea:      "deep-sea"
         case .satoyama:     "satoyama"
+        case .amazon:       "amazon"
         }
     }
 }

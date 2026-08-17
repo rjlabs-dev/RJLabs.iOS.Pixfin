@@ -44,25 +44,29 @@ extension DependencyValues {
 }
 
 /// In-memory `GalleryRepository` seeded with one fixed-date record per
-/// shipped species — all 21 — so dev runs and snapshot tests have a stable
+/// shipped species — all 28 — so dev runs and snapshot tests have a stable
 /// gallery that exercises every creature's mature sprite.
 ///
-/// The seed spans all four themes and every non-fish class in the roster
-/// (octopus + giant squid cephalopods, jellyfish cnidarian, and Satoyama's
-/// crustacean, reptile, insect and amphibian) so every sprite path is
-/// covered. It uses descending `tankOrdinal` 21 → 1 — newest first, so the
-/// seven Satoyama creatures head the roster — with step totals scaled at
-/// roughly 10k/day over each tank's length (steps typically fill well
-/// before water paces completion) and the ordinal-based water budget
-/// (ordinal 1 = 15 logs, 2 = 23, 3+ = 30). Fixed
+/// The seed spans all five themes and every non-fish class in the roster
+/// (octopus + giant squid cephalopods, jellyfish cnidarian, Satoyama's
+/// crustacean, reptile, insect and amphibian, and Amazon's elasmobranch,
+/// mammal and anuran) so every sprite path is covered. It uses descending
+/// `tankOrdinal` 28 → 1 — newest first, so the seven Amazon creatures head
+/// the roster — with step totals scaled at roughly 10k/day over each tank's
+/// length (steps typically fill well before water paces completion) and the
+/// ordinal-based water budget (ordinal 1 = 15 logs, 2 = 23, 3+ = 30). Fixed
 /// `Date(timeIntervalSince1970:)` constants keep the rendered captions
 /// ("[species] · [N] days") and the newest-first sort deterministic across
 /// runs.
 ///
-/// Satoyama's sprites haven't shipped, so those seven cells render their
-/// `symbolPlaceholder` — which is the point in a dev gallery, and exactly
-/// wrong on a marketing surface. `illustratedSeed` is the subset that does
-/// have artwork; use it wherever real sprites are required.
+/// **Fourteen of the twenty-eight cells render an SF Symbol rather than a
+/// sprite** — all of Satoyama and all of Amazon bar the angelfish, whose art
+/// shipped long before the biology correction moved it into that theme. Two
+/// art-less themes back to back means the dev gallery now opens on a wall of
+/// placeholders, which is unlovely and is also the honest state of the app;
+/// it is exactly wrong on a marketing surface, though. `illustratedSeed` is
+/// the subset that does have artwork; use it wherever real sprites are
+/// required.
 public final class MockGalleryRepository: GalleryRepository, Sendable {
 
     /// Anchor: 2026-05-01 00:00 UTC. All seed records' `completedAt` /
@@ -71,8 +75,124 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
     private static let secondsPerDay: TimeInterval = 86_400
 
     public static let seed: [GalleryRecord] = [
-        // Satoyama — the newest seven tanks, so the theme heads the dev
-        // gallery. Names follow the marine roster's registers: a mythic one
+        // Amazon — the newest seven tanks, so the theme heads the dev gallery
+        // exactly as Satoyama did before it. Names follow the roster's habit of
+        // reaching for the local vocabulary rather than translating it away
+        // (the same call the koi's `sansai` makes). **Encantado** is the boto
+        // encantado, the Amazonian legend of the river dolphin that steps ashore
+        // as a man at night; **Iara** is the water siren of the same tradition;
+        // **Poraquê** is the Tupi name Brazil uses for the electric eel;
+        // **Varadero** is the orange-headed morph of *Ranitomeya imitator* and
+        // the Peruvian town it is named for, hobby vocabulary like Kohaku; and
+        // **Prata**, **Pérola** and **Rubi** are colour names in Momo's register
+        // (the ocellate stingray is sold as the pearl ray).
+        //
+        // **Three of these were renamed once the Portuguese species names were
+        // written.** The arapaima, the arowana and the stingray were first
+        // called Pirarucu, Aruanã and Arraia — which are precisely what those
+        // species are *called* in Brazilian Portuguese, so a `pt` gallery cell
+        // read "Pirarucu" over the caption "Pirarucu · 13 dias". A pet name has
+        // to be a name, not the animal's own word for itself, and that is only
+        // visible once the locale is authored.
+        //
+        // Note what is *not* here: the angelfish. It already had a record long
+        // before the biology correction moved it into this theme, so it keeps
+        // its place further down the list — and it is the only Amazon cell in
+        // the dev gallery that renders a real sprite rather than a placeholder.
+        record(
+            id: "0a000000-0000-0000-0000-000000000028",
+            tankID: "0b000000-0000-0000-0000-000000000028",
+            ordinal: 28,
+            name: "Encantado",
+            speciesID: "river-dolphin",
+            theme: .amazon,
+            completedDaysAgo: 3,
+            daysToComplete: 11,
+            totalSteps: 114_700,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_001C
+        ),
+        record(
+            id: "0a000000-0000-0000-0000-000000000027",
+            tankID: "0b000000-0000-0000-0000-000000000027",
+            ordinal: 27,
+            name: "Iara",
+            speciesID: "arapaima",
+            theme: .amazon,
+            completedDaysAgo: 12,
+            daysToComplete: 13,
+            totalSteps: 135_200,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_001B
+        ),
+        record(
+            id: "0a000000-0000-0000-0000-000000000026",
+            tankID: "0b000000-0000-0000-0000-000000000026",
+            ordinal: 26,
+            name: "Poraquê",
+            speciesID: "electric-eel",
+            theme: .amazon,
+            completedDaysAgo: 21,
+            daysToComplete: 10,
+            totalSteps: 103_900,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_001A
+        ),
+        record(
+            id: "0a000000-0000-0000-0000-000000000025",
+            tankID: "0b000000-0000-0000-0000-000000000025",
+            ordinal: 25,
+            name: "Prata",
+            speciesID: "silver-arowana",
+            theme: .amazon,
+            completedDaysAgo: 30,
+            daysToComplete: 9,
+            totalSteps: 94_600,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0019
+        ),
+        record(
+            id: "0a000000-0000-0000-0000-000000000024",
+            tankID: "0b000000-0000-0000-0000-000000000024",
+            ordinal: 24,
+            name: "Pérola",
+            speciesID: "river-stingray",
+            theme: .amazon,
+            completedDaysAgo: 39,
+            daysToComplete: 7,
+            totalSteps: 72_800,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0018
+        ),
+        record(
+            id: "0a000000-0000-0000-0000-000000000023",
+            tankID: "0b000000-0000-0000-0000-000000000023",
+            ordinal: 23,
+            name: "Varadero",
+            speciesID: "poison-frog",
+            theme: .amazon,
+            completedDaysAgo: 47,
+            daysToComplete: 12,
+            totalSteps: 125_100,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0017
+        ),
+        record(
+            id: "0a000000-0000-0000-0000-000000000022",
+            tankID: "0b000000-0000-0000-0000-000000000022",
+            ordinal: 22,
+            name: "Rubi",
+            speciesID: "piranha",
+            theme: .amazon,
+            completedDaysAgo: 54,
+            daysToComplete: 8,
+            totalSteps: 83_400,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0016
+        ),
+
+        // Satoyama — the seven tanks before those. Names follow the marine
+        // roster's registers: a mythic one
         // (Kappa, the water yokai; Hanzaki, the real folk name for the giant
         // salamander), a colour one (Momo, peach, for the rosy bitterling),
         // and small playful ones (Sawa, Mame). Kohaku is the classic
@@ -85,7 +205,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Kohaku",
             speciesID: "koi",
             theme: .satoyama,
-            completedDaysAgo: 3,
+            completedDaysAgo: 63,
             daysToComplete: 12,
             totalSteps: 124_600,
             totalWaterLogs: 30,
@@ -98,7 +218,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Hotaru",
             speciesID: "genji-firefly",
             theme: .satoyama,
-            completedDaysAgo: 13,
+            completedDaysAgo: 73,
             daysToComplete: 9,
             totalSteps: 97_200,
             totalWaterLogs: 30,
@@ -111,7 +231,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Kappa",
             speciesID: "japanese-pond-turtle",
             theme: .satoyama,
-            completedDaysAgo: 22,
+            completedDaysAgo: 82,
             daysToComplete: 11,
             totalSteps: 113_800,
             totalWaterLogs: 30,
@@ -124,7 +244,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Hanzaki",
             speciesID: "giant-salamander",
             theme: .satoyama,
-            completedDaysAgo: 32,
+            completedDaysAgo: 92,
             daysToComplete: 14,
             totalSteps: 145_100,
             totalWaterLogs: 30,
@@ -137,7 +257,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Sawa",
             speciesID: "freshwater-crab",
             theme: .satoyama,
-            completedDaysAgo: 41,
+            completedDaysAgo: 101,
             daysToComplete: 7,
             totalSteps: 73_500,
             totalWaterLogs: 30,
@@ -150,7 +270,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Mame",
             speciesID: "medaka",
             theme: .satoyama,
-            completedDaysAgo: 49,
+            completedDaysAgo: 109,
             daysToComplete: 8,
             totalSteps: 86_400,
             totalWaterLogs: 30,
@@ -163,7 +283,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Momo",
             speciesID: "rosy-bitterling",
             theme: .satoyama,
-            completedDaysAgo: 56,
+            completedDaysAgo: 116,
             daysToComplete: 10,
             totalSteps: 106_900,
             totalWaterLogs: 30,
@@ -176,7 +296,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Bubbles",
             speciesID: "jellyfish",
             theme: .deepSea,
-            completedDaysAgo: 66,
+            completedDaysAgo: 126,
             daysToComplete: 14,
             totalSteps: 142_300,
             totalWaterLogs: 30,
@@ -189,7 +309,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Octavia",
             speciesID: "octopus",
             theme: .tropicalReef,
-            completedDaysAgo: 74,
+            completedDaysAgo: 134,
             daysToComplete: 11,
             totalSteps: 118_500,
             totalWaterLogs: 30,
@@ -202,7 +322,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Lanterna",
             speciesID: "anglerfish",
             theme: .deepSea,
-            completedDaysAgo: 82,
+            completedDaysAgo: 142,
             daysToComplete: 9,
             totalSteps: 102_700,
             totalWaterLogs: 30,
@@ -215,7 +335,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Sunny",
             speciesID: "clownfish",
             theme: .tropicalReef,
-            completedDaysAgo: 91,
+            completedDaysAgo: 151,
             daysToComplete: 8,
             totalSteps: 95_400,
             totalWaterLogs: 30,
@@ -228,7 +348,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Kraken",
             speciesID: "giant-squid",
             theme: .deepSea,
-            completedDaysAgo: 100,
+            completedDaysAgo: 160,
             daysToComplete: 13,
             totalSteps: 138_900,
             totalWaterLogs: 30,
@@ -241,7 +361,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Noodle",
             speciesID: "snowflake-moray",
             theme: .tropicalReef,
-            completedDaysAgo: 109,
+            completedDaysAgo: 169,
             daysToComplete: 14,
             totalSteps: 131_400,
             totalWaterLogs: 30,
@@ -254,7 +374,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Pegasus",
             speciesID: "seahorse",
             theme: .tropicalReef,
-            completedDaysAgo: 118,
+            completedDaysAgo: 178,
             daysToComplete: 9,
             totalSteps: 116_800,
             totalWaterLogs: 30,
@@ -267,7 +387,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Fang",
             speciesID: "viperfish",
             theme: .deepSea,
-            completedDaysAgo: 127,
+            completedDaysAgo: 187,
             daysToComplete: 10,
             totalSteps: 126_700,
             totalWaterLogs: 30,
@@ -280,7 +400,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Pip",
             speciesID: "guppy",
             theme: .freshwater,
-            completedDaysAgo: 137,
+            completedDaysAgo: 197,
             daysToComplete: 7,
             totalSteps: 104_900,
             totalWaterLogs: 30,
@@ -293,7 +413,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Azure",
             speciesID: "blue-tang",
             theme: .tropicalReef,
-            completedDaysAgo: 148,
+            completedDaysAgo: 208,
             daysToComplete: 10,
             totalSteps: 112_500,
             totalWaterLogs: 30,
@@ -306,7 +426,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Pelican",
             speciesID: "gulper-eel",
             theme: .deepSea,
-            completedDaysAgo: 160,
+            completedDaysAgo: 220,
             daysToComplete: 12,
             totalSteps: 121_300,
             totalWaterLogs: 30,
@@ -318,8 +438,14 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             ordinal: 3,
             name: "Seraph",
             speciesID: "angelfish",
-            theme: .tropicalReef,
-            completedDaysAgo: 173,
+            // Follows the catalog rather than preserving what a genuinely
+            // pre-correction archive would hold. A real `GalleryRecord` freezes
+            // its theme, so a tank raised before the angelfish moved really
+            // would still read Tropical Reef — but this is a dev fixture whose
+            // job is to demo the current catalog, and a reef-tinted South
+            // American cichlid in it is just a lie that costs a re-record.
+            theme: .amazon,
+            completedDaysAgo: 233,
             daysToComplete: 8,
             totalSteps: 108_300,
             totalWaterLogs: 30,
@@ -332,7 +458,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Sunny",
             speciesID: "betta",
             theme: .freshwater,
-            completedDaysAgo: 187,
+            completedDaysAgo: 247,
             daysToComplete: 6,
             totalSteps: 80_200,
             totalWaterLogs: 23,
@@ -345,7 +471,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Goldie",
             speciesID: "goldfish",
             theme: .freshwater,
-            completedDaysAgo: 203,
+            completedDaysAgo: 263,
             daysToComplete: 5,
             totalSteps: 50_100,
             totalWaterLogs: 15,
@@ -360,7 +486,34 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
     /// and the free-cap snapshot variant that renders only the first three
     /// records. Delete it and point those call sites back at `seed` once the
     /// Satoyama sprites land.
-    public static let illustratedSeed: [GalleryRecord] = seed.filter { $0.theme != .satoyama }
+    /// Species whose sprite folders have not shipped, so their seed records
+    /// render an SF Symbol. **Remove an id the day its art lands** — that is the
+    /// only maintenance this needs, and forgetting costs a marketing surface a
+    /// grey glyph where a finished creature should be.
+    ///
+    /// This used to be `theme != .satoyama`, and Amazon is what broke that: the
+    /// angelfish is an Amazon species whose art shipped years ago, so a
+    /// theme-shaped filter now excludes a record it should keep. The concept was
+    /// never really "which theme" — it was always "which sprites exist".
+    ///
+    /// It cannot ask the resolver directly. `Species.image(_:)` lives in
+    /// `SharedUI`, which is this target's *sibling* in the module graph rather
+    /// than its dependency, so the honest runtime check is out of reach here and
+    /// a hand-kept list is what is left. `CreatureSpriteResolutionTests` holds
+    /// the complementary list of ids that *have* shipped and asserts the two
+    /// partition the catalog, which is what stops them drifting apart.
+    static let unillustratedSpeciesIDs: Set<String> = [
+        // Satoyama — all seven.
+        "freshwater-crab", "medaka", "japanese-pond-turtle", "rosy-bitterling",
+        "koi", "genji-firefly", "giant-salamander",
+        // Amazon — all but the angelfish.
+        "river-stingray", "river-dolphin", "piranha", "electric-eel",
+        "silver-arowana", "arapaima", "poison-frog",
+    ]
+
+    public static let illustratedSeed: [GalleryRecord] = seed.filter {
+        !unillustratedSpeciesIDs.contains($0.species.id)
+    }
 
     /// Look up a seed record by species id. Prefer this over `seed[i]` in
     /// tests: an index silently re-points at a different creature the next

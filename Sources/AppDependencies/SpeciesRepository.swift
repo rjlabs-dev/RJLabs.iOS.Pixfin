@@ -44,8 +44,8 @@ extension BundledSpeciesRepository {
 
     /// Standard 5-stage fish lifecycle: hatchling → fry → juvenile →
     /// sub-adult → mature. Used by goldfish, betta, clownfish, angelfish,
-    /// and any other species that follow the textbook freshwater /
-    /// reef-fish pattern without a distinct prolonged larval phase.
+    /// piranha, and any other species that follows the textbook egg-laying
+    /// pattern without a distinct prolonged larval phase.
     private static let fishStages: [GrowthStage] = [
         GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
         GrowthStage(id: "fry",       nameKey: "GrowthStage.Fry"),
@@ -280,6 +280,137 @@ extension BundledSpeciesRepository {
         GrowthStage(id: "adult",       nameKey: "GrowthStage.Adult"),
     ]
 
+    // MARK: Amazon growth-stage tables
+    //
+    // Two of the six below terminate on `adult` where the generic fish ladder
+    // terminates on `mature`, and that is not a stylistic wobble: `mature` reads
+    // as "grown to breeding size and still the same animal", which is right for
+    // a goldfish and wrong for a species whose last transition is a change of
+    // body plan. An arowana that has absorbed its yolk sac, an eel that has
+    // finished developing its electric organ and a frog that has left the water
+    // are all *adults* in a way the word `mature` undersells.
+
+    /// 3-stage river-stingray lifecycle: pup → juvenile → adult. *Potamotrygon*
+    /// are live-bearers — matrotrophic, in fact, the pups nourished by uterine
+    /// secretions rather than a yolk — so there is no egg and no larva to draw,
+    /// and a pup emerges as a fully-formed miniature of the adult disc.
+    ///
+    /// The short ladder is a pacing choice as much as a biological one: at two
+    /// water segments it gives the roster its "two big punches" rhythm (~7.5
+    /// logs per advance on a first tank) against the arapaima's and the frog's
+    /// five.
+    private static let stingrayStages: [GrowthStage] = [
+        GrowthStage(id: "pup",      nameKey: "GrowthStage.Pup"),
+        GrowthStage(id: "juvenile", nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "adult",    nameKey: "GrowthStage.Adult"),
+    ]
+
+    /// 4-stage boto lifecycle: calf → juvenile → sub-adult → adult — the
+    /// standard cetacean ladder, and the app's only mammal.
+    ///
+    /// The visible payoff is colour rather than shape: *Inia geoffrensis* is
+    /// born grey and pinkens with age, so much of the pink comes from scar
+    /// tissue on the males that fight. The ladder is the one place in the
+    /// catalog where the last two steps are almost entirely a hue change.
+    private static let riverDolphinStages: [GrowthStage] = [
+        GrowthStage(id: "calf",      nameKey: "GrowthStage.Calf"),
+        GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "sub-adult", nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "adult",     nameKey: "GrowthStage.Adult"),
+    ]
+
+    /// 5-stage electric-eel lifecycle: hatchling → larva → juvenile →
+    /// sub-adult → adult. Shares its first four ids with `larvalFishStages` and
+    /// then diverges on the terminal one, so it is a table of its own rather
+    /// than a reuse.
+    ///
+    /// The divergence is the point of the animal: the electric organs develop
+    /// through the juvenile phase, and an adult *Electrophorus voltai* discharges
+    /// at up to 860 volts — the strongest bioelectric output measured in any
+    /// animal. "Fully developed weapon" is what `adult` says here.
+    private static let electricEelStages: [GrowthStage] = [
+        GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
+        GrowthStage(id: "larva",     nameKey: "GrowthStage.Larva"),
+        GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "sub-adult", nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "adult",     nameKey: "GrowthStage.Adult"),
+    ]
+
+    /// 5-stage silver-arowana lifecycle: yolk-sac fry → fry → juvenile →
+    /// sub-adult → adult.
+    ///
+    /// Stage 1 is the rosy-bitterling move — the species' most remarkable fact
+    /// used as a drawable stage rather than a generic egg. The father
+    /// mouthbroods the clutch for roughly two months, and the fry he finally
+    /// releases still carry a **yolk sac larger than their own heads**, which
+    /// they swim around with while it is absorbed. That lopsided silhouette is
+    /// unmistakable and is worth a segment.
+    ///
+    /// Deliberately *not* the brooded egg: that stage cannot be drawn without
+    /// putting the father in frame, and the tank stars exactly one creature.
+    /// `yolk-sac-fry` is also distinct from the moray's `yolk-sac-larva` — the
+    /// two animals are at genuinely different developmental points and the
+    /// sprites share nothing, so collapsing the ids to save a localization key
+    /// would misname one of them.
+    private static let arowanaStages: [GrowthStage] = [
+        GrowthStage(id: "yolk-sac-fry", nameKey: "GrowthStage.YolkSacFry"),
+        GrowthStage(id: "fry",          nameKey: "GrowthStage.Fry"),
+        GrowthStage(id: "juvenile",     nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "sub-adult",    nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "adult",        nameKey: "GrowthStage.Adult"),
+    ]
+
+    /// 6-stage arapaima lifecycle: hatchling → head-gland larva → fingerling →
+    /// juvenile → sub-adult → adult.
+    ///
+    /// Stage 2 is real biology and not padding. Arapaima young shoal in a tight
+    /// cloud directly **above the father's head**, feeding on a white
+    /// pheromone-bearing secretion released from glands in his skull that both
+    /// nourishes them and holds the shoal together. It is one of the strangest
+    /// parental-care systems in fresh water and it is the arapaima's answer to
+    /// the arowana's mouthbrooding — two giant osteoglossids solving the same
+    /// problem in opposite directions, which is why they sit in one roster.
+    ///
+    /// `fingerling` is the aquaculture term, and the right one: arapaima are
+    /// farmed across Amazonia and that is the word the fisheries use for the
+    /// stage between the shoal breaking up and a recognisable young fish.
+    private static let arapaimaStages: [GrowthStage] = [
+        GrowthStage(id: "hatchling",        nameKey: "GrowthStage.Hatchling"),
+        GrowthStage(id: "head-gland-larva", nameKey: "GrowthStage.HeadGlandLarva"),
+        GrowthStage(id: "fingerling",       nameKey: "GrowthStage.Fingerling"),
+        GrowthStage(id: "juvenile",         nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "sub-adult",        nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "adult",            nameKey: "GrowthStage.Adult"),
+    ]
+
+    /// 6-stage mimic-poison-frog lifecycle: egg → tadpole → hind-limb tadpole →
+    /// four-limb tadpole → froglet → adult. The catalog's second **complete
+    /// metamorphosis** after the genji firefly, and the densest ladder Amazon
+    /// ships.
+    ///
+    /// Splitting the tadpole across three segments is the honest encoding of an
+    /// anuran, not a way to reach six: hind limbs emerge well before forelimbs,
+    /// and the froglet that climbs out still carries a stub of tail. Those are
+    /// the three moments anyone who has watched a pond can name.
+    ///
+    /// *Ranitomeya imitator* also happens to be the textbook case of Müllerian
+    /// mimicry in a vertebrate and one of the very few **monogamous** amphibians
+    /// — the pair raise tadpoles one at a time in separate bromeliad pools, the
+    /// female feeding each on unfertilised eggs. Encyclopedia material, but it
+    /// is why this frog and not a commoner dendrobatid.
+    ///
+    /// **The adult leaves the water, exactly as the firefly's does.** That lives
+    /// in the stage-6 sprite (the frog on a bromeliad leaf above the surface)
+    /// and in nothing else — do not branch `TankScene` for it.
+    private static let poisonFrogStages: [GrowthStage] = [
+        GrowthStage(id: "egg",                nameKey: "GrowthStage.Egg"),
+        GrowthStage(id: "tadpole",            nameKey: "GrowthStage.Tadpole"),
+        GrowthStage(id: "hind-limb-tadpole",  nameKey: "GrowthStage.HindLimbTadpole"),
+        GrowthStage(id: "four-limb-tadpole",  nameKey: "GrowthStage.FourLimbTadpole"),
+        GrowthStage(id: "froglet",            nameKey: "GrowthStage.Froglet"),
+        GrowthStage(id: "adult",              nameKey: "GrowthStage.Adult"),
+    ]
+
     static let catalog: [Species] = [
         // MARK: Freshwater (free)
         Species(
@@ -324,14 +455,8 @@ extension BundledSpeciesRepository {
             growthStages: larvalFishStages,
             symbolPlaceholder: "fish.fill"
         ),
-        Species(
-            id: "angelfish",
-            theme: .tropicalReef,
-            scientificName: "Pterophyllum scalare",
-            conservationStatus: .leastConcern,
-            growthStages: fishStages,
-            symbolPlaceholder: "fish.fill"
-        ),
+        // The angelfish used to sit here and now lives under `.amazon` — see
+        // the note on that roster.
         Species(
             id: "seahorse",
             theme: .tropicalReef,
@@ -496,6 +621,127 @@ extension BundledSpeciesRepository {
             scientificName: "Andrias japonicus",
             conservationStatus: .vulnerable,
             growthStages: giantSalamanderStages,
+            symbolPlaceholder: "lizard.fill"
+        ),
+
+        // MARK: Amazon (paid)
+        //
+        // The largest roster in the app at eight, and the second non-ocean one.
+        // Four animal classes — a cartilaginous fish, five bony fishes, a mammal
+        // and an amphibian — with the boto the only mammal Pixfin ships and the
+        // stingray the only elasmobranch.
+        //
+        // **The angelfish heads it, and its presence here is a correction.**
+        // *Pterophyllum scalare* is a South American cichlid; it shares a common
+        // name with the saltwater angelfishes (Pomacanthidae) and nothing else,
+        // which the Encyclopedia entry already said in as many words while the
+        // catalog filed it under Tropical Reef. Only `theme` changed — the id,
+        // the ladder and every shipped sprite, hero card, photo and localized
+        // string are untouched, and an archived reef angelfish keeps rendering
+        // because a `GalleryRecord` persists the species id and re-reads the
+        // theme from this catalog. Tropical Reef drops to five.
+        //
+        // `symbolPlaceholder` is the *live* rendering path for the other seven
+        // until the art lands, so the two non-fish and the eel are given their
+        // own silhouettes rather than defaulting to `fish.fill`. The three that
+        // do take `fish.fill` are genuinely fish and nothing in the symbol set
+        // gets closer.
+        Species(
+            id: "angelfish",
+            theme: .amazon,
+            scientificName: "Pterophyllum scalare",
+            conservationStatus: .leastConcern,
+            growthStages: fishStages,
+            symbolPlaceholder: "fish.fill"
+        ),
+        Species(
+            id: "river-stingray",
+            theme: .amazon,
+            scientificName: "Potamotrygon motoro",
+            // Widespread and heavily traded for the aquarium hobby, and the
+            // IUCN has not resolved what that pressure amounts to. `.leastConcern`
+            // would overstate what is actually known.
+            conservationStatus: .dataDeficient,
+            growthStages: stingrayStages,
+            // No ray glyph exists. A rhombus is the disc's actual outline, and a
+            // shape stands in for a creature here on the same precedent that put
+            // `circle.hexagongrid.fill` on the octopus and `circle.dotted` on the
+            // jellyfish — closer than any animal in the set.
+            symbolPlaceholder: "diamond.fill"
+        ),
+        Species(
+            id: "river-dolphin",
+            theme: .amazon,
+            scientificName: "Inia geoffrensis",
+            conservationStatus: .endangered,
+            growthStages: riverDolphinStages,
+            // The one placeholder in this roster that is a known compromise: the
+            // symbol set has no cetacean, and the single feature that separates
+            // one from a fish — a horizontal fluke — is not drawable in any
+            // available glyph. A dolphin does at least read as a large fish in
+            // silhouette, which is more than `pawprint.fill` or `bird.fill` would
+            // manage, so this is the least-wrong option rather than a default.
+            symbolPlaceholder: "fish.fill"
+        ),
+        Species(
+            id: "piranha",
+            theme: .amazon,
+            scientificName: "Pygocentrus nattereri",
+            conservationStatus: .leastConcern,
+            growthStages: fishStages,
+            symbolPlaceholder: "fish.fill"
+        ),
+        Species(
+            id: "electric-eel",
+            theme: .amazon,
+            // *E. voltai* rather than the long-assumed *E. electricus*: the genus
+            // was split in 2019 and this is the strongest-discharging of the
+            // three, which is the animal everyone actually means.
+            scientificName: "Electrophorus voltai",
+            // Described in 2019 and not yet assessed.
+            conservationStatus: .dataDeficient,
+            growthStages: electricEelStages,
+            // A bolt rather than `fish.fill`, on two counts. It is the one thing
+            // every person already knows about this animal, so it reads instantly
+            // at cell size; and without it the roster would render four identical
+            // fish glyphs in a row, which is the flat grid the per-silhouette rule
+            // exists to prevent. The cost is that a lightning bolt can read as UI
+            // chrome — acceptable next to the species name, and it goes away the
+            // moment the sprites ship.
+            symbolPlaceholder: "bolt.fill"
+        ),
+        Species(
+            id: "silver-arowana",
+            theme: .amazon,
+            scientificName: "Osteoglossum bicirrhosum",
+            conservationStatus: .leastConcern,
+            growthStages: arowanaStages,
+            symbolPlaceholder: "fish.fill"
+        ),
+        Species(
+            id: "arapaima",
+            theme: .amazon,
+            scientificName: "Arapaima gigas",
+            // Assessed Data Deficient and left there for decades, which is itself
+            // the story: it is one of the largest freshwater fish alive and is
+            // locally fished out across much of its range, but the range-wide
+            // data to call it threatened has never been gathered. The badge can
+            // only say what is known; the encyclopedia entry has room for the
+            // rest.
+            conservationStatus: .dataDeficient,
+            growthStages: arapaimaStages,
+            symbolPlaceholder: "fish.fill"
+        ),
+        Species(
+            id: "poison-frog",
+            theme: .amazon,
+            scientificName: "Ranitomeya imitator",
+            conservationStatus: .leastConcern,
+            growthStages: poisonFrogStages,
+            // There is no anuran glyph, so this reuses the salamander's tetrapod
+            // silhouette — four legs and a body is the closest the set gets, tail
+            // notwithstanding. Same reasoning that put `ant.fill` on a crab: the
+            // right rough shape beats a technically-unrelated one.
             symbolPlaceholder: "lizard.fill"
         ),
     ]

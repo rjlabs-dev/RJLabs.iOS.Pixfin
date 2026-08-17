@@ -363,23 +363,23 @@ private struct JourneyCell: View {
     /// pollen vs. bioluminescence). Falls back to a generic wave symbol
     /// if a future journey ships with no particle layer.
     ///
-    /// **It reads the *last* keyframe, and which end it reads stopped being
-    /// academic.** Every journey up to Satoyama held one particle kind for its
-    /// whole run, so first / last / any were the same lookup — which is why
-    /// this read `first` for as long as it didn't matter. `dragon-gate`
-    /// switches kind mid-journey (`.pollen` on the still pond at keyframes
-    /// 0–1, `.bubbles` once it reaches the falls), so the two ends now
-    /// disagree for exactly one journey: `first` advertises the quiet opening,
-    /// `last` advertises the payoff the card is selling. The payoff wins.
-    ///
-    /// This is a no-op for the other twelve journeys — they are single-kind
-    /// end to end, so their icons are unchanged.
+    /// **It reads the *last* keyframe rather than the first.** Every shipped
+    /// journey holds one particle kind end to end, so today the two are the
+    /// same lookup and this is a no-op. It was not always: `dragon-gate` briefly
+    /// opened on a still pond drifting `.pollen` before switching to the falls,
+    /// which made the ends disagree — `first` advertised the quiet opening,
+    /// `last` the payoff the card is selling. That opening was cut, but reading
+    /// the payoff end is still the right rule for whatever ships next.
     ///
     /// Symbols are kept distinct from their nearest neighbour rather than
-    /// merely apt: `.leaves` avoids `.pollen`'s leaf (the two can appear in the
-    /// same Satoyama picker), and `.snow` takes the weather cloud while
-    /// `.marineSnow` keeps the bare flake — which is the real distinction
-    /// between those two kinds anyway.
+    /// merely apt, and *neighbour* means within one picker, which only ever
+    /// shows a single theme's journeys: `.leaves` avoids `.pollen`'s leaf (both
+    /// can appear in the Satoyama picker), and `.snow` takes the weather cloud
+    /// while `.marineSnow` keeps the bare flake — which is the real distinction
+    /// between those two kinds anyway. `.lilypetal` is the one deliberate near-
+    /// duplicate: `camera.macro` is the symbol set's only flower and `.petals`
+    /// has it, so Amazon's petal takes the circled variant. The two are petals
+    /// in different themes and never share a picker.
     private var symbolName: String {
         switch journey.keyframes.last?.particleConfig?.kind {
         case .bubbles:          return "bubbles.and.sparkles.fill"
@@ -395,6 +395,10 @@ private struct JourneyCell: View {
         case .snow:             return "cloud.snow.fill"
         case .whitewater:       return "drop.fill"
         case .baitfish:         return "fish.fill"
+        case .seedfall:         return "leaf.arrow.trianglehead.clockwise"
+        case .rainstrike:       return "cloud.heavyrain.fill"
+        case .eyeshine:         return "eye.fill"
+        case .lilypetal:        return "camera.macro.circle.fill"
         case .none:             return "water.waves"
         }
     }

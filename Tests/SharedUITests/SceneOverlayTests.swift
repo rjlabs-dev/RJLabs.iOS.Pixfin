@@ -31,13 +31,28 @@ struct SceneOverlayTests {
         }
     }
 
-    /// **The deliberate omission.** `firefly-dusk` is the one Satoyama scene dark
-    /// enough in Light mode to want white chrome — that is the entire point of a
-    /// dusk palette. Adding it to "finish the set" would put dark text on deep
-    /// purple water, so this test exists to make that edit fail.
-    @Test("firefly-dusk stays out of the set and keeps white chrome")
-    func fireflyDuskIsDeliberatelyExcluded() {
-        #expect(SceneOverlay.isBrightInLightMode(journeyID: "firefly-dusk") == false)
+    @Test("Amazon's two daylight journeys take dark chrome in Light mode")
+    func amazonDaylightJourneysAreBright() {
+        for id in ["flooded-forest", "river-storm"] {
+            #expect(SceneOverlay.isBrightInLightMode(journeyID: id), "\(id) should be bright")
+        }
+    }
+
+    /// **The deliberate omissions, and there are three.** Each is a night scene
+    /// dark enough in Light mode to want white chrome — that is the entire point
+    /// of a dusk or blackwater palette. Measured at the top stop in Light
+    /// appearance they run firefly-dusk V77, night-lilies V68, blackwater-night
+    /// V58, all well under the V85+ of every id in the set. Adding any of them to
+    /// "finish the set" would put dark text on deep purple water, so this test
+    /// exists to make that edit fail.
+    @Test("the three night journeys stay out of the set and keep white chrome")
+    func nightJourneysAreDeliberatelyExcluded() {
+        for id in ["firefly-dusk", "blackwater-night", "night-lilies"] {
+            #expect(
+                SceneOverlay.isBrightInLightMode(journeyID: id) == false,
+                "\(id) is a night scene and should keep white chrome"
+            )
+        }
     }
 
     @Test("the marine journeys' brightness is unchanged")
@@ -57,9 +72,11 @@ struct SceneOverlayTests {
     func everyJourneyIsClassified() {
         let bright = SceneOverlay.brightInLightJourneyIDs
         let dark = Set(journeys.allJourneys().map(\.id)).subtracting(bright)
-        #expect(bright.count == 8, "8 pale scenes")
-        #expect(dark.count == 5, "5 dark scenes: 4 marine + firefly-dusk")
-        #expect(dark.contains("firefly-dusk"))
+        #expect(bright.count == 10, "10 pale scenes")
+        #expect(dark.count == 7, "7 dark scenes: 4 marine + the 3 night journeys")
+        for id in ["firefly-dusk", "blackwater-night", "night-lilies"] {
+            #expect(dark.contains(id))
+        }
     }
 
     /// An id the set has never heard of falls through to white chrome. That is

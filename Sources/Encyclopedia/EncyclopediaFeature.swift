@@ -240,6 +240,7 @@ struct EncyclopediaScreenContent: View {
         case .tropicalReef: return "Encyclopedia.Section.TropicalReef"
         case .deepSea:      return "Encyclopedia.Section.DeepSea"
         case .satoyama:     return "Encyclopedia.Section.Satoyama"
+        case .amazon:       return "Encyclopedia.Section.Amazon"
         }
     }
 }
@@ -407,6 +408,7 @@ private struct LockedSectionCell: View {
         case .tropicalReef: return "Encyclopedia.Locked.TropicalReef.Title"
         case .deepSea:      return "Encyclopedia.Locked.DeepSea.Title"
         case .satoyama:     return "Encyclopedia.Locked.Satoyama.Title"
+        case .amazon:       return "Encyclopedia.Locked.Amazon.Title"
         }
     }
 
@@ -416,6 +418,7 @@ private struct LockedSectionCell: View {
         case .tropicalReef: return "Encyclopedia.Locked.TropicalReef.Subtitle"
         case .deepSea:      return "Encyclopedia.Locked.DeepSea.Subtitle"
         case .satoyama:     return "Encyclopedia.Locked.Satoyama.Subtitle"
+        case .amazon:       return "Encyclopedia.Locked.Amazon.Subtitle"
         }
     }
 }
@@ -719,6 +722,7 @@ public struct SpeciesInfoSections: View {
         case .tropicalReef: return "Encyclopedia.Section.TropicalReef"
         case .deepSea:      return "Encyclopedia.Section.DeepSea"
         case .satoyama:     return "Encyclopedia.Section.Satoyama"
+        case .amazon:       return "Encyclopedia.Section.Amazon"
         }
     }
 }

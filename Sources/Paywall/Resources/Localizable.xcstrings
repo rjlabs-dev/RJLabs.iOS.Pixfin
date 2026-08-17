@@ -1,2406 +1,2406 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "Paywall.CTA.Privacy" : {
-      "comment" : "Footer link to the privacy policy",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datenschutzrichtlinie"
+  "sourceLanguage": "en",
+  "strings": {
+    "Paywall.CTA.Privacy": {
+      "comment": "Footer link to the privacy policy",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzrichtlinie"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privacy Policy"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Política de privacidad"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Politique de confidentialité"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Politique de confidentialité"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Informativa sulla privacy"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informativa sulla privacy"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プライバシーポリシー"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシーポリシー"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Política de Privacidade"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de Privacidade"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "隐私政策"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私政策"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "隱私政策"
-          }
-        }
-      }
-    },
-    "Paywall.CTA.Restore" : {
-      "comment" : "Restore purchases button label",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Käufe wiederherstellen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restore Purchases"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restaurar compras"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restaurer les achats"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ripristina acquisti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購入を復元"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restaurar compras"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "恢复购买"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "回復購買"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱私政策"
           }
         }
       }
     },
-    "Paywall.CTA.Subscribe.Lifetime" : {
-      "comment" : "Primary CTA when the lifetime one-time plan is selected",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lifetime kaufen"
+    "Paywall.CTA.Restore": {
+      "comment": "Restore purchases button label",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käufe wiederherstellen"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buy Lifetime"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Purchases"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprar acceso de por vida"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar compras"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acheter à vie"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer les achats"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acquista a vita"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristina acquisti"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "買い切りで購入"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入を復元"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprar vitalício"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar compras"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "购买终身版"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复购买"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購買終身版"
-          }
-        }
-      }
-    },
-    "Paywall.CTA.Subscribe.Monthly" : {
-      "comment" : "Primary CTA when the monthly plan is selected",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Monatlich abonnieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subscribe monthly"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suscribirse al plan mensual"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "S’abonner au mois"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abbonati al piano mensile"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "月額プランに登録"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assinar mensal"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按月订阅"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按月訂閱"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回復購買"
           }
         }
       }
     },
-    "Paywall.CTA.Subscribe.Yearly" : {
-      "comment" : "Primary CTA when the yearly plan is selected",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gratis testen"
+    "Paywall.CTA.Subscribe.Lifetime": {
+      "comment": "Primary CTA when the lifetime one-time plan is selected",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lifetime kaufen"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start free trial"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy Lifetime"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empezar prueba gratis"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprar acceso de por vida"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commencer l’essai gratuit"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acheter à vie"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inizia la prova gratuita"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acquista a vita"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無料トライアルを開始"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "買い切りで購入"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Iniciar teste grátis"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprar vitalício"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "开始免费试用"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购买终身版"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "開始免費試用"
-          }
-        }
-      }
-    },
-    "Paywall.CTA.Terms" : {
-      "comment" : "Footer link to the terms of service; must match the title of the screen it opens (Legal.Terms.Title)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nutzungsbedingungen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terms of Service"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Términos de servicio"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conditions d’utilisation"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termini di servizio"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "利用規約"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termos de Serviço"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "服务条款"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "服務條款"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購買終身版"
           }
         }
       }
     },
-    "Paywall.Comparison.Free.Badge" : {
-      "comment" : "Always-free badge on the Free comparison card — foregrounds that the widget, Watch, and sync stay free forever (the trust wedge vs rivals that paywall them)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Immer gratis"
+    "Paywall.CTA.Subscribe.Monthly": {
+      "comment": "Primary CTA when the monthly plan is selected",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatlich abonnieren"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Always free"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscribe monthly"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Siempre gratis"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suscribirse al plan mensual"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toujours gratuit"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’abonner au mois"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sempre gratis"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbonati al piano mensile"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ずっと無料"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月額プランに登録"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sempre grátis"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assinar mensal"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "始终免费"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按月订阅"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "始終免費"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Free.Features" : {
-      "comment" : "Bullet list of features included in the Free tier",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Widget, Apple Watch & iCloud-Sync – für immer gratis · Süßwasser-Thema & Lexikon · Tiere benennen · Bis zu 3 großgezogene Tiere · Keine Werbung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Home-screen widget, Apple Watch & iCloud sync — free forever · Freshwater theme & encyclopedia · Creature naming · Up to 3 raised creatures · No ads"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Widget de pantalla de inicio, Apple Watch y sincronización con iCloud: gratis para siempre · Tema y enciclopedia de Agua dulce · Nombres para tus criaturas · Hasta 3 criaturas criadas · Sin anuncios"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Widget d’écran d’accueil, Apple Watch et synchronisation iCloud — gratuits à vie · Thème et encyclopédie Eau douce · Nom des créatures · Jusqu’à 3 créatures élevées · Sans publicité"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Widget nella schermata Home, Apple Watch e sincronizzazione iCloud: gratis per sempre · Tema ed enciclopedia Acqua dolce · Nomi personalizzati per le tue creature · Fino a 3 creature allevate · Nessuna pubblicità"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ホーム画面ウィジェット・Apple Watch・iCloud同期はずっと無料／淡水テーマと淡水図鑑／生き物の命名／育てた生き物3匹まで／広告なし"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Widget na tela de início, Apple Watch e sincronização com iCloud — grátis para sempre · Tema e enciclopédia Água Doce · Nomes para suas criaturas · Até 3 criaturas criadas · Sem anúncios"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "主屏幕小组件、Apple Watch 与 iCloud 同步——永久免费 · 淡水主题与百科 · 伙伴命名 · 最多养育 3 只伙伴 · 无广告"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "主畫面小工具、Apple Watch 與 iCloud 同步——永久免費 · 淡水主題與百科 · 夥伴命名 · 最多養育 3 隻夥伴 · 無廣告"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按月訂閱"
           }
         }
       }
     },
-    "Paywall.Comparison.Free.Title" : {
-      "comment" : "Free tier card title in the comparison section",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gratis"
+    "Paywall.CTA.Subscribe.Yearly": {
+      "comment": "Primary CTA when the yearly plan is selected",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis testen"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Free"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start free trial"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gratis"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar prueba gratis"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gratuit"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer l’essai gratuit"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gratis"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizia la prova gratuita"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無料"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料トライアルを開始"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grátis"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar teste grátis"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "免费版"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始免费试用"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "免費版"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Header" : {
-      "comment" : "Section header above the three comparison cards",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was ist enthalten?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What's Included?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Qué incluye?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce qui est inclus ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cosa è incluso?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プランの比較"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que está incluído?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "包含哪些内容？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "包含哪些內容？"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始免費試用"
           }
         }
       }
     },
-    "Paywall.Comparison.Monthly.Features" : {
-      "comment" : "Bullet list of features included in the Monthly tier",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alles aus „Gratis“ · Alle 14 Arten – Oktopus, Qualle, Seepferdchen & mehr · Themen „Tropisches Riff“ + „Tiefsee“ · Premium-Reisen · Unbegrenzte Sammlung · Alle 3 Lexika · Erweiterte Statistiken & Rekorde"
+    "Paywall.CTA.Terms": {
+      "comment": "Footer link to the terms of service; must match the title of the screen it opens (Legal.Terms.Title)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzungsbedingungen"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Everything in Free · All 14 species — octopus, jellyfish, seahorse & more · Tropical Reef + Deep Sea themes · Premium journeys · Unlimited roster · All 3 encyclopedias · Advanced stats & records"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms of Service"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo lo del plan Gratis · Las 14 especies: pulpo, medusa, caballito de mar y más · Temas Arrecife tropical y Abismo · Escenas premium · Colección ilimitada · Las 3 enciclopedias · Estadísticas y récords avanzados"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Términos de servicio"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout le contenu Gratuit · Les 14 espèces — poulpe, méduse, hippocampe et plus · Thèmes Récif tropical et Abysses · Scènes premium · Collection illimitée · Les 3 encyclopédies · Statistiques et records avancés"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conditions d’utilisation"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutto il piano Gratis · Tutte e 14 le specie: polpo, medusa, cavalluccio marino e altre · Temi Barriera corallina e Abissi · Scene premium · Collezione illimitata · Tutte e 3 le enciclopedie · Statistiche avanzate e record"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termini di servizio"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無料プランのすべて・全14種類（タコ、クラゲ、タツノオトシゴほか）・サンゴ礁と深海のテーマ・プレミアムシーン・コレクション無制限・図鑑3種すべて・詳しい統計と記録"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用規約"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tudo do plano Grátis · Todas as 14 espécies — polvo, água-viva, cavalo-marinho e mais · Temas Recife Tropical e Mar Profundo · Cenários premium · Coleção ilimitada · As 3 enciclopédias · Estatísticas e recordes avançados"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termos de Serviço"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "包含免费版全部内容 · 全部 14 个物种——章鱼、水母、海马等 · 热带珊瑚礁与深海主题 · 高级场景 · 无限图鉴 · 全部 3 部百科 · 高级统计与纪录"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务条款"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "包含免費版全部內容 · 全部 14 個物種——章魚、水母、海馬等 · 熱帶珊瑚礁與深海主題 · 進階場景 · 無限圖鑑 · 全部 3 部百科 · 進階統計與紀錄"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Monthly.Title" : {
-      "comment" : "Monthly tier card title in the comparison section",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Monatlich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Monthly"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mensual"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mensuel"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mensile"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "月額"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mensal"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按月"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按月"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服務條款"
           }
         }
       }
     },
-    "Paywall.Comparison.Yearly.Badge" : {
-      "comment" : "Recommended badge on the yearly comparison card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empfohlen"
+    "Paywall.Comparison.Free.Badge": {
+      "comment": "Always-free badge on the Free comparison card — foregrounds that the widget, Watch, and sync stay free forever (the trust wedge vs rivals that paywall them)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immer gratis"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recommended"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always free"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recomendado"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siempre gratis"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recommandé"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours gratuit"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consigliato"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sempre gratis"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "おすすめ"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ずっと無料"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recomendado"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sempre grátis"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "推荐"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "始终免费"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "推薦"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Yearly.Features" : {
-      "comment" : "Bullet list of features included in the Yearly tier",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alles aus „Monatlich“ · Bestes Angebot"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Everything in Monthly · Best value"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo lo del plan Mensual · La mejor relación calidad-precio"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout le contenu Mensuel · Meilleur rapport qualité-prix"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutto il piano Mensile · Il miglior rapporto qualità-prezzo"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "月額プランのすべて・いちばんお得"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tudo do plano Mensal · Melhor custo-benefício"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "包含按月版全部内容 · 最超值"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "包含按月版全部內容 · 最超值"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "始終免費"
           }
         }
       }
     },
-    "Paywall.Comparison.Yearly.Title" : {
-      "comment" : "Yearly tier card title in the comparison section",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jährlich"
+    "Paywall.Comparison.Free.Features": {
+      "comment": "Bullet list of features included in the Free tier",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget, Apple Watch & iCloud-Sync – für immer gratis · Süßwasser-Thema & Lexikon · Tiere benennen · Bis zu 3 großgezogene Tiere · Keine Werbung"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yearly"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home-screen widget, Apple Watch & iCloud sync — free forever · Freshwater theme & encyclopedia · Creature naming · Up to 3 raised creatures · No ads"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anual"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget de pantalla de inicio, Apple Watch y sincronización con iCloud: gratis para siempre · Tema y enciclopedia de Agua dulce · Nombres para tus criaturas · Hasta 3 criaturas criadas · Sin anuncios"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annuel"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget d’écran d’accueil, Apple Watch et synchronisation iCloud — gratuits à vie · Thème et encyclopédie Eau douce · Nom des créatures · Jusqu’à 3 créatures élevées · Sans publicité"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annuale"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget nella schermata Home, Apple Watch e sincronizzazione iCloud: gratis per sempre · Tema ed enciclopedia Acqua dolce · Nomi personalizzati per le tue creature · Fino a 3 creature allevate · Nessuna pubblicità"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "年額"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホーム画面ウィジェット・Apple Watch・iCloud同期はずっと無料／淡水テーマと淡水図鑑／生き物の命名／育てた生き物3匹まで／広告なし"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anual"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget na tela de início, Apple Watch e sincronização com iCloud — grátis para sempre · Tema e enciclopédia Água Doce · Nomes para suas criaturas · Até 3 criaturas criadas · Sem anúncios"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按年"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主屏幕小组件、Apple Watch 与 iCloud 同步——永久免费 · 淡水主题与百科 · 伙伴命名 · 最多养育 3 只伙伴 · 无广告"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按年"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Yearly.TrialCallout" : {
-      "comment" : "Trial offer callout on the yearly comparison card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7 Tage gratis testen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7-day free trial"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7 días de prueba gratis"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7 jours d’essai gratuit"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7 giorni di prova gratuita"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7日間無料トライアル"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7 dias de teste grátis"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7 天免费试用"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7 天免費試用"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主畫面小工具、Apple Watch 與 iCloud 同步——永久免費 · 淡水主題與百科 · 夥伴命名 · 最多養育 3 隻夥伴 · 無廣告"
           }
         }
       }
     },
-    "Paywall.Disclosure.AutoRenewal" : {
-      "comment" : "Apple-required auto-renewal disclosure boilerplate",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abos verlängern sich automatisch, sofern sie nicht mindestens 24 Stunden vor Ablauf des aktuellen Zeitraums gekündigt werden. Du kannst dein Abo jederzeit in den Account-Einstellungen im App Store verwalten oder kündigen. Die Zahlung wird bei Bestätigung des Kaufs über deinen Apple-Account abgebucht."
+    "Paywall.Comparison.Free.Title": {
+      "comment": "Free tier card title in the comparison section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Subscriptions automatically renew unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store account settings. Payment will be charged to your Apple ID account at confirmation of purchase."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las suscripciones se renuevan automáticamente salvo que se cancelen al menos 24 horas antes del final del periodo en curso. Puedes gestionarlas o cancelarlas cuando quieras en los ajustes de tu cuenta del App Store. El pago se cargará a tu cuenta de Apple al confirmar la compra."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les abonnements se renouvellent automatiquement sauf résiliation au moins 24 heures avant la fin de la période en cours. Gérez ou résiliez à tout moment dans les réglages de votre compte App Store. Le paiement sera débité de votre compte Apple à la confirmation de l’achat."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gli abbonamenti si rinnovano automaticamente, a meno che non vengano annullati almeno 24 ore prima della fine del periodo in corso. Puoi gestirli o annullarli quando vuoi nelle impostazioni del tuo account App Store. L’addebito verrà effettuato sul tuo account Apple al momento della conferma dell’acquisto."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "現在の期間が終了する24時間前までに解約しない限り、サブスクリプションは自動的に更新されます。App Store のアカウント設定からいつでも管理・解約できます。購入確定時に Apple ID アカウントへ請求されます。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As assinaturas são renovadas automaticamente, a menos que sejam canceladas com pelo menos 24 horas de antecedência do fim do período atual. Gerencie ou cancele quando quiser nos ajustes da sua conta da App Store. A cobrança será feita na sua Conta Apple ao confirmar a compra."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grátis"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "订阅将自动续期，除非在当前周期结束前至少 24 小时取消。你可以随时在 App Store 账户设置中管理或取消订阅。确认购买时，费用将从你的 Apple ID 账户扣除。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免费版"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "訂閱將自動續訂，除非在目前週期結束前至少 24 小時取消。你可以隨時在 App Store 帳戶設定中管理或取消訂閱。確認購買時，費用將從你的 Apple ID 帳戶扣除。"
-          }
-        }
-      }
-    },
-    "Paywall.Disclosure.OneTime" : {
-      "comment" : "Disclosure shown when the one-time lifetime plan is selected",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einmaliger Kauf. Schaltet alle Premium-Funktionen dauerhaft für diesen Apple-Account frei. Auf einem neuen Gerät kannst du ihn über „Käufe wiederherstellen“ zurückholen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One-time purchase. Unlocks all premium features forever on this Apple ID. Restore on a new device using Restore Purchases."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compra única. Desbloquea todas las funciones premium para siempre en esta cuenta de Apple. Recupérala en un dispositivo nuevo con «Restaurar compras»."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Achat unique. Débloque toutes les fonctionnalités premium à vie sur ce compte Apple. Restaurez-le sur un nouvel appareil avec « Restaurer les achats »."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acquisto unico. Sblocca per sempre tutte le funzioni premium su questo account Apple. Su un nuovo dispositivo, usa «Ripristina acquisti»."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "買い切りの購入です。この Apple ID ですべてのプレミアム機能がずっと使えます。新しいデバイスでは「購入を復元」から復元してください。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compra única. Libera todos os recursos premium para sempre nesta Conta Apple. Restaure em um novo dispositivo usando Restaurar compras."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一次性购买。在此 Apple ID 上永久解锁全部高级功能。在新设备上可通过「恢复购买」恢复。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一次性購買。在此 Apple ID 上永久解鎖全部進階功能。在新裝置上可透過「回復購買」回復。"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免費版"
           }
         }
       }
     },
-    "Paywall.Error.Cancelled" : {
-      "comment" : "Shown when the user cancels the system purchase sheet",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kauf abgebrochen."
+    "Paywall.Comparison.Header": {
+      "comment": "Section header above the three comparison cards",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ist enthalten?"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Purchase cancelled."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What's Included?"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compra cancelada."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué incluye?"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Achat annulé."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui est inclus ?"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acquisto annullato."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa è incluso?"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購入をキャンセルしました。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プランの比較"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compra cancelada."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que está incluído?"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已取消购买。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "包含哪些内容？"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已取消購買。"
-          }
-        }
-      }
-    },
-    "Paywall.Error.PurchaseFailed" : {
-      "comment" : "Shown when the purchase flow fails for any reason other than cancellation",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Kauf konnte nicht abgeschlossen werden. Bitte versuche es erneut."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Purchase couldn't be completed. Please try again."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo completar la compra. Inténtalo de nuevo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’achat n’a pas pu être finalisé. Veuillez réessayer."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non è stato possibile completare l’acquisto. Riprova."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購入を完了できませんでした。もう一度お試しください。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível concluir a compra. Tente novamente."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "购买未能完成，请重试。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購買未能完成，請重試。"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "包含哪些內容？"
           }
         }
       }
     },
-    "Paywall.Error.RestoreFailed" : {
-      "comment" : "Shown when the restore-purchases flow fails",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Käufe konnten nicht wiederhergestellt werden. Bitte versuche es erneut."
+    "Paywall.Comparison.Monthly.Features": {
+      "comment": "Paid-tier inclusions line, · separated. COUNTS GO STALE: species, premium themes and encyclopedias all change whenever a theme ships. 28 species, 4 premium themes, 5 encyclopedias as of Amazon",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles aus „Gratis“ · Alle 28 Arten – Oktopus, Qualle, Flussdelfin & mehr · Alle 4 Premium-Themen – Tropisches Riff, Tiefsee, Satoyama, Amazonas · Premium-Reisen · Unbegrenzte Sammlung · Alle 5 Lexika · Erweiterte Statistiken & Rekorde"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't restore purchases. Please try again."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything in Free · All 28 species — octopus, jellyfish, river dolphin & more · All 4 premium themes — Tropical Reef, Deep Sea, Satoyama, Amazon · Premium journeys · Unlimited roster · All 5 encyclopedias · Advanced stats & records"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudieron restaurar las compras. Inténtalo de nuevo."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo lo del plan Gratis · Las 28 especies: pulpo, medusa, delfín rosado y más · Los 4 temas premium: Arrecife tropical, Abismo, Satoyama y Amazonas · Escenas premium · Colección ilimitada · Las 5 enciclopedias · Estadísticas y récords avanzados"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de restaurer les achats. Veuillez réessayer."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout le contenu Gratuit · Les 28 espèces — poulpe, méduse, dauphin rose et plus · Les 4 thèmes premium — Récif tropical, Abysses, Satoyama, Amazonie · Scènes premium · Collection illimitée · Les 5 encyclopédies · Statistiques et records avancés"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non è stato possibile ripristinare gli acquisti. Riprova."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto il piano Gratis · Tutte e 28 le specie: polpo, medusa, delfino rosa e altre · Tutti e 4 i temi premium: Barriera corallina, Abissi, Satoyama, Amazzonia · Scene premium · Collezione illimitata · Tutte e 5 le enciclopedie · Statistiche avanzate e record"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購入を復元できませんでした。もう一度お試しください。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料プランのすべて・全28種類（タコ、クラゲ、アマゾンカワイルカほか）・プレミアムテーマ4種すべて（サンゴ礁、深海、里山、アマゾン川）・プレミアムシーン・コレクション無制限・図鑑5種すべて・詳しい統計と記録"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível restaurar as compras. Tente novamente."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo do plano Grátis · Todas as 28 espécies — polvo, água-viva, boto e mais · Os 4 temas premium — Recife Tropical, Mar Profundo, Satoyama e Amazônia · Cenários premium · Coleção ilimitada · As 5 enciclopédias · Estatísticas e recordes avançados"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法恢复购买，请重试。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "包含免费版全部内容 · 全部 28 个物种——章鱼、水母、亚马逊河豚等 · 全部 4 个高级主题——热带珊瑚礁、深海、里山、亚马逊河 · 高级场景 · 无限图鉴 · 全部 5 部百科 · 高级统计与纪录"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法回復購買，請重試。"
-          }
-        }
-      }
-    },
-    "Paywall.Gallery.Header" : {
-      "comment" : "Section header above the horizontal preview gallery",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das erwartet dich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A peek at what's inside"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un vistazo a lo que te espera"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un aperçu de ce qui vous attend"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un assaggio di quello che ti aspetta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プレミアムの内容"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma prévia do que tem lá dentro"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "先睹为快"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "先睹為快"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "包含免費版全部內容 · 全部 28 個物種——章魚、水母、亞馬遜河豚等 · 全部 4 個進階主題——熱帶珊瑚礁、深海、里山、亞馬遜河 · 進階場景 · 無限圖鑑 · 全部 5 部百科 · 進階統計與紀錄"
           }
         }
       }
     },
-    "Paywall.Gallery.Journeys" : {
-      "comment" : "Gallery tile label — premium journeys category (per-segment scripted scene shifts the tank moves through as the steps bar fills)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reisen"
+    "Paywall.Comparison.Monthly.Title": {
+      "comment": "Monthly tier card title in the comparison section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatlich"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Journeys"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escenas"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensual"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scènes"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensuel"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scene"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensile"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "シーン"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月額"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cenários"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensal"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "场景"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按月"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "場景"
-          }
-        }
-      }
-    },
-    "Paywall.Gallery.Species" : {
-      "comment" : "Gallery tile label — expanded paid-tier marine species roster (octopus, jellyfish, seahorse, etc.)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Species"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Especies"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Espèces"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Specie"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "生き物の種類"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Espécies"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "物种"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "物種"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按月"
           }
         }
       }
     },
-    "Paywall.Gallery.Stats" : {
-      "comment" : "Gallery tile label — the premium Stats cards (monthly averages, activity calendar, personal bests, tank records, steps × water)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Statistik"
+    "Paywall.Comparison.Yearly.Badge": {
+      "comment": "Recommended badge on the yearly comparison card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfohlen"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stats"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estadísticas"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recomendado"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Statistiques"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommandé"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Statistiche"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consigliato"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "統計"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おすすめ"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estatísticas"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recomendado"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "统计"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推荐"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "統計"
-          }
-        }
-      }
-    },
-    "Paywall.Gallery.Themes" : {
-      "comment" : "Gallery tile label — premium themes category",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Themen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Themes"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temas"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thèmes"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "テーマ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temas"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "主题"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "主題"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推薦"
           }
         }
       }
     },
-    "Paywall.Gallery.UnlimitedGallery" : {
-      "comment" : "Gallery tile label — unlimited creature gallery (keep every raised creature, vs the free 3-cap)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unbegrenzte Galerie"
+    "Paywall.Comparison.Yearly.Features": {
+      "comment": "Bullet list of features included in the Yearly tier",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles aus „Monatlich“ · Bestes Angebot"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unlimited gallery"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything in Monthly · Best value"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Galería ilimitada"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo lo del plan Mensual · La mejor relación calidad-precio"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Galerie illimitée"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout le contenu Mensuel · Meilleur rapport qualité-prix"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Galleria illimitata"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto il piano Mensile · Il miglior rapporto qualità-prezzo"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ギャラリー無制限"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月額プランのすべて・いちばんお得"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Galeria ilimitada"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo do plano Mensal · Melhor custo-benefício"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无限图鉴"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "包含按月版全部内容 · 最超值"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無限圖鑑"
-          }
-        }
-      }
-    },
-    "Paywall.OneTime.Header" : {
-      "comment" : "Section header above the lifetime / one-time purchase card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lieber einmalig zahlen?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prefer to pay once?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Prefieres pagar una sola vez?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous préférez payer une seule fois ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preferisci pagare una volta sola?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "買い切りをご希望ですか？"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prefere pagar uma vez só?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更想一次买断？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更想一次買斷？"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "包含按月版全部內容 · 最超值"
           }
         }
       }
     },
-    "Paywall.Plan.Lifetime.Subtitle %@" : {
-      "comment" : "Price line for the lifetime one-time purchase; %@ is the StoreKit-localized price (e.g. \"$79.99\", \"89,99 €\")",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · Einmalzahlung, gehört dir für immer"
+    "Paywall.Comparison.Yearly.Title": {
+      "comment": "Yearly tier card title in the comparison section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jährlich"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · One-time payment, yours forever"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yearly"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · Pago único, tuyo para siempre"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anual"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · Paiement unique, à vous pour toujours"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuel"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · Pagamento unico, tuo per sempre"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuale"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@・買い切り、ずっと使えます"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年額"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · Pagamento único, para sempre"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anual"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · 一次付费，永久拥有"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按年"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · 一次付費，永久擁有"
-          }
-        }
-      }
-    },
-    "Paywall.Plan.Lifetime.Title" : {
-      "comment" : "Lifetime plan card title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lifetime"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lifetime"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De por vida"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À vie"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A vita"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "買い切り"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vitalício"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "终身版"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "終身版"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按年"
           }
         }
       }
     },
-    "Paywall.Plan.Monthly.Subtitle %@" : {
-      "comment" : "Price line for the monthly plan; %@ is the StoreKit-localized price (e.g. \"$4.99\", \"5,99 €\")",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / Monat"
+    "Paywall.Comparison.Yearly.TrialCallout": {
+      "comment": "Trial offer callout on the yearly comparison card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 Tage gratis testen"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / month"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-day free trial"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / mes"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 días de prueba gratis"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / mois"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 jours d’essai gratuit"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / mese"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 giorni di prova gratuita"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / 月"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7日間無料トライアル"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / mês"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 dias de teste grátis"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / 月"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 天免费试用"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / 月"
-          }
-        }
-      }
-    },
-    "Paywall.Plan.Monthly.Title" : {
-      "comment" : "Monthly plan card title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Monatlich"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Monthly"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mensual"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mensuel"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mensile"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "月額"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mensal"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按月"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按月"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 天免費試用"
           }
         }
       }
     },
-    "Paywall.Plan.Yearly.Badge" : {
-      "comment" : "Savings badge on the yearly plan card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ca. 50 % sparen"
+    "Paywall.Disclosure.AutoRenewal": {
+      "comment": "Apple-required auto-renewal disclosure boilerplate",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abos verlängern sich automatisch, sofern sie nicht mindestens 24 Stunden vor Ablauf des aktuellen Zeitraums gekündigt werden. Du kannst dein Abo jederzeit in den Account-Einstellungen im App Store verwalten oder kündigen. Die Zahlung wird bei Bestätigung des Kaufs über deinen Apple-Account abgebucht."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save ~50%"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subscriptions automatically renew unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store account settings. Payment will be charged to your Apple ID account at confirmation of purchase."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ahorra ~50 %"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las suscripciones se renuevan automáticamente salvo que se cancelen al menos 24 horas antes del final del periodo en curso. Puedes gestionarlas o cancelarlas cuando quieras en los ajustes de tu cuenta del App Store. El pago se cargará a tu cuenta de Apple al confirmar la compra."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Environ 50 % d’économie"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les abonnements se renouvellent automatiquement sauf résiliation au moins 24 heures avant la fin de la période en cours. Gérez ou résiliez à tout moment dans les réglages de votre compte App Store. Le paiement sera débité de votre compte Apple à la confirmation de l’achat."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Risparmia ~50%"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli abbonamenti si rinnovano automaticamente, a meno che non vengano annullati almeno 24 ore prima della fine del periodo in corso. Puoi gestirli o annullarli quando vuoi nelle impostazioni del tuo account App Store. L’addebito verrà effettuato sul tuo account Apple al momento della conferma dell’acquisto."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "約50%お得"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在の期間が終了する24時間前までに解約しない限り、サブスクリプションは自動的に更新されます。App Store のアカウント設定からいつでも管理・解約できます。購入確定時に Apple ID アカウントへ請求されます。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Economize cerca de 50%"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As assinaturas são renovadas automaticamente, a menos que sejam canceladas com pelo menos 24 horas de antecedência do fim do período atual. Gerencie ou cancele quando quiser nos ajustes da sua conta da App Store. A cobrança será feita na sua Conta Apple ao confirmar a compra."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "省约 50%"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "订阅将自动续期，除非在当前周期结束前至少 24 小时取消。你可以随时在 App Store 账户设置中管理或取消订阅。确认购买时，费用将从你的 Apple ID 账户扣除。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "省約 50%"
-          }
-        }
-      }
-    },
-    "Paywall.Plan.Yearly.Subtitle %@" : {
-      "comment" : "Price line for the yearly plan; %@ is the StoreKit-localized price (e.g. \"$29.99\", \"34,99 €\"). The 7-day trial duration is storefront-invariant, so it stays in copy",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / Jahr · 7 Tage gratis testen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / year · 7-day free trial"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / año · 7 días de prueba gratis"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / an · 7 jours d’essai gratuit"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / anno · 7 giorni di prova gratuita"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / 年・7日間無料トライアル"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / ano · 7 dias de teste grátis"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / 年 · 7 天免费试用"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ / 年 · 7 天免費試用"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訂閱將自動續訂，除非在目前週期結束前至少 24 小時取消。你可以隨時在 App Store 帳戶設定中管理或取消訂閱。確認購買時，費用將從你的 Apple ID 帳戶扣除。"
           }
         }
       }
     },
-    "Paywall.Plan.Yearly.Title" : {
-      "comment" : "Yearly plan card title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jährlich"
+    "Paywall.Disclosure.OneTime": {
+      "comment": "Disclosure shown when the one-time lifetime plan is selected",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmaliger Kauf. Schaltet alle Premium-Funktionen dauerhaft für diesen Apple-Account frei. Auf einem neuen Gerät kannst du ihn über „Käufe wiederherstellen“ zurückholen."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yearly"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-time purchase. Unlocks all premium features forever on this Apple ID. Restore on a new device using Restore Purchases."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anual"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compra única. Desbloquea todas las funciones premium para siempre en esta cuenta de Apple. Recupérala en un dispositivo nuevo con «Restaurar compras»."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annuel"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achat unique. Débloque toutes les fonctionnalités premium à vie sur ce compte Apple. Restaurez-le sur un nouvel appareil avec « Restaurer les achats »."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Annuale"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acquisto unico. Sblocca per sempre tutte le funzioni premium su questo account Apple. Su un nuovo dispositivo, usa «Ripristina acquisti»."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "年額"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "買い切りの購入です。この Apple ID ですべてのプレミアム機能がずっと使えます。新しいデバイスでは「購入を復元」から復元してください。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anual"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compra única. Libera todos os recursos premium para sempre nesta Conta Apple. Restaure em um novo dispositivo usando Restaurar compras."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按年"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次性购买。在此 Apple ID 上永久解锁全部高级功能。在新设备上可通过「恢复购买」恢复。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按年"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次性購買。在此 Apple ID 上永久解鎖全部進階功能。在新裝置上可透過「回復購買」回復。"
           }
         }
       }
     },
-    "Paywall.Price.LoadFailed" : {
-      "comment" : "Tap-to-retry control shown when the StoreKit price fetch fails",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preise konnten nicht geladen werden. Zum Wiederholen tippen"
+    "Paywall.Error.Cancelled": {
+      "comment": "Shown when the user cancels the system purchase sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kauf abgebrochen."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't load prices. Tap to retry"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase cancelled."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudieron cargar los precios. Toca para reintentar"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compra cancelada."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de charger les tarifs. Touchez pour réessayer"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achat annulé."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non è stato possibile caricare i prezzi. Tocca per riprovare"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acquisto annullato."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "価格を読み込めませんでした。タップで再試行"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入をキャンセルしました。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível carregar os preços. Toque para tentar de novo"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compra cancelada."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法载入价格，点按重试"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消购买。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法載入價格，點一下重試"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已取消購買。"
           }
         }
       }
     },
-    "Paywall.Price.Loading" : {
-      "comment" : "VoiceOver label on a plan card's price line while it loads (the visual is a redacted skeleton)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preis wird geladen"
+    "Paywall.Error.PurchaseFailed": {
+      "comment": "Shown when the purchase flow fails for any reason other than cancellation",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Kauf konnte nicht abgeschlossen werden. Bitte versuche es erneut."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Loading price"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase couldn't be completed. Please try again."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cargando el precio"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo completar la compra. Inténtalo de nuevo."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chargement du tarif"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’achat n’a pas pu être finalisé. Veuillez réessayer."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Caricamento del prezzo"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile completare l’acquisto. Riprova."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "価格を読み込み中"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入を完了できませんでした。もう一度お試しください。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carregando o preço"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível concluir a compra. Tente novamente."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在载入价格"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购买未能完成，请重试。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在載入價格"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購買未能完成，請重試。"
           }
         }
       }
     },
-    "Paywall.Restore.NothingToRestore" : {
-      "comment" : "Shown when restore completes but no active purchase was found to restore (covers subscriptions and the Lifetime non-consumable)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine aktiven Käufe zum Wiederherstellen."
+    "Paywall.Error.RestoreFailed": {
+      "comment": "Shown when the restore-purchases flow fails",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käufe konnten nicht wiederhergestellt werden. Bitte versuche es erneut."
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No active purchases to restore."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't restore purchases. Please try again."
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay compras activas que restaurar."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron restaurar las compras. Inténtalo de nuevo."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun achat actif à restaurer."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de restaurer les achats. Veuillez réessayer."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nessun acquisto attivo da ripristinare."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile ripristinare gli acquisti. Riprova."
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "復元できる購入はありません。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入を復元できませんでした。もう一度お試しください。"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nenhuma compra ativa para restaurar."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível restaurar as compras. Tente novamente."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "没有可恢复的有效购买。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法恢复购买，请重试。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "沒有可回復的有效購買。"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法回復購買，請重試。"
           }
         }
       }
     },
-    "Paywall.Subtitle" : {
-      "comment" : "Paywall hero subtitle",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zieh alle Meerestiere groß – Oktopus, Qualle, Seepferdchen, Muräne – in Riff- und Tiefseewelten, und behalte jedes Tier für immer."
+    "Paywall.Gallery.Header": {
+      "comment": "Section header above the horizontal preview gallery",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das erwartet dich"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grow the full marine roster — octopus, jellyfish, seahorse, moray — across reef and deep-sea worlds, and keep every creature you raise, forever."
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A peek at what's inside"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cría toda la fauna marina —pulpo, medusa, caballito de mar, morena— desde el arrecife hasta el abismo, y conserva para siempre cada criatura que críes."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un vistazo a lo que te espera"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Élevez toute la faune marine — poulpe, méduse, hippocampe, murène — du récif jusqu’aux abysses, et gardez chaque créature élevée, pour toujours."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un aperçu de ce qui vous attend"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fai crescere tutta la fauna marina, dal polpo alla medusa, dal cavalluccio marino alla murena, dalla barriera agli abissi, e conserva per sempre ogni creatura che allevi."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un assaggio di quello che ti aspetta"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タコ、クラゲ、タツノオトシゴ、ウツボまで。サンゴ礁と深海で海の生き物をすべて育て、育てた生き物をずっと残しておけます。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレミアムの内容"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crie a coleção marinha completa — polvo, água-viva, cavalo-marinho, moreia — nos mundos do recife e do mar profundo, e guarde para sempre cada criatura que criar."
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma prévia do que tem lá dentro"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在珊瑚礁与深海世界中养育完整的海洋阵容——章鱼、水母、海马、裸胸鳝，并永久保留你养育的每一位伙伴。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先睹为快"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在珊瑚礁與深海世界中養育完整的海洋陣容——章魚、水母、海馬、裸胸鱔，並永久保留你養育的每一位夥伴。"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先睹為快"
           }
         }
       }
     },
-    "Paywall.Title" : {
-      "comment" : "Paywall hero title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zieh sie alle groß"
+    "Paywall.Gallery.Journeys": {
+      "comment": "Gallery tile label — premium journeys category (per-segment scripted scene shifts the tank moves through as the steps bar fills)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reisen"
           }
         },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raise every creature"
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Journeys"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cría todas las criaturas"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escenas"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Élevez chaque créature"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scènes"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alleva ogni creatura"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scene"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべての生き物を育てよう"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シーン"
           }
         },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crie todas as criaturas"
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cenários"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "养育每一位伙伴"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "场景"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "養育每一位夥伴"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "場景"
+          }
+        }
+      }
+    },
+    "Paywall.Gallery.Species": {
+      "comment": "Gallery tile label — expanded paid-tier marine species roster (octopus, jellyfish, seahorse, etc.)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Species"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Especies"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espèces"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生き物の種類"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espécies"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "物种"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "物種"
+          }
+        }
+      }
+    },
+    "Paywall.Gallery.Stats": {
+      "comment": "Gallery tile label — the premium Stats cards (monthly averages, activity calendar, personal bests, tank records, steps × water)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistik"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stats"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estadísticas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistiques"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistiche"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "統計"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estatísticas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "统计"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "統計"
+          }
+        }
+      }
+    },
+    "Paywall.Gallery.Themes": {
+      "comment": "Gallery tile label — premium themes category",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Themen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Themes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thèmes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テーマ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主题"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主題"
+          }
+        }
+      }
+    },
+    "Paywall.Gallery.UnlimitedGallery": {
+      "comment": "Gallery tile label — unlimited creature gallery (keep every raised creature, vs the free 3-cap)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbegrenzte Galerie"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited gallery"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galería ilimitada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galerie illimitée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galleria illimitata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ギャラリー無制限"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Galeria ilimitada"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无限图鉴"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無限圖鑑"
+          }
+        }
+      }
+    },
+    "Paywall.OneTime.Header": {
+      "comment": "Section header above the lifetime / one-time purchase card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lieber einmalig zahlen?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prefer to pay once?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Prefieres pagar una sola vez?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous préférez payer une seule fois ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferisci pagare una volta sola?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "買い切りをご希望ですか？"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prefere pagar uma vez só?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更想一次买断？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更想一次買斷？"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Lifetime.Subtitle %@": {
+      "comment": "Price line for the lifetime one-time purchase; %@ is the StoreKit-localized price (e.g. \"$79.99\", \"89,99 €\")",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Einmalzahlung, gehört dir für immer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · One-time payment, yours forever"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Pago único, tuyo para siempre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Paiement unique, à vous pour toujours"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Pagamento unico, tuo per sempre"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@・買い切り、ずっと使えます"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Pagamento único, para sempre"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 一次付费，永久拥有"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · 一次付費，永久擁有"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Lifetime.Title": {
+      "comment": "Lifetime plan card title",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lifetime"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lifetime"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De por vida"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À vie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A vita"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "買い切り"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitalício"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "终身版"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終身版"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Monthly.Subtitle %@": {
+      "comment": "Price line for the monthly plan; %@ is the StoreKit-localized price (e.g. \"$4.99\", \"5,99 €\")",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / Monat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / mes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / mois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / mese"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / 月"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / mês"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / 月"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / 月"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Monthly.Title": {
+      "comment": "Monthly plan card title",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatlich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensuel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensile"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月額"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按月"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按月"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Yearly.Badge": {
+      "comment": "Savings badge on the yearly plan card",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ca. 50 % sparen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save ~50%"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahorra ~50 %"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Environ 50 % d’économie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risparmia ~50%"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約50%お得"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Economize cerca de 50%"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "省约 50%"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "省約 50%"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Yearly.Subtitle %@": {
+      "comment": "Price line for the yearly plan; %@ is the StoreKit-localized price (e.g. \"$29.99\", \"34,99 €\"). The 7-day trial duration is storefront-invariant, so it stays in copy",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / Jahr · 7 Tage gratis testen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / year · 7-day free trial"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / año · 7 días de prueba gratis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / an · 7 jours d’essai gratuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / anno · 7 giorni di prova gratuita"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / 年・7日間無料トライアル"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / ano · 7 dias de teste grátis"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / 年 · 7 天免费试用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / 年 · 7 天免費試用"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Yearly.Title": {
+      "comment": "Yearly plan card title",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jährlich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yearly"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年額"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anual"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按年"
+          }
+        }
+      }
+    },
+    "Paywall.Price.LoadFailed": {
+      "comment": "Tap-to-retry control shown when the StoreKit price fetch fails",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preise konnten nicht geladen werden. Zum Wiederholen tippen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load prices. Tap to retry"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar los precios. Toca para reintentar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les tarifs. Touchez pour réessayer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile caricare i prezzi. Tocca per riprovare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "価格を読み込めませんでした。タップで再試行"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível carregar os preços. Toque para tentar de novo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法载入价格，点按重试"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法載入價格，點一下重試"
+          }
+        }
+      }
+    },
+    "Paywall.Price.Loading": {
+      "comment": "VoiceOver label on a plan card's price line while it loads (the visual is a redacted skeleton)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preis wird geladen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading price"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando el precio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement du tarif"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caricamento del prezzo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "価格を読み込み中"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carregando o preço"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在载入价格"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入價格"
+          }
+        }
+      }
+    },
+    "Paywall.Restore.NothingToRestore": {
+      "comment": "Shown when restore completes but no active purchase was found to restore (covers subscriptions and the Lifetime non-consumable)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine aktiven Käufe zum Wiederherstellen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No active purchases to restore."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay compras activas que restaurar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun achat actif à restaurer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun acquisto attivo da ripristinare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復元できる購入はありません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma compra ativa para restaurar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可恢复的有效购买。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有可回復的有效購買。"
+          }
+        }
+      }
+    },
+    "Paywall.Subtitle": {
+      "comment": "Paywall hero subtitle",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zieh alle Meerestiere groß – Oktopus, Qualle, Seepferdchen, Muräne – in Riff- und Tiefseewelten, und behalte jedes Tier für immer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grow the full marine roster — octopus, jellyfish, seahorse, moray — across reef and deep-sea worlds, and keep every creature you raise, forever."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cría toda la fauna marina —pulpo, medusa, caballito de mar, morena— desde el arrecife hasta el abismo, y conserva para siempre cada criatura que críes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Élevez toute la faune marine — poulpe, méduse, hippocampe, murène — du récif jusqu’aux abysses, et gardez chaque créature élevée, pour toujours."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai crescere tutta la fauna marina, dal polpo alla medusa, dal cavalluccio marino alla murena, dalla barriera agli abissi, e conserva per sempre ogni creatura che allevi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タコ、クラゲ、タツノオトシゴ、ウツボまで。サンゴ礁と深海で海の生き物をすべて育て、育てた生き物をずっと残しておけます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crie a coleção marinha completa — polvo, água-viva, cavalo-marinho, moreia — nos mundos do recife e do mar profundo, e guarde para sempre cada criatura que criar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在珊瑚礁与深海世界中养育完整的海洋阵容——章鱼、水母、海马、裸胸鳝，并永久保留你养育的每一位伙伴。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在珊瑚礁與深海世界中養育完整的海洋陣容——章魚、水母、海馬、裸胸鱔，並永久保留你養育的每一位夥伴。"
+          }
+        }
+      }
+    },
+    "Paywall.Title": {
+      "comment": "Paywall hero title",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zieh sie alle groß"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raise every creature"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cría todas las criaturas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Élevez chaque créature"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleva ogni creatura"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての生き物を育てよう"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crie todas as criaturas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "养育每一位伙伴"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "養育每一位夥伴"
           }
         }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

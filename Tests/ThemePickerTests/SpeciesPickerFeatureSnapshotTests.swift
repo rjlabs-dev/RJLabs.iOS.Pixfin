@@ -55,11 +55,16 @@ struct SpeciesPickerFeatureSnapshotTests {
         case freshwaterFirstSelected
         case tropicalReefWithSelection
         case deepSeaWithSelection
-        /// Satoyama is the widest roster in the app at seven, and the only one
-        /// whose cells are still rendering `symbolPlaceholder` rather than hero
-        /// art - so this variant is also the check that a seven-cell grid of
-        /// mixed silhouettes still lays out.
+        /// Satoyama is seven, and every cell still renders `symbolPlaceholder`
+        /// rather than hero art - so this variant is the check that a grid of
+        /// mixed silhouettes with no photography in it still lays out.
         case satoyamaWithSelection
+        /// **Amazon is now the widest roster in the app at eight**, which makes
+        /// this the tallest the picker has ever been asked to render. It is also
+        /// the only *mixed* grid: seven placeholder cells beside the angelfish's
+        /// real hero art, which the other two art-less variants cannot cover
+        /// because they are uniformly one or the other.
+        case amazonWithSelection
 
         var state: SpeciesPickerFeature.State {
             switch self {
@@ -87,6 +92,18 @@ struct SpeciesPickerFeatureSnapshotTests {
                 let species = Self.species(.satoyama)
                 state.availableSpecies = species
                 state.selectedSpecies = species.first { $0.id == "koi" }
+                return state
+            case .amazonWithSelection:
+                var state = SpeciesPickerFeature.State(
+                    theme: .amazon,
+                    journey: Self.journey(.amazon)
+                )
+                let species = Self.species(.amazon)
+                state.availableSpecies = species
+                // The angelfish deliberately: it is the one cell in this grid
+                // with real art, so selecting it puts the sprite/placeholder
+                // contrast on the highlighted cell where it is most visible.
+                state.selectedSpecies = species.first { $0.id == "angelfish" }
                 return state
             case .tropicalReefWithSelection:
                 var state = SpeciesPickerFeature.State(

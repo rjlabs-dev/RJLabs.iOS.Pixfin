@@ -8,7 +8,7 @@ import SwiftUI
 import Testing
 import UIKit
 
-import TankBackground
+@testable import TankBackground
 
 /// Snapshot coverage for the reusable water background's **pure-SwiftUI** pieces:
 /// the themed gradient (`TankWaterGradient`) and the celebration aura
@@ -26,10 +26,10 @@ struct TankBackgroundSnapshotTests {
 
     // MARK: Gradient
 
-    /// The themed gradient resolved from each journey's keyframe — including the
-    /// three journeys that override the theme palette (tropical-reef-swim,
-    /// moonlit-reef, marine-snow) and the per-segment hue ramp at low vs high
-    /// progress.
+    /// The themed gradient resolved from each journey's keyframe — including
+    /// every journey that overrides its theme palette (tropical-reef-swim,
+    /// moonlit-reef, marine-snow, all five Satoyama scenes and Amazon's two
+    /// night ones) and the per-segment hue ramp at low vs high progress.
     @Test(arguments: GradientVariant.allCases, Theme.allCases)
     func gradient(variant: GradientVariant, theme: Theme) {
         for device in DeviceConfig.allCases {
@@ -47,6 +47,44 @@ struct TankBackgroundSnapshotTests {
                     traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                 ),
                 named: "gradient-\(variant.label)-\(theme.label)-\(device.label)"
+            )
+        }
+    }
+
+    // MARK: Light rays
+
+    /// The crepuscular ray overlay, composited over the gradient it actually
+    /// ships against.
+    ///
+    /// **This had no baseline at all until `.canopy` arrived**, which made it
+    /// the one pure-SwiftUI piece of the backdrop with no coverage — and unlike
+    /// the particle field it *does* render through the offscreen path, so there
+    /// was no reason for the gap beyond nobody having closed it. `.canopy` is
+    /// also the first style that is not a clean fan: its shafts are cut into
+    /// staggered segments, and a regression there (gaps aligning into
+    /// horizontal bands, or the segmentation silently applying to the marine
+    /// styles) is exactly the sort of thing an image diff catches and a unit
+    /// test cannot.
+    @Test(arguments: LightRays.allCases, Theme.allCases)
+    func lightRays(style: LightRays, theme: Theme) {
+        for device in DeviceConfig.allCases {
+            let (palette, hue) = GradientVariant.backdrop(for: style).paletteAndHue
+            let view = ZStack {
+                TankWaterGradient(palette: palette, hueShiftDegrees: hue)
+                LightRaysView(style: style)
+            }
+            .frame(width: device.width, height: 600)
+            .background(.background)
+            .preferredColorScheme(theme.colorScheme)
+            .environment(\.colorScheme, theme.colorScheme)
+
+            assertSnapshot(
+                of: view,
+                as: .image(
+                    layout: .fixed(width: device.width, height: 600),
+                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                ),
+                named: "rays-\(style.rawValue)-\(theme.label)-\(device.label)"
             )
         }
     }
@@ -104,6 +142,16 @@ struct TankBackgroundSnapshotTests {
         case petalRaft
         case mapleFall
         case snowViewing
+        // Amazon. Only the two night journeys ship dedicated palettes; the two
+        // daylight ones render over the theme stops and are separated by their
+        // hue ramps alone, which is why `river-storm` is sampled at *both* ends
+        // — it starts warm and crosses zero as the squall lands, and that
+        // travel is the whole of what distinguishes it from `flooded-forest`.
+        case floodedForest
+        case riverStormWarm
+        case riverStormCool
+        case blackwaterNight
+        case nightLilies
 
         private var journeyID: String {
             switch self {
@@ -120,6 +168,11 @@ struct TankBackgroundSnapshotTests {
             case .petalRaft:        return BundledJourneyRepository.JourneyID.petalRaft
             case .mapleFall:        return BundledJourneyRepository.JourneyID.mapleFall
             case .snowViewing:      return BundledJourneyRepository.JourneyID.snowViewing
+            case .floodedForest:    return BundledJourneyRepository.JourneyID.floodedForest
+            case .riverStormWarm, .riverStormCool:
+                return BundledJourneyRepository.JourneyID.riverStorm
+            case .blackwaterNight:  return BundledJourneyRepository.JourneyID.blackwaterNight
+            case .nightLilies:      return BundledJourneyRepository.JourneyID.nightLilies
             }
         }
 
@@ -127,8 +180,10 @@ struct TankBackgroundSnapshotTests {
             switch self {
             case .freshwaterStart:  return 0.0
             case .dragonGateStart:  return 0.0
+            case .riverStormWarm:   return 0.0
             case .freshwaterFull:   return 1.0
             case .dragonGateCrest:  return 1.0
+            case .riverStormCool:   return 1.0
             default:                return 0.5
             }
         }
@@ -142,6 +197,18 @@ struct TankBackgroundSnapshotTests {
         }
 
         var label: String { rawValue }
+
+        /// The gradient each ray style ships over, so the rays baseline shows
+        /// the real composition rather than shafts on an arbitrary colour —
+        /// `.canopy` in particular is warm gold chosen specifically to read
+        /// against the jungle green, which a neutral backdrop would not show.
+        static func backdrop(for style: LightRays) -> GradientVariant {
+            switch style {
+            case .moonlight: return .moonlitReef
+            case .twilight:  return .deepSeaDescent
+            case .canopy:    return .floodedForest
+            }
+        }
     }
 }
 #endif
