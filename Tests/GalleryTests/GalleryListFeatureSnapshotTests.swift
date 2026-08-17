@@ -75,7 +75,10 @@ struct GalleryListFeatureSnapshotTests {
                 state.records = []
             case .threeRecordsFree:
                 state.$entitlement.withLock { $0 = .notSubscribed }
-                state.records = Array(MockGalleryRepository.seed.prefix(3))
+                // `illustratedSeed`, not `seed`: the free-cap layout is read off
+                // three real sprites, and the full seed leads with Satoyama,
+                // whose art is still pending.
+                state.records = Array(MockGalleryRepository.illustratedSeed.prefix(3))
             case .fullSeedSubscribed:
                 state.$entitlement.withLock { $0 = .lifetime }
                 state.records = MockGalleryRepository.seed

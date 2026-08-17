@@ -15,7 +15,7 @@ struct GalleryListNavigationStackFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
 
-    private static let record = MockGalleryRepository.seed[0]
+    private static let record = MockGalleryRepository.seedRecord(speciesID: "jellyfish") // Bubbles
 
     private static let goldfish = Species(
         id: "goldfish",

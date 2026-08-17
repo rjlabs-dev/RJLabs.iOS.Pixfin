@@ -13,7 +13,7 @@ import Sharing
 //   • DEBUG   — local App Group persistence (the `.dev` container, see
 //     `AppGroup`). Survives relaunch, but stays purely on-device: dev builds
 //     never round-trip through a real iCloud account. One exception:
-//     `galleryRecords` is in-memory in DEBUG (seeded with a 14-creature dev
+//     `galleryRecords` is in-memory in DEBUG (seeded with a 21-creature dev
 //     roster, resets each launch) so the gallery always opens onto a full set.
 //   • RELEASE — the irreplaceable slices (`currentTank`, `hydrationLog`,
 //     `galleryRecords`, `daysActive`, `lifetimeTanksStarted`) mirror to the
@@ -99,8 +99,9 @@ extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<Int>.Defa
     /// Lifetime count of tanks the user has started. Incremented at
     /// tank-creation time (not tank-completion) so abandoning the app
     /// mid-tank-1 doesn't reset the ramp. Drives the ordinal-based budgets:
-    /// 1st tank = 50k steps / 15 water logs, 2nd = 75k / 23, 3rd-and-onward =
-    /// 100k / 30. ProgressionFeature does NOT read this directly — it reads
+    /// 1st tank = 40k steps / 15 water logs, 2nd = 50k / 23, 3rd-and-onward =
+    /// 60k / 30 — `ProgressionBudgets` owns those numbers and wins over this
+    /// restatement of them. ProgressionFeature does NOT read this directly — it reads
     /// `tank.tankOrdinal` (snapshot copy on the active Tank). Only the
     /// tank-creation flow writes this counter. File-backed locally and mirrored
     /// to the user's private CloudKit DB so the difficulty ramp survives a
@@ -121,7 +122,7 @@ extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<Int>.Defa
 extension SharedReaderKey where Self == InMemoryKey<[GalleryRecord]>.Default {
 
     /// DEBUG — in-memory; resets each launch. `AppLaunch.bootstrap()` seeds it
-    /// with the 14-creature dev roster (`MockGalleryRepository.seed`) at launch
+    /// with the 21-creature dev roster (`MockGalleryRepository.seed`) at launch
     /// — written, not defaulted, so every binding (the gallery repo + Tank's
     /// archive view) agrees and completing a tank extends the roster. Completed
     /// tanks show in-session but don't survive relaunch. Never CloudKit.

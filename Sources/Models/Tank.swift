@@ -16,8 +16,9 @@ import Foundation
 ///    Retained for schema stability.
 ///  - `tankOrdinal` is the user's lifetime tank number (1st-ever / 2nd-ever /
 ///    3rd-and-onward), captured from `lifetimeTanksStarted` at creation time.
-///    Drives the ordinal-based progression budgets (50k/75k/100k steps,
-///    15/23/30 water logs).
+///    Drives the ordinal-based progression budgets — 40k/50k/60k steps and
+///    15/23/30 water logs, per `ProgressionBudgets`, which is the source of
+///    truth if these ever diverge again.
 ///  - `companionSpecies` is the species the user picked at tank creation;
 ///    locked for the tank's lifetime.
 ///  - `journeyID` is the id of the `Journey` the user is "swimming through"

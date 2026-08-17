@@ -288,7 +288,7 @@ public enum AppLaunch {
                 totalSteps: 60_000, totalWaterLogs: 30, seed: 1
             )
             Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords)
-                .withLock { $0 = MockGalleryRepository.seed + [sunny] }
+                .withLock { $0 = MockGalleryRepository.illustratedSeed + [sunny] }
         }
 
         // 04_Reef — Premium variety: a mature octopus in a Tropical Reef tank. The test pairs this
@@ -303,10 +303,14 @@ public enum AppLaunch {
             setSound(true)
         }
 
-        // 05_Gallery — lifetime-stats header atop the default 14-creature roster (seeded by
-        // `seedGalleryIfEmpty`, which runs after this and skips when the slice is non-empty —
-        // here it's untouched, so it seeds the 14).
+        // 05_Gallery — lifetime-stats header atop the 14-creature roster. Seeded explicitly rather
+        // than left to `seedGalleryIfEmpty` (which runs after this and skips a non-empty slice):
+        // the dev seed leads with Satoyama, whose sprites haven't shipped, and a store screenshot
+        // of seven SF Symbol placeholders is not a screenshot. Swap back to the full seed once
+        // that art lands.
         if UITestLaunchArgument.screenshotGallery.isEnabled {
+            Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords)
+                .withLock { $0 = MockGalleryRepository.illustratedSeed }
             setDays(daysActive(132))
             setLogs(logs(140, since: cal.date(byAdding: .day, value: -132, to: now) ?? now))
         }
@@ -528,7 +532,7 @@ public enum AppLaunch {
     }
 
     /// Dev only: the gallery slice is in-memory in DEBUG (resets each launch),
-    /// so seed it with the 14-creature roster at launch so the gallery always
+    /// so seed it with the 21-creature roster at launch so the gallery always
     /// opens onto a full set of sprites. Writing the value (rather than baking
     /// the seed into the key's `default`) keeps every binding consistent — the
     /// gallery repo and Tank's archive view read the same written slice, so

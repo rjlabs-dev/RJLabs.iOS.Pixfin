@@ -18,12 +18,12 @@ struct GalleryEntrySnapshotTests {
     /// (`circle.hexagongrid.fill`) and the tropicalReef gradient. The seed
     /// record carries a per-day series, so this also covers the per-tank
     /// breakdown (peak callouts + the steps/water bar rows).
-    private static let record = MockGalleryRepository.seed[1]
+    private static let record = MockGalleryRepository.seedRecord(speciesID: "octopus")
 
     /// A record with no per-day series, covering the breakdown-hidden layout
     /// (a pre-patch read or a rare archival-query failure).
     private static let recordWithoutBreakdown: GalleryRecord = {
-        var record = MockGalleryRepository.seed[0]
+        var record = MockGalleryRepository.seedRecord(speciesID: "jellyfish")
         record.dailyEffort = []
         return record
     }()

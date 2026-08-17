@@ -144,7 +144,7 @@ struct GalleryListFeatureTests {
     @Test("recordTapped emits delegate(.openEntry); tracks galleryRecordTapped with species + theme + ordinal + days")
     func recordTappedEmitsDelegate() async {
         let recorder = RecordingAnalyticsProvider()
-        let record = MockGalleryRepository.seed[0] // Bubbles / jellyfish
+        let record = MockGalleryRepository.seedRecord(speciesID: "jellyfish") // Bubbles
         let store = TestStore(initialState: GalleryListFeature.State()) {
             GalleryListFeature()
         } withDependencies: {
@@ -308,7 +308,7 @@ struct GalleryListFeatureTests {
     func shareTappedSharesAndTracks() async {
         let recorder = RecordingAnalyticsProvider()
         let sharer = RecordingSharingService()
-        let record = MockGalleryRepository.seed[1] // Octavia / octopus
+        let record = MockGalleryRepository.seedRecord(speciesID: "octopus") // Octavia
         let store = TestStore(initialState: GalleryListFeature.State()) {
             GalleryListFeature()
         } withDependencies: {
@@ -366,7 +366,7 @@ struct GalleryListFeatureTests {
     /// `count` archived creatures with strictly increasing completion dates, so
     /// `sortedRecords` (newest first) has a deterministic order to assert.
     fileprivate static func roster(count: Int) -> [GalleryRecord] {
-        let base = MockGalleryRepository.seed[0]
+        let base = MockGalleryRepository.seedRecord(speciesID: "jellyfish")
         return (0..<count).map { index in
             GalleryRecord(
                 id: UUID(uuidString: "DDDD0000-0000-0000-0000-\(String(format: "%012d", index))")!,

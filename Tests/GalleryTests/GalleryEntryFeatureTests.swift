@@ -14,7 +14,7 @@ struct GalleryEntryFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
 
-    private static let record = MockGalleryRepository.seed[1] // Octavia / octopus
+    private static let record = MockGalleryRepository.seedRecord(speciesID: "octopus") // Octavia
 
     @Test("onLoad → tracks screen + galleryEntryViewed with tank ordinal + species + theme")
     func onLoadTracksViewed() async {

@@ -97,8 +97,8 @@ public enum UITestLaunchArgument: String {
     /// Pair with `premiumEntitlement` so the entitlement survives the StoreKit reconcile.
     case screenshotReef = "uitest-screenshot-reef"
 
-    /// Seed the lifetime-stats header (132 days active, big step + water totals) atop the default
-    /// 14-creature roster for the Gallery screenshot.
+    /// Seed the lifetime-stats header (132 days active, big step + water totals) atop the
+    /// 14-creature illustrated roster for the Gallery screenshot.
     case screenshotGallery = "uitest-screenshot-gallery"
 
     /// Seed a week of water history + an active tank for the Stats screenshot. Also read by
