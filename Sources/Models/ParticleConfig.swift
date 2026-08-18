@@ -26,9 +26,17 @@ public struct ParticleConfig: Hashable, Codable, Sendable {
 
     public let kind: ParticleKind
 
-    /// Density of the layer, 0.0 (none) to 1.0 (max). Renderers map this to
-    /// emitter rate — at 0 the emitter is suspended entirely (no battery
-    /// cost, no visible particles).
+    /// Trim on the renderer's unified density ramp. **1.0 — the default, and
+    /// what every journey uses** — is the ramp itself, which carries every
+    /// particle kind from a sparse floor on a fresh tank to its ceiling on a
+    /// full one. 0 suspends the emitter entirely (no battery cost, no particles).
+    ///
+    /// Like `speed`, it is deliberately no longer a per-journey knob. Journeys
+    /// authored an intensity ramp each, and the numbers were not comparable
+    /// between them: intensity is a *rate*, what you see is the rate times the
+    /// kind's lifetime times the area each particle inks over, and those spanned
+    /// 5x and 4x respectively. Two journeys on the same intensity could differ
+    /// fifty-fold on screen. The renderer now solves for coverage instead.
     public let intensity: Double
 
     /// Trim on the renderer's unified speed ramp. **1.0 — the default, and what
@@ -49,11 +57,14 @@ public struct ParticleConfig: Hashable, Codable, Sendable {
 
     public init(
         kind: ParticleKind,
-        intensity: Double = 0.5,
+        intensity: Double = 1.0,
         speed: Double = 1.0
     ) {
         self.kind = kind
-        self.intensity = max(0, min(1, intensity))
+        // Both are trims on a renderer-owned ramp now, so neither has a
+        // meaningful upper bound — a scene is free to ask for more than the
+        // baseline. Only negatives are nonsense.
+        self.intensity = max(0, intensity)
         self.speed = max(0, speed)
     }
 }

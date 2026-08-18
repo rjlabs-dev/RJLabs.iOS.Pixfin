@@ -1,4 +1,5 @@
 #if canImport(SpriteKit)
+import CoreGraphics
 import Foundation
 import Models
 import SharedUI
@@ -301,6 +302,112 @@ struct TankParticleDriverTests {
             let peak = try peakSpeed(configuredEmitter(.bubbles, steps: steps, reduceMotion: true))
             #expect(abs(peak - 30) < 0.01, "at \(steps) steps under Reduce Motion")
         }
+    }
+
+    // MARK: - The unified density ramp
+
+    /// The fraction of the scene this emitter's particles ink over, read back
+    /// off the configured emitter. Steady-state count is birth rate times mean
+    /// lifetime; coverage is that count times the area one particle covers.
+    private func coverage(_ e: SKEmitterNode, in scene: SKScene) -> CGFloat {
+        let onScreen = e.particleBirthRate * e.particleLifetime
+        return onScreen * inkArea(of: e) / (scene.size.width * scene.size.height)
+    }
+
+    /// Mirrors the driver's own measurement so the test compares like with like.
+    private func inkArea(of e: SKEmitterNode) -> CGFloat {
+        let scale = e.particleScale * e.particleScale
+        guard let texture = e.particleTexture else { return scale }
+        let cg = texture.cgImage()
+        let size = texture.size()
+        let w = cg.width, h = cg.height
+        var pixels = [UInt8](repeating: 0, count: w * h * 4)
+        let meanAlpha: CGFloat = pixels.withUnsafeMutableBytes { buffer in
+            guard let base = buffer.baseAddress,
+                  let ctx = CGContext(
+                    data: base, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                    space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                  )
+            else { return -1 }
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+            var total = 0
+            for i in stride(from: 3, to: buffer.count, by: 4) { total += Int(buffer[i]) }
+            return CGFloat(total) / CGFloat(w * h * 255)
+        }
+        guard meanAlpha >= 0 else { return size.width * size.height * scale }
+        return size.width * size.height * meanAlpha * scale
+    }
+
+    private func configured(
+        _ kind: ParticleKind, steps: Double, trim: Double = 1.0, reduceMotion: Bool = false
+    ) throws -> (SKEmitterNode, SKScene) {
+        let scene = scene()
+        TankParticleDriver().apply(
+            ParticleConfig(kind: kind, intensity: trim),
+            stepsFraction: steps, reduceMotion: reduceMotion, in: scene
+        )
+        return (try #require(emitter(in: scene)), scene)
+    }
+
+    /// **The contract.** Every kind inks over the same fraction of the screen at
+    /// the same steps fraction, so no scene reads busier than another.
+    ///
+    /// Coverage rather than particle count, because rendered size spans more
+    /// than 4x: equal counts would put `.eyeshine` at roughly seventy percent of
+    /// the screen while `.marineSnow` sat at one.
+    @Test("every kind covers the same fraction of the screen", arguments: ParticleKind.allCases)
+    func densityIsUnifiedAcrossKinds(kind: ParticleKind) throws {
+        let (baseEmitter, baseScene) = try configured(.bubbles, steps: 1)
+        let reference = coverage(baseEmitter, in: baseScene)
+        for steps in [0.0, 0.5, 1.0] {
+            let (e, scene) = try configured(kind, steps: steps)
+            let (b, bScene) = try configured(.bubbles, steps: steps)
+            let got = coverage(e, in: scene), want = coverage(b, in: bScene)
+            #expect(abs(got - want) < want * 0.02, "\(kind) at \(steps): \(got) vs \(want)")
+        }
+        #expect(reference > 0, "precondition: the baseline actually draws something")
+    }
+
+    /// Coverage rises with the tank, so a full tank reads denser than a fresh
+    /// one — the progression cue the per-journey ramps used to carry.
+    @Test("density climbs with steps")
+    func densityClimbsWithSteps() throws {
+        let (empty, s0) = try configured(.leaves, steps: 0)
+        let (mid, s1) = try configured(.leaves, steps: 0.5)
+        let (full, s2) = try configured(.leaves, steps: 1)
+        #expect(coverage(empty, in: s0) < coverage(mid, in: s1))
+        #expect(coverage(mid, in: s1) < coverage(full, in: s2))
+    }
+
+    /// Equal coverage means *unequal* counts, and that is the point: a big
+    /// silhouette earns fewer particles than a small dot. `.eyeshine` is the
+    /// largest shipped and `.marineSnow` among the smallest, so the emptiest
+    /// scene in the app stays emptiest without anyone tuning it.
+    @Test("a bigger particle gets proportionally fewer of them")
+    func biggerParticlesGetFewer() throws {
+        let (eyes, _) = try configured(.eyeshine, steps: 1)
+        let (snow, _) = try configured(.marineSnow, steps: 1)
+        let eyeCount = eyes.particleBirthRate * eyes.particleLifetime
+        let snowCount = snow.particleBirthRate * snow.particleLifetime
+        #expect(eyeCount < snowCount, "\(eyeCount) eye pairs vs \(snowCount) snow motes")
+    }
+
+    /// The trim is what lets a non-tank backdrop sit off the ramp; journeys all
+    /// pass 1.0, so it is the only way a scene can differ in density at all.
+    @Test("the density trim scales coverage")
+    func densityTrimScalesCoverage() throws {
+        let (full, s0) = try configured(.bubbles, steps: 1)
+        let (half, s1) = try configured(.bubbles, steps: 1, trim: 0.5)
+        let a = coverage(full, in: s0), b = coverage(half, in: s1)
+        #expect(abs(b - a / 2) < a * 0.02, "\(b) should be half of \(a)")
+    }
+
+    /// Zero suspends the layer outright — no births, no battery cost.
+    @Test("a zero trim suspends the emitter")
+    func zeroTrimSuspendsTheLayer() throws {
+        let (e, _) = try configured(.bubbles, steps: 1, trim: 0)
+        #expect(e.particleBirthRate == 0)
     }
 }
 #endif

@@ -277,37 +277,23 @@ struct AmazonCatalogTests {
         #expect(ramp == [4, 2, 0, -2, -4, -6])
     }
 
-    /// Density endpoints, because they are the only lever that distinguishes
-    /// several of these scenes and they are easy to "normalise" by eye.
-    /// `river-storm` sits at the catalog's widest range (tied with
-    /// `firefly-dusk`, which is why this asserts it reaches the maximum rather
-    /// than exceeding everything), and `blackwater-night` holds the lowest
-    /// ceiling — narrowly, over `petal-raft`'s 0.24. See the comment on its
-    /// catalog entry for why the sparseness is the effect and not an oversight.
-    @Test("river-storm sits at the catalog's widest density range; blackwater-night its lowest ceiling")
-    func densityEndpoints() throws {
-        func endpoints(_ id: String) throws -> (first: Double, last: Double) {
-            let journey = try #require(journeys.journey(id: id))
-            let first = try #require(journey.keyframes.first?.particleConfig?.intensity)
-            let last = try #require(journey.keyframes.last?.particleConfig?.intensity)
-            return (first, last)
-        }
-
-        let storm = try endpoints("river-storm")
-        let widest = journeys.allJourneys()
-            .compactMap { journey -> Double? in
-                guard let first = journey.keyframes.first?.particleConfig?.intensity,
-                      let last = journey.keyframes.last?.particleConfig?.intensity
-                else { return nil }
-                return last - first
+    /// Density endpoints used to be the lever that distinguished several of
+    /// these scenes, and this asserted the shape of that lever: `river-storm` at
+    /// the widest range, `blackwater-night` at the lowest ceiling.
+    ///
+    /// Both are gone as *catalog* values. The renderer holds screen coverage
+    /// constant instead, which delivers the same intent without anyone tuning
+    /// it: `blackwater-night` still ends up the emptiest scene in the app,
+    /// because an eye pair is the largest silhouette shipped and the fewest of
+    /// them fit inside a fixed coverage budget. What is left to guard here is
+    /// that no journey re-opts into authoring its own.
+    @Test("no journey authors its own particle density")
+    func noJourneyAuthorsDensity() {
+        for journey in journeys.allJourneys() {
+            for keyframe in journey.keyframes {
+                guard let particle = keyframe.particleConfig else { continue }
+                #expect(particle.intensity == 1.0, "\(journey.id) is off the unified density ramp")
             }
-            .max() ?? 0
-        #expect(storm.last - storm.first == widest, "river-storm should reach the widest range")
-
-        let night = try endpoints("blackwater-night")
-        for journey in journeys.allJourneys() where journey.id != "blackwater-night" {
-            let ceiling = journey.keyframes.last?.particleConfig?.intensity ?? 0
-            #expect(ceiling > night.last, "\(journey.id) is sparser than blackwater-night")
         }
     }
 

@@ -154,33 +154,31 @@ struct SatoyamaCatalogTests {
         #expect(!kinds.contains(.bubbles))
     }
 
-    /// The density still has somewhere to go — the falls thicken as the carp
-    /// climbs. Opening at the ceiling would trade the pond problem for a flat
-    /// journey with no visible progression at all.
+    /// Neither density nor speed is a catalog value any more: the renderer runs
+    /// one density ramp and one speed ramp for every scene, so `dragon-gate`
+    /// thickening as the carp climbs is now something it gets for free rather
+    /// than something it authors.
     ///
-    /// **The opening is pinned as a fraction of the peak, not as an absolute.**
-    /// An absolute floor was tried first and went stale within the day: the
-    /// streak became a larger tomoe swirl, densities were recalibrated, the ramp
-    /// moved 0.35 → 0.28, and a hard `>= 0.3` failed on a value that was
-    /// deliberately chosen. Absolute density is a function of particle *shape*
-    /// and gets re-tuned whenever a shape changes; the invariant that actually
-    /// matters — the scene opens as a real curtain rather than a token — is a
-    /// ratio and survives that.
-    @Test("dragon-gate's whitewater thickens across the climb")
-    func dragonGateThickens() throws {
+    /// What this guards is that it has not quietly opted *out*. A journey that
+    /// sets either trim gives itself a pace or a density no other journey has —
+    /// which is the divergence the ramps replaced, where per-kind bases and
+    /// per-journey values multiplied into numbers that predicted nothing you
+    /// could see on screen.
+    ///
+    /// The old assertion here pinned the opening density as a fraction of the
+    /// peak. It is worth remembering why it was a *ratio*: an absolute floor was
+    /// tried first and went stale within the day, because absolute density is a
+    /// function of particle shape and gets re-tuned whenever a shape changes.
+    /// The renderer now solves that problem properly, by holding screen coverage
+    /// constant rather than any number a human wrote down.
+    @Test("dragon-gate rides the renderer's ramps rather than authoring its own")
+    func dragonGateRidesTheSharedRamps() throws {
         let journey = try #require(journeys.journey(id: BundledJourneyRepository.JourneyID.dragonGate))
-        let first = try #require(journey.keyframes.first?.particleConfig)
-        let last = try #require(journey.keyframes.last?.particleConfig)
-        #expect(last.intensity > first.intensity, "the falls should thicken, not start full")
-        #expect(
-            first.intensity >= last.intensity * 0.4,
-            "day one needs a real curtain, not a sprinkle"
-        )
-        #expect(
-            first.speed == 1.0 && last.speed == 1.0,
-            "journeys do not author speed — 1.0 is the renderer's unified ramp, and a "
-                + "value off it would give this scene a pace no other journey has"
-        )
+        for keyframe in journey.keyframes {
+            let particle = try #require(keyframe.particleConfig)
+            #expect(particle.intensity == 1.0, "density is the renderer's, not the catalog's")
+            #expect(particle.speed == 1.0, "and so is pace")
+        }
     }
 
     /// The hue ramp lands on gold at the crest, which is where the 登竜門 legend

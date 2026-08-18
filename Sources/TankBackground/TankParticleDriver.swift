@@ -1,4 +1,5 @@
 #if canImport(SpriteKit)
+import CoreGraphics
 import Foundation
 import Models
 import SharedUI
@@ -46,8 +47,26 @@ final class TankParticleDriver {
     /// long it lives.
     private var particleBaseSpeed: CGFloat = 30
     private var particleBaseYAcceleration: CGFloat = 0
-    private var particleBaseLifetime: CGFloat = 1
     private var particleBaseEmissionAngle: CGFloat = 0
+
+    /// Two different lifetimes, for two different jobs. The **mean** is what
+    /// sets how many particles are on screen at once (steady state is birth rate
+    /// times mean lifetime), and the **longest** is what sets the layer's peak
+    /// speed, since that particle spends the most time under acceleration.
+    private var particleBaseMeanLifetime: CGFloat = 1
+    private var particleBaseMaxLifetime: CGFloat = 1
+
+    /// Area one particle actually inks over, in points², at this kind's own
+    /// `particleScale` — the texture's footprint weighted by its mean alpha,
+    /// measured off the rendered texture rather than assumed.
+    ///
+    /// The weighting is the whole point. Every shaped kind is a silhouette on a
+    /// 32pt canvas, and the fraction of that canvas it fills varies enormously:
+    /// `.eyeshine` is two narrow lenses with almost nothing between them, so its
+    /// bounding box overstates its ink several times over. Sizing the layer off
+    /// the box would have handed the sparsest, most deliberate scene in the
+    /// catalog the smallest particle count in it.
+    private var particleBaseInkArea: CGFloat = 1
 
     /// Per-kind base `xAcceleration` captured from `ParticleEmitterFactory.make`,
     /// so the steps-driven parallax current can be **composed onto** a kind's own
@@ -63,17 +82,35 @@ final class TankParticleDriver {
     /// wind-blown `.snow` from the near-vertical `.marineSnow` column.
     private var particleBaseXAcceleration: CGFloat = 0
 
-    /// `reduceMotionIntensityCeiling` (= 0.15) is high enough that the scene
-    /// doesn't read as broken (a couple of particles drifting) and low enough
-    /// that it can never approach the prior 0.85–0.90 ceilings that prompted
-    /// the accessibility tuning.
-    private static let reduceMotionIntensityCeiling: Double = 0.15
+    /// Reduce Motion holds the field to a fraction of the ramp's floor — enough
+    /// that the scene doesn't read as broken (a few particles drifting) and far
+    /// too sparse to register as full-field optical flow.
+    private static let reduceMotionCoverageFraction: CGFloat = 0.5
 
     /// Edge of the original fixed spawn box (`ParticleEmitterFactory.make` ships
-    /// 320×320). Kept as the density anchor: the 120/sec max birth rate was
-    /// tuned against this area, so birth rate scales by the live box area
-    /// relative to it to hold density constant as the box grows with the scene.
+    /// 320×320). Retained only to bound the scene area below, so a large iPad
+    /// cannot drive an unbounded particle count.
     private static let particleSpawnReferenceExtent: CGFloat = 320
+
+    /// The unified **density** ramp, as the fraction of the scene the particle
+    /// layer inks over: every journey covers `minCoverage` of the screen on a
+    /// fresh tank and `maxCoverage` on a full one.
+    ///
+    /// Coverage rather than particle *count* is the target because rendered
+    /// particle size spans more than 4x — 3.6pt for `.marineSnow` up to 27.2pt
+    /// for `.eyeshine` — so equal counts look nothing like equal density. This
+    /// is the automatic form of the rule the catalog previously asked authors to
+    /// apply by hand: tune relative to a reference, with bigger or busier
+    /// particles taking proportionally less.
+    ///
+    /// The two numbers are `deep-sea-descent` measured at its authored ramp
+    /// (0.048 → 0.208 intensity, a 4s mean lifetime, a 6pt dot), so the baseline
+    /// journey renders as it always did and every other one is brought onto it.
+    /// Being a *fraction*, it is resolution-independent by construction — the
+    /// scene-area term cancels — which the old birth-rate-times-area-factor form
+    /// only approximated.
+    private static let minCoverage: CGFloat = 0.0064
+    private static let maxCoverage: CGFloat = 0.0276
 
     /// Ceiling on the spawn-area multiplier so a large landscape iPad can't
     /// drive an unbounded particle count — past this the density is allowed
@@ -140,9 +177,14 @@ final class TankParticleDriver {
             particleBaseXAcceleration = emitter.xAcceleration  // motion profile once,
             particleBaseYAcceleration = emitter.yAcceleration  // before the tick below
             particleBaseEmissionAngle = emitter.emissionAngle  // starts rescaling it.
-            // The longest-lived particle: the one that spends the most time under
-            // acceleration, and therefore the one that sets the layer's peak.
-            particleBaseLifetime = emitter.particleLifetime + emitter.particleLifetimeRange / 2
+            particleBaseMeanLifetime = emitter.particleLifetime
+            particleBaseMaxLifetime = emitter.particleLifetime + emitter.particleLifetimeRange / 2
+            if let cached = Self.inkAreaCache[config.kind] {
+                particleBaseInkArea = cached
+            } else {
+                particleBaseInkArea = Self.inkArea(of: emitter)
+                Self.inkAreaCache[config.kind] = particleBaseInkArea
+            }
             scene.addChild(emitter)
             particleEmitter = emitter
             lastParticleKind = config.kind
@@ -160,20 +202,31 @@ final class TankParticleDriver {
         // flooding the scene. Under Reduce Motion the intensity is clamped so a
         // dense full-field layer (especially the additive biolum glow) can never
         // read as optical flow.
-        let rawIntensity = max(0, min(1, config.intensity))
-        let intensity = reduceMotion
-            ? min(rawIntensity, Self.reduceMotionIntensityCeiling)
-            : rawIntensity
-        // Scale birth rate by spawn-box area so particle DENSITY stays constant
-        // as the box grows with the scene. Anchored to the 320×320 box the
-        // 120/sec was tuned against; capped so a large landscape iPad can't
-        // drive an unbounded count.
+        // The unified density ramp. Solved backwards from how much of the screen
+        // the layer should ink over, rather than set as a birth rate, because a
+        // birth rate says nothing on its own about how busy a scene looks: what
+        // is on screen at any moment is `rate × mean lifetime`, and lifetimes
+        // span 2.2s to 11s. `dragon-gate` had one of the catalog's highest birth
+        // rates and its second-lowest particle count for exactly that reason.
+        //
+        // Reduce Motion holds the field near the floor whatever the tank says —
+        // a layer that thickens as you walk is the coherent, full-field change
+        // the setting exists to suppress.
+        // One progress term for both ramps. Reduce Motion pins it to zero, which
+        // is what holds pace at its floor; density needs the extra step down
+        // below the floor, since a full-field shimmer reads as flow even slow.
+        let f = reduceMotion ? 0 : max(0, min(1, stepsFraction))
+        let ramped = Self.minCoverage + (Self.maxCoverage - Self.minCoverage) * CGFloat(f)
+        let coverage = (reduceMotion ? Self.minCoverage * Self.reduceMotionCoverageFraction : ramped)
+            * CGFloat(max(0, config.intensity))
+        // Bounded so a large landscape iPad thins rather than multiplying the
+        // count without limit; below that ceiling coverage is resolution-free,
+        // because the scene area cancels against the count it implies.
         let referenceArea = Self.particleSpawnReferenceExtent * Self.particleSpawnReferenceExtent
-        let areaFactor = min(
-            Self.particleMaxAreaFactor,
-            (scene.size.width * scene.size.height) / referenceArea
-        )
-        particleEmitter?.particleBirthRate = CGFloat(intensity * 120) * areaFactor
+        let sceneArea = min(scene.size.width * scene.size.height,
+                            referenceArea * Self.particleMaxAreaFactor)
+        let onScreen = coverage * sceneArea / max(particleBaseInkArea, 0.0001)
+        particleEmitter?.particleBirthRate = onScreen / max(particleBaseMeanLifetime, 0.0001)
         // Parallax: a leftward current that strengthens with steps, so the
         // particle field flows past a stationary creature → reads as the
         // creature travelling rightward.
@@ -192,7 +245,6 @@ final class TankParticleDriver {
         // the split Conventions §6.8 asks for: suppress optical flow, keep
         // ambient motion. It also pins the speed ramp to its calm floor, so a
         // full tank never accelerates the field for a user who asked it not to.
-        let f = reduceMotion ? 0 : max(0, min(1, stepsFraction))
         let flow = particleBaseXAcceleration + CGFloat(f) * Self.maxParallaxCurrent
 
         // The unified speed ramp. Every kind is normalized to the same peak, so
@@ -215,7 +267,7 @@ final class TankParticleDriver {
         // speed as it falls, `.snow` still blows sideways. They simply do it
         // across more or less of the screen.
         let angle = particleBaseEmissionAngle
-        let life = particleBaseLifetime
+        let life = particleBaseMaxLifetime
         let terminal = hypot(
             particleBaseSpeed * cos(angle) + flow * life,
             particleBaseSpeed * sin(angle) + particleBaseYAcceleration * life
@@ -233,5 +285,55 @@ final class TankParticleDriver {
         particleEmitter?.xAcceleration = flow * scale
         particleEmitter?.yAcceleration = particleBaseYAcceleration * scale
     }
+
+    // MARK: - Ink area
+
+    /// Cache keyed by kind: measuring costs a texture readback, and the answer
+    /// is a property of the (procedural, immutable) texture.
+    private static var inkAreaCache: [ParticleKind: CGFloat] = [:]
+
+    /// How much of the screen one of this emitter's particles actually covers,
+    /// in points², at the kind's authored `particleScale`.
+    ///
+    /// Measured as the texture's mean alpha times its footprint, because these
+    /// textures are silhouettes on a shared 32pt canvas and the fraction they
+    /// fill is not something you can eyeball from the shape: a tomoe swirl and a
+    /// pair of caiman eyes occupy the same box and nothing like the same ink.
+    /// Falls back to the full footprint if the readback fails, which errs toward
+    /// fewer particles rather than a flood.
+    private static func inkArea(of emitter: SKEmitterNode) -> CGFloat {
+        let scale = emitter.particleScale * emitter.particleScale
+        guard let texture = emitter.particleTexture else { return scale }
+        let size = texture.size()
+        let footprint = size.width * size.height
+        let cgImage = texture.cgImage()   // non-optional on SKTexture
+
+        let w = cgImage.width, h = cgImage.height
+        guard w > 0, h > 0 else { return footprint * scale }
+
+        // The buffer has to outlive the draw, not just the initializer, so the
+        // context is built and used inside `withUnsafeMutableBytes` rather than
+        // handed a `&array` pointer whose lifetime ends when the init returns.
+        // A negative result signals "could not measure" without a second guard.
+        var pixels = [UInt8](repeating: 0, count: w * h * 4)
+        let meanAlpha: CGFloat = pixels.withUnsafeMutableBytes { buffer in
+            guard let base = buffer.baseAddress,
+                  let context = CGContext(
+                    data: base,
+                    width: w, height: h,
+                    bitsPerComponent: 8, bytesPerRow: w * 4,
+                    space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                  )
+            else { return -1 }
+            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: w, height: h))
+            var total = 0
+            for i in stride(from: 3, to: buffer.count, by: 4) { total += Int(buffer[i]) }
+            return CGFloat(total) / CGFloat(w * h * 255)
+        }
+        guard meanAlpha >= 0 else { return footprint * scale }
+        return footprint * meanAlpha * scale
+    }
 }
+
 #endif

@@ -280,9 +280,10 @@ struct EncyclopediaBackground: View {
             palette: Self.palette,
             // Calm, slow rising bubbles — the same particle behaviour as the
             // Gallery "Open Water" and empty-tank "Still Water" scenes.
-            // A trim rather than the unified ramp: this is not a tank, so there are
-            // no steps to ramp against and it should stay quiet behind content.
-            particle: ParticleConfig(kind: .bubbles, intensity: 0.24, speed: 0.2),
+            // Density rides the unified ramp at this screen's fixed progress; only
+            // speed is trimmed, because this is not a tank and a full tank's pace
+            // behind static content reads as restless.
+            particle: ParticleConfig(kind: .bubbles, speed: 0.2),
             // A soft downwelling shaft — dappled sunlight through the kelp.
             lightRays: .twilight,
             // Gentle ambient drift — no live "steps" metric, so a low constant.

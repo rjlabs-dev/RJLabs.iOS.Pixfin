@@ -357,9 +357,10 @@ struct GalleryBackground: View {
             // Calm, slow rising bubbles — the same particle behaviour as the
             // empty-tank "Still Water" scene (low density, slow drift), rather
             // than the busier falling marine-snow.
-            // A trim rather than the unified ramp: this is not a tank, so there are
-            // no steps to ramp against and it should stay quiet behind content.
-            particle: ParticleConfig(kind: .bubbles, intensity: 0.24, speed: 0.2),
+            // Density rides the unified ramp at this screen's fixed progress; only
+            // speed is trimmed, because this is not a tank and a full tank's pace
+            // behind static content reads as restless.
+            particle: ParticleConfig(kind: .bubbles, speed: 0.2),
             lightRays: .twilight,
             // Gentle drift current — no live "steps" metric here, so a low
             // constant matching the empty tank's.
