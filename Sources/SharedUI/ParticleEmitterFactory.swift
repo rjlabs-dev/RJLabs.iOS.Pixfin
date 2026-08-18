@@ -377,16 +377,12 @@ public enum ParticleEmitterFactory {
             configureBubbles(emitter)
         case .pollen:
             configurePollen(emitter)
-        case .rust:
-            configureRust(emitter)
         case .marineSnow:
             configureMarineSnow(emitter)
         case .bioluminescence:
             configureBioluminescence(emitter)
         case .moonlight:
             configureMoonlight(emitter)
-        case .dust:
-            configureDust(emitter)
         case .fireflies:
             configureFireflies(emitter)
         case .petals:
@@ -455,28 +451,6 @@ public enum ParticleEmitterFactory {
         e.yAcceleration = -2          // Very slow sink — pollen drifts down.
     }
 
-    /// Rust flakes drifting through midwater currents. Reserved for a
-    /// future Titanic-style wreck journey. Orange-brown tint, slow
-    /// downward drift with horizontal sway.
-    private static func configureRust(_ e: SKEmitterNode) {
-        e.particleColor = UIColor(red: 0.7, green: 0.35, blue: 0.15, alpha: 1.0)
-        e.particleColorBlendFactor = 1.0
-        e.particleBlendMode = .alpha
-        e.particleAlpha = 0.7
-        e.particleAlphaRange = 0.2
-        e.particleAlphaSpeed = -0.1
-        e.particleScale = 0.4
-        e.particleScaleRange = 0.2
-        e.particleScaleSpeed = -0.02  // Flakes shrink as they drift away.
-        e.particleSpeed = 15
-        e.particleSpeedRange = 8
-        e.emissionAngle = -.pi / 2    // Downward drift.
-        e.emissionAngleRange = .pi / 4
-        e.particleLifetime = 6.0
-        e.particleLifetimeRange = 2.0
-        e.yAcceleration = -8          // Sink steadily.
-        e.xAcceleration = 3           // Gentle current pushes them sideways.
-    }
 
     /// Marine snow — falling organic detritus, the signature of the marine-snow
     /// journey. A cool-white, wide-size-range snowfall over the cold slate
@@ -561,25 +535,6 @@ public enum ParticleEmitterFactory {
         e.yAcceleration = -1             // The faintest settling drift.
     }
 
-    /// Kicked-up silt and debris — fine particulate clouds. Reserved for
-    /// ancient-ruins / disturbed-sand journeys. Gray, low alpha, slow
-    /// horizontal drift.
-    private static func configureDust(_ e: SKEmitterNode) {
-        e.particleColor = UIColor(white: 0.55, alpha: 1.0)
-        e.particleColorBlendFactor = 1.0
-        e.particleBlendMode = .alpha
-        e.particleAlpha = 0.3
-        e.particleAlphaRange = 0.1
-        e.particleAlphaSpeed = -0.1
-        e.particleScale = 0.2
-        e.particleScaleRange = 0.1
-        e.particleSpeed = 6
-        e.particleSpeedRange = 3
-        e.emissionAngle = 0
-        e.emissionAngleRange = 2 * .pi   // Drifts in any direction.
-        e.particleLifetime = 7.0
-        e.particleLifetimeRange = 3.0
-    }
 
     // MARK: Satoyama kinds
 

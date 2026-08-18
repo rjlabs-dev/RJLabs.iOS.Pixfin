@@ -28,7 +28,9 @@ struct EmptyStateView: View {
         ZStack {
             TankBackgroundView(
                 palette: Self.stillWaterPalette,
-                particle: ParticleConfig(kind: .bubbles, intensity: 0.3, speed: 0.6),
+                // A trim rather than the unified ramp: this is not a tank, so there are
+                // no steps to ramp against and it should stay quiet behind content.
+                particle: ParticleConfig(kind: .bubbles, intensity: 0.24, speed: 0.2),
                 progress: 0.45,
                 reduceMotion: reduceMotion
             )

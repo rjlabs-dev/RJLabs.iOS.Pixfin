@@ -4,9 +4,9 @@ import Foundation
 ///
 /// Lives on `Keyframe` so a `Journey` can choose how the ambient particles
 /// behave at each segment of the bar — e.g., a freshwater journey ramps up
-/// bubbles as the tank matures, a Titanic descent journey switches from
-/// marine snow at shallow segments to swirling rust flakes as the user
-/// "descends" toward the wreck.
+/// bubbles as the tank matures, while a descent journey could switch from
+/// drifting marine snow at shallow segments to something denser and faster as
+/// the user sinks.
 ///
 /// **The per-keyframe `kind` switch is supported but currently unexercised.**
 /// Every shipped journey holds one kind for its whole run, which makes this
@@ -31,8 +31,20 @@ public struct ParticleConfig: Hashable, Codable, Sendable {
     /// cost, no visible particles).
     public let intensity: Double
 
-    /// Speed multiplier for particle motion. 1.0 is the renderer's natural
-    /// rate, 0.5 is half-speed (lazy drift), 2.0 is double (energetic).
+    /// Trim on the renderer's unified speed ramp. **1.0 — the default, and what
+    /// every journey uses — is the ramp itself**, which carries every particle
+    /// kind from a calm floor on a fresh tank to a lively ceiling on a full one.
+    ///
+    /// It exists for the handful of ambient scenes that are *not* a tank and so
+    /// have no steps to ramp against — the empty-tank, gallery and encyclopedia
+    /// backdrops render at a fixed mid progress and want to stay quiet behind
+    /// content. 0.2 is a calm murmur; 1.0 is a tank at that same progress.
+    ///
+    /// It is deliberately **not** a per-journey knob any more. Journeys used to
+    /// author a speed each (0.24 to 1.12) on top of a per-kind base that spanned
+    /// 10x, and the result predicted nothing you could see, because the
+    /// steps-driven current in the renderer dwarfed both. Set this per *journey*
+    /// and you reintroduce exactly that divergence.
     public let speed: Double
 
     public init(
@@ -66,10 +78,6 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
     /// journeys (freshwater drift, tropical reef swim, deep sea descent).
     case bubbles
 
-    /// Reserved for a Titanic-style wreck journey: small rust flakes
-    /// drifting through midwater currents.
-    case rust
-
     /// Reserved for deep-sea journeys: slow-falling marine snow (organic
     /// detritus drifting from above).
     case marineSnow
@@ -88,9 +96,6 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
     /// Reserved for freshwater / pond journeys: pollen dots drifting on
     /// surface currents.
     case pollen
-
-    /// Reserved for ancient-ruins journeys: kicked-up silt and debris.
-    case dust
 
     /// Yellow-green fireflies rising off a summer stream, blinking as they
     /// go. The **only kind that rises** — every other falls or hangs — and

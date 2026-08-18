@@ -1,12 +1,17 @@
 #if canImport(SpriteKit)
+import Foundation
 import Models
 import SharedUI
 import SpriteKit
 
 /// Per-tick driver for the reusable background's ambient particle layer.
 ///
-/// This is a **faithful copy** of the creature-scene's `applyParticles` logic
-/// (birth-rate ramp, spawn-box area normalization, per-kind base-speed capture,
+/// It owns the **unified speed ramp**: every particle kind, in every journey,
+/// peaks at `minSpeed` on a fresh tank and `maxSpeed` on a full one. Pace is a
+/// property of progress here, not of which scene the user picked.
+///
+/// The rest began as a **faithful copy** of the creature-scene's `applyParticles`
+/// logic (birth-rate ramp, spawn-box area normalization, per-kind base capture,
 /// and the steps-driven horizontal "current" parallax), extracted into a small
 /// stateful object so a creature-less `SKScene` can drive the emitter the same
 /// way the live tank does — identical density, speed, and flow. Any change to
@@ -27,13 +32,22 @@ final class TankParticleDriver {
     private var particleEmitter: SKEmitterNode?
     private var lastParticleKind: ParticleKind?
 
-    /// Per-kind base `particleSpeed` captured from `ParticleEmitterFactory.make`
-    /// when the emitter is (re)created. The per-tick speed is computed as
-    /// `base * config.speed` from this — NOT by reading back the emitter's
-    /// current `particleSpeed`, which would re-apply the multiplier every
-    /// frame and compound toward 0 (speed < 1) or blow up (speed > 1) for any
-    /// journey whose `speed != 1.0` (e.g. quiet-pond 0.6, moonlit-reef 0.4).
+    /// The kind's authored motion profile, captured from
+    /// `ParticleEmitterFactory.make` when the emitter is (re)created.
+    ///
+    /// Every per-tick value is derived from these, never by reading back the
+    /// live emitter — reassigning `base * scale` each frame is idempotent,
+    /// whereas `current * scale` would compound toward 0 or blow up within a
+    /// second.
+    ///
+    /// All four are needed because the tick normalizes the kind's *whole*
+    /// trajectory, not just its launch speed: the peak velocity a particle
+    /// reaches depends on where it is aimed, what is accelerating it, and how
+    /// long it lives.
     private var particleBaseSpeed: CGFloat = 30
+    private var particleBaseYAcceleration: CGFloat = 0
+    private var particleBaseLifetime: CGFloat = 1
+    private var particleBaseEmissionAngle: CGFloat = 0
 
     /// Per-kind base `xAcceleration` captured from `ParticleEmitterFactory.make`,
     /// so the steps-driven parallax current can be **composed onto** a kind's own
@@ -41,8 +55,9 @@ final class TankParticleDriver {
     ///
     /// This used to be missing, and the effect was silent: the tick below
     /// assigned `xAcceleration` outright, so every kind that ships its own
-    /// sideways carry — `.petals` (4), `.leaves` (3), `.snow` (6), `.rust` (3) —
-    /// had it overwritten on the first frame. At `stepsFraction` 0 the
+    /// sideways carry — `.petals` (−3), `.leaves` (+3), `.snow` (+6),
+    /// `.baitfish` (−6), `.seedfall` (+2), `.lilypetal` (+2) — had it
+    /// overwritten on the first frame. At `stepsFraction` 0 the
     /// replacement value is 0, so on day one those kinds fell in dead vertical
     /// lines, which is precisely the difference that is supposed to separate
     /// wind-blown `.snow` from the near-vertical `.marineSnow` column.
@@ -65,10 +80,36 @@ final class TankParticleDriver {
     /// to thin rather than the count to explode.
     private static let particleMaxAreaFactor: CGFloat = 4
 
-    /// Peak horizontal particle "current" (scene-points/sec², applied as
-    /// `xAcceleration`) at full steps progress. Negative = leftward flow =
-    /// creature reads as moving rightward. Tuned subtle on purpose.
+    /// Shape of the steps-driven "current" (scene-points/sec², composed onto the
+    /// kind's own `xAcceleration`). Negative = leftward flow = creature reads as
+    /// moving rightward.
+    ///
+    /// **This no longer sets how fast anything moves.** It biases the field's
+    /// *direction* with steps; the magnitude is normalized away by `speedTarget`
+    /// below, so changing this number changes how sideways the flow is, not how
+    /// quick. Before the unified ramp it was the dominant speed term — it acted
+    /// for a particle's whole life, so it contributed ~185 pt/s by the time one
+    /// left frame and swamped every per-journey speed the catalog authored.
     private static let maxParallaxCurrent: CGFloat = -90
+
+    /// The unified speed ramp: **every journey, every particle kind** peaks at
+    /// `minSpeed` on a fresh tank and `maxSpeed` on a full one, interpolated
+    /// linearly on the steps fraction.
+    ///
+    /// This is the one place particle pace is decided. It replaced a two-layer
+    /// scheme — a per-kind base speed (a 10x spread, 3 for `.eyeshine` up to 30
+    /// for `.bubbles`) multiplied by a per-journey `ParticleConfig.speed` — under
+    /// which no two journeys moved alike and none of the numbers predicted what
+    /// you actually saw, because the parallax current above dominated both.
+    private static let minSpeed: CGFloat = 30
+    private static let maxSpeed: CGFloat = 150
+
+    /// Per-particle speed variance, as a fraction of the tick's speed. A fixed
+    /// fraction (rather than each kind's authored range) is what makes the
+    /// *spread* uniform across journeys too, not just the average — and scaling
+    /// it with the ramp keeps the field from tightening into lockstep as it
+    /// speeds up. 0.5 is the ratio almost every kind was already authored at.
+    private static let speedVarianceFraction: CGFloat = 0.5
 
     /// Swaps the emitter when `kind` changes (one alloc per kind, not per
     /// tick), updates birth rate + speed from the per-tick intensity, and
@@ -95,8 +136,13 @@ final class TankParticleDriver {
         if particleEmitter == nil || lastParticleKind != config.kind {
             particleEmitter?.removeFromParent()
             let emitter = ParticleEmitterFactory.make(kind: config.kind)
-            particleBaseSpeed = emitter.particleSpeed   // capture the per-kind bases once...
-            particleBaseXAcceleration = emitter.xAcceleration   // ...including horizontal drift.
+            particleBaseSpeed = emitter.particleSpeed         // capture the per-kind
+            particleBaseXAcceleration = emitter.xAcceleration  // motion profile once,
+            particleBaseYAcceleration = emitter.yAcceleration  // before the tick below
+            particleBaseEmissionAngle = emitter.emissionAngle  // starts rescaling it.
+            // The longest-lived particle: the one that spends the most time under
+            // acceleration, and therefore the one that sets the layer's peak.
+            particleBaseLifetime = emitter.particleLifetime + emitter.particleLifetimeRange / 2
             scene.addChild(emitter)
             particleEmitter = emitter
             lastParticleKind = config.kind
@@ -128,11 +174,6 @@ final class TankParticleDriver {
             (scene.size.width * scene.size.height) / referenceArea
         )
         particleEmitter?.particleBirthRate = CGFloat(intensity * 120) * areaFactor
-        // Speed multiplier scales the configured per-kind base speed. Always
-        // computed from the captured `particleBaseSpeed`, never by reading back
-        // the live value — reassigning `base * speed` each tick is idempotent,
-        // whereas `current * speed` would compound every frame.
-        particleEmitter?.particleSpeed = particleBaseSpeed * CGFloat(max(0.1, config.speed))
         // Parallax: a leftward current that strengthens with steps, so the
         // particle field flows past a stationary creature → reads as the
         // creature travelling rightward.
@@ -149,10 +190,48 @@ final class TankParticleDriver {
         // that is the coherent, full-field, vection-inducing half. A kind's own
         // drift is small, per-particle and incoherent, so it survives, which is
         // the split Conventions §6.8 asks for: suppress optical flow, keep
-        // ambient motion.
+        // ambient motion. It also pins the speed ramp to its calm floor, so a
+        // full tank never accelerates the field for a user who asked it not to.
         let f = reduceMotion ? 0 : max(0, min(1, stepsFraction))
-        particleEmitter?.xAcceleration =
-            particleBaseXAcceleration + CGFloat(f) * Self.maxParallaxCurrent
+        let flow = particleBaseXAcceleration + CGFloat(f) * Self.maxParallaxCurrent
+
+        // The unified speed ramp. Every kind is normalized to the same peak, so
+        // a full tank looks equally quick whichever scene it is swimming in.
+        //
+        // Setting `particleSpeed` to the target directly would not do this:
+        // launch speed is only one of three things that decide how fast a
+        // particle ends up moving, alongside the current above and the kind's own
+        // `yAcceleration` — and those dominate. Aiming `.whitewater` downward at
+        // 150 and then letting a −28 gravity plus the current work on it for 2.6s
+        // lands it near 320, while `.eyeshine` at 150 with no acceleration stays
+        // at 150. So the tick measures the peak the kind's *authored* profile
+        // reaches and scales the whole profile — speed, variance and both
+        // accelerations — by one factor to land that peak on the target.
+        //
+        // Scaling all four together is what makes this safe: multiplying a
+        // trajectory's velocity and acceleration by the same number leaves its
+        // shape untouched and only changes its size. `.rainstrike` still stalls
+        // and reverses at the same point in its life, `.whitewater` still gathers
+        // speed as it falls, `.snow` still blows sideways. They simply do it
+        // across more or less of the screen.
+        let angle = particleBaseEmissionAngle
+        let life = particleBaseLifetime
+        let terminal = hypot(
+            particleBaseSpeed * cos(angle) + flow * life,
+            particleBaseSpeed * sin(angle) + particleBaseYAcceleration * life
+        )
+        // |velocity| is a norm of an affine function of time, so it is convex and
+        // peaks at one end of the particle's life — never in the middle. Birth and
+        // death are therefore the only two candidates worth measuring.
+        let authoredPeak = max(particleBaseSpeed, terminal)
+        let target = (Self.minSpeed + (Self.maxSpeed - Self.minSpeed) * CGFloat(f))
+            * CGFloat(max(0, config.speed))
+        let scale = authoredPeak > 0 ? target / authoredPeak : 0
+
+        particleEmitter?.particleSpeed = particleBaseSpeed * scale
+        particleEmitter?.particleSpeedRange = particleBaseSpeed * scale * Self.speedVarianceFraction
+        particleEmitter?.xAcceleration = flow * scale
+        particleEmitter?.yAcceleration = particleBaseYAcceleration * scale
     }
 }
 #endif

@@ -100,7 +100,7 @@ struct ParticleEmitterFactoryTests {
     /// on day one. If a kind is added here, check `TankParticleDriver`.
     @Test("kinds with intrinsic horizontal drift actually declare it")
     func intrinsicDriftIsDeclared() {
-        for kind in [ParticleKind.petals, .leaves, .snow, .rust, .baitfish, .seedfall, .lilypetal] {
+        for kind in [ParticleKind.petals, .leaves, .snow, .baitfish, .seedfall, .lilypetal] {
             #expect(
                 ParticleEmitterFactory.make(kind: kind).xAcceleration != 0,
                 "\(kind) should declare its own horizontal drift"

@@ -131,8 +131,7 @@ extension BundledJourneyRepository {
                 gradientColorIDs: Self.freshwaterStops,
                 hueRamp: { Double($0) * 8.0 },           // 0/8/16/24/32/40
                 particle: .bubbles,
-                intensityRamp: { progress in 0.10 + progress * 0.50 },
-                particleSpeed: 1.0
+                intensityRamp: { progress in 0.08 + progress * 0.40 }
             ),
             isPremium: false,
             displayNameKey: "Journey.FreshwaterDrift.Name",
@@ -145,8 +144,7 @@ extension BundledJourneyRepository {
                 gradientColorIDs: Self.freshwaterStops,
                 hueRamp: { Double($0) * 4.0 - 12.0 },    // -12/-8/-4/0/4/8
                 particle: .pollen,
-                intensityRamp: { progress in 0.20 + progress * 0.40 },
-                particleSpeed: 0.6
+                intensityRamp: { progress in 0.16 + progress * 0.32 }
             ),
             isPremium: false,
             displayNameKey: "Journey.QuietPond.Name",
@@ -175,8 +173,7 @@ extension BundledJourneyRepository {
                 // Far sparser than a bubble field: fish are individually legible,
                 // so the same density would read as a wall. Starts as a scattering
                 // and builds into a real shoal.
-                intensityRamp: { progress in 0.10 + progress * 0.18 },  // 0.10 → 0.28
-                particleSpeed: 0.7                        // an unhurried cruise
+                intensityRamp: { progress in 0.08 + progress * 0.144 },  // 0.08 → 0.224
             ),
             isPremium: true,
             displayNameKey: "Journey.TropicalReefSwim.Name",
@@ -189,8 +186,7 @@ extension BundledJourneyRepository {
                 gradientColorIDs: Self.tropicalReefStops,
                 hueRamp: { 18.0 + Double($0) * 4.0 },    // 18/22/26/30/34/38 — warm golden band, held clear of the green wrap
                 particle: .pollen,                       // gold motes adrift in low light, not bubbles
-                intensityRamp: { progress in 0.45 - progress * 0.10 },  // 0.45 → 0.35, calm settling dusk
-                particleSpeed: 0.6                        // slow, languid drift
+                intensityRamp: { progress in 0.36 - progress * 0.08 },  // 0.36 → 0.28, calm settling dusk
             ),
             isPremium: true,
             displayNameKey: "Journey.SunsetReef.Name",
@@ -211,8 +207,7 @@ extension BundledJourneyRepository {
                 gradientColorIDs: Self.moonlitReefStops,
                 hueRamp: { Double($0) * -3.0 },          // 0/-3/-6/-9/-12/-15 — gentle cool drift as night deepens (subtler than biolum-drift's -10 ramp)
                 particle: .moonlight,                    // silvery moonlight glints, not the abyssal cyan glow
-                intensityRamp: { progress in 0.18 + progress * 0.27 },  // 0.18 → 0.45 — sparse, calm shimmer; understated vs the abyssal biolum field
-                particleSpeed: 0.5,                       // slow, suspended drift
+                intensityRamp: { progress in 0.144 + progress * 0.216 },  // 0.144 → 0.36 — sparse, calm shimmer; understated vs the abyssal biolum field
                 lightRays: .moonlight                     // silver moonlight shafts slanting in from the upper-left
             ),
             isPremium: true,
@@ -233,8 +228,7 @@ extension BundledJourneyRepository {
                 gradientColorIDs: Self.deepSeaDescentStops,
                 hueRamp: { Double($0) * -2.0 },          // 0/-2/-4/-6/-8/-10 — a gentle cool deepening as you sink
                 particle: .bubbles,                      // sparse, slow rising bubbles — the "sinking past them" cue, under the shafts
-                intensityRamp: { progress in 0.06 + progress * 0.20 },  // 0.06 → 0.26 — kept sparse so the light shafts read as the signature
-                particleSpeed: 0.7,
+                intensityRamp: { progress in 0.048 + progress * 0.16 },  // 0.048 → 0.208 — kept sparse so the light shafts read as the signature
                 lightRays: .twilight
             ),
             isPremium: true,
@@ -248,8 +242,7 @@ extension BundledJourneyRepository {
                 gradientColorIDs: Self.deepSeaStops,
                 hueRamp: { Double($0) * -10.0 },         // 0/-10/-20/-30/-40/-50
                 particle: .bioluminescence,
-                intensityRamp: { progress in 0.25 + progress * 0.45 },  // 0.25 → 0.70 — visible from day 1, matches Marine Snow's ceiling so the trio sits in a coherent density band
-                particleSpeed: 0.4
+                intensityRamp: { progress in 0.20 + progress * 0.36 },  // 0.20 → 0.56 — visible from day 1, in the same density band as Marine Snow's 0.64 ceiling so the trio reads coherently
             ),
             isPremium: true,
             displayNameKey: "Journey.BioluminescentDrift.Name",
@@ -267,8 +260,7 @@ extension BundledJourneyRepository {
                 gradientColorIDs: Self.marineSnowStops,
                 hueRamp: { Double($0) * -2.0 },          // 0/-2/-4/-6/-8/-10 — barely-there cool deepening
                 particle: .marineSnow,                   // cool-white detritus, a real downward snowfall
-                intensityRamp: { progress in 0.50 + progress * 0.30 },  // 0.50 → 0.80 — a heavier fall than before, present from day 1
-                particleSpeed: 0.6                        // steady fall
+                intensityRamp: { progress in 0.40 + progress * 0.24 },  // 0.40 → 0.64 — a heavier fall than before, present from day 1
             ),
             isPremium: true,
             displayNameKey: "Journey.MarineSnow.Name",
@@ -291,8 +283,7 @@ extension BundledJourneyRepository {
                 // eases to 10 so the crest settles on gold instead of
                 // overshooting into the oranges the autumn journey owns.
                 hueRamp: { segment in segment < 5 ? Double(segment) * -12.0 : -58.0 },
-                // Falling whitewater from the very first keyframe, the fastest
-                // particle speed in the catalog.
+                // Falling whitewater from the very first keyframe.
                 //
                 // **This journey used to open on a still pond.** Keyframes 0–1
                 // drifted `.pollen` before switching to the cataract at 2, which
@@ -321,7 +312,7 @@ extension BundledJourneyRepository {
                 // A shaped, legible particle needs an order of magnitude less
                 // intensity than a 6 pt dot before it reads as a field rather
                 // than a wall.
-                // Density is calibrated against `maple-fall` (0.20 → 0.70 with a
+                // Density is calibrated against `maple-fall` (0.16 → 0.56 with a
                 // similarly-sized leaf), which reads well on device — not against
                 // the raw birth-rate arithmetic, which badly under-counts what the
                 // scene actually tolerates. Adjust *relative to maple-fall*: a
@@ -329,8 +320,7 @@ extension BundledJourneyRepository {
                 //
                 // A touch under maple-fall: swirls are larger than leaves and
                 // blend additively, so they stack rather than occlude.
-                intensityRamp: { progress in 0.28 + progress * 0.34 },  // 0.28 → 0.62
-                particleSpeed: 1.4,
+                intensityRamp: { progress in 0.224 + progress * 0.272 },  // 0.224 → 0.496
                 lightRays: .twilight
             ),
             isPremium: true,
@@ -344,11 +334,10 @@ extension BundledJourneyRepository {
                 gradientColorIDs: Self.fireflyDuskStops,
                 hueRamp: { Double($0) * 3.0 },            // 0/3/6/9/12/15 — dusk warms as it deepens
                 particle: .fireflies,
-                // The steepest intensity ramp in the catalog (0.10 → 0.80):
+                // The steepest intensity ramp in the catalog (0.08 → 0.64):
                 // one or two early sparks becoming a full swarm is the whole
                 // point of the scene, and it is the reward for walking.
-                intensityRamp: { progress in 0.10 + progress * 0.70 },
-                particleSpeed: 0.3,                        // the slowest — fireflies wander
+                intensityRamp: { progress in 0.08 + progress * 0.56 },
                 lightRays: .moonlight
             ),
             isPremium: true,
@@ -366,8 +355,7 @@ extension BundledJourneyRepository {
                 // carries about four times the visual mass. See the calibration
                 // note on dragon-gate.
                 particle: .petals,
-                intensityRamp: { progress in 0.05 + progress * 0.19 },  // 0.05 → 0.24
-                particleSpeed: 0.5
+                intensityRamp: { progress in 0.04 + progress * 0.152 },  // 0.04 → 0.192
                 // No light rays: 花筏 is a surface phenomenon, and shafts from
                 // above would fight the petals for the eye.
             ),
@@ -382,8 +370,7 @@ extension BundledJourneyRepository {
                 gradientColorIDs: Self.mapleFallStops,
                 hueRamp: { Double($0) * -4.0 },           // 0/−4/−8/−12/−16/−20 — persimmon toward deep red
                 particle: .leaves,
-                intensityRamp: { progress in 0.20 + progress * 0.50 },  // 0.20 → 0.70
-                particleSpeed: 0.5,
+                intensityRamp: { progress in 0.16 + progress * 0.40 },  // 0.16 → 0.56
                 lightRays: .twilight
             ),
             isPremium: true,
@@ -404,8 +391,7 @@ extension BundledJourneyRepository {
                 // — but nowhere near as sparse as the raw arithmetic suggests.
                 // See the calibration note on dragon-gate.
                 particle: .snow,
-                intensityRamp: { progress in 0.10 + progress * 0.25 },  // 0.10 → 0.35
-                particleSpeed: 0.4
+                intensityRamp: { progress in 0.08 + progress * 0.20 },  // 0.08 → 0.28
                 // No light rays: an overcast winter sky has no shafts in it.
             ),
             isPremium: true,
@@ -433,12 +419,11 @@ extension BundledJourneyRepository {
                 gradientColorIDs: Self.amazonStops,
                 hueRamp: { Double($0) * -1.0 },           // 0/−1/−2/−3/−4/−5 — the flattest ramp in the catalog
                 particle: .seedfall,
-                // A little under maple-fall (0.20 → 0.70), which is the on-device
+                // A little under maple-fall (0.16 → 0.56), which is the on-device
                 // reference for a shaped falling particle — see the calibration
                 // note on dragon-gate. A samara is larger than a leaf and spins,
                 // so it carries more visual mass per particle.
-                intensityRamp: { progress in 0.18 + progress * 0.44 },  // 0.18 → 0.62
-                particleSpeed: 1.0,
+                intensityRamp: { progress in 0.144 + progress * 0.352 },  // 0.144 → 0.496
                 lightRays: .canopy
             ),
             isPremium: true,
@@ -457,13 +442,12 @@ extension BundledJourneyRepository {
                 // points. Pre-storm light is warm; the squall cools it.
                 hueRamp: { 4.0 - Double($0) * 2.0 },       // +4/+2/0/−2/−4/−6
                 particle: .rainstrike,
-                // Ties `firefly-dusk` (0.10 → 0.80) for the widest intensity
+                // Ties `firefly-dusk` (0.08 → 0.64) for the widest intensity
                 // range in the catalog, and for the same kind of reason: the
                 // scene *is* the storm arriving, so the first keyframe is a few
                 // stray strikes and the last is a downpour. Two journeys where
                 // the endpoints are the content.
-                intensityRamp: { progress in 0.15 + progress * 0.70 },  // 0.15 → 0.85
-                particleSpeed: 1.3
+                intensityRamp: { progress in 0.12 + progress * 0.56 },  // 0.12 → 0.68
                 // No light rays: the point of a storm is that the sky has closed.
             ),
             isPremium: true,
@@ -478,15 +462,14 @@ extension BundledJourneyRepository {
                 hueRamp: { Double($0) * 1.0 },            // 0/1/2/3/4/5 — barely moves; the dark does the work
                 particle: .eyeshine,
                 // **The sparsest layer in the app**, though only narrowly ahead
-                // of `petal-raft` (0.05 → 0.24) — and sparse for a different
+                // of `petal-raft` (0.04 → 0.192) — and sparse for a different
                 // reason. Petal-raft thins out because each particle is a clump
                 // of four petals carrying four times the visual mass; here the
                 // emptiness *is* the effect. A handful of eye-pairs watching
                 // from the dark is unnerving; a field of them is fairy lights.
                 // It will look wrong beside every other scene's density and it
                 // is not.
-                intensityRamp: { progress in 0.04 + progress * 0.18 },  // 0.04 → 0.22
-                particleSpeed: 0.5,
+                intensityRamp: { progress in 0.032 + progress * 0.144 },  // 0.032 → 0.176
                 lightRays: .moonlight
             ),
             isPremium: true,
@@ -503,8 +486,7 @@ extension BundledJourneyRepository {
                 // Under half of maple-fall. A 25 pt strap is the largest single
                 // silhouette in the catalog and it is near-white on dark violet,
                 // so it reads at a density that would be invisible for a dot.
-                intensityRamp: { progress in 0.12 + progress * 0.38 },  // 0.12 → 0.50
-                particleSpeed: 0.6
+                intensityRamp: { progress in 0.096 + progress * 0.304 },  // 0.096 → 0.40
                 // No light rays: the lilies open *at night*, and shafts from
                 // above would contradict the one fact the scene is about.
             ),
@@ -708,8 +690,9 @@ extension BundledJourneyRepository {
 
     /// Builds the `segmentsPerBar + 1` keyframe sequence shared by every v1
     /// journey. Callers supply the gradient stops, per-segment hue ramp,
-    /// particle kind, intensity ramp, and particle speed; all other keyframe
-    /// fields (scenery, parallax, lighting) stay empty. The v1 placeholder
+    /// particle kind and intensity ramp; all other keyframe fields (scenery,
+    /// parallax, lighting) stay empty. Speed is not authorable — every journey
+    /// runs the renderer's unified ramp. The v1 placeholder
     /// renderer ignores those empty fields; future renderers paint them when
     /// authored. Schema is additive — no migration cost when complex
     /// journeys land later.
@@ -718,7 +701,6 @@ extension BundledJourneyRepository {
         hueRamp: (Int) -> Double,
         particle: ParticleKind,
         intensityRamp: (Double) -> Double,
-        particleSpeed: Double,
         lightRays: LightRays? = nil,
         segmentsPerBar: Int = 5
     ) -> [Keyframe] {
@@ -728,11 +710,10 @@ extension BundledJourneyRepository {
             lightRays: lightRays,
             segmentsPerBar: segmentsPerBar
         ) { _, progress in
-            ParticleConfig(
-                kind: particle,
-                intensity: intensityRamp(progress),
-                speed: particleSpeed
-            )
+            // No `speed:` — it defaults to 1.0, the renderer's unified ramp.
+            // Journeys deliberately cannot author their own pace; see
+            // `ParticleConfig.speed`.
+            ParticleConfig(kind: particle, intensity: intensityRamp(progress))
         }
     }
 

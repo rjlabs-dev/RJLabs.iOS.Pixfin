@@ -311,6 +311,22 @@ struct AmazonCatalogTests {
         }
     }
 
+    /// Speed is not a per-journey property any more: the renderer runs one ramp
+    /// for every scene, and `ParticleConfig.speed` survives only as a trim for the
+    /// three ambient backdrops that are not tanks. A journey that sets it would
+    /// move at a pace no other journey has — the exact divergence the ramp
+    /// replaced, where per-kind bases spanning 10x were multiplied by per-journey
+    /// speeds spanning 4.7x and nothing predicted what you saw.
+    @Test("no journey authors its own particle speed")
+    func noJourneyAuthorsSpeed() {
+        for journey in journeys.allJourneys() {
+            for keyframe in journey.keyframes {
+                guard let particle = keyframe.particleConfig else { continue }
+                #expect(particle.speed == 1.0, "\(journey.id) is off the unified ramp")
+            }
+        }
+    }
+
     // MARK: - Light rays
 
     /// `.canopy` is the first ray style that is not a clean fan, and the only

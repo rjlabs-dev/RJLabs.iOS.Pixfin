@@ -1,4 +1,5 @@
 #if canImport(SpriteKit)
+import Foundation
 import Models
 import SharedUI
 import SpriteKit
@@ -30,20 +31,26 @@ struct TankParticleDriverTests {
     /// vertical lines on day one — for `.snow`, exactly the difference that is
     /// supposed to separate it from `.marineSnow`.
     @Test("a kind's own horizontal drift survives at zero steps")
-    func intrinsicDriftSurvivesAtZeroSteps() {
+    func intrinsicDriftSurvivesAtZeroSteps() throws {
         let scene = scene()
         let driver = TankParticleDriver()
         let expected = ParticleEmitterFactory.make(kind: .snow).xAcceleration
         #expect(expected != 0, "precondition: .snow declares its own drift")
 
         driver.apply(
-            ParticleConfig(kind: .snow, intensity: 0.5, speed: 1.0),
+            ParticleConfig(kind: .snow, intensity: 0.5),
             stepsFraction: 0,
             reduceMotion: false,
             in: scene
         )
 
-        #expect(emitter(in: scene)?.xAcceleration == expected)
+        // The unified ramp rescales the whole motion profile, so the live value
+        // is the base times a factor rather than the base itself. What the bug
+        // destroyed — and what this guards — is the drift's *existence* and its
+        // direction, not its magnitude.
+        let live = try #require(emitter(in: scene)?.xAcceleration)
+        #expect(live != 0, "the drift must not be overwritten with zero")
+        #expect(live.sign == expected.sign, "and it must still push the same way")
     }
 
     /// The parallax current is *added to* the base, not substituted for it.
@@ -54,7 +61,7 @@ struct TankParticleDriverTests {
         let base = ParticleEmitterFactory.make(kind: .snow).xAcceleration
 
         driver.apply(
-            ParticleConfig(kind: .snow, intensity: 0.5, speed: 1.0),
+            ParticleConfig(kind: .snow, intensity: 0.5),
             stepsFraction: 1,
             reduceMotion: false,
             in: scene
@@ -75,7 +82,7 @@ struct TankParticleDriverTests {
         #expect(ParticleEmitterFactory.make(kind: .bubbles).xAcceleration == 0)
 
         driver.apply(
-            ParticleConfig(kind: .bubbles, intensity: 0.5, speed: 1.0),
+            ParticleConfig(kind: .bubbles, intensity: 0.5),
             stepsFraction: 0,
             reduceMotion: false,
             in: scene
@@ -91,26 +98,38 @@ struct TankParticleDriverTests {
     /// drift survives. That is the split Conventions §6.8 asks for: kill optical
     /// flow, keep ambient motion.
     @Test("Reduce Motion drops the travel current but keeps the kind's own drift")
-    func reduceMotionSuppressesOnlyTheTravelCurrent() {
+    func reduceMotionSuppressesOnlyTheTravelCurrent() throws {
         let scene = scene()
         let driver = TankParticleDriver()
         let base = ParticleEmitterFactory.make(kind: .snow).xAcceleration
 
+        let calm = self.scene()
         driver.apply(
-            ParticleConfig(kind: .snow, intensity: 0.9, speed: 1.0),
+            ParticleConfig(kind: .snow, intensity: 0.9),
             stepsFraction: 1,
             reduceMotion: true,
             in: scene
         )
+        TankParticleDriver().apply(
+            ParticleConfig(kind: .snow, intensity: 0.9),
+            stepsFraction: 0,
+            reduceMotion: false,
+            in: calm
+        )
 
-        #expect(emitter(in: scene)?.xAcceleration == base, "only the parallax term should go")
+        // Full steps under Reduce Motion must be indistinguishable from a fresh
+        // tank: the travel current is gone and the ramp sits on its floor. The
+        // kind's own drift survives inside both (it is what makes this non-zero).
+        let live = try #require(emitter(in: scene)?.xAcceleration)
+        #expect(live == emitter(in: calm)?.xAcceleration, "only the parallax term should go")
+        #expect(live != 0 && base != 0, "the kind's own drift still survives")
     }
 
     @Test("Reduce Motion clamps density so a dense field can't read as optical flow")
     func reduceMotionClampsIntensity() {
         let plain = scene()
         let reduced = scene()
-        let config = ParticleConfig(kind: .bubbles, intensity: 1.0, speed: 1.0)
+        let config = ParticleConfig(kind: .bubbles, intensity: 1.0)
 
         TankParticleDriver().apply(config, stepsFraction: 0, reduceMotion: false, in: plain)
         TankParticleDriver().apply(config, stepsFraction: 0, reduceMotion: true, in: reduced)
@@ -145,8 +164,10 @@ struct TankParticleDriverTests {
     }
 
     /// Speed is recomputed from the captured per-kind base every tick, never by
-    /// reading back the live value — otherwise a journey with `speed != 1.0`
-    /// would compound toward zero (or blow up) one frame at a time.
+    /// reading back the live value — otherwise the scale factor would compound
+    /// toward zero (or blow up) one frame at a time. The ramp makes this sharper
+    /// than it was: the tick now rescales four properties, so reading any of them
+    /// back would feed its own output in.
     @Test("repeated ticks do not compound the speed multiplier")
     func speedDoesNotCompound() {
         let scene = scene()
@@ -159,6 +180,127 @@ struct TankParticleDriverTests {
             driver.apply(config, stepsFraction: 0, reduceMotion: false, in: scene)
         }
         #expect(emitter(in: scene)?.particleSpeed == afterOne)
+    }
+
+    // MARK: - The unified speed ramp
+
+    /// The peak velocity a particle reaches over its life, read back off the
+    /// *configured emitter* rather than recomputed from the catalog — so this
+    /// catches the tick scaling some of the motion profile and not the rest
+    /// (forgetting `yAcceleration`, say, which is what actually decides whether
+    /// `.whitewater` lands on the target or at twice it).
+    ///
+    /// |velocity| is a norm of an affine function of time, so it is convex and
+    /// peaks at one end of the particle's life. Birth and death are the only two
+    /// candidates.
+    private func peakSpeed(_ e: SKEmitterNode) -> CGFloat {
+        let t = e.particleLifetime + e.particleLifetimeRange / 2
+        let terminal = hypot(
+            e.particleSpeed * cos(e.emissionAngle) + e.xAcceleration * t,
+            e.particleSpeed * sin(e.emissionAngle) + e.yAcceleration * t
+        )
+        return max(e.particleSpeed, terminal)
+    }
+
+    private func configuredEmitter(
+        _ kind: ParticleKind,
+        steps: Double,
+        trim: Double = 1.0,
+        reduceMotion: Bool = false
+    ) throws -> SKEmitterNode {
+        let scene = scene()
+        TankParticleDriver().apply(
+            ParticleConfig(kind: kind, intensity: 0.5, speed: trim),
+            stepsFraction: steps,
+            reduceMotion: reduceMotion,
+            in: scene
+        )
+        return try #require(emitter(in: scene))
+    }
+
+    /// **The contract.** Whatever scene a tank is swimming in, its particles
+    /// reach the same speed — a calm floor on day one, a lively ceiling on a
+    /// full tank, interpolated in between.
+    ///
+    /// This is checked per *kind* rather than per journey because the kind is
+    /// what carries the motion profile: journeys no longer author speed at all,
+    /// so two journeys sharing a kind are identical by construction while two
+    /// kinds are not. It runs over every case so a newly added kind cannot ship
+    /// outside the ramp — the failure mode of the scheme this replaced, where a
+    /// kind's authored base silently set its own pace.
+    @Test("every kind peaks at the same speed at the same steps", arguments: ParticleKind.allCases)
+    func speedIsUnifiedAcrossKinds(kind: ParticleKind) throws {
+        for (steps, expected) in [(0.0, 30.0), (0.25, 60.0), (0.5, 90.0), (1.0, 150.0)] {
+            let peak = try peakSpeed(configuredEmitter(kind, steps: steps))
+            #expect(
+                abs(peak - CGFloat(expected)) < 0.01,
+                "\(kind) at \(steps) steps peaked at \(peak), expected \(expected)"
+            )
+        }
+    }
+
+    /// The point of the ramp, stated as a comparison rather than as constants:
+    /// the sparsest, stillest kind in the catalog and the fastest one now move
+    /// alike. Before this, `.eyeshine` sat at 1.2 pt/s against `.whitewater`'s
+    /// 29 — a 24x spread across the catalog.
+    @Test("the slowest and fastest authored kinds now match each other")
+    func unificationHoldsAcrossTheAuthoredExtremes() throws {
+        for steps in [0.0, 0.5, 1.0] {
+            let still = try peakSpeed(configuredEmitter(.eyeshine, steps: steps))
+            let quick = try peakSpeed(configuredEmitter(.whitewater, steps: steps))
+            #expect(abs(still - quick) < 0.01, "at \(steps) steps: \(still) vs \(quick)")
+        }
+    }
+
+    /// Scaling velocity and acceleration by the same factor leaves a trajectory's
+    /// *shape* untouched and changes only its size — which is what lets the ramp
+    /// normalize pace without flattening the kinds into each other. `.rainstrike`
+    /// is the sharpest case: it is emitted downward into a positive
+    /// `yAcceleration`, so it stalls and reverses, and that reversal has to keep
+    /// happening at the same point in its life at every speed.
+    @Test("rescaling preserves each kind's motion shape, not just its pace")
+    func rescalingPreservesTrajectoryShape() throws {
+        let slow = try configuredEmitter(.rainstrike, steps: 0)
+        let fast = try configuredEmitter(.rainstrike, steps: 1)
+        // Time to zero vertical velocity = v0 / |a|. Both scale together, so the
+        // ratio — and therefore the stall — is invariant.
+        let slowStall = abs(slow.particleSpeed / slow.yAcceleration)
+        let fastStall = abs(fast.particleSpeed / fast.yAcceleration)
+        #expect(abs(slowStall - fastStall) < 0.001, "the stall moved: \(slowStall) vs \(fastStall)")
+        #expect(slow.yAcceleration > 0, "precondition: .rainstrike decelerates and returns")
+    }
+
+    /// Variance is a fixed fraction of the tick's speed, so the field neither
+    /// tightens into lockstep as it accelerates nor stays a wide scatter when
+    /// calm — and the relative spread is the same in every journey.
+    @Test("per-particle speed variance scales with the ramp", arguments: [0.0, 0.5, 1.0])
+    func varianceScalesWithSpeed(steps: Double) throws {
+        for kind in [ParticleKind.bubbles, .eyeshine, .whitewater] {
+            let e = try configuredEmitter(kind, steps: steps)
+            #expect(abs(e.particleSpeedRange - e.particleSpeed * 0.5) < 0.001, "\(kind)")
+        }
+    }
+
+    /// The trim is what keeps the three non-tank backdrops (empty tank, gallery,
+    /// encyclopedia) quiet: they render at a fixed mid progress with no steps to
+    /// ramp against, so without it they would run at a full tank's pace.
+    @Test("the non-tank trim scales the whole ramp")
+    func trimScalesTheRamp() throws {
+        let full = try peakSpeed(configuredEmitter(.bubbles, steps: 1))
+        let trimmed = try peakSpeed(configuredEmitter(.bubbles, steps: 1, trim: 0.2))
+        #expect(abs(full - 150) < 0.01)
+        #expect(abs(trimmed - 30) < 0.01, "0.2 of the ceiling is the floor")
+    }
+
+    /// Reduce Motion pins the ramp to its floor however full the tank is — a
+    /// field that accelerates as you walk is exactly the coherent, full-field
+    /// motion the setting exists to suppress.
+    @Test("Reduce Motion holds the ramp at its calm floor at any steps fraction")
+    func reduceMotionPinsTheRampToItsFloor() throws {
+        for steps in [0.0, 0.5, 1.0] {
+            let peak = try peakSpeed(configuredEmitter(.bubbles, steps: steps, reduceMotion: true))
+            #expect(abs(peak - 30) < 0.01, "at \(steps) steps under Reduce Motion")
+        }
     }
 }
 #endif

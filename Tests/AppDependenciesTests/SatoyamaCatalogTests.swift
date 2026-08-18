@@ -176,7 +176,11 @@ struct SatoyamaCatalogTests {
             first.intensity >= last.intensity * 0.4,
             "day one needs a real curtain, not a sprinkle"
         )
-        #expect(first.speed == last.speed, "speed is constant; density carries the progression")
+        #expect(
+            first.speed == 1.0 && last.speed == 1.0,
+            "journeys do not author speed — 1.0 is the renderer's unified ramp, and a "
+                + "value off it would give this scene a pace no other journey has"
+        )
     }
 
     /// The hue ramp lands on gold at the crest, which is where the 登竜門 legend
