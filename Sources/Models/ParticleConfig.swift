@@ -104,9 +104,19 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
     /// bioluminescent drift. Used by the `moonlit-reef` journey.
     case moonlight
 
-    /// Reserved for freshwater / pond journeys: pollen dots drifting on
-    /// surface currents.
-    case pollen
+    /// A chain of linked salps drifting through warm dusk water — barrel-shaped
+    /// gelatinous zooplankton, transparent, lit by a low sun rather than glowing
+    /// on their own. Used by the `sunset-reef` journey.
+    ///
+    /// **The only linked form in the catalog.** Every other silhouette is a
+    /// single object; this one reads as several joined, which is what keeps it
+    /// clear of the reef's other two kinds — a `.baitfish` school by day and
+    /// `.moonlight` glints at night.
+    ///
+    /// It took `sunset-reef` over from `.pollen`, which drew the plain shared
+    /// dot and left the reef's premium dusk scene looking like the generic
+    /// layer. Nothing else used `.pollen`, so that kind went with the change.
+    case salpChain
 
     /// A small mat of duckweed drifting across still water — flat floating
     /// fronds, each trailing a single root, the signature of a pond calm enough
@@ -114,8 +124,9 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
     ///
     /// It took that journey over from `.pollen`, which drew the shared dot at
     /// 3.6pt: joint-smallest in the catalog, and precisely the generic circle
-    /// the shaped kinds exist to move away from. `.pollen` stays for
-    /// `sunset-reef`, where gold motes in low light are the right answer.
+    /// the shaped kinds exist to move away from. `.pollen` outlived that by one
+    /// journey — `sunset-reef` kept it until `.salpChain` replaced it there too,
+    /// and it was removed once nothing was left drawing it.
     case duckweed
 
     /// Yellow-green fireflies rising off a summer stream, blinking as they

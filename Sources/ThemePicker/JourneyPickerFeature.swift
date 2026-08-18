@@ -360,7 +360,7 @@ private struct JourneyCell: View {
 
     /// Particle-kind hint icon — gives the journey card a quick visual cue
     /// for the kind of ambient layer the user is choosing (bubbles vs.
-    /// pollen vs. bioluminescence). Falls back to a generic wave symbol
+    /// baitfish vs. bioluminescence). Falls back to a generic wave symbol
     /// if a future journey ships with no particle layer.
     ///
     /// **It reads the *last* keyframe rather than the first.** Every shipped
@@ -373,8 +373,8 @@ private struct JourneyCell: View {
     ///
     /// Symbols are kept distinct from their nearest neighbour rather than
     /// merely apt, and *neighbour* means within one picker, which only ever
-    /// shows a single theme's journeys: `.leaves` avoids `.pollen`'s leaf (both
-    /// can appear in the Satoyama picker), and `.snow` takes the weather cloud
+    /// shows a single theme's journeys: `.duckweed` takes the *circled* leaf so
+    /// it cannot be confused with `.leaves`, and `.snow` takes the weather cloud
     /// while `.marineSnow` keeps the bare flake — which is the real distinction
     /// between those two kinds anyway. `.lilypetal` is the one deliberate near-
     /// duplicate: `camera.macro` is the symbol set's only flower and `.petals`
@@ -383,7 +383,7 @@ private struct JourneyCell: View {
     private var symbolName: String {
         switch journey.keyframes.last?.particleConfig?.kind {
         case .bubbles:          return "bubbles.and.sparkles.fill"
-        case .pollen:           return "leaf.fill"
+        case .salpChain:        return "chain.fill"
         case .duckweed:         return "leaf.circle.fill"
         case .bioluminescence:  return "sparkles"
         case .moonlight:        return "moon.stars.fill"

@@ -120,11 +120,90 @@ private enum ShapeMetrics {
     /// blob, the roots are the whole reason this is not one, and a stroke that
     /// downsamples away takes the shape's identity with it.
     ///
-    /// Reckon it in *screen* points, not canvas points. At the scale this kind
-    /// renders the 32pt canvas comes out near 29pt, so the stroke survives almost
-    /// intact — but drop `particleScale` back toward the catalog's usual 0.5 and
-    /// it halves along with everything else, which is when it starts to vanish.
+    /// Reckon it in *screen* points, not canvas points. Every kind now renders at
+    /// `particleScale` 0.9, so the 32pt canvas comes out near 29pt and the stroke
+    /// survives almost intact — but pull that scale back down and this halves
+    /// along with everything else, which is when it starts to vanish.
     static let duckweedRootWidth: CGFloat = 1.5
+
+    // MARK: Salp chain
+
+    // Salps link end to end into long drifting chains. Two earlier cuts missed,
+    // and both misses are worth keeping.
+    //
+    // The first chained five fat barrels along a single arc with a taper toward
+    // each end — and a tapered lobed form bowing along a curve is a **feather**.
+    // The fix was slenderness and uniformity: no taper, and a tube many times
+    // longer than it is wide.
+    //
+    // The second went too far the other way. A 3.2pt tube with nuclei nudged
+    // ±0.7pt off its spine put both rows inside one line-width, so the stagger
+    // collapsed into a single wavy file and the whole thing read as a worm. A
+    // salp chain is a **double file** — zooids alternating either side of the
+    // axis — and the rows have to be far enough apart to be seen as two.
+
+    /// Canvas edge, and the one texture in the file that does not use the shared
+    /// 32pt square.
+    ///
+    /// A chain is the only silhouette here whose subject is *length*: everything
+    /// else is a compact object that fits a square comfortably, while this ran
+    /// corner to corner and was still capped by the diagonal. A larger canvas
+    /// buys real length without pushing `particleScale` past 1, which would
+    /// upscale and soften every kind at once.
+    ///
+    /// 89pt is chosen against the 0.9 scale every kind runs at, to land the
+    /// particle at ~80pt on screen. Change one and the other has to follow —
+    /// this edge is a rendered-size target, not a canvas preference.
+    ///
+    /// Growing the canvas *without* the tube is the lever that buys slenderness
+    /// back: the spine lengthens along the diagonal while the width stays put.
+    static let salpTextureSize = CGSize(width: 89, height: 89)
+
+    /// Inset of the chain's ends from the canvas corners, and the sideways pull
+    /// on the two halves of the S. The spine runs corner to corner because the
+    /// diagonal is the longest line a square has, and orientation is free —
+    /// the emitter tumbles the particle anyway.
+    ///
+    /// The bow is what eats the margin: control points sit outside the canvas by
+    /// design, and while the curve never reaches them it does swing toward them,
+    /// so tightening the inset alone does not buy room. These leave ~1.3pt.
+    static let salpChainInset: CGFloat = 11
+    static let salpChainBow: CGFloat = 12
+
+    /// Half-width of the tube. Sized so the two rows of nuclei sit *inside* it
+    /// with their own separation visible — under about 2.5 the rows overlap and
+    /// the double file turns back into the worm. It has been widened twice since
+    /// then, each time with `salpRowSeparation` and `salpNucleusRadius` moved to
+    /// match: the three are one proportion, and changing the tube alone either
+    /// swallows the rows or leaves them rattling around inside it. Separation
+    /// holds at ~0.63 of this and the nucleus radius at ~0.39.
+    ///
+    /// 8.33 lands a 15pt tube on screen at the 0.9 scale. Like the canvas edge,
+    /// it is a rendered-size target rather than a canvas number.
+    ///
+    /// Slenderness fell from 12:1 to about 5:1 across successive widenings —
+    /// the axis the *first* failed cut died on at 2.6:1 — and a later canvas
+    /// increase at a fixed width recovered it to ~6:1. Widening the tube costs
+    /// slenderness; growing the canvas returns it. If this is widened again,
+    /// check it still says chain rather than feather.
+    static let salpTubeHalfWidth: CGFloat = 8.33
+
+    /// Alpha the tube body is drawn at, against the nuclei's full opacity.
+    /// **The gap between the two is the effect.** A salp chain in open water is
+    /// close to invisible and the nuclei are what the eye picks up; drawn at one
+    /// flat opacity this becomes a plain slim tube.
+    static let salpTubeAlpha: CGFloat = 0.4
+
+    /// Zooid nuclei along the chain, and the radius of each.
+    static let salpNucleusCount: Int = 18
+    static let salpNucleusRadius: CGFloat = 3.27
+
+    /// How far nuclei sit either side of the spine — **the number that makes it
+    /// a double file.** Held at roughly 0.63 of the tube's half-width, which puts
+    /// the dots clear of each other while their outer edges just bulge the tube
+    /// wall, the way real zooids do. Drop it toward zero and the two rows merge
+    /// into one line, which is the mistake the second cut made.
+    static let salpRowSeparation: CGFloat = 5.25
 
     // MARK: Maple
 
@@ -433,8 +512,8 @@ public enum ParticleEmitterFactory {
         switch kind {
         case .bubbles:
             configureBubbles(emitter)
-        case .pollen:
-            configurePollen(emitter)
+        case .salpChain:
+            configureSalpChain(emitter)
         case .duckweed:
             configureDuckweed(emitter)
         case .marineSnow:
@@ -480,7 +559,7 @@ public enum ParticleEmitterFactory {
         e.particleAlpha = 0.6
         e.particleAlphaRange = 0.3
         e.particleAlphaSpeed = -0.4
-        e.particleScale = 0.5
+        e.particleScale = 0.9
         e.particleScaleRange = 0.3
         e.particleSpeed = 30
         e.particleSpeedRange = 15
@@ -491,25 +570,6 @@ public enum ParticleEmitterFactory {
         e.yAcceleration = 8           // Gentle rise above natural buoyancy.
     }
 
-    /// Pollen dots drifting on surface currents. Slow horizontal drift,
-    /// slight vertical sway, no blend (subtle, not glowy).
-    private static func configurePollen(_ e: SKEmitterNode) {
-        e.particleColor = UIColor(red: 0.95, green: 0.85, blue: 0.4, alpha: 1.0)
-        e.particleColorBlendFactor = 1.0
-        e.particleBlendMode = .alpha
-        e.particleAlpha = 0.5
-        e.particleAlphaRange = 0.2
-        e.particleAlphaSpeed = -0.15
-        e.particleScale = 0.3
-        e.particleScaleRange = 0.15
-        e.particleSpeed = 10
-        e.particleSpeedRange = 5
-        e.emissionAngle = 0           // Horizontal drift.
-        e.emissionAngleRange = .pi    // Allow any horizontal direction.
-        e.particleLifetime = 8.0
-        e.particleLifetimeRange = 3.0
-        e.yAcceleration = -2          // Very slow sink — pollen drifts down.
-    }
 
 
     /// Marine snow — falling organic detritus, the signature of the marine-snow
@@ -528,7 +588,7 @@ public enum ParticleEmitterFactory {
         e.particleAlpha = 0.55
         e.particleAlphaRange = 0.2
         e.particleAlphaSpeed = -0.04
-        e.particleScale = 0.3         // Bigger flakes...
+        e.particleScale = 0.9         // Bigger flakes...
         e.particleScaleRange = 0.22   // ...with a wide size spread so it reads as real snowfall.
         e.particleSpeed = 11
         e.particleSpeedRange = 6
@@ -558,7 +618,7 @@ public enum ParticleEmitterFactory {
         // hard-dot particle (~4 pt across) while the halo extends a couple
         // of points beyond. The glow texture is 32 pt vs the dot's 12 pt,
         // so a smaller scale here keeps the visible centre tight.
-        e.particleScale = 0.30
+        e.particleScale = 0.9
         e.particleScaleRange = 0.2
         e.particleScaleSpeed = 0.05   // Slight grow over lifetime.
         e.particleSpeed = 12
@@ -583,7 +643,7 @@ public enum ParticleEmitterFactory {
         e.particleAlpha = 0.55           // Softer than biolum's 0.8 — glints, not bright plankton.
         e.particleAlphaRange = 0.25
         e.particleAlphaSpeed = -0.15
-        e.particleScale = 0.22           // Smaller, tighter glints than the biolum halo.
+        e.particleScale = 0.9           // Smaller, tighter glints than the biolum halo.
         e.particleScaleRange = 0.15
         e.particleScaleSpeed = 0.02      // Barely grow over lifetime.
         e.particleSpeed = 7              // Slow, suspended shimmer.
@@ -601,8 +661,9 @@ public enum ParticleEmitterFactory {
     ///
     /// It replaced `.pollen` on `quiet-pond`, which rendered at 3.6pt on the
     /// shared dot: joint-smallest in the catalog and exactly the generic circle
-    /// the shaped kinds exist to get away from. `.pollen` itself stays, because
-    /// `sunset-reef` still wants gold motes in low light.
+    /// the shaped kinds exist to get away from. `.pollen` outlasted that change
+    /// on `sunset-reef` alone, and was removed when `.salpChain` took that
+    /// journey too.
     ///
     /// **It floats, so `yAcceleration` is zero.** Every other drifting kind
     /// sinks a little; this one is defined by not doing that, and a duckweed mat
@@ -623,8 +684,7 @@ public enum ParticleEmitterFactory {
         e.particleAlpha = 0.85           // Solid little leaves, not motes.
         e.particleAlphaRange = 0.12
         e.particleAlphaSpeed = -0.03
-        e.particleScale = 0.9            // ~29pt: a mat, eight times the old dot,
-                                         // and the largest silhouette in the catalog.
+        e.particleScale = 0.9            // ~29pt.
         e.particleScaleRange = 0.16
         e.particleSpeed = 5              // Barely moving. The pond is the point.
         e.particleSpeedRange = 2.5
@@ -636,6 +696,47 @@ public enum ParticleEmitterFactory {
         e.xAcceleration = -2             // Its own drift; the driver adds the current.
         e.particleRotationRange = 0.5    // ±14° of initial tilt...
         e.particleRotationSpeed = 0.05   // ...and a turn too slow to invert a root.
+    }
+
+    /// A chain of salps drifting through warm dusk water — the dusk member of the
+    /// reef trio, between the daytime `.baitfish` school and the night's
+    /// `.moonlight` glints.
+    ///
+    /// It replaced `.pollen`, which drew the shared dot and left the reef's one
+    /// premium dusk scene looking like the generic layer. Salps are the honest
+    /// answer to what actually drifts there: transparent, passive, and lit from a
+    /// low sun rather than glowing on their own.
+    ///
+    /// **Pale and near-white rather than gold.** The water here runs a warm
+    /// golden band, so a gold particle would vanish into it — the same trap
+    /// duckweed's colour had to dodge on green water. Glassy zooplankton reads
+    /// brighter than what it drifts through, which is both true and legible.
+    private static func configureSalpChain(_ e: SKEmitterNode) {
+        e.particleTexture = Self.salpChainTexture
+        e.particleColor = UIColor(red: 0.98, green: 0.95, blue: 0.87, alpha: 1.0)  // glassy cream.
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .alpha     // Transparent, not luminous.
+        // Multiplies the mask's own two opacities, so it sets both at once: the
+        // tube lands near 0.2 and the nuclei near 0.5. Raise it and the whole
+        // chain firms up; raise `salpTubeAlpha` instead to keep the nuclei where
+        // they are and bring only the body forward.
+        e.particleAlpha = 0.5            // Gelatinous — you see the water through it.
+        e.particleAlphaRange = 0.15
+        e.particleAlphaSpeed = -0.03
+        e.particleScale = 0.9
+        e.particleScaleRange = 0.2
+        e.particleSpeed = 6              // Passive drift; salps do not chase anything.
+        e.particleSpeedRange = 3
+        e.emissionAngle = .pi            // Sideways, with the current.
+        e.emissionAngleRange = .pi / 5
+        e.particleLifetime = 11.0        // Long: a chain crosses the frame slowly.
+        e.particleLifetimeRange = 3.0
+        e.yAcceleration = -1             // Near-neutral buoyancy, sinking barely.
+        e.xAcceleration = -2             // Its own drift; the driver adds the current.
+        // Free tumble, unlike duckweed. A chain has no correct way up — nothing
+        // hangs off it — so it is under none of the constraints the roots impose.
+        e.particleRotationRange = 2 * .pi
+        e.particleRotationSpeed = 0.12
     }
 
     // MARK: Satoyama kinds
@@ -670,7 +771,7 @@ public enum ParticleEmitterFactory {
             ],
             times: [0.0, 0.20, 0.45, 0.70, 1.0]
         )
-        e.particleScale = 0.26
+        e.particleScale = 0.9
         e.particleScaleRange = 0.10
         e.particleSpeed = 6              // Slow, wandering — they are not in a hurry.
         e.particleSpeedRange = 3
@@ -703,7 +804,7 @@ public enum ParticleEmitterFactory {
         e.particleAlpha = 0.78
         e.particleAlphaRange = 0.15
         e.particleAlphaSpeed = -0.03
-        e.particleScale = 0.5            // A clump, so larger than a single petal was.
+        e.particleScale = 0.9
         e.particleScaleRange = 0.18
         e.particleSpeed = 6              // An unhurried drift, not a fall.
         e.particleSpeedRange = 3
@@ -733,7 +834,7 @@ public enum ParticleEmitterFactory {
         e.particleAlpha = 0.75
         e.particleAlphaRange = 0.2
         e.particleAlphaSpeed = -0.05
-        e.particleScale = 0.55
+        e.particleScale = 0.9
         e.particleScaleRange = 0.20
         e.particleSpeed = 10
         e.particleSpeedRange = 5
@@ -774,7 +875,7 @@ public enum ParticleEmitterFactory {
         // Larger than the old dot had to be: a dendrite's branches are strokes,
         // and below roughly 12 pt on screen they stop resolving and the crystal
         // collapses back into the blob it replaced.
-        e.particleScale = 0.55
+        e.particleScale = 0.9
         e.particleScaleRange = 0.20      // Wide spread: near flakes big, far ones small.
         e.particleSpeed = 14             // The fastest fall in the catalog.
         e.particleSpeedRange = 9
@@ -814,7 +915,7 @@ public enum ParticleEmitterFactory {
         e.particleAlpha = 0.42           // Lower than the streak's: swirls overlap more.
         e.particleAlphaRange = 0.22
         e.particleAlphaSpeed = -0.25     // Thin out as they fall away.
-        e.particleScale = 0.62           // Bigger — a swirl has to show its curl.
+        e.particleScale = 0.9           // Bigger — a swirl has to show its curl.
         e.particleScaleRange = 0.28
         e.particleSpeed = 26
         e.particleSpeedRange = 14
@@ -860,8 +961,8 @@ public enum ParticleEmitterFactory {
         e.particleAlpha = 0.5            // Hazed by the water column — this sells distance.
         e.particleAlphaRange = 0.15
         e.particleAlphaSpeed = -0.05
-        e.particleScale = 0.9            // ~29pt. Was 0.26 (~8pt), sized to recede;
-        e.particleScaleRange = 0.10      // now sized to be seen. See the note above.
+        e.particleScale = 0.9            // ~29pt. Was 0.26 (~8pt), sized to recede.
+        e.particleScaleRange = 0.10
         e.particleSpeed = 16
         e.particleSpeedRange = 7
         e.emissionAngle = .pi            // Leftward, matching the texture's facing.
@@ -913,7 +1014,7 @@ public enum ParticleEmitterFactory {
         e.particleAlpha = 0.72
         e.particleAlphaRange = 0.18
         e.particleAlphaSpeed = -0.04
-        e.particleScale = 0.5
+        e.particleScale = 0.9
         e.particleScaleRange = 0.18
         e.particleSpeed = 11
         e.particleSpeedRange = 5
@@ -949,7 +1050,7 @@ public enum ParticleEmitterFactory {
         e.particleAlpha = 0.5
         e.particleAlphaRange = 0.2
         e.particleAlphaSpeed = -0.15
-        e.particleScale = 0.5
+        e.particleScale = 0.9
         e.particleScaleRange = 0.16
         e.particleSpeed = 24
         e.particleSpeedRange = 10
@@ -998,7 +1099,7 @@ public enum ParticleEmitterFactory {
             ],
             times: [0.0, 0.06, 0.42, 0.47, 0.55, 1.0]
         )
-        e.particleScale = 0.85           // The motif fills little of its canvas.
+        e.particleScale = 0.9           // The motif fills little of its canvas.
         e.particleScaleRange = 0.2
         e.particleSpeed = 3              // A crawl. Eyes hold position.
         e.particleSpeedRange = 1.5
@@ -1033,7 +1134,7 @@ public enum ParticleEmitterFactory {
         e.particleAlpha = 0.8
         e.particleAlphaRange = 0.15
         e.particleAlphaSpeed = -0.03
-        e.particleScale = 0.6            // A thin strap needs the size to resolve.
+        e.particleScale = 0.9            // A thin strap needs the size to resolve.
         e.particleScaleRange = 0.18
         e.particleSpeed = 6              // A slow sink on still night water.
         e.particleSpeedRange = 3
@@ -1260,6 +1361,93 @@ public enum ParticleEmitterFactory {
         )
         path.close()
         return path
+    }
+
+    // MARK: Salp chain
+
+    /// A long chain of salps: a barely-there translucent tube laid along a
+    /// diagonal S, carrying a staggered row of opaque zooid nuclei.
+    ///
+    /// **Two opacities in one mask.** The body is stroked at partial alpha and
+    /// the nuclei filled at full, so the runtime tint renders the tube as a faint
+    /// suggestion with the nuclei clearly on top — which is how the animal reads
+    /// underwater. Every other texture in the file is a flat silhouette; this is
+    /// the one that needs the gradient in alpha to say what it is.
+    ///
+    /// **The nuclei alternate either side of the spine**, which is what makes a
+    /// double file rather than a dashed centre line — the arrangement the animal
+    /// actually has, and the single most recognisable thing about it. They are
+    /// offset along the curve's *normal*, so the two rows stay parallel to the
+    /// chain as it bends instead of drifting across it.
+    private static let salpChainTexture: SKTexture = {
+        let size = ShapeMetrics.salpTextureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let inset = ShapeMetrics.salpChainInset
+            let bow = ShapeMetrics.salpChainBow
+            let start = CGPoint(x: inset, y: size.height - inset)
+            let end = CGPoint(x: size.width - inset, y: inset)
+            let rise = start.y - end.y
+            // Controls pulled to *opposite* sides, which is what makes an S
+            // rather than an arc.
+            let c1 = CGPoint(x: start.x - bow, y: start.y - rise * 0.35)
+            let c2 = CGPoint(x: end.x + bow, y: end.y + rise * 0.35)
+
+            let spine = UIBezierPath()
+            spine.move(to: start)
+            spine.addCurve(to: end, controlPoint1: c1, controlPoint2: c2)
+            spine.lineWidth = ShapeMetrics.salpTubeHalfWidth * 2
+            spine.lineCapStyle = .round
+            UIColor.white.withAlphaComponent(ShapeMetrics.salpTubeAlpha).setStroke()
+            spine.stroke()
+
+            UIColor.white.setFill()
+            let count = ShapeMetrics.salpNucleusCount
+            let radius = ShapeMetrics.salpNucleusRadius
+            for index in 0..<count {
+                let t = (CGFloat(index) + 0.5) / CGFloat(count)
+                let point = cubicPoint(t, start, c1, c2, end)
+                let tangent = cubicTangent(t, start, c1, c2, end)
+                let side: CGFloat = index.isMultiple(of: 2) ? 1 : -1
+                let offset = ShapeMetrics.salpRowSeparation * side
+                let centre = CGPoint(
+                    x: point.x - tangent.y * offset,
+                    y: point.y + tangent.x * offset
+                )
+                UIBezierPath(ovalIn: CGRect(
+                    x: centre.x - radius, y: centre.y - radius,
+                    width: radius * 2, height: radius * 2
+                )).fill()
+            }
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    /// Point on a cubic Bézier at `t`.
+    private static func cubicPoint(
+        _ t: CGFloat, _ p0: CGPoint, _ p1: CGPoint, _ p2: CGPoint, _ p3: CGPoint
+    ) -> CGPoint {
+        let u = 1 - t
+        let a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t
+        return CGPoint(
+            x: a * p0.x + b * p1.x + c * p2.x + d * p3.x,
+            y: a * p0.y + b * p1.y + c * p2.y + d * p3.y
+        )
+    }
+
+    /// Unit tangent to a cubic Bézier at `t`, used to offset each nucleus
+    /// perpendicular to the chain rather than along an arbitrary axis.
+    private static func cubicTangent(
+        _ t: CGFloat, _ p0: CGPoint, _ p1: CGPoint, _ p2: CGPoint, _ p3: CGPoint
+    ) -> CGPoint {
+        let u = 1 - t
+        let a = 3 * u * u, b = 6 * u * t, c = 3 * t * t
+        let dx = a * (p1.x - p0.x) + b * (p2.x - p1.x) + c * (p3.x - p2.x)
+        let dy = a * (p1.y - p0.y) + b * (p2.y - p1.y) + c * (p3.y - p2.y)
+        let length = max(sqrt(dx * dx + dy * dy), 0.0001)
+        return CGPoint(x: dx / length, y: dy / length)
     }
 
     // MARK: Whitewater

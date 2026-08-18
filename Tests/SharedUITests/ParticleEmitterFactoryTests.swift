@@ -149,7 +149,7 @@ struct ParticleEmitterFactoryTests {
         let dot = ParticleEmitterFactory.make(kind: .bubbles).particleTexture
         let shaped: [ParticleKind] = [
             .petals, .leaves, .snow, .whitewater, .baitfish,
-            .seedfall, .rainstrike, .eyeshine, .lilypetal, .duckweed,
+            .seedfall, .rainstrike, .eyeshine, .lilypetal, .duckweed, .salpChain,
         ]
         for kind in shaped {
             let texture = ParticleEmitterFactory.make(kind: kind).particleTexture
@@ -158,8 +158,8 @@ struct ParticleEmitterFactoryTests {
     }
 
     /// Amazon is the first theme where **no journey draws a round particle**.
-    /// Eight of the thirteen older kinds are circles — five on the shared dot,
-    /// three on the glow — and Satoyama only missed a clean sweep because
+    /// Five of the ten older kinds are circles — two on the shared dot, three on
+    /// the glow — and Satoyama only missed a clean sweep because
     /// `firefly-dusk` is a glow blob. Reverting any of these four to either
     /// shared texture would be invisible in a diff and would quietly undo that.
     @Test("no Amazon kind falls back to either shared round texture")
@@ -171,6 +171,35 @@ struct ParticleEmitterFactoryTests {
             #expect(texture !== dot, "\(kind) fell back to the shared dot")
             #expect(texture !== glow, "\(kind) fell back to the shared glow")
         }
+    }
+
+    // MARK: - Salp chain
+
+    /// Salps are gelatinous and transparent — you see the water through them,
+    /// which is most of what separates a drifting chain from a solid object. The
+    /// pairing with `.baitfish` is the point: both are animals drifting across a
+    /// reef, and alpha is what says one is glass and the other is fish.
+    @Test("salps are transparent rather than solid")
+    func salpsAreGelatinous() {
+        let salps = ParticleEmitterFactory.make(kind: .salpChain)
+        #expect(salps.particleAlpha <= 0.6, "gelatinous means you see through it")
+        #expect(salps.particleBlendMode == .alpha, "lit by the sun, not glowing on its own")
+    }
+
+    /// **The counterpart to duckweed's bounded rotation.** These are the two
+    /// merged-clump silhouettes in the catalog and they take opposite calls: a
+    /// duckweed frond hangs roots beneath it and must stay broadly upright, while
+    /// a salp chain has no correct way up and tumbles freely as it drifts.
+    ///
+    /// Asserting them together is deliberate — the failure worth catching is
+    /// someone copying one kind's rotation block into the other.
+    @Test("a salp chain tumbles freely where duckweed may not")
+    func salpsTumbleFreelyUnlikeDuckweed() {
+        let salps = ParticleEmitterFactory.make(kind: .salpChain)
+        let weed = ParticleEmitterFactory.make(kind: .duckweed)
+        #expect(salps.particleRotationRange >= 2 * .pi - 0.001, "a chain has no way up")
+        #expect(weed.particleRotationRange < salps.particleRotationRange,
+                "duckweed's roots have to keep hanging downward")
     }
 
     // MARK: - Duckweed
@@ -209,17 +238,29 @@ struct ParticleEmitterFactoryTests {
                 "precondition: the freely-tumbling kinds really do tumble further")
     }
 
-    /// It exists to stop `quiet-pond` drawing the shared dot, so the thing most
-    /// worth pinning is that it is meaningfully bigger than what it replaced —
-    /// `.pollen` renders at 3.6pt, joint-smallest in the catalog.
-    @Test("duckweed renders far larger than the dot it replaced")
-    func duckweedIsLargerThanPollen() {
+    /// It exists to stop `quiet-pond` drawing the shared dot, so what matters is
+    /// that it carries its own silhouette. That check is durable: it holds however
+    /// either kind is scaled.
+    ///
+    /// The size comparison under it is deliberately softer than the one it
+    /// replaced, which asserted duckweed rendered several times larger than the
+    /// dot. That held while the dot kinds sat at scale 0.3 and stopped holding
+    /// when every kind moved to a single scale — the two now differ only because
+    /// the dot is drawn on a 12pt canvas against everything else's 32pt. Keep it
+    /// as a tripwire on that canvas gap closing, not as a statement about design.
+    ///
+    /// Compares against `.bubbles` because it is the shared dot that survived:
+    /// `.pollen`, the kind duckweed actually displaced, went when `sunset-reef`
+    /// stopped being the last thing using it.
+    @Test("duckweed carries its own silhouette rather than the shared dot")
+    func duckweedIsNotTheSharedDot() {
         let weed = ParticleEmitterFactory.make(kind: .duckweed)
-        let pollen = ParticleEmitterFactory.make(kind: .pollen)
+        let dot = ParticleEmitterFactory.make(kind: .bubbles)
+        #expect(weed.particleTexture !== dot.particleTexture, "duckweed fell back to the dot")
         func rendered(_ e: SKEmitterNode) -> CGFloat {
             (e.particleTexture?.size().width ?? 0) * e.particleScale
         }
-        #expect(rendered(weed) > rendered(pollen) * 3, "\(rendered(weed))pt vs \(rendered(pollen))pt")
+        #expect(rendered(weed) > rendered(dot), "\(rendered(weed))pt vs \(rendered(dot))pt")
     }
 
     // MARK: - Amazon kinds

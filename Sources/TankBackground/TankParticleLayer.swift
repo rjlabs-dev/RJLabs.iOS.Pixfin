@@ -5,7 +5,7 @@ import SwiftUI
 
 /// The ambient particle layer of the reusable water background: a `SpriteView`
 /// over a minimal, **creature-less** `SKScene` that renders the journey's
-/// particle field (bubbles / pollen / marine snow / bioluminescence / …) and,
+/// particle field (bubbles / marine snow / bioluminescence / …) and,
 /// optionally, the procedural far-plane depth layer (the large soft "bubble"
 /// blobs that read behind the creature on the live tank).
 ///

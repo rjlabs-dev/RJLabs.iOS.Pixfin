@@ -149,8 +149,8 @@ extension BundledJourneyRepository {
                 // pond still enough to be called quiet actually looks like, and
                 // at ~16pt the fronds and their trailing roots are legible.
                 //
-                // `sunset-reef` keeps `.pollen`: gold motes adrift in low light
-                // are right there, and the two journeys share nothing else.
+                // `.pollen` survived this change on `sunset-reef` alone, and was
+                // removed when `.salpChain` took that journey as well.
                 particle: .duckweed
             ),
             isPremium: false,
@@ -188,7 +188,14 @@ extension BundledJourneyRepository {
             keyframes: Self.makeKeyframes(
                 gradientColorIDs: Self.tropicalReefStops,
                 hueRamp: { 18.0 + Double($0) * 4.0 },    // 18/22/26/30/34/38 — warm golden band, held clear of the green wrap
-                particle: .pollen,                       // gold motes adrift in low light, not bubbles
+                // A drifting chain of salps rather than gold motes. Pollen drew
+                // the plain shared dot, which left the reef's one premium dusk
+                // scene looking like the generic layer — and on paid content,
+                // which is the worst place in the app to look generic.
+                //
+                // Pale cream rather than gold, deliberately: the water here runs
+                // a warm golden band, and a gold particle disappears into it.
+                particle: .salpChain
             ),
             isPremium: true,
             displayNameKey: "Journey.SunsetReef.Name",
@@ -258,7 +265,7 @@ extension BundledJourneyRepository {
                 // Bioluminescent Drift (warm near-black + cyan glow).
                 gradientColorIDs: Self.marineSnowStops,
                 hueRamp: { Double($0) * -2.0 },          // 0/-2/-4/-6/-8/-10 — barely-there cool deepening
-                particle: .marineSnow,                   // cool-white detritus, a real downward snowfall
+                particle: .marineSnow                   // cool-white detritus, a real downward snowfall
             ),
             isPremium: true,
             displayNameKey: "Journey.MarineSnow.Name",
