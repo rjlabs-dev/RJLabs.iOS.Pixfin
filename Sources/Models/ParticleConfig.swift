@@ -108,6 +108,16 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
     /// surface currents.
     case pollen
 
+    /// A small mat of duckweed drifting across still water — flat floating
+    /// fronds, each trailing a single root, the signature of a pond calm enough
+    /// for it to sit undisturbed. Used by the `quiet-pond` journey.
+    ///
+    /// It took that journey over from `.pollen`, which drew the shared dot at
+    /// 3.6pt: joint-smallest in the catalog, and precisely the generic circle
+    /// the shaped kinds exist to move away from. `.pollen` stays for
+    /// `sunset-reef`, where gold motes in low light are the right answer.
+    case duckweed
+
     /// Yellow-green fireflies rising off a summer stream, blinking as they
     /// go. The **only kind that rises** — every other falls or hangs — and
     /// the only one whose alpha is driven by a keyframe sequence rather than

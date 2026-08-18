@@ -68,6 +68,64 @@ private enum ShapeMetrics {
         ( 5.5,  2.5,  1.70, 0.85),
     ]
 
+    // MARK: Duckweed
+
+    // The clump technique above, applied to a plant rather than a blossom.
+    // Duckweed grows in small groups of two to four fronds lying flat on still
+    // water, which is the same "settled, overlapping, one silhouette" problem
+    // the raft solved. What separates the two is below the waterline: a raft of
+    // petals has nothing hanging off it, and every duckweed frond trails a root.
+
+    /// Length of one frond along its long axis.
+    ///
+    /// Sized against the *frond*, not the clump. A first pass used four
+    /// smaller ones, which put each individual frond at roughly 4.5pt on
+    /// screen — barely above the 3.6pt dot this kind exists to replace, so the
+    /// mat read as a handful of dots sitting together. Three larger fronds say
+    /// the same thing about duckweed and survive being looked at.
+    static let duckweedFrondLength: CGFloat = 12
+
+    /// Half-width at the frond's widest point.
+    static let duckweedFrondHalfWidth: CGFloat = 4.6
+
+    /// Control-point pull at the stem end and at the outer end, as multiples of
+    /// the half-width. **The outer value has to stay the larger of the two**:
+    /// that is what makes the frond obovate — fatter at the far end, the way a
+    /// real *Lemna* frond is — instead of a plain ellipse. An ellipse at this
+    /// size is a dot with extra steps, which is the shape this kind exists to
+    /// get away from.
+    static let duckweedStemPull: CGFloat = 0.85
+    static let duckweedTipPull: CGFloat = 1.30
+
+    /// The clump: per-frond offset from the canvas centre, rotation and scale.
+    /// Placed above centre so the roots have canvas to hang into, and
+    /// hand-authored for the raft's reason — a mat of duckweed looks *settled*,
+    /// fronds resting against one another, not radiating from a point.
+    static let duckweedLayout: [(dx: CGFloat, dy: CGFloat, angle: CGFloat, scale: CGFloat)] = [
+        (-4.5, -4.0,  0.24, 1.00),
+        ( 4.0, -5.2, -0.30, 0.88),
+        ( 0.5,  1.5,  0.08, 0.94),
+    ]
+
+    /// How far a root hangs below its frond, measured from the frond's centre
+    /// — so it has to clear the frond's own half-length before any of it shows.
+    static let duckweedRootLength: CGFloat = 12
+
+    /// Sideways spread between neighbouring roots, so the four do not hang as
+    /// one bar.
+    static let duckweedRootSplay: CGFloat = 1.6
+
+    /// Root stroke width. **The number to watch**, and the lesson the snow
+    /// crystal already taught: a frond without its trailing root is an oval
+    /// blob, the roots are the whole reason this is not one, and a stroke that
+    /// downsamples away takes the shape's identity with it.
+    ///
+    /// Reckon it in *screen* points, not canvas points. At the scale this kind
+    /// renders the 32pt canvas comes out near 29pt, so the stroke survives almost
+    /// intact — but drop `particleScale` back toward the catalog's usual 0.5 and
+    /// it halves along with everything else, which is when it starts to vanish.
+    static let duckweedRootWidth: CGFloat = 1.5
+
     // MARK: Maple
 
     /// Number of lobes on the maple silhouette. Five is momiji (*Acer
@@ -377,6 +435,8 @@ public enum ParticleEmitterFactory {
             configureBubbles(emitter)
         case .pollen:
             configurePollen(emitter)
+        case .duckweed:
+            configureDuckweed(emitter)
         case .marineSnow:
             configureMarineSnow(emitter)
         case .bioluminescence:
@@ -535,6 +595,48 @@ public enum ParticleEmitterFactory {
         e.yAcceleration = -1             // The faintest settling drift.
     }
 
+
+    /// A mat of duckweed drifting across still water — the signature of a pond
+    /// quiet enough for it to sit undisturbed.
+    ///
+    /// It replaced `.pollen` on `quiet-pond`, which rendered at 3.6pt on the
+    /// shared dot: joint-smallest in the catalog and exactly the generic circle
+    /// the shaped kinds exist to get away from. `.pollen` itself stays, because
+    /// `sunset-reef` still wants gold motes in low light.
+    ///
+    /// **It floats, so `yAcceleration` is zero.** Every other drifting kind
+    /// sinks a little; this one is defined by not doing that, and a duckweed mat
+    /// that settles downward is just a leaf.
+    ///
+    /// **Rotation is bounded rather than free.** Petals and leaves tumble
+    /// because a petal has no correct way up, but a frond's roots hang beneath
+    /// it — so this gets a small spread of initial tilt and a turn slow enough
+    /// that a root never swings far from vertical over a whole lifetime.
+    private static func configureDuckweed(_ e: SKEmitterNode) {
+        e.particleTexture = Self.duckweedTexture
+        // Bright yellow-green. Pushed well toward yellow on purpose: Freshwater
+        // is cool green-blue water, and a botanically honest green would sink
+        // into it — the same reason `.pollen` reads here at all.
+        e.particleColor = UIColor(red: 0.71, green: 0.86, blue: 0.38, alpha: 1.0)
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .alpha
+        e.particleAlpha = 0.85           // Solid little leaves, not motes.
+        e.particleAlphaRange = 0.12
+        e.particleAlphaSpeed = -0.03
+        e.particleScale = 0.9            // ~29pt: a mat, eight times the old dot,
+                                         // and the largest silhouette in the catalog.
+        e.particleScaleRange = 0.16
+        e.particleSpeed = 5              // Barely moving. The pond is the point.
+        e.particleSpeedRange = 2.5
+        e.emissionAngle = .pi            // Sideways, with the current.
+        e.emissionAngleRange = .pi / 6   // Narrow: calm water fans very little.
+        e.particleLifetime = 11.0        // Long — a floating mat crosses slowly.
+        e.particleLifetimeRange = 3.0
+        e.yAcceleration = 0              // It floats. See above.
+        e.xAcceleration = -2             // Its own drift; the driver adds the current.
+        e.particleRotationRange = 0.5    // ±14° of initial tilt...
+        e.particleRotationSpeed = 0.05   // ...and a turn too slow to invert a root.
+    }
 
     // MARK: Satoyama kinds
 
@@ -1077,6 +1179,86 @@ public enum ParticleEmitterFactory {
         texture.filteringMode = .linear
         return texture
     }()
+
+    // MARK: Duckweed
+
+    /// A small mat of floating fronds, each trailing a single root.
+    ///
+    /// Roots are stroked **before** the fronds are filled, so the fronds cover
+    /// where each root joins and the two read as one plant rather than as a line
+    /// touching a leaf. Everything else in the catalog gets away with a single
+    /// fill; this is the one shape whose silhouette needs both operations.
+    private static let duckweedTexture: SKTexture = {
+        let size = ShapeMetrics.textureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+
+            let roots = UIBezierPath()
+            for (index, frond) in ShapeMetrics.duckweedLayout.enumerated() {
+                let anchor = CGPoint(x: centre.x + frond.dx, y: centre.y + frond.dy)
+                // Canvas y runs downward and `SKTexture(image:)` keeps that
+                // orientation, so +y here is down on screen — which is where a
+                // root has to hang. Same class of care as drawing the baitfish
+                // facing the way it swims.
+                let drop = ShapeMetrics.duckweedRootLength * frond.scale
+                let middle = CGFloat(ShapeMetrics.duckweedLayout.count - 1) / 2
+                let splay = ShapeMetrics.duckweedRootSplay * (CGFloat(index) - middle)
+                roots.move(to: anchor)
+                roots.addQuadCurve(
+                    to: CGPoint(x: anchor.x + splay, y: anchor.y + drop),
+                    controlPoint: CGPoint(x: anchor.x + splay * 0.35, y: anchor.y + drop * 0.55)
+                )
+            }
+            roots.lineWidth = ShapeMetrics.duckweedRootWidth
+            roots.lineCapStyle = .round
+            UIColor.white.setStroke()
+            roots.stroke()
+
+            let clump = UIBezierPath()
+            for frond in ShapeMetrics.duckweedLayout {
+                let path = duckweedFrondPath()
+                var transform = CGAffineTransform(
+                    translationX: centre.x + frond.dx,
+                    y: centre.y + frond.dy
+                )
+                transform = transform.rotated(by: frond.angle)
+                transform = transform.scaledBy(x: frond.scale, y: frond.scale)
+                path.apply(transform)
+                clump.append(path)
+            }
+            UIColor.white.setFill()
+            clump.fill()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    /// One frond, centred on the origin, long axis vertical. Obovate: the two
+    /// flanks pull wider toward the outer end than the stem end, which is the
+    /// only thing keeping it from being an ellipse.
+    private static func duckweedFrondPath() -> UIBezierPath {
+        let half = ShapeMetrics.duckweedFrondLength / 2
+        let width = ShapeMetrics.duckweedFrondHalfWidth
+        let stem = width * ShapeMetrics.duckweedStemPull
+        let tip = width * ShapeMetrics.duckweedTipPull
+
+        let path = UIBezierPath()
+        path.move(to: CGPoint(x: 0, y: -half))
+        path.addCurve(
+            to: CGPoint(x: 0, y: half),
+            controlPoint1: CGPoint(x: -stem, y: -half * 0.5),
+            controlPoint2: CGPoint(x: -tip, y: half * 0.75)
+        )
+        path.addCurve(
+            to: CGPoint(x: 0, y: -half),
+            controlPoint1: CGPoint(x: tip, y: half * 0.75),
+            controlPoint2: CGPoint(x: stem, y: -half * 0.5)
+        )
+        path.close()
+        return path
+    }
 
     // MARK: Whitewater
 

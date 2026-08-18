@@ -384,6 +384,7 @@ private struct JourneyCell: View {
         switch journey.keyframes.last?.particleConfig?.kind {
         case .bubbles:          return "bubbles.and.sparkles.fill"
         case .pollen:           return "leaf.fill"
+        case .duckweed:         return "leaf.circle.fill"
         case .bioluminescence:  return "sparkles"
         case .moonlight:        return "moon.stars.fill"
         case .marineSnow:       return "snowflake"

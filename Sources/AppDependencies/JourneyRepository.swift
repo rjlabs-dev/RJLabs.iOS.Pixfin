@@ -142,7 +142,16 @@ extension BundledJourneyRepository {
             keyframes: Self.makeKeyframes(
                 gradientColorIDs: Self.freshwaterStops,
                 hueRamp: { Double($0) * 4.0 - 12.0 },    // -12/-8/-4/0/4/8
-                particle: .pollen
+                // A mat of duckweed rather than pollen dots. Pollen drew the
+                // shared 12pt circle at scale 0.3 — 3.6pt, joint-smallest in the
+                // catalog — so the one free premium-feeling scene in the app was
+                // also the most generic-looking thing in it. Duckweed is what a
+                // pond still enough to be called quiet actually looks like, and
+                // at ~16pt the fronds and their trailing roots are legible.
+                //
+                // `sunset-reef` keeps `.pollen`: gold motes adrift in low light
+                // are right there, and the two journeys share nothing else.
+                particle: .duckweed
             ),
             isPremium: false,
             displayNameKey: "Journey.QuietPond.Name",

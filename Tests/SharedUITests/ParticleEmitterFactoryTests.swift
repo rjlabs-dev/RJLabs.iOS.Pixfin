@@ -100,7 +100,7 @@ struct ParticleEmitterFactoryTests {
     /// on day one. If a kind is added here, check `TankParticleDriver`.
     @Test("kinds with intrinsic horizontal drift actually declare it")
     func intrinsicDriftIsDeclared() {
-        for kind in [ParticleKind.petals, .leaves, .snow, .baitfish, .seedfall, .lilypetal] {
+        for kind in [ParticleKind.petals, .leaves, .snow, .baitfish, .seedfall, .lilypetal, .duckweed] {
             #expect(
                 ParticleEmitterFactory.make(kind: kind).xAcceleration != 0,
                 "\(kind) should declare its own horizontal drift"
@@ -142,7 +142,7 @@ struct ParticleEmitterFactoryTests {
         let dot = ParticleEmitterFactory.make(kind: .bubbles).particleTexture
         let shaped: [ParticleKind] = [
             .petals, .leaves, .snow, .whitewater, .baitfish,
-            .seedfall, .rainstrike, .eyeshine, .lilypetal,
+            .seedfall, .rainstrike, .eyeshine, .lilypetal, .duckweed,
         ]
         for kind in shaped {
             let texture = ParticleEmitterFactory.make(kind: kind).particleTexture
@@ -164,6 +164,55 @@ struct ParticleEmitterFactoryTests {
             #expect(texture !== dot, "\(kind) fell back to the shared dot")
             #expect(texture !== glow, "\(kind) fell back to the shared glow")
         }
+    }
+
+    // MARK: - Duckweed
+
+    /// **The only kind in the catalog that does not move vertically at all.**
+    /// Every other drifting layer sinks a little or rises; duckweed is defined
+    /// by floating, and a mat that settles downward is just a leaf. This is also
+    /// what separates it from `.petals`, the other clumped, sideways-rafting
+    /// kind, which carries a slight sink.
+    @Test("duckweed floats rather than sinking")
+    func duckweedFloats() {
+        let weed = ParticleEmitterFactory.make(kind: .duckweed)
+        let petals = ParticleEmitterFactory.make(kind: .petals)
+        #expect(weed.yAcceleration == 0, "duckweed floats; it must not sink")
+        #expect(petals.yAcceleration < 0, "precondition: the raft it resembles does sink")
+    }
+
+    /// Rotation is **bounded**, unlike every other drifting kind. Petals and
+    /// leaves tumble freely because neither has a correct way up, but a duckweed
+    /// frond trails a root beneath it — so a free spin would hang those roots
+    /// upward for half of every turn.
+    ///
+    /// The bound is the initial tilt plus whatever the slow turn accumulates
+    /// across the longest lifetime. Keeping that inside a quarter turn is what
+    /// makes a root still read as hanging.
+    @Test("duckweed tilts but never turns far enough to invert its roots")
+    func duckweedRotationStaysBounded() {
+        let weed = ParticleEmitterFactory.make(kind: .duckweed)
+        let longestLife = weed.particleLifetime + weed.particleLifetimeRange / 2
+        let worstCase = weed.particleRotationRange / 2 + abs(weed.particleRotationSpeed) * longestLife
+        #expect(weed.particleRotationRange > 0, "a mat of identical tilts reads as printed")
+        #expect(worstCase < .pi / 2, "a root swung \(worstCase) rad no longer hangs")
+
+        let petals = ParticleEmitterFactory.make(kind: .petals)
+        #expect(petals.particleRotationRange > weed.particleRotationRange,
+                "precondition: the freely-tumbling kinds really do tumble further")
+    }
+
+    /// It exists to stop `quiet-pond` drawing the shared dot, so the thing most
+    /// worth pinning is that it is meaningfully bigger than what it replaced —
+    /// `.pollen` renders at 3.6pt, joint-smallest in the catalog.
+    @Test("duckweed renders far larger than the dot it replaced")
+    func duckweedIsLargerThanPollen() {
+        let weed = ParticleEmitterFactory.make(kind: .duckweed)
+        let pollen = ParticleEmitterFactory.make(kind: .pollen)
+        func rendered(_ e: SKEmitterNode) -> CGFloat {
+            (e.particleTexture?.size().width ?? 0) * e.particleScale
+        }
+        #expect(rendered(weed) > rendered(pollen) * 3, "\(rendered(weed))pt vs \(rendered(pollen))pt")
     }
 
     // MARK: - Amazon kinds

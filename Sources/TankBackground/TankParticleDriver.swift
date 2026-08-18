@@ -75,8 +75,8 @@ final class TankParticleDriver {
     /// This used to be missing, and the effect was silent: the tick below
     /// assigned `xAcceleration` outright, so every kind that ships its own
     /// sideways carry — `.petals` (−3), `.leaves` (+3), `.snow` (+6),
-    /// `.baitfish` (−6), `.seedfall` (+2), `.lilypetal` (+2) — had it
-    /// overwritten on the first frame. At `stepsFraction` 0 the
+    /// `.baitfish` (−6), `.seedfall` (+2), `.lilypetal` (+2), `.duckweed` (−2) —
+    /// had it overwritten on the first frame. At `stepsFraction` 0 the
     /// replacement value is 0, so on day one those kinds fell in dead vertical
     /// lines, which is precisely the difference that is supposed to separate
     /// wind-blown `.snow` from the near-vertical `.marineSnow` column.
