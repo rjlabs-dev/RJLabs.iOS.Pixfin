@@ -855,11 +855,13 @@ public enum ParticleEmitterFactory {
         e.particleColor = UIColor(red: 0.82, green: 0.88, blue: 0.94, alpha: 1.0)  // silver, faint blue.
         e.particleColorBlendFactor = 1.0
         e.particleBlendMode = .alpha     // Opaque fish, not a glow.
+        // With the school this size, alpha is now carrying the distance read on
+        // its own — a fish that is both large and opaque is simply a near fish.
         e.particleAlpha = 0.5            // Hazed by the water column — this sells distance.
         e.particleAlphaRange = 0.15
         e.particleAlphaSpeed = -0.05
-        e.particleScale = 0.26
-        e.particleScaleRange = 0.10
+        e.particleScale = 0.9            // ~29pt. Was 0.26 (~8pt), sized to recede;
+        e.particleScaleRange = 0.10      // now sized to be seen. See the note above.
         e.particleSpeed = 16
         e.particleSpeedRange = 7
         e.emissionAngle = .pi            // Leftward, matching the texture's facing.

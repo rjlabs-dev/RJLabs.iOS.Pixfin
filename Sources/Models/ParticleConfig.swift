@@ -140,9 +140,10 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
     /// The first kind whose particles **animate individually** rather than just
     /// translating: each fish runs a looping tail-beat, and because particles
     /// are born at staggered times the school desynchronises on its own. Reads
-    /// as depth rather than as debris — the layer is deliberately faint and
-    /// small, so it sits behind the tank's own creature instead of competing
-    /// with it.
+    /// as depth rather than as debris. The layer is deliberately **faint**, which
+    /// is what sells the distance; it used to be deliberately small as well, and
+    /// is no longer — at the size it now renders the school reads as nearer
+    /// water, and only alpha holds it behind the tank's own creature.
     case baitfish
 
     /// Falling whitewater — aerated streaks tumbling down a cataract, the

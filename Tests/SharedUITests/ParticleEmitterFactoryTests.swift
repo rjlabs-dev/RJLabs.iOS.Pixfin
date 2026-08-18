@@ -81,15 +81,22 @@ struct ParticleEmitterFactoryTests {
         #expect(ParticleEmitterFactory.make(kind: .baitfish).yAcceleration == 0)
     }
 
-    /// Faint and small on purpose: the layer sits *behind* the tank's own
-    /// creature. A bright or large school competes with the thing the screen is
-    /// actually about.
-    @Test("baitfish stay faint and small enough to read as distance")
+    /// The school sits behind the tank's own creature, and **alpha is what puts
+    /// it there now**. It used to be size as well — the scale was 0.26, about
+    /// 8pt, against a creature that renders at 64–80pt — but the school was
+    /// deliberately enlarged, so the size half of that argument is gone and this
+    /// guards what is left.
+    ///
+    /// The remaining bound is a runaway check rather than a design statement: a
+    /// fish larger than the creature it swims behind is a bug in anyone's
+    /// reading. If the school ever stops reading as distant, alpha is the lever,
+    /// because it is now the only one still doing that job.
+    @Test("baitfish stay faint enough to read as distance")
     func baitfishRecede() {
         let emitter = ParticleEmitterFactory.make(kind: .baitfish)
         #expect(emitter.particleAlpha <= 0.6, "too opaque to read as distant")
-        #expect(emitter.particleScale <= 0.35, "too large to sit behind the creature")
         #expect(emitter.particleBlendMode == .alpha, "fish are opaque, not glows")
+        #expect(emitter.particleScale <= 1.0, "a fish bigger than its canvas is upscaled mush")
     }
 
     // MARK: - Direction invariants across the catalog
