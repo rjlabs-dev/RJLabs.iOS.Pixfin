@@ -150,7 +150,7 @@ struct ParticleEmitterFactoryTests {
         let shaped: [ParticleKind] = [
             .petals, .leaves, .snow, .whitewater, .baitfish,
             .seedfall, .rainstrike, .eyeshine, .lilypetal, .duckweed, .salpChain,
-            .combJelly,
+            .combJelly, .marineSnow,
         ]
         for kind in shaped {
             let texture = ParticleEmitterFactory.make(kind: kind).particleTexture
@@ -159,8 +159,8 @@ struct ParticleEmitterFactoryTests {
     }
 
     /// Amazon is the first theme where **no journey draws a round particle**.
-    /// Five of the ten older kinds are circles — two on the shared dot, three on
-    /// the glow — and Satoyama only missed a clean sweep because
+    /// Four of the ten older kinds are circles — `.bubbles` on the shared dot and
+    /// three on the glow — and Satoyama only missed a clean sweep because
     /// `firefly-dusk` is a glow blob. Reverting any of these four to either
     /// shared texture would be invisible in a diff and would quietly undo that.
     @Test("no Amazon kind falls back to either shared round texture")
@@ -172,6 +172,45 @@ struct ParticleEmitterFactoryTests {
             #expect(texture !== dot, "\(kind) fell back to the shared dot")
             #expect(texture !== glow, "\(kind) fell back to the shared glow")
         }
+    }
+
+    // MARK: - Marine snow
+
+    /// It is the catalog's only *irregular* silhouette, and irregular has to mean
+    /// coarse. Fine noise is exactly what downsampling removes, so a
+    /// high-frequency outline would arrive on screen as the circle this shape
+    /// exists to escape — the harmonics are checked here rather than the drawn
+    /// result, because frequency is the property that decides it.
+    @Test("the floc outline is coarsely irregular, not noisy")
+    func flocIsCoarselyIrregular() {
+        let harmonics = ShapeMetrics.flocHarmonics
+        #expect(!harmonics.isEmpty)
+        #expect(harmonics.allSatisfy { $0.frequency <= 6 }, "high frequencies downsample away")
+        let deviation = harmonics.reduce(0) { $0 + $1.amplitude }
+        #expect(deviation > 0.3, "too round to read as debris: \(deviation)")
+    }
+
+    /// One texture serves every particle, so an irregular shape without a random
+    /// starting rotation shows the same lumps facing the same way on every floc —
+    /// a printed motif rather than debris. This is the requirement that comes
+    /// with using a single asset for something meant to look varied.
+    @Test("flocs start at random rotations so one texture reads as many")
+    func flocsRotateRandomly() {
+        let snow = ParticleEmitterFactory.make(kind: .marineSnow)
+        #expect(snow.particleRotationRange >= 2 * .pi - 0.001, "identical lumps, identically aimed")
+    }
+
+    /// The near-vertical column is what separates this from Satoyama's `.snow`,
+    /// which is wind-driven. Reshaping the particle must not quietly turn one
+    /// into the other — a shared emitter profile is precisely the failure the
+    /// per-journey particle rule exists to prevent.
+    @Test("marine snow still falls as a column where snow blows sideways")
+    func marineSnowStaysAColumn() {
+        let marine = ParticleEmitterFactory.make(kind: .marineSnow)
+        let weather = ParticleEmitterFactory.make(kind: .snow)
+        #expect(marine.xAcceleration == 0, "detritus in still deep water has no wind")
+        #expect(weather.xAcceleration != 0, "precondition: weather snow is wind-driven")
+        #expect(marine.emissionAngleRange < weather.emissionAngleRange, "the column got wider")
     }
 
     // MARK: - Comb jelly

@@ -27,7 +27,11 @@ import UIKit
 /// they want tuning against the real on-screen size rather than against the
 /// texture. A magic number buried in a `CGPath` builder is not tunable in
 /// practice, which is the whole reason these are named.
-private enum ShapeMetrics {
+/// Not `private`, so tests can assert the decisions these encode — the harmonic
+/// frequencies that keep the marine-snow floc coarse, say, which are a design
+/// choice rather than a tuning value and are invisible in a rendered diff.
+/// `internal` keeps them inside `SharedUI`, which is as far as they should go.
+enum ShapeMetrics {
 
     /// Canvas edge for the two shaped textures. 32 pt matches `glowTexture`,
     /// comfortably above the sizes these actually render at, so the silhouettes
@@ -204,6 +208,65 @@ private enum ShapeMetrics {
     /// wall, the way real zooids do. Drop it toward zero and the two rows merge
     /// into one line, which is the mistake the second cut made.
     static let salpRowSeparation: CGFloat = 5.25
+
+    // MARK: Marine snow floc
+
+    // Marine snow is not snow. It is amorphous organic detritus — dead plankton,
+    // faecal pellets, mucus aggregates — drifting down out of the productive
+    // surface water, and under a camera it is ragged and asymmetric. It drew the
+    // shared 12pt circle, which is the one shape it definitively is not.
+    //
+    // **Every other silhouette in the catalog is clean geometry** — petal, leaf,
+    // crystal, swirl, fish, samara, coronet, spindle. This is the one subject
+    // that should be irregular, and it is the only irregular shape here.
+
+    /// Canvas edge, and small on purpose where the recent kinds went large.
+    ///
+    /// Coverage trades particle area against particle count, and this journey's
+    /// identity **is** the count — a continuous fall. Grown to the comb jelly's
+    /// size it would become a handful of drifting objects, which is a different
+    /// scene. Kept near the dot it replaces instead — a ragged floc fills far
+    /// less of its canvas than a circle does, so it bought a denser fall at the
+    /// same visual weight, and two size increases have since spent that back to
+    /// roughly break-even.
+    ///
+    /// The canvas only has to contain `flocRadius` and its harmonics with a
+    /// point or so to spare — it follows that radius rather than leading it.
+    static let flocTextureSize = CGSize(width: 19, height: 19)
+
+    /// Mean radius of the floc, before the harmonics deform it. **This is the
+    /// density dial, not just a size** — coverage trades area against count, so
+    /// growing it thins the fall.
+    ///
+    /// 6.0 is where the floc's ink matches the circle it replaced: the layer now
+    /// puts about as many particles on screen as it always did, having been 38%
+    /// denser at 5.0 and 10% at 5.6. **Everything past here is spent density**,
+    /// and a continuous fall is this journey's whole identity — so treat further
+    /// growth as a trade rather than as tuning.
+    static let flocRadius: CGFloat = 6.0
+
+    /// Harmonics deforming the outline: frequency, amplitude, phase. The radius
+    /// at any angle is `flocRadius × (1 + Σ aᵢ·cos(nᵢθ + φᵢ))`, sampled the way
+    /// the maple leaf samples its lobe function rather than hand-placing points.
+    ///
+    /// **Low frequencies only, and that is the whole design.** Irregularity here
+    /// has to be *coarse* — three or four broad lobes. Fine noise is exactly what
+    /// downsampling removes, so a high-frequency outline would arrive on screen
+    /// as the circle this kind exists to escape. These three put the widest
+    /// radius at 2.3x the narrowest, which no amount of smoothing rounds off.
+    ///
+    /// Phases are arbitrary but fixed: one texture serves every particle, so the
+    /// shape has to be reproducible. Variety comes from rotating it per particle,
+    /// which is why this kind gained a rotation range it never had.
+    static let flocHarmonics: [(frequency: Double, amplitude: Double, phase: Double)] = [
+        (2, 0.22, 0.7),
+        (3, 0.15, 2.1),
+        (5, 0.09, 4.3),
+    ]
+
+    /// Points sampled around the outline. Enough that three low harmonics render
+    /// smoothly; more would be sampling detail that is not in the function.
+    static let flocSampleCount: Int = 96
 
     // MARK: Comb jelly
 
@@ -701,6 +764,7 @@ public enum ParticleEmitterFactory {
     /// make it read that way, and are exactly why the Satoyama winter journey
     /// gets its own `.snow` rather than reusing this (see `configureSnow`).
     private static func configureMarineSnow(_ e: SKEmitterNode) {
+        e.particleTexture = Self.flocTexture
         e.particleColor = UIColor(red: 0.88, green: 0.92, blue: 1.0, alpha: 1.0)  // cool white, matches the slate palette.
         e.particleColorBlendFactor = 1.0
         e.particleBlendMode = .alpha
@@ -716,6 +780,12 @@ public enum ParticleEmitterFactory {
         e.particleLifetime = 11.0
         e.particleLifetimeRange = 4.0
         e.yAcceleration = -5          // A touch heavier sink than a suspended drift.
+        // One texture serves every particle, so without this the same lumps face
+        // the same way on every floc and the field reads as a printed motif
+        // rather than as debris. The slow turn is what real aggregates do as they
+        // sink; the random start is what makes the single shape look like many.
+        e.particleRotationRange = 2 * .pi
+        e.particleRotationSpeed = 0.06
     }
 
     /// Glowing motes — bioluminescent plankton. Cyan tint, additive blend
@@ -1624,6 +1694,41 @@ public enum ParticleEmitterFactory {
         let length = max(sqrt(dx * dx + dy * dy), 0.0001)
         return CGPoint(x: dx / length, y: dy / length)
     }
+
+    // MARK: Marine snow floc
+
+    /// A ragged aggregate, sampled from a polar radius function.
+    ///
+    /// The same technique as the maple leaf — walk the angle, evaluate a radius,
+    /// join the points — which keeps the shape in tunable numbers rather than in
+    /// hand-placed control points nobody can adjust later.
+    private static let flocTexture: SKTexture = {
+        let size = ShapeMetrics.flocTextureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            let count = ShapeMetrics.flocSampleCount
+            let path = UIBezierPath()
+            for index in 0..<count {
+                let theta = 2 * Double.pi * Double(index) / Double(count)
+                let deform = ShapeMetrics.flocHarmonics.reduce(0.0) { sum, h in
+                    sum + h.amplitude * cos(h.frequency * theta + h.phase)
+                }
+                let radius = ShapeMetrics.flocRadius * CGFloat(1 + deform)
+                let point = CGPoint(
+                    x: centre.x + radius * CGFloat(cos(theta)),
+                    y: centre.y + radius * CGFloat(sin(theta))
+                )
+                if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
+            }
+            path.close()
+            UIColor.white.setFill()
+            path.fill()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
 
     // MARK: Comb jelly
 
