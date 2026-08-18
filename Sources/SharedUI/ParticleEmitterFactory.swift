@@ -205,6 +205,91 @@ private enum ShapeMetrics {
     /// into one line, which is the mistake the second cut made.
     static let salpRowSeparation: CGFloat = 5.25
 
+    // MARK: Comb jelly
+
+    // A ctenophore: an ovoid gelatinous body carrying eight longitudinal rows of
+    // beating cilia. Four or five of those rows face the viewer at any angle, and
+    // they are the identity — an ovoid on its own is a blob, and the rows are
+    // what make it an animal.
+    //
+    // They read as *meridians*, like lines of longitude on an egg: each row runs
+    // pole to pole and bows out by however far around the body it sits, so the
+    // centre one is straight and the outermost hug the silhouette.
+
+    /// Body length pole to pole, and half-width at its widest.
+    ///
+    /// A **spindle**, not an egg: tapering to a point at both ends and widest
+    /// across the middle, at roughly 2.6:1. The first cut was an ovoid at 1.6:1
+    /// and read as a seed — the animal is far longer and finer than that, and the
+    /// length is what gives the comb rows room to be legible as rows.
+    ///
+    /// Capped by rotation rather than by the canvas edge, which is why this kind
+    /// has a canvas of its own. It tumbles, so what has to fit is the circle the
+    /// body sweeps, and that circle's radius is half the *length* — a tumbling
+    /// shape can only ever use the inscribed circle and wastes the corners
+    /// entirely. On the shared 32pt square that capped the body near 28pt however
+    /// much canvas sat unused in the corners.
+    ///
+    /// At 40 the blunt outline sweeps 20.8pt against the 23pt the 46pt canvas
+    /// affords. Note the caps push the sweep *past* half the length — the corner
+    /// of a blunt end sits further from centre than a point on the axis would —
+    /// so blunting the shape costs canvas as surely as lengthening it does.
+    static let combJellyLength: CGFloat = 40
+    static let combJellyHalfWidth: CGFloat = 8.0
+
+    /// Canvas edge. Larger than the shared 32pt square for the reason above, and
+    /// the second kind to need its own after `.salpChain` — but for the opposite
+    /// reason. A chain wants length along the diagonal; this wants room to spin.
+    static let combJellyTextureSize = CGSize(width: 46, height: 46)
+
+    /// Control-point pull either side of the waist, as multiples of the
+    /// half-width, and where along the body each sits.
+    ///
+    /// **The waist positions are what stop it being a leaf.** Pulled in toward
+    /// the middle they make a lens whose sides curve continuously from end to
+    /// end, which is a leaf however the ends are drawn. Pushed out toward the
+    /// poles — as here — the flanks run close to parallel through the middle
+    /// third and only turn near the caps, which is the animal's actual profile.
+    /// The upper being slightly fuller puts the widest point a shade above
+    /// centre, which it has and a symmetric capsule does not.
+    static let combJellyUpperPull: CGFloat = 1.22
+    static let combJellyLowerPull: CGFloat = 1.18
+    static let combJellyUpperWaist: CGFloat = 0.68
+    static let combJellyLowerWaist: CGFloat = 0.70
+
+    /// Half-width of the blunt cap at each end, as a fraction of the body's, and
+    /// how far the cap bows past the pole.
+    ///
+    /// **The other half of not being a leaf.** Without caps the two flanks meet
+    /// on the axis at a cusp, and a shape that comes to a point at both ends is
+    /// a leaf no matter what runs down the middle of it. The animal is blunt at
+    /// both ends — squarer at the mouth, a little narrower at the aboral end.
+    ///
+    /// **These went up twice, and the first attempt is the instructive one.**
+    /// Caps at a third of the body's width are a *rounded point*, not an end: the
+    /// silhouette still tapered all the way out and still read as a leaf. Over
+    /// half is what finally reads as an animal that stops.
+    static let combJellyTopCap: CGFloat = 0.58
+    static let combJellyBottomCap: CGFloat = 0.46
+    static let combJellyCapBulge: CGFloat = 1.5
+
+    /// Comb rows drawn, and how far around the body the outermost sits as a
+    /// fraction of the half-width. Five is what a viewer sees of the eight.
+    static let combJellyRowCount: Int = 5
+    static let combJellyRowSpread: CGFloat = 0.80
+
+    /// How far the rows stop short of each pole, as a fraction of length. Kept
+    /// small: in the animal they run very nearly the whole body, and pulling them
+    /// in leaves a blank cap at each end that reads as a seed husk.
+    static let combJellyRowInset: CGFloat = 0.07
+
+    /// Row stroke width, and the alpha the body is drawn at against the rows'
+    /// full opacity. **The gap between them is most of the effect** — the body is
+    /// a dim wash and the rows are what carries the colour, which is exactly how
+    /// the animal photographs.
+    static let combJellyRowWidth: CGFloat = 1.4
+    static let combJellyBodyAlpha: CGFloat = 0.30
+
     // MARK: Maple
 
     /// Number of lobes on the maple silhouette. Five is momiji (*Acer
@@ -512,6 +597,8 @@ public enum ParticleEmitterFactory {
         switch kind {
         case .bubbles:
             configureBubbles(emitter)
+        case .combJelly:
+            configureCombJelly(emitter)
         case .salpChain:
             configureSalpChain(emitter)
         case .duckweed:
@@ -545,6 +632,38 @@ public enum ParticleEmitterFactory {
         }
 
         return emitter
+    }
+
+    /// Extra tints a kind is drawn in, beyond the one its `configure` sets.
+    ///
+    /// **`particleColor` is a property of the emitter, not the particle**, so a
+    /// single emitter cannot give its particles different colours. The per-channel
+    /// `particleColorRedRange` family does vary colour per particle, but it varies
+    /// it *continuously* around one base — which yields a smear through every
+    /// intermediate mix, not a handful of distinct animals. A kind that wants
+    /// discrete colours therefore has to be drawn as several emitters, and this is
+    /// the list of them.
+    ///
+    /// Empty means "one emitter, coloured by `configure`", which is every kind but
+    /// one. The renderer splits the birth rate across whatever it gets back, so
+    /// adding a tint changes the mix on screen and not the density.
+    public static func tintVariants(for kind: ParticleKind) -> [UIColor] {
+        switch kind {
+        case .combJelly:
+            // Ctenophore comb rows refract light into colour, and which colour
+            // depends only on the angle you catch one at — so a field of them is
+            // genuinely several colours at once rather than one species in
+            // variations. Two of these are complementary to the journey's
+            // cyan-navy water and carry hardest; the violet is the quiet one that
+            // keeps the set from reading as decoration.
+            return [
+                UIColor(red: 0.88, green: 0.36, blue: 0.76, alpha: 1.0),  // magenta
+                UIColor(red: 0.97, green: 0.80, blue: 0.42, alpha: 1.0),  // amber
+                UIColor(red: 0.72, green: 0.62, blue: 0.98, alpha: 1.0),  // violet
+            ]
+        default:
+            return []
+        }
     }
 
     // MARK: - Per-kind configurations
@@ -737,6 +856,62 @@ public enum ParticleEmitterFactory {
         // hangs off it — so it is under none of the constraints the roots impose.
         e.particleRotationRange = 2 * .pi
         e.particleRotationSpeed = 0.12
+    }
+
+    /// A comb jelly rising through the twilight zone — the Deep Sea descent's
+    /// layer, replacing the plain `.bubbles` dot it drew before.
+    ///
+    /// **It rises, and that is the mechanic rather than decoration.** The scene
+    /// is a descent, and nothing on screen actually moves the creature: what
+    /// sells the sinking is a layer travelling upward past it. Flip
+    /// `yAcceleration` negative and the journey stops depicting the one thing it
+    /// is named for.
+    ///
+    /// A ctenophore was picked over the alternatives partly because its comb rows
+    /// refract light into colour, which is also why it is drawn in three tints —
+    /// see `tintVariants(for:)`. That refraction originally paired with the
+    /// journey's `.twilight` shafts; the shafts have since gone, and the colours
+    /// now carry the idea on their own.
+    private static func configureCombJelly(_ e: SKEmitterNode) {
+        e.particleTexture = Self.combJellyTexture
+        // The first of three tints. `tintVariants(for:)` lists all of them and the
+        // renderer draws one emitter per entry, overwriting this — so what is set
+        // here is the fallback for any caller that builds an emitter directly,
+        // such as a one-shot burst, rather than the colour the journey shows.
+        //
+        // Magenta leads because it is complementary to this journey's cyan-navy
+        // water and reads harder than anything else could. It also separates
+        // cleanly from the two siblings sharing its picker: `.bioluminescence` is
+        // cyan and `.marineSnow` a cool white, and all three drift over blue.
+        //
+        // One tint has to serve both opacities in the mask, so the body renders as
+        // a dim wash of the same magenta and the rows as the full-strength line.
+        // Over navy that dim wash reads violet, which is the photograph.
+        e.particleColor = UIColor(red: 0.88, green: 0.36, blue: 0.76, alpha: 1.0)
+        e.particleColorBlendFactor = 1.0
+        // Not additive, though it glows in every photograph of one. `.bioluminescence`
+        // owns the additive glow in this theme, and an additive comb jelly would be
+        // indistinguishable from it at a glance. Saturated magenta at high alpha on
+        // navy carries the same read without taking a sibling's signature.
+        e.particleBlendMode = .alpha
+        e.particleAlpha = 0.7
+        e.particleAlphaRange = 0.15
+        e.particleAlphaSpeed = -0.02
+        e.particleScale = 0.9
+        e.particleScaleRange = 0.2
+        e.particleSpeed = 5              // Barely swimming; the current carries it.
+        e.particleSpeedRange = 2.5
+        e.emissionAngle = .pi / 2        // Upward — see above.
+        e.emissionAngleRange = .pi / 6
+        e.particleLifetime = 9.0
+        e.particleLifetimeRange = 3.0
+        e.yAcceleration = 4              // Keeps rising, gently.
+        e.xAcceleration = 0              // No drift of its own; the driver adds the current.
+        // Free orientation but a lazy turn. The body is symmetric about its axis
+        // and the rows run along it, so unlike duckweed there is nothing that has
+        // to stay pointing anywhere.
+        e.particleRotationRange = 2 * .pi
+        e.particleRotationSpeed = 0.08
     }
 
     // MARK: Satoyama kinds
@@ -1448,6 +1623,101 @@ public enum ParticleEmitterFactory {
         let dy = a * (p1.y - p0.y) + b * (p2.y - p1.y) + c * (p3.y - p2.y)
         let length = max(sqrt(dx * dx + dy * dy), 0.0001)
         return CGPoint(x: dx / length, y: dy / length)
+    }
+
+    // MARK: Comb jelly
+
+    /// A ctenophore: a faint ovoid body with brighter comb rows running down it.
+    ///
+    /// Body first at partial alpha, rows stroked over it at full — the same
+    /// two-opacity mask the salp chain uses, because the animal has the same
+    /// problem. It is close to transparent, so a flat silhouette renders a
+    /// featureless blob and the structure that names it disappears.
+    private static let combJellyTexture: SKTexture = {
+        let size = ShapeMetrics.combJellyTextureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            let half = ShapeMetrics.combJellyLength / 2
+            let halfWidth = ShapeMetrics.combJellyHalfWidth
+
+            let body = combJellyBodyPath()
+            body.apply(CGAffineTransform(translationX: centre.x, y: centre.y))
+            UIColor.white.withAlphaComponent(ShapeMetrics.combJellyBodyAlpha).setFill()
+            body.fill()
+
+            // Meridians. Each row sits at some angle around the body's axis, and
+            // what the viewer sees is that angle projected sideways — so the
+            // row's bow is `sin(angle)`, straight down the middle at zero and
+            // hugging the silhouette at the edges.
+            let rows = UIBezierPath()
+            let inset = ShapeMetrics.combJellyLength * ShapeMetrics.combJellyRowInset
+            let count = ShapeMetrics.combJellyRowCount
+            for index in 0..<count {
+                let t = count == 1 ? 0.5 : CGFloat(index) / CGFloat(count - 1)
+                let around = (t - 0.5) * .pi          // −90°…+90° around the axis
+                let bow = sin(around) * halfWidth * ShapeMetrics.combJellyRowSpread
+                rows.move(to: CGPoint(x: centre.x, y: centre.y - half + inset))
+                rows.addQuadCurve(
+                    to: CGPoint(x: centre.x, y: centre.y + half - inset),
+                    controlPoint: CGPoint(x: centre.x + bow * 2, y: centre.y)
+                )
+            }
+            rows.lineWidth = ShapeMetrics.combJellyRowWidth
+            rows.lineCapStyle = .round
+            UIColor.white.setStroke()
+            rows.stroke()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    /// The body: centred on the origin, long axis vertical, blunt at both ends
+    /// and widest a shade above the waist.
+    ///
+    /// No cleft at the mouth end, though the animal has one. At the size this
+    /// renders it would be about 2pt, which reads as a nick in the outline rather
+    /// than as anatomy — and the kind tumbles, so it would appear at a different
+    /// angle on every particle. The comb rows carry the identity; the same call
+    /// the maple leaf made on serration.
+    private static func combJellyBodyPath() -> UIBezierPath {
+        let half = ShapeMetrics.combJellyLength / 2
+        let width = ShapeMetrics.combJellyHalfWidth
+        let upper = width * ShapeMetrics.combJellyUpperPull
+        let lower = width * ShapeMetrics.combJellyLowerPull
+
+        let topCap = width * ShapeMetrics.combJellyTopCap
+        let bottomCap = width * ShapeMetrics.combJellyBottomCap
+        let bulge = ShapeMetrics.combJellyCapBulge
+        let upperY = -half * ShapeMetrics.combJellyUpperWaist
+        let lowerY = half * ShapeMetrics.combJellyLowerWaist
+
+        // Four segments rather than two: a flank, a cap, the other flank, the
+        // other cap. The caps are the point — two flanks alone meet on the axis
+        // at a cusp, and a shape pointed at both ends is a leaf.
+        let path = UIBezierPath()
+        path.move(to: CGPoint(x: -topCap, y: -half))
+        path.addCurve(
+            to: CGPoint(x: -bottomCap, y: half),
+            controlPoint1: CGPoint(x: -upper, y: upperY),
+            controlPoint2: CGPoint(x: -lower, y: lowerY)
+        )
+        path.addQuadCurve(
+            to: CGPoint(x: bottomCap, y: half),
+            controlPoint: CGPoint(x: 0, y: half + bulge)
+        )
+        path.addCurve(
+            to: CGPoint(x: topCap, y: -half),
+            controlPoint1: CGPoint(x: lower, y: lowerY),
+            controlPoint2: CGPoint(x: upper, y: upperY)
+        )
+        path.addQuadCurve(
+            to: CGPoint(x: -topCap, y: -half),
+            controlPoint: CGPoint(x: 0, y: -half - bulge)
+        )
+        path.close()
+        return path
     }
 
     // MARK: Whitewater

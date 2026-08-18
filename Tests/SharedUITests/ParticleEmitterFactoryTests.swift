@@ -150,6 +150,7 @@ struct ParticleEmitterFactoryTests {
         let shaped: [ParticleKind] = [
             .petals, .leaves, .snow, .whitewater, .baitfish,
             .seedfall, .rainstrike, .eyeshine, .lilypetal, .duckweed, .salpChain,
+            .combJelly,
         ]
         for kind in shaped {
             let texture = ParticleEmitterFactory.make(kind: kind).particleTexture
@@ -171,6 +172,38 @@ struct ParticleEmitterFactoryTests {
             #expect(texture !== dot, "\(kind) fell back to the shared dot")
             #expect(texture !== glow, "\(kind) fell back to the shared glow")
         }
+    }
+
+    // MARK: - Comb jelly
+
+    /// **The journey's mechanic, not decoration.** `deep-sea-descent` depicts
+    /// sinking, and nothing on screen moves the creature — what sells the descent
+    /// is a layer travelling upward past it. Flip this sign and the scene stops
+    /// depicting the one thing it is named for.
+    ///
+    /// Checked against `.marineSnow`, the sibling it shares a picker with, which
+    /// falls: the two Deep Sea journeys read as opposite directions of travel and
+    /// that is most of what separates them.
+    @Test("comb jellies rise where marine snow falls")
+    func combJelliesRise() {
+        let jelly = ParticleEmitterFactory.make(kind: .combJelly)
+        let snow = ParticleEmitterFactory.make(kind: .marineSnow)
+        #expect(jelly.yAcceleration > 0, "the descent cue depends on this rising")
+        #expect(snow.yAcceleration < 0, "precondition: its sibling sinks")
+    }
+
+    /// Gelatinous and near-transparent, like the salp chain and for the same
+    /// reason — both are animals whose structure has to show through a body that
+    /// barely does. Neither is a glow: `.bioluminescence` owns that in this theme,
+    /// and an additive comb jelly would be indistinguishable from it.
+    @Test("comb jellies are transparent bodies rather than glows")
+    func combJelliesAreGelatinous() {
+        let jelly = ParticleEmitterFactory.make(kind: .combJelly)
+        // The bound is loose because most of the transparency now lives in the
+        // mask rather than here: the body is drawn at a fraction of the rows'
+        // opacity, and this multiplies both.
+        #expect(jelly.particleAlpha <= 0.8, "a solid ctenophore is a blob")
+        #expect(jelly.particleBlendMode == .alpha, "not a glow — biolum owns that here")
     }
 
     // MARK: - Salp chain

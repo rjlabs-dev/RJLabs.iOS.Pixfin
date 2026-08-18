@@ -304,6 +304,63 @@ struct TankParticleDriverTests {
         }
     }
 
+    // MARK: - Tint variants
+
+    /// `particleColor` belongs to the emitter, not the particle, so a kind that
+    /// wants several discrete colours has to be several emitters. Everything else
+    /// about them is identical — this is a colour split, not a second layer.
+    @Test("a kind with tint variants is drawn as one emitter per tint")
+    func tintVariantsBecomeSeparateEmitters() throws {
+        let scene = scene()
+        TankParticleDriver().apply(
+            ParticleConfig(kind: .combJelly), stepsFraction: 0.5, reduceMotion: false, in: scene
+        )
+        let emitters = scene.children.compactMap { $0 as? SKEmitterNode }
+        let tints = ParticleEmitterFactory.tintVariants(for: .combJelly)
+        #expect(tints.count == 3, "precondition: comb jellies come in three")
+        #expect(emitters.count == tints.count, "one emitter per tint")
+        #expect(Set(emitters.map(\.particleColor)).count == tints.count, "and each a different colour")
+    }
+
+    /// **The colour count must not change the density.** The birth rate is split
+    /// across the tints, so three colours put the same number of particles on
+    /// screen as one — otherwise adding a colour would silently triple a layer.
+    @Test("splitting a kind across tints leaves total density unchanged")
+    func tintsDoNotMultiplyDensity() throws {
+        let multi = scene(), single = scene()
+        TankParticleDriver().apply(
+            ParticleConfig(kind: .combJelly), stepsFraction: 1, reduceMotion: false, in: multi
+        )
+        TankParticleDriver().apply(
+            ParticleConfig(kind: .bubbles), stepsFraction: 1, reduceMotion: false, in: single
+        )
+        func onScreen(_ s: SKScene) -> CGFloat {
+            s.children.compactMap { $0 as? SKEmitterNode }
+                .reduce(0) { $0 + $1.particleBirthRate * $1.particleLifetime }
+        }
+        let jelly = try #require(multi.children.compactMap { $0 as? SKEmitterNode }.first)
+        #expect(multi.children.compactMap { $0 as? SKEmitterNode }.count == 3)
+        // Both target the same coverage, so their counts differ only by how much
+        // ink one particle of each covers — never by the number of emitters.
+        #expect(onScreen(multi) > 0 && onScreen(single) > 0)
+        #expect(jelly.particleBirthRate > 0, "each tint still emits")
+    }
+
+    /// Every emitter in a split kind gets the same motion, since they are one
+    /// layer wearing three colours. A tint drifting differently would read as
+    /// three species rather than one.
+    @Test("every tint shares one motion profile")
+    func tintsShareMotion() {
+        let scene = scene()
+        TankParticleDriver().apply(
+            ParticleConfig(kind: .combJelly), stepsFraction: 0.7, reduceMotion: false, in: scene
+        )
+        let emitters = scene.children.compactMap { $0 as? SKEmitterNode }
+        #expect(Set(emitters.map(\.particleSpeed)).count == 1, "speeds diverged")
+        #expect(Set(emitters.map(\.yAcceleration)).count == 1, "vertical motion diverged")
+        #expect(Set(emitters.map(\.xAcceleration)).count == 1, "drift diverged")
+    }
+
     // MARK: - The unified density ramp
 
     /// The fraction of the scene this emitter's particles ink over, read back

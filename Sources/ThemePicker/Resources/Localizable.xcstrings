@@ -248,55 +248,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinke durch die Dämmerzone hinab in die Tiefe."
+            "value": "Sinke durch die Dämmerzone, während Rippenquallen aufsteigen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sink past the twilight zone into the deep."
+            "value": "Sink past the twilight zone as comb jellies rise."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desciende más allá de la zona crepuscular, hacia las profundidades."
+            "value": "Desciende por la zona crepuscular mientras suben las medusas peine."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descendez au-delà de la zone crépusculaire, vers les profondeurs."
+            "value": "Descendez la zone crépusculaire tandis que montent les cténophores."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scendi oltre la zona crepuscolare, verso le profondità."
+            "value": "Scendi oltre la zona crepuscolare mentre salgono i ctenofori."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "薄明帯を抜けて、深海へ沈んでいきます。"
+            "value": "クシクラゲが昇るなか、薄明帯を抜けて沈んでいきます。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desça além da zona crepuscular rumo às profundezas."
+            "value": "Desça pela zona crepuscular enquanto os ctenóforos sobem."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "穿过弱光层，沉入深海。"
+            "value": "穿过弱光层向下沉去，栉水母从身旁升起。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "穿過弱光層，沉入深海。"
+            "value": "穿過弱光層向下沉去，櫛水母從身旁升起。"
           }
         }
       }
@@ -1448,55 +1448,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stilles Wasser mit treibenden Pollen und tanzenden Lichtflecken."
+            "value": "Wasserlinsen treiben auf spiegelglattem Wasser."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calm waters with drifting pollen and dappled light."
+            "value": "Duckweed drifts on water too still to ripple."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aguas tranquilas con polen a la deriva y luz tamizada."
+            "value": "Las lentejas de agua flotan sobre un agua sin ondas."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Des eaux calmes, du pollen à la dérive et une lumière tamisée."
+            "value": "Les lentilles d’eau dérivent sur une eau sans une ride."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acque calme, polline alla deriva e luce screziata."
+            "value": "Le lenticchie d’acqua galleggiano su un’acqua immobile."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "花粉が舞い、木もれ日がゆれる静かな水辺。"
+            "value": "ウキクサが、さざ波ひとつない水面に浮かびます。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Águas calmas com pólen à deriva e luz filtrada."
+            "value": "Lentilhas-d’água boiam sobre uma água parada."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "平静的水面，飘浮的花粉与斑驳的光影。"
+            "value": "浮萍漂在水面上，静得不起一丝波纹。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "平靜的水面，飄浮的花粉與斑駁的光影。"
+            "value": "浮萍漂在水面上，靜得不起一絲波紋。"
           }
         }
       }
@@ -1808,55 +1808,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warmes Licht über dem Riff zur goldenen Stunde."
+            "value": "Salpenketten treiben im goldenen Licht über das Riff."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warm light over the reef at golden hour."
+            "value": "Salp chains drift over the reef at golden hour."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Luz cálida sobre el arrecife a la hora dorada."
+            "value": "Cadenas de salpas flotan sobre el arrecife a la hora dorada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une lumière chaude sur le récif à l’heure dorée."
+            "value": "Des chaînes de salpes dérivent sur le récif à l’heure dorée."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Luce calda sulla barriera nell’ora dorata."
+            "value": "Catene di salpe scivolano sulla barriera corallina nell’ora dorata."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "黄金色の光に包まれたサンゴ礁。"
+            "value": "黄金色の光の中、サルパの連なりがサンゴ礁を漂います。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Luz quente sobre o recife na hora dourada."
+            "value": "Cadeias de salpas flutuam sobre o recife na hora dourada."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "黄昏时分，暖光洒满珊瑚礁。"
+            "value": "金色暮光中，樽海鞘的长链漂过珊瑚礁。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "黃昏時分，暖光灑滿珊瑚礁。"
+            "value": "金色暮光中，樽海鞘的長鏈漂過珊瑚礁。"
           }
         }
       }
@@ -1928,55 +1928,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zieh durchs Riff, während Blasen hinter dir hertanzen."
+            "value": "Gleite über das Riff, während ein silbriger Schwarm vorbeizieht."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cruise the reef as bubbles trail in your wake."
+            "value": "Cruise the reef as a silver school drifts past."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Surca el arrecife dejando una estela de burbujas."
+            "value": "Recorre el arrecife mientras pasa un banco plateado."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Filez le long du récif en laissant un sillage de bulles."
+            "value": "Parcourez le récif tandis qu’un banc argenté passe au loin."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Costeggia la barriera corallina lasciandoti dietro una scia di bolle."
+            "value": "Percorri la barriera corallina mentre passa un banco argentato."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "泡を引きながら、サンゴ礁を泳ぎ抜けます。"
+            "value": "銀色の魚群がよぎるなか、サンゴ礁を泳ぎます。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deslize pelo recife deixando um rastro de bolhas."
+            "value": "Percorra o recife enquanto um cardume prateado passa."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "巡游珊瑚礁，身后拖着一串气泡。"
+            "value": "在珊瑚礁间巡游，银色鱼群自远处掠过。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "巡游珊瑚礁，身後拖著一串氣泡。"
+            "value": "在珊瑚礁間巡遊，銀色魚群自遠處掠過。"
           }
         }
       }

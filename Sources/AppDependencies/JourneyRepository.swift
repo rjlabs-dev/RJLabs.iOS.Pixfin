@@ -230,13 +230,27 @@ extension BundledJourneyRepository {
             keyframes: Self.makeKeyframes(
                 // Dedicated twilight-zone palette — a cyan-blue column, lit
                 // enough up top that a dark creature (e.g. gulper eel) still
-                // reads, deepening to navy — plus downwelling `.twilight` light
-                // shafts. Distinct from Bioluminescent Drift (warm near-black +
-                // cyan glow) and Marine Snow (cold slate + falling snow).
+                // reads, deepening to navy. Distinct from Bioluminescent Drift
+                // (warm near-black + cyan glow) and Marine Snow (cold slate +
+                // falling snow).
+                //
+                // **No light rays.** It carried `.twilight` shafts for a long
+                // time — they were called the scene's signature — and they are
+                // gone: the descent is sold by the creatures rising past you and
+                // by the gradient deepening, neither of which needs a lit ceiling
+                // over them. Deep Sea now has no ray journey at all, which is the
+                // right shape for a theme about being far under the light.
                 gradientColorIDs: Self.deepSeaDescentStops,
                 hueRamp: { Double($0) * -2.0 },          // 0/-2/-4/-6/-8/-10 — a gentle cool deepening as you sink
-                particle: .bubbles,                      // sparse, slow rising bubbles — the "sinking past them" cue, under the shafts
-                lightRays: .twilight
+                // A comb jelly rising past you rather than a bubble doing it.
+                // The upward travel is the mechanic: nothing moves the creature
+                // during a descent, so the layer has to.
+                //
+                // With the shafts gone the jellies are the only thing in the
+                // scene besides the gradient, which is why they are worth the
+                // three tints — a single colour drifting through empty navy is a
+                // thinner scene than this one wants to be.
+                particle: .combJelly
             ),
             isPremium: true,
             displayNameKey: "Journey.DeepSeaDescent.Name",

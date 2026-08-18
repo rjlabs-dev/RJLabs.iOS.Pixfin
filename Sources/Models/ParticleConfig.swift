@@ -104,6 +104,21 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
     /// bioluminescent drift. Used by the `moonlit-reef` journey.
     case moonlight
 
+    /// A comb jelly rising through the twilight zone — an ovoid gelatinous body
+    /// carrying longitudinal rows of beating cilia. Used by the `deep-sea-descent`
+    /// journey.
+    ///
+    /// **The rows are the animal.** An ovoid on its own is a blob; the meridian
+    /// comb rows running pole to pole are what name it, and they are why this
+    /// reads at all against a near-transparent body.
+    ///
+    /// It rises, which is the journey's mechanic rather than decoration: nothing
+    /// moves the creature during a descent, so a layer travelling upward past it
+    /// is what sells the sinking. It replaced `.bubbles` there, which did the
+    /// same job with the plain shared dot — `.bubbles` stays, since
+    /// `freshwater-drift` still draws it.
+    case combJelly
+
     /// A chain of linked salps drifting through warm dusk water — barrel-shaped
     /// gelatinous zooplankton, transparent, lit by a low sun rather than glowing
     /// on their own. Used by the `sunset-reef` journey.

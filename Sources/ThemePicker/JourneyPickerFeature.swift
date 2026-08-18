@@ -413,6 +413,7 @@ enum JourneyParticleSymbol {
     static func name(for kind: ParticleKind?) -> String {
         switch kind {
         case .bubbles:          return "bubbles.and.sparkles.fill"
+        case .combJelly:        return "rainbow"
         case .salpChain:        return "sunset.fill"
         case .duckweed:         return "leaf.circle.fill"
         case .bioluminescence:  return "sparkles"

@@ -30,7 +30,13 @@ import SpriteKit
 @MainActor
 final class TankParticleDriver {
 
-    private var particleEmitter: SKEmitterNode?
+    /// One entry per tint the kind is drawn in — almost always a single emitter.
+    ///
+    /// A kind wanting several discrete colours has to be several emitters, since
+    /// `particleColor` belongs to the emitter rather than the particle. The tick
+    /// treats them as one layer: identical motion, and the birth rate split
+    /// between them so the colour count never changes the density.
+    private var particleEmitters: [SKEmitterNode] = []
     private var lastParticleKind: ParticleKind?
 
     /// The kind's authored motion profile, captured from
@@ -165,14 +171,24 @@ final class TankParticleDriver {
         in scene: SKScene
     ) {
         guard let config else {
-            particleEmitter?.removeFromParent()
-            particleEmitter = nil
+            particleEmitters.forEach { $0.removeFromParent() }
+            particleEmitters = []
             lastParticleKind = nil
             return
         }
-        if particleEmitter == nil || lastParticleKind != config.kind {
-            particleEmitter?.removeFromParent()
-            let emitter = ParticleEmitterFactory.make(kind: config.kind)
+        if particleEmitters.isEmpty || lastParticleKind != config.kind {
+            particleEmitters.forEach { $0.removeFromParent() }
+            // One emitter per tint, or a single one when the kind names none.
+            // They are identical apart from `particleColor`, so the motion profile
+            // is captured from the first and applied to all.
+            let tints = ParticleEmitterFactory.tintVariants(for: config.kind)
+            particleEmitters = (0..<max(1, tints.count)).map { index in
+                let emitter = ParticleEmitterFactory.make(kind: config.kind)
+                if index < tints.count { emitter.particleColor = tints[index] }
+                scene.addChild(emitter)
+                return emitter
+            }
+            let emitter = particleEmitters[0]
             particleBaseSpeed = emitter.particleSpeed         // capture the per-kind
             particleBaseXAcceleration = emitter.xAcceleration  // motion profile once,
             particleBaseYAcceleration = emitter.yAcceleration  // before the tick below
@@ -185,8 +201,6 @@ final class TankParticleDriver {
                 particleBaseInkArea = Self.inkArea(of: emitter)
                 Self.inkAreaCache[config.kind] = particleBaseInkArea
             }
-            scene.addChild(emitter)
-            particleEmitter = emitter
             lastParticleKind = config.kind
         }
         // Fill the tank edge-to-edge: spawn the ambient field across the whole
@@ -196,7 +210,8 @@ final class TankParticleDriver {
         // on both axes. Recomputed each tick because the scene resizes to its
         // SpriteView bounds — much wider on iPad, where the centred 320pt box
         // only reached the middle third.
-        particleEmitter?.particlePositionRange = CGVector(dx: scene.size.width, dy: scene.size.height)
+        let positionRange = CGVector(dx: scene.size.width, dy: scene.size.height)
+        particleEmitters.forEach { $0.particlePositionRange = positionRange }
         // Birth rate ramps from 0 to ~120/sec across the 0...1 intensity range —
         // visible enough to read "more bubbles at later segments" without
         // flooding the scene. Under Reduce Motion the intensity is clamped so a
@@ -226,7 +241,11 @@ final class TankParticleDriver {
         let sceneArea = min(scene.size.width * scene.size.height,
                             referenceArea * Self.particleMaxAreaFactor)
         let onScreen = coverage * sceneArea / max(particleBaseInkArea, 0.0001)
-        particleEmitter?.particleBirthRate = onScreen / max(particleBaseMeanLifetime, 0.0001)
+        // Split between the tints, so a kind drawn in three colours puts the same
+        // number of particles on screen as one drawn in a single colour.
+        let birthRate = onScreen / max(particleBaseMeanLifetime, 0.0001)
+            / CGFloat(max(1, particleEmitters.count))
+        particleEmitters.forEach { $0.particleBirthRate = birthRate }
         // Parallax: a leftward current that strengthens with steps, so the
         // particle field flows past a stationary creature → reads as the
         // creature travelling rightward.
@@ -280,10 +299,12 @@ final class TankParticleDriver {
             * CGFloat(max(0, config.speed))
         let scale = authoredPeak > 0 ? target / authoredPeak : 0
 
-        particleEmitter?.particleSpeed = particleBaseSpeed * scale
-        particleEmitter?.particleSpeedRange = particleBaseSpeed * scale * Self.speedVarianceFraction
-        particleEmitter?.xAcceleration = flow * scale
-        particleEmitter?.yAcceleration = particleBaseYAcceleration * scale
+        for emitter in particleEmitters {
+            emitter.particleSpeed = particleBaseSpeed * scale
+            emitter.particleSpeedRange = particleBaseSpeed * scale * Self.speedVarianceFraction
+            emitter.xAcceleration = flow * scale
+            emitter.yAcceleration = particleBaseYAcceleration * scale
+        }
     }
 
     // MARK: - Ink area

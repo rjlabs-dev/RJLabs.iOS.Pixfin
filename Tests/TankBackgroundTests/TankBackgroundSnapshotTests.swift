@@ -205,7 +205,11 @@ struct TankBackgroundSnapshotTests {
         static func backdrop(for style: LightRays) -> GradientVariant {
             switch style {
             case .moonlight: return .moonlitReef
-            case .twilight:  return .deepSeaDescent
+            // `.twilight` moved here when `deep-sea-descent` dropped its rays.
+            // `maple-fall` is now the plainest journey that ships them, and the
+            // persimmon gradient is a fairer test of a cool shaft than the navy
+            // it used to be drawn over.
+            case .twilight:  return .mapleFall
             case .canopy:    return .floodedForest
             }
         }
