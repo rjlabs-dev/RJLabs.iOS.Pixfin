@@ -381,9 +381,39 @@ private struct JourneyCell: View {
     /// has it, so Amazon's petal takes the circled variant. The two are petals
     /// in different themes and never share a picker.
     private var symbolName: String {
-        switch journey.keyframes.last?.particleConfig?.kind {
+        JourneyParticleSymbol.name(for: journey.keyframes.last?.particleConfig?.kind)
+    }
+}
+
+/// Particle-kind → SF Symbol for the journey card's hint icon.
+///
+/// Lifted out of the cell and left non-private **so it can be tested**. A name
+/// that is not a real SF Symbol renders as nothing at all: no crash, no warning,
+/// just a blank square on the card. `sunset-reef` shipped exactly that with a
+/// guessed `chain.fill`, which does not exist. `JourneyPickerSymbolTests` now
+/// resolves every case, so the next guess fails a test instead of a screen.
+///
+/// Symbols are kept distinct from their nearest neighbour rather than merely
+/// apt, and *neighbour* means within one picker, which only ever shows a single
+/// theme's journeys.
+///
+/// **Keyed by particle kind, but a kind that belongs to one scene may take that
+/// scene's icon rather than a description of itself.** `.moonlight` set the
+/// precedent with `moon.stars.fill` — the night, not a glint — and `.salpChain`
+/// follows it with `sunset.fill`. The card is selling a scene, and an icon that
+/// names the drifting animal tells the user nothing they were choosing between.
+/// It also completes the reef trio as a time of day: fish, sunset, moon.
+///
+/// The cost is worth stating: if a second journey ever adopts one of these
+/// kinds, the icon inherits a scene it does not belong to. Both are currently
+/// single-journey kinds and were built for those journeys, so the trade is only
+/// live for whoever reuses one.
+enum JourneyParticleSymbol {
+
+    static func name(for kind: ParticleKind?) -> String {
+        switch kind {
         case .bubbles:          return "bubbles.and.sparkles.fill"
-        case .salpChain:        return "chain.fill"
+        case .salpChain:        return "sunset.fill"
         case .duckweed:         return "leaf.circle.fill"
         case .bioluminescence:  return "sparkles"
         case .moonlight:        return "moon.stars.fill"
