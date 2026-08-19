@@ -72,7 +72,16 @@ final class TankParticleDriver {
     /// bounding box overstates its ink several times over. Sizing the layer off
     /// the box would have handed the sparsest, most deliberate scene in the
     /// catalog the smallest particle count in it.
-    private var particleBaseInkArea: CGFloat = 1
+    /// Ink at **unit** scale — mean alpha times footprint, with no
+    /// `particleScale` folded in. A falling band rescales its texture every tick
+    /// to match the fall, so the scale has to be applied live rather than baked
+    /// into the cached measurement.
+    private var particleBaseInkUnit: CGFloat = 1
+    private var particleBaseScale: CGFloat = 1
+
+    /// The falling-band layer. Allocated once and left empty until a journey
+    /// asks for it, so an ambient scene carries no cost for it.
+    let rainCurtain = RainCurtain()
 
     /// Per-kind base `xAcceleration` captured from `ParticleEmitterFactory.make`,
     /// so the steps-driven parallax current can be **composed onto** a kind's own
@@ -154,6 +163,17 @@ final class TankParticleDriver {
     /// speeds up. 0.5 is the ratio almost every kind was already authored at.
     private static let speedVarianceFraction: CGFloat = 0.5
 
+    // MARK: Falling band
+
+    /// Ceiling on how many rain columns exist at once.
+    ///
+    /// An ambient field's particles are nearly free — one emitter draws
+    /// thousands — but every column here is an `SKNode` *and* an `SKEmitterNode`,
+    /// so the count is a real allocation. Coverage lands near a dozen on a phone;
+    /// this only bites on a very large scene, and thinning rain is a better
+    /// failure than a scene full of emitters.
+    private static let maxRainColumns = 24
+
     /// Swaps the emitter when `kind` changes (one alloc per kind, not per
     /// tick), updates birth rate + speed from the per-tick intensity, and
     /// biases a horizontal "current" by `stepsFraction` so the medium streams
@@ -171,11 +191,28 @@ final class TankParticleDriver {
         in scene: SKScene
     ) {
         guard let config else {
-            particleEmitters.forEach { $0.removeFromParent() }
-            particleEmitters = []
-            lastParticleKind = nil
+            teardownEmitters()
+            rainCurtain.tearDown()
             return
         }
+
+        // A falling band is not an emitter field at all — it is a curtain of
+        // real nodes, because a drop and the wake it sheds move differently and
+        // one particle can only have one motion. It shares this class only for
+        // the ramps that decide how fast and how many.
+        if case let .fallingBand(travelFraction, rampProgress) = config.motion {
+            teardownEmitters()
+            applyFallingBand(
+                config,
+                travelFraction: travelFraction,
+                rampProgress: rampProgress,
+                reduceMotion: reduceMotion,
+                in: scene
+            )
+            return
+        }
+        rainCurtain.tearDown()
+
         if particleEmitters.isEmpty || lastParticleKind != config.kind {
             particleEmitters.forEach { $0.removeFromParent() }
             // One emitter per tint, or a single one when the kind names none.
@@ -195,57 +232,30 @@ final class TankParticleDriver {
             particleBaseEmissionAngle = emitter.emissionAngle  // starts rescaling it.
             particleBaseMeanLifetime = emitter.particleLifetime
             particleBaseMaxLifetime = emitter.particleLifetime + emitter.particleLifetimeRange / 2
+            particleBaseScale = emitter.particleScale
             if let cached = Self.inkAreaCache[config.kind] {
-                particleBaseInkArea = cached
+                particleBaseInkUnit = cached
             } else {
-                particleBaseInkArea = Self.inkArea(of: emitter)
-                Self.inkAreaCache[config.kind] = particleBaseInkArea
+                particleBaseInkUnit = Self.inkAreaUnitScale(of: emitter)
+                Self.inkAreaCache[config.kind] = particleBaseInkUnit
             }
             lastParticleKind = config.kind
         }
+
         // Fill the tank edge-to-edge: spawn the ambient field across the whole
-        // scene rather than the fixed 320pt box `ParticleEmitterFactory.make`
-        // ships. The emitter sits at the centered origin (anchorPoint 0.5/0.5),
+        // scene. The emitter sits at the centered origin (anchorPoint 0.5/0.5),
         // so a position range equal to the scene size covers [-size/2, +size/2]
         // on both axes. Recomputed each tick because the scene resizes to its
         // SpriteView bounds — much wider on iPad, where the centred 320pt box
         // only reached the middle third.
         let positionRange = CGVector(dx: scene.size.width, dy: scene.size.height)
         particleEmitters.forEach { $0.particlePositionRange = positionRange }
-        // Birth rate ramps from 0 to ~120/sec across the 0...1 intensity range —
-        // visible enough to read "more bubbles at later segments" without
-        // flooding the scene. Under Reduce Motion the intensity is clamped so a
-        // dense full-field layer (especially the additive biolum glow) can never
-        // read as optical flow.
-        // The unified density ramp. Solved backwards from how much of the screen
-        // the layer should ink over, rather than set as a birth rate, because a
-        // birth rate says nothing on its own about how busy a scene looks: what
-        // is on screen at any moment is `rate × mean lifetime`, and lifetimes
-        // span 2.2s to 11s. `dragon-gate` had one of the catalog's highest birth
-        // rates and its second-lowest particle count for exactly that reason.
-        //
-        // Reduce Motion holds the field near the floor whatever the tank says —
-        // a layer that thickens as you walk is the coherent, full-field change
-        // the setting exists to suppress.
+
         // One progress term for both ramps. Reduce Motion pins it to zero, which
         // is what holds pace at its floor; density needs the extra step down
         // below the floor, since a full-field shimmer reads as flow even slow.
-        let f = reduceMotion ? 0 : max(0, min(1, stepsFraction))
-        let ramped = Self.minCoverage + (Self.maxCoverage - Self.minCoverage) * CGFloat(f)
-        let coverage = (reduceMotion ? Self.minCoverage * Self.reduceMotionCoverageFraction : ramped)
-            * CGFloat(max(0, config.intensity))
-        // Bounded so a large landscape iPad thins rather than multiplying the
-        // count without limit; below that ceiling coverage is resolution-free,
-        // because the scene area cancels against the count it implies.
-        let referenceArea = Self.particleSpawnReferenceExtent * Self.particleSpawnReferenceExtent
-        let sceneArea = min(scene.size.width * scene.size.height,
-                            referenceArea * Self.particleMaxAreaFactor)
-        let onScreen = coverage * sceneArea / max(particleBaseInkArea, 0.0001)
-        // Split between the tints, so a kind drawn in three colours puts the same
-        // number of particles on screen as one drawn in a single colour.
-        let birthRate = onScreen / max(particleBaseMeanLifetime, 0.0001)
-            / CGFloat(max(1, particleEmitters.count))
-        particleEmitters.forEach { $0.particleBirthRate = birthRate }
+        let f = reduceMotion ? 0 : max(0, min(1, CGFloat(stepsFraction)))
+
         // Parallax: a leftward current that strengthens with steps, so the
         // particle field flows past a stationary creature → reads as the
         // creature travelling rightward.
@@ -264,7 +274,7 @@ final class TankParticleDriver {
         // the split Conventions §6.8 asks for: suppress optical flow, keep
         // ambient motion. It also pins the speed ramp to its calm floor, so a
         // full tank never accelerates the field for a user who asked it not to.
-        let flow = particleBaseXAcceleration + CGFloat(f) * Self.maxParallaxCurrent
+        let flow = particleBaseXAcceleration + f * Self.maxParallaxCurrent
 
         // The unified speed ramp. Every kind is normalized to the same peak, so
         // a full tank looks equally quick whichever scene it is swimming in.
@@ -281,8 +291,7 @@ final class TankParticleDriver {
         //
         // Scaling all four together is what makes this safe: multiplying a
         // trajectory's velocity and acceleration by the same number leaves its
-        // shape untouched and only changes its size. `.rainstrike` still stalls
-        // and reverses at the same point in its life, `.whitewater` still gathers
+        // shape untouched and only changes its size. `.whitewater` still gathers
         // speed as it falls, `.snow` still blows sideways. They simply do it
         // across more or less of the screen.
         let angle = particleBaseEmissionAngle
@@ -295,16 +304,130 @@ final class TankParticleDriver {
         // peaks at one end of the particle's life — never in the middle. Birth and
         // death are therefore the only two candidates worth measuring.
         let authoredPeak = max(particleBaseSpeed, terminal)
-        let target = (Self.minSpeed + (Self.maxSpeed - Self.minSpeed) * CGFloat(f))
-            * CGFloat(max(0, config.speed))
+        let target = Self.rampedSpeed(f) * CGFloat(max(0, config.speed))
         let scale = authoredPeak > 0 ? target / authoredPeak : 0
 
+        // The unified density ramp. Solved backwards from how much of the screen
+        // the layer should ink over, rather than set as a birth rate, because a
+        // birth rate says nothing on its own about how busy a scene looks: what
+        // is on screen at any moment is `rate × mean lifetime`, and lifetimes
+        // span 2.2s to 11s. `dragon-gate` had one of the catalog's highest birth
+        // rates and its second-lowest particle count for exactly that reason.
+        //
+        // Reduce Motion holds the field near the floor whatever the tank says —
+        // a layer that thickens as you walk is the coherent, full-field change
+        // the setting exists to suppress.
+        let coverage = Self.rampedCoverage(f, reduceMotion: reduceMotion)
+            * CGFloat(max(0, config.intensity))
+        let inkArea = particleBaseInkUnit * particleBaseScale * particleBaseScale
+        let onScreen = coverage * Self.boundedArea(of: scene) / max(inkArea, 0.0001)
+        // Split between the tints, so a kind drawn in three colours puts the same
+        // number of particles on screen as one drawn in a single colour.
+        let birthRate = onScreen / max(particleBaseMeanLifetime, 0.0001)
+            / CGFloat(max(1, particleEmitters.count))
+
         for emitter in particleEmitters {
+            emitter.particleBirthRate = birthRate
             emitter.particleSpeed = particleBaseSpeed * scale
             emitter.particleSpeedRange = particleBaseSpeed * scale * Self.speedVarianceFraction
             emitter.xAcceleration = flow * scale
             emitter.yAcceleration = particleBaseYAcceleration * scale
         }
+    }
+
+    private func teardownEmitters() {
+        particleEmitters.forEach { $0.removeFromParent() }
+        particleEmitters = []
+        lastParticleKind = nil
+    }
+
+    // MARK: - Falling band
+
+    /// Lays out the rain curtain. Everything here is the *shared* ramps applied
+    /// to a layer that happens to be nodes: the pinned progress decides pace and
+    /// density exactly as `stepsFraction` would for an ambient field, and the
+    /// count comes out of the same coverage budget.
+    private func applyFallingBand(
+        _ config: ParticleConfig,
+        travelFraction: Double,
+        rampProgress: Double,
+        reduceMotion: Bool,
+        in scene: SKScene
+    ) {
+        // A falling band pins the ramps to its own constant instead of reading
+        // the steps bar — weather does not get heavier because you walked.
+        // Reduce Motion still outranks that pin, because a full-width curtain
+        // all travelling one way is precisely the coherent optical flow the
+        // setting exists to suppress. Note it slows the fall without shortening
+        // it: the distance is fixed and the duration is solved from the pace.
+        let f = reduceMotion ? 0 : max(0, min(1, CGFloat(rampProgress)))
+        let travel = CGFloat(max(0, min(1, travelFraction)))
+        let distance = scene.size.height * travel
+        // The ramp's speed is the fall's **mean** pace, not its entry speed: the
+        // curtain brakes each drop on the way down, so it arrives at roughly
+        // twice this and is nearly stopped by the time it dies.
+        let speed = Self.rampedSpeed(f) * CGFloat(max(0, config.speed))
+        let duration = speed > 0 ? Double(distance / speed) : 0
+
+        // How many columns fit the coverage budget for the strip the rain falls
+        // through. Priced per *column* — one drop plus the bubbles it sheds over
+        // a whole fall — because that is the thing the budget buys.
+        let coverage = Self.rampedCoverage(f, reduceMotion: reduceMotion)
+            * CGFloat(max(0, config.intensity))
+        let strip = Self.boundedArea(of: scene) * travel
+        let count = Int((coverage * strip / max(Self.rainColumnInkArea(), 0.0001)).rounded())
+
+        rainCurtain.update(
+            RainCurtain.Settings(
+                // Capped because every drop here is a node *and* an emitter, so
+                // an unbounded count is an unbounded allocation — unlike an
+                // emitter field, where more particles are nearly free.
+                dropCount: max(0, min(Self.maxRainColumns, count)),
+                distance: distance,
+                duration: duration,
+                sceneSize: scene.size
+            ),
+            in: scene
+        )
+    }
+
+    // MARK: - Shared ramps
+
+    private static func rampedSpeed(_ f: CGFloat) -> CGFloat {
+        minSpeed + (maxSpeed - minSpeed) * f
+    }
+
+    private static func rampedCoverage(_ f: CGFloat, reduceMotion: Bool) -> CGFloat {
+        reduceMotion
+            ? minCoverage * reduceMotionCoverageFraction
+            : minCoverage + (maxCoverage - minCoverage) * f
+    }
+
+    /// Bounded so a large landscape iPad thins rather than multiplying the count
+    /// without limit; below that ceiling coverage is resolution-free, because the
+    /// scene area cancels against the count it implies.
+    private static func boundedArea(of scene: SKScene) -> CGFloat {
+        let referenceArea = particleSpawnReferenceExtent * particleSpawnReferenceExtent
+        return min(scene.size.width * scene.size.height, referenceArea * particleMaxAreaFactor)
+    }
+
+    /// What one rain column costs the coverage budget: the drop, plus every
+    /// bubble it sheds over a fall, discounted by the mean alpha those bubbles
+    /// carry. Measured once — the textures are procedural and immutable.
+    private static var cachedRainColumnInk: CGFloat?
+    private static func rainColumnInkArea() -> CGFloat {
+        if let cached = cachedRainColumnInk { return cached }
+        let bulb = inkAreaUnitScale(of: ParticleEmitterFactory.raindropBulbTexture)
+        let bubbleEmitter = ParticleEmitterFactory.make(kind: .rainstrike)
+        var bubble: CGFloat = 0
+        if let texture = bubbleEmitter.particleTexture {
+            let scale = bubbleEmitter.particleScale
+            bubble = inkAreaUnitScale(of: texture) * scale * scale
+        }
+        let value = bulb
+            + CGFloat(RainCurtain.bubblesPerFall) * bubble * RainCurtain.meanBubbleAlpha
+        cachedRainColumnInk = value
+        return value
     }
 
     // MARK: - Ink area
@@ -313,24 +436,33 @@ final class TankParticleDriver {
     /// is a property of the (procedural, immutable) texture.
     private static var inkAreaCache: [ParticleKind: CGFloat] = [:]
 
-    /// How much of the screen one of this emitter's particles actually covers,
-    /// in points², at the kind's authored `particleScale`.
+    /// How much of the screen one of this emitter's particles covers at
+    /// `particleScale` **1**, in points². The caller applies the live scale.
+    ///
+    /// Measured unscaled because a falling band restretches its texture every
+    /// tick to match the fall — folding a scale into the cached figure would pin
+    /// the density to whatever size the first frame happened to use.
     ///
     /// Measured as the texture's mean alpha times its footprint, because these
-    /// textures are silhouettes on a shared 32pt canvas and the fraction they
+    /// textures are silhouettes on a mostly-shared canvas and the fraction they
     /// fill is not something you can eyeball from the shape: a tomoe swirl and a
     /// pair of caiman eyes occupy the same box and nothing like the same ink.
     /// Falls back to the full footprint if the readback fails, which errs toward
     /// fewer particles rather than a flood.
-    private static func inkArea(of emitter: SKEmitterNode) -> CGFloat {
-        let scale = emitter.particleScale * emitter.particleScale
-        guard let texture = emitter.particleTexture else { return scale }
+    private static func inkAreaUnitScale(of emitter: SKEmitterNode) -> CGFloat {
+        guard let texture = emitter.particleTexture else { return 1 }
+        return inkAreaUnitScale(of: texture)
+    }
+
+    /// The texture overload. Split out because the rain curtain prices a *sprite*
+    /// — its drop is not a particle and so has no emitter to read it from.
+    private static func inkAreaUnitScale(of texture: SKTexture) -> CGFloat {
         let size = texture.size()
         let footprint = size.width * size.height
         let cgImage = texture.cgImage()   // non-optional on SKTexture
 
         let w = cgImage.width, h = cgImage.height
-        guard w > 0, h > 0 else { return footprint * scale }
+        guard w > 0, h > 0 else { return footprint }
 
         // The buffer has to outlive the draw, not just the initializer, so the
         // context is built and used inside `withUnsafeMutableBytes` rather than
@@ -352,8 +484,8 @@ final class TankParticleDriver {
             for i in stride(from: 3, to: buffer.count, by: 4) { total += Int(buffer[i]) }
             return CGFloat(total) / CGFloat(w * h * 255)
         }
-        guard meanAlpha >= 0 else { return footprint * scale }
-        return footprint * meanAlpha * scale
+        guard meanAlpha >= 0 else { return footprint }
+        return footprint * meanAlpha
     }
 }
 

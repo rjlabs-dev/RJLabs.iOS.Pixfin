@@ -423,7 +423,30 @@ extension BundledJourneyRepository {
                 // through it in opposite directions from different starting
                 // points. Pre-storm light is warm; the squall cools it.
                 hueRamp: { 4.0 - Double($0) * 2.0 },       // +4/+2/0/−2/−4/−6
-                particle: .rainstrike
+                particle: .rainstrike,
+                // The one journey whose particle layer is not the shared ambient
+                // field. Rain enters at the top edge and dies a third of the way
+                // down, and it does not answer to the steps bar at all — a storm
+                // is a storm however far you have walked, so the pin sits at the
+                // ramp's ceiling rather than tracking the tank.
+                //
+                // The journey still progresses; it just does it in light rather
+                // than in weather. The hue ramp above is the whole arc, warm
+                // pre-storm light crossing to cold as the squall lands.
+                //
+                // `rampProgress` is the number to tune if the rain reads too
+                // heavy or too thin — with the trim below it is the only knob,
+                // since density and pace both come from that one point on the
+                // shared ramps.
+                //
+                // Density is **not** trimmed here, and that is worth a note
+                // because two earlier cuts of this rain did trim it. Once each
+                // drop trails a wake spanning the whole fall, a particle inks
+                // roughly seven times what a plain teardrop did, so coverage
+                // settles on about a dozen long columns rather than forty short
+                // marks. Forcing the old count back would put a wall of ink on
+                // screen. Coverage's own answer is the right one here.
+                motion: .fallingBand(travelFraction: 1.0 / 3.0, rampProgress: 1.0)
             ),
             isPremium: true,
             displayNameKey: "Journey.RiverStorm.Name",
@@ -678,6 +701,7 @@ extension BundledJourneyRepository {
         hueRamp: (Int) -> Double,
         particle: ParticleKind,
         density: Double = 1.0,
+        motion: ParticleMotion = .ambient,
         lightRays: LightRays? = nil,
         segmentsPerBar: Int = 5
     ) -> [Keyframe] {
@@ -691,7 +715,7 @@ extension BundledJourneyRepository {
             // Both `intensity` and `speed` default to 1.0, the renderer's unified
             // density and speed ramps. The one caller that passes `density` is
             // correcting the ramp, not authoring its own — see `ParticleConfig`.
-            ParticleConfig(kind: particle, intensity: density)
+            ParticleConfig(kind: particle, intensity: density, motion: motion)
         }
     }
 

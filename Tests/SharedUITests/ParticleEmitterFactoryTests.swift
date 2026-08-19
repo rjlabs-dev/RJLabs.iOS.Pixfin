@@ -1,4 +1,5 @@
 #if os(iOS)
+import CoreGraphics
 import Models
 import SpriteKit
 import Testing
@@ -337,25 +338,51 @@ struct ParticleEmitterFactoryTests {
 
     // MARK: - Amazon kinds
 
-    /// **The one kind in the catalog that reverses direction.** It is emitted
-    /// downward fast into a *positive* `yAcceleration`, so it punches in,
-    /// decelerates, stalls and drifts back up — which is what a raindrop does to
-    /// a water surface, and is the entire reason this kind exists. Flip the sign
-    /// and it becomes an ordinary fast-falling layer indistinguishable from
-    /// whitewater.
-    @Test("rainstrike is thrown downward against an upward acceleration")
-    func rainstrikeStallsAndReturns() {
-        let rain = ParticleEmitterFactory.make(kind: .rainstrike)
-        #expect(isClose(rain.emissionAngle, -.pi / 2), "it should be thrown straight down")
-        #expect(rain.particleSpeed > 20, "and thrown hard")
-        #expect(rain.yAcceleration > 0, "against an UPWARD acceleration — this is the kind")
-        // Every other vertically-meaningful kind moves one way for its whole life.
-        #expect(ParticleEmitterFactory.make(kind: .whitewater).yAcceleration < 0)
+    /// **`.rainstrike` is a shed bubble, not the raindrop.**
+    ///
+    /// The kind was a single composite silhouette five times — bulb-over-tail
+    /// with beads (four cuts, all exclamation marks), then a splash coronet, then
+    /// a bulb with a bubble column. Every one of them forced the drop and its
+    /// wake to share one motion, so the column slid down with the drop and read
+    /// as an object being carried rather than a track being left. A sprite
+    /// translates as a unit; no amount of redrawing escapes that.
+    ///
+    /// So the two were split. This emitter is the **wake**: one emitter rides
+    /// each falling drop with `targetNode` set to the scene, so the bubbles are
+    /// handed to scene space at birth and stay where they were shed. The drop
+    /// itself is a plain sprite using `raindropBulbTexture`.
+    ///
+    /// Which makes the motion here a bubble's, not a drop's — near-stationary,
+    /// creeping upward. **A real downward speed would be the old bug back**: the
+    /// bubbles would stream away from the column instead of marking the path.
+    @Test("rainstrike is a near-stationary rising bubble, not a falling drop")
+    func rainstrikeIsAShedBubble() {
+        let bubble = ParticleEmitterFactory.make(kind: .rainstrike)
+        #expect(bubble.particleSpeed < 10, "a shed bubble marks a path; it does not travel")
+        #expect(bubble.yAcceleration > 0, "and it is buoyant")
+        #expect(isClose(bubble.emissionAngle, .pi / 2), "rising, not falling")
+        #expect(bubble.xAcceleration == 0, "nothing pushes it sideways")
 
-        // A coronet has an up. Spinning it throws away the one cue saying which
-        // way the water surface is.
-        #expect(rain.particleRotationSpeed == 0, "a crown must not spin")
-        #expect(rain.particleRotationRange < .pi / 4, "and must stay near upright")
+        // No spin: a round bubble gains nothing from it and it costs per-particle
+        // work on the one layer that already allocates a node per drop.
+        #expect(bubble.particleRotationSpeed == 0)
+        #expect(bubble.particleRotationRange == 0)
+
+        // The fade is what makes the column read as a *history* — the oldest
+        // bubbles, furthest from the drop, are the faintest.
+        #expect(bubble.particleAlphaSequence != nil, "the column needs to age")
+    }
+
+    /// The drop is a sprite rather than a particle, so nothing else in the suite
+    /// touches it. It is deliberately a plain round bead — not an exception to
+    /// the no-plain-dots rule, because a drop suspended in water *is* a sphere
+    /// and this kind's identity is carried by the bubble column behind it.
+    @Test("the raindrop bulb texture exists and is round")
+    func raindropBulbIsRound() {
+        let texture = ParticleEmitterFactory.raindropBulbTexture
+        let size = texture.size()
+        #expect(size.width > 0 && size.height > 0)
+        #expect(abs(size.width - size.height) < 0.001, "the drop draws on the shared square")
     }
 
     /// Autorotation is the one thing everybody knows about a winged seed, and it

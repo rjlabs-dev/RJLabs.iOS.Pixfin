@@ -255,20 +255,213 @@ struct TankParticleDriverTests {
 
     /// Scaling velocity and acceleration by the same factor leaves a trajectory's
     /// *shape* untouched and changes only its size — which is what lets the ramp
-    /// normalize pace without flattening the kinds into each other. `.rainstrike`
-    /// is the sharpest case: it is emitted downward into a positive
-    /// `yAcceleration`, so it stalls and reverses, and that reversal has to keep
-    /// happening at the same point in its life at every speed.
+    /// normalize pace without flattening the kinds into each other.
+    ///
+    /// `.whitewater` is the clearest case now that `.rainstrike` carries no
+    /// acceleration at all: it is thrown downward and gathers speed, so `v / |a|`
+    /// is a real time constant that has to survive the rescale untouched.
     @Test("rescaling preserves each kind's motion shape, not just its pace")
     func rescalingPreservesTrajectoryShape() throws {
-        let slow = try configuredEmitter(.rainstrike, steps: 0)
-        let fast = try configuredEmitter(.rainstrike, steps: 1)
-        // Time to zero vertical velocity = v0 / |a|. Both scale together, so the
-        // ratio — and therefore the stall — is invariant.
-        let slowStall = abs(slow.particleSpeed / slow.yAcceleration)
-        let fastStall = abs(fast.particleSpeed / fast.yAcceleration)
-        #expect(abs(slowStall - fastStall) < 0.001, "the stall moved: \(slowStall) vs \(fastStall)")
-        #expect(slow.yAcceleration > 0, "precondition: .rainstrike decelerates and returns")
+        let slow = try configuredEmitter(.whitewater, steps: 0)
+        let fast = try configuredEmitter(.whitewater, steps: 1)
+        #expect(slow.yAcceleration < 0, "precondition: .whitewater gathers speed as it falls")
+        // v / |a| has time units, so it is invariant when both scale together.
+        let slowConstant = abs(slow.particleSpeed / slow.yAcceleration)
+        let fastConstant = abs(fast.particleSpeed / fast.yAcceleration)
+        #expect(abs(slowConstant - fastConstant) < 0.001,
+                "the shape moved: \(slowConstant) vs \(fastConstant)")
+    }
+
+    // MARK: - Falling band (the rain curtain)
+
+    private func fallingBand(
+        travel: Double = 1.0 / 3.0,
+        pinned: Double = 1.0,
+        steps: Double,
+        height: CGFloat = 320,
+        reduceMotion: Bool = false
+    ) -> (driver: TankParticleDriver, scene: SKScene) {
+        let scene = SKScene(size: CGSize(width: 320, height: height))
+        let driver = TankParticleDriver()
+        driver.apply(
+            ParticleConfig(
+                kind: .rainstrike,
+                motion: .fallingBand(travelFraction: travel, rampProgress: pinned)
+            ),
+            stepsFraction: steps,
+            reduceMotion: reduceMotion,
+            in: scene
+        )
+        return (driver, scene)
+    }
+
+    private func dropNodes(in scene: SKScene) -> [SKNode] {
+        scene.children.filter { $0.name == RainCurtain.dropNodeName }
+    }
+
+    /// **A falling band is nodes, not an emitter field**, and that is the whole
+    /// reason it exists as a separate case: a drop and the wake it sheds move
+    /// differently, and one particle can only have one motion. The bubbles are
+    /// emitted by a trail riding each drop with `targetNode` set to the scene, so
+    /// they are handed to scene space at birth and stay put while the drop
+    /// travels on.
+    @Test("a falling band builds drop nodes rather than an ambient emitter")
+    func fallingBandBuildsNodes() {
+        let (_, scene) = fallingBand(steps: 0.5)
+        #expect(!dropNodes(in: scene).isEmpty, "no rain")
+        #expect(scene.children.compactMap { $0 as? SKEmitterNode }.isEmpty,
+                "a falling band must not also mount an ambient emitter field")
+
+        // Each drop carries its own bulb sprite and its own trail, and the trail
+        // must target the scene — without that the bubbles ride along and the
+        // whole column slides down with the drop.
+        let drop = dropNodes(in: scene)[0]
+        #expect(drop.children.contains { $0 is SKSpriteNode }, "the drop has no bulb")
+        let trail = drop.children.compactMap { $0 as? SKEmitterNode }.first
+        #expect(trail != nil, "the drop sheds nothing")
+        #expect(trail?.targetNode === scene, "bubbles must be deposited in scene space")
+    }
+
+    /// A bubble has to outlive the fall, or the first one shed is gone before the
+    /// drop lands and the column visibly detaches from the surface.
+    @Test("shed bubbles outlive the fall that shed them")
+    func fallingBandBubblesOutlastTheFall() throws {
+        let (driver, scene) = fallingBand(steps: 1)
+        let settings = try #require(driver.rainCurtain.settings)
+        let trail = try #require(
+            dropNodes(in: scene).first?.children.compactMap { $0 as? SKEmitterNode }.first
+        )
+        #expect(Double(trail.particleLifetime) > settings.duration,
+                "the oldest bubble dies before the drop lands")
+    }
+
+    /// The travel distance is the contract of the case, and it is measured off
+    /// the live scene so it holds on any device.
+    @Test("a falling band covers the fraction of the scene it asks for",
+          arguments: [1.0 / 3.0, 0.5, 0.25])
+    func fallingBandTravelsItsFraction(travel: Double) throws {
+        let (driver, _) = fallingBand(travel: travel, steps: 0.5, height: 844)
+        let settings = try #require(driver.rainCurtain.settings)
+        #expect(abs(settings.distance - 844 * CGFloat(travel)) < 0.001)
+        // Duration is solved from the pace, so distance / duration is the ramp's
+        // own speed — the rain is not on a private clock. It is the fall's *mean*
+        // pace: the curtain brakes the drop, so the entry is faster than this and
+        // the end is much slower.
+        #expect(settings.duration > 0)
+        #expect(abs(settings.distance / CGFloat(settings.duration) - 150) < 0.5,
+                "at a pinned ceiling the mean pace should be the ramp's top speed")
+    }
+
+    /// The case exists so one journey can hold still while the tank fills.
+    @Test("a falling band ignores the steps bar entirely")
+    func fallingBandIgnoresSteps() throws {
+        let empty = try #require(fallingBand(steps: 0).driver.rainCurtain.settings)
+        let full = try #require(fallingBand(steps: 1).driver.rainCurtain.settings)
+        #expect(empty == full, "the curtain moved with the steps bar")
+
+        // An ambient layer on the same scene still answers to the bar — the pin
+        // is per-config, not a global switch someone flipped.
+        let ambientEmpty = try configuredEmitter(.bubbles, steps: 0)
+        let ambientFull = try configuredEmitter(.bubbles, steps: 1)
+        #expect(ambientFull.particleSpeed > ambientEmpty.particleSpeed)
+    }
+
+    /// Reduce Motion outranks the pin — a full-width curtain all travelling one
+    /// way is the coherent optical flow the setting exists to suppress. It slows
+    /// the fall **without shortening it**: the distance is the information, the
+    /// speed is the motion, and only the motion is suppressed.
+    @Test("Reduce Motion slows a falling band but preserves its reach")
+    func fallingBandUnderReduceMotion() throws {
+        let normal = try #require(fallingBand(steps: 1).driver.rainCurtain.settings)
+        let reduced = try #require(fallingBand(steps: 1, reduceMotion: true).driver.rainCurtain.settings)
+        #expect(reduced.duration > normal.duration, "it must calm down")
+        #expect(abs(reduced.distance - normal.distance) < 0.001, "and still reach the same depth")
+        #expect(reduced.dropCount <= normal.dropCount, "and never thicken")
+    }
+
+    /// A column costs the same whatever the fall's depth — the bubble count per
+    /// fall is fixed and their lifetime stretches with it — so the count follows
+    /// the strip the rain falls through, and is capped because every column here
+    /// is a node *and* an emitter rather than a nearly-free particle.
+    @Test("column count follows the strip, and is capped")
+    func fallingBandCountFollowsTheStrip() throws {
+        let shallow = try #require(fallingBand(travel: 1.0 / 6.0, steps: 1).driver.rainCurtain.settings)
+        let deep = try #require(fallingBand(travel: 1.0 / 3.0, steps: 1).driver.rainCurtain.settings)
+        #expect(deep.dropCount >= shallow.dropCount, "a deeper strip cannot hold fewer")
+        for travel in [0.25, 0.5, 1.0] {
+            let s = try #require(fallingBand(travel: travel, steps: 1, height: 1366).driver.rainCurtain.settings)
+            #expect(s.dropCount <= 24, "the node cap must hold: \(s.dropCount)")
+        }
+    }
+
+    /// **A drop entering water is braked, not dropped.** `moveBy` is linear and
+    /// reads as a bead on a string; the descent curve has to arrive fast and stop.
+    ///
+    /// It must also still land exactly on the travel distance, whatever the
+    /// braking constant is — that is the whole reason it is a normalized
+    /// exponential rather than a hand-tuned easing.
+    @Test("the descent decelerates and still covers exactly the fall")
+    func descentBrakes() {
+        #expect(abs(RainCurtain.descent(0)) < 0.0001, "it must start at the surface")
+        #expect(abs(RainCurtain.descent(1) - 1) < 0.0001, "and land exactly on the distance")
+
+        // Monotonic, so it never backs up.
+        var previous = RainCurtain.descent(0)
+        for step in 1...50 {
+            let value = RainCurtain.descent(CGFloat(step) / 50)
+            #expect(value >= previous, "the descent reversed at \(step)")
+            previous = value
+        }
+        // Decelerating: the first half of the *time* covers well over half the
+        // distance. A linear fall would put this at exactly 0.5.
+        #expect(RainCurtain.descent(0.5) > 0.6, "it is not braking: \(RainCurtain.descent(0.5))")
+        // And the last stretch barely moves.
+        let lastTenth = RainCurtain.descent(1) - RainCurtain.descent(0.9)
+        #expect(lastTenth < 0.05, "it should be nearly stopped by the end: \(lastTenth)")
+    }
+
+    /// The drop dissipates rather than being switched off, and it has to reach
+    /// zero *before* the cycle resets — that is what hides the jump back to the
+    /// surface, since there is no separate hide step.
+    @Test("the drop fades in at the surface and is gone before it resets")
+    func dropFadesOut() {
+        #expect(abs(RainCurtain.opacity(0)) < 0.0001, "it must not pop in")
+        #expect(abs(RainCurtain.opacity(1)) < 0.0001, "or pop out")
+        #expect(abs(RainCurtain.opacity(0.3) - 1) < 0.0001, "and be solid through the first half")
+
+        // Monotonically decreasing once the fade starts — no flicker.
+        var previous = RainCurtain.opacity(RainCurtain.fadeStart)
+        for step in 1...40 {
+            let t = RainCurtain.fadeStart + (1 - RainCurtain.fadeStart) * CGFloat(step) / 40
+            let value = RainCurtain.opacity(t)
+            #expect(value <= previous + 0.0001, "the fade reversed at \(t)")
+            previous = value
+        }
+        // Slow: still clearly visible well past the midpoint of the fade.
+        #expect(RainCurtain.opacity((1 + RainCurtain.fadeStart) / 2) > 0.4,
+                "the fade is too abrupt to read as dissipation")
+    }
+
+    /// Switching a scene between the two kinds of layer must leave nothing of the
+    /// other behind — a stale curtain would keep raining over an ambient field.
+    @Test("the two layers tear each other down")
+    func layersTearDownCleanly() {
+        let scene = SKScene(size: CGSize(width: 320, height: 320))
+        let driver = TankParticleDriver()
+
+        driver.apply(
+            ParticleConfig(kind: .rainstrike,
+                           motion: .fallingBand(travelFraction: 1.0 / 3.0, rampProgress: 1)),
+            stepsFraction: 0.5, reduceMotion: false, in: scene
+        )
+        #expect(!dropNodes(in: scene).isEmpty)
+
+        driver.apply(ParticleConfig(kind: .bubbles), stepsFraction: 0.5, reduceMotion: false, in: scene)
+        #expect(dropNodes(in: scene).isEmpty, "the curtain outlived its journey")
+        #expect(!scene.children.compactMap { $0 as? SKEmitterNode }.isEmpty, "no ambient field")
+
+        driver.apply(nil, stepsFraction: 0.5, reduceMotion: false, in: scene)
+        #expect(scene.children.isEmpty, "a nil config must clear both layers")
     }
 
     /// Variance is a fixed fraction of the tick's speed, so the field neither

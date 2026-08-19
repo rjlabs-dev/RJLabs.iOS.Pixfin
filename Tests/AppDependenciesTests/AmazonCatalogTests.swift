@@ -1,4 +1,5 @@
 import Models
+import SharedUI
 import Testing
 
 @testable import AppDependencies
@@ -287,17 +288,23 @@ struct AmazonCatalogTests {
     /// what the allowlist is: a deviation is an accident until somebody records
     /// the value and the reason in both places.
     ///
-    /// `blackwater-night` is the only entry, and it is a *correction* rather
-    /// than a house density. Coverage holds ink constant, and an eye pair inks
-    /// far less than its width implies — two narrow lenses with empty canvas
-    /// between them — so the ramp scores it small and grants plenty of them,
-    /// while on screen they are the highest-contrast particle in the catalog on
-    /// the darkest water in it. The trim stays small on purpose: if a scene ever
-    /// needs a large one, the ink measurement is what is wrong, not the journey.
-    @Test("only blackwater-night leaves the unified density ramp, and only just")
+    /// The one entry is a *correction* rather than a house density.
+    ///
+    /// `blackwater-night` trims **down**, to 0.81. An eye pair inks far less than
+    /// its width implies — two narrow lenses with empty canvas between them — so
+    /// the ramp scores it small and grants plenty, while on screen they are the
+    /// highest-contrast particle in the catalog on the darkest water in it.
+    ///
+    /// `river-storm` briefly held a second entry and no longer does. Two earlier
+    /// cuts of its rain trimmed **up**, to buy back the drops that a heavier
+    /// silhouette costs under constant coverage. Once the wake grew to span the
+    /// whole fall that stopped being the right call: a particle now inks about
+    /// seven times what a plain teardrop did, and forcing the old count back
+    /// would put a wall of ink on screen. It rides the ramp untrimmed.
+    @Test("only the recorded journeys leave the unified density ramp")
     func onlyRecordedJourneysTrimDensity() {
         let recorded: [String: Double] = [
-            BundledJourneyRepository.JourneyID.blackwaterNight: 0.81
+            BundledJourneyRepository.JourneyID.blackwaterNight: 0.81,
         ]
         for journey in journeys.allJourneys() {
             for keyframe in journey.keyframes {
@@ -317,6 +324,11 @@ struct AmazonCatalogTests {
     /// move at a pace no other journey has — the exact divergence the ramp
     /// replaced, where per-kind bases spanning 10x were multiplied by per-journey
     /// speeds spanning 4.7x and nothing predicted what you saw.
+    ///
+    /// `river-storm` does hold a pace no other journey has, but it gets there
+    /// through `ParticleMotion.fallingBand` rather than this trim — it pins the
+    /// ramp to a point instead of scaling it, which is a different thing and is
+    /// guarded separately below.
     @Test("no journey authors its own particle speed")
     func noJourneyAuthorsSpeed() {
         for journey in journeys.allJourneys() {
@@ -326,6 +338,63 @@ struct AmazonCatalogTests {
             }
         }
     }
+
+    /// The ambient field is the shared animation, and leaving it is a much
+    /// larger step than trimming a ramp: a falling band spawns somewhere else,
+    /// has its lifetime solved rather than authored, takes no parallax, and stops
+    /// answering to the steps bar at all. So it is an allowlist for the same
+    /// reason the density trim is — a second journey doing this is an accident
+    /// until somebody writes down why here.
+    ///
+    /// `river-storm` is the only one, and the reason is that its layer is
+    /// weather rather than water. Rain does not get heavier because you walked,
+    /// and it does not drift sideways with a current it is not part of.
+    @Test("only river-storm leaves the shared ambient field")
+    func onlyRiverStormLeavesTheAmbientField() {
+        for journey in journeys.allJourneys() {
+            for keyframe in journey.keyframes {
+                guard let particle = keyframe.particleConfig else { continue }
+                if journey.id == BundledJourneyRepository.JourneyID.riverStorm {
+                    #expect(
+                        particle.motion == .fallingBand(travelFraction: 1.0 / 3.0, rampProgress: 1.0),
+                        "river-storm's rain changed shape without a note here"
+                    )
+                } else {
+                    #expect(particle.motion == .ambient,
+                            "\(journey.id) left the ambient field with no recorded reason")
+                }
+            }
+        }
+    }
+
+    #if os(iOS)
+    /// A falling-band journey's `ParticleKind` describes the **wake**, not the
+    /// drop — one emitter rides each falling drop and deposits its particles
+    /// into the scene, so what it emits has to be something that stays put.
+    ///
+    /// A kind with real travel here would be the exact bug the split was made to
+    /// fix: the shed particles would stream away instead of marking the path the
+    /// drop took, which is what every single-texture cut of this rain did.
+    ///
+    /// Guarded and main-actor-isolated because it is the only test here that
+    /// reaches out of the catalog into `SharedUI`'s emitter factory, which is
+    /// iOS-only and `@MainActor`. The rest of this suite is plain data.
+    @MainActor
+    @Test("a falling-band kind emits a wake that stays where it is shed")
+    func fallingBandKindsEmitAStationaryWake() {
+        for journey in journeys.allJourneys() {
+            for keyframe in journey.keyframes {
+                guard let particle = keyframe.particleConfig,
+                      case .fallingBand = particle.motion else { continue }
+                let emitter = ParticleEmitterFactory.make(kind: particle.kind)
+                #expect(emitter.particleSpeed < 10, "\(particle.kind) travels; a wake must not")
+                #expect(emitter.xAcceleration == 0, "\(particle.kind) drifts sideways")
+                #expect(emitter.targetNode == nil,
+                        "the target is set per drop by the renderer, not by the factory")
+            }
+        }
+    }
+    #endif
 
     // MARK: - Light rays
 

@@ -517,40 +517,39 @@ enum ShapeMetrics {
     /// than a symmetric lens.
     static let samaraLeadingEdge: CGFloat = 1.2
 
-    // MARK: Splash crown (rainstrike)
+    // MARK: Raindrop (rainstrike)
     //
-    // A coronet — a low mound on the surface throwing three uneven jets, the
-    // outer two shedding a droplet off the tip.
+    // **The drop and its wake are two different objects now, and they have to
+    // be**, because they move differently: the drop falls and the bubbles do
+    // not. A bubble is shed at a depth and stays there (rising, very slowly);
+    // only the drop travels.
     //
-    // **This replaced a bulb-over-tapering-tail with two beads below it**, which
-    // is the obvious way to draw a raindrop and is an exclamation mark at every
-    // rotation, lean and bead placement tried. Four cuts, all punctuation. A
-    // coronet has no glyph twin, and it is what a drop striking water actually
-    // makes — the shape Edgerton's milk-drop photograph made famous.
+    // Every earlier cut drew both into one texture, which forces them to share
+    // one motion — the whole column slid down with the drop, so the wake read as
+    // an object being carried rather than as a track being left. No amount of
+    // redrawing fixes that: a sprite translates as a unit. So `.rainstrike` is
+    // now the **bubble** alone, emitted by a trail that rides each falling drop
+    // and deposits its particles into the scene (`targetNode`), while the drop
+    // itself is a plain sprite using `raindropBulbTexture`.
+    //
+    // Four earlier failures are still worth not repeating. As a single texture
+    // this kind was a bulb over a tapering tail with beads below it — an
+    // exclamation mark at every rotation, lean and bead placement tried — and
+    // then a splash coronet, which drew the moment *after* the drop. The
+    // silhouette lessons that survive the split: a wake must be visibly thinner
+    // than the drop rather than tapered out of it; a wake correct on the canvas
+    // can be invisible at the size it ships; and a wake of fixed length reads as
+    // an object falling. The split answers the last one outright.
 
-    /// The mound's centre line, in points from the top of the canvas. The jets
-    /// rise from here, so it sits low enough to leave the tallest one room.
-    static let crownBaseline: CGFloat = 24
+    /// Radius of the falling drop on the shared canvas. Small — underwater the
+    /// wake dwarfs the drop, and here the wake is measured in *screen* rather
+    /// than in texture, so the drop only has to read as a drop.
+    static let raindropBulbRadius: CGFloat = 5.0
 
-    /// Half-width of the disturbed-surface mound.
-    static let crownBaseHalfWidth: CGFloat = 4.2
-
-    /// Half-height of the mound. Flattened, because it is a surface being
-    /// pushed up rather than a droplet sitting on top of one.
-    static let crownBaseHalfHeight: CGFloat = 2.2
-
-    /// The jets: angle from vertical, length, half-width at the root, and the
-    /// radius and gap of the droplet shed off the tip (radius 0 = no droplet).
-    /// Uneven on purpose — three matched prongs read as a graphic, and a real
-    /// coronet is ragged. Root widths are the number to watch: the crystal's
-    /// experience says a feature much under ~1 pt on screen stops resolving,
-    /// and these render around 3 pt.
-    static let crownJets: [(angle: CGFloat, length: CGFloat, halfWidth: CGFloat,
-                            bead: CGFloat, beadGap: CGFloat)] = [
-        (-0.38, 15, 2.0, 2.0, 2.6),
-        ( 0.05, 20, 2.2, 0.0, 0.0),
-        ( 0.32, 12, 1.7, 1.3, 2.2),
-    ]
+    /// Radius of one shed bubble. Floored by resolution rather than physics:
+    /// below about 1pt on screen a feature stops resolving, which is the
+    /// crystal's lesson, and these render near 2.5pt.
+    static let raindropBubbleRadius: CGFloat = 5.0
 
     // MARK: Eye pair (eyeshine)
     //
@@ -1273,38 +1272,44 @@ public enum ParticleEmitterFactory {
         e.particleRotationSpeed = 1.2    // Faster than any other falling kind.
     }
 
-    /// Rain striking the water — the signature of `river-storm`. Near-white with
-    /// a faint green cast over the procedural `crownTexture`, additively blended
-    /// so overlapping strikes stack into froth rather than flattening into a
-    /// grey wash (the same reasoning as the whitewater tomoe).
+    /// **One shed bubble of a raindrop's wake** — not the raindrop.
     ///
-    /// **The motion is what makes this kind, not the silhouette.** It is emitted
-    /// downward fast into a *positive* `yAcceleration`, so it punches in,
-    /// decelerates, stalls around 1.7s and drifts back up — the only kind in the
-    /// catalog that reverses direction. It is also literally what a raindrop
-    /// does to a water surface, which is why the reversal reads as behaviour
-    /// rather than as a bug.
+    /// This emitter is not mounted as an ambient field like every other kind. It
+    /// rides a falling drop, one emitter per drop, with `targetNode` set to the
+    /// scene so its particles are handed over to scene space the moment they are
+    /// born. That is the whole point: the drop moves on and the bubbles stay
+    /// where they were shed, which is what water actually does and what a single
+    /// composite sprite could never express.
     ///
-    /// Rotation is pinned near zero. A coronet has an up, and spinning it would
-    /// throw away the one cue that says which way the surface is.
+    /// So the motion here is a bubble's, not a drop's: essentially stationary,
+    /// with the faint upward creep of something buoyant. The *drop's* speed is
+    /// the renderer's business, not this emitter's.
+    ///
+    /// Lifetime is overwritten per-drop by the curtain, because a bubble has to
+    /// outlive the fall — the first one shed must still be there when the drop
+    /// reaches the bottom, or the column detaches from the surface.
     private static func configureRainstrike(_ e: SKEmitterNode) {
-        e.particleTexture = Self.crownTexture
-        e.particleColor = UIColor(red: 0.90, green: 1.0, blue: 0.94, alpha: 1.0)  // near-white, faint green.
+        e.particleTexture = Self.raindropBubbleTexture
+        e.particleColor = UIColor(red: 0.87, green: 0.94, blue: 1.0, alpha: 1.0)  // cool near-white.
         e.particleColorBlendFactor = 1.0
-        e.particleBlendMode = .add
-        e.particleAlpha = 0.5
-        e.particleAlphaRange = 0.2
-        e.particleAlphaSpeed = -0.15
-        e.particleScale = 0.9
-        e.particleScaleRange = 0.16
-        e.particleSpeed = 24
-        e.particleSpeedRange = 10
-        e.emissionAngle = -.pi / 2       // Straight down, hard.
-        e.emissionAngleRange = .pi / 10  // Narrow: rain falls one way.
-        e.particleLifetime = 3.2
-        e.particleLifetimeRange = 1.2
-        e.yAcceleration = 14             // POSITIVE. Against the motion — it stalls and returns.
-        e.particleRotationRange = .pi / 8   // ±π/16. A coronet holds its up.
+        e.particleBlendMode = .alpha
+        e.particleAlphaSequence = SKKeyframeSequence(
+            keyframeValues: [0.0, 0.85, 0.7, 0.0],
+            times: [0.0, 0.05, 0.55, 1.0]
+        )
+        e.particleScale = 0.5
+        e.particleScaleRange = 0.22
+        e.particleScaleSpeed = -0.04       // A bubble shrinks a little as it goes.
+        e.particleSpeed = 3                // Buoyant creep, not travel.
+        e.particleSpeedRange = 2
+        e.emissionAngle = .pi / 2          // Up: bubbles rise.
+        e.emissionAngleRange = .pi / 3
+        e.particleLifetime = 3             // Overwritten per drop; must outlast the fall.
+        e.particleLifetimeRange = 0.6
+        e.particlePositionRange = CGVector(dx: 3, dy: 1)   // A little scatter off the line.
+        e.xAcceleration = 0
+        e.yAcceleration = 2                // Rising, slowly.
+        e.particleRotationRange = 0
         e.particleRotationSpeed = 0
     }
 
@@ -2135,58 +2140,39 @@ public enum ParticleEmitterFactory {
     /// jet roots merge into a single silhouette instead of reading as a mound
     /// with three sticks balanced on it — the same union the petal raft relies
     /// on.
-    private static let crownTexture: SKTexture = {
+    /// The falling drop: a plain round bead, drawn once and used as a sprite
+    /// rather than as a particle, because it is one object per raindrop rather
+    /// than a field of them.
+    ///
+    /// Round on purpose, and not an exception to the no-plain-dots rule — a drop
+    /// suspended in water *is* a sphere, and this kind's identity is carried by
+    /// the bubble column behind it rather than by the drop's outline.
+    public static let raindropBulbTexture: SKTexture = {
         let size = ShapeMetrics.textureSize
         let renderer = UIGraphicsImageRenderer(size: size)
         let image = renderer.image { _ in
-            let base = CGPoint(x: size.width / 2, y: ShapeMetrics.crownBaseline)
-            let path = UIBezierPath(ovalIn: CGRect(
-                x: base.x - ShapeMetrics.crownBaseHalfWidth,
-                y: base.y - ShapeMetrics.crownBaseHalfHeight,
-                width: ShapeMetrics.crownBaseHalfWidth * 2,
-                height: ShapeMetrics.crownBaseHalfHeight * 2
-            ))
-
-            for jet in ShapeMetrics.crownJets {
-                // Unit vector along the jet; y negated for the downward canvas.
-                let along = CGPoint(x: sin(jet.angle), y: -cos(jet.angle))
-                let across = CGPoint(x: -along.y, y: along.x)
-
-                func spine(_ t: CGFloat) -> CGPoint {
-                    CGPoint(x: base.x + along.x * jet.length * t,
-                            y: base.y + along.y * jet.length * t)
-                }
-                func halfWidth(_ t: CGFloat) -> CGFloat { jet.halfWidth * pow(1 - t, 0.8) }
-
-                let samples = 40
-                let spike = UIBezierPath()
-                spike.move(to: CGPoint(x: spine(0).x - across.x * halfWidth(0),
-                                       y: spine(0).y - across.y * halfWidth(0)))
-                for step in 1...samples {
-                    let t = CGFloat(step) / CGFloat(samples)
-                    spike.addLine(to: CGPoint(x: spine(t).x - across.x * halfWidth(t),
-                                              y: spine(t).y - across.y * halfWidth(t)))
-                }
-                for step in stride(from: samples, through: 0, by: -1) {
-                    let t = CGFloat(step) / CGFloat(samples)
-                    spike.addLine(to: CGPoint(x: spine(t).x + across.x * halfWidth(t),
-                                              y: spine(t).y + across.y * halfWidth(t)))
-                }
-                spike.close()
-                path.append(spike)
-
-                guard jet.bead > 0 else { continue }
-                let tip = spine(1)
-                let droplet = CGPoint(x: tip.x + along.x * jet.beadGap,
-                                      y: tip.y + along.y * jet.beadGap)
-                path.append(UIBezierPath(ovalIn: CGRect(
-                    x: droplet.x - jet.bead, y: droplet.y - jet.bead,
-                    width: jet.bead * 2, height: jet.bead * 2
-                )))
-            }
-
+            let r = ShapeMetrics.raindropBulbRadius
             UIColor.white.setFill()
-            path.fill()
+            UIBezierPath(ovalIn: CGRect(
+                x: size.width / 2 - r, y: size.height / 2 - r, width: r * 2, height: r * 2
+            )).fill()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    /// One shed bubble. Deliberately a soft-edged bead rather than a ring: at
+    /// the ~2.5pt these render at, an outline is a smear.
+    private static let raindropBubbleTexture: SKTexture = {
+        let size = ShapeMetrics.textureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let r = ShapeMetrics.raindropBubbleRadius
+            UIColor.white.setFill()
+            UIBezierPath(ovalIn: CGRect(
+                x: size.width / 2 - r, y: size.height / 2 - r, width: r * 2, height: r * 2
+            )).fill()
         }
         let texture = SKTexture(image: image)
         texture.filteringMode = .linear

@@ -63,10 +63,15 @@ public struct ParticleConfig: Hashable, Codable, Sendable {
     /// and you reintroduce exactly that divergence.
     public let speed: Double
 
+    /// How the layer occupies the scene, and whether it answers to the steps bar
+    /// at all. Defaults to `.ambient`, which is every journey but one.
+    public let motion: ParticleMotion
+
     public init(
         kind: ParticleKind,
         intensity: Double = 1.0,
-        speed: Double = 1.0
+        speed: Double = 1.0,
+        motion: ParticleMotion = .ambient
     ) {
         self.kind = kind
         // Both are trims on a renderer-owned ramp now, so neither has a
@@ -74,7 +79,42 @@ public struct ParticleConfig: Hashable, Codable, Sendable {
         // baseline. Only negatives are nonsense.
         self.intensity = max(0, intensity)
         self.speed = max(0, speed)
+        self.motion = motion
     }
+}
+
+/// Where a particle layer lives in the scene, and what drives it.
+///
+/// The two cases are genuinely different animations rather than two settings of
+/// one, which is why this is an enum and not a pair of optional knobs: a bounded
+/// fall that spawned across the whole scene would be a band of particles hanging
+/// in mid-water, and a full-field layer pinned off the steps bar would be a
+/// journey that silently stopped responding to the tank. Neither half is useful
+/// without the other, so they are not separable.
+public enum ParticleMotion: Hashable, Codable, Sendable {
+
+    /// The shared ambient field: spawns edge-to-edge and rides both unified
+    /// ramps, thickening and quickening as the steps bar fills. Every journey
+    /// but `river-storm` uses this.
+    case ambient
+
+    /// A curtain entering at the top edge and falling `travelFraction` of the way
+    /// down, at a density and pace pinned to `rampProgress` instead of the steps
+    /// bar. Rain, and anything else that is weather rather than water.
+    ///
+    /// The travel distance is measured off the live scene, so it is a real
+    /// invariant — it holds across phone and iPad, and across Reduce Motion,
+    /// which slows the fall without shortening it.
+    ///
+    /// **This case is not rendered as an emitter field.** It is drawn by a pool
+    /// of nodes, because the falling thing and the wake it leaves move
+    /// differently and one particle can only have one motion. Which changes what
+    /// `kind` means here: **it names the *wake*, not the thing that falls** — one
+    /// emitter rides each faller and deposits its particles into the scene, so a
+    /// kind used here has to be something that stays put once shed. A kind with
+    /// real travel would stream away from the column instead of marking the path,
+    /// which is precisely the bug the split was made to fix.
+    case fallingBand(travelFraction: Double, rampProgress: Double)
 }
 
 /// The visual species of a particle layer.
