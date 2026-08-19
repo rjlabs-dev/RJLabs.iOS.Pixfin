@@ -438,10 +438,20 @@ extension BundledJourneyRepository {
                 particle: .eyeshine,
                 // The emptiness *is* the effect here — a handful of eye-pairs
                 // watching from the dark is unnerving, a field of them is fairy
-                // lights. That used to be hand-tuned as the sparsest ramp in the
-                // catalog and now falls out of the renderer for free: coverage
-                // is what is held constant, and an eye pair is the largest
-                // silhouette shipped, so the fewest of them fit.
+                // lights. This is the one scene the coverage ramp reads wrong,
+                // and the reason is worth keeping. Coverage holds *ink* constant,
+                // and an eye pair inks far less than its size implies: it is the
+                // widest silhouette shipped but spends that width on two narrow
+                // lenses with empty canvas between them. So the ramp scores it as
+                // a small particle and grants plenty, while on screen they are
+                // the highest-contrast thing in the catalog sitting on the
+                // darkest water in it. The trim is that correction, and it was
+                // set by eye against the scene at full steps rather than derived
+                // — two successive 10% cuts. If it ever needs a third, stop
+                // trimming: at that point the ink measurement is what is wrong
+                // for `.eyeshine`, and the fix is a per-kind perceptual weight in
+                // the emitter factory, not a smaller number here.
+                density: 0.81,
                 lightRays: .moonlight
             ),
             isPremium: true,
@@ -667,6 +677,7 @@ extension BundledJourneyRepository {
         gradientColorIDs: [String],
         hueRamp: (Int) -> Double,
         particle: ParticleKind,
+        density: Double = 1.0,
         lightRays: LightRays? = nil,
         segmentsPerBar: Int = 5
     ) -> [Keyframe] {
@@ -676,10 +687,11 @@ extension BundledJourneyRepository {
             lightRays: lightRays,
             segmentsPerBar: segmentsPerBar
         ) { _, progress in
-            // Kind only. Both `intensity` and `speed` default to 1.0, the
-            // renderer's unified density and speed ramps — journeys deliberately
-            // author neither. See `ParticleConfig`.
-            ParticleConfig(kind: particle)
+            // Kind only, and `density` left alone, for every journey but one.
+            // Both `intensity` and `speed` default to 1.0, the renderer's unified
+            // density and speed ramps. The one caller that passes `density` is
+            // correcting the ramp, not authoring its own — see `ParticleConfig`.
+            ParticleConfig(kind: particle, intensity: density)
         }
     }
 

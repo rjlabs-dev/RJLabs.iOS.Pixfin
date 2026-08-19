@@ -281,18 +281,32 @@ struct AmazonCatalogTests {
     /// these scenes, and this asserted the shape of that lever: `river-storm` at
     /// the widest range, `blackwater-night` at the lowest ceiling.
     ///
-    /// Both are gone as *catalog* values. The renderer holds screen coverage
-    /// constant instead, which delivers the same intent without anyone tuning
-    /// it: `blackwater-night` still ends up the emptiest scene in the app,
-    /// because an eye pair is the largest silhouette shipped and the fewest of
-    /// them fit inside a fixed coverage budget. What is left to guard here is
-    /// that no journey re-opts into authoring its own.
-    @Test("no journey authors its own particle density")
-    func noJourneyAuthorsDensity() {
+    /// Both are gone as *ramps*. The renderer holds screen coverage constant
+    /// instead, so no journey authors a density curve any more. What is left to
+    /// guard is that a journey only steps off that ramp deliberately, which is
+    /// what the allowlist is: a deviation is an accident until somebody records
+    /// the value and the reason in both places.
+    ///
+    /// `blackwater-night` is the only entry, and it is a *correction* rather
+    /// than a house density. Coverage holds ink constant, and an eye pair inks
+    /// far less than its width implies — two narrow lenses with empty canvas
+    /// between them — so the ramp scores it small and grants plenty of them,
+    /// while on screen they are the highest-contrast particle in the catalog on
+    /// the darkest water in it. The trim stays small on purpose: if a scene ever
+    /// needs a large one, the ink measurement is what is wrong, not the journey.
+    @Test("only blackwater-night leaves the unified density ramp, and only just")
+    func onlyRecordedJourneysTrimDensity() {
+        let recorded: [String: Double] = [
+            BundledJourneyRepository.JourneyID.blackwaterNight: 0.81
+        ]
         for journey in journeys.allJourneys() {
             for keyframe in journey.keyframes {
                 guard let particle = keyframe.particleConfig else { continue }
-                #expect(particle.intensity == 1.0, "\(journey.id) is off the unified density ramp")
+                let expected = recorded[journey.id] ?? 1.0
+                #expect(
+                    particle.intensity == expected,
+                    "\(journey.id) is off the unified density ramp with no recorded reason"
+                )
             }
         }
     }

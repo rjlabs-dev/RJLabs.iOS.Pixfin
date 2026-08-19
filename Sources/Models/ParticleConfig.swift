@@ -27,16 +27,24 @@ public struct ParticleConfig: Hashable, Codable, Sendable {
     public let kind: ParticleKind
 
     /// Trim on the renderer's unified density ramp. **1.0 — the default, and
-    /// what every journey uses** — is the ramp itself, which carries every
+    /// what all but one journey uses** — is the ramp itself, which carries every
     /// particle kind from a sparse floor on a fresh tank to its ceiling on a
     /// full one. 0 suspends the emitter entirely (no battery cost, no particles).
     ///
-    /// Like `speed`, it is deliberately no longer a per-journey knob. Journeys
-    /// authored an intensity ramp each, and the numbers were not comparable
-    /// between them: intensity is a *rate*, what you see is the rate times the
-    /// kind's lifetime times the area each particle inks over, and those spanned
-    /// 5x and 4x respectively. Two journeys on the same intensity could differ
-    /// fifty-fold on screen. The renderer now solves for coverage instead.
+    /// It is no longer a per-journey *ramp*. Journeys authored one each, and the
+    /// numbers were not comparable between them: intensity is a *rate*, what you
+    /// see is the rate times the kind's lifetime times the area each particle
+    /// inks over, and those spanned 5x and 4x respectively. Two journeys on the
+    /// same intensity could differ fifty-fold on screen. The renderer solves for
+    /// coverage instead.
+    ///
+    /// What survives is a *correction*, for the one thing coverage cannot see.
+    /// Coverage holds ink constant, and ink predicts busyness only while
+    /// particles carry roughly comparable contrast against their own water. A dim
+    /// floc on grey water and a bright amber eye-pair on near-black do not, so a
+    /// kind can read far busier than the area it actually covers. Reach for this
+    /// when a scene looks wrong *at a coverage that measures right* — never to
+    /// give a journey a house density, which is the divergence the ramp removed.
     public let intensity: Double
 
     /// Trim on the renderer's unified speed ramp. **1.0 — the default, and what
