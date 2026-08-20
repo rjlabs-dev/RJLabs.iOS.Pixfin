@@ -1881,55 +1881,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sie stammen aus den langsam fließenden Gewässern der Flusssysteme von Amazonas, Orinoco und Essequibo in Südamerika."
+            "value": "Die dunklen Querstreifen sind nicht festgelegt. Ein Skalar kann sie binnen Sekunden fast verschwinden lassen oder verstärken und damit Stress, Rangordnung oder Laichbereitschaft anzeigen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Native to the slow waters of the Amazon, Orinoco, and Essequibo river basins in South America."
+            "value": "The dark vertical bars are not fixed. An angelfish can fade them almost away or deepen them within seconds, signaling stress, dominance, or readiness to spawn."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es originario de las aguas lentas de las cuencas del Amazonas, el Orinoco y el Esequibo, en América del Sur."
+            "value": "Las barras verticales oscuras no son fijas. Un pez escalar puede difuminarlas casi por completo o intensificarlas en segundos, señalando estrés, dominancia o disposición para desovar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Originaire des eaux lentes des bassins de l’Amazone, de l’Orénoque et de l’Essequibo, en Amérique du Sud."
+            "value": "Les barres verticales sombres ne sont pas figées. Un scalaire peut les estomper presque entièrement ou les accentuer en quelques secondes, signalant le stress, la dominance ou l’envie de frayer."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "È originario delle acque lente dei bacini del Rio delle Amazzoni, dell’Orinoco e dell’Essequibo, in Sudamerica."
+            "value": "Le barre verticali scure non sono fisse. Uno scalare può farle quasi sparire o accentuarle in pochi secondi, segnalando stress, dominanza o disponibilità alla frega."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "南米のアマゾン川、オリノコ川、エセキボ川流域のゆるやかな水域が原産です。"
+            "value": "黒い横縞は固定ではありません。エンゼルフィッシュは数秒で縞をほとんど消したり、濃くしたりして、ストレスや優位、産卵の準備ができたことを伝えます。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "É nativo das águas lentas das bacias do Amazonas, do Orinoco e do Essequibo, na América do Sul."
+            "value": "As barras verticais escuras não são fixas. Um acará-bandeira consegue apagá-las quase por completo ou intensificá-las em segundos, sinalizando estresse, dominância ou disposição para desovar."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原产于南美洲亚马逊河、奥里诺科河和埃塞奎博河流域的缓流水域。"
+            "value": "深色的竖纹并非一成不变。神仙鱼能在几秒内让它们几乎消失，或是变得更浓，用来表示紧张、优势地位或准备产卵。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "原產於南美洲亞馬遜河、奧里諾科河和埃塞奎博河流域的緩流水域。"
+            "value": "深色的豎紋並非一成不變。神仙魚能在幾秒內讓它們幾乎消失，或是變得更濃，用來表示緊張、優勢地位或準備產卵。"
           }
         }
       }
@@ -2531,55 +2531,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sie leben Tausende Meter unter der Oberfläche, wo niemals Sonnenlicht hingelangt."
+            "value": "Die Haut mancher Anglerfische schluckt über 99,5 % des auftreffenden Lichts – eines der schwärzesten je gemessenen Materialien und ein Körper, den selbst ein suchender Lichtstrahl nicht aus dem Dunkel löst."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "They live thousands of meters below the surface where sunlight never reaches."
+            "value": "Some anglerfish skin absorbs more than 99.5% of the light that hits it, among the blackest material ever measured — a body that even a hunting beam cannot pick out of the dark."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vive a miles de metros bajo la superficie, donde la luz del sol nunca llega."
+            "value": "La piel de algunos rapes absorbe más del 99,5 % de la luz que la toca: uno de los materiales más negros jamás medidos, un cuerpo que ni un haz de luz logra separar de la oscuridad."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elles vivent à des milliers de mètres sous la surface, là où la lumière du soleil ne parvient jamais."
+            "value": "La peau de certaines baudroies absorbe plus de 99,5 % de la lumière qui l’atteint : l’un des matériaux les plus noirs jamais mesurés, un corps qu’un faisceau parti à sa recherche ne distingue pas du noir."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vive a migliaia di metri sotto la superficie, dove la luce del sole non arriva mai."
+            "value": "La pelle di alcune rane pescatrici assorbe oltre il 99,5 % della luce che la colpisce: uno dei materiali più neri mai misurati, un corpo che nemmeno un fascio di luce riesce a staccare dal buio."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "日光がまったく届かない、水深数千mの深海で暮らしています。"
+            "value": "チョウチンアンコウの仲間には、当たった光の 99.5% 以上を吸いこむ皮膚をもつものがいます。これまでに測定されたもっとも黒い物質のひとつで、光を当てても闇から切り出せません。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vive a milhares de metros de profundidade, onde a luz do sol nunca chega."
+            "value": "A pele de alguns peixes-pescadores absorve mais de 99,5 % da luz que a atinge: um dos materiais mais negros já medidos, um corpo que nem um facho de luz consegue separar do escuro."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "它们生活在阳光永远无法抵达的数千米深海。"
+            "value": "有些鮟鱇的皮肤能吸收超过 99.5% 的入射光，是人类测到的最黑的材料之一——即便有光照过来，也难把它从黑暗里分辨出来。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "它們生活在陽光永遠無法抵達的數千公尺深海。"
+            "value": "有些鮟鱇的皮膚能吸收超過 99.5% 的入射光，是人類測到的最黑的材料之一——即便有光照過來，也難把牠從黑暗裡分辨出來。"
           }
         }
       }
@@ -3841,55 +3841,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In freier Natur leben sie in flachen Bächen, Gräben und Überschwemmungsflächen in Thailand, Kambodscha und Vietnam."
+            "value": "Das Männchen versorgt das Nest allein. Sinkt ein Ei ab, fängt es das Männchen mit dem Maul auf und spuckt es zurück in den Schaum, wieder und wieder, bis die Jungen schlüpfen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In the wild they live in shallow streams, ditches, and floodplains across Thailand, Cambodia, and Vietnam."
+            "value": "The male tends the nest alone. When an egg sinks he catches it in his mouth and spits it back up into the bubbles, over and over until they hatch."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En libertad viven en arroyos, acequias y llanuras de inundación de Tailandia, Camboya y Vietnam."
+            "value": "El macho cuida el nido él solo. Cuando un huevo se hunde, lo atrapa con la boca y lo escupe de vuelta entre las burbujas, una y otra vez hasta que eclosionan."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "À l’état sauvage, ils vivent dans les ruisseaux peu profonds, les fossés et les plaines inondables de Thaïlande, du Cambodge et du Vietnam."
+            "value": "Le mâle s’occupe seul du nid. Quand un œuf coule, il le rattrape dans sa bouche et le recrache parmi les bulles, encore et encore jusqu’à l’éclosion."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In natura vivono in ruscelli poco profondi, fossi e pianure alluvionali di Thailandia, Cambogia e Vietnam."
+            "value": "Il maschio si occupa del nido da solo. Quando un uovo affonda lo riprende con la bocca e lo risputa tra le bolle, di nuovo e di nuovo fino alla schiusa."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "野生では、タイ、カンボジア、ベトナムの浅い小川、用水路、氾濫原で暮らしています。"
+            "value": "巣の世話をするのはオスだけです。卵が沈むと口で受けとめ、泡の中へ吐き戻します。それをふ化まで何度もくり返します。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na natureza vivem em riachos rasos, valas e planícies alagadas da Tailândia, do Camboja e do Vietnã."
+            "value": "O macho cuida do ninho sozinho. Quando um ovo afunda, ele o pega com a boca e o cospe de volta entre as bolhas, vez após vez, até a eclosão."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "野生斗鱼生活在泰国、柬埔寨和越南的浅溪、沟渠与泛滥平原中。"
+            "value": "照看鱼巢的只有雄鱼。一旦有卵下沉，它就用嘴接住，再吐回泡沫里，如此反复，直到孵化。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "野生鬥魚生活在泰國、柬埔寨和越南的淺溪、溝渠與氾濫平原中。"
+            "value": "照看魚巢的只有雄魚。一旦有卵下沉，牠就用嘴接住，再吐回泡沫裡，如此反覆，直到孵化。"
           }
         }
       }
@@ -5151,55 +5151,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sie ziehen in Schwärmen über tropische Riffe von Ostafrika bis Samoa und weiden dabei Algen ab."
+            "value": "Bevor er je ein Riff sieht, treibt ein Paletten-Doktorfisch wochenlang als Acronurus – eine glasklare, scheibenförmige Larve, die dem erwachsenen Tier in nichts gleicht und sich erst niederlässt, wenn sie Korallen findet."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "They roam in schools across tropical reefs from East Africa to Samoa, grazing on algae."
+            "value": "Before it ever sees a reef, a blue tang drifts for weeks as an acronurus — a clear, disc-shaped larva that looks nothing like the adult and settles only once it finds coral."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recorre en bancos los arrecifes tropicales desde África Oriental hasta Samoa, pastando algas."
+            "value": "Antes de ver un arrecife, el pez cirujano azul pasa semanas a la deriva como acronurus: una larva transparente y discoidal que no se parece en nada al adulto y solo se asienta cuando encuentra coral."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ils parcourent en bancs les récifs tropicaux, de l’Afrique de l’Est aux Samoa, en broutant les algues."
+            "value": "Avant même d’avoir vu un récif, le chirurgien bleu dérive des semaines sous forme d’acronurus : une larve transparente et discoïde qui ne ressemble en rien à l’adulte et ne se fixe qu’une fois le corail trouvé."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Percorrono in banchi le barriere tropicali, dall’Africa orientale alle Samoa, brucando alghe."
+            "value": "Prima ancora di vedere una barriera corallina, il pesce chirurgo blu passa settimane alla deriva come acronurus: una larva trasparente e discoidale che non somiglia per niente all’adulto e si insedia solo quando trova il corallo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "東アフリカからサモアまでの熱帯のサンゴ礁を群れで回遊し、藻類を食べています。"
+            "value": "サンゴ礁を見るよりも前に、ナンヨウハギは数週間をアクロヌルス幼生として漂って過ごします。透明な円盤形で、成魚とは似ても似つかない姿。サンゴを見つけてはじめて定着します。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Percorre em cardumes os recifes tropicais da África Oriental até Samoa, pastando algas."
+            "value": "Antes mesmo de ver um recife, o cirurgião-azul passa semanas à deriva como acronurus: uma larva transparente e discoide que não lembra em nada o adulto e só se fixa quando encontra coral."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "它们成群漫游于从东非到萨摩亚的热带珊瑚礁，以藻类为食。"
+            "value": "在见到珊瑚礁之前，蓝倒吊要以「acronurus」幼体的模样漂流数周——透明的圆盘形，与成鱼毫无相似之处，直到找到珊瑚才落脚。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "它們成群漫游於從東非到薩摩亞的熱帶珊瑚礁，以藻類為食。"
+            "value": "在見到珊瑚礁之前，藍倒吊要以「acronurus」幼體的模樣漂流數週——透明的圓盤形，與成魚毫無相似之處，直到找到珊瑚才落腳。"
           }
         }
       }
@@ -9091,55 +9091,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sie leben weltweit in der Tiefsee und werden nur selten lebend von Menschen gesehen."
+            "value": "Das Erbgut von Tieren aus aller Welt unterscheidet sich kaum – ein Hinweis darauf, dass alle Riesenkalmare zu einer einzigen weltweiten Art gehören, deren Junge von den Strömungen zwischen den Ozeanen verteilt werden."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "They live in the deep ocean across the world, only rarely seen alive by humans."
+            "value": "DNA from specimens caught all over the world barely differs — evidence that every giant squid belongs to one global species, its young carried between oceans on the currents."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Habita el océano profundo de todo el mundo y solo rara vez se ha visto con vida."
+            "value": "El ADN de ejemplares capturados por todo el mundo apenas varía: indicio de que todos los calamares gigantes pertenecen a una sola especie global, con crías que las corrientes reparten de un océano a otro."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il vit dans les grands fonds du monde entier et n’est qu’exceptionnellement observé vivant."
+            "value": "L’ADN de spécimens pêchés dans le monde entier ne varie presque pas : signe que tous les calmars géants forment une seule espèce mondiale, dont les jeunes sont portés d’un océan à l’autre par les courants."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vive nell’oceano profondo in tutto il mondo e solo di rado è stato visto vivo."
+            "value": "Il DNA di esemplari pescati in tutto il mondo varia pochissimo: segno che tutti i calamari giganti appartengono a un’unica specie globale, i cui piccoli le correnti spostano da un oceano all’altro."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "世界中の深海で暮らしていますが、人が生きた姿を見ることはごくまれです。"
+            "value": "世界じゅうで捕らえられた個体のDNAはほとんど違いがありません。ダイオウイカが地球規模でひとつの種であり、その幼体が海流に乗って大洋のあいだを運ばれていることを示しています。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vive no mar profundo em todo o mundo e raramente é vista viva por humanos."
+            "value": "O DNA de exemplares capturados no mundo inteiro quase não varia: indício de que todas as lulas-gigantes formam uma única espécie global, com filhotes que as correntes levam de um oceano a outro."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "它们生活在全球各地的深海，极少被人类活体目击。"
+            "value": "世界各地捕获个体的DNA几乎没有差别，这说明所有大王乌贼同属一个全球性的物种，幼体被洋流从一片海域带往另一片。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "它們生活在全球各地的深海，極少被人類活體目擊。"
+            "value": "世界各地捕獲個體的DNA幾乎沒有差別，這說明所有大王烏賊同屬一個全球性的物種，幼體被洋流從一片海域帶往另一片。"
           }
         }
       }
@@ -9741,55 +9741,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ursprünglich in langsamen Flüssen und Teichen Ostasiens beheimatet, werden sie seit der Tang-Dynastie als Haustiere gehalten."
+            "value": "Ohne Sauerstoff wandelt ein Goldfisch Milchsäure in Alkohol um und gibt ihn über die Kiemen ab – so übersteht seine Verwandtschaft ganze Winter unter einer Eisdecke."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Native to slow-moving rivers and ponds across East Asia, they've been kept as pets since the Tang Dynasty."
+            "value": "Deprived of oxygen, a goldfish turns lactic acid into alcohol and passes it out through its gills — which is how its family survives whole winters sealed under ice."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Originario de ríos y estanques de curso lento de Asia Oriental, se cría como mascota desde la dinastía Tang."
+            "value": "Sin oxígeno, un pez dorado convierte el ácido láctico en alcohol y lo expulsa por las branquias: así es como sus parientes sobreviven inviernos enteros sellados bajo el hielo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Originaires des rivières lentes et des étangs d’Asie de l’Est, ils sont élevés comme animaux de compagnie depuis la dynastie Tang."
+            "value": "Privé d’oxygène, un poisson rouge transforme l’acide lactique en alcool et l’évacue par les branchies — c’est ainsi que sa famille passe des hivers entiers scellée sous la glace."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Originario di fiumi lenti e laghetti dell’Asia orientale, è tenuto come animale domestico fin dalla dinastia Tang."
+            "value": "Privo di ossigeno, un pesce rosso trasforma l’acido lattico in alcol e lo espelle dalle branchie: è così che la sua famiglia supera interi inverni sigillata sotto il ghiaccio."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "東アジアのゆるやかな川や池が原産で、唐の時代から飼われてきました。"
+            "value": "酸素のない水の中では、キンギョは乳酸をアルコールに変えてえらから逃がします。この仕組みのおかげで、仲間は氷に閉ざされた冬をまるごと生き延びられます。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nativos de rios lentos e lagos do Leste Asiático, são criados como animais de estimação desde a dinastia Tang."
+            "value": "Sem oxigênio, um peixe-dourado converte ácido láctico em álcool e o elimina pelas guelras — é assim que seus parentes atravessam invernos inteiros lacrados sob o gelo."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原产于东亚缓流的河流与池塘，自唐代起就被人们当作宠物饲养。"
+            "value": "在完全缺氧的水里，金鱼能把乳酸转化成酒精，再经鳃排出体外——正是靠这一手，它的近亲能在冰封之下熬过整个冬天。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "原產於東亞緩流的河流與池塘，自唐代起就被人們當作寵物飼養。"
+            "value": "在完全缺氧的水裡，金魚能把乳酸轉化成酒精，再經鰓排出體外——正是靠這一手，牠的近親能在冰封之下熬過整個冬天。"
           }
         }
       }
@@ -10391,55 +10391,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Er gleitet durch die bathyale und die abyssale Zone aller Ozeane, weit unterhalb der Reichweite des Sonnenlichts."
+            "value": "Mit der Geschlechtsreife baut sich das Männchen um: Zähne und Kiefer bilden sich zurück, während der Geruchssinn gewaltig anwächst. Übrig bleibt ein Körper für eine einzige Aufgabe – ein Weibchen im Dunkeln zu finden."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It glides through the bathyal and abyssal zones of every ocean, far below the reach of sunlight."
+            "value": "At maturity the male is rebuilt: his teeth and jaws degenerate while his sense of smell swells enormously, leaving a body good for one thing — finding a female in the dark."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se desliza por las zonas batial y abisal de todos los océanos, muy por debajo del alcance de la luz solar."
+            "value": "Al madurar, el macho se rehace: los dientes y las mandíbulas se le atrofian mientras el olfato crece enormemente. Queda un cuerpo con una sola función, encontrar una hembra en la oscuridad."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il glisse dans les zones bathyale et abyssale de tous les océans, bien au-delà de la portée du soleil."
+            "value": "À maturité, le mâle se refait : ses dents et ses mâchoires s’atrophient tandis que son odorat se développe énormément. Il ne reste qu’un corps voué à une seule tâche, trouver une femelle dans le noir."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scivola nelle zone batiale e abissale di tutti gli oceani, molto al di sotto della luce del sole."
+            "value": "Alla maturità il maschio si rifà da capo: denti e mascelle si atrofizzano mentre l’olfatto cresce enormemente. Resta un corpo buono per una cosa sola, trovare una femmina nel buio."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "日光の届かないはるか下、あらゆる海の漸深海帯から深海帯を漂っています。"
+            "value": "成熟したオスは体をつくり変えます。歯もあごも退化していく一方で、嗅覚だけが際立って発達します。残るのは、暗闇でメスを探すためだけの体です。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desliza pelas zonas batial e abissal de todos os oceanos, muito abaixo do alcance da luz do sol."
+            "value": "Ao amadurecer, o macho se refaz: dentes e mandíbulas atrofiam enquanto o olfato cresce enormemente. Sobra um corpo com uma única função, encontrar uma fêmea no escuro."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "它滑行于各大洋的深海带与深渊带，远在阳光所及之下。"
+            "value": "性成熟时，雄鱼会把自己改造一遍：牙齿和颌骨退化，嗅觉却极度发达。剩下的是一具只为一件事而生的身体——在黑暗里找到雌鱼。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "它滑行於各大洋的深海帶與深淵帶，遠在陽光所及之下。"
+            "value": "性成熟時，雄魚會把自己改造一遍：牙齒和頜骨退化，嗅覺卻極度發達。剩下的是一具只為一件事而生的身體——在黑暗裡找到雌魚。"
           }
         }
       }
@@ -11041,55 +11041,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ursprünglich stammen sie aus den Bächen Trinidads und der Guayanas; heute leben sie wild auf allen Kontinenten außer der Antarktis."
+            "value": "Weltweit ausgesetzt, um Mückenlarven zu fressen, leben Guppys heute auf allen Kontinenten außer der Antarktis wild – oft auf Kosten einheimischer Fische, die diese Aufgabe längst erledigten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Originally from the streams of Trinidad and the Guianas, they now live wild on every continent except Antarctica."
+            "value": "Released worldwide to eat mosquito larvae, guppies now live wild on every continent except Antarctica, often crowding out the native fish that were already doing the job."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Originarios de los arroyos de Trinidad y las Guayanas, hoy viven en libertad en todos los continentes salvo la Antártida."
+            "value": "Liberados por todo el mundo para comer larvas de mosquito, los guppys viven hoy en libertad en todos los continentes salvo la Antártida, a menudo desplazando a peces autóctonos que ya hacían ese trabajo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Originaires des ruisseaux de Trinité et des Guyanes, ils vivent aujourd’hui à l’état sauvage sur tous les continents sauf l’Antarctique."
+            "value": "Relâchés partout dans le monde pour manger les larves de moustique, les guppys vivent aujourd’hui à l’état sauvage sur tous les continents sauf l’Antarctique, souvent au détriment de poissons indigènes qui s’en chargeaient déjà."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Originari dei ruscelli di Trinidad e delle Guyane, oggi vivono allo stato libero in tutti i continenti tranne l’Antartide."
+            "value": "Immessi in tutto il mondo per mangiare le larve di zanzara, i guppy oggi vivono allo stato selvatico in tutti i continenti tranne l’Antartide, spesso a scapito dei pesci autoctoni che già facevano quel lavoro."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "もとはトリニダードやギアナ地方の小川にすんでいましたが、いまでは南極大陸を除くすべての大陸で野生化しています。"
+            "value": "蚊の幼虫を食べさせるために世界じゅうで放流された結果、グッピーはいま南極大陸を除くすべての大陸で野生化しています。すでにその役目を担っていた在来魚を押しのけてしまうことも少なくありません。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Originários dos riachos de Trinidad e das Guianas, hoje vivem em estado selvagem em todos os continentes, exceto a Antártida."
+            "value": "Soltos pelo mundo todo para comer larvas de mosquito, os guppies hoje vivem em estado selvagem em todos os continentes menos a Antártida, muitas vezes à custa de peixes nativos que já faziam esse serviço."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原产于特立尼达和圭亚那地区的溪流，如今除南极洲外的每个大洲都有野外族群。"
+            "value": "为了吃掉孑孓，人们把孔雀鱼放流到世界各地；如今除南极洲外的每一块大陆上都有野生孔雀鱼，而它们往往挤走了原本就在做这件事的本土鱼类。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "原產於特立尼達和蓋亞那地區的溪流，如今除南極洲外的每個大洲都有野外族群。"
+            "value": "為了吃掉孑孓，人們把孔雀魚放流到世界各地；如今除南極洲外的每一塊大陸上都有野生孔雀魚，而牠們往往擠走了原本就在做這件事的本土魚類。"
           }
         }
       }
@@ -12351,55 +12351,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sie treiben weltweit durch Küstenmeere, angetrieben vom langsamen Zusammenziehen ihres Schirms."
+            "value": "Tausende Ohrenquallen flogen 1991 auf einer Shuttle-Mission mit, um zu sehen, wie sie sich ohne Schwerkraft entwickeln. Viele der im Orbit geborenen Tiere fanden zurück auf der Erde nie richtig die Orientierung."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "They drift through coastal seas worldwide, propelled by the slow contraction of their bell."
+            "value": "Thousands of moon jellies were flown on a 1991 shuttle mission to see how they would develop without gravity. Many of those born in orbit never oriented properly once back on Earth."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Van a la deriva por los mares costeros de todo el mundo, impulsadas por la lenta contracción de su umbrela."
+            "value": "Miles de medusas luna viajaron en una misión del transbordador en 1991 para ver cómo se desarrollaban sin gravedad. Muchas de las nacidas en órbita nunca llegaron a orientarse bien de vuelta en la Tierra."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elles dérivent dans les mers côtières du monde entier, propulsées par la lente contraction de leur ombrelle."
+            "value": "Des milliers de méduses lune ont volé lors d’une mission de la navette en 1991, pour voir comment elles se développeraient sans gravité. Beaucoup de celles nées en orbite ne se sont jamais bien orientées une fois revenues sur Terre."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vanno alla deriva nei mari costieri di tutto il mondo, spinte dalla lenta contrazione dell’ombrella."
+            "value": "Migliaia di meduse quadrifoglio volarono su una missione dello shuttle nel 1991, per vedere come si sarebbero sviluppate senza gravità. Molte di quelle nate in orbita non riuscirono più a orientarsi bene una volta tornate sulla Terra."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "世界中の沿岸の海を、傘をゆっくり収縮させながら漂っています。"
+            "value": "1991年、スペースシャトルの飛行に数千匹のミズクラゲが乗せられ、重力のない場所でどう育つかが調べられました。軌道上で生まれた個体の多くは、地球に戻ってからも上下をうまくとれませんでした。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vagueiam pelos mares costeiros do mundo todo, impulsionadas pela contração lenta do sino."
+            "value": "Milhares de águas-vivas-da-lua voaram numa missão do ônibus espacial em 1991, para ver como se desenvolveriam sem gravidade. Muitas das nascidas em órbita nunca chegaram a se orientar direito de volta na Terra."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "它们漂流于世界各地的沿海水域，靠伞体缓慢收缩前进。"
+            "value": "1991年，数千只海月水母随航天飞机升空，用来观察它们在没有重力的地方如何发育。那些在轨道上出生的个体，回到地球后许多再也无法正确辨别上下。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "它們漂流於世界各地的沿海水域，靠傘體緩慢收縮前進。"
+            "value": "1991年，數千隻海月水母隨太空梭升空，用來觀察牠們在沒有重力的地方如何發育。那些在軌道上出生的個體，回到地球後許多再也無法正確辨別上下。"
           }
         }
       }
@@ -12951,7 +12951,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Koi began in the Niigata mountains, where rice farmers kept carp in their paddies for winter food and started breeding the accidentally colourful ones."
+            "value": "Koi began in the Niigata mountains, where rice farmers kept carp in their paddies for winter food and started breeding the accidentally colorful ones."
           }
         },
         "es": {
@@ -14981,55 +14981,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sie leben weltweit in Höhlen an Felsriffen und jagen in der Dämmerung Krabben und Muscheln."
+            "value": "Ein Oktopus ist farbenblind – er besitzt nur ein einziges Sehpigment – und trifft trotzdem die Farbe des Untergrunds, auf dem er sitzt. Seine Haut trägt eigene lichtempfindliche Proteine."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "They live in dens across rocky reefs worldwide, hunting crabs and clams at dusk."
+            "value": "An octopus is colorblind — it carries a single visual pigment — and still matches the color of whatever it settles on. Its skin has light-sensing proteins of its own."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Viven en guaridas de arrecifes rocosos de todo el mundo y cazan cangrejos y almejas al anochecer."
+            "value": "El pulpo es daltónico: solo tiene un pigmento visual. Aun así iguala el color de aquello sobre lo que se posa, y su piel lleva sus propias proteínas sensibles a la luz."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ils vivent dans des tanières sur les récifs rocheux du monde entier et chassent crabes et coquillages au crépuscule."
+            "value": "La pieuvre est daltonienne : elle ne possède qu’un seul pigment visuel. Elle n’en reproduit pas moins la couleur de ce sur quoi elle se pose, et sa peau porte ses propres protéines photosensibles."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vivono in tane sulle scogliere rocciose di tutto il mondo e cacciano granchi e vongole all’imbrunire."
+            "value": "Il polpo è daltonico: possiede un solo pigmento visivo. Eppure riproduce il colore di ciò su cui si posa, e la sua pelle porta proteine sensibili alla luce tutte sue."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "世界中の岩礁の巣穴で暮らし、夕暮れにカニや貝を狩ります。"
+            "value": "タコは色覚をもたず、視物質は一種類だけです。それでも体を置いた場所の色にぴたりと合わせます。皮膚そのものに光を感じるタンパク質があるのです。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vivem em tocas nos recifes rochosos do mundo todo, caçando caranguejos e moluscos ao entardecer."
+            "value": "O polvo é daltônico: tem um único pigmento visual. Ainda assim, iguala a cor daquilo sobre o que se assenta, e sua pele carrega proteínas sensíveis à luz próprias."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "它们在全球的岩礁中筑巢，黄昏时分外出捕食螃蟹和蛤蜊。"
+            "value": "章鱼其实是色盲，视色素只有一种，却仍能与身下的颜色严丝合缝。它的皮肤本身就带有感光蛋白。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "它們在全球的岩礁中築巢，黃昏時分外出捕食螃蟹和蛤蜊。"
+            "value": "章魚其實是色盲，視色素只有一種，卻仍能與身下的顏色嚴絲合縫。牠的皮膚本身就帶有感光蛋白。"
           }
         }
       }
