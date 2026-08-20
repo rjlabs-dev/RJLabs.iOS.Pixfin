@@ -541,10 +541,27 @@ enum ShapeMetrics {
     // can be invisible at the size it ships; and a wake of fixed length reads as
     // an object falling. The split answers the last one outright.
 
-    /// Radius of the falling drop on the shared canvas. Small — underwater the
-    /// wake dwarfs the drop, and here the wake is measured in *screen* rather
-    /// than in texture, so the drop only has to read as a drop.
-    static let raindropBulbRadius: CGFloat = 5.0
+    /// The falling drop: tip-to-bottom height, width across the bulb, and where
+    /// the flank reaches full width (0 at the tip, 1 at the bulb's equator).
+    ///
+    /// **A classic teardrop — point up, bulb down — and it replaced a plain
+    /// circle.** The circle was the more honest physics: a drop suspended in
+    /// water genuinely is a sphere. It was also unreadable, because at 10pt a
+    /// circle is a dot and a dot says nothing about water. The iconic shape wins
+    /// here; legibility beats accuracy for a silhouette this small.
+    ///
+    /// **It is safe to draw now in a way it was not before.** This kind failed
+    /// four times as a bulb over a tapering tail, reading as an exclamation mark
+    /// every time — but that was one composite texture, and the gap between bulb
+    /// and tail is what made it punctuation. The drop is its own sprite now, with
+    /// the wake as separate particles deposited in scene space, so there is no
+    /// tail attached to it to form a glyph with.
+    ///
+    /// The tip points **up**, toward the wake, which is both what the reference
+    /// photographs show and what makes drop and bubble column read as one thing.
+    static let raindropBulbHeight: CGFloat = 14
+    static let raindropBulbWidth: CGFloat = 10
+    static let raindropBulbShoulder: CGFloat = 0.72
 
     /// Radius of one shed bubble. Floored by resolution rather than physics:
     /// below about 1pt on screen a feature stops resolving, which is the
@@ -2326,26 +2343,43 @@ public enum ParticleEmitterFactory {
     /// jet roots merge into a single silhouette instead of reading as a mound
     /// with three sticks balanced on it — the same union the petal raft relies
     /// on.
-    /// The falling drop: a plain round bead, drawn once and used as a sprite
+    /// The falling drop: a teardrop, point up, drawn once and used as a sprite
     /// rather than as a particle, because it is one object per raindrop rather
-    /// than a field of them.
+    /// than a field of them. See `raindropBulbHeight` for why it is not the
+    /// circle it used to be, and why the shape is safe here.
     ///
-    /// Round on purpose, and not an exception to the no-plain-dots rule — a drop
-    /// suspended in water *is* a sphere, and this kind's identity is carried by
-    /// the bubble column behind it rather than by the drop's outline.
+    /// The bulb is closed with cornered quad curves rather than `addArc`, whose
+    /// winding flips with the context's handedness in this y-down canvas — the
+    /// trap the tomoe's head hit.
     public static let raindropBulbTexture: SKTexture = {
-        let size = ShapeMetrics.textureSize
-        let renderer = UIGraphicsImageRenderer(size: size)
-        let image = renderer.image { _ in
-            let r = ShapeMetrics.raindropBulbRadius
-            UIColor.white.setFill()
-            UIBezierPath(ovalIn: CGRect(
-                x: size.width / 2 - r, y: size.height / 2 - r, width: r * 2, height: r * 2
-            )).fill()
+        silhouette(size: ShapeMetrics.textureSize) { cx, cy in
+            let half = ShapeMetrics.raindropBulbHeight / 2
+            let radius = ShapeMetrics.raindropBulbWidth / 2
+            let tipY = cy - half
+            let bulbY = cy + half - radius          // centre of the bulb
+            let shoulderY = tipY + (bulbY - tipY) * ShapeMetrics.raindropBulbShoulder
+
+            let path = UIBezierPath()
+            path.move(to: CGPoint(x: cx, y: tipY))
+            path.addQuadCurve(
+                to: CGPoint(x: cx + radius, y: bulbY),
+                controlPoint: CGPoint(x: cx + radius * 0.92, y: shoulderY)
+            )
+            path.addQuadCurve(
+                to: CGPoint(x: cx, y: bulbY + radius),
+                controlPoint: CGPoint(x: cx + radius, y: bulbY + radius)
+            )
+            path.addQuadCurve(
+                to: CGPoint(x: cx - radius, y: bulbY),
+                controlPoint: CGPoint(x: cx - radius, y: bulbY + radius)
+            )
+            path.addQuadCurve(
+                to: CGPoint(x: cx, y: tipY),
+                controlPoint: CGPoint(x: cx - radius * 0.92, y: shoulderY)
+            )
+            path.close()
+            return path
         }
-        let texture = SKTexture(image: image)
-        texture.filteringMode = .linear
-        return texture
     }()
 
     /// One shed bubble. Deliberately a soft-edged bead rather than a ring: at

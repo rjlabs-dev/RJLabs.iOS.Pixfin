@@ -216,8 +216,10 @@ struct AmazonCatalogTests {
     ///
     /// This used to be justified as "Amazon is the first theme where no journey
     /// draws a round particle". That stopped being true when `river-storm` became
-    /// a real raindrop — a drop suspended in water is a sphere, and so is the
-    /// bubble it sheds. What actually separates the set is behaviour: a seed that
+    /// a real raindrop, whose `.rainstrike` is the round **bubble** of its wake.
+    /// (Its falling drop is a teardrop, but that is a sprite rather than a
+    /// particle, so it is not a `ParticleKind` at all.) What actually separates
+    /// the set is behaviour: a seed that
     /// autorotates, rain that is braked and leaves a wake, eyes that blink and
     /// hold position, and a petal that rocks in the flower's two colours.
     @Test("no Amazon journey reuses a pre-existing particle kind")

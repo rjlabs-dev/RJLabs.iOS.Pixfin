@@ -166,9 +166,10 @@ struct ParticleEmitterFactoryTests {
     /// Note this is no longer a claim about *shape*. An earlier version of this
     /// doc said Amazon was the first theme where no journey draws a round
     /// particle; that stopped being true when `river-storm` became a real
-    /// raindrop, because a drop suspended in water is a sphere and so is the
-    /// bubble it sheds. `.rainstrike` is round on purpose and still owns its
-    /// texture, which is what this actually guards.
+    /// raindrop, whose `.rainstrike` is the round **bubble** of its wake.
+    /// `.rainstrike` is round on purpose and still owns its texture, which is
+    /// what this actually guards. (The falling drop is a teardrop, but it is a
+    /// sprite rather than a particle, so it is not a `ParticleKind` at all.)
     @Test("no Amazon kind falls back to either shared texture")
     func amazonKindsOwnTheirTextures() {
         let dot = ParticleEmitterFactory.make(kind: .bubbles).particleTexture
@@ -379,15 +380,52 @@ struct ParticleEmitterFactoryTests {
     }
 
     /// The drop is a sprite rather than a particle, so nothing else in the suite
-    /// touches it. It is deliberately a plain round bead — not an exception to
-    /// the no-plain-dots rule, because a drop suspended in water *is* a sphere
-    /// and this kind's identity is carried by the bubble column behind it.
-    @Test("the raindrop bulb texture exists and is round")
-    func raindropBulbIsRound() {
+    /// touches it — and its shape lives entirely in pixels, so nothing would
+    /// notice it reverting.
+    ///
+    /// It was a plain circle once, on the reasoning that a drop suspended in
+    /// water genuinely is a sphere. True, and unreadable: at 10pt a circle is a
+    /// dot. **This asserts the two things that make it a teardrop instead** — it
+    /// is taller than it is wide, and its widest row sits *below* centre, which
+    /// is the asymmetry a circle cannot have and the tip-up orientation the wake
+    /// above it depends on.
+    @Test("the raindrop is a teardrop, point up, not a circle")
+    func raindropIsATeardrop() throws {
         let texture = ParticleEmitterFactory.raindropBulbTexture
-        let size = texture.size()
-        #expect(size.width > 0 && size.height > 0)
-        #expect(abs(size.width - size.height) < 0.001, "the drop draws on the shared square")
+        #expect(abs(texture.size().width - texture.size().height) < 0.001,
+                "it draws on the shared square canvas")
+
+        let image = texture.cgImage()
+        let w = image.width, h = image.height
+        try #require(w > 0 && h > 0)
+        var pixels = [UInt8](repeating: 0, count: w * h * 4)
+        let widths: [Int] = pixels.withUnsafeMutableBytes { buffer -> [Int] in
+            guard let base = buffer.baseAddress,
+                  let context = CGContext(
+                      data: base, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                      space: CGColorSpaceCreateDeviceRGB(),
+                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                  )
+            else { return [] }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+            let raw = buffer.bindMemory(to: UInt8.self)
+            return (0..<h).map { y in
+                (0..<w).reduce(0) { $0 + (raw[(y * w + $1) * 4 + 3] > 128 ? 1 : 0) }
+            }
+        }
+        try #require(!widths.isEmpty, "could not read the texture back")
+
+        let rows = widths.enumerated().filter { $0.element > 0 }
+        let top = try #require(rows.first?.offset)
+        let bottom = try #require(rows.last?.offset)
+        let widest = try #require(widths.enumerated().max(by: { $0.element < $1.element })?.offset)
+
+        let height = bottom - top, maxWidth = widths.max() ?? 0
+        #expect(height > maxWidth, "a teardrop is taller than it is wide: \(height) vs \(maxWidth)")
+        // A circle's widest row is dead centre; the bulb puts this well below it.
+        let centre = top + height / 2
+        #expect(widest > centre,
+                "the bulb must sit below centre — widest row \(widest) vs centre \(centre)")
     }
 
     /// Autorotation is the one thing everybody knows about a winged seed, and it
