@@ -210,11 +210,16 @@ struct AmazonCatalogTests {
         }
     }
 
-    /// **Amazon is the first theme where no journey draws a round particle.**
-    /// Eight of the thirteen older kinds are circles, and Satoyama only missed a
-    /// clean sweep because `firefly-dusk` is a glow blob. Repointing any Amazon
-    /// journey at an older kind would quietly undo that, and it would look like
-    /// a harmless one-word change.
+    /// **Every Amazon journey paints a kind authored for this theme.** Repointing
+    /// one at an older kind would look like a harmless one-word change and would
+    /// quietly cost the theme its visual identity.
+    ///
+    /// This used to be justified as "Amazon is the first theme where no journey
+    /// draws a round particle". That stopped being true when `river-storm` became
+    /// a real raindrop — a drop suspended in water is a sphere, and so is the
+    /// bubble it sheds. What actually separates the set is behaviour: a seed that
+    /// autorotates, rain that is braked and leaves a wake, eyes that blink and
+    /// hold position, and a petal that rocks in the flower's two colours.
     @Test("no Amazon journey reuses a pre-existing particle kind")
     func noAmazonJourneyReusesAnOlderKind() {
         let amazonKinds: Set<ParticleKind> = [.seedfall, .rainstrike, .eyeshine, .lilypetal]

@@ -578,24 +578,44 @@ enum ShapeMetrics {
 
     // MARK: Lily petal (lilypetal)
 
-    /// Length of the strap. Against `lilyPetalHalfWidth` this is an aspect of
-    /// 5.2, where the sakura petal's is 1.6 — measured so the two can never be
-    /// mistaken for one another.
-    static let lilyPetalLength: CGFloat = 25
+    /// Length of the petal, claw to apex. Against `lilyPetalHalfWidth` this is
+    /// an aspect of **2.0**, where the sakura petal's is 1.6.
+    ///
+    /// **An earlier cut ran this at 5.2 and that was simply the wrong plant.**
+    /// *Victoria amazonica* carries dozens of broad **obovate** petals — narrow
+    /// where they attach, widest past the middle, blunt at the tip. A 5.2:1
+    /// strap is a sedge blade. The colour note was doing all the work of saying
+    /// which flower this was, and the geometry was contradicting it.
+    static let lilyPetalLength: CGFloat = 22
 
-    /// Half-width at the widest point. **There is no notch**: the notch is the
-    /// sakura signature, so its absence here is the distinguisher rather than a
+    /// Half-width at the widest point. Being *broad* is now the distinguisher
+    /// from the sakura petal, along with the absence of a notch — the notch is
+    /// the sakura signature, so its absence here is a statement rather than a
     /// missing detail.
-    static let lilyPetalHalfWidth: CGFloat = 2.4
+    static let lilyPetalHalfWidth: CGFloat = 5.5
 
-    /// Sideways bow along the strap's length. Keep it **below**
-    /// `lilyPetalHalfWidth`, or the inner edge turns convex too and the petal
-    /// becomes a crescent moon — the first cut used 3.5 and did exactly that.
-    static let lilyPetalCurl: CGFloat = 1.8
+    /// Sideways bow along the length. Kept **well below** `lilyPetalHalfWidth`:
+    /// on a broad blade the bow fights the asymmetric width profile and the left
+    /// flank goes non-monotonic, which reads as a gourd rather than a petal. An
+    /// early cut of the old strap used 3.5 against a 2.4 half-width and turned
+    /// the whole thing into a crescent moon.
+    static let lilyPetalCurl: CGFloat = 1.0
 
-    /// Exponent on the width profile. Below 1 fattens the shoulders, which is
-    /// what makes it a lance-shaped strap rather than a pointed lens.
-    static let lilyPetalFullness: CGFloat = 0.65
+    /// Where the petal is widest, 0 at the claw and 1 at the apex. **Past the
+    /// middle is what makes it obovate**; at 0.5 it is a symmetric lens and the
+    /// shape stops belonging to this flower.
+    static let lilyPetalWidestAt: CGFloat = 0.72
+
+    /// Half-width at the claw and at the apex, as fractions of the widest point.
+    ///
+    /// **The apex fraction is the one that took iterating.** An obovate petal
+    /// ends blunt, and blunt here means *barely narrowed*: at 0.55 the blade
+    /// necks in and then rounds off, which reads as a gourd, and at 0.0 the tip
+    /// is a point and the shape is a lance again — the exact thing this replaced.
+    /// The claw is the opposite and genuinely tapers, so it stays small and takes
+    /// no cap.
+    static let lilyPetalBaseFraction: CGFloat = 0.10
+    static let lilyPetalTipFraction: CGFloat = 0.90
 
     /// Peak rock of the petal, in radians.
     static let lilyPetalRockAmplitude: CGFloat = 0.22
@@ -711,6 +731,21 @@ public enum ParticleEmitterFactory {
     /// adding a tint changes the mix on screen and not the density.
     public static func tintVariants(for kind: ParticleKind) -> [UIColor] {
         switch kind {
+        case .lilypetal:
+            // *Victoria amazonica* opens **white on its first night** and is
+            // **pink by its second** — one bloom does both, a night apart, so a
+            // pond in flower carries both at once. This is not one colour in
+            // variations; it is two states of the same flower, which is exactly
+            // what a tint split is for.
+            //
+            // Both stay light against the journey's violet water (V24–68% in
+            // Light, V9–26% in Dark). The rose sits near hue 338°, some 40–50°
+            // off the water, so it separates on hue as well as on value — a
+            // faithful second-night magenta would be the water's own colour.
+            return [
+                UIColor(red: 1.00, green: 0.98, blue: 0.96, alpha: 1.0),  // first night, white
+                UIColor(red: 1.00, green: 0.66, blue: 0.80, alpha: 1.0),  // second night, rose
+            ]
         case .combJelly:
             // Ctenophore comb rows refract light into colour, and which colour
             // depends only on the angle you catch one at — so a field of them is
@@ -1367,15 +1402,19 @@ public enum ParticleEmitterFactory {
     /// `night-lilies`. Near-white with a rose cast over the procedural
     /// `lilyPetalTexture`.
     ///
-    /// The colour is the flower's own trick: *Victoria amazonica* opens white on
-    /// its first night and is pink by its second, so a white-to-rose petal is
-    /// both nights at once. Alpha blend, not additive — petals are objects
-    /// catching moonlight, not glows.
+    /// The colour is the flower's own trick, and it is a **tint split** rather
+    /// than one blended colour: *Victoria amazonica* opens white on its first
+    /// night and is pink by its second, so a pond in flower carries both at once
+    /// — see `tintVariants(for:)`. The colour set here is only the fallback for a
+    /// standalone `make(kind:)`; the renderer paints one emitter per night.
+    ///
+    /// Alpha blend, not additive — petals are objects catching moonlight, not
+    /// glows.
     ///
     /// **It rocks rather than tumbles**, which is why this is the second kind
     /// after `.baitfish` to use `particleAction`. Every other falling kind takes
-    /// a constant `particleRotationSpeed`, and a 25 pt strap given a constant
-    /// spin planes like a thrown card.
+    /// a constant `particleRotationSpeed`, and a broad flat blade given a
+    /// constant spin planes like a thrown card.
     private static func configureLilyPetal(_ e: SKEmitterNode) {
         e.particleTexture = Self.lilyPetalTexture
         e.particleColor = UIColor(red: 0.98, green: 0.92, blue: 0.95, alpha: 1.0)  // white, rose cast.
@@ -1384,8 +1423,11 @@ public enum ParticleEmitterFactory {
         e.particleAlpha = 0.8
         e.particleAlphaRange = 0.15
         e.particleAlphaSpeed = -0.03
-        e.particleScale = 0.9            // A thin strap needs the size to resolve.
-        e.particleScaleRange = 0.18
+        // Smaller than the strap this replaced, and it still reads better: at
+        // 13.6 x 6.8 pt a broad blade carries about the ink a 22 pt sliver did,
+        // so the petal count barely moves while each one is far easier to read.
+        e.particleScale = 0.62
+        e.particleScaleRange = 0.12
         e.particleSpeed = 6              // A slow sink on still night water.
         e.particleSpeedRange = 3
         e.emissionAngle = -.pi / 2
@@ -2222,32 +2264,63 @@ public enum ParticleEmitterFactory {
     /// perpendicular sweep. The spine never tilts more than ~15°, and the width
     /// has already closed to nothing where it tilts most, so the difference is
     /// below a pixel at the size this renders.
+    /// An **obovate** petal: narrow where it attaches, widest past the middle,
+    /// blunt at the apex — the shape *Victoria amazonica* actually carries.
+    ///
+    /// The width profile is two smoothsteps meeting at `lilyPetalWidestAt`,
+    /// rather than the symmetric `sin(πt)` an earlier cut used. A symmetric
+    /// profile is a lens: it cannot put the widest point past the middle, which
+    /// is the one thing that makes a petal obovate rather than lanceolate.
+    ///
+    /// The apex is capped with a **sampled** half-circle rather than `addArc`,
+    /// whose winding flips with the context's handedness in this y-down canvas —
+    /// the trap the tomoe's head hit.
     private static let lilyPetalTexture: SKTexture = {
         let size = ShapeMetrics.textureSize
         let renderer = UIGraphicsImageRenderer(size: size)
         let image = renderer.image { _ in
             let centre = CGPoint(x: size.width / 2, y: size.height / 2)
             let length = ShapeMetrics.lilyPetalLength
-            let samples = 60
+            let maxHalf = ShapeMetrics.lilyPetalHalfWidth
+            let baseHalf = maxHalf * ShapeMetrics.lilyPetalBaseFraction
+            let tipHalf = maxHalf * ShapeMetrics.lilyPetalTipFraction
+            let widest = ShapeMetrics.lilyPetalWidestAt
+            let samples = 48
+            let capSamples = 16
 
+            func smoothstep(_ x: CGFloat) -> CGFloat {
+                let x = max(0, min(1, x))
+                return x * x * (3 - 2 * x)
+            }
+            // t = 0 at the claw, 1 at the apex.
             func spine(_ t: CGFloat) -> CGPoint {
                 CGPoint(x: centre.x + ShapeMetrics.lilyPetalCurl * sin(.pi * t),
                         y: centre.y - length / 2 + length * t)
             }
             func halfWidth(_ t: CGFloat) -> CGFloat {
-                pow(sin(.pi * t), ShapeMetrics.lilyPetalFullness)
-                    * ShapeMetrics.lilyPetalHalfWidth
+                t <= widest
+                    ? baseHalf + (maxHalf - baseHalf) * smoothstep(t / widest)
+                    : tipHalf + (maxHalf - tipHalf) * smoothstep((1 - t) / (1 - widest))
             }
 
             let path = UIBezierPath()
-            path.move(to: CGPoint(x: spine(0).x - halfWidth(0), y: spine(0).y))
-            for step in 1...samples {
+            // Right flank, claw to apex.
+            for step in 0...samples {
                 let t = CGFloat(step) / CGFloat(samples)
-                path.addLine(to: CGPoint(x: spine(t).x - halfWidth(t), y: spine(t).y))
+                let point = CGPoint(x: spine(t).x + halfWidth(t), y: spine(t).y)
+                if step == 0 { path.move(to: point) } else { path.addLine(to: point) }
             }
+            // Blunt apex.
+            let apex = spine(1)
+            for step in 1..<capSamples {
+                let angle = CGFloat(step) / CGFloat(capSamples) * .pi
+                path.addLine(to: CGPoint(x: apex.x + tipHalf * cos(angle),
+                                         y: apex.y + tipHalf * sin(angle)))
+            }
+            // Left flank, apex back to claw.
             for step in stride(from: samples, through: 0, by: -1) {
                 let t = CGFloat(step) / CGFloat(samples)
-                path.addLine(to: CGPoint(x: spine(t).x + halfWidth(t), y: spine(t).y))
+                path.addLine(to: CGPoint(x: spine(t).x - halfWidth(t), y: spine(t).y))
             }
             path.close()
 

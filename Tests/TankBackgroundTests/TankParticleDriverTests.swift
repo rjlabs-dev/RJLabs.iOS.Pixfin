@@ -361,9 +361,16 @@ struct TankParticleDriverTests {
 
         // An ambient layer on the same scene still answers to the bar — the pin
         // is per-config, not a global switch someone flipped.
+        //
+        // Asserted on *density* rather than on `particleSpeed`, which is not
+        // monotonic in the steps bar and was wrong here at first. The ramp
+        // normalizes a kind's **peak** velocity, and at a full tank most of that
+        // peak comes from the parallax current — so the launch speed is scaled
+        // *down* to keep the peak on target. Particles genuinely move faster; the
+        // number called `particleSpeed` is only their share of it.
         let ambientEmpty = try configuredEmitter(.bubbles, steps: 0)
         let ambientFull = try configuredEmitter(.bubbles, steps: 1)
-        #expect(ambientFull.particleSpeed > ambientEmpty.particleSpeed)
+        #expect(ambientFull.particleBirthRate > ambientEmpty.particleBirthRate)
     }
 
     /// Reduce Motion outranks the pin — a full-width curtain all travelling one
@@ -502,17 +509,40 @@ struct TankParticleDriverTests {
     /// `particleColor` belongs to the emitter, not the particle, so a kind that
     /// wants several discrete colours has to be several emitters. Everything else
     /// about them is identical — this is a colour split, not a second layer.
-    @Test("a kind with tint variants is drawn as one emitter per tint")
-    func tintVariantsBecomeSeparateEmitters() throws {
+    ///
+    /// The two kinds that use it earn it for opposite reasons, which is why both
+    /// are checked: a ctenophore *is* several colours at once, while a
+    /// *Victoria amazonica* bloom is white on its first night and pink on its
+    /// second, so a pond carries two states of one flower a night apart.
+    @Test("a kind with tint variants is drawn as one emitter per tint",
+          arguments: [ParticleKind.combJelly, .lilypetal])
+    func tintVariantsBecomeSeparateEmitters(kind: ParticleKind) throws {
         let scene = scene()
         TankParticleDriver().apply(
-            ParticleConfig(kind: .combJelly), stepsFraction: 0.5, reduceMotion: false, in: scene
+            ParticleConfig(kind: kind), stepsFraction: 0.5, reduceMotion: false, in: scene
         )
         let emitters = scene.children.compactMap { $0 as? SKEmitterNode }
-        let tints = ParticleEmitterFactory.tintVariants(for: .combJelly)
-        #expect(tints.count == 3, "precondition: comb jellies come in three")
+        let tints = ParticleEmitterFactory.tintVariants(for: kind)
+        #expect(tints.count > 1, "precondition: \(kind) is a split kind")
         #expect(emitters.count == tints.count, "one emitter per tint")
         #expect(Set(emitters.map(\.particleColor)).count == tints.count, "and each a different colour")
+    }
+
+    /// The split has to buy colour without buying density — the driver divides
+    /// the birth rate between the tints, so a two-colour kind puts the same
+    /// number of particles on screen as a one-colour kind would.
+    @Test("splitting a kind into tints does not multiply its density")
+    func tintSplitPreservesDensity() throws {
+        let split = scene()
+        TankParticleDriver().apply(
+            ParticleConfig(kind: .lilypetal), stepsFraction: 0.5, reduceMotion: false, in: split
+        )
+        let emitters = split.children.compactMap { $0 as? SKEmitterNode }
+        try #require(emitters.count == 2)
+        // Both halves are identical apart from colour, so the total is twice one.
+        #expect(abs(emitters[0].particleBirthRate - emitters[1].particleBirthRate) < 0.0001,
+                "the split must be even")
+        #expect(emitters[0].particleColor != emitters[1].particleColor)
     }
 
     /// **The colour count must not change the density.** The birth rate is split
@@ -559,9 +589,19 @@ struct TankParticleDriverTests {
     /// The fraction of the scene this emitter's particles ink over, read back
     /// off the configured emitter. Steady-state count is birth rate times mean
     /// lifetime; coverage is that count times the area one particle covers.
-    private func coverage(_ e: SKEmitterNode, in scene: SKScene) -> CGFloat {
-        let onScreen = e.particleBirthRate * e.particleLifetime
-        return onScreen * inkArea(of: e) / (scene.size.width * scene.size.height)
+    ///
+    /// **Summed over every emitter in the scene**, which is not a detail: a kind
+    /// with tint variants is drawn as one emitter per tint with the birth rate
+    /// divided between them, so reading a single emitter reports a third of
+    /// `.combJelly`'s coverage and half of `.lilypetal`'s. This read one emitter
+    /// for a long time and the suite went unrun long enough for two split kinds
+    /// to ship against it.
+    private func coverage(in scene: SKScene) -> CGFloat {
+        let area = scene.size.width * scene.size.height
+        guard area > 0 else { return 0 }
+        return scene.children.compactMap { $0 as? SKEmitterNode }
+            .reduce(0) { $0 + $1.particleBirthRate * $1.particleLifetime * inkArea(of: $1) }
+            / area
     }
 
     /// Mirrors the driver's own measurement so the test compares like with like.
@@ -608,12 +648,12 @@ struct TankParticleDriverTests {
     /// the screen while `.marineSnow` sat at one.
     @Test("every kind covers the same fraction of the screen", arguments: ParticleKind.allCases)
     func densityIsUnifiedAcrossKinds(kind: ParticleKind) throws {
-        let (baseEmitter, baseScene) = try configured(.bubbles, steps: 1)
-        let reference = coverage(baseEmitter, in: baseScene)
+        let (_, baseScene) = try configured(.bubbles, steps: 1)
+        let reference = coverage(in: baseScene)
         for steps in [0.0, 0.5, 1.0] {
-            let (e, scene) = try configured(kind, steps: steps)
-            let (b, bScene) = try configured(.bubbles, steps: steps)
-            let got = coverage(e, in: scene), want = coverage(b, in: bScene)
+            let (_, scene) = try configured(kind, steps: steps)
+            let (_, bScene) = try configured(.bubbles, steps: steps)
+            let got = coverage(in: scene), want = coverage(in: bScene)
             #expect(abs(got - want) < want * 0.02, "\(kind) at \(steps): \(got) vs \(want)")
         }
         #expect(reference > 0, "precondition: the baseline actually draws something")
@@ -623,33 +663,49 @@ struct TankParticleDriverTests {
     /// one — the progression cue the per-journey ramps used to carry.
     @Test("density climbs with steps")
     func densityClimbsWithSteps() throws {
-        let (empty, s0) = try configured(.leaves, steps: 0)
-        let (mid, s1) = try configured(.leaves, steps: 0.5)
-        let (full, s2) = try configured(.leaves, steps: 1)
-        #expect(coverage(empty, in: s0) < coverage(mid, in: s1))
-        #expect(coverage(mid, in: s1) < coverage(full, in: s2))
+        let (_, s0) = try configured(.leaves, steps: 0)
+        let (_, s1) = try configured(.leaves, steps: 0.5)
+        let (_, s2) = try configured(.leaves, steps: 1)
+        #expect(coverage(in: s0) < coverage(in: s1))
+        #expect(coverage(in: s1) < coverage(in: s2))
     }
 
-    /// Equal coverage means *unequal* counts, and that is the point: a big
-    /// silhouette earns fewer particles than a small dot. `.eyeshine` is the
-    /// largest shipped and `.marineSnow` among the smallest, so the emptiest
-    /// scene in the app stays emptiest without anyone tuning it.
-    @Test("a bigger particle gets proportionally fewer of them")
-    func biggerParticlesGetFewer() throws {
+    /// Equal coverage means *unequal* counts, and what decides the count is
+    /// **ink, not bounding box** — the measured fraction of the canvas a texture
+    /// actually fills.
+    ///
+    /// `.eyeshine` is the sharpest case and it runs the opposite way to
+    /// intuition. It is the widest silhouette shipped and one of the *lightest*:
+    /// two narrow lenses with empty canvas between them. So it is granted plenty,
+    /// while a `.marineSnow` floc — a smaller box, but solid — is granted few.
+    ///
+    /// **An earlier version of this asserted the reverse**, on the reasoning that
+    /// eye pairs are "the largest shipped" and should therefore be rarest. That
+    /// was reading the box rather than the ink, and it is the same mistake the
+    /// renderer deliberately avoids: sizing off bounding boxes would have handed
+    /// the sparsest scene in the app its particle count for entirely the wrong
+    /// reason. `blackwater-night` stays sparse through a documented density trim
+    /// instead, precisely because ink does *not* predict its busyness.
+    @Test("ink decides the count, not the size of the box")
+    func inkDecidesTheCount() throws {
         let (eyes, _) = try configured(.eyeshine, steps: 1)
         let (snow, _) = try configured(.marineSnow, steps: 1)
+        #expect(inkArea(of: eyes) < inkArea(of: snow),
+                "precondition: a wide eye pair inks less than a solid floc")
+
         let eyeCount = eyes.particleBirthRate * eyes.particleLifetime
         let snowCount = snow.particleBirthRate * snow.particleLifetime
-        #expect(eyeCount < snowCount, "\(eyeCount) eye pairs vs \(snowCount) snow motes")
+        #expect(eyeCount > snowCount,
+                "the lighter texture must get more: \(eyeCount) eye pairs vs \(snowCount) flocs")
     }
 
     /// The trim is what lets a non-tank backdrop sit off the ramp; journeys all
     /// pass 1.0, so it is the only way a scene can differ in density at all.
     @Test("the density trim scales coverage")
     func densityTrimScalesCoverage() throws {
-        let (full, s0) = try configured(.bubbles, steps: 1)
-        let (half, s1) = try configured(.bubbles, steps: 1, trim: 0.5)
-        let a = coverage(full, in: s0), b = coverage(half, in: s1)
+        let (_, s0) = try configured(.bubbles, steps: 1)
+        let (_, s1) = try configured(.bubbles, steps: 1, trim: 0.5)
+        let a = coverage(in: s0), b = coverage(in: s1)
         #expect(abs(b - a / 2) < a * 0.02, "\(b) should be half of \(a)")
     }
 

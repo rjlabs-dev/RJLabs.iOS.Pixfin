@@ -159,13 +159,18 @@ struct ParticleEmitterFactoryTests {
         }
     }
 
-    /// Amazon is the first theme where **no journey draws a round particle**.
-    /// Four of the ten older kinds are circles — `.bubbles` on the shared dot and
-    /// three on the glow — and Satoyama only missed a clean sweep because
-    /// `firefly-dusk` is a glow blob. Reverting any of these four to either
-    /// shared texture would be invisible in a diff and would quietly undo that.
-    @Test("no Amazon kind falls back to either shared round texture")
-    func amazonKindsAreAllSilhouettes() {
+    /// Every Amazon kind draws its **own** texture rather than falling back to
+    /// one of the two shared ones, which would be invisible in a diff and would
+    /// leave the emitter working perfectly with the wrong sprite.
+    ///
+    /// Note this is no longer a claim about *shape*. An earlier version of this
+    /// doc said Amazon was the first theme where no journey draws a round
+    /// particle; that stopped being true when `river-storm` became a real
+    /// raindrop, because a drop suspended in water is a sphere and so is the
+    /// bubble it sheds. `.rainstrike` is round on purpose and still owns its
+    /// texture, which is what this actually guards.
+    @Test("no Amazon kind falls back to either shared texture")
+    func amazonKindsOwnTheirTextures() {
         let dot = ParticleEmitterFactory.make(kind: .bubbles).particleTexture
         let glow = ParticleEmitterFactory.make(kind: .fireflies).particleTexture
         for kind in [ParticleKind.seedfall, .rainstrike, .eyeshine, .lilypetal] {
