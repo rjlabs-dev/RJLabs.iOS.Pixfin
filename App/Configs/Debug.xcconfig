@@ -22,6 +22,22 @@ APP_DISPLAY_NAME = Pixfin Dev
 
 INFOPLIST_FILE = App/Info.plist
 
+// MARK: HealthKit usage strings
+//
+// App-target only, deliberately not in Shared.xcconfig. Pixfin is the only
+// target that asks for HealthKit access: the widget renders a cached snapshot
+// from the App Group and the watch app receives state over WatchConnectivity,
+// and neither carries the HealthKit entitlement. Inheriting these through the
+// shared config gave both extensions a permission string for a sheet they can
+// never present.
+//
+// The canonical localized home is App/Localization/InfoPlist.xcstrings; the
+// English values below act as a fallback when the catalog isn't yet wired into
+// the target's resources.
+
+INFOPLIST_KEY_NSHealthShareUsageDescription = Pixfin reads your daily step count to grow your aquarium.
+INFOPLIST_KEY_NSHealthUpdateUsageDescription = Pixfin saves your water intake to Apple Health.
+
 // MARK: Platform
 
 IPHONEOS_DEPLOYMENT_TARGET = 26.0

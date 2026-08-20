@@ -33,16 +33,6 @@ INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
 
 DEVELOPMENT_TEAM = X7M6HT33YR
 
-// MARK: HealthKit usage strings
-//
-// Surfaced in the iOS HealthKit permission sheet. The canonical localized
-// home is App/Localization/InfoPlist.xcstrings; the English values below
-// act as a fallback when the catalog isn't yet wired into the target's
-// resources.
-
-INFOPLIST_KEY_NSHealthShareUsageDescription = Pixfin reads your daily step count to grow your aquarium.
-INFOPLIST_KEY_NSHealthUpdateUsageDescription = Pixfin saves your water intake to Apple Health.
-
 // MARK: App display name
 //
 // Bridges the per-config APP_DISPLAY_NAME (Pixfin / Pixfin Dev) into the
