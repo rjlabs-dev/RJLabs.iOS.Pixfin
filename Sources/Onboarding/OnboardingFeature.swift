@@ -446,12 +446,24 @@ public struct OnboardingView: View {
     }
 
     /// The journey whose scene each onboarding page swims in.
+    ///
+    /// **`river-storm` is the odd one here and it is worth knowing why.** It is
+    /// the catalog's only falling band, so unlike every other page it ignores the
+    /// `progress: 0` below entirely — a falling band pins both ramps to its own
+    /// constant, because weather does not answer to a steps bar. That page shows
+    /// rain at full pace falling through the top third of the screen, which is
+    /// what the journey *is*, rather than the calm straight-rising field the
+    /// other four render.
+    ///
+    /// Note also that no page draws light rays any more, now that `moonlit-reef`
+    /// is off this list — so the far-plane depth blob (`showsDepthLayer`, which
+    /// suppresses itself under rays) is visible on all five.
     private func journeyID(for step: OnboardingFeature.Step) -> String {
         switch step {
         case .concept:       BundledJourneyRepository.JourneyID.freshwaterDrift
         case .surface:       BundledJourneyRepository.JourneyID.tropicalReefSwim
-        case .depth:         BundledJourneyRepository.JourneyID.moonlitReef
-        case .healthKit:     BundledJourneyRepository.JourneyID.bioluminescentDrift
+        case .depth:         BundledJourneyRepository.JourneyID.riverStorm
+        case .healthKit:     BundledJourneyRepository.JourneyID.sunsetReef
         case .notifications: BundledJourneyRepository.JourneyID.deepSeaDescent
         }
     }
