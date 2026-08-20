@@ -1616,28 +1616,6 @@
         }
       }
     },
-    "Encyclopedia.Species.%@.%@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Encyclopedia.Species.%1$@.%2$@"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.%@.Description": {},
-    "Encyclopedia.Species.%@.Fact%lld": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Encyclopedia.Species.%1$@.Fact%2$lld"
-          }
-        }
-      }
-    },
-    "Encyclopedia.Species.%@.Name": {},
     "Encyclopedia.Species.angelfish.Behavior": {
       "extractionState": "manual",
       "localizations": {

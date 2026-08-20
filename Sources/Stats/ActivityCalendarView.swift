@@ -151,7 +151,7 @@ struct ActivityCalendarView: View {
         let key = dayKey(for: day)
         let value = valuesByDay[key]
         return VStack(alignment: .leading, spacing: 0) {
-            Text("\(day)")
+            Text(verbatim: "\(day)")
                 .font(.caption2)
                 .foregroundStyle(textColor(value))
             Spacer(minLength: 2)

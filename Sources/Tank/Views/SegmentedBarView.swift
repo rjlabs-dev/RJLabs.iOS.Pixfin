@@ -123,7 +123,7 @@ struct WaterBarView: View {
                         // the tank water instead of staying dark.
                         .sceneOverlayForegroundStyle()
                     Spacer()
-                    Text("\(logCount) / \(logBudget)")
+                    Text(verbatim: "\(logCount.formatted()) / \(logBudget.formatted())")
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                         .sceneOverlayForegroundStyle(secondary: true)
                 }
@@ -170,7 +170,7 @@ struct StepsBarView: View {
                         // on the opaque fallback), matching WaterBarView + the pills.
                         .sceneOverlayForegroundStyle()
                     Spacer()
-                    Text("\(stepDelta.formatted()) / \(stepBudget.formatted())")
+                    Text(verbatim: "\(stepDelta.formatted()) / \(stepBudget.formatted())")
                         .font(.subheadline.weight(.semibold).monospacedDigit())
                         .sceneOverlayForegroundStyle(secondary: true)
                 }
