@@ -974,7 +974,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Subscriptions automatically renew unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store account settings. Payment will be charged to your Apple ID account at confirmation of purchase."
+            "value": "Subscriptions automatically renew unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in your App Store account settings. Payment will be charged to your Apple ID account at confirmation of purchase."
           }
         },
         "es": {
@@ -1094,7 +1094,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purchase cancelled."
+            "value": "Purchase canceled."
           }
         },
         "es": {
