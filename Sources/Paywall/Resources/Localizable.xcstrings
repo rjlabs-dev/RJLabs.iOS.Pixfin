@@ -1946,7 +1946,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Environ 50 % d’économie"
+            "value": "Économisez ~50 %"
           }
         },
         "it": {
@@ -1964,7 +1964,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Economize cerca de 50%"
+            "value": "Economize ~50%"
           }
         },
         "zh-Hans": {

@@ -2965,21 +2965,57 @@
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld creatures raised in Pixfin 🐠 #Pixfin"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld creature raised in Pixfin 🐠 #Pixfin"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld creatures raised in Pixfin 🐠 #Pixfin"
+                }
+              }
+            }
           }
         },
         "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld criaturas criadas en Pixfin 🐠 #Pixfin"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld criatura criada en Pixfin 🐠 #Pixfin"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld criaturas criadas en Pixfin 🐠 #Pixfin"
+                }
+              }
+            }
           }
         },
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld créatures élevées dans Pixfin 🐠 #Pixfin"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld créature élevée dans Pixfin 🐠 #Pixfin"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld créatures élevées dans Pixfin 🐠 #Pixfin"
+                }
+              }
+            }
           }
         },
         "it": {
@@ -3007,9 +3043,21 @@
           }
         },
         "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld criaturas criadas no Pixfin 🐠 #Pixfin"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld criatura criada no Pixfin 🐠 #Pixfin"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld criaturas criadas no Pixfin 🐠 #Pixfin"
+                }
+              }
+            }
           }
         },
         "zh-Hans": {
@@ -3603,7 +3651,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ – %2$@"
+            "value": "%1$@～%2$@"
           }
         },
         "pt": {
@@ -3615,13 +3663,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ – %2$@"
+            "value": "%1$@至%2$@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ – %2$@"
+            "value": "%1$@至%2$@"
           }
         }
       }
