@@ -28,10 +28,14 @@ struct EmptyStateView: View {
         ZStack {
             TankBackgroundView(
                 palette: Self.stillWaterPalette,
+                // Marine life in silhouette rather than bubbles — this is the one
+                // screen with no creature in it, and a field of anonymous bubbles
+                // said nothing about what the app is for. Shapes you can name do.
+                //
                 // Density rides the unified ramp at this screen's fixed progress; only
                 // speed is trimmed, because this is not a tank and a full tank's pace
                 // behind static content reads as restless.
-                particle: ParticleConfig(kind: .bubbles, speed: 0.2),
+                particle: ParticleConfig(kind: .driftingCreatures, speed: 0.2),
                 progress: 0.45,
                 reduceMotion: reduceMotion
             )
@@ -58,10 +62,11 @@ struct EmptyStateView: View {
             }
             .padding(.horizontal, 32)
         }
-        // The Still Water scene is pale in Light mode, so over-water text flips
-        // to dark there (and stays white in Dark mode) — the same rule the bright
-        // journeys use, declared here without a journey id.
-        .sceneOverlayBackdrop(brightInLightMode: true)
+        // Still Water is deep and saturated in **both** appearances now, so the
+        // over-water chrome stays white throughout. It used to declare itself
+        // bright-in-Light — which was true of the old palette, a near-white wash
+        // at 7-27% saturation, and is the reason the text flipped to dark there.
+        .sceneOverlayBackdrop(brightInLightMode: false)
     }
 
     private var heroIcon: some View {
@@ -90,8 +95,15 @@ struct EmptyStateView: View {
         .padding(.horizontal, 12)
     }
 
-    /// The Still Water gradient stops (top → bottom) — a clean, theme-neutral
-    /// aqua that follows system luminance (pale in Light, deep teal in Dark).
+    /// The Still Water gradient stops (top → bottom) — a saturated, theme-neutral
+    /// aquarium teal deepening to blue, vivid in **both** appearances.
+    ///
+    /// It was a pale wash before (7-27% saturation in Light, against 74-82% in
+    /// Dark), which made the one screen with nothing on it also the one screen
+    /// with no colour in it. Being vivid in both is what lets a single pale
+    /// creature silhouette read on either, without `particleColor` having to
+    /// become appearance-aware.
+    ///
     /// The colorsets live in `SharedUI`'s asset catalog with Light + Dark
     /// variants, so they resolve against that bundle, not Tank's.
     private static let stillWaterPalette: [Color] = (1...4).map {

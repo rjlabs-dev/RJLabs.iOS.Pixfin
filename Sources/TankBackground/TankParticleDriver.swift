@@ -215,13 +215,19 @@ final class TankParticleDriver {
 
         if particleEmitters.isEmpty || lastParticleKind != config.kind {
             particleEmitters.forEach { $0.removeFromParent() }
-            // One emitter per tint, or a single one when the kind names none.
-            // They are identical apart from `particleColor`, so the motion profile
-            // is captured from the first and applied to all.
+            // One emitter per variant, or a single one when the kind names none.
+            // A kind can vary by *tint* (`.combJelly`, `.lilypetal`) or by *shape*
+            // (`.driftingCreatures`); either way the emitters are identical apart
+            // from that one property, so the motion profile is captured from the
+            // first and applied to all, and the birth rate is divided between them
+            // further down — variants change the mix on screen, never the density.
             let tints = ParticleEmitterFactory.tintVariants(for: config.kind)
-            particleEmitters = (0..<max(1, tints.count)).map { index in
+            let shapes = ParticleEmitterFactory.shapeVariants(for: config.kind)
+            let variantCount = max(1, max(tints.count, shapes.count))
+            particleEmitters = (0..<variantCount).map { index in
                 let emitter = ParticleEmitterFactory.make(kind: config.kind)
                 if index < tints.count { emitter.particleColor = tints[index] }
+                if index < shapes.count { emitter.particleTexture = shapes[index] }
                 scene.addChild(emitter)
                 return emitter
             }
@@ -236,7 +242,13 @@ final class TankParticleDriver {
             if let cached = Self.inkAreaCache[config.kind] {
                 particleBaseInkUnit = cached
             } else {
-                particleBaseInkUnit = Self.inkAreaUnitScale(of: emitter)
+                // **Averaged across the variants, not read off the first.** A
+                // tint split leaves every emitter the same texture so the average
+                // is the value; a *shape* split does not, and pricing three
+                // silhouettes as whichever happened to be first would skew the
+                // whole layer's density by however much they differ.
+                let measured = particleEmitters.map { Self.inkAreaUnitScale(of: $0) }
+                particleBaseInkUnit = measured.reduce(0, +) / CGFloat(max(1, measured.count))
                 Self.inkAreaCache[config.kind] = particleBaseInkUnit
             }
             lastParticleKind = config.kind

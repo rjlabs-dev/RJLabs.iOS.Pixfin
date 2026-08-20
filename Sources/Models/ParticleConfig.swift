@@ -286,14 +286,35 @@ public enum ParticleKind: String, Hashable, Codable, Sendable, CaseIterable {
     /// Petals shed by night-blooming giant water lilies — the signature of
     /// `night-lilies` (vitória-régia).
     ///
-    /// Long lance-shaped straps, not the short notched blades of `.petals`: at
-    /// an aspect of 5.2 against sakura's 1.6, and with **no notch** (the notch
-    /// is the sakura signature, so its absence is the distinguisher rather than
-    /// an omission), the two never read as the same thing.
+    /// Broad **obovate** blades, not the short notched ones of `.petals`: narrow
+    /// where they attach, widest past the middle, blunt at the apex, and with
+    /// **no notch** (the notch is the sakura signature, so its absence is the
+    /// distinguisher rather than an omission).
     ///
-    /// The second kind to use `particleAction` after `.baitfish`. A 25 pt strap
-    /// planes rather than tumbling, so it rocks on a slow eased oscillation
-    /// instead of taking the constant `particleRotationSpeed` every other
-    /// falling kind uses.
+    /// Drawn in **two colours at once** — *Victoria amazonica* opens white on its
+    /// first night and is pink by its second, so a pond in flower carries both.
+    ///
+    /// The second kind to use `particleAction` after `.baitfish`. A broad flat
+    /// blade planes rather than tumbling, so it rocks on a slow eased oscillation
+    /// instead of taking the constant `particleRotationSpeed` every other falling
+    /// kind uses.
     case lilypetal
+
+    /// Marine life drifting past in silhouette — a fish, a jellyfish and an
+    /// octopus — used by the **empty-tank** scene and nothing else.
+    ///
+    /// **The only kind drawn as three different shapes.** `.combJelly` and
+    /// `.lilypetal` established that one kind can be several emitters; this is
+    /// the first to vary the *texture* across them rather than the tint, which is
+    /// what lets one particle layer hold three species.
+    ///
+    /// It exists because the empty tank is the one screen with no creature in it.
+    /// Everything else there is an invitation — a hero, a line of copy, a
+    /// pulsing button — and a field of anonymous bubbles said nothing about what
+    /// the app is for. Shapes you can name do.
+    ///
+    /// They **drift laterally** rather than rising or falling, which is the other
+    /// thing separating this from every other kind: these are animals crossing
+    /// the frame, not matter obeying gravity.
+    case driftingCreatures
 }

@@ -528,6 +528,45 @@ struct TankParticleDriverTests {
         #expect(Set(emitters.map(\.particleColor)).count == tints.count, "and each a different colour")
     }
 
+    /// **Shape variants are the same fan-out as tint variants, one axis over.**
+    /// `.driftingCreatures` is the only kind that uses it — three silhouettes in
+    /// one layer, for the empty tank — and the thing worth guarding is that they
+    /// really are three *different* textures. A regression here (all three
+    /// resolving to the same one) leaves the emitter working perfectly with the
+    /// wrong sprite, which is invisible in a diff.
+    @Test("a kind with shape variants is drawn as one emitter per shape")
+    func shapeVariantsBecomeSeparateEmitters() throws {
+        let scene = scene()
+        TankParticleDriver().apply(
+            ParticleConfig(kind: .driftingCreatures),
+            stepsFraction: 0.45, reduceMotion: false, in: scene
+        )
+        let emitters = scene.children.compactMap { $0 as? SKEmitterNode }
+        let shapes = ParticleEmitterFactory.shapeVariants(for: .driftingCreatures)
+        #expect(shapes.count == 3, "precondition: a fish, a jellyfish and an octopus")
+        #expect(emitters.count == shapes.count, "one emitter per shape")
+
+        let textures = emitters.compactMap(\.particleTexture)
+        #expect(textures.count == 3)
+        // Identity, not equality: two distinct textures could hold identical
+        // pixels and still be the bug this catches.
+        for (a, b) in [(0, 1), (0, 2), (1, 2)] {
+            #expect(textures[a] !== textures[b], "shapes \(a) and \(b) are the same texture")
+        }
+    }
+
+    /// A shape split prices the layer on the **average** of its silhouettes. Read
+    /// off whichever emitter happened to be first, three creatures of different
+    /// bulk would set the whole layer's density by an accident of ordering.
+    @Test("a shape split is priced on the average silhouette, not the first")
+    func shapeSplitAveragesItsInk() throws {
+        let (_, scene) = try configured(.driftingCreatures, steps: 0.45)
+        let (_, bubbleScene) = try configured(.bubbles, steps: 0.45)
+        let got = coverage(in: scene), want = coverage(in: bubbleScene)
+        #expect(abs(got - want) < want * 0.02,
+                "three silhouettes must still hit the shared coverage: \(got) vs \(want)")
+    }
+
     /// The split has to buy colour without buying density — the driver divides
     /// the birth rate between the tints, so a two-colour kind puts the same
     /// number of particles on screen as a one-colour kind would.

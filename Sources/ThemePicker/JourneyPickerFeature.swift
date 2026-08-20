@@ -429,6 +429,11 @@ enum JourneyParticleSymbol {
         case .rainstrike:       return "cloud.heavyrain.fill"
         case .eyeshine:         return "eye.fill"
         case .lilypetal:        return "camera.macro.circle.fill"
+        // Shares `.baitfish`'s symbol, which is safe only because this kind is
+        // on no journey — it is the empty-tank scene's layer and never reaches
+        // the picker. The per-theme uniqueness test below is what would catch it
+        // if that ever changed.
+        case .driftingCreatures: return "fish.fill"
         case .none:             return "water.waves"
         }
     }

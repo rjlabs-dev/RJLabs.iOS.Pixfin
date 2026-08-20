@@ -151,7 +151,7 @@ struct ParticleEmitterFactoryTests {
         let shaped: [ParticleKind] = [
             .petals, .leaves, .snow, .whitewater, .baitfish,
             .seedfall, .rainstrike, .eyeshine, .lilypetal, .duckweed, .salpChain,
-            .combJelly, .marineSnow,
+            .combJelly, .marineSnow, .driftingCreatures,
         ]
         for kind in shaped {
             let texture = ParticleEmitterFactory.make(kind: kind).particleTexture

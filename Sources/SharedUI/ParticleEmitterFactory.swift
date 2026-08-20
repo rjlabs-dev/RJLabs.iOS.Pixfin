@@ -622,6 +622,75 @@ enum ShapeMetrics {
 
     /// Duration of a half rock, in seconds.
     static let lilyPetalRockHalfBeat: TimeInterval = 1.1
+
+    // MARK: Drifting creatures (driftingCreatures)
+    //
+    // Two silhouettes for the empty-tank layer — a jellyfish and an octopus. The
+    // fish is **the existing `.baitfish`**, reused rather than redrawn, which is
+    // also what fixes the style: these are built to match it, and it is about as
+    // spare as a shape can be while still naming its animal — a lens body and a
+    // forked triangle, two paths, no fins.
+    //
+    // So the rule for anything added here is *fewer marks, not more*. An earlier
+    // cut of these carried a ruffled oral mass, four wobbling filaments and six
+    // curling arms sampled at 21 points each; it was a different drawing language
+    // sitting next to the fish, and detail at this size is mush regardless.
+    //
+    // They share the 32pt canvas with the baitfish so one `particleScale` renders
+    // all three at the same size.
+    //
+    // **The octopus and the jellyfish are the pair at risk**: both are "a body
+    // with things hanging off it", and simplifying makes that worse, not better.
+    // Three things carry the difference and none is optional — the jelly's bell
+    // is **wider than tall** while the octopus mantle is **taller than wide**;
+    // the jelly's tentacles hang **inside** the bell's width while the octopus
+    // arms splay to **twice** the mantle's; and the tentacles are parallel while
+    // the arms radiate.
+
+    /// Jellyfish bell: half-width, height, and where its rim sits on the canvas.
+    /// Wider than tall — the first half of the octopus distinction.
+    static let jellyBellHalfWidth: CGFloat = 10.5
+    static let jellyBellHeight: CGFloat = 10
+    static let jellyRimY: CGFloat = 14.5
+
+    /// Tentacles: horizontal offset from centre and length. Three, parallel, and
+    /// all within the bell's half-width — a tentacle reaching past the rim starts
+    /// reading as an arm.
+    static let jellyTentacles: [(offset: CGFloat, length: CGFloat)] = [
+        (-5.4, 11), (0, 14), (5.4, 11),
+    ]
+    static let jellyTentacleHalfWidth: CGFloat = 2.4
+
+    /// Octopus mantle: half-width, top and base on the canvas, and how far the
+    /// underside bulges below the base. Taller than wide.
+    static let octopusMantleHalfWidth: CGFloat = 5.8
+    static let octopusMantleTopY: CGFloat = 3
+    static let octopusMantleBaseY: CGFloat = 16.5
+    static let octopusMantleBulge: CGFloat = 2.4
+
+    /// The arms: angle from straight down, in radians, and length. Five rather
+    /// than eight because at this size the far three are occluded anyway, and the
+    /// outermost pair reaches about twice the mantle's half-width — that splay is
+    /// the second half of the jellyfish distinction, so do not narrow it.
+    static let octopusArms: [(angle: CGFloat, length: CGFloat)] = [
+        (-1.257, 13), (-0.646, 14.5), (0, 14), (0.646, 14.5), (1.257, 13),
+    ]
+    static let octopusArmHalfWidth: CGFloat = 2.8
+
+    /// The eased 0...1 ramp the fish's body and the lily petal's width profile
+    /// are both built from.
+    ///
+    /// **It lives here, outside the `@MainActor` factory, and that is not a
+    /// stylistic choice.** A texture is a `static let` whose initializer runs
+    /// lazily in a *nonisolated* context, so it cannot call a main-actor-isolated
+    /// method — which is the same reason this whole type sits outside the factory.
+    /// Hoisting a helper onto the factory instead is the mistake to avoid; it
+    /// compiles everywhere except from inside a texture, which is the only place
+    /// it is wanted.
+    static func smoothstep(_ x: CGFloat) -> CGFloat {
+        let x = max(0, min(1, x))
+        return x * x * (3 - 2 * x)
+    }
 }
 
 /// The single factory for every ambient `SKEmitterNode` in the app, one
@@ -711,6 +780,8 @@ public enum ParticleEmitterFactory {
             configureEyeshine(emitter)
         case .lilypetal:
             configureLilyPetal(emitter)
+        case .driftingCreatures:
+            configureDriftingCreatures(emitter)
         }
 
         return emitter
@@ -729,6 +800,31 @@ public enum ParticleEmitterFactory {
     /// Empty means "one emitter, coloured by `configure`", which is every kind but
     /// one. The renderer splits the birth rate across whatever it gets back, so
     /// adding a tint changes the mix on screen and not the density.
+    /// The textures a kind is drawn as, when one kind is several *shapes*.
+    ///
+    /// The shape counterpart to `tintVariants`, and it works the same way: the
+    /// renderer draws one emitter per entry and **splits the birth rate between
+    /// them**, so adding a shape changes what is on screen without changing how
+    /// much of it there is. Empty means the kind draws its single authored
+    /// texture.
+    ///
+    /// Only `.driftingCreatures` uses it. A kind is normally one silhouette on
+    /// purpose — that is what makes a journey's layer recognisable — and this
+    /// exists for the one layer whose subject is *variety* rather than a species.
+    public static func shapeVariants(for kind: ParticleKind) -> [SKTexture] {
+        switch kind {
+        case .driftingCreatures:
+            // The fish is `.baitfish`'s own texture, reused rather than
+            // redrawn. It is the style reference for the other two, so drawing a
+            // second fish would have meant maintaining two answers to the same
+            // question — and the reef never shows this layer, so nothing sees
+            // them together.
+            return [baitfishTexture, jellyfishTexture, octopusTexture]
+        default:
+            return []
+        }
+    }
+
     public static func tintVariants(for kind: ParticleKind) -> [UIColor] {
         switch kind {
         case .lilypetal:
@@ -1400,6 +1496,54 @@ public enum ParticleEmitterFactory {
 
     /// Petals shed by night-blooming giant water lilies — the signature of
     /// `night-lilies`. Near-white with a rose cast over the procedural
+    /// Marine life drifting past in silhouette — the empty tank's layer, and the
+    /// only kind drawn as three different shapes (see `shapeVariants(for:)`).
+    ///
+    /// **They drift sideways rather than rising or falling**, which is the point:
+    /// everything else in the catalog is matter obeying gravity, and these are
+    /// animals crossing the frame. Leftward, because the fish silhouette faces
+    /// left and `SKEmitterNode` never orients a particle to its velocity — the
+    /// heading has to be baked into the texture, so the motion has to match it.
+    ///
+    /// Pale on deep water, like every other kind. A literal dark-on-light
+    /// silhouette was considered and dropped: it would need `particleColor` to
+    /// become appearance-aware, since the same colour cannot read against both a
+    /// bright and a dark scene, and nothing else in the renderer works that way.
+    ///
+    /// The scale is larger than any other kind's because these are drawn on the
+    /// shared 32pt canvas — sized to sit beside `.baitfish` rather than to fill a
+    /// canvas of their own — and an empty screen wants creatures you can name.
+    ///
+    /// Rotation is pinned at zero. A creature has an up, and these are the one
+    /// layer where a tumbling particle would read as a dead one.
+    ///
+    /// The alpha sequence matters more here than anywhere else because these live
+    /// far longer than any other kind — a creature that popped in at full opacity
+    /// at the frame edge would be the only thing on a deliberately quiet screen
+    /// that jumps.
+    private static func configureDriftingCreatures(_ e: SKEmitterNode) {
+        e.particleTexture = Self.baitfishTexture  // Replaced per variant by the renderer.
+        e.particleColor = UIColor(red: 0.86, green: 0.96, blue: 1.0, alpha: 1.0)
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .alpha
+        e.particleAlphaSequence = SKKeyframeSequence(
+            keyframeValues: [0.0, 0.42, 0.42, 0.0],
+            times: [0.0, 0.12, 0.82, 1.0]
+        )
+        e.particleScale = 1.15
+        e.particleScaleRange = 0.32      // Real depth spread: some near, some far.
+        e.particleSpeed = 8
+        e.particleSpeedRange = 4
+        e.emissionAngle = .pi            // Leftward, matching the fish's heading.
+        e.emissionAngleRange = .pi / 7   // A little wander off horizontal.
+        e.particleLifetime = 22          // The longest in the catalog: they cross.
+        e.particleLifetimeRange = 7
+        e.xAcceleration = 0
+        e.yAcceleration = 0
+        e.particleRotationRange = 0
+        e.particleRotationSpeed = 0
+    }
+
     /// `lilyPetalTexture`.
     ///
     /// The colour is the flower's own trick, and it is a **tint split** rather
@@ -2264,6 +2408,123 @@ public enum ParticleEmitterFactory {
     /// perpendicular sweep. The spine never tilts more than ~15°, and the width
     /// has already closed to nothing where it tilts most, so the difference is
     /// below a pixel at the size this renders.
+    // MARK: - Drifting creatures
+
+    /// A jellyfish in silhouette: a rounded bell wider than tall, and three
+    /// parallel tentacles hanging inside its width.
+    ///
+    /// **The bell is two quad curves with corner control points, not one across
+    /// the whole span.** A single quad is a parabola, which comes to a soft peak
+    /// — cornered controls approximate a circle and give a dome that reads as a
+    /// bell rather than as a tent.
+    private static let jellyfishTexture: SKTexture = {
+        silhouette(size: ShapeMetrics.textureSize) { cx, _ in
+            let halfWidth = ShapeMetrics.jellyBellHalfWidth
+            let height = ShapeMetrics.jellyBellHeight
+            let rim = ShapeMetrics.jellyRimY
+
+            let path = UIBezierPath()
+            path.move(to: CGPoint(x: cx - halfWidth, y: rim))
+            path.addQuadCurve(
+                to: CGPoint(x: cx, y: rim - height),
+                controlPoint: CGPoint(x: cx - halfWidth, y: rim - height)
+            )
+            path.addQuadCurve(
+                to: CGPoint(x: cx + halfWidth, y: rim),
+                controlPoint: CGPoint(x: cx + halfWidth, y: rim - height)
+            )
+            path.addLine(to: CGPoint(x: cx + halfWidth, y: rim + 1))
+            path.addLine(to: CGPoint(x: cx - halfWidth, y: rim + 1))
+            path.close()
+
+            // Straight tapered straps, appended so one fill covers all of them —
+            // the same trick the baitfish uses to join its tail to its body.
+            let width = ShapeMetrics.jellyTentacleHalfWidth
+            for tentacle in ShapeMetrics.jellyTentacles {
+                let x = cx + tentacle.offset
+                let foot = rim + tentacle.length
+                let strand = UIBezierPath()
+                strand.move(to: CGPoint(x: x - width, y: rim))
+                strand.addLine(to: CGPoint(x: x + width, y: rim))
+                strand.addLine(to: CGPoint(x: x + width * 0.30, y: foot))
+                strand.addLine(to: CGPoint(x: x - width * 0.30, y: foot))
+                strand.close()
+                path.append(strand)
+            }
+            return path
+        }
+    }()
+
+    /// An octopus in silhouette: a rounded egg mantle taller than wide, and five
+    /// arms splaying to about twice its half-width.
+    ///
+    /// The arms are plain triangles. At this size a tapered, curling arm sampled
+    /// along a spine renders as a smudge, and the fish next to it is a lens and a
+    /// triangle — anything fussier belongs to a different drawing.
+    private static let octopusTexture: SKTexture = {
+        silhouette(size: ShapeMetrics.textureSize) { cx, _ in
+            let halfWidth = ShapeMetrics.octopusMantleHalfWidth
+            let top = ShapeMetrics.octopusMantleTopY
+            let base = ShapeMetrics.octopusMantleBaseY
+
+            let path = UIBezierPath()
+            path.move(to: CGPoint(x: cx - halfWidth, y: base))
+            path.addQuadCurve(
+                to: CGPoint(x: cx, y: top),
+                controlPoint: CGPoint(x: cx - halfWidth, y: top)
+            )
+            path.addQuadCurve(
+                to: CGPoint(x: cx + halfWidth, y: base),
+                controlPoint: CGPoint(x: cx + halfWidth, y: top)
+            )
+            path.addQuadCurve(
+                to: CGPoint(x: cx - halfWidth, y: base),
+                controlPoint: CGPoint(x: cx, y: base + ShapeMetrics.octopusMantleBulge)
+            )
+            path.close()
+
+            let armWidth = ShapeMetrics.octopusArmHalfWidth
+            for arm in ShapeMetrics.octopusArms {
+                // Rooted just inside the mantle so the join disappears under it.
+                let rootX = cx + sin(arm.angle) * 1.8
+                let rootY = base - 2.6
+                let tip = CGPoint(x: cx + sin(arm.angle) * arm.length,
+                                  y: rootY + cos(arm.angle) * arm.length)
+                let normal = CGPoint(x: cos(arm.angle), y: -sin(arm.angle))
+                let limb = UIBezierPath()
+                limb.move(to: CGPoint(x: rootX - normal.x * armWidth,
+                                      y: rootY - normal.y * armWidth))
+                limb.addLine(to: CGPoint(x: rootX + normal.x * armWidth,
+                                         y: rootY + normal.y * armWidth))
+                limb.addLine(to: tip)
+                limb.close()
+                path.append(limb)
+            }
+            return path
+        }
+    }()
+
+    /// Renders one white silhouette on a transparent canvas. Both creature
+    /// textures share it because they differ only in their path.
+    ///
+    /// **`nonisolated` for the same reason `ShapeMetrics.smoothstep` lives outside
+    /// this type**: it is called from `static let` initializers, which run lazily
+    /// in a nonisolated context and cannot reach a main-actor-isolated method.
+    /// Nothing here needs the main actor — it is a renderer and a path.
+    private nonisolated static func silhouette(
+        size: CGSize,
+        path build: (CGFloat, CGFloat) -> UIBezierPath
+    ) -> SKTexture {
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            UIColor.white.setFill()
+            build(size.width / 2, size.height / 2).fill()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }
+
     /// An **obovate** petal: narrow where it attaches, widest past the middle,
     /// blunt at the apex — the shape *Victoria amazonica* actually carries.
     ///
@@ -2288,10 +2549,6 @@ public enum ParticleEmitterFactory {
             let samples = 48
             let capSamples = 16
 
-            func smoothstep(_ x: CGFloat) -> CGFloat {
-                let x = max(0, min(1, x))
-                return x * x * (3 - 2 * x)
-            }
             // t = 0 at the claw, 1 at the apex.
             func spine(_ t: CGFloat) -> CGPoint {
                 CGPoint(x: centre.x + ShapeMetrics.lilyPetalCurl * sin(.pi * t),
@@ -2299,8 +2556,9 @@ public enum ParticleEmitterFactory {
             }
             func halfWidth(_ t: CGFloat) -> CGFloat {
                 t <= widest
-                    ? baseHalf + (maxHalf - baseHalf) * smoothstep(t / widest)
-                    : tipHalf + (maxHalf - tipHalf) * smoothstep((1 - t) / (1 - widest))
+                    ? baseHalf + (maxHalf - baseHalf) * ShapeMetrics.smoothstep(t / widest)
+                    : tipHalf + (maxHalf - tipHalf)
+                        * ShapeMetrics.smoothstep((1 - t) / (1 - widest))
             }
 
             let path = UIBezierPath()
