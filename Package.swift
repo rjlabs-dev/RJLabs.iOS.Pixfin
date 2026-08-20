@@ -360,10 +360,13 @@ let package = Package(
 
         // watchOS feature layer — the watch's reducers + SwiftUI views.
         // Consumed only by the thin `Watch/` Xcode target (which mounts
-        // `WatchAppView`), mirroring how the iOS app mounts `Root`. Depends on
-        // the same reducers the phone uses (WaterLog, HealthSync) plus the
-        // pure progression rules; the iOS-only views in those targets are
-        // `#if os(iOS)`-guarded so this target compiles for watchOS.
+        // `WatchAppView`), mirroring how the iOS app mounts `Root`.
+        //
+        // It does **not** reuse the phone's WaterLog or HealthSync reducers,
+        // though it listed both for a long time without importing either. The
+        // watch owns its own logging page, and every value it renders arrives
+        // in the synced snapshot, so beyond the shared layers all it needs is
+        // the pure progression rules it derives bars and stages from.
         .target(
             name: "WatchUI",
             dependencies: [
@@ -371,8 +374,6 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "Analytics",
-                "WaterLog",
-                "HealthSync",
                 "Progression",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),

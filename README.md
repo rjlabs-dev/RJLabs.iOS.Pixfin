@@ -1476,7 +1476,7 @@ Each Apple-required target depends only on the package products it actually uses
 |---|---|
 | iOS app (`App/`) | `Root` (transitively pulls everything) |
 | Widget extension (`Widget/`) | `Widgets` (→ `Models`, `SharedUI`, `AppDependencies`, `Progression`) — renders a cached `WatchTankSnapshot` from the App Group (§7), not the live SpriteKit scene |
-| Watch app (`Watch/`) | `WatchUI` (→ `Models`, `SharedUI`, `AppDependencies`, `Analytics`, `WaterLog`, `HealthSync`, `Progression`) |
+| Watch app (`Watch/`) | `WatchUI` (→ `Models`, `SharedUI`, `AppDependencies`, `Analytics`, `Progression`) |
 | Watch complication (`WatchWidget/`) | `WatchComplications` (→ `Models`, `AppDependencies`, `Progression`) |
 
 Per-file Target Membership reduces to **zero**. If a file needs to be in a target, it lives in a package product that target imports.
