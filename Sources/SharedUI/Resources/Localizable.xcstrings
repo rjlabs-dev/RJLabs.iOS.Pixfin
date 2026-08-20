@@ -141,7 +141,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cría"
+            "value": "Cría de delfín"
           }
         },
         "fr": {
@@ -165,7 +165,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Filhote"
+            "value": "Filhote de boto"
           }
         },
         "zh-Hans": {
@@ -309,55 +309,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Steigaal"
+            "value": "Pigmentiert"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elver"
+            "value": "Pigmented"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anguila joven"
+            "value": "Pigmentada"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anguillette"
+            "value": "Pigmentée"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anguilletta"
+            "value": "Pigmentata"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "稚ウナギ"
+            "value": "着色期"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enguia-pigmentada"
+            "value": "Pigmentada"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "线鳗"
+            "value": "着色期"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "線鰻"
+            "value": "著色期"
           }
         }
       }
@@ -525,7 +525,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alevino"
+            "value": "Alevino avançado"
           }
         },
         "zh-Hans": {
@@ -789,55 +789,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Glasaal"
+            "value": "Durchsichtig"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Glass eel"
+            "value": "Transparent"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Angula"
+            "value": "Transparente"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Civelle"
+            "value": "Transparente"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cieca"
+            "value": "Trasparente"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "シラスウナギ"
+            "value": "透明期"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enguia-de-vidro"
+            "value": "Transparente"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "玻璃鳗"
+            "value": "透明期"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "玻璃鰻"
+            "value": "透明期"
           }
         }
       }
@@ -861,13 +861,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alevín vitelino"
+            "value": "Recién eclosionado"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alevin vésiculé"
+            "value": "Nouvellement éclos"
           }
         },
         "it": {
@@ -891,13 +891,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "初孵仔鱼"
+            "value": "初孵幼体"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "初孵仔魚"
+            "value": "初孵幼體"
           }
         }
       }
@@ -1059,7 +1059,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "幼魚"
+            "value": "幼体"
           }
         },
         "pt": {
@@ -1131,13 +1131,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浮游幼体"
+            "value": "幼生"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "浮游幼體"
+            "value": "幼生"
           }
         }
       }
@@ -2259,7 +2259,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "若魚"
+            "value": "亜成体"
           }
         },
         "pt": {

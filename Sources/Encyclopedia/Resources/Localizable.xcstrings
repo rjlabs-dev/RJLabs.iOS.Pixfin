@@ -1710,7 +1710,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The freshwater angelfish belongs to the genus Pterophyllum and, despite the name, is a true cichlid rather than a relative of the saltwater angelfishes. Its tall, disc-shaped body and trailing dorsal and anal fins give it the elegant, kite-like silhouette that has made it an aquarium favorite for over a century.\n\nDecades of breeding have produced many domestic strains — silver, marble, koi, and long-finned 'veil' forms among them. Angelfish are intelligent and become tame enough to recognize feeding time, but they are also semi-aggressive cichlids that guard territory and will eat tankmates small enough to fit in their mouths."
+            "value": "The freshwater angelfish belongs to the genus Pterophyllum and, despite the name, is a true cichlid rather than a relative of the saltwater angelfishes. Its tall, disc-shaped body and trailing dorsal and anal fins give it the elegant, kite-like silhouette that has made it an aquarium favourite for over a century.\n\nDecades of breeding have produced many domestic strains — silver, marble, koi, and long-finned 'veil' forms among them. Angelfish are intelligent and become tame enough to recognise feeding time, but they are also semi-aggressive cichlids that guard territory and will eat tankmates small enough to fit in their mouths."
           }
         },
         "es": {
@@ -1752,7 +1752,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "淡水神仙魚屬於神仙魚屬（Pterophyllum），雖然名字相似，它其實是真正的慈鯛，而非海水神仙魚的近親。高聳的圓盤狀身體，加上飄逸的背鰭與臀鰭，勾勒出優雅的風箏般輪廓，讓它一個多世紀以來始終是水族箱裡的寵兒。\n\n數十年的育種培育出許多家養品系——銀色、大理石紋、錦鯉紋，以及長鰭的「帆鰭」型等等。神仙魚頗有靈性，熟悉後能認得餵食時間；但它們也是半攻擊性的慈鯛，會守衛地盤，並吃掉任何能塞進嘴裡的小型同缸魚。"
+            "value": "淡水神仙魚屬於神仙魚屬（Pterophyllum），雖然名字相似，牠其實是真正的慈鯛，而非海水神仙魚的近親。高聳的圓盤狀身體，加上飄逸的背鰭與臀鰭，勾勒出優雅的風箏般輪廓，讓牠一個多世紀以來始終是水族箱裡的寵兒。\n\n數十年的育種培育出許多家養品系——銀色、大理石紋、錦鯉紋，以及長鰭的「帆鰭」型等等。神仙魚頗有靈性，熟悉後能認得餵食時間；但牠們也是半攻擊性的慈鯛，會守衛地盤，並吃掉任何能塞進嘴裡的小型同缸魚。"
           }
         }
       }
@@ -1870,7 +1870,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "扁平的體型讓它們能在被洪水淹沒的雨林中，穿行於水下樹根之間。"
+            "value": "扁平的體型讓牠們能在被洪水淹沒的雨林中，穿行於水下樹根之間。"
           }
         }
       }
@@ -1929,7 +1929,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "原產於南美洲亞馬遜河、奧裡諾科河和埃塞奎博河流域的緩流水域。"
+            "value": "原產於南美洲亞馬遜河、奧里諾科河和埃塞奎博河流域的緩流水域。"
           }
         }
       }
@@ -2070,19 +2070,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "8-10 años"
+            "value": "8–10 años"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "8 à 10 ans"
+            "value": "8–10 ans"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "8-10 anni"
+            "value": "8–10 anni"
           }
         },
         "ja": {
@@ -2100,13 +2100,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "8–10 年"
+            "value": "8–10年"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "8–10 年"
+            "value": "8–10年"
           }
         }
       }
@@ -2176,55 +2176,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Amazonasbecken"
+            "value": "Amazonas-, Orinoco- und Essequibo-Becken"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Amazon Basin"
+            "value": "Amazon, Orinoco and Essequibo basins"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuenca del Amazonas"
+            "value": "Cuencas del Amazonas, el Orinoco y el Esequibo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bassin amazonien"
+            "value": "Bassins de l’Amazone, de l’Orénoque et de l’Essequibo"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bacino amazzonico"
+            "value": "Bacini del Rio delle Amazzoni, dell’Orinoco e dell’Essequibo"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アマゾン川流域"
+            "value": "アマゾン川・オリノコ川・エセキボ川流域"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bacia Amazônica"
+            "value": "Bacias do Amazonas, do Orinoco e do Essequibo"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "亚马逊流域"
+            "value": "亚马逊河、奥里诺科河与埃塞奎博河流域"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "亞馬遜流域"
+            "value": "亞馬遜河、奧里諾科河與埃塞奎博河流域"
           }
         }
       }
@@ -2235,55 +2235,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bis zu 15 cm"
+            "value": "Bis ~15 cm"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up to 15 cm"
+            "value": "Up to ~15 cm"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hasta 15 cm"
+            "value": "Hasta ~15 cm"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jusqu’à 15 cm"
+            "value": "Jusqu’à ~15 cm"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fino a 15 cm"
+            "value": "Fino a ~15 cm"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最大15cm"
+            "value": "最大約15cm"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Até 15 cm"
+            "value": "Até ~15 cm"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "最长 15 厘米"
+            "value": "最长约15厘米"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "最長 15 公分"
+            "value": "最長約15公分"
           }
         }
       }
@@ -2390,7 +2390,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os peixes-pescadores das profundezas formam um grupo de mais de duzentas espécies, quase todas definidas pela isca da fêmea — um espinho modificado da nadadeira com um bulbo brilhante na ponta, pendurado diante de uma boca enorme e cheia de dentes. A conhecida forma globular e escura de «monstro» é a da fêmea; ela pode ser muitas vezes maior que o macho.\n\nO alimento é escasso nas profundezas sem luz, então o peixe-pescador é feito para esperar, não para perseguir. A fêmea fica quase parada, poupando energia, e seu estômago elástico e suas mandíbulas articuladas permitem que engula presas quase do seu tamanho nas raras vezes em que uma passa ao alcance."
+            "value": "Os peixes-pescadores das profundezas formam um grupo de mais de duzentas espécies, quase todas definidas pela isca da fêmea — um espinho modificado da nadadeira com um bulbo brilhante na ponta, pendurado diante de uma boca enorme e cheia de dentes. A conhecida forma globular e escura de “monstro” é a da fêmea; ela pode ser muitas vezes maior que o macho.\n\nO alimento é escasso nas profundezas sem luz, então o peixe-pescador é feito para esperar, não para perseguir. A fêmea fica quase parada, poupando energia, e seu estômago elástico e suas mandíbulas articuladas permitem que engula presas quase do seu tamanho nas raras vezes em que uma passa ao alcance."
           }
         },
         "zh-Hans": {
@@ -2945,7 +2945,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es muss Luft atmen. Das Auftauchen ist so laut, dass Fischer die Tiere am Geräusch orten."
+            "value": "Er muss Luft atmen. Das Auftauchen ist so laut, dass Fischer die Tiere am Geräusch orten."
           }
         },
         "en": {
@@ -2987,7 +2987,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "牠必须呼吸空气，而浮出水面吞气的声响很大，渔民靠听声就能找到牠。"
+            "value": "它必须呼吸空气，而浮出水面吞气的声响很大，渔民靠听声就能找到它。"
           }
         },
         "zh-Hant": {
@@ -3047,7 +3047,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "巨骨舌鱼是现存最大的淡水鱼之一，而且用空气呼吸。牠的鳔内壁覆有类似肺的组织，因此能生活在其他鱼会窒息的温热缺氧水域里——代价是必须定时浮上水面。牠的鳞片由多层构成，坚硬到连食人鱼都难以咬穿，材料学者曾把它当作防护装甲的范本来研究。\n\n最奇特的是牠的育幼方式。幼鱼密集成云，紧贴在父亲头顶上方，取食从父亲头骨腺体中渗出的白色分泌物。这既是养分，也把鱼群聚拢在一起。巨骨舌鱼捕捞压力很大；在巴西许多地方，如今支撑牠的是沿河社区自己订下的捕捞配额。"
+            "value": "巨骨舌鱼是现存最大的淡水鱼之一，而且用空气呼吸。它的鳔内壁覆有类似肺的组织，因此能生活在其他鱼会窒息的温热缺氧水域里——代价是必须定时浮上水面。它的鳞片由多层构成，坚硬到连食人鱼都难以咬穿，材料学者曾把它当作防护装甲的范本来研究。\n\n最奇特的是它的育幼方式。幼鱼密集成云，紧贴在父亲头顶上方，取食从父亲头骨腺体中渗出的白色分泌物。这既是养分，也把鱼群聚拢在一起。巨骨舌鱼捕捞压力很大；在巴西许多地方，如今支撑它的是沿河社区自己订下的捕捞配额。"
           }
         },
         "zh-Hant": {
@@ -3125,7 +3125,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es muss an die Oberfläche, um zu atmen: Seine Schwimmblase ist innen lungenartig ausgekleidet und arbeitet wie eine Lunge."
+            "value": "Er muss an die Oberfläche, um zu atmen: Seine Schwimmblase ist innen lungenartig ausgekleidet und arbeitet wie eine Lunge."
           }
         },
         "en": {
@@ -3167,7 +3167,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "牠必须浮上水面呼吸：鳔内壁覆有类似肺的组织，起着肺的作用。"
+            "value": "它必须浮上水面呼吸：鳔内壁覆有类似肺的组织，起着肺的作用。"
           }
         },
         "zh-Hant": {
@@ -3227,7 +3227,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "牠的多层鳞片能抵挡食人鱼的撕咬，材料学者曾把它当作防护装甲的范本研究。"
+            "value": "它的多层鳞片能抵挡食人鱼的撕咬，材料学者曾把它当作防护装甲的范本研究。"
           }
         },
         "zh-Hant": {
@@ -3287,7 +3287,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "幼鱼聚成一团，就悬在父亲头顶上方，取食从牠头骨腺体渗出的白色分泌物。"
+            "value": "幼鱼聚成一团，就悬在父亲头顶上方，取食从它头骨腺体渗出的白色分泌物。"
           }
         },
         "zh-Hant": {
@@ -3587,13 +3587,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "体长可达约3米"
+            "value": "最长约3米"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "體長可達約3公尺"
+            "value": "最長約3公尺"
           }
         }
       }
@@ -3700,7 +3700,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conhecido cientificamente como Betta splendens, o peixe-de-briga-siamês é valorizado pelas nadadeiras esvoaçantes e pelas cores intensas do macho, que vão do vermelho ao azul, ao turquesa e ao cobre metálico. Os machos são intensamente territoriais — dois deles abrem as guelras e brigam assim que se veem —, o que rendeu ao peixe tanto o nome popular quanto uma longa história nas tradições de rinha de peixes do Sudeste Asiático.\n\nGerações de criação seletiva produziram uma variedade de formatos de cauda, do halfmoon largo ao crowntail espetado e ao veiltail esvoaçante. Os machos constroem «ninhos de bolhas» flutuantes, feitos de bolsas de ar revestidas de saliva, para abrigar os ovos, e a maioria dos bettas de aquário vive de dois a quatro anos."
+            "value": "Conhecido cientificamente como Betta splendens, o peixe-de-briga-siamês é valorizado pelas nadadeiras esvoaçantes e pelas cores intensas do macho, que vão do vermelho ao azul, ao turquesa e ao cobre metálico. Os machos são intensamente territoriais — dois deles abrem as guelras e brigam assim que se veem —, o que rendeu ao peixe tanto o nome popular quanto uma longa história nas tradições de rinha de peixes do Sudeste Asiático.\n\nGerações de criação seletiva produziram uma variedade de formatos de cauda, do halfmoon largo ao crowntail espetado e ao veiltail esvoaçante. Os machos constroem “ninhos de bolhas” flutuantes, feitos de bolsas de ar revestidas de saliva, para abrigar os ovos, e a maioria dos bettas de aquário vive de dois a quatro anos."
           }
         },
         "zh-Hans": {
@@ -6317,7 +6317,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "电鳗并不是鳗。牠属于裸背电鳗类，与鲇和鲤的亲缘关系反而比与外形相似的真鳗更近。身体几乎全被三个发电器官占据，真正的内脏挤在前面五分之一的部分里。\n\n两种电压，两种用途。持续放出的弱电场用来在看不透的水里定位；强放电则是武器。2019年该属被拆分为三种，其中的伏打电鳗（Electrophorus voltai）测得860伏特，是动物身上记录到的最强生物电放电。"
+            "value": "电鳗并不是鳗。它属于裸背电鳗类，与鲇和鲤的亲缘关系反而比与外形相似的真鳗更近。身体几乎全被三个发电器官占据，真正的内脏挤在前面五分之一的部分里。\n\n两种电压，两种用途。持续放出的弱电场用来在看不透的水里定位；强放电则是武器。2019年该属被拆分为三种，其中的伏打电鳗（Electrophorus voltai）测得860伏特，是动物身上记录到的最强生物电放电。"
           }
         },
         "zh-Hant": {
@@ -6437,7 +6437,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "牠根本不是鳗，而是裸背电鳗类，与鲇、鲤的亲缘关系比与任何真鳗都近。"
+            "value": "它根本不是鳗，而是裸背电鳗类，与鲇、鲤的亲缘关系比与任何真鳗都近。"
           }
         },
         "zh-Hant": {
@@ -6557,7 +6557,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "牠必须呼吸空气。口腔内壁布满血管，作用相当于肺；若无法浮上水面，就会溺死。"
+            "value": "它必须呼吸空气。口腔内壁布满血管，作用相当于肺；若无法浮上水面，就会溺死。"
           }
         },
         "zh-Hant": {
@@ -6857,13 +6857,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "体长可达约2.5米"
+            "value": "最长约2.5米"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "體長可達約2.5公尺"
+            "value": "最長約2.5公尺"
           }
         }
       }
@@ -6935,55 +6935,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine kleine Krabbe aus sauberen Bergbächen auf Honshu, Shikoku und Kyushu – und eine der ganz wenigen Krabben, die das Meer nie zu sehen bekommt. Fast alle anderen entlassen planktonische Larven, die als Zoea und Megalopa im Salzwasser treiben, bevor sie sich niederlassen.\n\nDiese Art entwickelt sich direkt. Das Weibchen trägt erst die Eier und dann die Jungen unter dem Hinterleib, bis sie als vollständige Miniaturkrabben davonlaufen. Genau dieser Unterschied erlaubt es der Art, ihr ganzes Leben in einem Quellbach zu verbringen – und macht sie zu einem strengen Anzeiger für Wasserqualität, denn ein Bach, der seine Krabben verliert, wird vom Meer her nicht wieder besiedelt."
+            "value": "Eine kleine Krabbe aus sauberen Bergbächen auf Honshu, Shikoku und Kyushu – und eine, die das Meer nie zu sehen bekommt. Die meisten Krabben entlassen planktonische Larven, die als Zoea und Megalopa im Salzwasser treiben, bevor sie sich niederlassen.\n\nDiese Art entwickelt sich direkt. Das Weibchen trägt erst die Eier und dann die Jungen unter dem Hinterleib, bis sie als vollständige Miniaturkrabben davonlaufen. Genau dieser Unterschied erlaubt es der Art, ihr ganzes Leben in einem Quellbach zu verbringen – und macht sie zu einem strengen Anzeiger für Wasserqualität, denn ein Bach, der seine Krabben verliert, wird vom Meer her nicht wieder besiedelt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A small crab of clean mountain streams across Honshu, Shikoku and Kyushu — and one of the very few crabs that never sees the sea. Almost every other crab releases planktonic larvae that drift in salt water through zoea and megalopa stages before settling.\n\nThis one develops directly. The female carries her eggs, and then her hatchlings, under her abdomen until they walk away as complete miniature crabs. That single difference is what lets the species spend its whole life in a headwater stream — and it makes the crab a strict indicator of water quality, because a stream that loses its crabs cannot be restocked from the sea."
+            "value": "A small crab of clean mountain streams across Honshu, Shikoku and Kyushu — and one that never sees the sea. Most crabs release planktonic larvae that drift in salt water through zoea and megalopa stages before settling.\n\nThis one develops directly. The female carries her eggs, and then her hatchlings, under her abdomen until they walk away as complete miniature crabs. That single difference is what lets the species spend its whole life in a headwater stream — and it makes the crab a strict indicator of water quality, because a stream that loses its crabs cannot be restocked from the sea."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un cangrejo pequeño de arroyos de montaña limpios en Honshu, Shikoku y Kyushu, y uno de los poquísimos cangrejos que nunca ve el mar. Casi todos los demás sueltan larvas planctónicas que van a la deriva en agua salada, pasando por las fases de zoea y megalopa antes de asentarse.\n\nEste se desarrolla de forma directa. La hembra lleva primero los huevos y después las crías bajo el abdomen, hasta que se marchan convertidas en cangrejos diminutos pero completos. Esa única diferencia le permite pasar toda la vida en un arroyo de cabecera, y lo convierte en un indicador estricto de la calidad del agua: un arroyo que pierde sus cangrejos no vuelve a poblarse desde el mar."
+            "value": "Un cangrejo pequeño de arroyos de montaña limpios en Honshu, Shikoku y Kyushu, y uno que nunca ve el mar. La mayoría de los cangrejos sueltan larvas planctónicas que van a la deriva en agua salada, pasando por las fases de zoea y megalopa antes de asentarse.\n\nEste se desarrolla de forma directa. La hembra lleva primero los huevos y después las crías bajo el abdomen, hasta que se marchan convertidas en cangrejos diminutos pero completos. Esa única diferencia le permite pasar toda la vida en un arroyo de cabecera, y lo convierte en un indicador estricto de la calidad del agua: un arroyo que pierde sus cangrejos no vuelve a poblarse desde el mar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un petit crabe des ruisseaux de montagne propres de Honshu, Shikoku et Kyushu, et l’un des très rares crabes à ne jamais voir la mer. Presque tous les autres libèrent des larves planctoniques qui dérivent en eau salée, passant par les stades zoé et mégalope avant de se fixer.\n\nCelui-ci se développe directement. La femelle porte d’abord ses œufs, puis ses petits, sous son abdomen, jusqu’à ce qu’ils s’en aillent en crabes miniatures mais complets. Cette seule différence lui permet de passer toute sa vie dans un ruisseau de tête de bassin, et en fait un indicateur strict de la qualité de l’eau : un ruisseau qui perd ses crabes ne se repeuple pas depuis la mer."
+            "value": "Un petit crabe des ruisseaux de montagne propres de Honshu, Shikoku et Kyushu, et l’un de ceux qui ne voient jamais la mer. La plupart des crabes libèrent des larves planctoniques qui dérivent en eau salée, passant par les stades zoé et mégalope avant de se fixer.\n\nCelui-ci se développe directement. La femelle porte d’abord ses œufs, puis ses petits, sous son abdomen, jusqu’à ce qu’ils s’en aillent en crabes miniatures mais complets. Cette seule différence lui permet de passer toute sa vie dans un ruisseau de tête de bassin, et en fait un indicateur strict de la qualité de l’eau : un ruisseau qui perd ses crabes ne se repeuple pas depuis la mer."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un piccolo granchio dei torrenti montani puliti di Honshu, Shikoku e Kyushu, e uno dei pochissimi granchi che non vede mai il mare. Quasi tutti gli altri liberano larve planctoniche che vanno alla deriva in acqua salata, attraversando gli stadi di zoea e megalopa prima di stabilirsi.\n\nQuesto ha sviluppo diretto. La femmina porta prima le uova e poi i piccoli sotto l’addome, finché non se ne vanno come granchi in miniatura ma completi. Questa sola differenza gli permette di passare tutta la vita in un torrente di testata, e lo rende un indicatore severo della qualità dell’acqua: un torrente che perde i suoi granchi non viene ripopolato dal mare."
+            "value": "Un piccolo granchio dei torrenti montani puliti di Honshu, Shikoku e Kyushu, e uno di quelli che non vedono mai il mare. La maggior parte dei granchi libera larve planctoniche che vanno alla deriva in acqua salata, attraversando gli stadi di zoea e megalopa prima di stabilirsi.\n\nQuesto ha sviluppo diretto. La femmina porta prima le uova e poi i piccoli sotto l’addome, finché non se ne vanno come granchi in miniatura ma completi. Questa sola differenza gli permette di passare tutta la vita in un torrente di testata, e lo rende un indicatore severo della qualità dell’acqua: un torrente che perde i suoi granchi non viene ripopolato dal mare."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "本州・四国・九州のきれいな渓流にすむ小さなカニで、一生を海と無縁に過ごす数少ないカニのひとつです。ほとんどのカニは、ゾエア・メガロパという浮遊幼生の時期を海水中で過ごしてから着底します。\n\nサワガニは直接発生します。メスは卵を、そしてふ化した子を腹に抱え続け、子は親と同じ形の小さなカニになってから離れていきます。この違いこそが、一生を源流域で完結させられる理由です。同時に、いちど姿を消した沢に海から戻ってくることはないため、水質のきびしい指標にもなっています。"
+            "value": "本州・四国・九州のきれいな渓流にすむ小さなカニで、一生を海と無縁に過ごします。ほとんどのカニは、ゾエア・メガロパという浮遊幼生の時期を海水中で過ごしてから着底します。\n\nサワガニは直接発生します。メスは卵を、そしてふ化した子を腹に抱え続け、子は親と同じ形の小さなカニになってから離れていきます。この違いこそが、一生を源流域で完結させられる理由です。同時に、いちど姿を消した沢に海から戻ってくることはないため、水質のきびしい指標にもなっています。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um caranguejo pequeno dos riachos de montanha limpos de Honshu, Shikoku e Kyushu, e um dos pouquíssimos caranguejos que nunca vê o mar. Quase todos os outros soltam larvas planctônicas que ficam à deriva na água salgada, passando pelas fases de zoea e megalopa antes de se fixarem.\n\nEste tem desenvolvimento direto. A fêmea carrega primeiro os ovos e depois os filhotes sob o abdome, até que saiam andando como caranguejos em miniatura, mas completos. Essa única diferença permite que a espécie passe a vida inteira num riacho de cabeceira, e a torna um indicador rigoroso da qualidade da água: um riacho que perde seus caranguejos não é repovoado a partir do mar."
+            "value": "Um caranguejo pequeno dos riachos de montanha limpos de Honshu, Shikoku e Kyushu, e um dos que nunca vê o mar. A maioria dos caranguejos solta larvas planctônicas que ficam à deriva na água salgada, passando pelas fases de zoea e megalopa antes de se fixarem.\n\nEste tem desenvolvimento direto. A fêmea carrega primeiro os ovos e depois os filhotes sob o abdome, até que saiam andando como caranguejos em miniatura, mas completos. Essa única diferença permite que a espécie passe a vida inteira num riacho de cabeceira, e a torna um indicador rigoroso da qualidade da água: um riacho que perde seus caranguejos não é repovoado a partir do mar."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "一种生活在本州、四国和九州洁净山溪中的小型蟹类，也是极少数一生不入海的蟹之一。几乎所有其他蟹都会释放浮游幼体，在海水中经历溞状幼体和大眼幼体阶段后才附着定居。\n\n它却是直接发育的。雌蟹先把卵、随后把幼蟹抱在腹部之下，直到幼蟹长成完整的微型蟹才离开。正是这一点，让它能在源头溪流中完成整个生命周期；也正因如此，它成了严格的水质指示物种——溪流一旦失去溪蟹，就无法再从海中重新补充。"
+            "value": "一种生活在本州、四国和九州洁净山溪中的小型蟹类，一生都不入海。多数蟹会释放浮游幼体，在海水中经历溞状幼体和大眼幼体阶段后才附着定居。\n\n它却是直接发育的。雌蟹先把卵、随后把幼蟹抱在腹部之下，直到幼蟹长成完整的微型蟹才离开。正是这一点，让它能在源头溪流中完成整个生命周期；也正因如此，它成了严格的水质指示物种——溪流一旦失去溪蟹，就无法再从海中重新补充。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "一種生活在本州、四國和九州潔淨山溪中的小型蟹類，也是極少數一生不入海的蟹之一。幾乎所有其他蟹都會釋放浮游幼體，在海水中經歷溞狀幼體和大眼幼體階段後才附著定居。\n\n牠卻是直接發育的。雌蟹先把卵、隨後把幼蟹抱在腹部之下，直到幼蟹長成完整的微型蟹才離開。正是這一點，讓牠能在源頭溪流中完成整個生命週期；也正因如此，牠成了嚴格的水質指示物種——溪流一旦失去溪蟹，就無法再從海中重新補充。"
+            "value": "一種生活在本州、四國和九州潔淨山溪中的小型蟹類，一生都不入海。多數蟹會釋放浮游幼體，在海水中經歷溞狀幼體和大眼幼體階段後才附著定居。\n\n牠卻是直接發育的。雌蟹先把卵、隨後把幼蟹抱在腹部之下，直到幼蟹長成完整的微型蟹才離開。正是這一點，讓牠能在源頭溪流中完成整個生命週期；也正因如此，牠成了嚴格的水質指示物種——溪流一旦失去溪蟹，就無法再從海中重新補充。"
           }
         }
       }
@@ -7055,55 +7055,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sie ist eine der ganz wenigen Krabben, die nie ins Meer geht – sie schlüpft als fertige Miniaturkrabbe statt als treibende Larve."
+            "value": "Anders als die meisten Krabben geht sie nie ins Meer – sie schlüpft als fertige Miniaturkrabbe statt als treibende Larve."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It is one of the very few crabs that never enters the sea — it hatches as a fully formed miniature crab instead of a drifting larva."
+            "value": "Unlike most crabs it never enters the sea — it hatches as a fully formed miniature crab instead of a drifting larva."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es uno de los poquísimos cangrejos que nunca entra en el mar: nace como un cangrejo diminuto y completo, no como larva a la deriva."
+            "value": "A diferencia de la mayoría de los cangrejos, nunca entra en el mar: nace como un cangrejo diminuto y completo, no como larva a la deriva."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "C’est l’un des très rares crabes à ne jamais entrer en mer : il éclôt en crabe miniature complet, et non en larve dérivante."
+            "value": "À la différence de la plupart des crabes, il n’entre jamais en mer : il éclôt en crabe miniature complet, et non en larve dérivante."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "È uno dei pochissimi granchi che non entra mai in mare: nasce come granchio in miniatura già completo, non come larva alla deriva."
+            "value": "A differenza della maggior parte dei granchi, non entra mai in mare: nasce come granchio in miniatura già completo, non come larva alla deriva."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "海に入らない数少ないカニのひとつで、浮遊幼生ではなく、親と同じ形の小さなカニとしてふ化します。"
+            "value": "多くのカニと違って海に入らず、浮遊幼生ではなく、親と同じ形の小さなカニとしてふ化します。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "É um dos pouquíssimos caranguejos que nunca entra no mar: nasce como um caranguejo em miniatura já completo, não como larva à deriva."
+            "value": "Ao contrário da maioria dos caranguejos, nunca entra no mar: nasce como um caranguejo em miniatura já completo, não como larva à deriva."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "它是极少数一生不入海的蟹之一——孵化出来就是形态完整的微型蟹，而非漂流的幼体。"
+            "value": "与多数蟹不同，它一生不入海——孵化出来就是形态完整的微型蟹，而非漂流的幼体。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "牠是極少數一生不入海的蟹之一——孵化出來就是形態完整的微型蟹，而非漂流的幼體。"
+            "value": "與多數蟹不同，牠一生不入海——孵化出來就是形態完整的微型蟹，而非漂流的幼體。"
           }
         }
       }
@@ -7367,7 +7367,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cangrejo de río"
+            "value": "Cangrejo de agua dulce"
           }
         },
         "fr": {
@@ -7505,7 +7505,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "甲長 約3 cmまで"
+            "value": "甲長 最大約3cm"
           }
         },
         "pt": {
@@ -8165,7 +8165,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "約15 mm"
+            "value": "約15mm"
           }
         },
         "pt": {
@@ -8231,7 +8231,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noturna e quase inteiramente aquática; um macho «dono da toca» guarda os ovos até eclodirem."
+            "value": "Noturna e quase inteiramente aquática; um macho “dono da toca” guarda os ovos até eclodirem."
           }
         },
         "zh-Hans": {
@@ -8255,55 +8255,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die zweitgrößte Amphibie der Erde: bis zu anderthalb Meter lang, jahrzehntelang lebend in kalten, schnellen japanischen Flüssen. Sie atmet fast vollständig über die Haut – die losen Hautfalten an den Flanken vergrößern genau dafür die Oberfläche –, weshalb sie kaltes, sauberes, sauerstoffreiches Wasser braucht und zu den Ersten gehört, die ein aufgestauter Fluss verliert.\n\nSie jagt im Sitzen. Fast blind, liest sie Druckänderungen über Sinnesknoten auf Kopf und Körper und schnappt Fische, Krebse und Insekten mit einem seitlichen Kieferschlag. Im Spätsommer besetzt ein großes Männchen eine Uferhöhle, lässt Weibchen zum Ablaichen ein und bewacht dann die Eier – fächelt ihnen Wasser zu, vertreibt Eindringlinge –, bis sie schlüpfen. Japan schützt die Art seit 1952 als Besonderes Naturdenkmal."
+            "value": "Eine der größten Amphibien der Erde: bis zu anderthalb Meter lang, jahrzehntelang lebend in kalten, schnellen japanischen Flüssen. Sie atmet fast vollständig über die Haut – die losen Hautfalten an den Flanken vergrößern genau dafür die Oberfläche –, weshalb sie kaltes, sauberes, sauerstoffreiches Wasser braucht und zu den Ersten gehört, die ein aufgestauter Fluss verliert.\n\nSie jagt im Sitzen. Fast blind, liest sie Druckänderungen über Sinnesknoten auf Kopf und Körper und schnappt Fische, Krebse und Insekten mit einem seitlichen Kieferschlag. Im Spätsommer besetzt ein großes Männchen eine Uferhöhle, lässt Weibchen zum Ablaichen ein und bewacht dann die Eier – fächelt ihnen Wasser zu, vertreibt Eindringlinge –, bis sie schlüpfen. Japan schützt die Art seit 1952 als Besonderes Naturdenkmal."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The second-largest amphibian on earth, reaching a metre and a half and living for decades in cold, fast Japanese rivers. It breathes almost entirely through its skin — the loose wrinkled folds along its flanks exist to increase surface area — which is why it needs water that is cold, clean and well oxygenated, and why it is among the first things a dammed river loses.\n\nIt hunts by sitting still. Nearly blind, it reads pressure changes through sensory nodes across its head and body and takes fish, crustaceans and insects with a sideways snap of the jaws. In late summer a large male occupies a burrow in the bank, admits females to lay, and then guards the eggs — fanning them, driving off intruders — until they hatch. Japan has protected the species as a Special Natural Monument since 1952."
+            "value": "One of the largest amphibians on earth, reaching a metre and a half and living for decades in cold, fast Japanese rivers. It breathes almost entirely through its skin — the loose wrinkled folds along its flanks exist to increase surface area — which is why it needs water that is cold, clean and well oxygenated, and why it is among the first things a dammed river loses.\n\nIt hunts by sitting still. Nearly blind, it reads pressure changes through sensory nodes across its head and body and takes fish, crustaceans and insects with a sideways snap of the jaws. In late summer a large male occupies a burrow in the bank, admits females to lay, and then guards the eggs — fanning them, driving off intruders — until they hatch. Japan has protected the species as a Special Natural Monument since 1952."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El segundo anfibio más grande del planeta: llega al metro y medio y vive décadas en los ríos fríos y rápidos de Japón. Respira casi por completo a través de la piel —los pliegues sueltos y arrugados de sus flancos existen para aumentar la superficie—, y por eso necesita agua fría, limpia y bien oxigenada, y por eso es de lo primero que pierde un río embalsado.\n\nCaza sin moverse. Casi ciega, lee los cambios de presión mediante nódulos sensoriales repartidos por la cabeza y el cuerpo, y atrapa peces, crustáceos e insectos con un golpe lateral de mandíbulas. A finales de verano un macho grande ocupa una madriguera en la orilla, deja entrar a las hembras a desovar y luego custodia los huevos —los abanica, expulsa a los intrusos— hasta la eclosión. Japón la protege como Monumento Natural Especial desde 1952."
+            "value": "Uno de los anfibios más grandes del planeta: llega al metro y medio y vive décadas en los ríos fríos y rápidos de Japón. Respira casi por completo a través de la piel —los pliegues sueltos y arrugados de sus flancos existen para aumentar la superficie—, y por eso necesita agua fría, limpia y bien oxigenada, y por eso es de lo primero que pierde un río embalsado.\n\nCaza sin moverse. Casi ciega, lee los cambios de presión mediante nódulos sensoriales repartidos por la cabeza y el cuerpo, y atrapa peces, crustáceos e insectos con un golpe lateral de mandíbulas. A finales de verano un macho grande ocupa una madriguera en la orilla, deja entrar a las hembras a desovar y luego custodia los huevos —los abanica, expulsa a los intrusos— hasta la eclosión. Japón la protege como Monumento Natural Especial desde 1952."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le deuxième plus grand amphibien du monde : jusqu’à un mètre cinquante, et des décennies de vie dans les rivières froides et rapides du Japon. Elle respire presque entièrement par la peau — les replis lâches de ses flancs servent justement à augmenter la surface —, d’où son besoin d’une eau froide, propre et bien oxygénée, et d’où le fait qu’elle soit l’une des premières pertes d’une rivière barrée.\n\nElle chasse à l’affût. Presque aveugle, elle lit les variations de pression grâce à des nodules sensoriels répartis sur la tête et le corps, et happe poissons, crustacés et insectes d’un coup de mâchoire latéral. À la fin de l’été, un grand mâle occupe un terrier de berge, y admet les femelles pour la ponte, puis garde les œufs — les ventile, chasse les intrus — jusqu’à l’éclosion. Le Japon la protège comme Monument naturel spécial depuis 1952."
+            "value": "L’un des plus grands amphibiens du monde : jusqu’à un mètre cinquante, et des décennies de vie dans les rivières froides et rapides du Japon. Elle respire presque entièrement par la peau — les replis lâches de ses flancs servent justement à augmenter la surface —, d’où son besoin d’une eau froide, propre et bien oxygénée, et d’où le fait qu’elle soit l’une des premières pertes d’une rivière barrée.\n\nElle chasse à l’affût. Presque aveugle, elle lit les variations de pression grâce à des nodules sensoriels répartis sur la tête et le corps, et happe poissons, crustacés et insectes d’un coup de mâchoire latéral. À la fin de l’été, un grand mâle occupe un terrier de berge, y admet les femelles pour la ponte, puis garde les œufs — les ventile, chasse les intrus — jusqu’à l’éclosion. Le Japon la protège comme Monument naturel spécial depuis 1952."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il secondo anfibio più grande del pianeta: arriva a un metro e mezzo e vive decenni nei fiumi freddi e rapidi del Giappone. Respira quasi interamente attraverso la pelle — le pieghe molli lungo i fianchi servono proprio ad aumentare la superficie — e per questo ha bisogno di acqua fredda, pulita e ben ossigenata, ed è tra le prime cose che un fiume sbarrato perde.\n\nCaccia stando ferma. Quasi cieca, legge le variazioni di pressione tramite noduli sensoriali sparsi su testa e corpo, e afferra pesci, crostacei e insetti con uno scatto laterale delle mascelle. A fine estate un maschio grande occupa una tana nella riva, vi ammette le femmine per la deposizione e poi sorveglia le uova — le ventila, scaccia gli intrusi — fino alla schiusa. Il Giappone la protegge come Monumento Naturale Speciale dal 1952."
+            "value": "Uno degli anfibi più grandi del pianeta: arriva a un metro e mezzo e vive decenni nei fiumi freddi e rapidi del Giappone. Respira quasi interamente attraverso la pelle — le pieghe molli lungo i fianchi servono proprio ad aumentare la superficie — e per questo ha bisogno di acqua fredda, pulita e ben ossigenata, ed è tra le prime cose che un fiume sbarrato perde.\n\nCaccia stando ferma. Quasi cieca, legge le variazioni di pressione tramite noduli sensoriali sparsi su testa e corpo, e afferra pesci, crostacei e insetti con uno scatto laterale delle mascelle. A fine estate un maschio grande occupa una tana nella riva, vi ammette le femmine per la deposizione e poi sorveglia le uova — le ventila, scaccia gli intrusi — fino alla schiusa. Il Giappone la protegge come Monumento Naturale Speciale dal 1952."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "世界で二番目に大きな両生類で、体長は1.5メートルに達し、冷たく流れの速い日本の川で数十年を生きます。呼吸のほとんどを皮膚で行い——体側のたるんだひだは、その表面積をかせぐためにあります——だからこそ冷たく清らかで酸素の多い水を必要とし、川がせき止められたとき最初に姿を消すもののひとつになります。\n\n狩りは、じっとしていることで行います。目はほとんど見えず、頭と体に並ぶ感覚のこぶで水の圧力の変化を読み取り、魚や甲殻類、昆虫を横向きのひと噛みでとらえます。晩夏、大きなオスが岸の巣穴を占め、メスを招き入れて産卵させると、そのまま卵を守ります。水を送り、侵入者を追い払い、ふ化するまで。日本では1952年から特別天然記念物として保護されています。"
+            "value": "世界最大級の両生類で、体長は1.5メートルに達し、冷たく流れの速い日本の川で数十年を生きます。呼吸のほとんどを皮膚で行い——体側のたるんだひだは、その表面積をかせぐためにあります——だからこそ冷たく清らかで酸素の多い水を必要とし、川がせき止められたとき最初に姿を消すもののひとつになります。\n\n狩りは、じっとしていることで行います。目はほとんど見えず、頭と体に並ぶ感覚のこぶで水の圧力の変化を読み取り、魚や甲殻類、昆虫を横向きのひと噛みでとらえます。晩夏、大きなオスが岸の巣穴を占め、メスを招き入れて産卵させると、そのまま卵を守ります。水を送り、侵入者を追い払い、ふ化するまで。日本では1952年から特別天然記念物として保護されています。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O segundo maior anfíbio do planeta: chega a um metro e meio e vive décadas nos rios frios e rápidos do Japão. Respira quase inteiramente pela pele — as dobras soltas e enrugadas dos flancos existem justamente para aumentar a superfície —, e por isso precisa de água fria, limpa e bem oxigenada, e por isso está entre as primeiras coisas que um rio barrado perde.\n\nCaça parada. Quase cega, lê as variações de pressão por meio de nódulos sensoriais espalhados pela cabeça e pelo corpo, e apanha peixes, crustáceos e insetos com um golpe lateral das mandíbulas. No fim do verão um macho grande ocupa uma toca na margem, admite as fêmeas para a desova e depois guarda os ovos — abanando-os, expulsando invasores — até eclodirem. O Japão a protege como Monumento Natural Especial desde 1952."
+            "value": "Um dos maiores anfíbios do planeta: chega a um metro e meio e vive décadas nos rios frios e rápidos do Japão. Respira quase inteiramente pela pele — as dobras soltas e enrugadas dos flancos existem justamente para aumentar a superfície —, e por isso precisa de água fria, limpa e bem oxigenada, e por isso está entre as primeiras coisas que um rio barrado perde.\n\nCaça parada. Quase cega, lê as variações de pressão por meio de nódulos sensoriais espalhados pela cabeça e pelo corpo, e apanha peixes, crustáceos e insetos com um golpe lateral das mandíbulas. No fim do verão um macho grande ocupa uma toca na margem, admite as fêmeas para a desova e depois guarda os ovos — abanando-os, expulsando invasores — até eclodirem. O Japão a protege como Monumento Natural Especial desde 1952."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "地球上第二大的两栖动物，体长可达一米半，在日本冰冷湍急的河流中可活数十年。它几乎完全靠皮肤呼吸——体侧那些松弛的皱褶正是为增加表面积而生——因此需要低温、洁净、含氧充足的水，也因此成为一条河被筑坝后最先失去的生灵之一。\n\n它以静制动地捕猎。几乎失明，靠遍布头部与身体的感觉突起感知水压变化，用下颌的侧向一咬捕获鱼类、甲壳类和昆虫。夏末，一只大型雄性会占据岸边的洞穴，让雌性进入产卵，随后守护卵群——扇动水流、驱逐入侵者——直到孵化。日本自1952年起将其列为特别天然纪念物加以保护。"
+            "value": "地球上体型最大的两栖动物之一，体长可达一米半，在日本冰冷湍急的河流中可活数十年。它几乎完全靠皮肤呼吸——体侧那些松弛的皱褶正是为增加表面积而生——因此需要低温、洁净、含氧充足的水，也因此成为一条河被筑坝后最先失去的生灵之一。\n\n它以静制动地捕猎。几乎失明，靠遍布头部与身体的感觉突起感知水压变化，用下颌的侧向一咬捕获鱼类、甲壳类和昆虫。夏末，一只大型雄性会占据岸边的洞穴，让雌性进入产卵，随后守护卵群——扇动水流、驱逐入侵者——直到孵化。日本自1952年起将其列为特别天然纪念物加以保护。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "地球上第二大的兩棲動物，體長可達一公尺半，在日本冰冷湍急的河流中可活數十年。牠幾乎完全靠皮膚呼吸——體側那些鬆弛的皺褶正是為增加表面積而生——因此需要低溫、潔淨、含氧充足的水，也因此成為一條河被築壩後最先失去的生靈之一。\n\n牠以靜制動地捕獵。幾乎失明，靠遍布頭部與身體的感覺突起感知水壓變化，用下顎的側向一咬捕獲魚類、甲殼類和昆蟲。夏末，一隻大型雄性會占據岸邊的洞穴，讓雌性進入產卵，隨後守護卵群——搧動水流、驅逐入侵者——直到孵化。日本自1952年起將其列為特別天然紀念物加以保護。"
+            "value": "地球上體型最大的兩棲動物之一，體長可達一公尺半，在日本冰冷湍急的河流中可活數十年。牠幾乎完全靠皮膚呼吸——體側那些鬆弛的皺褶正是為增加表面積而生——因此需要低溫、潔淨、含氧充足的水，也因此成為一條河被築壩後最先失去的生靈之一。\n\n牠以靜制動地捕獵。幾乎失明，靠遍布頭部與身體的感覺突起感知水壓變化，用下顎的側向一咬捕獲魚類、甲殼類和昆蟲。夏末，一隻大型雄性會占據岸邊的洞穴，讓雌性進入產卵，隨後守護卵群——搧動水流、驅逐入侵者——直到孵化。日本自1952年起將其列為特別天然紀念物加以保護。"
           }
         }
       }
@@ -8825,7 +8825,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "約1.5 mまで"
+            "value": "最大約1.5m"
           }
         },
         "pt": {
@@ -9600,7 +9600,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O peixe-dourado é um dos peixes domesticados mais antigos, criado seletivamente na China há bem mais de mil anos a partir de uma carpa selvagem de cor apagada. Séculos de criação produziram dezenas de formas ornamentais — do comum e do cometa, de corpo alongado, às variedades exóticas como o cauda-de-véu, o oranda e o olho-de-bolha, cada uma com nadadeiras, formato de corpo e coloração exagerados à sua maneira.\n\nEle é notavelmente resistente e longevo: um peixe-dourado bem cuidado pode chegar aos 10 ou 15 anos, e os de lago às vezes vivem décadas e passam dos 30 centímetros. Apesar da fama de peixe «de aquário de bolinha», são animais ativos e sociáveis, que prosperam em água espaçosa e bem filtrada e produzem uma quantidade surpreendente de resíduos para o seu tamanho."
+            "value": "O peixe-dourado é um dos peixes domesticados mais antigos, criado seletivamente na China há bem mais de mil anos a partir de uma carpa selvagem de cor apagada. Séculos de criação produziram dezenas de formas ornamentais — do comum e do cometa, de corpo alongado, às variedades exóticas como o cauda-de-véu, o oranda e o olho-de-bolha, cada uma com nadadeiras, formato de corpo e coloração exagerados à sua maneira.\n\nEle é notavelmente resistente e longevo: um peixe-dourado bem cuidado pode chegar aos 10 ou 15 anos, e os de lago às vezes vivem décadas e passam dos 30 centímetros. Apesar da fama de peixe “de aquário de bolinha”, são animais ativos e sociáveis, que prosperam em água espaçosa e bem filtrada e produzem uma quantidade surpreendente de resíduos para o seu tamanho."
           }
         },
         "zh-Hans": {
@@ -10900,7 +10900,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O guppy (Poecilia reticulata) está entre os peixes de aquário mais populares e mais criados do mundo, valorizado por ser pequeno, pacífico e infinitamente variado. Os machos são o espetáculo — mal chegam a alguns centímetros, mas são salpicados de manchas iridescentes e têm caudas longas e estampadas —, enquanto as fêmeas são maiores e bem mais discretas.\n\nOs guppies se reproduzem com tanta facilidade que ganharam o apelido de «peixe-milhão», e sua rusticidade permite que tolerem uma ampla faixa de temperaturas e condições da água. Essa mesma resistência os tornou presença constante em aulas de biologia e uma ferramenta no controle de mosquitos, onde são introduzidos para comer as larvas."
+            "value": "O guppy (Poecilia reticulata) está entre os peixes de aquário mais populares e mais criados do mundo, valorizado por ser pequeno, pacífico e infinitamente variado. Os machos são o espetáculo — mal chegam a alguns centímetros, mas são salpicados de manchas iridescentes e têm caudas longas e estampadas —, enquanto as fêmeas são maiores e bem mais discretas.\n\nOs guppies se reproduzem com tanta facilidade que ganharam o apelido de “peixe-milhão”, e sua rusticidade permite que tolerem uma ampla faixa de temperaturas e condições da água. Essa mesma resistência os tornou presença constante em aulas de biologia e uma ferramenta no controle de mosquitos, onde são introduzidos para comer as larvas."
           }
         },
         "zh-Hans": {
@@ -11515,7 +11515,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Japans einzige endemische Süßwasserschildkröte – natürlich kommt sie nirgendwo sonst auf der Erde vor. Jungtiere tragen einen warm rotbraunen Panzer mit scharfem Mittelkiel und gesägtem Hinterrand; ausgewachsen glättet er sich fast vollständig zu schlichtem Bernstein oder Oliv, sodass Jung und Alt kaum wie dasselbe Tier aussehen.\n\nSie ist ein Tier des Satoyama-Rands: träge Flüsse, Bewässerungsteiche und Reisfeldsäume mit weichem Grund zum Eingraben und Ufern zum Sonnen. Gleich an zwei Fronten verliert sie Boden – die Gräben und Teiche, an denen sie ablaicht, werden betoniert oder trockengelegt, und eingeschleppte Rotwangen-Schmuckschildkröten verdrängen sie aus dem Rest. Die IUCN führt sie als potenziell gefährdet."
+            "value": "Japans einzige endemische Süßwasserschildkröte – natürlich kommt sie nirgendwo sonst auf der Erde vor. Jungtiere tragen einen warm rotbraunen Panzer mit scharfem Mittelkiel und gesägtem Hinterrand; ausgewachsen glättet er sich fast vollständig zu schlichtem Bernstein oder Oliv, sodass Jung und Alt kaum wie dasselbe Tier aussehen.\n\nSie ist ein Tier des Satoyama-Rands: träge Flüsse, Bewässerungsteiche und Reisfeldsäume mit weichem Grund zum Eingraben und Ufern zum Sonnen. Gleich an zwei Fronten verliert sie Boden – die Gräben und Teiche, an denen sie ihre Eier ablegt, werden betoniert oder trockengelegt, und eingeschleppte Rotwangen-Schmuckschildkröten verdrängen sie aus dem Rest. Die IUCN führt sie als potenziell gefährdet."
           }
         },
         "en": {
@@ -11755,7 +11755,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eingeschleppte Rotwangen-Schmuckschildkröten verdrängen sie heute in weiten Teilen ihres Areals – zusätzlich zum Verlust der Reisfelder, an denen sie ablaicht."
+            "value": "Eingeschleppte Rotwangen-Schmuckschildkröten verdrängen sie heute in weiten Teilen ihres Areals – zusätzlich zum Verlust der Reisfelder, an denen sie ihre Eier ablegt."
           }
         },
         "en": {
@@ -11767,7 +11767,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los galápagos de Florida introducidos la desplazan hoy en buena parte de su área, además de la pérdida de los arrozales donde cría."
+            "value": "Los galápagos de Florida introducidos lo desplazan hoy en buena parte de su área, además de la pérdida de los arrozales donde cría."
           }
         },
         "fr": {
@@ -11791,7 +11791,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "As tartarugas-de-orelha-vermelha introduzidas hoje a deslocam em boa parte de sua área, além da perda dos arrozais onde se reproduz."
+            "value": "As tartarugas-de-orelha-vermelha introduzidas hoje o deslocam em boa parte de sua área, além da perda dos arrozais onde se reproduz."
           }
         },
         "zh-Hans": {
@@ -12085,7 +12085,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "甲長 約20 cmまで"
+            "value": "甲長 最大約20cm"
           }
         },
         "pt": {
@@ -12210,7 +12210,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A água-viva-da-lua (gênero Aurelia) é aquela água-viva pálida em forma de pires que a maioria das pessoas imagina — quase transparente, com quatro anéis rosados em forma de ferradura visíveis através do topo do sino. Esses anéis são seus órgãos reprodutores, fáceis de ver através de um tecido que é pouco mais do que água.\n\nEla se alimenta prendendo plâncton e animais minúsculos numa película de muco pegajoso sobre o sino e depois levando a captura até a boca, e sua picada é fraca demais para causar mais do que um leve formigamento na pele humana. As águas-vivas-da-lua passam por uma fase de pólipo fixo antes de virar adultas de vida livre e, em condições favoráveis, formam «florações» que podem chegar aos milhões."
+            "value": "A água-viva-da-lua (gênero Aurelia) é aquela água-viva pálida em forma de pires que a maioria das pessoas imagina — quase transparente, com quatro anéis rosados em forma de ferradura visíveis através do topo do sino. Esses anéis são seus órgãos reprodutores, fáceis de ver através de um tecido que é pouco mais do que água.\n\nEla se alimenta prendendo plâncton e animais minúsculos numa película de muco pegajoso sobre o sino e depois levando a captura até a boca, e sua picada é fraca demais para causar mais do que um leve formigamento na pele humana. As águas-vivas-da-lua passam por uma fase de pólipo fixo antes de virar adultas de vida livre e, em condições favoráveis, formam “florações” que podem chegar aos milhões."
           }
         },
         "zh-Hans": {
@@ -12861,7 +12861,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os nishikigoi — literalmente «carpas de brocado» — são uma forma doméstica colorida da carpa-do-amur, não uma espécie à parte nem a carpa comum europeia sob a qual tantas vezes são classificados. Começaram como um acaso notado por rizicultores das montanhas de Niigata no início do século XIX: eles criavam carpas nos arrozais como reserva de inverno e passaram a reproduzir por gosto as de cor estranha.\n\nDois séculos de seleção produziram dezenas de variedades com nome, julgadas pela posição e pela borda do desenho mais que pelo tamanho. As marcas de uma carpa koi seguem se deslocando enquanto ela cresce e só são consideradas assentadas por volta do terceiro ano — por isso o meio conta a idade em classes, tosai, nisai, sansai, e não em centímetros. Bem cuidada, uma koi pode sobreviver a quem a comprou."
+            "value": "Os nishikigoi — literalmente “carpas de brocado” — são uma forma doméstica colorida da carpa-do-amur, não uma espécie à parte nem a carpa comum europeia sob a qual tantas vezes são classificados. Começaram como um acaso notado por rizicultores das montanhas de Niigata no início do século XIX: eles criavam carpas nos arrozais como reserva de inverno e passaram a reproduzir por gosto as de cor estranha.\n\nDois séculos de seleção produziram dezenas de variedades com nome, julgadas pela posição e pela borda do desenho mais que pelo tamanho. As marcas de uma carpa koi seguem se deslocando enquanto ela cresce e só são consideradas assentadas por volta do terceiro ano — por isso o meio conta a idade em classes, tosai, nisai, sansai, e não em centímetros. Bem cuidada, uma koi pode sobreviver a quem a comprou."
           }
         },
         "zh-Hans": {
@@ -13395,7 +13395,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "約90 cmまで"
+            "value": "最大約90cm"
           }
         },
         "pt": {
@@ -14625,55 +14625,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Japan, Korea und Ostchina"
+            "value": "Japan"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Japan, Korea and eastern China"
+            "value": "Japan"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Japón, Corea y el este de China"
+            "value": "Japón"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Japon, Corée et est de la Chine"
+            "value": "Japon"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giappone, Corea e Cina orientale"
+            "value": "Giappone"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "日本・朝鮮半島・中国東部"
+            "value": "日本"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Japão, Coreia e leste da China"
+            "value": "Japão"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "日本、朝鲜半岛与中国东部"
+            "value": "日本"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "日本、朝鮮半島與中國東部"
+            "value": "日本"
           }
         }
       }
@@ -14715,7 +14715,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "約4 cmまで"
+            "value": "最大約4cm"
           }
         },
         "pt": {
@@ -15479,7 +15479,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pochi pesci hanno una fama peggiore e la meritano meno. Il piranha rosso ha davvero denti triangolari affilatissimi e un morso potente, ma è soprattutto un mangiatore di carogne e un opportunista. Per buona parte dell’anno mangia insetti, semi e frutti caduti in acqua, oltre a pesci già morti o feriti.\n\nAnche il banco viene frainteso. Un gruppo di piranha non è un branco da caccia ma una difesa: in Amazzonia caimani, delfini di fiume e pesci più grandi mangiano piranha, e stare in gruppo abbassa per ciascuno la probabilità di essere il preso."
+            "value": "Pochi pesci hanno una fama peggiore e la meritano meno. Il piranha rosso ha davvero denti triangolari affilatissimi e un morso potente, ma è soprattutto un mangiatore di carogne e un opportunista. Per buona parte dell’anno mangia insetti, semi e frutti caduti in acqua, oltre a pesci già morti o feriti.\n\nAnche il banco viene frainteso. Un gruppo di piranha non è un branco da caccia ma una difesa: in Amazzonia caimani, delfini di fiume e pesci più grandi mangiano piranha, e stare in gruppo abbassa per ciascuno la probabilità di essere quello catturato."
           }
         },
         "ja": {
@@ -15497,7 +15497,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "很少有鱼名声这么差，又这么不该背这个名声。红腹食人鱼确实长着三角形的利齿，咬合力也强，但牠主要是腐食者和机会主义者。一年中的大部分时间，牠吃的是落进水里的昆虫、种子和果实，以及已经死掉或受伤的鱼。\n\n结群同样被误读了。一群食人鱼不是猎队，而是防御：在亚马逊，凯门鳄、河豚和大型鱼都吃食人鱼，待在群里能降低自己被挑中的概率。"
+            "value": "很少有鱼名声这么差，又这么不该背这个名声。红腹食人鱼确实长着三角形的利齿，咬合力也强，但它主要是腐食者和机会主义者。一年中的大部分时间，它吃的是落进水里的昆虫、种子和果实，以及已经死掉或受伤的鱼。\n\n结群同样被误读了。一群食人鱼不是猎队，而是防御：在亚马逊，凯门鳄、河豚和大型鱼都吃食人鱼，待在群里能降低自己被挑中的概率。"
           }
         },
         "zh-Hant": {
@@ -16037,13 +16037,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "体长可达约33厘米"
+            "value": "最长约33厘米"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "體長可達約33公分"
+            "value": "最長約33公分"
           }
         }
       }
@@ -16157,7 +16157,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "拟态箭毒蛙（Ranitomeya imitator）是脊椎动物中缪勒氏拟态的教科书案例。在秘鲁北部不同的山谷里，牠呈现不同的色斑，而每一种都与当地同域生活的有毒物种相似。两方都获益：捕食者吃过一次亏，此后对两者都敬而远之。\n\n牠之所以一夫一妻，是因为育儿场太小。凤梨积水里几乎没有可吃的东西，于是雌蛙为每只蝌蚪产下未受精卵当作食物——而每一次都得由雄蛙把牠唤回来。养育需要两位家长，配偶因此长期相守。顺带一提，毒素来自食物：人工繁育、从未吃过林中蚂蚁的个体完全无毒。"
+            "value": "拟态箭毒蛙（Ranitomeya imitator）是脊椎动物中缪勒氏拟态的教科书案例。在秘鲁北部不同的山谷里，它呈现不同的色斑，而每一种都与当地同域生活的有毒物种相似。两方都获益：捕食者吃过一次亏，此后对两者都敬而远之。\n\n它之所以一夫一妻，是因为育儿场太小。凤梨积水里几乎没有可吃的东西，于是雌蛙为每只蝌蚪产下未受精卵当作食物——而每一次都得由雄蛙把它唤回来。养育需要两位家长，配偶因此长期相守。顺带一提，毒素来自食物：人工繁育、从未吃过林中蚂蚁的个体完全无毒。"
           }
         },
         "zh-Hant": {
@@ -16217,7 +16217,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "蚂蚁、螨类等极小的无脊椎动物——牠的毒素也来自于此。"
+            "value": "蚂蚁、螨类等极小的无脊椎动物——它的毒素也来自于此。"
           }
         },
         "zh-Hant": {
@@ -16277,7 +16277,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "牠是脊椎动物缪勒氏拟态的教科书案例：在每一条山谷里，牠都模仿当地那种有毒的近亲。"
+            "value": "它是脊椎动物缪勒氏拟态的教科书案例：在每一条山谷里，它都模仿当地那种有毒的近亲。"
           }
         },
         "zh-Hant": {
@@ -16337,7 +16337,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "牠是极少数一夫一妻的两栖动物之一：配偶把蝌蚪一只只分开养大，雌蛙为每只产下未受精卵当作食物。"
+            "value": "它是极少数一夫一妻的两栖动物之一：配偶把蝌蚪一只只分开养大，雌蛙为每只产下未受精卵当作食物。"
           }
         },
         "zh-Hant": {
@@ -16415,55 +16415,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unterwuchs des Nebelwaldes; laicht in dem Wasser, das sich in Bromelien sammelt."
+            "value": "Unterwuchs des Regenwaldes; laicht in dem Wasser, das sich in Bromelien sammelt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cloud-forest understorey; it breeds in the water held by bromeliads."
+            "value": "Rainforest understorey; it breeds in the water held by bromeliads."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sotobosque del bosque nuboso; se reproduce en el agua que retienen las bromelias."
+            "value": "Sotobosque de selva tropical; se reproduce en el agua que retienen las bromelias."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sous-bois de forêt de nuages ; elle se reproduit dans l’eau retenue par les broméliacées."
+            "value": "Sous-bois de forêt tropicale humide ; elle se reproduit dans l’eau retenue par les broméliacées."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sottobosco della foresta nebulosa; si riproduce nell’acqua raccolta dalle bromelie."
+            "value": "Sottobosco della foresta pluviale; si riproduce nell’acqua raccolta dalle bromelie."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "雲霧林の林床。アナナス類の葉にたまった水で繁殖します。"
+            "value": "熱帯雨林の林床。アナナス類の葉にたまった水で繁殖します。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sub-bosque de floresta nublada; reproduz-se na água acumulada nas bromélias."
+            "value": "Sub-bosque de floresta tropical; reproduz-se na água acumulada nas bromélias."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "云雾林的林下层；在凤梨科植物积住的水里繁殖。"
+            "value": "热带雨林的林下层；在凤梨科植物积住的水里繁殖。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "雲霧林的林下層；在鳳梨科植物積住的水裡繁殖。"
+            "value": "熱帶雨林的林下層；在鳳梨科植物積住的水裡繁殖。"
           }
         }
       }
@@ -16535,7 +16535,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pfeilgiftfrosch"
+            "value": "Imitierender Pfeilgiftfrosch"
           }
         },
         "en": {
@@ -16547,43 +16547,43 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rana venenosa"
+            "value": "Rana venenosa imitadora"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dendrobate"
+            "value": "Dendrobate imitateur"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rana freccia"
+            "value": "Rana freccia imitatrice"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ヤドクガエル"
+            "value": "イミテーターヤドクガエル"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rã-flecha"
+            "value": "Rã-flecha-imitadora"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "箭毒蛙"
+            "value": "拟态箭毒蛙"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "箭毒蛙"
+            "value": "擬態箭毒蛙"
           }
         }
       }
@@ -16817,7 +16817,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "亚马逊河豚天生适合在树林间生活。海豚的颈椎彼此愈合，牠的却没有，因此能转动头部，在被水淹没的树干之间穿行。牠几乎没有背鳍，胸鳍宽大便于转向，长长的吻上生着感觉毛，用来在泥底摸索猎物。\n\n幼豚出生时是灰色，随年岁渐渐转粉。这层颜色大半来自疤痕组织：最粉的往往是打斗最多的雄性。亚马逊沿岸流传着一个说法——河豚会在夜里上岸，化作戴白帽的男人，也就是「恩坎塔多」。本种已被列为濒危。"
+            "value": "亚马逊河豚天生适合在树林间生活。海豚的颈椎彼此愈合，它的却没有，因此能转动头部，在被水淹没的树干之间穿行。它几乎没有背鳍，胸鳍宽大便于转向，长长的吻上生着感觉毛，用来在泥底摸索猎物。\n\n幼豚出生时是灰色，随年岁渐渐转粉。这层颜色大半来自疤痕组织：最粉的往往是打斗最多的雄性。亚马逊沿岸流传着一个说法——河豚会在夜里上岸，化作戴白帽的男人，也就是「恩坎塔多」。本种已被列为濒危。"
           }
         },
         "zh-Hant": {
@@ -16937,7 +16937,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "牠的颈椎没有愈合，因此头部能转动近90度——这是海豚做不到的。"
+            "value": "它的颈椎没有愈合，因此头部能转动近90度——这是海豚做不到的。"
           }
         },
         "zh-Hant": {
@@ -17357,13 +17357,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "体长可达约2.5米"
+            "value": "最长约2.5米"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "體長可達約2.5公尺"
+            "value": "最長約2.5公尺"
           }
         }
       }
@@ -17435,55 +17435,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stachelrochen der Gattung Potamotrygon sind vollständig ins Süßwasser übergesiedelt und haben dabei etwas verloren, was fast alle anderen Rochen behalten haben: die Fähigkeit, Harnstoff im Blut zu speichern und so den Salzgehalt des Meeres auszugleichen. Sie können nicht ins Meer zurück. Ihre Vorfahren gelangten vermutlich vor Millionen von Jahren aus dem Pazifik ins Amazonasbecken, als die Anden das Land anhoben und ein Binnenmeer allmählich aussüßte.\n\nDer Ocellenrochen trägt orange umringte Augenflecken auf einer sandfarbenen Scheibe – eine Tarnung, die auf gesprenkeltem Flussgrund verschwindet. Er bringt lebende Junge zur Welt, die als vollständige Miniaturen der Eltern erscheinen: kein Ei, keine Larve, kein Zwischenschritt."
+            "value": "Stachelrochen der Gattung Potamotrygon sind vollständig ins Süßwasser übergesiedelt und haben dabei etwas verloren, was fast alle anderen Rochen behalten haben: die Fähigkeit, Harnstoff im Blut zu speichern und so den Salzgehalt des Meeres auszugleichen. Sie können nicht ins Meer zurück. Ihre Vorfahren gelangten vermutlich vor Millionen von Jahren ins Amazonasbecken, als die Anden das Land anhoben und ein Binnenmeer allmählich aussüßte.\n\nDer Ocellenrochen trägt orange umringte Augenflecken auf einer sandfarbenen Scheibe – eine Tarnung, die auf gesprenkeltem Flussgrund verschwindet. Er bringt lebende Junge zur Welt, die als vollständige Miniaturen der Eltern erscheinen: kein Ei, keine Larve, kein Zwischenschritt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stingrays of the genus Potamotrygon moved into fresh water for good, and in doing so lost something nearly every other ray kept: the ability to hold urea in the blood and balance the salt of the sea. They cannot go back to it. Their ancestors most likely arrived from the Pacific millions of years ago, when the rising Andes trapped an inland sea that slowly turned fresh.\n\nThe ocellate river stingray wears orange-ringed eyespots on a sand-coloured disc, a pattern that vanishes against dappled river bottom. It bears live young that arrive as complete miniatures of their parents: no egg, no larva, no stage in between."
+            "value": "Stingrays of the genus Potamotrygon moved into fresh water for good, and in doing so lost something nearly every other ray kept: the ability to hold urea in the blood and balance the salt of the sea. They cannot go back to it. Their ancestors most likely arrived millions of years ago, when the rising Andes trapped an inland sea that slowly turned fresh.\n\nThe ocellate river stingray wears orange-ringed eyespots on a sand-coloured disc, a pattern that vanishes against dappled river bottom. It bears live young that arrive as complete miniatures of their parents: no egg, no larva, no stage in between."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las rayas del género Potamotrygon se instalaron en el agua dulce para siempre y, al hacerlo, perdieron algo que casi todas las demás rayas conservan: la capacidad de retener urea en la sangre y compensar la sal del mar. Ya no pueden volver a él. Sus antepasados llegaron probablemente desde el Pacífico hace millones de años, cuando el levantamiento de los Andes encerró un mar interior que fue endulzándose.\n\nLa raya de río lleva ocelos anillados de naranja sobre un disco color arena, un dibujo que desaparece contra el fondo moteado. Pare crías vivas que nacen como miniaturas completas de sus padres: sin huevo, sin larva, sin ningún paso intermedio."
+            "value": "Las rayas del género Potamotrygon se instalaron en el agua dulce para siempre y, al hacerlo, perdieron algo que casi todas las demás rayas conservan: la capacidad de retener urea en la sangre y compensar la sal del mar. Ya no pueden volver a él. Sus antepasados llegaron probablemente hace millones de años, cuando el levantamiento de los Andes encerró un mar interior que fue endulzándose.\n\nLa raya de río lleva ocelos anillados de naranja sobre un disco color arena, un dibujo que desaparece contra el fondo moteado. Pare crías vivas que nacen como miniaturas completas de sus padres: sin huevo, sin larva, sin ningún paso intermedio."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les raies du genre Potamotrygon se sont installées définitivement en eau douce et y ont perdu ce que presque toutes les autres raies ont gardé : la capacité de retenir l’urée dans le sang pour compenser le sel de la mer. Elles ne peuvent plus y retourner. Leurs ancêtres seraient venus du Pacifique il y a des millions d’années, quand la montée des Andes a enfermé une mer intérieure qui s’est peu à peu adoucie.\n\nLa raie ocellée porte des ocelles cerclés d’orange sur un disque couleur sable, un motif qui disparaît sur un fond de rivière tacheté. Elle met au monde des petits vivants, miniatures complètes de leurs parents : pas d’œuf, pas de larve, aucune étape intermédiaire."
+            "value": "Les raies du genre Potamotrygon se sont installées définitivement en eau douce et y ont perdu ce que presque toutes les autres raies ont gardé : la capacité de retenir l’urée dans le sang pour compenser le sel de la mer. Elles ne peuvent plus y retourner. Leurs ancêtres seraient arrivés il y a des millions d’années, quand la montée des Andes a enfermé une mer intérieure qui s’est peu à peu adoucie.\n\nLa raie ocellée porte des ocelles cerclés d’orange sur un disque couleur sable, un motif qui disparaît sur un fond de rivière tacheté. Elle met au monde des petits vivants, miniatures complètes de leurs parents : pas d’œuf, pas de larve, aucune étape intermédiaire."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le razze del genere Potamotrygon si sono trasferite in acqua dolce per sempre e così facendo hanno perso qualcosa che quasi tutte le altre razze hanno conservato: la capacità di trattenere urea nel sangue per bilanciare il sale del mare. Non possono più tornarci. I loro antenati arrivarono probabilmente dal Pacifico milioni di anni fa, quando il sollevamento delle Ande racchiuse un mare interno che a poco a poco divenne dolce.\n\nIl trigone ocellato porta ocelli cerchiati d’arancio su un disco color sabbia, un disegno che sparisce sul fondale screziato. Partorisce piccoli vivi che arrivano come miniature complete dei genitori: nessun uovo, nessuna larva, nessuno stadio intermedio."
+            "value": "Le razze del genere Potamotrygon si sono trasferite in acqua dolce per sempre e così facendo hanno perso qualcosa che quasi tutte le altre razze hanno conservato: la capacità di trattenere urea nel sangue per bilanciare il sale del mare. Non possono più tornarci. I loro antenati arrivarono probabilmente milioni di anni fa, quando il sollevamento delle Ande racchiuse un mare interno che a poco a poco divenne dolce.\n\nIl trigone ocellato porta ocelli cerchiati d’arancio su un disco color sabbia, un disegno che sparisce sul fondale screziato. Partorisce piccoli vivi che arrivano come miniature complete dei genitori: nessun uovo, nessuna larva, nessuno stadio intermedio."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ポタモトリゴン属のエイは完全に淡水へ移り住み、その過程でほかのほとんどのエイが保っているものを失いました。血中に尿素をため、海水の塩分と釣り合いを取る能力です。もう海には戻れません。祖先は数百万年前、アンデスの隆起が内海を閉じこめ、それがしだいに淡水化したときに太平洋から入ってきたと考えられています。\n\nオセレイトスティングレイは砂色の体盤にオレンジで縁取られた眼状斑を並べており、まだらな川底ではその模様が消えてしまいます。仔は卵でも幼生でもなく、親をそのまま小さくした姿で生まれます。"
+            "value": "ポタモトリゴン属のエイは完全に淡水へ移り住み、その過程でほかのほとんどのエイが保っているものを失いました。血中に尿素をため、海水の塩分と釣り合いを取る能力です。もう海には戻れません。祖先は数百万年前、アンデスの隆起が内海を閉じこめ、それがしだいに淡水化したときに取り残されたと考えられています。\n\nオセレイトスティングレイは砂色の体盤にオレンジで縁取られた眼状斑を並べており、まだらな川底ではその模様が消えてしまいます。仔は卵でも幼生でもなく、親をそのまま小さくした姿で生まれます。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "As arraias do gênero Potamotrygon passaram de vez para a água doce e, ao fazê-lo, perderam algo que quase todas as outras arraias mantiveram: a capacidade de reter ureia no sangue e equilibrar o sal do mar. Não conseguem mais voltar para ele. Seus ancestrais provavelmente chegaram do Pacífico há milhões de anos, quando o soerguimento dos Andes isolou um mar interior que foi aos poucos ficando doce.\n\nA arraia-de-rio traz ocelos contornados de laranja sobre um disco cor de areia, um desenho que some contra o fundo malhado. Pare filhotes vivos, miniaturas completas dos pais: sem ovo, sem larva, sem nenhuma etapa intermediária."
+            "value": "As arraias do gênero Potamotrygon passaram de vez para a água doce e, ao fazê-lo, perderam algo que quase todas as outras arraias mantiveram: a capacidade de reter ureia no sangue e equilibrar o sal do mar. Não conseguem mais voltar para ele. Seus ancestrais provavelmente chegaram há milhões de anos, quando o soerguimento dos Andes isolou um mar interior que foi aos poucos ficando doce.\n\nA arraia-de-rio traz ocelos contornados de laranja sobre um disco cor de areia, um desenho que some contra o fundo malhado. Pare filhotes vivos, miniaturas completas dos pais: sem ovo, sem larva, sem nenhuma etapa intermediária."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "魟属（Potamotrygon）的淡水魟彻底迁入了淡水，也因此失去了几乎所有其他魟鱼都保留的本领：在血液中蓄积尿素以平衡海水的盐分。它们再也回不去海里了。它们的祖先大约在数百万年前从太平洋进入，当时安第斯山脉隆起，围出一片内海，海水逐渐变淡。\n\n珍珠魟的沙色体盘上排列着橙色镶边的眼斑，在斑驳的河床上几乎看不见。它直接产下幼体，一出生就是父母的完整缩影：没有卵，没有幼生，中间没有任何阶段。"
+            "value": "魟属（Potamotrygon）的淡水魟彻底迁入了淡水，也因此失去了几乎所有其他魟鱼都保留的本领：在血液中蓄积尿素以平衡海水的盐分。它们再也回不去海里了。它们的祖先大约在数百万年前被困在内陆，当时安第斯山脉隆起，围出一片内海，海水逐渐变淡。\n\n珍珠魟的沙色体盘上排列着橙色镶边的眼斑，在斑驳的河床上几乎看不见。它直接产下幼体，一出生就是父母的完整缩影：没有卵，没有幼生，中间没有任何阶段。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "魟屬（Potamotrygon）的淡水魟徹底遷入了淡水，也因此失去了幾乎所有其他魟魚都保留的本領：在血液中蓄積尿素以平衡海水的鹽分。牠們再也回不去海裡了。牠們的祖先大約在數百萬年前從太平洋進入，當時安地斯山脈隆起，圍出一片內海，海水逐漸變淡。\n\n珍珠魟的沙色體盤上排列著橙色鑲邊的眼斑，在斑駁的河床上幾乎看不見。牠直接產下幼體，一出生就是父母的完整縮影：沒有卵，沒有幼生，中間沒有任何階段。"
+            "value": "魟屬（Potamotrygon）的淡水魟徹底遷入了淡水，也因此失去了幾乎所有其他魟魚都保留的本領：在血液中蓄積尿素以平衡海水的鹽分。牠們再也回不去海裡了。牠們的祖先大約在數百萬年前被困在內陸，當時安地斯山脈隆起，圍出一片內海，海水逐漸變淡。\n\n珍珠魟的沙色體盤上排列著橙色鑲邊的眼斑，在斑駁的河床上幾乎看不見。牠直接產下幼體，一出生就是父母的完整縮影：沒有卵，沒有幼生，中間沒有任何階段。"
           }
         }
       }
@@ -17657,7 +17657,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "与几乎所有魟鱼不同，牠们无法忍受海水：它们已失去海生魟鱼用来维持盐分平衡的尿素蓄积能力。"
+            "value": "与几乎所有魟鱼不同，它们无法忍受海水：它们已失去海生魟鱼用来维持盐分平衡的尿素蓄积能力。"
           }
         },
         "zh-Hant": {
@@ -18017,13 +18017,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "体盘宽可达约50厘米"
+            "value": "体盘宽最大约50厘米"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "體盤寬可達約50公分"
+            "value": "體盤寬最大約50公分"
           }
         }
       }
@@ -18095,55 +18095,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein kleiner, hochrückiger Karpfenverwandter, der sich ohne Muschel nicht fortpflanzen kann. Im Frühjahr färbt sich das Männchen an den Flanken rosa und violett und nimmt eine lebende Süßwassermuschel am Grund in Besitz. Das Weibchen bildet eine lange Legeröhre und schiebt die Eier durch die Ausströmöffnung der Muschel in deren Kiemenraum. Das Männchen gibt Milch über die Öffnung ab, die Muschel zieht sie ein, und die Embryonen entwickeln sich im Inneren des Weichtiers, vor fast allem geschützt.\n\nDie Muschel wird in gleicher Münze bezahlt. Ihre eigenen Larven, Glochidien genannt, klammern sich kurz an Flossen und Kiemen des Fisches und werden flussaufwärts getragen, bevor sie sich lösen. Jedes Tier ist Kinderstube und Transportmittel des anderen, und die Abmachung scheitert von beiden Enden her – genau das geschieht, wenn ein Satoyama-Graben betoniert wird und die Muschelbänke verschwinden."
+            "value": "Ein kleiner, hochrückiger Karpfenverwandter, der sich ohne Muschel nicht fortpflanzen kann. Im Frühjahr färbt sich das Männchen an den Flanken rosa und violett und nimmt eine lebende Süßwassermuschel am Grund in Besitz. Das Weibchen bildet eine lange Legeröhre und schiebt die Eier durch die Ausströmöffnung der Muschel in deren Kiemenraum. Das Männchen gibt Milch über der Einströmöffnung ab, die Muschel zieht sie ein, und die Embryonen entwickeln sich im Inneren des Weichtiers, vor fast allem geschützt.\n\nDie Muschel wird in gleicher Münze bezahlt. Ihre eigenen Larven, Glochidien genannt, klammern sich kurz an Flossen und Kiemen des Fisches und werden flussaufwärts getragen, bevor sie sich lösen. Jedes Tier ist Kinderstube und Transportmittel des anderen, und die Abmachung scheitert von beiden Enden her – genau das geschieht, wenn ein Satoyama-Graben betoniert wird und die Muschelbänke verschwinden."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A small, deep-bodied carp relative that cannot breed without a mussel. In spring the male turns rose and violet along his flanks and takes possession of a living freshwater mussel on the bottom. The female grows a long tube — an ovipositor — and threads her eggs through the mussel's exhalant siphon into its gill chamber. The male releases milt over the siphon, the mussel draws it in, and the embryos develop inside the mollusc, safe from nearly everything.\n\nThe mussel is repaid in kind. Its own larvae, called glochidia, clamp briefly onto the fish's fins and gills and are carried upstream before dropping off. Each animal is the other's nursery and the other's transport, so the arrangement fails from either end — which is precisely what happens when a satoyama channel is lined with concrete and the mussel beds go."
+            "value": "A small, deep-bodied carp relative that cannot breed without a mussel. In spring the male turns rose and violet along his flanks and takes possession of a living freshwater mussel on the bottom. The female grows a long tube — an ovipositor — and threads her eggs through the mussel's exhalant siphon into its gill chamber. The male releases milt over the mussel's inhalant siphon, which draws it in, and the embryos develop inside the mollusc, safe from nearly everything.\n\nThe mussel is repaid in kind. Its own larvae, called glochidia, clamp briefly onto the fish's fins and gills and are carried upstream before dropping off. Each animal is the other's nursery and the other's transport, so the arrangement fails from either end — which is precisely what happens when a satoyama channel is lined with concrete and the mussel beds go."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un pequeño ciprínido de cuerpo alto que no puede reproducirse sin un mejillón. En primavera el macho se tiñe de rosa y violeta en los flancos y toma posesión de un mejillón de río vivo en el fondo. La hembra desarrolla un tubo largo, el oviscapto, y pasa sus huevos por el sifón exhalante del mejillón hasta su cámara branquial. El macho suelta la lecha sobre el sifón, el mejillón la aspira y los embriones se desarrollan dentro del molusco, a salvo de casi todo.\n\nAl mejillón se le paga con la misma moneda. Sus propias larvas, llamadas gloquidios, se agarran un tiempo a las aletas y branquias del pez y viajan río arriba antes de soltarse. Cada animal es la guardería y el transporte del otro, así que el trato se rompe por cualquiera de los dos extremos: exactamente lo que ocurre cuando se hormigona un canal del satoyama y desaparecen los bancos de mejillones."
+            "value": "Un pequeño ciprínido de cuerpo alto que no puede reproducirse sin un mejillón. En primavera el macho se tiñe de rosa y violeta en los flancos y toma posesión de un mejillón de río vivo en el fondo. La hembra desarrolla un tubo largo, el oviscapto, y pasa sus huevos por el sifón exhalante del mejillón hasta su cámara branquial. El macho suelta la lecha sobre el sifón inhalante, el mejillón la aspira y los embriones se desarrollan dentro del molusco, a salvo de casi todo.\n\nAl mejillón se le paga con la misma moneda. Sus propias larvas, llamadas gloquidios, se agarran un tiempo a las aletas y branquias del pez y viajan río arriba antes de soltarse. Cada animal es la guardería y el transporte del otro, así que el trato se rompe por cualquiera de los dos extremos: exactamente lo que ocurre cuando se hormigona un canal del satoyama y desaparecen los bancos de mejillones."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un petit cyprinidé au corps haut qui ne peut pas se reproduire sans une moule. Au printemps, le mâle se colore de rose et de violet sur les flancs et prend possession d’une moule d’eau douce vivante posée sur le fond. La femelle développe un long tube, l’ovipositeur, et glisse ses œufs par le siphon exhalant de la moule jusque dans sa cavité branchiale. Le mâle libère sa laitance au-dessus du siphon, la moule l’aspire, et les embryons se développent à l’intérieur du mollusque, à l’abri de presque tout.\n\nLa moule est payée de retour. Ses propres larves, les glochidies, s’accrochent brièvement aux nageoires et aux branchies du poisson et remontent le courant avant de se détacher. Chaque animal est la nurserie et le moyen de transport de l’autre : l’accord se rompt par l’un ou l’autre bout, ce qui arrive exactement lorsqu’un canal du satoyama est bétonné et que les bancs de moules disparaissent."
+            "value": "Un petit cyprinidé au corps haut qui ne peut pas se reproduire sans une moule. Au printemps, le mâle se colore de rose et de violet sur les flancs et prend possession d’une moule d’eau douce vivante posée sur le fond. La femelle développe un long tube, l’ovipositeur, et glisse ses œufs par le siphon exhalant de la moule jusque dans sa cavité branchiale. Le mâle libère sa laitance au-dessus du siphon inhalant, la moule l’aspire, et les embryons se développent à l’intérieur du mollusque, à l’abri de presque tout.\n\nLa moule est payée de retour. Ses propres larves, les glochidies, s’accrochent brièvement aux nageoires et aux branchies du poisson et remontent le courant avant de se détacher. Chaque animal est la nurserie et le moyen de transport de l’autre : l’accord se rompt par l’un ou l’autre bout, ce qui arrive exactement lorsqu’un canal du satoyama est bétonné et que les bancs de moules disparaissent."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un piccolo ciprinide dal corpo alto che non può riprodursi senza una cozza. In primavera il maschio si colora di rosa e viola sui fianchi e prende possesso di un mollusco d’acqua dolce vivo sul fondo. La femmina sviluppa un lungo tubo, l’ovopositore, e infila le uova attraverso il sifone esalante del mollusco fino alla sua camera branchiale. Il maschio rilascia il liquido seminale sopra il sifone, il mollusco lo aspira, e gli embrioni si sviluppano al suo interno, al riparo da quasi tutto.\n\nAl mollusco viene reso il favore. Le sue larve, dette glochidi, si aggrappano per un poco alle pinne e alle branchie del pesce e risalgono la corrente prima di staccarsi. Ciascun animale è il nido e il mezzo di trasporto dell’altro, e l’accordo salta da entrambi i capi: è esattamente ciò che accade quando un canale del satoyama viene cementato e i banchi di molluschi spariscono."
+            "value": "Un piccolo ciprinide dal corpo alto che non può riprodursi senza una cozza. In primavera il maschio si colora di rosa e viola sui fianchi e prende possesso di un mollusco d’acqua dolce vivo sul fondo. La femmina sviluppa un lungo tubo, l’ovopositore, e infila le uova attraverso il sifone esalante del mollusco fino alla sua camera branchiale. Il maschio rilascia il liquido seminale sopra il sifone inalante, il mollusco lo aspira, e gli embrioni si sviluppano al suo interno, al riparo da quasi tutto.\n\nAl mollusco viene reso il favore. Le sue larve, dette glochidi, si aggrappano per un poco alle pinne e alle branchie del pesce e risalgono la corrente prima di staccarsi. Ciascun animale è il nido e il mezzo di trasporto dell’altro, e l’accordo salta da entrambi i capi: è esattamente ciò che accade quando un canale del satoyama viene cementato e i banchi di molluschi spariscono."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "コイの仲間の小さな平たい魚で、二枚貝がなければ繁殖できません。春になるとオスは体側をバラ色と紫に染め、川底の生きたイシガイ類を一つ占有します。メスは産卵管という長い管をのばし、貝の出水管から卵をえらの中へ送りこみます。オスが出水管の上に放精し、貝がそれを吸いこむと、胚は貝の中で、ほとんどあらゆる危険から守られて育ちます。\n\n貝のほうも見返りを得ます。グロキディウムと呼ばれる貝の幼生が、魚のひれやえらに短いあいだ取りつき、上流へ運ばれてから離れるのです。たがいが相手のゆりかごであり、乗り物でもある。だからこの関係はどちらの側からでも壊れます。里山の水路がコンクリートで固められ、貝が消えたときに起きるのは、まさにそれです。"
+            "value": "コイの仲間の小さな平たい魚で、二枚貝がなければ繁殖できません。春になるとオスは体側をバラ色と紫に染め、川底の生きたイシガイ類を一つ占有します。メスは産卵管という長い管をのばし、貝の出水管から卵をえらの中へ送りこみます。オスが入水管の近くに放精し、貝がそれを吸いこむと、胚は貝の中で、ほとんどあらゆる危険から守られて育ちます。\n\n貝のほうも見返りを得ます。グロキディウムと呼ばれる貝の幼生が、魚のひれやえらに短いあいだ取りつき、上流へ運ばれてから離れるのです。たがいが相手のゆりかごであり、乗り物でもある。だからこの関係はどちらの側からでも壊れます。里山の水路がコンクリートで固められ、貝が消えたときに起きるのは、まさにそれです。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um pequeno ciprinídeo de corpo alto que não consegue se reproduzir sem um mexilhão. Na primavera o macho fica rosa e violeta nos flancos e toma posse de um mexilhão de água doce vivo no fundo. A fêmea desenvolve um tubo longo, o ovipositor, e passa seus ovos pelo sifão exalante do mexilhão até a câmara branquial. O macho solta o sêmen sobre o sifão, o mexilhão o aspira, e os embriões se desenvolvem dentro do molusco, protegidos de quase tudo.\n\nO mexilhão é pago na mesma moeda. Suas próprias larvas, os glochídios, prendem-se por um tempo às nadadeiras e brânquias do peixe e sobem o rio antes de se soltar. Cada animal é o berçário e o transporte do outro, de modo que o acordo se rompe por qualquer das pontas — exatamente o que acontece quando um canal do satoyama é concretado e os bancos de mexilhões somem."
+            "value": "Um pequeno ciprinídeo de corpo alto que não consegue se reproduzir sem um mexilhão. Na primavera o macho fica rosa e violeta nos flancos e toma posse de um mexilhão de água doce vivo no fundo. A fêmea desenvolve um tubo longo, o ovipositor, e passa seus ovos pelo sifão exalante do mexilhão até a câmara branquial. O macho solta o sêmen sobre o sifão inalante, o mexilhão o aspira, e os embriões se desenvolvem dentro do molusco, protegidos de quase tudo.\n\nO mexilhão é pago na mesma moeda. Suas próprias larvas, os glochídios, prendem-se por um tempo às nadadeiras e brânquias do peixe e sobem o rio antes de se soltar. Cada animal é o berçário e o transporte do outro, de modo que o acordo se rompe por qualquer das pontas — exatamente o que acontece quando um canal do satoyama é concretado e os bancos de mexilhões somem."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "一种体高的小型鲤科鱼，没有蚌就无法繁殖。春天，雄鱼体侧转为玫红与紫色，并占据水底一只活的淡水蚌。雌鱼长出一根长管——产卵管——把卵经蚌的出水管送入其鳃腔。雄鱼在出水管上方排精，蚌把精液吸入，胚胎便在软体动物体内发育，几乎不受任何威胁。\n\n蚌也得到回报。它的幼体名为钩介幼虫，会短暂附着在鱼的鳍和鳃上，被带往上游后再脱落。彼此互为对方的育儿所和交通工具，因此这套关系从任何一端都会崩溃——里山的沟渠一旦被水泥硬化、蚌床消失，发生的正是这件事。"
+            "value": "一种体高的小型鲤科鱼，没有蚌就无法繁殖。春天，雄鱼体侧转为玫红与紫色，并占据水底一只活的淡水蚌。雌鱼长出一根长管——产卵管——把卵经蚌的出水管送入其鳃腔。雄鱼在入水管附近排精，蚌把精液吸入，胚胎便在软体动物体内发育，几乎不受任何威胁。\n\n蚌也得到回报。它的幼体名为钩介幼虫，会短暂附着在鱼的鳍和鳃上，被带往上游后再脱落。彼此互为对方的育儿所和交通工具，因此这套关系从任何一端都会崩溃——里山的沟渠一旦被水泥硬化、蚌床消失，发生的正是这件事。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "一種體高的小型鯉科魚，沒有蚌就無法繁殖。春天，雄魚體側轉為玫紅與紫色，並占據水底一隻活的淡水蚌。雌魚長出一根長管——產卵管——把卵經蚌的出水管送入其鰓腔。雄魚在出水管上方排精，蚌把精液吸入，胚胎便在軟體動物體內發育，幾乎不受任何威脅。\n\n蚌也得到回報。牠的幼體名為鉤介幼蟲，會短暫附著在魚的鰭和鰓上，被帶往上游後再脫落。彼此互為對方的育兒所和交通工具，因此這套關係從任何一端都會崩潰——里山的溝渠一旦被水泥硬化、蚌床消失，發生的正是這件事。"
+            "value": "一種體高的小型鯉科魚，沒有蚌就無法繁殖。春天，雄魚體側轉為玫紅與紫色，並占據水底一隻活的淡水蚌。雌魚長出一根長管——產卵管——把卵經蚌的出水管送入其鰓腔。雄魚在入水管附近排精，蚌把精液吸入，胚胎便在軟體動物體內發育，幾乎不受任何威脅。\n\n蚌也得到回報。牠的幼體名為鉤介幼蟲，會短暫附著在魚的鰭和鰓上，被帶往上游後再脫落。彼此互為對方的育兒所和交通工具，因此這套關係從任何一端都會崩潰——里山的溝渠一旦被水泥硬化、蚌床消失，發生的正是這件事。"
           }
         }
       }
@@ -18539,7 +18539,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rodeo amaro"
+            "value": "Rodeo rosato"
           }
         },
         "ja": {
@@ -18665,7 +18665,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "約6 cmまで"
+            "value": "最大約6cm"
           }
         },
         "pt": {
@@ -19447,7 +19447,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "银龙鱼属于骨舌鱼类，一个非常古老的家族，天生就是为在水面捕食而生的。牠背部平直，口向上开合，像一扇活板门，下唇的两根须用来探测水面上漂着的东西。在亚马逊沿岸，人们也因为牠的跳跃叫牠「水猴子」。\n\n雄鱼把受精卵含进嘴里，几乎不进食地守上大约两个月。最后游出来的并不是普通鱼苗：幼鱼还挂着比自己脑袋还大的卵黄囊，带着这份行李游上好几周，直到耗尽为止。"
+            "value": "银龙鱼属于骨舌鱼类，一个非常古老的家族，天生就是为在水面捕食而生的。它背部平直，口向上开合，像一扇活板门，下唇的两根须用来探测水面上漂着的东西。在亚马逊沿岸，人们也因为它的跳跃叫它「水猴子」。\n\n雄鱼把受精卵含进嘴里，几乎不进食地守上大约两个月。最后游出来的并不是普通鱼苗：幼鱼还挂着比自己脑袋还大的卵黄囊，带着这份行李游上好几周，直到耗尽为止。"
           }
         },
         "zh-Hant": {
@@ -19507,7 +19507,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "水面上的一切：昆虫、蜘蛛、小鱼，以及牠跃起捕捉的猎物。"
+            "value": "水面上的一切：昆虫、蜘蛛、小鱼，以及它跃起捕捉的猎物。"
           }
         },
         "zh-Hant": {
@@ -19687,7 +19687,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "牠会跃出水面，从垂下的枝条上叼走昆虫和蜘蛛——「水猴子」这个名字就是这么来的。"
+            "value": "它会跃出水面，从垂下的枝条上叼走昆虫和蜘蛛——「水猴子」这个名字就是这么来的。"
           }
         },
         "zh-Hant": {
@@ -19987,13 +19987,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "体长可达约1.2米"
+            "value": "最长约1.2米"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "體長可達約1.2公尺"
+            "value": "最長約1.2公尺"
           }
         }
       }

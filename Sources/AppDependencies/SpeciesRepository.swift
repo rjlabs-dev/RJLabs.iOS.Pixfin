@@ -131,13 +131,27 @@ extension BundledSpeciesRepository {
     /// 7-stage moray-eel lifecycle: yolk-sac larva (immediately post-hatch,
     /// barely mobile, transparent with attached yolk sac) → leptocephalus
     /// (leaf-shaped transparent planktonic larva, the iconic eel-larval
-    /// form that drifts for months) → glass eel (transparent
-    /// post-metamorphosis, eel-shaped, swimming actively) → elver (small
-    /// just-pigmented eel settling onto the reef) → juvenile (pattern
-    /// emerging, recognizably moray) → sub-adult → mature. Real
-    /// moray (Muraenidae) lifecycles do span this many distinct visual
-    /// stages, with eels famously having the longest larval phase of any
-    /// v1 species.
+    /// form that drifts for months) → a transparent post-metamorphic eel,
+    /// eel-shaped and swimming actively → the same animal once it takes on
+    /// pigment and settles onto the reef → juvenile (pattern emerging,
+    /// recognizably moray) → sub-adult → mature. Real moray (Muraenidae)
+    /// lifecycles do span this many distinct visual stages, with eels
+    /// famously having the longest larval phase of any v1 species.
+    ///
+    /// **Stages 3 and 4 are the one place in the catalog where the id and the
+    /// display name deliberately disagree, and the disagreement is a fix.**
+    /// The ids are `glass-eel` and `elver`, which are *Anguillidae* fishery
+    /// terms: a glass eel is the transparent stage arriving at the coast and
+    /// an elver the pigmented one ascending rivers. A moray is marine for
+    /// life and does neither, so those names were wrong on the screen — the
+    /// localized strings now read "transparent" and "pigmented",
+    /// which is what the two sprites actually show and what the description
+    /// above always said. The ids stay because they are frozen once a species
+    /// ships and because they are the sprite-asset suffixes
+    /// (`snowflake-moray-glass-eel`, `snowflake-moray-elver`), both of which
+    /// have shipped art. Do not "restore" the display strings to match the
+    /// ids; the ids are the thing that is off, and they are the half that
+    /// cannot move.
     private static let morayEelStages: [GrowthStage] = [
         GrowthStage(id: "yolk-sac-larva", nameKey: "GrowthStage.YolkSacLarva"),
         GrowthStage(id: "leptocephalus",  nameKey: "GrowthStage.Leptocephalus"),
