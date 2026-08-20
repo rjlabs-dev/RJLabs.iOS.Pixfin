@@ -1713,6 +1713,66 @@
         }
       }
     },
+    "Tank.Species.blacktip-reef-shark": {
+      "comment": "Species name for the tank-completion subtitle. de/it/pt carry their own gendered determiner because the possessive agrees with the noun; the other locales keep it in the format string. de masc (der Hai), it masc (lo squalo, but the article agrees with tuo so it is il tuo), pt masc (o tubarão)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Schwarzspitzen-Riffhai"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "blacktip reef shark"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tiburón de puntas negras"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "requin à pointes noires"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo squalo pinna nera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ツマグロ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu tubarão-de-pontas-negras"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑鳍礁鲨"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑鰭礁鯊"
+          }
+        }
+      }
+    },
     "Tank.Species.blue-tang": {
       "comment": "Species common name interpolated into Tank.Completion.Subtitle",
       "extractionState": "manual",
@@ -2489,6 +2549,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "錦鯉"
+          }
+        }
+      }
+    },
+    "Tank.Species.mantis-shrimp": {
+      "comment": "Species name for the tank-completion subtitle. de/it/pt carry their own gendered determiner because the possessive agrees with the noun; the other locales keep it in the format string. de masc (der Fangschreckenkrebs), it fem (la canocchia), pt masc (o camarão)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Pfauen-Fangschreckenkrebs"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "peacock mantis shrimp"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "camarón mantis pavo real"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "crevette-mante paon"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua canocchia pavone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モンハナシャコ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu camarão-mantis-pavão"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雀尾螳螂虾"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雀尾螳螂蝦"
           }
         }
       }

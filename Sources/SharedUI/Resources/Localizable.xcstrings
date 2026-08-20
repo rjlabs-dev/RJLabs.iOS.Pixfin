@@ -422,6 +422,66 @@
         }
       }
     },
+    "GrowthStage.Erichthus": {
+      "comment": "Mantis shrimp stage 2 - the second planktonic stomatopod larva, distinguished by a large shield-like carapace. zh names that shield rather than transliterating, the way Leptocephalus became a willow-leaf eel; must stay distinct from LateLarva, which already holds the generic late-larva wording",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erichthus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erichthus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erichthus"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Érichthus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erichthus"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エリクツス"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erichthus"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "盾状幼体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "盾狀幼體"
+          }
+        }
+      }
+    },
     "GrowthStage.Fingerling": {
       "comment": "Arapaima stage 3 - the aquaculture term for a young fish about finger length. Each locale uses its own fish-farming word",
       "extractionState": "manual",
@@ -1742,6 +1802,126 @@
         }
       }
     },
+    "GrowthStage.PostLarva": {
+      "comment": "Mantis shrimp stage 3 - the first benthic stage, settled out of the plankton. zh uses the standard aquaculture term for a post-larval shrimp",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postlarve"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Post-larva"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postlarva"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Post-larve"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postlarva"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポストラーバ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pós-larva"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仔虾"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仔蝦"
+          }
+        }
+      }
+    },
+    "GrowthStage.Pseudozoea": {
+      "comment": "Mantis shrimp stage 1 - the first planktonic stomatopod larva. Technical term kept per the Leptocephalus precedent; zh takes the transparent local form (pseudo- + zoea larva), ja the katakana that Paralarva already uses",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pseudozoea"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pseudozoea"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pseudozoea"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pseudozoé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pseudozoea"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シュードゾエア"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pseudozoea"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "假溞状幼体"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "假溞狀幼體"
+          }
+        }
+      }
+    },
     "GrowthStage.Pup": {
       "comment": "River stingray stage 1 - a live-born ray pup. No generic word exists in several languages, so they name the young ray",
       "extractionState": "manual",
@@ -1918,6 +2098,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "三歲"
+          }
+        }
+      }
+    },
+    "GrowthStage.SharkPup": {
+      "comment": "Blacktip reef shark stage 1 - a live-born shark pup. Deliberately NOT GrowthStage.Pup: de/ja/zh have no generic word there and name the young ray instead (Jungrochen, 稚エイ, 幼鳐), which would misname a shark",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Junghai"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pup"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cría"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cucciolo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稚ザメ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filhote"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幼鲨"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幼鯊"
           }
         }
       }
@@ -3626,6 +3866,66 @@
         }
       }
     },
+    "Species.blacktip-reef-shark.Name": {
+      "comment": "Species common name - Carcharhinus melanopterus, the blacktip reef shark",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwarzspitzen-Riffhai"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blacktip reef shark"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiburón de puntas negras"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requin à pointes noires"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squalo pinna nera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ツマグロ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tubarão-de-pontas-negras"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑鳍礁鲨"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑鰭礁鯊"
+          }
+        }
+      }
+    },
     "Species.blue-tang.Name": {
       "comment": "Display name for the blue-tang species — shown wherever a species is labelled",
       "extractionState": "manual",
@@ -4402,6 +4702,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "錦鯉"
+          }
+        }
+      }
+    },
+    "Species.mantis-shrimp.Name": {
+      "comment": "Species common name - Odontodactylus scyllarus, the peacock mantis shrimp",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pfauen-Fangschreckenkrebs"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peacock mantis shrimp"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camarón mantis pavo real"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crevette-mante paon"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canocchia pavone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モンハナシャコ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camarão-mantis-pavão"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雀尾螳螂虾"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雀尾螳螂蝦"
           }
         }
       }

@@ -148,6 +148,66 @@ extension BundledSpeciesRepository {
         GrowthStage(id: "mature",         nameKey: "GrowthStage.Mature"),
     ]
 
+    // MARK: Tropical Reef growth-stage tables
+    //
+    // Each of the reef's two later additions fills a bar density the theme
+    // never had: a 6-stage crustacean, the roster's first animal that is
+    // neither a fish nor a cephalopod, and a 4-stage live-bearing shark, its
+    // first cartilaginous one. Together they take the theme to
+    // 3 / 4 / 5 / 5 / 5 / 6 / 7 — every density the app ships, in a single
+    // roster. No other theme covers all five.
+
+    /// 6-stage stomatopod lifecycle: pseudozoea → erichthus → post-larva →
+    /// juvenile → sub-adult → adult.
+    ///
+    /// **The two larval names are the textbook sequence for this animal, not a
+    /// split invented to reach six.** Stomatopod larvae fall into antizoea or
+    /// pseudozoea types, which develop into erichthus or alima larvae;
+    /// *Odontodactylus* is a gonodactyloid, so pseudozoea → erichthus is
+    /// precisely its pair. Both phases are planktonic, transparent and
+    /// enormous-eyed, and the raptorial club develops visibly across them,
+    /// which is the through-line a sprite can draw. Same move the moray's
+    /// `leptocephalus → glass-eel → elver` makes: the technical larval names
+    /// *are* the educational payload, and collapsing them to a generic `larva`
+    /// throws away the only part of the ladder worth reading.
+    ///
+    /// Terminal `adult` rather than `mature`, on the Amazon precedent: the last
+    /// transition finishes the club and the adult coloration, so it is not the
+    /// same animal at breeding size.
+    private static let mantisShrimpStages: [GrowthStage] = [
+        GrowthStage(id: "pseudozoea", nameKey: "GrowthStage.Pseudozoea"),
+        GrowthStage(id: "erichthus",  nameKey: "GrowthStage.Erichthus"),
+        GrowthStage(id: "post-larva", nameKey: "GrowthStage.PostLarva"),
+        GrowthStage(id: "juvenile",   nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "sub-adult",  nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "adult",      nameKey: "GrowthStage.Adult"),
+    ]
+
+    /// 4-stage requiem-shark lifecycle: pup → juvenile → sub-adult → adult.
+    ///
+    /// Placental viviparity, so there is no egg and no larva to draw: a pup
+    /// arrives as a complete miniature shark, the same shape of ladder the
+    /// river stingray has. It runs one stage longer than the ray's because a
+    /// blacktip reef shark takes four to five years to mature and the sub-adult
+    /// is a real, drawable phase — the fins lengthen and the black tips sharpen
+    /// against the pale margin below them well before the animal is grown.
+    ///
+    /// **`pup` reuses the ray's stage id but not its localization key**, which
+    /// is the one place in the catalog those two fields diverge. Several
+    /// languages have no generic word for a live-born young and name the animal
+    /// instead — German *Jungrochen*, Japanese 稚エイ, Chinese 幼鳐 all say
+    /// *young ray* — so pointing a shark at `GrowthStage.Pup` would misname it
+    /// in four of the nine catalogs. The alternative, generalizing the ray's
+    /// translations to *young animal*, degrades five correct strings to serve
+    /// one species. The id stays `pup` because it is also the sprite-asset
+    /// suffix, and it is already namespaced by the species (`…-pup`).
+    private static let reefSharkStages: [GrowthStage] = [
+        GrowthStage(id: "pup",       nameKey: "GrowthStage.SharkPup"),
+        GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "sub-adult", nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "adult",     nameKey: "GrowthStage.Adult"),
+    ]
+
     // MARK: Satoyama growth-stage tables
     //
     // The Satoyama roster is the first to reach outside the fishes, so three of
@@ -484,6 +544,33 @@ extension BundledSpeciesRepository {
             scientificName: "Echidna nebulosa",
             conservationStatus: .leastConcern,
             growthStages: morayEelStages,
+            symbolPlaceholder: "fish.fill"
+        ),
+        // The reef's first crustacean, and the roster's answer to being four
+        // fish and a cephalopod. Six stages makes it the reef's densest
+        // cadence outside the moray, and `ant.fill` follows the freshwater
+        // crab: an arthropod glyph for an arthropod, which is as close as the
+        // symbol set gets.
+        Species(
+            id: "mantis-shrimp",
+            theme: .tropicalReef,
+            scientificName: "Odontodactylus scyllarus",
+            conservationStatus: .dataDeficient,
+            growthStages: mantisShrimpStages,
+            symbolPlaceholder: "ant.fill"
+        ),
+        // *Carcharhinus melanopterus*, not *C. limbatus* — the blacktip reef
+        // shark and the blacktip shark are different animals sharing most of a
+        // name, which is why the id carries `reef`. Vulnerable is its real
+        // 2020 IUCN assessment rather than decoration, and `fish.fill` is
+        // honest here rather than a compromise: a shark is a fish, unlike the
+        // river dolphin wearing the same glyph.
+        Species(
+            id: "blacktip-reef-shark",
+            theme: .tropicalReef,
+            scientificName: "Carcharhinus melanopterus",
+            conservationStatus: .vulnerable,
+            growthStages: reefSharkStages,
             symbolPlaceholder: "fish.fill"
         ),
 

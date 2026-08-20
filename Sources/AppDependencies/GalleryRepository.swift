@@ -75,10 +75,11 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
     private static let secondsPerDay: TimeInterval = 86_400
 
     public static let seed: [GalleryRecord] = [
-        // Amazon — the newest seven tanks, so the theme heads the dev gallery
-        // exactly as Satoyama did before it. Names follow the roster's habit of
-        // reaching for the local vocabulary rather than translating it away
-        // (the same call the koi's `sansai` makes). **Encantado** is the boto
+        // Amazon — seven tanks that headed the dev gallery until the reef's two
+        // additions landed above them, exactly as this theme once displaced
+        // Satoyama. Names follow the roster's habit of reaching for the local
+        // vocabulary rather than translating it away (the same call the koi's
+        // `sansai` makes). **Encantado** is the boto
         // encantado, the Amazonian legend of the river dolphin that steps ashore
         // as a man at night; **Iara** is the water siren of the same tradition;
         // **Poraquê** is the Tupi name Brazil uses for the electric eel;
@@ -99,6 +100,37 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         // before the biology correction moved it into this theme, so it keeps
         // its place further down the list — and it is the only Amazon cell in
         // the dev gallery that renders a real sprite rather than a placeholder.
+        // Tropical Reef — the two newest tanks, and the reason the reef reaches
+        // back to the top of the dev gallery after five themes away. Reef pet
+        // names stay warm English (Sunny, Noodle, Pegasus) rather than local
+        // vocabulary, which is a Satoyama and Amazon habit: **Rocky** is the
+        // puncher living in the rubble, **Domino** the black-on-pale fin tips.
+        record(
+            id: "0a000000-0000-0000-0000-000000000030",
+            tankID: "0b000000-0000-0000-0000-000000000030",
+            ordinal: 30,
+            name: "Domino",
+            speciesID: "blacktip-reef-shark",
+            theme: .tropicalReef,
+            completedDaysAgo: 1,
+            daysToComplete: 9,
+            totalSteps: 83_500,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_001E
+        ),
+        record(
+            id: "0a000000-0000-0000-0000-000000000029",
+            tankID: "0b000000-0000-0000-0000-000000000029",
+            ordinal: 29,
+            name: "Rocky",
+            speciesID: "mantis-shrimp",
+            theme: .tropicalReef,
+            completedDaysAgo: 2,
+            daysToComplete: 12,
+            totalSteps: 68_400,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_001D
+        ),
         record(
             id: "0a000000-0000-0000-0000-000000000028",
             tankID: "0b000000-0000-0000-0000-000000000028",
@@ -503,6 +535,10 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
     /// the complementary list of ids that *have* shipped and asserts the two
     /// partition the catalog, which is what stops them drifting apart.
     static let unillustratedSpeciesIDs: Set<String> = [
+        // Tropical Reef — the two later additions. The rest of the reef shipped
+        // art long ago, so this is the first time a *finished* theme carries
+        // placeholders, and it is the reef that fronts the paywall.
+        "mantis-shrimp", "blacktip-reef-shark",
         // Satoyama — all seven.
         "freshwater-crab", "medaka", "japanese-pond-turtle", "rosy-bitterling",
         "koi", "genji-firefly", "giant-salamander",

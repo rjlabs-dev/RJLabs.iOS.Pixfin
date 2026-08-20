@@ -59,11 +59,17 @@ struct AmazonCatalogTests {
         #expect(stages == ["hatchling", "fry", "juvenile", "sub-adult", "mature"])
     }
 
-    /// The other half of the move: it is gone from the reef, which drops to five.
-    @Test("Tropical Reef no longer lists the angelfish and is down to five")
+    /// The other half of the move: it is gone from the reef. The roster has since
+    /// grown back past five with the mantis shrimp and the blacktip reef shark,
+    /// so what this pins now is the absence rather than the count.
+    @Test("Tropical Reef no longer lists the angelfish")
     func tropicalReefLostTheAngelfish() {
         let reef = species.species(in: .tropicalReef).map(\.id).sorted()
-        #expect(reef == ["blue-tang", "clownfish", "octopus", "seahorse", "snowflake-moray"])
+        #expect(reef == [
+            "blacktip-reef-shark", "blue-tang", "clownfish",
+            "mantis-shrimp", "octopus", "seahorse", "snowflake-moray",
+        ])
+        #expect(!reef.contains("angelfish"))
     }
 
     // MARK: - Stage ladders

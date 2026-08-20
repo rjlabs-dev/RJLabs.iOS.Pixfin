@@ -76,8 +76,9 @@ struct GalleryListFeatureSnapshotTests {
             case .threeRecordsFree:
                 state.$entitlement.withLock { $0 = .notSubscribed }
                 // `illustratedSeed`, not `seed`: the free-cap layout is read off
-                // three real sprites, and the full seed leads with Satoyama,
-                // whose art is still pending.
+                // three real sprites, and the full seed leads with whichever
+                // roster landed last — the reef's two additions today, Satoyama
+                // and then Amazon before them — whose art is still pending.
                 state.records = Array(MockGalleryRepository.illustratedSeed.prefix(3))
             case .fullSeedSubscribed:
                 state.$entitlement.withLock { $0 = .lifetime }

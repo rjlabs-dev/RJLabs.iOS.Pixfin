@@ -4248,6 +4248,666 @@
         }
       }
     },
+    "Encyclopedia.Species.blacktip-reef-shark.Behavior": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheu und schnell wieder verschwunden. Er patrouilliert einen Riffabschnitt und kehrt Jahr für Jahr an dieselbe Stelle zurück."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wary and quick to leave. It patrols one stretch of reef and comes back to the same ground year after year."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconfiado y rápido en marcharse. Patrulla un tramo de arrecife y vuelve al mismo sitio año tras año."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Méfiant et prompt à s'éloigner. Il patrouille une portion de récif et revient au même endroit année après année."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diffidente e pronto ad allontanarsi. Pattuglia un tratto di barriera e torna sullo stesso fondale anno dopo anno."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "警戒心が強く、すぐに離れていく。決まったサンゴ礁の一区画を回遊し、何年も同じ場所に戻ってくる。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconfiado e rápido para se afastar. Patrulha um trecho de recife e volta ao mesmo lugar ano após ano."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "警觉，受惊后立刻走开。它只在一段礁区来回巡游，年复一年回到同一片地方。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "警覺，受驚後立刻走開。牠只在一段礁區來回巡遊，年復一年回到同一片地方。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blacktip-reef-shark.Description": {
+      "comment": "Species detail - the field mark, site fidelity, and the Suez crossing",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die schwarzen Flossenspitzen sind das ganze Erkennungsmerkmal: ein dunkler Fleck am Ende jeder Flosse, am schärfsten auf der ersten Rückenflosse, darunter ein heller Streifen, der die Spitze wie aufgemalt wirken lässt. Das ist Carcharhinus melanopterus, der Schwarzspitzen-Riffhai, und nicht der Schwarzspitzenhai des offenen Atlantiks, auch wenn die beiden Namen fast zusammengefallen sind.\n\nEr ist ein Stubenhocker. Markierte Tiere bleiben jahrelang auf wenigen Quadratkilometern Riff, was für einen Hai so ungewöhnlich ist, dass man es lange nicht glauben wollte. Einige sind trotzdem sehr viel weiter gekommen: Die Art ist aus eigener Kraft ins Mittelmeer eingewandert, durch den Sueskanal vom Roten Meer her."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The black-tipped fins are the whole field mark: a dark blot on the end of each one, sharpest on the first dorsal, with a pale band beneath it that makes the tip look painted on. This is Carcharhinus melanopterus, the blacktip reef shark, which is not the blacktip shark of the open Atlantic even though the two names have nearly converged.\n\nIt is a homebody. Tagged blacktips stay on a few square kilometres of reef for years at a time, which for a shark is unusual enough that it took a while to believe. A few have gone much further: the species crossed into the Mediterranean under its own power, up through the Suez Canal from the Red Sea."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las puntas negras de las aletas son toda la marca de campo: una mancha oscura en el extremo de cada una, más nítida en la primera dorsal, con una banda pálida debajo que hace que la punta parezca pintada. Es Carcharhinus melanopterus, el tiburón de puntas negras de arrecife, y no el tiburón macuira del Atlántico abierto, aunque los dos nombres casi hayan acabado siendo el mismo.\n\nEs casero. Los ejemplares marcados pasan años en unos pocos kilómetros cuadrados de arrecife, algo tan raro en un tiburón que costó creerlo. Unos cuantos han llegado mucho más lejos: la especie entró en el Mediterráneo por su cuenta, subiendo por el canal de Suez desde el mar Rojo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les pointes noires font tout le signalement : une tache sombre au bout de chaque nageoire, la plus nette sur la première dorsale, soulignée d'une bande claire qui donne l'impression d'un bout peint. C'est Carcharhinus melanopterus, le requin à pointes noires du récif, et non le requin bordé de l'Atlantique ouvert, même si les deux noms ont fini par se confondre.\n\nC'est un casanier. Les individus marqués restent des années sur quelques kilomètres carrés de récif, ce qui, chez un requin, est assez inhabituel pour qu'on ait mis du temps à l'admettre. Quelques-uns sont allés bien plus loin : l'espèce est entrée en Méditerranée par ses propres moyens, en remontant le canal de Suez depuis la mer Rouge."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le punte nere delle pinne sono tutto il segno di riconoscimento: una macchia scura in cima a ciascuna, più netta sulla prima dorsale, con una fascia chiara sotto che fa sembrare la punta dipinta. È Carcharhinus melanopterus, lo squalo pinna nera della barriera corallina, non lo squalo orlato dell’Atlantico aperto, anche se i due nomi sono ormai quasi la stessa cosa.\n\nÈ un tipo casalingo. Gli esemplari marcati restano per anni su pochi chilometri quadrati di barriera, cosa così insolita in uno squalo che ci è voluto un po’ per crederci. Alcuni però sono andati molto più lontano: la specie è entrata nel Mediterraneo con le proprie forze, risalendo il canale di Suez dal Mar Rosso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見分ける手がかりは、ひれの黒い先端だけでいい。それぞれの先に黒い斑が入り、とくに第一背びれで濃く、そのすぐ下に淡い帯があるので、先端を塗ったように見える。学名はCarcharhinus melanopterus。名前がほとんど同じになってしまった大西洋外洋のカマストガリザメとは、別の魚である。\n\nこのサメは出不精だ。標識個体はわずか数平方キロのサンゴ礁に何年もとどまる。サメとしては珍しすぎて、なかなか信じてもらえなかったほどである。それでも遠くまで行った個体はいる。本種は自力で地中海に入り込んだ。紅海からスエズ運河を通ってきたのだ。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As pontas pretas das nadadeiras são a marca inteira: um borrão escuro na ponta de cada uma, mais nítido na primeira dorsal, com uma faixa clara embaixo que faz a ponta parecer pintada. É o Carcharhinus melanopterus, o tubarão-de-pontas-negras de recife, e não o tubarão-flamengo do Atlântico aberto, ainda que os dois nomes já quase tenham virado o mesmo.\n\nEle é caseiro. Exemplares marcados passam anos em poucos quilômetros quadrados de recife, algo tão incomum num tubarão que demorou para ser aceito. Alguns foram bem mais longe: a espécie entrou no Mediterrâneo por conta própria, subindo pelo canal de Suez a partir do mar Vermelho."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "认它只看鳍尖的黑色就够了：每一片鳍的末端都有一块黑斑，第一背鳍上最清楚，黑斑下方还压着一条浅色带，让尖端看起来像是被涂上去的。学名是 Carcharhinus melanopterus，黑鳍礁鲨；虽然名字几乎撞在一起，它并不是大西洋外海的那种黑边鳍真鲨。\n\n它很恋家。标记过的个体会在几平方公里的礁区待上好几年，这在鲨鱼里罕见到一度没人肯信。但也有走得很远的：这个物种是靠自己进入地中海的，从红海一路穿过苏伊士运河。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "認牠只看鰭尖的黑色就夠了：每一片鰭的末端都有一塊黑斑，第一背鰭上最清楚，黑斑下方還壓著一條淺色帶，讓尖端看起來像是被塗上去的。學名是 Carcharhinus melanopterus，黑鰭礁鯊；雖然名字幾乎撞在一起，牠並不是大西洋外海的那種黑邊鰭真鯊。\n\n牠很戀家。標記過的個體會在幾平方公里的礁區待上好幾年，這在鯊魚裡罕見到一度沒人肯信。但也有走得很遠的：這個物種是靠自己進入地中海的，從紅海一路穿過蘇伊士運河。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blacktip-reef-shark.Diet": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rifffische, Kraken und Krebstiere, im Flachwasser erbeutet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reef fish, octopus and crustaceans, hunted in the shallows."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peces de arrecife, pulpos y crustáceos, cazados en los bajíos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poissons de récif, poulpes et crustacés, chassés dans les hauts-fonds."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesci di barriera, polpi e crostacei, cacciati nelle secche."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サンゴ礁の魚、タコ、甲殻類など。浅場で狩りをする。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peixes de recife, polvos e crustáceos, caçados nos rasos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "礁区鱼类、章鱼与甲壳动物，在浅水处捕食。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "礁區魚類、章魚與甲殼動物，在淺水處捕食。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blacktip-reef-shark.Fact1": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die meisten Haie ziehen weit umher. Dieser hält sich an ein Revier von wenigen Quadratkilometern und bleibt jahrelang darin, sodass der Hai über einem bestimmten Riffdach sehr oft dasselbe Tier ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most sharks range widely. This one keeps a home patch of a couple of square kilometres and stays on it for years, so the shark over a given reef flat is very often the same individual."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mayoría de los tiburones recorren grandes distancias. Este se queda en un territorio de un par de kilómetros cuadrados durante años, así que el tiburón que ronda una llanura arrecifal concreta suele ser siempre el mismo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La plupart des requins parcourent de vastes distances. Celui-ci garde un territoire de quelques kilomètres carrés et y reste des années, si bien que le requin qui passe sur un platier donné est très souvent le même individu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La maggior parte degli squali si sposta su grandi distanze. Questo si tiene un territorio di pochi chilometri quadrati e ci resta per anni, così lo squalo che passa su una certa piana recifale è molto spesso lo stesso individuo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "たいていのサメは広い範囲を回遊する。ところが本種は数平方キロの縄張りにとどまり、そこで何年も暮らす。だからある礁原で見かけるサメは、たいてい同じ一匹である。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A maioria dos tubarões percorre grandes distâncias. Este fica num território de poucos quilômetros quadrados por anos, então o tubarão que ronda um determinado plano recifal quase sempre é o mesmo indivíduo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多数鲨鱼活动范围很广，这一种却守着几平方公里的地盘，一待就是好几年。所以在同一片礁坪上看到的鲨鱼，往往就是同一条。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多數鯊魚活動範圍很廣，這一種卻守著幾平方公里的地盤，一待就是好幾年。所以在同一片礁坪上看到的鯊魚，往往就是同一條。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blacktip-reef-shark.Fact2": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Jungen wachsen im Mutterleib an einer Plazenta heran, die aus ihrem eigenen Dottersack entsteht, und kommen als fertige Miniaturhaie zur Welt: zwei bis fünf auf einmal, ohne Eikapsel und ohne Larvenstadium."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pups develop inside the mother on a placenta grown out of their own yolk sac, and arrive as finished miniature sharks: two to five at a time, no egg case and no larval stage."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las crías se desarrollan dentro de la madre unidas a una placenta formada a partir de su propio saco vitelino, y nacen como tiburones en miniatura ya terminados: de dos a cinco cada vez, sin cápsula de huevo ni fase larvaria."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les petits se développent dans la mère sur un placenta formé à partir de leur propre sac vitellin, et naissent en requins miniatures achevés : deux à cinq à la fois, sans capsule d'œuf ni stade larvaire."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I piccoli si sviluppano dentro la madre su una placenta formata dal loro stesso sacco vitellino, e nascono come squali in miniatura già finiti: da due a cinque per volta, senza capsula né stadio larvale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仔ザメは母体の中で、自分の卵黄嚢から変化した胎盤につながって育ち、完成したミニチュアのサメとして生まれてくる。一度に二〜五匹、卵殻もなければ幼生期もない。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os filhotes se desenvolvem dentro da mãe ligados a uma placenta formada a partir do próprio saco vitelino, e nascem como tubarões em miniatura já prontos: de dois a cinco por vez, sem cápsula de ovo e sem fase larval."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幼鲨在母体内发育，靠自己的卵黄囊转变成的胎盘获得养分，出生时已是完整的小鲨鱼：一胎两到五条，没有卵鞘，也没有幼体阶段。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幼鯊在母體內發育，靠自己的卵黃囊轉變成的胎盤獲得養分，出生時已是完整的小鯊魚：一胎兩到五條，沒有卵鞘，也沒有幼體階段。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blacktip-reef-shark.Fact3": {
+      "comment": "Did-you-know bullet - the postcard silhouette, and how timid the animal actually is",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er jagt in so flachem Wasser, dass die Rückenflosse die Oberfläche durchschneidet, und daher stammt die Postkarten-Silhouette. Zugleich ist er leicht zu erschrecken und meist verschwunden, bevor ein Schwimmer ihn richtig gesehen hat."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It hunts in water so shallow that the dorsal fin cuts the surface, which is where the postcard silhouette comes from. It is also easily startled, and usually leaves before a swimmer has had a proper look at it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caza en agua tan somera que la aleta dorsal corta la superficie, y de ahí viene la silueta de postal. También se asusta con facilidad, y suele marcharse antes de que un bañista lo haya visto bien."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il chasse dans une eau si peu profonde que la dorsale fend la surface, d'où la silhouette de carte postale. Il s'effraie aussi facilement et repart le plus souvent avant qu'un nageur ait eu le temps de bien le voir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caccia in acqua così bassa che la pinna dorsale taglia la superficie, ed è da lì che viene la sagoma da cartolina. È anche facile da spaventare, e di solito se ne va prima che un bagnante l’abbia visto davvero."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背びれが水面を切るほど浅い場所で狩りをする。あの絵葉書のような影は、そこから生まれた。同時にとても臆病で、泳いでいる人がよく見る前に、たいてい立ち去っている。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ele caça em água tão rasa que a nadadeira dorsal corta a superfície, e é daí que vem a silhueta de cartão-postal. Também se assusta fácil, e costuma ir embora antes que um banhista consiga vê-lo direito."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它在浅到背鳍划破水面的地方捕食，明信片上那道影子就是这么来的。同时它极容易受惊，往往在游泳的人看清之前就已经走了。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠在淺到背鰭劃破水面的地方捕食，明信片上那道影子就是這麼來的。同時牠極容易受驚，往往在游泳的人看清之前就已經走了。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blacktip-reef-shark.Habitat": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flache Riffdächer und Lagunen, oft in Wasser, das ihn kaum bedeckt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shallow reef flats and lagoons, often in water barely deep enough to cover it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llanuras arrecifales someras y lagunas, a menudo en agua que apenas lo cubre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platiers récifaux peu profonds et lagons, souvent dans une eau qui le recouvre à peine."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piane recifali basse e lagune, spesso in acqua che lo copre a malapena."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浅いサンゴ礁の礁原やラグーン。体がようやく隠れる程度の浅場にもよく入る。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planos recifais rasos e lagoas, muitas vezes em água que mal o cobre."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浅水礁坪与潟湖，常出现在刚好没过身体的浅水里。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淺水礁坪與潟湖，常出現在剛好沒過身體的淺水裡。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blacktip-reef-shark.Lifespan": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "13 Jahre und mehr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "13 years or more"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "13 años o más"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "13 ans ou plus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "13 anni o più"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "13年以上"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "13 anos ou mais"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "13 年以上"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "13 年以上"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blacktip-reef-shark.Name": {
+      "comment": "Species common name",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwarzspitzen-Riffhai"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blacktip reef shark"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiburón de puntas negras"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requin à pointes noires"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squalo pinna nera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ツマグロ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tubarão-de-pontas-negras"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑鳍礁鲨"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑鰭礁鯊"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blacktip-reef-shark.Range": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riffe des Indopazifiks und das Rote Meer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indo-Pacific reefs and the Red Sea"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrecifes del Indopacífico y mar Rojo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Récifs de l’Indo-Pacifique et mer Rouge"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barriere coralline dell’Indo-Pacifico e Mar Rosso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インド太平洋のサンゴ礁と紅海"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recifes do Indo-Pacífico e mar Vermelho"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "印度洋至太平洋的珊瑚礁与红海"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "印度洋至太平洋的珊瑚礁與紅海"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.blacktip-reef-shark.Size": {
+      "comment": "Quick fact - total length",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis ~1,8 m"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to ~1.8 m"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta ~1,8 m"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu'à ~1,8 m"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fino a ~1,8 m"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大約1.8 m"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Até ~1,8 m"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最长约1.8米"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最長約1.8公尺"
+          }
+        }
+      }
+    },
     "Encyclopedia.Species.blue-tang.Behavior": {
       "extractionState": "manual",
       "localizations": {
@@ -12754,6 +13414,666 @@
           "stringUnit": {
             "state": "translated",
             "value": "最長約90公分"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.mantis-shrimp.Behavior": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einzelgängerisch und territorial. Er jagt tagsüber vom Eingang seines Baus aus und baut diesen ständig um."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solitary and territorial. It hunts by day from the mouth of its burrow and rebuilds the entrance constantly."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solitario y territorial. Caza de día desde la boca de su madriguera y rehace la entrada sin descanso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solitaire et territoriale. Elle chasse de jour depuis l'entrée de son terrier, qu'elle remanie sans cesse."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solitaria e territoriale. Caccia di giorno dall'imboccatura della tana, che rimaneggia di continuo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "単独性で強い縄張り意識をもつ。日中に巣穴の入口から獲物を狙い、入口を絶えず作り直す。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solitário e territorial. Caça de dia da boca da toca e refaz a entrada o tempo todo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "独居且领域性极强。白天守在洞口捕猎，并不断修整洞口。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "獨居且領域性極強。白天守在洞口捕獵，並不斷修整洞口。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.mantis-shrimp.Description": {
+      "comment": "Species detail - the club and the eyes",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Pfauen-Fangschreckenkrebs ist um ein einziges Gliedmaßenpaar herum gebaut. Das zweite Beinpaar klappt zusammen wie bei einer Gottesanbeterin und endet bei dieser Art in einer Keule statt in einem Speer. Die Keule wird geschwungen, nicht gestochen, und zwar kräftig genug, um eine Schnecke in wenigen Schlägen aufzubrechen. Ihr Chitin ist in verdrehten Schichten gestapelt, die Risse aufhalten, und genau deshalb übersteht sie tausende Schläge. Materiallabore haben diesen Aufbau für Schutzwesten nachgebaut.\n\nDazu kommen die Augen, auf Stielen sitzend und unabhängig beweglich. Sie tragen zwölf bis sechzehn Klassen von Farbrezeptoren, wo ein menschliches Auge drei hat, und sie lesen polarisiertes Licht, einschließlich der zirkularen Polarisation, die sonst kein bekanntes Tier wahrnimmt. Wozu das alles gut ist, erwies sich als merkwürdiger als gedacht und beschäftigte die Forschung jahrelang."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A peacock mantis shrimp is built around one appendage. The second pair of legs folds away like a praying mantis's, and on this species it ends in a club instead of a spear. The club is swung rather than stabbed, hard enough to break a snail open in a couple of blows. Its chitin is laid down in a twisted helical stack that stops cracks running through it, which is how it survives thousands of strikes. Materials laboratories have copied the structure into body armour.\n\nThen there are the eyes, mounted on stalks and swivelling independently. They carry twelve to sixteen classes of colour receptor where a human eye has three, and they read polarised light, including the circular polarisation nothing else in the animal kingdom is known to see. What all of that is for turned out to be stranger than it looked, and took biologists years to work out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un camarón mantis pavo real está construido alrededor de un solo apéndice. El segundo par de patas se pliega como el de una mantis religiosa y en esta especie termina en un mazo en vez de en un arpón. El mazo se lanza de golpe, no se clava, y con fuerza suficiente para abrir un caracol en un par de impactos. Su quitina está apilada en capas retorcidas que frenan las grietas, y por eso aguanta miles de golpes. Los laboratorios de materiales han copiado esa estructura para fabricar blindajes.\n\nLuego están los ojos, montados sobre pedúnculos y girando por separado. Llevan de doce a dieciséis clases de receptores de color donde un ojo humano tiene tres, y leen la luz polarizada, incluida la polarización circular que ningún otro animal conocido percibe. Para qué sirve todo eso resultó ser más raro de lo que parecía, y a la biología le costó años averiguarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une crevette-mante paon est construite autour d'un seul appendice. La deuxième paire de pattes se replie comme celle d'une mante religieuse et se termine, chez cette espèce, par une massue plutôt que par un harpon. La massue frappe au lieu de transpercer, assez fort pour ouvrir un escargot en deux ou trois coups. Sa chitine est empilée en couches vrillées qui arrêtent les fissures, ce qui lui permet d'encaisser des milliers de frappes. Des laboratoires de matériaux ont recopié cette structure pour des blindages.\n\nViennent ensuite les yeux, portés par des pédoncules et pivotant séparément. Ils comptent douze à seize classes de récepteurs de couleur là où l'œil humain en a trois, et ils lisent la lumière polarisée, y compris la polarisation circulaire qu'aucun autre animal connu ne perçoit. À quoi tout cela sert s'est révélé plus étrange qu'il n'y paraissait, et il a fallu des années aux biologistes pour le comprendre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una canocchia pavone è costruita attorno a un solo arto. Il secondo paio di zampe si ripiega come quello di una mantide e in questa specie termina in una clava anziché in un arpione. La clava si abbatte invece di infilzare, con forza sufficiente ad aprire una chiocciola in un paio di colpi. La sua chitina è impilata in strati ritorti che fermano le crepe, ed è così che regge migliaia di colpi. I laboratori dei materiali hanno ricopiato quella struttura per i giubbotti antiproiettile.\n\nPoi ci sono gli occhi, montati su peduncoli e ruotanti in modo indipendente. Portano da dodici a sedici classi di recettori del colore dove un occhio umano ne ha tre, e leggono la luce polarizzata, compresa la polarizzazione circolare che nessun altro animale noto percepisce. A che cosa serva tutto questo si è rivelato più strano del previsto, e la biologia ci ha messo anni a capirlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モンハナシャコの体は、たった一対の付属肢を中心に組み立てられている。第二胸脚はカマキリのように折りたたまれ、本種ではそれが槍ではなくこん棒になっている。突くのではなく振り抜く一撃で、巻貝なら数発で割ってしまう。こん棒のキチン質はねじれた層状に積み重ねられていて亀裂の進行を止めるため、何千回打ちつけても壊れない。この構造は防弾装甲の設計にそのまま応用されている。\n\nそして眼がある。柄の先に付き、左右がそれぞれ独立して動く。ヒトの眼が三種類しかもたない色受容体を十二〜十六種類ももち、偏光まで読み取る。しかも円偏光を見分けられる動物は、今のところ他に知られていない。これらが何のためにあるのかは見かけよりずっと奇妙で、解明までに何年もかかった。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um camarão-mantis-pavão é construído em torno de um único apêndice. O segundo par de patas dobra-se como o de um louva-a-deus e, nesta espécie, termina num martelo em vez de num arpão. O martelo golpeia em vez de perfurar, com força suficiente para abrir um caramujo em dois ou três impactos. A quitina dele é empilhada em camadas torcidas que travam as trincas, e é por isso que aguenta milhares de golpes. Laboratórios de materiais já copiaram essa estrutura para fazer blindagem.\n\nDepois há os olhos, montados em pedúnculos e girando separadamente. Carregam de doze a dezesseis classes de receptores de cor onde um olho humano tem três, e leem luz polarizada, inclusive a polarização circular que nenhum outro animal conhecido enxerga. Para que serve tudo isso acabou sendo mais estranho do que parecia, e a biologia levou anos para descobrir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雀尾螳螂虾的整个身体，几乎是围绕一对附肢长出来的。第二对胸足像螳螂那样折叠收起，而在本种身上，末端是一根棒槌，而不是一支矛。它靠挥砸而非刺穿，力道足以在几下之内把螺壳打开。棒槌的几丁质以螺旋扭转的方式层层堆叠，能拦住裂纹的扩展，因此可以承受上千次撞击。材料实验室已经把这种结构照搬到防弹装甲上。\n\n再来是那对眼睛：长在眼柄上，左右各自转动。人眼只有三类色觉受体，它却有十二到十六类，而且能读取偏振光，包括目前已知没有任何其他动物能分辨的圆偏振光。这一切究竟用来做什么，答案比看上去更古怪，生物学界花了好些年才弄明白。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雀尾螳螂蝦的整個身體，幾乎是圍繞一對附肢長出來的。第二對胸足像螳螂那樣摺疊收起，而在本種身上，末端是一根棒槌，而不是一支矛。牠靠揮砸而非刺穿，力道足以在幾下之內把螺殼打開。棒槌的幾丁質以螺旋扭轉的方式層層堆疊，能攔住裂紋的擴展，因此可以承受上千次撞擊。材料實驗室已經把這種結構照搬到防彈裝甲上。\n\n再來是那對眼睛：長在眼柄上，左右各自轉動。人眼只有三類色覺受體，牠卻有十二到十六類，而且能讀取偏振光，包括目前已知沒有任何其他動物能分辨的圓偏振光。這一切究竟用來做什麼，答案比看上去更古怪，生物學界花了好些年才弄明白。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.mantis-shrimp.Diet": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnecken, Krabben und Muscheln, mit der Keule aufgeschlagen statt zerschnitten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snails, crabs and clams, broken open with the club rather than cut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caracoles, cangrejos y almejas, abiertos a mazazos en lugar de cortados."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escargots, crabes et coquillages, ouverts à coups de massue plutôt que découpés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiocciole, granchi e vongole, aperti a colpi di clava invece che tagliati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "巻貝、カニ、二枚貝など。切り裂くのではなく、こん棒で殻を叩き割って食べる。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caramujos, caranguejos e mariscos, abertos a marteladas em vez de cortados."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "螺、蟹与蛤蜊。不是撕开，而是用棒槌把壳直接砸碎。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "螺、蟹與蛤蜊。不是撕開，而是用棒槌把殼直接砸碎。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.mantis-shrimp.Fact1": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Keule beschleunigt mit über dem Zehntausendfachen der Erdbeschleunigung und trifft mit rund 23 Metern pro Sekunde auf. Sie ist so schnell, dass das Wasser hinter ihr zu einer Dampfblase verdampft, und die zusammenfallende Blase versetzt ganz von allein einen zweiten Schlag."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The club accelerates at over ten thousand times gravity and arrives at about 23 metres per second. It moves so fast that the water behind it boils into a vapour bubble, and the bubble collapsing lands a second blow on its own."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El mazo acelera a más de diez mil veces la gravedad y llega a unos 23 metros por segundo. Va tan rápido que el agua que deja atrás hierve en una burbuja de vapor, y esa burbuja, al colapsar, asesta un segundo golpe por su cuenta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La massue accélère à plus de dix mille fois la pesanteur et arrive à environ 23 mètres par seconde. Elle va si vite que l'eau derrière elle bout en une bulle de vapeur, et l'effondrement de cette bulle porte un second coup à lui seul."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clava accelera a oltre diecimila volte la gravità e arriva a circa 23 metri al secondo. Va così veloce che l’acqua dietro di essa bolle in una bolla di vapore, e il collasso di quella bolla assesta da solo un secondo colpo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "こん棒は重力加速度の一万倍を超える加速で振り抜かれ、秒速約23メートルで到達する。あまりに速いため後ろの水が沸騰して気泡になり、その気泡がつぶれる衝撃が、それだけで二撃目になる。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O martelo acelera a mais de dez mil vezes a gravidade e chega a cerca de 23 metros por segundo. Vai tão rápido que a água atrás dele ferve numa bolha de vapor, e o colapso dessa bolha desfere sozinho um segundo golpe."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "棒槌以超过一万倍重力的加速度挥出，到达时约每秒23米。速度快到身后的水直接沸腾成气泡，而气泡溃灭时的冲击，本身就是第二击。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "棒槌以超過一萬倍重力的加速度揮出，到達時約每秒23公尺。速度快到身後的水直接沸騰成氣泡，而氣泡潰滅時的衝擊，本身就是第二擊。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.mantis-shrimp.Fact2": {
+      "comment": "Did-you-know bullet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Augen sitzen auf Stielen und drehen sich unabhängig voneinander, und jedes einzelne kann Entfernungen einschätzen: Ein Auge ist in drei Bänder geteilt, die alle denselben Punkt anpeilen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The eyes sit on stalks and swivel separately, and each one alone can judge distance: a single eye is split into three bands that all look at the same point."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los ojos van sobre pedúnculos y giran por separado, y cada uno por sí solo calcula distancias: un único ojo está dividido en tres bandas que miran todas al mismo punto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les yeux sont portés par des pédoncules et pivotent séparément, et chacun évalue seul les distances : un même œil est divisé en trois bandes qui visent toutes le même point."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli occhi stanno su peduncoli e ruotano separatamente, e ciascuno da solo valuta le distanze: un singolo occhio è diviso in tre bande che guardano tutte lo stesso punto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "眼は柄の先にあって左右別々に動き、しかも片眼だけで距離をつかめる。一つの眼が三本の帯に分かれ、そのすべてが同じ一点を見ているためだ。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os olhos ficam em pedúnculos e giram separadamente, e cada um sozinho calcula distâncias: um único olho é dividido em três faixas que olham todas para o mesmo ponto."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "眼睛长在眼柄上，左右分别转动，而且单只眼睛就能判断距离：一只眼被分成三条带，三条带同时望向同一个点。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "眼睛長在眼柄上，左右分別轉動，而且單隻眼睛就能判斷距離：一隻眼被分成三條帶，三條帶同時望向同一個點。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.mantis-shrimp.Fact3": {
+      "comment": "Did-you-know bullet - corrects the popular claim about mantis shrimp colour vision",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr Rezeptoren bedeuten kein besseres Farbsehen. Im direkten Vergleich unterscheiden Fangschreckenkrebse ähnliche Farben schlechter als Menschen. Die zusätzlichen Kanäle wirken weniger wie ein Mittel, zwei Farben zu vergleichen, als wie eines, eine einzige sofort zu erkennen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More receptors does not mean better colour vision. Tested side by side, mantis shrimp tell similar colours apart worse than people do. The extra channels look less like a way of comparing two colours and more like a way of recognising one at a glance."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más receptores no significa mejor visión del color. Puestos a prueba uno junto a otro, los camarones mantis distinguen colores parecidos peor que las personas. Los canales de más parecen menos una forma de comparar dos colores que de reconocer uno de un vistazo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus de récepteurs ne veut pas dire meilleure vision des couleurs. Mis à l'épreuve côte à côte, les crevettes-mantes distinguent les teintes proches moins bien que nous. Ces canaux supplémentaires ressemblent moins à un moyen de comparer deux couleurs qu'à un moyen d'en reconnaître une d'un coup d'œil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più recettori non vuol dire vedere meglio i colori. Messe alla prova fianco a fianco, le canocchie distinguono i colori simili peggio di noi. I canali in più sembrano meno un modo di confrontare due colori che di riconoscerne uno a colpo d’occhio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受容体が多いほど色がよく見える、というわけではない。実際に比べてみると、シャコは近い色を見分けるのがヒトより苦手だった。余分なチャンネルは、二つの色を比べるための仕組みというより、一つの色をひと目で判別するための仕組みらしい。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais receptores não significa enxergar melhor as cores. Testados lado a lado, os camarões-mantis distinguem cores parecidas pior do que as pessoas. Os canais a mais parecem menos um jeito de comparar duas cores e mais um jeito de reconhecer uma de imediato."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受体多，并不等于色觉更好。在同一套实验里，螳螂虾分辨相近颜色的能力其实不如人。那些多出来的通道，与其说是用来比较两种颜色，不如说是用来一眼认出某一种颜色。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "受體多，並不等於色覺更好。在同一套實驗裡，螳螂蝦分辨相近顏色的能力其實不如人。那些多出來的通道，與其說是用來比較兩種顏色，不如說是用來一眼認出某一種顏色。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.mantis-shrimp.Habitat": {
+      "comment": "Detail section",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riffschutt und Sandhänge bis etwa 40 m Tiefe, in einem U-förmigen Bau, den er selbst gräbt und verteidigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reef rubble and sandy slopes down to about 40 m, in a U-shaped burrow it digs and defends."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cascajo de arrecife y taludes arenosos hasta unos 40 m, en una madriguera en forma de U que excava y defiende."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Débris coralliens et pentes sableuses jusqu'à environ 40 m, dans un terrier en U qu'elle creuse et défend."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detriti corallini e pendii sabbiosi fino a circa 40 m, in una tana a U che scava e difende."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水深40 mほどまでのサンゴ礫地や砂地。自分で掘ったU字型の巣穴を守って暮らす。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cascalho de recife e encostas arenosas até cerca de 40 m, numa toca em forma de U que ele mesmo cava e defende."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水深约40米以内的珊瑚碎石区与沙质斜坡，栖于自掘并严加守卫的U形洞穴中。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水深約40公尺以內的珊瑚碎石區與沙質斜坡，棲於自掘並嚴加守衛的U形洞穴中。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.mantis-shrimp.Lifespan": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3–6 Jahre"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3–6 years"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3–6 años"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3–6 ans"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3–6 anni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3〜6年"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3–6 anos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3–6 年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3–6 年"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.mantis-shrimp.Name": {
+      "comment": "Species common name",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pfauen-Fangschreckenkrebs"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peacock mantis shrimp"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camarón mantis pavo real"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crevette-mante paon"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canocchia pavone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モンハナシャコ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camarão-mantis-pavão"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雀尾螳螂虾"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雀尾螳螂蝦"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.mantis-shrimp.Range": {
+      "comment": "Quick fact",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indopazifik, von Ostafrika bis Guam"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indo-Pacific, from East Africa to Guam"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indopacífico, de África oriental a Guam"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indo-Pacifique, de l'Afrique de l'Est à Guam"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indo-Pacifico, dall'Africa orientale a Guam"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インド太平洋（東アフリカ〜グアム）"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indo-Pacífico, da África Oriental a Guam"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "印度洋至太平洋，东非至关岛"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "印度洋至太平洋，東非至關島"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Species.mantis-shrimp.Size": {
+      "comment": "Quick fact - body length",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis ~18 cm"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to ~18 cm"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hasta ~18 cm"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu'à ~18 cm"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fino a ~18 cm"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大約18 cm"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Até ~18 cm"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最长约18厘米"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最長約18公分"
           }
         }
       }
