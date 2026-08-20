@@ -102,10 +102,42 @@ struct EncyclopediaSpeciesDetailSnapshotTests {
         }
     }
 
+    /// One representative per theme. The first three sample the original themes;
+    /// the last two were added for Satoyama and Amazon, and they are not more of
+    /// the same.
+    ///
+    /// **They are the only samples whose art has not shipped**, which makes them
+    /// the only ones that render either placeholder branch. `SpeciesDetailContent`
+    /// falls back to `symbolPlaceholder` twice - once for the hero and once for
+    /// the real-world photograph - and goldfish, octopus and jellyfish all ship
+    /// both, so until these two existed neither fallback appeared in a single
+    /// baseline. Sixteen of thirty species render through them today: every
+    /// Satoyama creature, every Amazon one but the angelfish (whose art shipped
+    /// long before the biology correction moved it into that theme), and the
+    /// reef's two later additions.
+    ///
+    /// **The salamander also closes the stage list's long end**, which is the one
+    /// part of the screen that grows with its species. Seven rows is the longest
+    /// ladder in the app and nothing had captured it: the moray is the only
+    /// other seven-stage species and has no detail sample. The stingray's three
+    /// rows are *not* new in that sense - the octopus is already a three - but
+    /// it renders those three through the placeholder path the octopus does not,
+    /// which is the point of having it. Two different glyphs come free with the
+    /// pair (`lizard.fill`, `diamond.fill`).
+    ///
+    /// The koi was the other Satoyama candidate and lost on purpose: its stage
+    /// names are transliterated rather than translated (*Tosai* / *Nisai* /
+    /// *Sansai*, 当歳 in `ja`, 当岁 in `zh-Hans`), which the language axis would
+    /// render interestingly, but that is a copy question the content tests
+    /// already reach. The salamander covers the structural risk, which snapshots
+    /// are the only tool for. Add the koi as a sixth if the transliteration ever
+    /// needs eyes on it.
     enum SampleSpecies: String, CaseIterable, Sendable {
         case freshwaterGoldfish
         case tropicalReefOctopus
         case deepSeaJellyfish
+        case satoyamaGiantSalamander
+        case amazonRiverStingray
 
         var species: Species {
             switch self {
@@ -115,6 +147,10 @@ struct EncyclopediaSpeciesDetailSnapshotTests {
                 return BundledSpeciesRepository().species(id: "octopus")!
             case .deepSeaJellyfish:
                 return BundledSpeciesRepository().species(id: "jellyfish")!
+            case .satoyamaGiantSalamander:
+                return BundledSpeciesRepository().species(id: "giant-salamander")!
+            case .amazonRiverStingray:
+                return BundledSpeciesRepository().species(id: "river-stingray")!
             }
         }
 
