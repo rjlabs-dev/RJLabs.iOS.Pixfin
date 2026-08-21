@@ -678,9 +678,60 @@ struct PaywallFeatureTests {
             )),
         ])
     }
+
+    // MARK: - Species count
+
+    // The premium tier's feature list used to type its species count into the
+    // copy, and said 28 for two species after the reef gained a mantis shrimp
+    // and a shark. It reads the catalog now. Stubbing the repository is what
+    // proves that: a hardcoded number would ignore the override and stay at
+    // the real catalog's size.
+    @Test("the premium feature list's species count comes from the catalog, not a literal")
+    func speciesCountReadsTheCatalog() {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.speciesRepository = StubSpeciesRepository(count: 3)
+            $0.subscriptionService = UnimplementedSubscriptionService()
+        }
+        #expect(store.state.speciesCount == 3)
+    }
+
+    @Test("the shipped catalog's size is what the paywall would render")
+    func speciesCountMatchesTheBundledCatalog() {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+        }
+        #expect(store.state.speciesCount == BundledSpeciesRepository().allSpecies().count)
+        #expect(store.state.speciesCount > 0)
+    }
 }
 
 // MARK: - Stub services
+
+private struct StubSpeciesRepository: SpeciesRepository {
+
+    let count: Int
+
+    private var species: [Species] {
+        (0..<count).map {
+            Species(
+                id: "stub-\($0)",
+                theme: .freshwater,
+                scientificName: "Stubbus exampli",
+                conservationStatus: .leastConcern,
+                growthStages: [GrowthStage(id: "mature", nameKey: "GrowthStage.Mature")],
+                symbolPlaceholder: "fish.fill"
+            )
+        }
+    }
+
+    func allSpecies() -> [Species] { species }
+    func species(in theme: SpeciesTheme) -> [Species] { species.filter { $0.theme == theme } }
+    func species(id: Species.ID) -> Species? { species.first { $0.id == id } }
+}
 
 private struct StubSubscriptionService: SubscriptionService {
 

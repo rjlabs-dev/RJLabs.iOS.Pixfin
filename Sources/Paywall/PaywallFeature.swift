@@ -71,8 +71,21 @@ public struct PaywallFeature {
         /// the unlisted rjlabs.app/pixfin pages); the system back chevron clears
         /// this through the `navigationDestination(item:)` binding.
         var legalDocument: LegalDocument?
+        /// How many species the bundled catalog holds, read once at init and
+        /// interpolated into the premium tier's feature list.
+        ///
+        /// The count used to be typed into the copy, which meant every content
+        /// drop silently invalidated it: the string still said 28 two species
+        /// after the reef gained a mantis shrimp and a shark. Reading it from
+        /// the catalog is the only version that cannot go stale. Resolved in
+        /// `init` rather than on `.onLoad` so the card never renders a zero
+        /// first — `TestStore` evaluates `initialState` inside its
+        /// `withDependencies` context, so a test can still override it.
+        let speciesCount: Int
 
         public init(entryPoint: PaywallEntryPoint) {
+            @Dependency(\.speciesRepository) var speciesRepository
+            self.speciesCount = speciesRepository.allSpecies().count
             self.entryPoint = entryPoint
             self.selectedPlan = .yearly
             self.isLoading = false
@@ -515,21 +528,21 @@ struct PaywallScreenContent: View {
 
             ComparisonCard(
                 titleKey: "Paywall.Comparison.Free.Title",
-                featuresKey: "Paywall.Comparison.Free.Features",
+                features: Text("Paywall.Comparison.Free.Features", bundle: .module),
                 badgeKey: "Paywall.Comparison.Free.Badge",
                 trialKey: nil,
                 isHighlighted: false
             )
             ComparisonCard(
                 titleKey: "Paywall.Comparison.Monthly.Title",
-                featuresKey: "Paywall.Comparison.Monthly.Features",
+                features: Text("Paywall.Comparison.Monthly.Features \(store.speciesCount)", bundle: .module),
                 badgeKey: nil,
                 trialKey: nil,
                 isHighlighted: false
             )
             ComparisonCard(
                 titleKey: "Paywall.Comparison.Yearly.Title",
-                featuresKey: "Paywall.Comparison.Yearly.Features",
+                features: Text("Paywall.Comparison.Yearly.Features", bundle: .module),
                 badgeKey: "Paywall.Comparison.Yearly.Badge",
                 trialKey: "Paywall.Comparison.Yearly.TrialCallout",
                 isHighlighted: true
@@ -1081,7 +1094,9 @@ private struct PaywallMiniBars: View {
 private struct ComparisonCard: View {
 
     let titleKey: LocalizedStringKey
-    let featuresKey: LocalizedStringKey
+    /// Built by the caller rather than passed as a key, because the premium
+    /// tier interpolates the live species count into its list.
+    let features: Text
     let badgeKey: LocalizedStringKey?
     let trialKey: LocalizedStringKey?
     let isHighlighted: Bool
@@ -1106,7 +1121,7 @@ private struct ComparisonCard: View {
                     .font(.caption)
                     .foregroundStyle(.tint)
             }
-            Text(featuresKey, bundle: .module)
+            features
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
