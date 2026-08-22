@@ -79,10 +79,10 @@ struct SatoyamaCatalogTests {
         #expect(fish?.growthStages.first?.id == "mussel-embryo")
     }
 
-    /// Satoyama's art has not shipped, so `symbolPlaceholder` is the *live*
-    /// rendering path for these seven rather than a defensive fallback. The
-    /// roster's whole pitch is that they are not all fish; seven identical
-    /// `fish.fill` glyphs would contradict that on sight.
+    /// `symbolPlaceholder` remains the live rendering path for Satoyama's five
+    /// not-yet-illustrated species and a defensive fallback for the illustrated
+    /// crab and turtle. The roster's whole pitch is that they are not all fish;
+    /// identical `fish.fill` glyphs would contradict that on sight.
     @Test("non-fish Satoyama species carry a silhouette-appropriate placeholder")
     func placeholdersDistinguishTheNonFish() {
         #expect(species.species(id: "japanese-pond-turtle")?.symbolPlaceholder == "tortoise.fill")

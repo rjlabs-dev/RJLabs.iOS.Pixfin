@@ -111,10 +111,10 @@ struct EncyclopediaSpeciesDetailSnapshotTests {
     /// falls back to `symbolPlaceholder` twice - once for the hero and once for
     /// the real-world photograph - and goldfish, octopus and jellyfish all ship
     /// both, so until these two existed neither fallback appeared in a single
-    /// baseline. Sixteen of thirty species render through them today: every
-    /// Satoyama creature, every Amazon one but the angelfish (whose art shipped
-    /// long before the biology correction moved it into that theme), and the
-    /// reef's two later additions.
+    /// baseline. Fourteen of thirty species render through them today: every
+    /// Satoyama creature except the illustrated crab and pond turtle, every
+    /// Amazon one but the angelfish (whose art shipped long before the biology
+    /// correction moved it into that theme), and the reef's two later additions.
     ///
     /// **The salamander also closes the stage list's long end**, which is the one
     /// part of the screen that grows with its species. Seven rows is the longest

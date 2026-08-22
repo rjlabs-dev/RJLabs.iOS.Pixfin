@@ -511,13 +511,11 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         ),
     ]
 
-    /// The subset of `seed` whose creature sprites have actually shipped —
-    /// everything except Satoyama, whose art is still pending, so its cells
-    /// fall back to an SF Symbol placeholder. Surfaces that must show real
-    /// artwork read this instead of `seed`: the App Store screenshot deck,
-    /// and the free-cap snapshot variant that renders only the first three
-    /// records. Delete it and point those call sites back at `seed` once the
-    /// Satoyama sprites land.
+    /// The subset of `seed` whose creature sprites have actually shipped.
+    /// Surfaces that must show real artwork read this instead of `seed`: the
+    /// App Store screenshot deck, and the free-cap snapshot variant that
+    /// renders only the first three records. Delete it and point those call
+    /// sites back at `seed` once every species' sprites land.
     /// Species whose sprite folders have not shipped, so their seed records
     /// render an SF Symbol. **Remove an id the day its art lands** — that is the
     /// only maintenance this needs, and forgetting costs a marketing surface a
@@ -539,8 +537,9 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         // art long ago, so this is the first time a *finished* theme carries
         // placeholders, and it is the reef that fronts the paywall.
         "mantis-shrimp", "blacktip-reef-shark",
-        // Satoyama — six remaining after the freshwater crab art shipped.
-        "medaka", "japanese-pond-turtle", "rosy-bitterling", "koi",
+        // Satoyama — five remaining after the freshwater crab and pond turtle
+        // art shipped.
+        "medaka", "rosy-bitterling", "koi",
         "genji-firefly", "giant-salamander",
         // Amazon — all but the angelfish.
         "river-stingray", "river-dolphin", "piranha", "electric-eel",

@@ -22,13 +22,14 @@ struct CreatureSpriteResolutionTests {
     /// Bundled-species ids whose `Assets.xcassets` sprite folders have
     /// shipped under `SharedUI`. Extend as new species sprites land.
     ///
-    /// This is **all fourteen marine species plus the freshwater crab** — every
-    /// stage plus the hero card. The list previously named only three, which
+    /// This is **all fourteen marine species plus the freshwater crab and
+    /// Japanese pond turtle** — every stage plus the hero card. The list
+    /// previously named only three, which
     /// left the other eleven marine species' imageset names unguarded long
     /// after they shipped; each one here was checked to resolve every stage
     /// before being added.
     ///
-    /// **Satoyama's six remaining and Amazon's seven art-less species are
+    /// **Satoyama's five remaining and Amazon's seven art-less species are
     /// deliberately absent**: their art is still outstanding, so they render
     /// through `symbolPlaceholder` and would fail this guard by design rather
     /// than by regression. Add each one here as its folder lands — that is
@@ -43,7 +44,7 @@ struct CreatureSpriteResolutionTests {
         // Freshwater
         "goldfish", "betta", "guppy",
         // Satoyama
-        "freshwater-crab",
+        "freshwater-crab", "japanese-pond-turtle",
         // Tropical Reef
         "clownfish", "blue-tang", "seahorse", "octopus", "snowflake-moray",
         // Deep Sea

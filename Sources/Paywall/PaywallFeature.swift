@@ -622,20 +622,20 @@ struct PaywallScreenContent: View {
     /// they shrink to nothing in a square cell. They still ship in-app; this is
     /// only the paywall preview.
     ///
-    /// **Satoyama's seven and Amazon's seven art-less species are deliberately
-    /// absent until their heroes land.** `PaywallCreatureGrid` falls back to a
-    /// species' SF Symbol when its hero imageset hasn't shipped — correct
+    /// **Satoyama's five remaining and Amazon's seven art-less species are
+    /// deliberately absent until their heroes land.** `PaywallCreatureGrid`
+    /// falls back to a species' SF Symbol when its hero imageset hasn't
+    /// shipped — correct
     /// behaviour in-app, and the wrong thing on the single highest-value
     /// conversion surface in the product, where a row of grey glyphs beside
     /// finished sprites reads as an unfinished app rather than a bigger roster.
     /// The theme bands above already sell both themes on colour with no art
     /// dependency at all.
     ///
-    /// Add koi, the pond turtle and the giant salamander once their heroes
-    /// exist — the three most square-friendly Satoyama silhouettes — and the
-    /// river stingray and the poison frog from Amazon, which are the two
-    /// roundest things in that roster. The boto and the arapaima are long
-    /// fish and will shrink like the viperfish does.
+    /// The pond turtle joins as Satoyama's first showcase creature. Add koi and
+    /// the giant salamander once their heroes exist, plus the river stingray
+    /// and poison frog from Amazon. The boto and arapaima are long and will
+    /// shrink like the viperfish does.
     ///
     /// Amazon is **not** unrepresented in the meantime: the angelfish was
     /// always here and its sprites shipped long ago; the biology correction
@@ -643,9 +643,8 @@ struct PaywallScreenContent: View {
     /// showcase span four themes instead of three.
     private static let showcaseSpecies: [Species] = [
         // The prominent 2×2 Species tile (prefix 4) — highest fill + most
-        // variety, and one species from each of Deep Sea, Tropical Reef and
-        // Amazon (the angelfish):
-        "octopus", "jellyfish", "angelfish", "anglerfish",
+        // variety, and one species from each paid theme:
+        "octopus", "jellyfish", "angelfish", "japanese-pond-turtle",
         // …rounded out for the 3×3 Unlimited-gallery tile (prefix 9):
         "clownfish", "giant-squid", "gulper-eel", "snowflake-moray", "blue-tang",
     ].compactMap { speciesRepo.species(id: $0) }

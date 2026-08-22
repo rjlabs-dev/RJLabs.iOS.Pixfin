@@ -288,11 +288,11 @@ struct Carousel {
         // marketing assets, so a species still on its `symbolPlaceholder`
         // would put a grey SF Symbol in the middle of a carousel slide — the
         // in-app fallback is correct, but it is not something to publish.
-        // Satoyama's seven and Amazon's seven art-less species are the current
-        // absentees; they join the round-robin automatically as their heroes
-        // land, with no change needed here — the filter asks the resolver
-        // rather than consulting a list. (The angelfish is an Amazon species
-        // that has always been in: only its theme moved.)
+        // Satoyama's five remaining and Amazon's seven art-less species are the
+        // current absentees; they join the round-robin automatically as their
+        // heroes land, with no change needed here — the filter asks the
+        // resolver rather than consulting a list. (The angelfish is an Amazon
+        // species that has always been in: only its theme moved.)
         let remaining = catalog.allSpecies()
             .filter { $0.id != species.id && $0.uiImage(.hero) != nil }
 

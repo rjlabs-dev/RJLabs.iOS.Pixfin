@@ -639,13 +639,11 @@ extension BundledSpeciesRepository {
         // same animal in different sizes.
         //
         // `symbolPlaceholder` matters more here than anywhere else in the
-        // catalog. For the fourteen marine species it is a defensive path
-        // nothing hits, because their sprites all shipped; Satoyama's art is
-        // still outstanding, so these symbols are what actually renders in the
-        // tank, gallery and picker today. They are therefore chosen per
-        // silhouette rather than defaulted to `fish.fill` — the roster's whole
-        // pitch is that these are not all fish, and seven identical fish
-        // glyphs would flatly contradict it on first sight.
+        // catalog. The freshwater crab and pond turtle now have shipped art,
+        // but these symbols remain the live path for Satoyama's other five
+        // species. They are therefore chosen per silhouette rather than
+        // defaulted to `fish.fill` — the roster's whole pitch is that these are
+        // not all fish, and identical fish glyphs would contradict it on sight.
         //
         // On the conservation badges: each is the assessment that is honestly
         // defensible for the species as a whole, with the sharper local story
