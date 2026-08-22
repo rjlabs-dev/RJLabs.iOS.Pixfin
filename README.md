@@ -296,7 +296,7 @@ Total water effort is the per-ordinal budget regardless of species — only the 
 | **Jellyfish** | polyp | ephyra | young medusa | sub-adult medusa | medusa |
 | **Giant squid** | paralarva | juvenile | sub-adult | adult | mature |
 | **Snowflake moray** *(7-stage)* | leptocephalus | transparent | pigmented | juvenile | mature |
-| **Peacock mantis shrimp** *(6-stage)* | pseudozoea | erichthus | post-larva | juvenile | adult |
+| **Peacock mantis shrimp** *(6-stage)* | pseudozoea | erichthus | post-larva | juvenile | sub-adult → adult |
 | **Blacktip reef shark** *(4-stage)* | pup | juvenile | sub-adult | adult | — |
 | **Freshwater crab** *(3-stage)* | hatchling | juvenile | adult | — | — |
 | **Medaka** *(4-stage)* | hatchling | fry | juvenile | adult | — |
@@ -328,9 +328,9 @@ Total water effort is the per-ordinal budget regardless of species — only the 
 
 **The shark's `pup` reuses the ray's stage id but not its localization key, and that divergence is deliberate.** It is the one place in the catalog where `GrowthStage.<id>` does not name the key. Five locales have a genuinely generic word for a live-born young (en *Pup*, es *Cría*, fr *Petit*, it *Cucciolo*, pt *Filhote*) and four do not, so they name the animal instead: German *Jungrochen*, Japanese 稚エイ, Chinese 幼鳐 all say **young ray**. Pointing a shark at `GrowthStage.Pup` would therefore misname it in four of the nine catalogs while looking correct to anyone reading only English. Generalizing the ray's translations to *young animal* is worse — it degrades five correct strings to serve one species. The id stays `pup` because it is also the sprite-asset suffix and is already namespaced by the species (`blacktip-reef-shark-pup`).
 
-**The shark is a fish, and its `fish.fill` placeholder is honest rather than a compromise** — unlike the river dolphin wearing the same glyph. The mantis shrimp takes `ant.fill`, following the freshwater crab: an arthropod glyph for an arthropod, which is as close as the symbol set gets. **Neither adds a new animal class** — a stomatopod is Malacostraca like Satoyama's crab, a requiem shark is an elasmobranch like Amazon's ray — so the seven-non-fish-classes count above is unchanged. What they add is the reef's *own* first crustacean and first cartilaginous fish, on a roster that had neither.
+**The shark is a fish, and its `fish.fill` placeholder is honest rather than a compromise** — unlike the river dolphin wearing the same glyph. The mantis shrimp's fallback remains `ant.fill`, following the freshwater crab: an arthropod glyph for an arthropod, which is as close as the symbol set gets. **Neither adds a new animal class** — a stomatopod is Malacostraca like Satoyama's crab, a requiem shark is an elasmobranch like Amazon's ray — so the seven-non-fish-classes count above is unchanged. What they add is the reef's *own* first crustacean and first cartilaginous fish, on a roster that had neither.
 
-**Neither ships art.** They are the first placeholders to appear inside a theme that was otherwise finished, and the reef is the theme that fronts the paywall — see Stack §5.3.1.
+**The mantis shrimp now ships complete per-stage art; the shark remains a placeholder.** All six mantis-shrimp growth stages resolve to dedicated `SharedUI` sprites. The blacktip reef shark still falls back to `fish.fill` until its art arrives. The reef is the theme that fronts the paywall — see Stack §5.3.1.
 
 **Satoyama roster — per-species biology.** Every ladder below is the species's real lifecycle, checked to the same standard as the original fourteen. Seven distinct silhouettes (radial crab · slim minnow · domed turtle · rounded oval · torpedo · glowing larva → winged insect · four-legged amphibian), and exactly **one brown species** — the salamander — so the roster never reads as a row of the same animal.
 
