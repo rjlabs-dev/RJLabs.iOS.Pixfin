@@ -29,7 +29,7 @@ struct CreatureSpriteResolutionTests {
     /// after they shipped; each one here was checked to resolve every stage
     /// before being added.
     ///
-    /// **Satoyama's three remaining and Amazon's seven art-less species are
+    /// **Satoyama's three remaining and Amazon's six art-less species are
     /// deliberately absent**: their art is still outstanding, so they render
     /// through `symbolPlaceholder` and would fail this guard by design rather
     /// than by regression. Add each one here as its folder lands — that is
@@ -51,7 +51,7 @@ struct CreatureSpriteResolutionTests {
         // Deep Sea
         "anglerfish", "viperfish", "gulper-eel", "jellyfish", "giant-squid",
         // Amazon
-        "angelfish",
+        "angelfish", "river-dolphin",
     ]
 
     @Test("every shipped bundled species resolves a sprite for every growth stage")
