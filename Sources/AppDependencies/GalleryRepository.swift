@@ -59,14 +59,14 @@ extension DependencyValues {
 /// ("[species] · [N] days") and the newest-first sort deterministic across
 /// runs.
 ///
-/// **Fourteen of the twenty-eight cells render an SF Symbol rather than a
-/// sprite** — all of Satoyama and all of Amazon bar the angelfish, whose art
-/// shipped long before the biology correction moved it into that theme. Two
-/// art-less themes back to back means the dev gallery now opens on a wall of
-/// placeholders, which is unlovely and is also the honest state of the app;
-/// it is exactly wrong on a marketing surface, though. `illustratedSeed` is
-/// the subset that does have artwork; use it wherever real sprites are
-/// required.
+/// **Thirteen of the twenty-eight cells render an SF Symbol rather than a
+/// sprite** — six Satoyama species and all of Amazon bar the angelfish, whose
+/// art shipped long before the biology correction moved it into that theme.
+/// Two mostly art-less themes back to back means the dev gallery now opens on
+/// a wall of placeholders, which is unlovely and is also the honest state of
+/// the app; it is exactly wrong on a marketing surface, though.
+/// `illustratedSeed` is the subset that does have artwork; use it wherever
+/// real sprites are required.
 public final class MockGalleryRepository: GalleryRepository, Sendable {
 
     /// Anchor: 2026-05-01 00:00 UTC. All seed records' `completedAt` /
@@ -539,9 +539,9 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         // art long ago, so this is the first time a *finished* theme carries
         // placeholders, and it is the reef that fronts the paywall.
         "mantis-shrimp", "blacktip-reef-shark",
-        // Satoyama — all seven.
-        "freshwater-crab", "medaka", "japanese-pond-turtle", "rosy-bitterling",
-        "koi", "genji-firefly", "giant-salamander",
+        // Satoyama — six remaining after the freshwater crab art shipped.
+        "medaka", "japanese-pond-turtle", "rosy-bitterling", "koi",
+        "genji-firefly", "giant-salamander",
         // Amazon — all but the angelfish.
         "river-stingray", "river-dolphin", "piranha", "electric-eel",
         "silver-arowana", "arapaima", "poison-frog",

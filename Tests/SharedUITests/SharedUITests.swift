@@ -36,6 +36,18 @@ struct CreatureSpriteAtlasTests {
             ],
             symbolPlaceholder: "fish.fill"
         ),
+        Species(
+            id: "freshwater-crab",
+            theme: .satoyama,
+            scientificName: "Geothelphusa dehaani",
+            conservationStatus: .leastConcern,
+            growthStages: [
+                GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
+                GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
+                GrowthStage(id: "adult",     nameKey: "GrowthStage.Adult"),
+            ],
+            symbolPlaceholder: "ant.fill"
+        ),
         // Semelparous — terminal stage is `adult`, NOT `mature`. The
         // imageset must be `octopus-adult`, which is what the rename fixed.
         Species(

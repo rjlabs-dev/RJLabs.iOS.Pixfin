@@ -303,13 +303,12 @@ public enum AppLaunch {
             setSound(true)
         }
 
-        // 05_Gallery — lifetime-stats header atop the 14-creature roster. Seeded explicitly rather
+        // 05_Gallery — lifetime-stats header atop the 15-creature roster. Seeded explicitly rather
         // than left to `seedGalleryIfEmpty` (which runs after this and skips a non-empty slice):
         // the dev seed now leads with two art-less themes back to back, Amazon then Satoyama, and
         // a store screenshot of fourteen SF Symbol placeholders is not a screenshot. Swap back to
-        // the full seed once that art lands. (`illustratedSeed` is still exactly 14 records —
-        // Amazon added seven species and seven placeholders, so the illustrated subset is
-        // unchanged apart from the angelfish's tint, which followed it into its new theme.)
+        // the full seed once that art lands. (`illustratedSeed` is now exactly 15 records after
+        // the freshwater crab art landed; the angelfish's tint still follows its Amazon theme.)
         if UITestLaunchArgument.screenshotGallery.isEnabled {
             Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords)
                 .withLock { $0 = MockGalleryRepository.illustratedSeed }
