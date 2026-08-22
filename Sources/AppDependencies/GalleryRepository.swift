@@ -537,9 +537,9 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         // art long ago, so this is the first time a *finished* theme carries
         // placeholders, and it is the reef that fronts the paywall.
         "mantis-shrimp", "blacktip-reef-shark",
-        // Satoyama — four remaining after the freshwater crab, pond turtle,
-        // and Genji firefly art shipped.
-        "medaka", "rosy-bitterling", "koi", "giant-salamander",
+        // Satoyama — three remaining after the freshwater crab, pond turtle,
+        // Genji firefly, and giant salamander art shipped.
+        "medaka", "rosy-bitterling", "koi",
         // Amazon — all but the angelfish.
         "river-stingray", "river-dolphin", "piranha", "electric-eel",
         "silver-arowana", "arapaima", "poison-frog",
