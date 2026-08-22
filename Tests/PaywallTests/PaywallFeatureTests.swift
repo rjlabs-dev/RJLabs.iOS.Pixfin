@@ -707,6 +707,23 @@ struct PaywallFeatureTests {
         #expect(store.state.speciesCount == BundledSpeciesRepository().allSpecies().count)
         #expect(store.state.speciesCount > 0)
     }
+
+    // The theme counts derive from SpeciesTheme rather than from a catalog, so
+    // there is nothing to stub — what these pin is that they track allCases,
+    // which is what a sixth theme would move.
+    @Test("premium theme and encyclopedia counts track SpeciesTheme, not a literal")
+    func themeCountsTrackTheEnum() {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+        }
+        #expect(store.state.encyclopediaCount == SpeciesTheme.allCases.count)
+        #expect(store.state.premiumThemeCount == SpeciesTheme.allCases.filter(\.isPremium).count)
+        // Exactly one free theme, so the paid count is always one short of the total.
+        #expect(store.state.premiumThemeCount == store.state.encyclopediaCount - 1)
+        #expect(store.state.premiumThemeCount > 0)
+    }
 }
 
 // MARK: - Stub services

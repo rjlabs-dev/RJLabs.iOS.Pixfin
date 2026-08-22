@@ -601,62 +601,62 @@
         }
       }
     },
-    "Paywall.Comparison.Monthly.Features %lld": {
-      "comment": "Premium tier's feature list. %lld is the bundled species catalog's size, interpolated so the number can never drift from the catalog the way a typed one did. It is a build-time count that only grows, so `one` is unreachable and no plural variation is needed.",
+    "Paywall.Comparison.Monthly.Features %lld %lld %lld": {
+      "comment": "Premium tier's feature list. %1$lld is the bundled species catalog's size, %2$lld the number of premium themes and %3$lld the number of encyclopedias, all interpolated so no count can drift from its source the way typed ones did. All three are build-time values that only grow, so `one` is unreachable and no plural variation is needed. The theme NAMES in the same sentence are still hand-written — a new theme makes the count and the list visibly disagree, which is the point: a stale list you can see beats a stale number you cannot.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alles aus „Gratis“ · Alle %lld Arten – Oktopus, Qualle, Flussdelfin & mehr · Alle 4 Premium-Themen – Tropisches Riff, Tiefsee, Satoyama, Amazonas · Premium-Reisen · Unbegrenzte Sammlung · Alle 5 Lexika · Erweiterte Statistiken & Rekorde"
+            "value": "Alles aus „Gratis“ · Alle %1$lld Arten – Oktopus, Qualle, Flussdelfin & mehr · Alle %2$lld Premium-Themen – Tropisches Riff, Tiefsee, Satoyama, Amazonas · Premium-Reisen · Unbegrenzte Sammlung · Alle %3$lld Lexika · Erweiterte Statistiken & Rekorde"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everything in Free · All %lld species — octopus, jellyfish, river dolphin & more · All 4 premium themes — Tropical Reef, Deep Sea, Satoyama, Amazon · Premium journeys · Unlimited roster · All 5 encyclopedias · Advanced stats & records"
+            "value": "Everything in Free · All %1$lld species — octopus, jellyfish, river dolphin & more · All %2$lld premium themes — Tropical Reef, Deep Sea, Satoyama, Amazon · Premium journeys · Unlimited roster · All %3$lld encyclopedias · Advanced stats & records"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todo lo del plan Gratis · Las %lld especies: pulpo, medusa, delfín rosado y más · Los 4 temas premium: Arrecife tropical, Abismo, Satoyama y Amazonas · Escenas premium · Colección ilimitada · Las 5 enciclopedias · Estadísticas y récords avanzados"
+            "value": "Todo lo del plan Gratis · Las %1$lld especies: pulpo, medusa, delfín rosado y más · Los %2$lld temas premium: Arrecife tropical, Abismo, Satoyama y Amazonas · Escenas premium · Colección ilimitada · Las %3$lld enciclopedias · Estadísticas y récords avanzados"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tout le contenu Gratuit · Les %lld espèces — poulpe, méduse, dauphin rose et plus · Les 4 thèmes premium — Récif tropical, Abysses, Satoyama, Amazonie · Scènes premium · Collection illimitée · Les 5 encyclopédies · Statistiques et records avancés"
+            "value": "Tout le contenu Gratuit · Les %1$lld espèces — poulpe, méduse, dauphin rose et plus · Les %2$lld thèmes premium — Récif tropical, Abysses, Satoyama, Amazonie · Scènes premium · Collection illimitée · Les %3$lld encyclopédies · Statistiques et records avancés"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutto il piano Gratis · Tutte e %lld le specie: polpo, medusa, delfino rosa e altre · Tutti e 4 i temi premium: Barriera corallina, Abissi, Satoyama, Amazzonia · Scene premium · Collezione illimitata · Tutte e 5 le enciclopedie · Statistiche avanzate e record"
+            "value": "Tutto il piano Gratis · Tutte e %1$lld le specie: polpo, medusa, delfino rosa e altre · Tutti e %2$lld i temi premium: Barriera corallina, Abissi, Satoyama, Amazzonia · Scene premium · Collezione illimitata · Tutte e %3$lld le enciclopedie · Statistiche avanzate e record"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "無料プランのすべて・全%lld種類（タコ、クラゲ、アマゾンカワイルカほか）・プレミアムテーマ4種すべて（サンゴ礁、深海、里山、アマゾン川）・プレミアムシーン・コレクション無制限・図鑑5種すべて・詳しい統計と記録"
+            "value": "無料プランのすべて・全%1$lld種類（タコ、クラゲ、アマゾンカワイルカほか）・プレミアムテーマ%2$lld種すべて（サンゴ礁、深海、里山、アマゾン川）・プレミアムシーン・コレクション無制限・図鑑%3$lld種すべて・詳しい統計と記録"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tudo do plano Grátis · Todas as %lld espécies — polvo, água-viva, boto e mais · Os 4 temas premium — Recife Tropical, Mar Profundo, Satoyama e Amazônia · Cenários premium · Coleção ilimitada · As 5 enciclopédias · Estatísticas e recordes avançados"
+            "value": "Tudo do plano Grátis · Todas as %1$lld espécies — polvo, água-viva, boto e mais · Os %2$lld temas premium — Recife Tropical, Mar Profundo, Satoyama e Amazônia · Cenários premium · Coleção ilimitada · As %3$lld enciclopédias · Estatísticas e recordes avançados"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "包含免费版全部内容 · 全部 %lld 个物种——章鱼、水母、亚马逊河豚等 · 全部 4 个高级主题——热带珊瑚礁、深海、里山、亚马逊河 · 高级场景 · 无限图鉴 · 全部 5 部百科 · 高级统计与纪录"
+            "value": "包含免费版全部内容 · 全部 %1$lld 个物种——章鱼、水母、亚马逊河豚等 · 全部 %2$lld 个高级主题——热带珊瑚礁、深海、里山、亚马逊河 · 高级场景 · 无限图鉴 · 全部 %3$lld 部百科 · 高级统计与纪录"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "包含免費版全部內容 · 全部 %lld 個物種——章魚、水母、亞馬遜河豚等 · 全部 4 個進階主題——熱帶珊瑚礁、深海、里山、亞馬遜河 · 進階場景 · 無限圖鑑 · 全部 5 部百科 · 進階統計與紀錄"
+            "value": "包含免費版全部內容 · 全部 %1$lld 個物種——章魚、水母、亞馬遜河豚等 · 全部 %2$lld 個進階主題——熱帶珊瑚礁、深海、里山、亞馬遜河 · 進階場景 · 無限圖鑑 · 全部 %3$lld 部百科 · 進階統計與紀錄"
           }
         }
       }

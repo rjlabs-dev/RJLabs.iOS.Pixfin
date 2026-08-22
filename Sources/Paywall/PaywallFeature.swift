@@ -83,6 +83,14 @@ public struct PaywallFeature {
         /// `withDependencies` context, so a test can still override it.
         let speciesCount: Int
 
+        /// How many themes the paid tier unlocks, and how many encyclopedias
+        /// exist in total. Derived rather than stored: `SpeciesTheme` is a
+        /// `CaseIterable` enum, so unlike `speciesCount` there is no catalog to
+        /// read and nothing to override. They are on `State` anyway so the
+        /// feature list reads all three counts the same way.
+        var premiumThemeCount: Int { SpeciesTheme.allCases.filter(\.isPremium).count }
+        var encyclopediaCount: Int { SpeciesTheme.allCases.count }
+
         public init(entryPoint: PaywallEntryPoint) {
             @Dependency(\.speciesRepository) var speciesRepository
             self.speciesCount = speciesRepository.allSpecies().count
@@ -535,7 +543,10 @@ struct PaywallScreenContent: View {
             )
             ComparisonCard(
                 titleKey: "Paywall.Comparison.Monthly.Title",
-                features: Text("Paywall.Comparison.Monthly.Features \(store.speciesCount)", bundle: .module),
+                features: Text(
+                    "Paywall.Comparison.Monthly.Features \(store.speciesCount) \(store.premiumThemeCount) \(store.encyclopediaCount)",
+                    bundle: .module
+                ),
                 badgeKey: nil,
                 trialKey: nil,
                 isHighlighted: false
@@ -577,19 +588,16 @@ struct PaywallScreenContent: View {
             .init(id: "species",
                   content: .creatures(Array(creatures.prefix(4)), columns: 2),
                   titleKey: "Paywall.Gallery.Species"),
-            // All four premium themes, one band each — and the two green ones
+            // Every premium theme, one band each — and the two green ones
             // are doing the real work. Two blue bands read as one product with
             // a brightness slider; Satoyama's moss and Amazon's jungle green
             // are what say the paid tier is somewhere else entirely rather than
             // deeper. They are 47° apart at Stop2, which is the whole reason
             // this tile can carry two greens without them reading as one.
             .init(id: "themes",
-                  content: .gradientBands([
-                      SpeciesTheme.tropicalReef.galleryGradientColors,
-                      SpeciesTheme.deepSea.galleryGradientColors,
-                      SpeciesTheme.satoyama.galleryGradientColors,
-                      SpeciesTheme.amazon.galleryGradientColors,
-                  ]),
+                  content: .gradientBands(
+                      SpeciesTheme.allCases.filter(\.isPremium).map(\.galleryGradientColors)
+                  ),
                   titleKey: "Paywall.Gallery.Themes"),
             .init(id: "journeys",
                   content: .journeyScene(
