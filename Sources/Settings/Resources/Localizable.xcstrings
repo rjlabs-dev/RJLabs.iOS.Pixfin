@@ -723,7 +723,7 @@
       }
     },
     "Settings.Permissions.HealthKit.Connected" : {
-      "comment" : "Apple Health row — single status shown when both steps read and water write are allowed",
+      "comment" : "Apple Health row - single status shown when both steps read and water write are allowed",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -783,7 +783,7 @@
       }
     },
     "Settings.Permissions.HealthKit.Guidance" : {
-      "comment" : "Footnote under the Apple Health row when access isn't fully granted — explains the Health app path to enable it",
+      "comment" : "Footnote under the Apple Health row when access isn't fully granted - explains the Health app path to enable it",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -843,7 +843,7 @@
       }
     },
     "Settings.Permissions.HealthKit.NotConnected" : {
-      "comment" : "Apple Health row — single status shown when neither steps read nor water write is allowed",
+      "comment" : "Apple Health row - single status shown when neither steps read nor water write is allowed",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1143,7 +1143,7 @@
       }
     },
     "Settings.Permissions.Steps.Allowed" : {
-      "comment" : "Apple Health row — steps read permission is granted",
+      "comment" : "Apple Health row - steps read permission is granted",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1203,7 +1203,7 @@
       }
     },
     "Settings.Permissions.Steps.NotAllowed" : {
-      "comment" : "Apple Health row — steps read permission is not granted",
+      "comment" : "Apple Health row - steps read permission is not granted",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1263,7 +1263,7 @@
       }
     },
     "Settings.Permissions.Water.Allowed" : {
-      "comment" : "Apple Health row — water write permission is granted",
+      "comment" : "Apple Health row - water write permission is granted",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1323,7 +1323,7 @@
       }
     },
     "Settings.Permissions.Water.NotAllowed" : {
-      "comment" : "Apple Health row — water write permission is not granted",
+      "comment" : "Apple Health row - water write permission is not granted",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2103,7 +2103,7 @@
       }
     },
     "Settings.Subscription.Status.Checking" : {
-      "comment" : "Trailing label on the subscription row before the launch reconcile confirms the entitlement — covers StoreKit's sync lag on a fresh install so a lifetime owner is never briefly labelled Free",
+      "comment" : "Trailing label on the subscription row before the launch reconcile confirms the entitlement - covers StoreKit's sync lag on a fresh install so a lifetime owner is never briefly labelled Free",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

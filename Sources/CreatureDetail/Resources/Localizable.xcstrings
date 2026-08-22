@@ -2,7 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "CreatureDetail.NamePlaceholder" : {
-      "comment" : "Placeholder shown inside the rename TextField when the user clears their creature's name — falls back to the species id (lowercase, e.g. \"goldfish\") so the field never reads as empty",
+      "comment" : "Placeholder shown inside the rename TextField when the user clears their creature's name - falls back to the species id (lowercase, e.g. \"goldfish\") so the field never reads as empty",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

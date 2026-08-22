@@ -2,7 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "Onboarding.Common.Continue" : {
-      "comment" : "Forward CTA on a permission screen whose access is already granted (replayed tour) — advances to the next screen",
+      "comment" : "Forward CTA on a permission screen whose access is already granted (replayed tour) - advances to the next screen",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -62,7 +62,7 @@
       }
     },
     "Onboarding.Common.Done" : {
-      "comment" : "Forward CTA on the final (notifications) permission screen whose access is already granted — completes the tour",
+      "comment" : "Forward CTA on the final (notifications) permission screen whose access is already granted - completes the tour",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -182,7 +182,7 @@
       }
     },
     "Onboarding.Common.NotNow" : {
-      "comment" : "Secondary CTA on permission screens — advances without invoking the system sheet",
+      "comment" : "Secondary CTA on permission screens - advances without invoking the system sheet",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -242,7 +242,7 @@
       }
     },
     "Onboarding.Concept.Subtitle" : {
-      "comment" : "Onboarding screen 1 — subhead",
+      "comment" : "Onboarding screen 1 - subhead",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -254,7 +254,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drink water and it grows up; walk and it explores. A real marine creature — fish, octopus, jellyfish, or seahorse — that thrives when you take care of yourself."
+            "value" : "Drink water and it grows up; walk and it explores. A real marine creature - fish, octopus, jellyfish, or seahorse - that thrives when you take care of yourself."
           }
         },
         "es" : {
@@ -266,7 +266,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buvez de l’eau et elle grandit ; marchez et elle explore. Une véritable créature marine — poisson, poulpe, méduse ou hippocampe — qui s’épanouit quand vous prenez soin de vous."
+            "value" : "Buvez de l’eau et elle grandit ; marchez et elle explore. Une véritable créature marine - poisson, poulpe, méduse ou hippocampe - qui s’épanouit quand vous prenez soin de vous."
           }
         },
         "it" : {
@@ -284,7 +284,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma criatura marinha de verdade — peixe, polvo, água-viva ou cavalo-marinho — que cresce quando você bebe água e explora quando você caminha. Ela prospera quando você se cuida."
+            "value" : "Uma criatura marinha de verdade - peixe, polvo, água-viva ou cavalo-marinho - que cresce quando você bebe água e explora quando você caminha. Ela prospera quando você se cuida."
           }
         },
         "zh-Hans" : {
@@ -302,7 +302,7 @@
       }
     },
     "Onboarding.Concept.Title" : {
-      "comment" : "Onboarding screen 1 — headline",
+      "comment" : "Onboarding screen 1 - headline",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -362,7 +362,7 @@
       }
     },
     "Onboarding.Depth.Subtitle" : {
-      "comment" : "Onboarding screen 3 — subhead",
+      "comment" : "Onboarding screen 3 - subhead",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -422,7 +422,7 @@
       }
     },
     "Onboarding.Depth.Title" : {
-      "comment" : "Onboarding screen 3 — headline",
+      "comment" : "Onboarding screen 3 - headline",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -782,7 +782,7 @@
       }
     },
     "Onboarding.HealthKit.Disabled" : {
-      "comment" : "Explanation shown on the HealthKit screen when access was already decided and the system sheet won't reappear — the user must enable it in the Health app",
+      "comment" : "Explanation shown on the HealthKit screen when access was already decided and the system sheet won't reappear - the user must enable it in the Health app",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -842,7 +842,7 @@
       }
     },
     "Onboarding.HealthKit.OpenHealth" : {
-      "comment" : "CTA on the HealthKit screen shown when access was denied — opens the Health app so the user can re-enable Pixfin's access",
+      "comment" : "CTA on the HealthKit screen shown when access was denied - opens the Health app so the user can re-enable Pixfin's access",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -902,7 +902,7 @@
       }
     },
     "Onboarding.HealthKit.Subtitle" : {
-      "comment" : "Onboarding screen 4 — subhead. Mentions the canonical 250 mL sample size so users see in Apple Health what each Pixfin water log writes (volume isn't tracked in-app, but HealthKit's `dietaryWater` API requires a quantity).",
+      "comment" : "Onboarding screen 4 - subhead. Mentions the canonical 250 mL sample size so users see in Apple Health what each Pixfin water log writes (volume isn't tracked in-app, but HealthKit's `dietaryWater` API requires a quantity).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -962,7 +962,7 @@
       }
     },
     "Onboarding.HealthKit.Title" : {
-      "comment" : "Onboarding screen 4 — headline",
+      "comment" : "Onboarding screen 4 - headline",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1022,7 +1022,7 @@
       }
     },
     "Onboarding.Notifications.Allow" : {
-      "comment" : "Primary CTA on the notifications screen — requests notification permission",
+      "comment" : "Primary CTA on the notifications screen - requests notification permission",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1082,7 +1082,7 @@
       }
     },
     "Onboarding.Notifications.Disabled" : {
-      "comment" : "Explanation shown on the notifications screen when notifications were previously denied — the system won't re-prompt, so the user must enable them in iOS Settings",
+      "comment" : "Explanation shown on the notifications screen when notifications were previously denied - the system won't re-prompt, so the user must enable them in iOS Settings",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1202,7 +1202,7 @@
       }
     },
     "Onboarding.Notifications.OpenSettings" : {
-      "comment" : "CTA on the notifications screen shown when notifications were denied — opens iOS Settings so the user can re-enable them",
+      "comment" : "CTA on the notifications screen shown when notifications were denied - opens iOS Settings so the user can re-enable them",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1262,7 +1262,7 @@
       }
     },
     "Onboarding.Notifications.Subtitle" : {
-      "comment" : "Onboarding screen 5 — subhead",
+      "comment" : "Onboarding screen 5 - subhead",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1322,7 +1322,7 @@
       }
     },
     "Onboarding.Notifications.Title" : {
-      "comment" : "Onboarding screen 5 — headline",
+      "comment" : "Onboarding screen 5 - headline",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1382,7 +1382,7 @@
       }
     },
     "Onboarding.Surface.Subtitle" : {
-      "comment" : "Onboarding screen 2 — subhead",
+      "comment" : "Onboarding screen 2 - subhead",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1442,7 +1442,7 @@
       }
     },
     "Onboarding.Surface.Title" : {
-      "comment" : "Onboarding screen 2 — headline",
+      "comment" : "Onboarding screen 2 - headline",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

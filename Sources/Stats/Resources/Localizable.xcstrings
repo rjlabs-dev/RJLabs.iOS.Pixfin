@@ -903,7 +903,7 @@
       }
     },
     "Stats.PersonalBests.BestDay" : {
-      "comment" : "Row label in the Personal bests card — the single best day for a metric",
+      "comment" : "Row label in the Personal bests card - the single best day for a metric",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -963,7 +963,7 @@
       }
     },
     "Stats.PersonalBests.BestMonth" : {
-      "comment" : "Row label in the Personal bests card — the single best calendar month for a metric",
+      "comment" : "Row label in the Personal bests card - the single best calendar month for a metric",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1023,7 +1023,7 @@
       }
     },
     "Stats.PersonalBests.BestWeek" : {
-      "comment" : "Row label in the Personal bests card — the best rolling 7-day total for a metric",
+      "comment" : "Row label in the Personal bests card - the best rolling 7-day total for a metric",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1293,7 +1293,7 @@
       }
     },
     "Stats.PersonalBests.Streak" : {
-      "comment" : "Row label in the Personal bests card — the longest-streak record",
+      "comment" : "Row label in the Personal bests card - the longest-streak record",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1773,7 +1773,7 @@
       }
     },
     "Stats.StepsWater.ActiveDays" : {
-      "comment" : "Steps & water card — label for the group of days the user hit the step goal",
+      "comment" : "Steps & water card - label for the group of days the user hit the step goal",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1833,7 +1833,7 @@
       }
     },
     "Stats.StepsWater.ActiveDays.Detail" : {
-      "comment" : "Steps & water card — the step range that defines an active day",
+      "comment" : "Steps & water card - the step range that defines an active day",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1905,7 +1905,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not enough data yet — keep walking and logging to see how they connect."
+            "value" : "Not enough data yet - keep walking and logging to see how they connect."
           }
         },
         "es" : {
@@ -1917,7 +1917,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas encore assez de données — continuez à marcher et à enregistrer pour voir le lien."
+            "value" : "Pas encore assez de données - continuez à marcher et à enregistrer pour voir le lien."
           }
         },
         "it" : {
@@ -1935,7 +1935,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ainda não há dados suficientes — continue caminhando e registrando para ver a relação entre os dois."
+            "value" : "Ainda não há dados suficientes - continue caminhando e registrando para ver a relação entre os dois."
           }
         },
         "zh-Hans" : {
@@ -1953,7 +1953,7 @@
       }
     },
     "Stats.StepsWater.LogsCaption" : {
-      "comment" : "Steps & water card — caption clarifying that the two figures are average daily water logs",
+      "comment" : "Steps & water card - caption clarifying that the two figures are average daily water logs",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2013,7 +2013,7 @@
       }
     },
     "Stats.StepsWater.QuietDays" : {
-      "comment" : "Steps & water card — label for the group of days the user didn't hit the step goal",
+      "comment" : "Steps & water card - label for the group of days the user didn't hit the step goal",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2073,7 +2073,7 @@
       }
     },
     "Stats.StepsWater.QuietDays.Detail" : {
-      "comment" : "Steps & water card — the step range that defines a quieter day",
+      "comment" : "Steps & water card - the step range that defines a quieter day",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2193,7 +2193,7 @@
       }
     },
     "Stats.StepsWater.Verdict.Less" : {
-      "comment" : "Steps & water verdict line — water intake is higher on lower-activity days",
+      "comment" : "Steps & water verdict line - water intake is higher on lower-activity days",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2253,7 +2253,7 @@
       }
     },
     "Stats.StepsWater.Verdict.More" : {
-      "comment" : "Steps & water verdict line — water intake is higher on higher-activity days",
+      "comment" : "Steps & water verdict line - water intake is higher on higher-activity days",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2313,7 +2313,7 @@
       }
     },
     "Stats.StepsWater.Verdict.Steady" : {
-      "comment" : "Steps & water verdict line — water intake is roughly the same regardless of activity",
+      "comment" : "Steps & water verdict line - water intake is roughly the same regardless of activity",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2433,7 +2433,7 @@
       }
     },
     "Stats.TankRecords.Biggest" : {
-      "comment" : "Row label in the Tank records card — the single tank with the most steps accumulated",
+      "comment" : "Row label in the Tank records card - the single tank with the most steps accumulated",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2493,7 +2493,7 @@
       }
     },
     "Stats.TankRecords.CreatureCount %lld" : {
-      "comment" : "The value on the 'Most in a month' record — how many creatures were raised that month",
+      "comment" : "The value on the 'Most in a month' record - how many creatures were raised that month",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2703,7 +2703,7 @@
       }
     },
     "Stats.TankRecords.Fastest" : {
-      "comment" : "Row label in the Tank records card — the tank completed in the fewest days",
+      "comment" : "Row label in the Tank records card - the tank completed in the fewest days",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2763,7 +2763,7 @@
       }
     },
     "Stats.TankRecords.MostInMonth" : {
-      "comment" : "Row label in the Tank records card — the calendar month with the most creatures raised",
+      "comment" : "Row label in the Tank records card - the calendar month with the most creatures raised",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2883,7 +2883,7 @@
       }
     },
     "Stats.TankRecords.TankCount %lld" : {
-      "comment" : "The context line on the 'Most-raised' record — how many tanks of that species (e.g. \"3 tanks\")",
+      "comment" : "The context line on the 'Most-raised' record - how many tanks of that species (e.g. \"3 tanks\")",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -3093,7 +3093,7 @@
       }
     },
     "Stats.TankRecords.TopSpecies" : {
-      "comment" : "Row label in the Tank records card — the species raised most often",
+      "comment" : "Row label in the Tank records card - the species raised most often",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

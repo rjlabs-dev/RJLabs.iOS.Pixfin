@@ -2042,7 +2042,7 @@
       }
     },
     "JourneyPicker.CTA.Continue": {
-      "comment": "Primary CTA on the journey step — commits the selected journey",
+      "comment": "Primary CTA on the journey step - commits the selected journey",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2282,7 +2282,7 @@
       }
     },
     "ThemePicker.CTA.Confirm": {
-      "comment": "Final CTA on the naming step — emits .delegate(.confirmed(...))",
+      "comment": "Final CTA on the naming step - emits .delegate(.confirmed(...))",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2342,7 +2342,7 @@
       }
     },
     "ThemePicker.CTA.Continue": {
-      "comment": "Primary CTA on the theme step — commits the selected theme",
+      "comment": "Primary CTA on the theme step - commits the selected theme",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2402,7 +2402,7 @@
       }
     },
     "ThemePicker.CTA.SpeciesContinue": {
-      "comment": "CTA on the species step — advances to the naming step in the new-tank flow",
+      "comment": "CTA on the species step - advances to the naming step in the new-tank flow",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2954,7 +2954,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flooded forest and blackwater — piranha, river dolphin, arapaima and more"
+            "value": "Flooded forest and blackwater - piranha, river dolphin, arapaima and more"
           }
         },
         "es": {
@@ -2966,7 +2966,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Forêt inondée et eaux noires — piranha, dauphin rose, arapaïma et plus"
+            "value": "Forêt inondée et eaux noires - piranha, dauphin rose, arapaïma et plus"
           }
         },
         "it": {
@@ -2984,7 +2984,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Igapó e águas pretas — piranha, boto, pirarucu e mais"
+            "value": "Igapó e águas pretas - piranha, boto, pirarucu e mais"
           }
         },
         "zh-Hans": {
@@ -3074,7 +3074,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bioluminescent oddities — anglerfish, jellyfish, giant squid and more"
+            "value": "Bioluminescent oddities - anglerfish, jellyfish, giant squid and more"
           }
         },
         "es": {
@@ -3086,7 +3086,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Curiosités bioluminescentes — baudroie, méduse, calmar géant et plus"
+            "value": "Curiosités bioluminescentes - baudroie, méduse, calmar géant et plus"
           }
         },
         "it": {
@@ -3104,7 +3104,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Raridades bioluminescentes — peixe-pescador, água-viva, lula-gigante e mais"
+            "value": "Raridades bioluminescentes - peixe-pescador, água-viva, lula-gigante e mais"
           }
         },
         "zh-Hans": {
@@ -3194,7 +3194,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calm river fish — goldfish, betta, guppy"
+            "value": "Calm river fish - goldfish, betta, guppy"
           }
         },
         "es": {
@@ -3206,7 +3206,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poissons de rivière paisibles — poisson rouge, betta, guppy"
+            "value": "Poissons de rivière paisibles - poisson rouge, betta, guppy"
           }
         },
         "it": {
@@ -3224,7 +3224,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Peixes de rio tranquilos — peixe-dourado, betta, guppy"
+            "value": "Peixes de rio tranquilos - peixe-dourado, betta, guppy"
           }
         },
         "zh-Hans": {
@@ -3314,7 +3314,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Japanese countryside waters — koi, firefly, giant salamander and more"
+            "value": "Japanese countryside waters - koi, firefly, giant salamander and more"
           }
         },
         "es": {
@@ -3326,7 +3326,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les eaux de la campagne japonaise — koï, luciole, salamandre géante et plus"
+            "value": "Les eaux de la campagne japonaise - koï, luciole, salamandre géante et plus"
           }
         },
         "it": {
@@ -3344,7 +3344,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Águas do campo japonês — carpa koi, vaga-lume, salamandra-gigante e mais"
+            "value": "Águas do campo japonês - carpa koi, vaga-lume, salamandra-gigante e mais"
           }
         },
         "zh-Hans": {
@@ -3434,7 +3434,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vivid reef life — clownfish, octopus, seahorse and more"
+            "value": "Vivid reef life - clownfish, octopus, seahorse and more"
           }
         },
         "es": {
@@ -3446,7 +3446,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vie récifale éclatante — poisson-clown, poulpe, hippocampe et plus"
+            "value": "Vie récifale éclatante - poisson-clown, poulpe, hippocampe et plus"
           }
         },
         "it": {
@@ -3464,7 +3464,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vida vibrante do recife — peixe-palhaço, polvo, cavalo-marinho e mais"
+            "value": "Vida vibrante do recife - peixe-palhaço, polvo, cavalo-marinho e mais"
           }
         },
         "zh-Hans": {

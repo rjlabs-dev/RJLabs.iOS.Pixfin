@@ -182,7 +182,7 @@
       }
     },
     "Tank.Completion.CTA.StartNew": {
-      "comment": "Primary CTA on the completed tank scene — opens the new-tank flow",
+      "comment": "Primary CTA on the completed tank scene - opens the new-tank flow",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -662,7 +662,7 @@
       }
     },
     "Tank.EmptyState.CTA": {
-      "comment": "Primary CTA on the empty state — opens the new-tank flow",
+      "comment": "Primary CTA on the empty state - opens the new-tank flow",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -794,7 +794,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick a theme and a scene, choose a creature, give it a name — and start growing."
+            "value": "Pick a theme and a scene, choose a creature, give it a name - and start growing."
           }
         },
         "es": {
@@ -806,7 +806,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez un thème et une scène, choisissez une créature, donnez-lui un nom — et regardez-la grandir."
+            "value": "Choisissez un thème et une scène, choisissez une créature, donnez-lui un nom - et regardez-la grandir."
           }
         },
         "it": {
@@ -824,7 +824,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escolha um tema e um cenário, encontre a sua criatura, dê um nome a ela — e comece a criar."
+            "value": "Escolha um tema e um cenário, encontre a sua criatura, dê um nome a ela - e comece a criar."
           }
         },
         "zh-Hans": {
@@ -1322,7 +1322,7 @@
       }
     },
     "Tank.Pill.WaterAccessibility": {
-      "comment": "VoiceOver label for the water quick-stat pill. Spells out what the visible caption and the drop icon convey together on screen — the caption alone says only \"Today\", and an icon says nothing aloud",
+      "comment": "VoiceOver label for the water quick-stat pill. Spells out what the visible caption and the drop icon convey together on screen - the caption alone says only \"Today\", and an icon says nothing aloud",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1382,7 +1382,7 @@
       }
     },
     "Tank.QuickAdd.Label": {
-      "comment": "Primary CTA label — taps log a single water entry",
+      "comment": "Primary CTA label - taps log a single water entry",
       "extractionState": "manual",
       "localizations": {
         "de": {

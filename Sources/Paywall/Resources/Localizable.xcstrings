@@ -362,7 +362,7 @@
       }
     },
     "Paywall.Comparison.Free.Badge": {
-      "comment": "Always-free badge on the Free comparison card — foregrounds that the widget, Watch, and sync stay free forever (the trust wedge vs rivals that paywall them)",
+      "comment": "Always-free badge on the Free comparison card - foregrounds that the widget, Watch, and sync stay free forever (the trust wedge vs rivals that paywall them)",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -434,7 +434,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Home-screen widget, Apple Watch & iCloud sync — free forever · Freshwater theme & encyclopedia · Creature naming · Up to 3 raised creatures · No ads"
+            "value": "Home-screen widget, Apple Watch & iCloud sync - free forever · Freshwater theme & encyclopedia · Creature naming · Up to 3 raised creatures · No ads"
           }
         },
         "es": {
@@ -446,7 +446,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Widget d’écran d’accueil, Apple Watch et synchronisation iCloud — gratuits à vie · Thème et encyclopédie Eau douce · Nom des créatures · Jusqu’à 3 créatures élevées · Sans publicité"
+            "value": "Widget d’écran d’accueil, Apple Watch et synchronisation iCloud - gratuits à vie · Thème et encyclopédie Eau douce · Nom des créatures · Jusqu’à 3 créatures élevées · Sans publicité"
           }
         },
         "it": {
@@ -464,7 +464,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Widget na tela de início, Apple Watch e sincronização com iCloud — grátis para sempre · Tema e enciclopédia Água Doce · Nomes para suas criaturas · Até 3 criaturas criadas · Sem anúncios"
+            "value": "Widget na tela de início, Apple Watch e sincronização com iCloud - grátis para sempre · Tema e enciclopédia Água Doce · Nomes para suas criaturas · Até 3 criaturas criadas · Sem anúncios"
           }
         },
         "zh-Hans": {
@@ -602,7 +602,7 @@
       }
     },
     "Paywall.Comparison.Monthly.Features %lld %lld %lld": {
-      "comment": "Premium tier's feature list. %1$lld is the bundled species catalog's size, %2$lld the number of premium themes and %3$lld the number of encyclopedias, all interpolated so no count can drift from its source the way typed ones did. All three are build-time values that only grow, so `one` is unreachable and no plural variation is needed. The theme NAMES in the same sentence are still hand-written — a new theme makes the count and the list visibly disagree, which is the point: a stale list you can see beats a stale number you cannot.",
+      "comment": "Premium tier's feature list. %1$lld is the bundled species catalog's size, %2$lld the number of premium themes and %3$lld the number of encyclopedias, all interpolated so no count can drift from its source the way typed ones did. All three are build-time values that only grow, so `one` is unreachable and no plural variation is needed. The theme NAMES in the same sentence are still hand-written - a new theme makes the count and the list visibly disagree, which is the point: a stale list you can see beats a stale number you cannot.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -614,7 +614,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Everything in Free · All %1$lld species — octopus, jellyfish, river dolphin & more · All %2$lld premium themes — Tropical Reef, Deep Sea, Satoyama, Amazon · Premium journeys · Unlimited roster · All %3$lld encyclopedias · Advanced stats & records"
+            "value": "Everything in Free · All %1$lld species - octopus, jellyfish, river dolphin & more · All %2$lld premium themes - Tropical Reef, Deep Sea, Satoyama, Amazon · Premium journeys · Unlimited roster · All %3$lld encyclopedias · Advanced stats & records"
           }
         },
         "es": {
@@ -626,7 +626,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tout le contenu Gratuit · Les %1$lld espèces — poulpe, méduse, dauphin rose et plus · Les %2$lld thèmes premium — Récif tropical, Abysses, Satoyama, Amazonie · Scènes premium · Collection illimitée · Les %3$lld encyclopédies · Statistiques et records avancés"
+            "value": "Tout le contenu Gratuit · Les %1$lld espèces - poulpe, méduse, dauphin rose et plus · Les %2$lld thèmes premium - Récif tropical, Abysses, Satoyama, Amazonie · Scènes premium · Collection illimitée · Les %3$lld encyclopédies · Statistiques et records avancés"
           }
         },
         "it": {
@@ -644,7 +644,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tudo do plano Grátis · Todas as %1$lld espécies — polvo, água-viva, boto e mais · Os %2$lld temas premium — Recife Tropical, Mar Profundo, Satoyama e Amazônia · Cenários premium · Coleção ilimitada · As %3$lld enciclopédias · Estatísticas e recordes avançados"
+            "value": "Tudo do plano Grátis · Todas as %1$lld espécies - polvo, água-viva, boto e mais · Os %2$lld temas premium - Recife Tropical, Mar Profundo, Satoyama e Amazônia · Cenários premium · Coleção ilimitada · As %3$lld enciclopédias · Estatísticas e recordes avançados"
           }
         },
         "zh-Hans": {
@@ -1322,7 +1322,7 @@
       }
     },
     "Paywall.Gallery.Journeys": {
-      "comment": "Gallery tile label — premium journeys category (per-segment scripted scene shifts the tank moves through as the steps bar fills)",
+      "comment": "Gallery tile label - premium journeys category (per-segment scripted scene shifts the tank moves through as the steps bar fills)",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1382,7 +1382,7 @@
       }
     },
     "Paywall.Gallery.Species": {
-      "comment": "Gallery tile label — expanded paid-tier marine species roster (octopus, jellyfish, seahorse, etc.)",
+      "comment": "Gallery tile label - expanded paid-tier marine species roster (octopus, jellyfish, seahorse, etc.)",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1442,7 +1442,7 @@
       }
     },
     "Paywall.Gallery.Stats": {
-      "comment": "Gallery tile label — the premium Stats cards (monthly averages, activity calendar, personal bests, tank records, steps × water)",
+      "comment": "Gallery tile label - the premium Stats cards (monthly averages, activity calendar, personal bests, tank records, steps × water)",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1502,7 +1502,7 @@
       }
     },
     "Paywall.Gallery.Themes": {
-      "comment": "Gallery tile label — premium themes category",
+      "comment": "Gallery tile label - premium themes category",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1562,7 +1562,7 @@
       }
     },
     "Paywall.Gallery.UnlimitedGallery": {
-      "comment": "Gallery tile label — unlimited creature gallery (keep every raised creature, vs the free 3-cap)",
+      "comment": "Gallery tile label - unlimited creature gallery (keep every raised creature, vs the free 3-cap)",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2294,7 +2294,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Octopus, jellyfish, koi, piranha — the full roster across Tropical Reef, Deep Sea, Satoyama and Amazon. Every creature you raise is yours forever."
+            "value": "Octopus, jellyfish, koi, piranha - the full roster across Tropical Reef, Deep Sea, Satoyama and Amazon. Every creature you raise is yours forever."
           }
         },
         "es": {
@@ -2324,7 +2324,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Polvo, água-viva, carpa koi, piranha — a coleção completa em Recife Tropical, Mar Profundo, Satoyama e Amazônia. Cada criatura que você criar é sua para sempre."
+            "value": "Polvo, água-viva, carpa koi, piranha - a coleção completa em Recife Tropical, Mar Profundo, Satoyama e Amazônia. Cada criatura que você criar é sua para sempre."
           }
         },
         "zh-Hans": {

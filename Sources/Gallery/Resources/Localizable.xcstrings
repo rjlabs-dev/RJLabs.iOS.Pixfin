@@ -302,7 +302,7 @@
       }
     },
     "Gallery.EmptyState.Subtitle" : {
-      "comment" : "Empty-state body — encourages action with the v1.0 metric set (steps + water)",
+      "comment" : "Empty-state body - encourages action with the v1.0 metric set (steps + water)",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -314,7 +314,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep walking and hydrating — your first creature is growing."
+            "value" : "Keep walking and hydrating - your first creature is growing."
           }
         },
         "es" : {
@@ -326,7 +326,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continuez à marcher et à vous hydrater — votre première créature grandit."
+            "value" : "Continuez à marcher et à vous hydrater - votre première créature grandit."
           }
         },
         "it" : {
@@ -344,7 +344,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continue caminhando e se hidratando — sua primeira criatura está crescendo."
+            "value" : "Continue caminhando e se hidratando - sua primeira criatura está crescendo."
           }
         },
         "zh-Hans" : {
