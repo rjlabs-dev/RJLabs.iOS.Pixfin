@@ -540,9 +540,9 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         // Satoyama — three remaining after the freshwater crab, pond turtle,
         // Genji firefly, and giant salamander art shipped.
         "medaka", "rosy-bitterling", "koi",
-        // Amazon — all but the angelfish and river dolphin.
+        // Amazon — the angelfish, river dolphin, and silver arowana have art.
         "river-stingray", "piranha", "electric-eel",
-        "silver-arowana", "arapaima", "poison-frog",
+        "arapaima", "poison-frog",
     ]
 
     public static let illustratedSeed: [GalleryRecord] = seed.filter {

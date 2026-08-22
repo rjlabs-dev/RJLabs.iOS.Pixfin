@@ -23,13 +23,13 @@ struct CreatureSpriteResolutionTests {
     /// shipped under `SharedUI`. Extend as new species sprites land.
     ///
     /// This is **all fourteen marine species plus the freshwater crab,
-    /// Japanese pond turtle, Genji firefly, and giant salamander** — every
-    /// stage plus the hero card. The list previously named only three, which
-    /// left the other eleven marine species' imageset names unguarded long
-    /// after they shipped; each one here was checked to resolve every stage
-    /// before being added.
+    /// Japanese pond turtle, Genji firefly, giant salamander, and silver
+    /// arowana** — every stage plus the hero card. The list previously named
+    /// only three, which left the other eleven marine species' imageset names
+    /// unguarded long after they shipped; each one here was checked to resolve
+    /// every stage before being added.
     ///
-    /// **Satoyama's three remaining and Amazon's six art-less species are
+    /// **Satoyama's three remaining and Amazon's five art-less species are
     /// deliberately absent**: their art is still outstanding, so they render
     /// through `symbolPlaceholder` and would fail this guard by design rather
     /// than by regression. Add each one here as its folder lands — that is
@@ -51,7 +51,7 @@ struct CreatureSpriteResolutionTests {
         // Deep Sea
         "anglerfish", "viperfish", "gulper-eel", "jellyfish", "giant-squid",
         // Amazon
-        "angelfish", "river-dolphin",
+        "angelfish", "river-dolphin", "silver-arowana",
     ]
 
     @Test("every shipped bundled species resolves a sprite for every growth stage")
