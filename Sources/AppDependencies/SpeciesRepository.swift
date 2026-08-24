@@ -236,20 +236,26 @@ extension BundledSpeciesRepository {
     ///
     /// The three larval names are the textbook echinoderm sequence, and each
     /// one is a different animal to draw: the **auricularia** is a transparent,
-    /// bilaterally symmetrical feeder wrapped in a single convoluted ciliated
+    /// bilaterally symmetrical larva wrapped in a single convoluted ciliated
     /// band and looks nothing like a sea cucumber; the **doliolaria** has
-    /// rearranged that band into a few transverse rings around a barrel; the
-    /// **pentactula** puts out its first five feeding tentacles and settles to
-    /// the bottom, which is the frame where it becomes recognisably a
-    /// holothurian. Collapsing them into a generic `larva` throws away the
+    /// rearranged that band into three to five transverse rings around a
+    /// barrel; the **pentactula** puts out its first five feeding tentacles and
+    /// settles to the bottom, which is the frame where it becomes recognisably
+    /// a holothurian. Collapsing them into a generic `larva` throws away the
     /// most dramatic ladder in the catalog.
     ///
-    /// **Caveat worth keeping:** *Scotoplanes* development has not been
-    /// observed directly - nothing has watched one spawn six kilometers down -
-    /// so this is the holothurian pattern applied to an elasipodid rather than
-    /// a species-specific observation. Same coarse-graining the giant squid's
-    /// ladder makes for the same reason, and it is why the ladder stops at five
-    /// rather than splitting the larval phases further.
+    /// **Caveat worth keeping, and it has a specific shape.** *Scotoplanes*
+    /// development has not been observed directly - nothing has watched one
+    /// spawn six kilometers down - so this is the holothurian pattern applied
+    /// to an elasipodid rather than a species-specific observation. The
+    /// particular risk is lecithotrophy: a yolk-fed, non-feeding holothurian
+    /// larva can skip the auricularia outright and go from gastrula straight to
+    /// a doliolaria-type form, and deep-sea species commonly do. So stage 1 is
+    /// the part most likely to be wrong. It stays because no one has observed
+    /// the alternative either, and because the ladder is a set of drawable
+    /// frames rather than a claim about an individual animal - the same
+    /// coarse-graining the giant squid's ladder makes, which is also why this
+    /// one stops at five rather than splitting the larval phases further.
     ///
     /// Terminal `adult` rather than `mature`, on the Amazon precedent: the last
     /// transition is the enlarged tube feet reaching full length and the animal
