@@ -222,6 +222,73 @@ extension BundledSpeciesRepository {
         GrowthStage(id: "adult",     nameKey: "GrowthStage.Adult"),
     ]
 
+    // MARK: Deep Sea growth-stage tables
+    //
+    // The theme's two later additions are both invertebrate-adjacent answers to
+    // a roster that was three toothy predators, a jellyfish and a squid. They
+    // deliberately stay off seven stages: `TropicalReefCatalogTests` asserts
+    // that the reef is the *only* theme handing a player every bar density the
+    // app ships, and that claim is the reef's, on the theme that fronts the
+    // paywall.
+
+    /// 5-stage holothurian lifecycle: auricularia → doliolaria → pentactula →
+    /// juvenile → adult.
+    ///
+    /// The three larval names are the textbook echinoderm sequence, and each
+    /// one is a different animal to draw: the **auricularia** is a transparent,
+    /// bilaterally symmetrical feeder wrapped in a single convoluted ciliated
+    /// band and looks nothing like a sea cucumber; the **doliolaria** has
+    /// rearranged that band into a few transverse rings around a barrel; the
+    /// **pentactula** puts out its first five feeding tentacles and settles to
+    /// the bottom, which is the frame where it becomes recognisably a
+    /// holothurian. Collapsing them into a generic `larva` throws away the
+    /// most dramatic ladder in the catalog.
+    ///
+    /// **Caveat worth keeping:** *Scotoplanes* development has not been
+    /// observed directly - nothing has watched one spawn six kilometers down -
+    /// so this is the holothurian pattern applied to an elasipodid rather than
+    /// a species-specific observation. Same coarse-graining the giant squid's
+    /// ladder makes for the same reason, and it is why the ladder stops at five
+    /// rather than splitting the larval phases further.
+    ///
+    /// Terminal `adult` rather than `mature`, on the Amazon precedent: the last
+    /// transition is the enlarged tube feet reaching full length and the animal
+    /// lifting clear of the mud, which is a change of body plan rather than the
+    /// same animal at breeding size.
+    private static let seaPigStages: [GrowthStage] = [
+        GrowthStage(id: "auricularia", nameKey: "GrowthStage.Auricularia"),
+        GrowthStage(id: "doliolaria",  nameKey: "GrowthStage.Doliolaria"),
+        GrowthStage(id: "pentactula",  nameKey: "GrowthStage.Pentactula"),
+        GrowthStage(id: "juvenile",    nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "adult",       nameKey: "GrowthStage.Adult"),
+    ]
+
+    /// 4-stage deep-sea sculpin lifecycle: hatchling → juvenile → sub-adult →
+    /// adult.
+    ///
+    /// Psychrolutids guard benthic egg nests, but what happens after the eggs
+    /// hatch is essentially undocumented at 1,000 m - so the ladder is coarse
+    /// on purpose, exactly as the giant squid's is, rather than borrowing the
+    /// pelagic larval phase its shallow-water cottoid relatives have. Reaching
+    /// five by adding a speculative `larva` would also make this the *third*
+    /// species in the theme on `larvalFishStages`, which is the opposite of
+    /// what a new species is for.
+    ///
+    /// What the four sprites draw is the gelatinisation: a firm little sculpin
+    /// with a normal fish's skin becomes a low-density, loose-skinned drifter
+    /// with barely any muscle in it. That progression is the species, and it is
+    /// the reason the ladder needs four frames rather than three.
+    ///
+    /// Terminal `adult`, matching its two short-laddered neighbours in the
+    /// theme (the gulper eel and the giant squid) rather than the generic
+    /// fish series' `mature`.
+    private static let blobfishStages: [GrowthStage] = [
+        GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
+        GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "sub-adult", nameKey: "GrowthStage.SubAdult"),
+        GrowthStage(id: "adult",     nameKey: "GrowthStage.Adult"),
+    ]
+
     // MARK: Satoyama growth-stage tables
     //
     // The Satoyama roster is the first to reach outside the fishes, so three of
@@ -627,6 +694,40 @@ extension BundledSpeciesRepository {
             scientificName: "Architeuthis dux",
             conservationStatus: .leastConcern,
             growthStages: squidStages,
+            symbolPlaceholder: "fish.fill"
+        ),
+        // The theme's two later additions, and both are counter-programming.
+        // Deep Sea shipped as three toothy predators plus a jellyfish and a
+        // squid, which on the paywall's gallery strip reads as a monster
+        // cabinet rather than a set of creatures anyone wants to raise. A sea
+        // pig and a blobfish are the two most-recognised *charming* animals the
+        // biome has, and neither is a fourth set of teeth.
+        //
+        // The sea pig is also the app's **first echinoderm** - an eighth
+        // non-fish class, and the theme's first animal that is neither fish,
+        // cnidarian nor cephalopod. `oval.fill` follows the octopus's
+        // `circle.hexagongrid.fill` and the river stingray's `diamond.fill`: a
+        // shape standing in for a creature, which is what the symbol set offers
+        // for a plump barrel on stilts.
+        Species(
+            id: "sea-pig",
+            theme: .deepSea,
+            scientificName: "Scotoplanes globosa",
+            conservationStatus: .dataDeficient,
+            growthStages: seaPigStages,
+            symbolPlaceholder: "oval.fill"
+        ),
+        // *Psychrolutes marcidus*. `fish.fill` is honest here rather than a
+        // compromise - a blobfish is a sculpin, and the famous blob is what
+        // decompression does to one in a trawl net, not what it looks like at
+        // depth. The sprites draw the living animal; the photograph is the
+        // encyclopedia entry's job to take apart.
+        Species(
+            id: "blobfish",
+            theme: .deepSea,
+            scientificName: "Psychrolutes marcidus",
+            conservationStatus: .dataDeficient,
+            growthStages: blobfishStages,
             symbolPlaceholder: "fish.fill"
         ),
 

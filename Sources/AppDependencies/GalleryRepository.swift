@@ -100,11 +100,44 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         // before the biology correction moved it into this theme, so it keeps
         // its place further down the list — and it is the only Amazon cell in
         // the dev gallery that renders a real sprite rather than a placeholder.
-        // Tropical Reef — the two newest tanks, and the reason the reef reaches
-        // back to the top of the dev gallery after five themes away. Reef pet
-        // names stay warm English (Sunny, Noodle, Pegasus) rather than local
-        // vocabulary, which is a Satoyama and Amazon habit: **Rocky** is the
-        // puncher living in the rubble, **Domino** the black-on-pale fin tips.
+        // Deep Sea - the two newest tanks, and the reason this theme now heads
+        // the dev gallery the way the reef did before it. **Spud** is the sea
+        // pig, which is a potato on stilts before it is anything else, and
+        // **Pudding** the blobfish, for the obvious reason and because the name
+        // has to survive the sprite eventually replacing the placeholder: at
+        // depth the animal is a perfectly ordinary sculpin, so a name leaning on
+        // the trawl-deck photograph would stop fitting the moment the art lands.
+        record(
+            id: "0a000000-0000-0000-0000-000000000032",
+            tankID: "0b000000-0000-0000-0000-000000000032",
+            ordinal: 32,
+            name: "Spud",
+            speciesID: "sea-pig",
+            theme: .deepSea,
+            completedDaysAgo: 1,
+            daysToComplete: 10,
+            totalSteps: 89_700,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0020
+        ),
+        record(
+            id: "0a000000-0000-0000-0000-000000000031",
+            tankID: "0b000000-0000-0000-0000-000000000031",
+            ordinal: 31,
+            name: "Pudding",
+            speciesID: "blobfish",
+            theme: .deepSea,
+            completedDaysAgo: 2,
+            daysToComplete: 11,
+            totalSteps: 104_200,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_001F
+        ),
+        // Tropical Reef - displaced off the top of the dev gallery by Deep Sea,
+        // exactly as this pair once displaced Amazon. Reef pet names stay warm
+        // English (Sunny, Noodle, Pegasus) rather than local vocabulary, which
+        // is a Satoyama and Amazon habit: **Rocky** is the puncher living in the
+        // rubble, **Domino** the black-on-pale fin tips.
         record(
             id: "0a000000-0000-0000-0000-000000000030",
             tankID: "0b000000-0000-0000-0000-000000000030",
@@ -112,7 +145,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Domino",
             speciesID: "blacktip-reef-shark",
             theme: .tropicalReef,
-            completedDaysAgo: 1,
+            completedDaysAgo: 3,
             daysToComplete: 9,
             totalSteps: 83_500,
             totalWaterLogs: 30,
@@ -125,7 +158,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Rocky",
             speciesID: "mantis-shrimp",
             theme: .tropicalReef,
-            completedDaysAgo: 2,
+            completedDaysAgo: 4,
             daysToComplete: 12,
             totalSteps: 68_400,
             totalWaterLogs: 30,
@@ -138,7 +171,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             name: "Encantado",
             speciesID: "river-dolphin",
             theme: .amazon,
-            completedDaysAgo: 3,
+            completedDaysAgo: 5,
             daysToComplete: 11,
             totalSteps: 114_700,
             totalWaterLogs: 30,
@@ -543,6 +576,9 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         // Amazon — the angelfish, river dolphin, and silver arowana have art.
         "river-stingray", "piranha", "electric-eel",
         "arapaima", "poison-frog",
+        // Deep Sea - the two later additions. Like the reef's pair, these are
+        // placeholders inside a theme that was otherwise fully illustrated.
+        "sea-pig", "blobfish",
     ]
 
     public static let illustratedSeed: [GalleryRecord] = seed.filter {

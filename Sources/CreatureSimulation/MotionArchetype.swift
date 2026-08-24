@@ -30,10 +30,11 @@ public enum MotionArchetype: Hashable, Sendable, CaseIterable {
     /// Uniform bell-pulse via scale oscillation — minimal translation.
     case jellyfish
 
-    /// Near-stationary upright drift with a gentle vertical sway driven by
-    /// the dorsal-fin flutter. Seahorses are famously slow swimmers — they
-    /// anchor with the prehensile tail and hold position against currents,
-    /// so vigorous lateral motion would feel wrong.
+    /// Near-stationary drift with a gentle vertical sway. Named for the
+    /// seahorse, which is a famously slow swimmer - it anchors with the
+    /// prehensile tail and holds position against currents, so vigorous
+    /// lateral motion would feel wrong - but the profile is really "hovers
+    /// rather than travels", which is why the blobfish shares it.
     case seahorse
 
     /// High-amplitude lateral motion with longer period — squid jet through
@@ -49,6 +50,17 @@ public enum MotionArchetype: Hashable, Sendable, CaseIterable {
         case "jellyfish":   return .jellyfish
         case "seahorse":    return .seahorse
         case "giant-squid": return .squid
+        // A blobfish is neutrally buoyant and has almost no muscle, so it hangs
+        // just off the bottom rather than swimming anywhere. `.seahorse` is the
+        // behavioural match rather than the anatomical one: it is the profile
+        // with the least lateral travel and the longest cycle, which is exactly
+        // a fish that hovers. `.fish` would dart it about.
+        case "blobfish":    return .seahorse
+        // The sea pig walks; nothing here does. It stays on the default
+        // alongside the freshwater crab, the pond turtle and the giant
+        // salamander, which are the other walkers already riding it. A real
+        // benthic-plodder archetype is worth adding for all four at once, not
+        // for this one.
         default:            return .fish
         }
     }
