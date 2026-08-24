@@ -50,6 +50,7 @@ struct CreatureSpriteResolutionTests {
         "clownfish", "blue-tang", "seahorse", "octopus", "snowflake-moray",
         // Deep Sea
         "anglerfish", "viperfish", "gulper-eel", "jellyfish", "giant-squid",
+        "blobfish",
         // Amazon
         "angelfish", "river-dolphin", "silver-arowana",
     ]

@@ -576,9 +576,9 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         // Amazon — the angelfish, river dolphin, and silver arowana have art.
         "river-stingray", "piranha", "electric-eel",
         "arapaima", "poison-frog",
-        // Deep Sea - the two later additions. Like the reef's pair, these are
-        // placeholders inside a theme that was otherwise fully illustrated.
-        "sea-pig", "blobfish",
+        // Deep Sea - the remaining later addition. Like the reef's pair, it is
+        // a placeholder inside a theme that was otherwise fully illustrated.
+        "sea-pig",
     ]
 
     public static let illustratedSeed: [GalleryRecord] = seed.filter {
