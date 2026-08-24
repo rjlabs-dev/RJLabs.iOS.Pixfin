@@ -790,7 +790,12 @@ extension BundledSpeciesRepository {
             id: "rosy-bitterling",
             theme: .satoyama,
             scientificName: "Rhodeus ocellatus",
-            conservationStatus: .leastConcern,
+            // Assessed Data Deficient in 2013 and not revisited since. The
+            // species is widespread and widely introduced outside its native
+            // range, which is what makes `.leastConcern` the tempting guess —
+            // but the assessment never resolved the range-wide picture, and the
+            // badge can only report what the Red List actually says.
+            conservationStatus: .dataDeficient,
             growthStages: bitterlingStages,
             symbolPlaceholder: "fish.fill"
         ),
