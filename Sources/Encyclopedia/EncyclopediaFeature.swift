@@ -449,6 +449,7 @@ struct ConservationBadge: View {
         case .endangered:           return "Encyclopedia.Conservation.Endangered"
         case .criticallyEndangered: return "Encyclopedia.Conservation.CriticallyEndangered"
         case .dataDeficient:        return "Encyclopedia.Conservation.DataDeficient"
+        case .notEvaluated:         return "Encyclopedia.Conservation.NotEvaluated"
         }
     }
 
@@ -459,6 +460,7 @@ struct ConservationBadge: View {
         case .vulnerable:                              return .orange
         case .endangered, .criticallyEndangered:       return .red
         case .dataDeficient:                           return .gray
+        case .notEvaluated:                            return .secondary
         }
     }
 }

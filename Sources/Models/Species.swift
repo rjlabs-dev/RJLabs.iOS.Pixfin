@@ -111,6 +111,18 @@ public struct GrowthStage: Hashable, Codable, Sendable, Identifiable {
     public static let placeholder = GrowthStage(id: "", nameKey: "")
 }
 
+/// IUCN Red List category, in the Red List's own order (least to most
+/// concerning, then the two non-judgements).
+///
+/// `dataDeficient` and `notEvaluated` are different claims and must not be
+/// used interchangeably: **Data Deficient** means the IUCN assessed the
+/// species and found the evidence too thin to judge extinction risk, while
+/// **Not Evaluated** means nobody has ever assessed it. Showing DD for an
+/// unassessed species asserts an assessment that does not exist — which is
+/// what happened to every stomatopod, echinoderm, scyphozoan and insect in
+/// the catalog while this enum had no `notEvaluated` case to reach for.
+/// Reach for `notEvaluated` whenever a Red List search returns no record at
+/// all, and for `dataDeficient` only when an assessment exists and says DD.
 public enum ConservationStatus: String, Hashable, Codable, Sendable, CaseIterable {
     case leastConcern
     case nearThreatened
@@ -118,4 +130,30 @@ public enum ConservationStatus: String, Hashable, Codable, Sendable, CaseIterabl
     case endangered
     case criticallyEndangered
     case dataDeficient
+    case notEvaluated
+
+    /// Decodes an unrecognised category as ``notEvaluated`` rather than
+    /// throwing.
+    ///
+    /// `Species` is persisted **by value** inside `Tank.companionSpecies` and
+    /// `GalleryRecord.species`, so a status written by a newer build reaches
+    /// stores an older build may read — the App Group file, and CloudKit,
+    /// where two of a user's devices can sit on different app versions. The
+    /// synthesized decoder throws on an unknown raw value, and since a status
+    /// is one leaf of a much larger record, that single unfamiliar string
+    /// would fail the entire tank or gallery entry rather than one badge.
+    ///
+    /// The fallback is honest here specifically because this enum owns a case
+    /// meaning "no assessment is known", which is precisely the reading
+    /// build's situation when it does not recognise a category — it degrades
+    /// to a true label rather than to a guess.
+    ///
+    /// Do **not** copy this to `SpeciesTheme`. A theme selects the species
+    /// roster, the palette and the journey, so it has no value it could fall
+    /// back to without drawing the wrong scene; freezing its raw values is the
+    /// right trade there, and the asymmetry between the two is deliberate.
+    public init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        self = ConservationStatus(rawValue: raw) ?? .notEvaluated
+    }
 }

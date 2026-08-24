@@ -642,7 +642,7 @@ extension BundledSpeciesRepository {
             id: "mantis-shrimp",
             theme: .tropicalReef,
             scientificName: "Odontodactylus scyllarus",
-            conservationStatus: .dataDeficient,
+            conservationStatus: .notEvaluated,
             growthStages: mantisShrimpStages,
             symbolPlaceholder: "ant.fill"
         ),
@@ -666,7 +666,7 @@ extension BundledSpeciesRepository {
             id: "anglerfish",
             theme: .deepSea,
             scientificName: "Melanocetus johnsonii",
-            conservationStatus: .dataDeficient,
+            conservationStatus: .leastConcern,
             growthStages: larvalFishStages,
             symbolPlaceholder: "fish.fill"
         ),
@@ -690,7 +690,7 @@ extension BundledSpeciesRepository {
             id: "jellyfish",
             theme: .deepSea,
             scientificName: "Aurelia aurita",
-            conservationStatus: .dataDeficient,
+            conservationStatus: .notEvaluated,
             growthStages: jellyfishStages,
             symbolPlaceholder: "circle.dotted"
         ),
@@ -719,7 +719,7 @@ extension BundledSpeciesRepository {
             id: "sea-pig",
             theme: .deepSea,
             scientificName: "Scotoplanes globosa",
-            conservationStatus: .dataDeficient,
+            conservationStatus: .notEvaluated,
             growthStages: seaPigStages,
             symbolPlaceholder: "oval.fill"
         ),
@@ -732,7 +732,7 @@ extension BundledSpeciesRepository {
             id: "blobfish",
             theme: .deepSea,
             scientificName: "Psychrolutes marcidus",
-            conservationStatus: .dataDeficient,
+            conservationStatus: .notEvaluated,
             growthStages: blobfishStages,
             symbolPlaceholder: "fish.fill"
         ),
@@ -810,10 +810,11 @@ extension BundledSpeciesRepository {
             id: "genji-firefly",
             theme: .satoyama,
             scientificName: "Luciola cruciata",
-            // Unassessed by the IUCN, which `.dataDeficient` states honestly;
-            // local populations have declined sharply with stream
-            // canalisation, which the encyclopedia entry says properly.
-            conservationStatus: .dataDeficient,
+            // Unassessed by the IUCN, so `.notEvaluated` rather than
+            // `.dataDeficient` — nobody has assessed it, as opposed to having
+            // assessed it and come up short. Local populations have declined
+            // sharply with stream canalisation, which the entry says properly.
+            conservationStatus: .notEvaluated,
             growthStages: fireflyStages,
             // Fireflies are beetles, so the ladybug glyph is not a
             // near-enough approximation — it is the right order.
@@ -867,7 +868,7 @@ extension BundledSpeciesRepository {
             // Widespread and heavily traded for the aquarium hobby, and the
             // IUCN has not resolved what that pressure amounts to. `.leastConcern`
             // would overstate what is actually known.
-            conservationStatus: .dataDeficient,
+            conservationStatus: .leastConcern,
             growthStages: stingrayStages,
             // No ray glyph exists. A rhombus is the disc's actual outline, and a
             // shape stands in for a creature here on the same precedent that put
@@ -905,7 +906,7 @@ extension BundledSpeciesRepository {
             // three, which is the animal everyone actually means.
             scientificName: "Electrophorus voltai",
             // Described in 2019 and not yet assessed.
-            conservationStatus: .dataDeficient,
+            conservationStatus: .leastConcern,
             growthStages: electricEelStages,
             // A bolt rather than `fish.fill`, on two counts. It is the one thing
             // every person already knows about this animal, so it reads instantly

@@ -302,6 +302,66 @@
         }
       }
     },
+    "Encyclopedia.Conservation.NotEvaluated": {
+      "comment": "IUCN Red List label",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht beurteilt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Evaluated"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No evaluada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non évalué"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non valutata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未評価"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não avaliado"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未予评估"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未予評估"
+          }
+        }
+      }
+    },
     "Encyclopedia.Conservation.Vulnerable": {
       "comment": "IUCN Red List label",
       "extractionState": "manual",
@@ -7273,55 +7333,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "15–20 Jahre"
+            "value": "10–15 Jahre"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "15–20 years"
+            "value": "10–15 years"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "15–20 años"
+            "value": "10–15 años"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "15–20 ans"
+            "value": "10–15 ans"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "15–20 anni"
+            "value": "10–15 anni"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "15〜20年"
+            "value": "10〜15年"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "15–20 anos"
+            "value": "10–15 anos"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "15–20年"
+            "value": "10–15年"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "15–20年"
+            "value": "10–15年"
           }
         }
       }
@@ -22366,55 +22426,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unbekannt"
+            "value": "Etwa 11 Jahre"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unknown"
+            "value": "About 11 years"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desconocida"
+            "value": "Unos 11 años"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inconnue"
+            "value": "Environ 11 ans"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sconosciuta"
+            "value": "Circa 11 anni"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "不明"
+            "value": "約11年"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desconhecida"
+            "value": "Cerca de 11 anos"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "未知"
+            "value": "约11年"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "未知"
+            "value": "約11年"
           }
         }
       }
