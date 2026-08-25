@@ -694,6 +694,61 @@ enum ShapeMetrics {
     ]
     static let octopusArmHalfWidth: CGFloat = 2.8
 
+    // MARK: Electric spark
+    //
+    // The one texture here that belongs to a *creature* rather than to a
+    // journey: the electric eel carries a permanent crackle wherever it is
+    // raised, so this shape has to read against jungle green, indigo and violet
+    // water alike rather than against one authored scene.
+    //
+    // **Stroked, on the snow crystal's precedent** — a discharge is a path
+    // through water, and a filled bolt is the `bolt.fill` dingbat, which the
+    // species already wears as its placeholder glyph and which reads as UI
+    // chrome rather than as electricity.
+    //
+    // The fork is what keeps it out of the alphabet. A bare three-segment
+    // zigzag is a `Z` or an `N` at the wrong rotation, and this kind spins
+    // freely, so it would present as a letter some of the time; nothing in the
+    // alphabet branches. Same class of problem as the raindrop's exclamation
+    // mark, fixed the same way — change the topology, not the numbers.
+
+    /// Tip-to-tip length of the main arc, along the canvas's y axis. Bounded so
+    /// the whole silhouette — kinks, fork and stroke caps included — stays
+    /// inside the 32 pt canvas's inscribed circle: particles take a full
+    /// rotation range, and anything outside that circle clips at some angles
+    /// and not others, which reads as flicker rather than as a crop.
+    static let sparkSpan: CGFloat = 22
+
+    /// Lateral swing of a kink, scaling `sparkKinkOffsets` below.
+    static let sparkKick: CGFloat = 4.5
+
+    /// The zigzag, as multiples of `sparkKick` at four evenly spaced points
+    /// along the span. Deliberately **not** symmetric: a clean out-and-back is
+    /// the letter this shape is trying not to be, and real discharge paths do
+    /// not retrace themselves.
+    static let sparkKinkOffsets: [CGFloat] = [-0.3, 1.0, -1.0, 0.45]
+
+    /// Which vertex the fork leaves from (index into `sparkKinkOffsets`). The
+    /// third, so the branch sits past the middle where there is room for it to
+    /// clear the rest of the arc. It must be an *interior* vertex — the branch
+    /// is aimed off the segment continuing from it, so the last one has no
+    /// heading to turn from; the builder clamps rather than trusting this.
+    static let sparkForkVertex = 2
+
+    /// Fork length, as a fraction of `sparkSpan`. Short — a branch as long as
+    /// the arc reads as two sparks crossing.
+    static let sparkForkLength: CGFloat = 0.34
+
+    /// How far the fork turns off the arc's own heading, in radians (~52°).
+    /// Shallower and it looks like a wobble in the main path; steeper and it
+    /// doubles back across it.
+    static let sparkForkAngle: CGFloat = 0.9
+
+    /// Stroke width. Same reasoning as `crystalLineWidth`, and tighter: the
+    /// spark renders around 11 pt, so this is barely over a point on screen and
+    /// thinning it loses the shape to the downsample entirely.
+    static let sparkLineWidth: CGFloat = 2.0
+
     /// The eased 0...1 ramp the fish's body and the lily petal's width profile
     /// are both built from.
     ///
@@ -710,8 +765,11 @@ enum ShapeMetrics {
     }
 }
 
-/// The single factory for every ambient `SKEmitterNode` in the app, one
-/// configuration per `ParticleKind`.
+/// The single factory for every `SKEmitterNode` in the app: one configuration
+/// per `ParticleKind` for the journeys' ambient layers, plus the handful of
+/// assets that vocabulary does not cover — `raindropBulbTexture`, which the rain
+/// curtain hangs on a sprite, and `makeElectricSpark`, which belongs to a
+/// creature rather than to a scene.
 ///
 /// **This used to be two files.** `CreatureSimulation/ParticleEmitters.swift`
 /// and `TankBackground/AmbientEmitterConfig.swift` were verbatim copies of one
@@ -802,6 +860,98 @@ public enum ParticleEmitterFactory {
         }
 
         return emitter
+    }
+
+    /// A crackle of electric discharge, for the creature that carries one.
+    ///
+    /// **Deliberately not a `ParticleKind`.** Every case of that enum is a
+    /// journey's ambient layer: authored on a keyframe, driven by
+    /// `ParticleConfig`, and carried by the renderer's unified speed and density
+    /// ramps so no scene reads busier than another. This is none of those
+    /// things — it belongs to the *electric eel* rather than to a scene, it
+    /// follows the creature around the tank, and it must look the same whichever
+    /// journey the eel was raised in, which is precisely what riding the steps
+    /// ramp would undo. Adding a case would also have put it in the journey
+    /// picker's icon table, where a creature effect has nothing to name. It
+    /// follows `raindropBulbTexture` instead: a factory-owned asset that the
+    /// kind vocabulary does not cover.
+    ///
+    /// The caller owns two things this cannot know: where the creature is (set
+    /// `position` per frame) and how big it is (`particlePositionRange`, so the
+    /// field frames the body at whatever the tank has scaled it to). Set
+    /// `targetNode` to the scene as well — sparks should stay where they were
+    /// shed while the creature swims on, the same mechanism the rain curtain's
+    /// wake uses. Without it every live particle is dragged along by the
+    /// emitter and the crackle looks glued to the fish.
+    ///
+    /// **The birth rates below are paired with that spawn box** — see
+    /// `TankScene.electricAuraReach`. A rate is particles per second and what is
+    /// read is particles per *area*, so the two only mean anything together:
+    /// widen the field alone and the same sparks spread thinner until the effect
+    /// looks like it is failing, rather than looking bigger.
+    ///
+    /// - Parameter reduceMotion: when true, returns the calm variant. The
+    ///   requirement here is stronger than the usual vection argument — a fast
+    ///   crackle is a flashing light, and this one is permanent rather than a
+    ///   one-shot flourish — but the cue is *kept* rather than suppressed,
+    ///   because it is how this species is recognised. So what drops is the
+    ///   flicker rate and not the field: roughly a third as many sparks are born
+    ///   per second, each lives three times as long and drifts a quarter as
+    ///   fast, and each fades in and out instead of snapping on. About as many
+    ///   are on screen at any moment as before; far fewer of them are *changing*.
+    public static func makeElectricSpark(reduceMotion: Bool) -> SKEmitterNode {
+        let e = SKEmitterNode()
+        e.particleTexture = Self.electricSparkTexture
+        // Pale cyan-white. The one colour that survives every water this eel can
+        // be raised over — Amazon runs jungle green on two journeys, indigo on a
+        // third and violet on the last — because additive blending pushes it to
+        // white against all four rather than mixing with any of them.
+        e.particleColor = UIColor(red: 0.65, green: 0.92, blue: 1.00, alpha: 1.0)
+        e.particleColorBlendFactor = 1.0
+        e.particleBlendMode = .add
+        e.particleScale = 0.5
+        e.particleScaleRange = 0.18
+        // No correct way up for a discharge, and one texture serves every
+        // particle — without a random start the whole field faces one way and
+        // reads as a printed motif, the same trap the marine-snow floc records.
+        e.particleRotationRange = .pi * 2
+        // Sparks arc off in every direction and barely travel: an arc is over
+        // before it has gone anywhere, and it neither rises nor falls.
+        e.emissionAngleRange = .pi * 2
+        e.xAcceleration = 0
+        e.yAcceleration = 0
+
+        if reduceMotion {
+            e.particleBirthRate = 27
+            e.particleLifetime = 1.1
+            e.particleLifetimeRange = 0.3
+            e.particleSpeed = 3
+            e.particleSpeedRange = 2
+            // Eased both ways, with no snap: the fade *is* the accommodation, so
+            // a mote grows and dims rather than appearing.
+            e.particleAlphaSequence = SKKeyframeSequence(
+                keyframeValues: [0.0, 0.55, 0.5, 0.0],
+                times: [0.0, 0.30, 0.65, 1.0]
+            )
+        } else {
+            e.particleBirthRate = 89
+            e.particleLifetime = 0.34
+            e.particleLifetimeRange = 0.16
+            e.particleSpeed = 12
+            e.particleSpeedRange = 9
+            // A sequence rather than `particleAlphaSpeed`, on the firefly's
+            // precedent, and for the opposite reason: the firefly needed to fade
+            // *in*, this one needs to arrive already lit. Peak lands two frames
+            // after birth and the rest is decay, which is the whole difference
+            // between a discharge and a glow. Setting the sequence makes
+            // SpriteKit ignore `particleAlpha` and `particleAlphaSpeed`
+            // entirely, so the brightness lives in these values.
+            e.particleAlphaSequence = SKKeyframeSequence(
+                keyframeValues: [0.0, 1.0, 0.0],
+                times: [0.0, 0.10, 1.0]
+            )
+        }
+        return e
     }
 
     /// Extra tints a kind is drawn in, beyond the one its `configure` sets.
@@ -2618,6 +2768,71 @@ public enum ParticleEmitterFactory {
 
             UIColor.white.setFill()
             path.fill()
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        return texture
+    }()
+
+    // MARK: Electric spark
+
+    /// A white forked discharge: a three-segment zigzag with one branch leaving
+    /// it past the middle.
+    ///
+    /// **Stroked rather than filled**, on the snow crystal's precedent — a
+    /// discharge is a path, and a filled bolt is the `bolt.fill` dingbat the
+    /// species already uses as its placeholder glyph. The branch is not
+    /// decoration either: without it a zigzag is a letter at some rotations, and
+    /// this kind spins freely.
+    ///
+    /// Built along the y axis, which carries no meaning — every particle takes a
+    /// random rotation, because a discharge has no correct way up.
+    private static let electricSparkTexture: SKTexture = {
+        let size = ShapeMetrics.textureSize
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+            let span = ShapeMetrics.sparkSpan
+            let offsets = ShapeMetrics.sparkKinkOffsets
+
+            // Four vertices evenly spaced along the span, each kicked sideways
+            // by its offset — three segments of main arc.
+            let steps = CGFloat(max(1, offsets.count - 1))
+            let vertices: [CGPoint] = offsets.indices.map { index in
+                CGPoint(
+                    x: centre.x + offsets[index] * ShapeMetrics.sparkKick,
+                    y: centre.y - span / 2 + span * (CGFloat(index) / steps)
+                )
+            }
+
+            let path = UIBezierPath()
+            path.move(to: vertices[0])
+            for vertex in vertices.dropFirst() { path.addLine(to: vertex) }
+
+            // The fork leaves its vertex on the heading of the segment that
+            // *continues* from there, turned by `sparkForkAngle` — so the two
+            // branches open away from each other into a Y. Taking the heading of
+            // the arriving segment instead puts the branch off to one side,
+            // which reads as a spur rather than as a split. Deriving it from the
+            // arc either way keeps the branch attached-looking when the zigzag
+            // is retuned.
+            let index = min(max(1, ShapeMetrics.sparkForkVertex), vertices.count - 2)
+            let root = vertices[index]
+            let onward = vertices[index + 1]
+            let heading = atan2(onward.y - root.y, onward.x - root.x)
+                + ShapeMetrics.sparkForkAngle
+            let reach = span * ShapeMetrics.sparkForkLength
+            path.move(to: root)
+            path.addLine(to: CGPoint(
+                x: root.x + cos(heading) * reach,
+                y: root.y + sin(heading) * reach
+            ))
+
+            path.lineWidth = ShapeMetrics.sparkLineWidth
+            path.lineCapStyle = .round
+            path.lineJoinStyle = .round
+            UIColor.white.setStroke()
+            path.stroke()
         }
         let texture = SKTexture(image: image)
         texture.filteringMode = .linear

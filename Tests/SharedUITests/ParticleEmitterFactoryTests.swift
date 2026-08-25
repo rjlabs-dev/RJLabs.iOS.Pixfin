@@ -509,5 +509,77 @@ struct ParticleEmitterFactoryTests {
         #expect(water.particleRotationRange > .pi, "and start at any angle")
         #expect(water.yAcceleration < 0, "but still fall past the climbing carp")
     }
+
+    // MARK: - Electric spark
+
+    /// The one emitter in the factory that belongs to a **creature** rather than
+    /// to a journey — the electric eel's permanent crackle — so none of the
+    /// `ParticleKind.allCases` sweeps above reach it. What they would have
+    /// guaranteed is asserted here instead.
+    @Test("the electric spark is configured and draws its own shape",
+          arguments: [false, true])
+    func electricSparkIsConfigured(reduceMotion: Bool) {
+        let spark = ParticleEmitterFactory.makeElectricSpark(reduceMotion: reduceMotion)
+        #expect(spark.particleTexture != nil, "no texture")
+        #expect(spark.particleLifetime > 0, "zero lifetime")
+        #expect(spark.particleScale > 0, "zero scale")
+        #expect(spark.particleAlphaSequence != nil,
+                "the sequence is where the brightness lives; without it the emitter is invisible")
+
+        // Same regression the shaped kinds are guarded against, and just as
+        // invisible: a spark reverting to the shared disc still emits perfectly.
+        let dot = ParticleEmitterFactory.make(kind: .bubbles).particleTexture
+        let glow = ParticleEmitterFactory.make(kind: .fireflies).particleTexture
+        #expect(spark.particleTexture !== dot, "fell back to the shared dot")
+        #expect(spark.particleTexture !== glow, "fell back to the shared glow")
+
+        // Exactly two kinds animate and both had to argue for it. A spark is
+        // over in a third of a second, which is not long enough for an action to
+        // play through — checked here because that sweep only walks the enum.
+        #expect(spark.particleAction == nil, "a spark is too brief to animate")
+    }
+
+    /// A discharge has no correct way up and no relationship to gravity. One
+    /// texture serves every particle, so without a full rotation range the whole
+    /// field faces one way and reads as a printed motif rather than as
+    /// electricity — the same trap the marine-snow floc records.
+    @Test("sparks fire in every direction and neither rise nor sink",
+          arguments: [false, true])
+    func sparksAreOmnidirectional(reduceMotion: Bool) {
+        let spark = ParticleEmitterFactory.makeElectricSpark(reduceMotion: reduceMotion)
+        #expect(spark.yAcceleration == 0, "electricity neither floats nor sinks")
+        #expect(spark.xAcceleration == 0, "and is not carried sideways")
+        #expect(spark.particleBlendMode == .add, "an arc is light, not an object")
+        #expect(isClose(spark.emissionAngleRange, .pi * 2), "arcs leave in every direction")
+        #expect(isClose(spark.particleRotationRange, .pi * 2), "one texture, so it must spin")
+    }
+
+    /// **Reduce Motion keeps the cue and drops the flicker**, which is the whole
+    /// shape of this accommodation and easy to get wrong in either direction.
+    ///
+    /// Suppressing the layer would erase how this species is recognised, and it
+    /// is permanent rather than a one-shot flourish, so there would be nothing
+    /// left to carry the trait. Leaving it alone would ship a flashing light.
+    /// What actually changes is the *rate of change*: fewer sparks are born,
+    /// each lasts longer and drifts slower — so about as many are on screen at
+    /// any moment as before, and far fewer of them are appearing or vanishing.
+    @Test("Reduce Motion calms the crackle without emptying the field")
+    func reduceMotionCalmsTheSpark() {
+        let lively = ParticleEmitterFactory.makeElectricSpark(reduceMotion: false)
+        let calm = ParticleEmitterFactory.makeElectricSpark(reduceMotion: true)
+
+        #expect(calm.particleBirthRate < lively.particleBirthRate, "fewer sparks are struck")
+        #expect(calm.particleLifetime > lively.particleLifetime, "and each one lingers")
+        #expect(calm.particleSpeed < lively.particleSpeed, "drifting instead of snapping away")
+
+        // The cue survives: birth rate times lifetime is what is on screen at
+        // any instant, and it is the number that must NOT collapse.
+        let livelyOnScreen = lively.particleBirthRate * lively.particleLifetime
+        let calmOnScreen = calm.particleBirthRate * calm.particleLifetime
+        #expect(
+            abs(calmOnScreen - livelyOnScreen) < livelyOnScreen * 0.25,
+            "the field emptied out: \(calmOnScreen) sparks against \(livelyOnScreen)"
+        )
+    }
 }
 #endif

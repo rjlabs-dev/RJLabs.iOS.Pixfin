@@ -591,6 +591,7 @@ let package = Package(
             dependencies: [
                 "CreatureSimulation",
                 "Models",
+                "AppDependencies",
                 "Analytics",
                 "AppTesting",
                 "CreatureDetail",

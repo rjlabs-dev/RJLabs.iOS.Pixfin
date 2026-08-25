@@ -44,6 +44,23 @@ final class TankScene: SKScene {
     private var lastSpeciesId: String?
     private var lastStageId: String?
 
+    /// The permanent electric crackle around the species that carries one, or
+    /// nil for every other creature. A scene child rather than a child of the
+    /// creature, so it never inherits the swim's rotation or scale-pulse;
+    /// `applyElectricAura` re-pins it to the creature's position each frame.
+    private var electricAuraNode: SKEmitterNode?
+
+    /// What the live aura was built for. Rebuilt on a change to either half —
+    /// a different species (usually to nothing at all) or a Reduce Motion
+    /// toggle, which swaps the whole emitter for its calm variant.
+    private struct ElectricAuraKey: Equatable {
+        var speciesID: String
+        var reduceMotion: Bool
+    }
+
+    /// Key of the live aura, or nil when there is none.
+    private var electricAuraKey: ElectricAuraKey?
+
     /// Previous frame's timestamp, so each tick advances the motion clocks by a
     /// measured delta instead of reading an absolute time. Nil until the first
     /// tick (which therefore advances nothing).
@@ -340,13 +357,22 @@ final class TankScene: SKScene {
             reduceMotion: state.reduceMotion
         )
         applyCreature(state, frozen: swimFrozen, delta: delta)
+        // After `applyCreature`, so the aura pins to this frame's creature
+        // position rather than last frame's — and outside it, so it keeps
+        // tracking through a stage transition or a tap reaction, where the
+        // creature is being moved by an `SKAction` and the swim math is frozen.
+        applyElectricAura(
+            species: state.currentTank?.companionSpecies,
+            reduceMotion: state.reduceMotion
+        )
         applyReaction(state.activeReaction)
         wasSwimFrozen = swimFrozen
 
-        // The gradient backdrop and the ambient particle field are rendered by
-        // `TankBackgroundView`, composited behind this creature scene by the Tank
-        // feature. This scene now renders only the far-plane depth layer + the
-        // central creature (plus the one-shot stage-transition / fart bursts).
+        // The gradient backdrop and the journey's ambient particle field are
+        // rendered by `TankBackgroundView`, composited behind this creature scene
+        // by the Tank feature. This scene renders only the far-plane depth layer,
+        // the central creature, the one-shot stage-transition / fart bursts, and
+        // the electric aura of the one species that carries one.
     }
 
     // MARK: - Apply helpers
@@ -530,6 +556,120 @@ final class TankScene: SKScene {
         )
         creatureNode.zRotation = pose.rotation + swimResidual.rotation
         creatureNode.setScale(pose.scale + swimResidual.scale)
+    }
+
+    // MARK: - Electric aura
+
+    /// Species id of the electric eel, matched against the bundled catalog.
+    /// Frozen once a species ships — it is the sprite-asset prefix and an
+    /// analytics value as well — so matching on it here is safe.
+    private static let electricEelSpeciesID = "electric-eel"
+
+    /// Whether this creature is wrapped in a permanent electric crackle.
+    ///
+    /// Keyed off the species and nothing else, which is the whole point: the
+    /// eel discharges wherever it is raised, so the aura is deliberately blind
+    /// to the journey, the growth stage and the progress bars. Nothing about a
+    /// tank turns it on or off.
+    ///
+    /// It is a species *trait* rendered here rather than a field on `Species`
+    /// for the same reason `MotionArchetype` is derived rather than stored — an
+    /// emitter is rendering, and `Models` sits at the bottom of the DAG holding
+    /// domain data.
+    static func emitsElectricAura(species: Species) -> Bool {
+        species.id == electricEelSpeciesID
+    }
+
+    /// How far past the creature's rendered sprite the spark field reaches, as a
+    /// fraction of the sprite's **width** — added to all four sides, so the
+    /// discharge surrounds the animal by the same distance whichever way you
+    /// look from it. That is what a field around a body is; the box it produces
+    /// comes out wider than tall only because the animal is.
+    ///
+    /// **One reach, keyed to one axis, is the whole point.** This was a pair of
+    /// per-axis multipliers first, and a fraction of each axis necessarily buys
+    /// less room on the shorter one — so the same factor that cleared the eel's
+    /// flanks generously left the field clipped close above and below it. Keying
+    /// both to the width removes that asymmetry by construction rather than by
+    /// keeping two numbers in agreement by hand, and it still scales with the
+    /// tank, since the sprite does.
+    ///
+    /// It began under the sprite's own size, which put the entire field *inside*
+    /// the silhouette and read as sparks stuck to the artwork rather than as a
+    /// charge in the water around it.
+    ///
+    /// **This moves with `makeElectricSpark`'s birth rate and neither should be
+    /// changed alone.** The rate is particles per second, so what is read on
+    /// screen is that rate over the area this defines; reaching further without
+    /// raising the rate spreads the same sparks thinner and looks like the
+    /// effect weakening rather than growing.
+    private static let electricAuraReach: CGFloat = 0.4
+
+    /// Mounts, re-pins, or tears down the creature's electric crackle.
+    ///
+    /// Runs every frame and does almost nothing on most of them: the emitter is
+    /// rebuilt only when the species or the Reduce Motion setting actually
+    /// changes, and the rest of the call re-pins it to the creature.
+    ///
+    /// The field is sized from `creatureNode.size` rather than from its rendered
+    /// extent, i.e. deliberately ignoring `setScale` — that carries the swim's
+    /// per-frame scale oscillation, and a field that breathed with it would read
+    /// as the charge pulsing rather than as a creature moving. `size` still
+    /// tracks the tank-size scale, so the aura grows with the creature on an
+    /// iPad the same way the transition's glow ring does.
+    private func applyElectricAura(species: Species?, reduceMotion: Bool) {
+        #if DEBUG
+        // Screenshot capture pins the creature to a deterministic resting pose;
+        // a field of randomly placed sparks is exactly what that flag exists to
+        // keep out of a captured frame.
+        if poseForScreenshot {
+            removeElectricAura()
+            return
+        }
+        #endif
+
+        guard let species, Self.emitsElectricAura(species: species) else {
+            removeElectricAura()
+            return
+        }
+
+        let key = ElectricAuraKey(speciesID: species.id, reduceMotion: reduceMotion)
+        if electricAuraKey != key {
+            removeElectricAura()
+            let aura = ParticleEmitterFactory.makeElectricSpark(reduceMotion: reduceMotion)
+            // The mechanism: `targetNode` hands each spark to scene space at the
+            // moment of birth, so it stays where it was shed while the emitter
+            // travels on with the creature. Without it the whole live field is
+            // dragged along and the crackle looks painted onto the sprite.
+            aura.targetNode = self
+            // In front of the creature, and additive, so a spark brightens the
+            // body it crosses rather than occluding it — an arc runs over the
+            // animal, not behind it. (The stage-transition glow and the bubble
+            // bursts sit behind for the opposite reason: they frame the
+            // creature, and the creature is the subject of that moment.)
+            aura.zPosition = creatureNode.zPosition + 1
+            addChild(aura)
+            electricAuraNode = aura
+            electricAuraKey = key
+        }
+
+        guard let aura = electricAuraNode else { return }
+        aura.position = creatureNode.position
+        // The sprite, grown by the same reach on every side.
+        let reach = creatureNode.size.width * Self.electricAuraReach
+        aura.particlePositionRange = CGVector(
+            dx: creatureNode.size.width + reach * 2,
+            dy: creatureNode.size.height + reach * 2
+        )
+    }
+
+    /// Detaches the aura, if there is one. Sparks already shed live in the scene
+    /// rather than on the emitter (that is what `targetNode` bought), so they
+    /// finish their own short lives instead of vanishing mid-arc.
+    private func removeElectricAura() {
+        electricAuraNode?.removeFromParent()
+        electricAuraNode = nil
+        electricAuraKey = nil
     }
 
     // MARK: - Swim pose
