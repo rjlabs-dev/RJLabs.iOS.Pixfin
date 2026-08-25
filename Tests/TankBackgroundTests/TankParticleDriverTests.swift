@@ -414,10 +414,10 @@ struct TankParticleDriverTests {
         // Steady state is birth rate × mean lifetime, so the rate has to be the
         // count the budget bought spread over one bubble's life. Getting this
         // backwards is silent: the field simply renders at the wrong density.
+        let settled = field.particleBirthRate * field.particleLifetime
         #expect(
-            abs(field.particleBirthRate * field.particleLifetime - CGFloat(settings.aerationCount)) < 1,
-            "the field will not settle at the count it was sold: "
-                + "\(field.particleBirthRate * field.particleLifetime) vs \(settings.aerationCount)"
+            abs(settled - CGFloat(settings.aerationCount)) < 1,
+            "the field will not settle at the count it was sold: \(settled) vs \(settings.aerationCount)"
         )
 
         // Confined to the strip the rain falls through, not the whole scene.
