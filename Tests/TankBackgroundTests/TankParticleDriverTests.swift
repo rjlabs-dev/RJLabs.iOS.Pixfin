@@ -299,18 +299,31 @@ struct TankParticleDriverTests {
         scene.children.filter { $0.name == RainCurtain.dropNodeName }
     }
 
-    /// **A falling band is nodes, not an emitter field**, and that is the whole
+    private func aerationField(in scene: SKScene) -> SKEmitterNode? {
+        scene.children.first { $0.name == RainCurtain.aerationNodeName } as? SKEmitterNode
+    }
+
+    /// **A falling band's drops are nodes, not particles**, and that is the whole
     /// reason it exists as a separate case: a drop and the wake it sheds move
     /// differently, and one particle can only have one motion. The bubbles are
     /// emitted by a trail riding each drop with `targetNode` set to the scene, so
     /// they are handed to scene space at birth and stay put while the drop
     /// travels on.
-    @Test("a falling band builds drop nodes rather than an ambient emitter")
+    ///
+    /// The froth in the strip is an emitter, because it has no trail to leave.
+    /// What the band must still never mount is the *journey's* ambient field.
+    @Test("a falling band builds drop nodes rather than an ambient field")
     func fallingBandBuildsNodes() {
         let (_, scene) = fallingBand(steps: 0.5)
         #expect(!dropNodes(in: scene).isEmpty, "no rain")
-        #expect(scene.children.compactMap { $0 as? SKEmitterNode }.isEmpty,
-                "a falling band must not also mount an ambient emitter field")
+        // The one emitter a falling band is allowed to mount is its own aeration
+        // field — the froth in the strip, which belongs to the rain. It must
+        // still never mount the *journey's* ambient field: that layer is the
+        // water itself, it fills the scene, and it thickens as you walk, none of
+        // which is true of weather.
+        let sceneEmitters = scene.children.compactMap { $0 as? SKEmitterNode }
+        #expect(sceneEmitters.count == 1, "a falling band mounted an ambient emitter field")
+        #expect(sceneEmitters.first?.name == RainCurtain.aerationNodeName)
 
         // Each drop carries its own bulb sprite and its own trail, and the trail
         // must target the scene — without that the bubbles ride along and the
@@ -386,6 +399,68 @@ struct TankParticleDriverTests {
         #expect(reduced.dropCount <= normal.dropCount, "and never thicken")
     }
 
+    /// **Rain does not fall into still water.** Without the froth the band is a
+    /// few discrete tracks hanging in clear water, which draws the drops and not
+    /// the water. It is priced off the same coverage rule and the same bubble as
+    /// the wakes, so it follows the strip and thins under Reduce Motion exactly
+    /// as the columns do.
+    @Test("the strip carries an aeration field on top of the wakes")
+    func fallingBandAerates() throws {
+        let (driver, scene) = fallingBand(steps: 1, height: 844)
+        let settings = try #require(driver.rainCurtain.settings)
+        let field = try #require(aerationField(in: scene))
+
+        #expect(settings.aerationCount > 0, "the strip is dry")
+        // Steady state is birth rate × mean lifetime, so the rate has to be the
+        // count the budget bought spread over one bubble's life. Getting this
+        // backwards is silent: the field simply renders at the wrong density.
+        #expect(
+            abs(field.particleBirthRate * field.particleLifetime - CGFloat(settings.aerationCount)) < 1,
+            "the field will not settle at the count it was sold: "
+                + "\(field.particleBirthRate * field.particleLifetime) vs \(settings.aerationCount)"
+        )
+
+        // Confined to the strip the rain falls through, not the whole scene.
+        // The emitter is centre-anchored, so its box runs ±range/2 about it.
+        #expect(abs(field.particlePositionRange.dy - settings.distance) < 0.001,
+                "the froth is not the depth of the fall")
+        let top = field.position.y + field.particlePositionRange.dy / 2
+        let bottom = field.position.y - field.particlePositionRange.dy / 2
+        #expect(abs(top - 844 / 2) < 0.001, "it must start at the surface")
+        #expect(abs(bottom - (844 / 2 - settings.distance)) < 0.001,
+                "and stop where the drops do")
+
+        // It keeps the kind's authored buoyant creep rather than being put
+        // through the shared speed ramp — churned water hangs, and froth flying
+        // past the tracks embedded in it is the failure this avoids.
+        let authored = ParticleEmitterFactory.make(kind: .rainstrike)
+        #expect(abs(field.particleSpeed - authored.particleSpeed) < 0.001)
+        #expect(abs(field.yAcceleration - authored.yAcceleration) < 0.001)
+    }
+
+    /// The froth is a surcharge on the columns rather than a slice out of them,
+    /// so adding it must not have bought a fuller strip by thinning the rain.
+    @Test("the aeration field does not thin the rain that made it")
+    func fallingBandAerationDoesNotThinTheRain() throws {
+        let settings = try #require(fallingBand(steps: 1, height: 844).driver.rainCurtain.settings)
+        // The column budget is the whole coverage ramp, unshared: a phone-sized
+        // strip buys several columns, and the froth sits on top of that.
+        #expect(settings.dropCount > 1, "the columns were charged for the froth")
+        #expect(settings.aerationCount > settings.dropCount,
+                "the froth should read as a field, not as a few more drops")
+    }
+
+    /// Both halves of the band go together — a stale field would keep frothing
+    /// over an ambient layer exactly as a stale curtain would keep raining.
+    @Test("the aeration field is torn down with the curtain")
+    func fallingBandAerationTearsDown() {
+        let (driver, scene) = fallingBand(steps: 1)
+        #expect(aerationField(in: scene) != nil)
+        driver.rainCurtain.tearDown()
+        #expect(aerationField(in: scene) == nil, "the froth outlived its storm")
+        #expect(dropNodes(in: scene).isEmpty)
+    }
+
     /// A column costs the same whatever the fall's depth — the bubble count per
     /// fall is fixed and their lifetime stretches with it — so the count follows
     /// the strip the rain falls through, and is capped because every column here
@@ -404,10 +479,16 @@ struct TankParticleDriverTests {
     /// **A drop entering water is braked, not dropped.** `moveBy` is linear and
     /// reads as a bead on a string; the descent curve has to arrive fast and stop.
     ///
+    /// The bounds below are deliberately tight enough to fail the gentler curve
+    /// this shipped with first: at the old constant the drop was only ~5× quicker
+    /// entering than leaving, which is a brake you have to be told about rather
+    /// than one you can see. A loose "it decelerates at all" assertion would let
+    /// that back in silently, so the test asserts the *degree*, not the sign.
+    ///
     /// It must also still land exactly on the travel distance, whatever the
     /// braking constant is — that is the whole reason it is a normalized
     /// exponential rather than a hand-tuned easing.
-    @Test("the descent decelerates and still covers exactly the fall")
+    @Test("the descent decelerates hard and still covers exactly the fall")
     func descentBrakes() {
         #expect(abs(RainCurtain.descent(0)) < 0.0001, "it must start at the surface")
         #expect(abs(RainCurtain.descent(1) - 1) < 0.0001, "and land exactly on the distance")
@@ -419,12 +500,18 @@ struct TankParticleDriverTests {
             #expect(value >= previous, "the descent reversed at \(step)")
             previous = value
         }
-        // Decelerating: the first half of the *time* covers well over half the
-        // distance. A linear fall would put this at exactly 0.5.
-        #expect(RainCurtain.descent(0.5) > 0.6, "it is not braking: \(RainCurtain.descent(0.5))")
+        // Decelerating: the first half of the *time* covers the great majority of
+        // the distance. A linear fall would put this at exactly 0.5.
+        #expect(RainCurtain.descent(0.5) > 0.8, "it is not braking hard: \(RainCurtain.descent(0.5))")
         // And the last stretch barely moves.
         let lastTenth = RainCurtain.descent(1) - RainCurtain.descent(0.9)
-        #expect(lastTenth < 0.05, "it should be nearly stopped by the end: \(lastTenth)")
+        #expect(lastTenth < 0.02, "it should be nearly stopped by the end: \(lastTenth)")
+
+        // The property the whole curve exists for, stated directly: the drop
+        // covers far more ground in its first tenth of the fall than in its last.
+        let firstTenth = RainCurtain.descent(0.1)
+        #expect(firstTenth > 12 * lastTenth,
+                "entry is not much faster than exit: \(firstTenth) vs \(lastTenth)")
     }
 
     /// The drop dissipates rather than being switched off, and it has to reach
@@ -465,6 +552,7 @@ struct TankParticleDriverTests {
 
         driver.apply(ParticleConfig(kind: .bubbles), stepsFraction: 0.5, reduceMotion: false, in: scene)
         #expect(dropNodes(in: scene).isEmpty, "the curtain outlived its journey")
+        #expect(aerationField(in: scene) == nil, "the froth outlived its journey")
         #expect(!scene.children.compactMap { $0 as? SKEmitterNode }.isEmpty, "no ambient field")
 
         driver.apply(nil, stepsFraction: 0.5, reduceMotion: false, in: scene)

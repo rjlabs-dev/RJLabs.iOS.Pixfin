@@ -174,6 +174,27 @@ final class TankParticleDriver {
     /// failure than a scene full of emitters.
     private static let maxRainColumns = 24
 
+    /// Ink the surface-aeration field gets, as a fraction of what the shared
+    /// coverage ramp already gives the strip's rain columns.
+    ///
+    /// **A surcharge on top of the columns, not a slice out of them** — and so
+    /// the one place in the app where two layers deliberately occupy the same
+    /// space. Rain does not fall into still water: it churns the layer it lands
+    /// in, so the strip carries the tracks *and* the froth those tracks leave
+    /// behind. Splitting the existing budget instead would have bought the froth
+    /// by thinning the rain, which trades one for the other rather than drawing
+    /// what a storm actually looks like.
+    ///
+    /// The consequence is worth stating plainly: the storm's strip is the
+    /// densest thing in the catalog by area, on purpose. That is a real
+    /// deviation from "one coverage ramp for every journey", which is why it
+    /// lives here as a named number with a reason rather than buried in the
+    /// arithmetic below. **It is not the lever for making the band busier or
+    /// calmer as a whole** — the journey's own `intensity` trim is, and that one
+    /// moves the columns and the froth together, which is what you almost always
+    /// want. Reach for this only to change the *balance* between them.
+    private static let aerationCoverageShare: CGFloat = 0.5
+
     /// Swaps the emitter when `kind` changes (one alloc per kind, not per
     /// tick), updates birth rate + speed from the per-tick intensity, and
     /// biases a horizontal "current" by `stepsFraction` so the medium streams
@@ -376,8 +397,8 @@ final class TankParticleDriver {
         let travel = CGFloat(max(0, min(1, travelFraction)))
         let distance = scene.size.height * travel
         // The ramp's speed is the fall's **mean** pace, not its entry speed: the
-        // curtain brakes each drop on the way down, so it arrives at roughly
-        // twice this and is nearly stopped by the time it dies.
+        // curtain brakes each drop hard on the way down, so it arrives at roughly
+        // 3.5× this and is down to about an eighth of it by the time it dies.
         let speed = Self.rampedSpeed(f) * CGFloat(max(0, config.speed))
         let duration = speed > 0 ? Double(distance / speed) : 0
 
@@ -388,6 +409,19 @@ final class TankParticleDriver {
             * CGFloat(max(0, config.intensity))
         let strip = Self.boundedArea(of: scene) * travel
         let count = Int((coverage * strip / max(Self.rainColumnInkArea(), 0.0001)).rounded())
+        // The froth in the strip, priced the same way and off the same bubble —
+        // so it thins under Reduce Motion and follows the strip's depth exactly
+        // as the columns do, and a bigger scene gets more of it rather than the
+        // same amount stretched thinner.
+        //
+        // No cap here, unlike the columns: this is one emitter whose particles
+        // are nearly free, where every column is a real node *plus* a real
+        // emitter. The cap exists to bound allocations, and there is nothing
+        // here to bound.
+        let aeration = Int(
+            (coverage * Self.aerationCoverageShare * strip
+                / max(Self.rainBubbleInkArea(), 0.0001)).rounded()
+        )
 
         rainCurtain.update(
             RainCurtain.Settings(
@@ -395,6 +429,7 @@ final class TankParticleDriver {
                 // an unbounded count is an unbounded allocation — unlike an
                 // emitter field, where more particles are nearly free.
                 dropCount: max(0, min(Self.maxRainColumns, count)),
+                aerationCount: max(0, aeration),
                 distance: distance,
                 duration: duration,
                 sceneSize: scene.size
@@ -423,21 +458,34 @@ final class TankParticleDriver {
         return min(scene.size.width * scene.size.height, referenceArea * particleMaxAreaFactor)
     }
 
+    /// What one bubble costs the coverage budget, at its own particle scale and
+    /// discounted by the mean alpha it carries over its life.
+    ///
+    /// Measured once and spent twice — by the column below, and by the aeration
+    /// field, which is the same bubble scattered through the same strip. Pricing
+    /// them off one measurement is what keeps the two halves of the band honest
+    /// against each other: the share above then means what it says.
+    private static var cachedRainBubbleInk: CGFloat?
+    private static func rainBubbleInkArea() -> CGFloat {
+        if let cached = cachedRainBubbleInk { return cached }
+        let emitter = ParticleEmitterFactory.make(kind: .rainstrike)
+        var value: CGFloat = 0
+        if let texture = emitter.particleTexture {
+            let scale = emitter.particleScale
+            value = inkAreaUnitScale(of: texture) * scale * scale * RainCurtain.meanBubbleAlpha
+        }
+        cachedRainBubbleInk = value
+        return value
+    }
+
     /// What one rain column costs the coverage budget: the drop, plus every
-    /// bubble it sheds over a fall, discounted by the mean alpha those bubbles
-    /// carry. Measured once — the textures are procedural and immutable.
+    /// bubble it sheds over a fall. Measured once — the textures are procedural
+    /// and immutable.
     private static var cachedRainColumnInk: CGFloat?
     private static func rainColumnInkArea() -> CGFloat {
         if let cached = cachedRainColumnInk { return cached }
         let bulb = inkAreaUnitScale(of: ParticleEmitterFactory.raindropBulbTexture)
-        let bubbleEmitter = ParticleEmitterFactory.make(kind: .rainstrike)
-        var bubble: CGFloat = 0
-        if let texture = bubbleEmitter.particleTexture {
-            let scale = bubbleEmitter.particleScale
-            bubble = inkAreaUnitScale(of: texture) * scale * scale
-        }
-        let value = bulb
-            + CGFloat(RainCurtain.bubblesPerFall) * bubble * RainCurtain.meanBubbleAlpha
+        let value = bulb + CGFloat(RainCurtain.bubblesPerFall) * rainBubbleInkArea()
         cachedRainColumnInk = value
         return value
     }

@@ -5,12 +5,21 @@ import SharedUI
 import SpriteKit
 
 /// A curtain of raindrops falling into water, each leaving a wake of bubbles
-/// that **stays where it was shed**.
+/// that **stays where it was shed**, over a field of froth in the strip they
+/// fall through.
 ///
-/// This is the only particle layer in the app that is not an `SKEmitterNode`
-/// field, and the reason is physical rather than decorative. A drop and its wake
-/// move differently — the drop travels, the bubbles do not — and one sprite can
-/// only have one motion. Every earlier cut of this rain drew both into a single
+/// Two halves, and they are built differently because they are different things.
+/// The **columns** are the tracks — one real node per drop, for the reason
+/// below. The **aeration** is the water those tracks are cut through: a single
+/// ordinary emitter spread across the strip, since froth has nowhere to be and
+/// nothing to trail. Both are priced out of one coverage budget by the renderer
+/// and both are torn down together, so the band is one weather event rather than
+/// two layers that happen to overlap.
+///
+/// The columns are the only particle layer in the app that is not an
+/// `SKEmitterNode` field, and the reason is physical rather than decorative.
+/// A drop and its wake move differently — the drop travels, the bubbles do not —
+/// and one sprite can only have one motion. Every earlier cut of this rain drew both into a single
 /// texture, so the whole column slid down with the drop and read as an object
 /// being carried rather than as a track being left behind.
 ///
@@ -33,6 +42,10 @@ final class RainCurtain {
     /// restart them every frame and freeze the rain in place.
     struct Settings: Equatable {
         var dropCount: Int
+        /// How many aeration bubbles hang in the strip at once, on top of the
+        /// wakes the drops shed. Priced by the renderer out of the same coverage
+        /// budget the columns come from, so it arrives already decided.
+        var aerationCount: Int
         /// How far a drop falls, in points.
         var distance: CGFloat
         /// How long that fall takes.
@@ -54,28 +67,63 @@ final class RainCurtain {
     static let bubblePersistence: CGFloat = 1.6
 
     /// Mean alpha a bubble carries over its life, from the emitter's alpha
-    /// sequence. Only used to price the column for the coverage budget.
+    /// sequence. Used to price both the column and the aeration field below for
+    /// the coverage budget.
     static let meanBubbleAlpha: CGFloat = 0.6
+
+    /// How long an aeration bubble lasts.
+    ///
+    /// Deliberately **not** tied to the fall, unlike a wake bubble's lifetime.
+    /// A wake bubble belongs to one drop and has to outlast that drop's descent;
+    /// an aeration bubble belongs to no drop at all — it is water that has
+    /// already been churned — so it lives on its own clock. Long, because the
+    /// field should sit in the strip rather than flicker through it: at the
+    /// authored buoyant creep a bubble rises about 54pt over this, well inside
+    /// the band, so it drifts without escaping the weather that made it.
+    static let aerationLifetime: TimeInterval = 6
 
     /// How hard the water brakes a drop, as the exponent of an exponential decay.
     ///
     /// A drop entering water is drag-limited, not ballistic — it arrives fast and
-    /// is stopped, rather than falling at a constant rate. Higher values brake
-    /// harder and make the entry proportionally quicker; this lands the entry at
-    /// roughly twice the mean pace and leaves the drop nearly stationary as it
-    /// dies, which is the shape of the thing.
-    static let entryDrag: CGFloat = 1.8
+    /// is stopped, rather than falling at a constant rate. This constant is what
+    /// decides how *visible* that is, and the honest way to read it is as the two
+    /// paces it sets, as multiples of the fall's mean: entry is `k / (1 - e^-k)`
+    /// and the terminal crawl is `k·e^-k / (1 - e^-k)`, so the drop is `e^k` times
+    /// quicker entering than leaving. At 3.4 that is **~3.5× the mean on entry,
+    /// ~0.12× as it dies — a 30× spread.** It ran at 1.8, which is a 6× spread:
+    /// a brake you have to be told about rather than one you can see.
+    ///
+    /// **The ceiling on it is the frame, not taste.** Entry pace is that multiple
+    /// against the ramp's top speed of 150 pt/s, so 3.4 punches in near 530 pt/s —
+    /// about 8.8 pt per frame at 60 fps, still inside the 14 pt bulb, so
+    /// successive frames overlap. Push far past this and the drop stops reading as
+    /// a fast object and starts reading as a dotted line.
+    static let entryDrag: CGFloat = 3.4
 
     /// Fraction of the fall after which the drop starts fading out, and the
     /// fraction over which it fades *in* at the surface.
     ///
-    /// The fade-out deliberately covers more than half the fall: a drop does not
-    /// stop and then vanish, it dissipates the whole way down. The fade-in is
-    /// short — just enough that a drop is not simply switched on at the water
-    /// line — and it is also what hides the reset, since a drop is already at
-    /// zero alpha by the time it returns to the top.
+    /// **Both are fractions of the fall's *time*, and `entryDrag` is what maps
+    /// time onto depth — so a change to the brake has to carry these with it.**
+    /// The two ends want opposite things from that mapping.
+    ///
+    /// The fade-*out* should stay late on the clock. It covers the last 55% of
+    /// the time but only the last ~19% of the distance, because that is where
+    /// all the slow part of the fall lives, so the drop holds full brightness
+    /// while it is visibly braking and then dissolves over the crawl. That is the
+    /// right way round: the deceleration only reads while the drop is still
+    /// bright, so don't pull this earlier to restore "dissipates the whole way
+    /// down" — that was written for a gentler curve and it would hide the brake.
+    ///
+    /// The fade-*in* is the opposite, because it is a pop-suppressor rather than
+    /// a phenomenon: the drop should be at full brightness a body-length or two
+    /// under the surface whatever pace it entered at. It gates the shed rate too,
+    /// so leaving it long under a hard brake pushes the top of the bubble column
+    /// down with it and leaves the drop punching through bare water above its own
+    /// wake. At 0.035 the drop is lit by ~12% of the way down, which is where it
+    /// sat before the brake was raised; at the old 0.06 it took ~19%.
     static let fadeStart: CGFloat = 0.45
-    static let fadeIn: CGFloat = 0.06
+    static let fadeIn: CGFloat = 0.035
 
     /// Opacity the drop peaks at.
     static let dropAlpha: CGFloat = 0.9
@@ -104,7 +152,11 @@ final class RainCurtain {
     /// thing for a test to assert against.
     static let dropNodeName = "rain-drop"
 
+    /// The aeration emitter's name, for the same reason.
+    static let aerationNodeName = "rain-aeration"
+
     private var drops: [SKNode] = []
+    private var aeration: SKEmitterNode?
     /// The layout currently on screen. Readable so tests can assert what the
     /// shared ramps resolved to without re-deriving the arithmetic.
     private(set) var settings: Settings?
@@ -121,13 +173,23 @@ final class RainCurtain {
     func tearDown() {
         drops.forEach { $0.removeFromParent() }
         drops = []
+        aeration?.removeFromParent()
+        aeration = nil
         settings = nil
     }
 
     private func rebuild(_ s: Settings, in scene: SKScene) {
         drops.forEach { $0.removeFromParent() }
         drops = []
-        guard s.dropCount > 0, s.distance > 0, s.duration > 0 else { return }
+        aeration?.removeFromParent()
+        aeration = nil
+        guard s.distance > 0 else { return }
+
+        // The froth first: it is the medium the columns fall through, and it is
+        // there whether or not the budget bought any columns to fall through it.
+        buildAeration(s, in: scene)
+
+        guard s.dropCount > 0, s.duration > 0 else { return }
 
         let top = s.sceneSize.height / 2
         let halfWidth = max(1, s.sceneSize.width / 2)
@@ -203,6 +265,52 @@ final class RainCurtain {
             scene.addChild(node)
             drops.append(node)
         }
+    }
+
+    /// The **surface aeration**: the same bubble the drops shed, scattered
+    /// through the whole strip instead of strung down a column.
+    ///
+    /// Rain does not fall into still water — it churns the layer it lands in.
+    /// Without this the band is a handful of discrete tracks hanging in clear
+    /// water, which draws the drops correctly and the *water* not at all; with
+    /// it the strip reads as aerated, and the columns read as tracks through
+    /// something rather than lines on nothing.
+    ///
+    /// Three things are deliberate here. It is **the same `.rainstrike` bubble**
+    /// as the wakes, at the same size and tint, so the froth and the tracks are
+    /// visibly one substance rather than two effects that happen to overlap.
+    /// It keeps the kind's **authored near-stationary motion** rather than being
+    /// put through the renderer's speed ramp — churned water hangs, and a
+    /// buoyant creep is what the wake bubbles already do, so ramping this one to
+    /// the shared 150 pt/s ceiling would have the froth flying past the tracks
+    /// embedded in it. And it is **one emitter for the whole strip**, not one per
+    /// column, because unlike a drop it has no trail to leave and so no reason to
+    /// be a node.
+    private func buildAeration(_ s: Settings, in scene: SKScene) {
+        guard s.aerationCount > 0 else { return }
+        let field = ParticleEmitterFactory.make(kind: .rainstrike)
+        field.name = Self.aerationNodeName
+        // Behind the drops and their wakes: the froth is the medium, and the
+        // tracks are the thing happening in it.
+        field.zPosition = -2
+        // The scene is centre-anchored, so the strip runs from the top edge down
+        // by `distance` and its middle sits half a fall below the surface.
+        field.position = CGPoint(x: 0, y: s.sceneSize.height / 2 - s.distance / 2)
+        field.particlePositionRange = CGVector(dx: s.sceneSize.width, dy: s.distance)
+        field.particleLifetime = CGFloat(Self.aerationLifetime)
+        field.particleLifetimeRange = field.particleLifetime * 0.3
+        // Steady state is birth rate × mean lifetime, so the rate is the count
+        // the coverage budget bought spread over how long one bubble lasts. The
+        // renderer solves the count; this only has to not contradict it.
+        field.particleBirthRate = CGFloat(s.aerationCount) / CGFloat(Self.aerationLifetime)
+        scene.addChild(field)
+        // Run it forward a full lifetime before the first frame. An emitter
+        // starts empty and fills over one lifetime, which here would read as the
+        // storm switching on six seconds after you opened the tank. The drops
+        // don't need this — they stagger themselves by phase — so this is the
+        // one place in the layer that has to be pre-rolled.
+        field.advanceSimulationTime(Self.aerationLifetime)
+        aeration = field
     }
 }
 #endif
