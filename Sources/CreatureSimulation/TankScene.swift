@@ -365,7 +365,7 @@ final class TankScene: SKScene {
             species: state.currentTank?.companionSpecies,
             reduceMotion: state.reduceMotion
         )
-        applyReaction(state.activeReaction)
+        applyReaction(state.activeReaction, vent: currentFartVent(state))
         wasSwimFrozen = swimFrozen
 
         // The gradient backdrop and the journey's ambient particle field are
@@ -672,6 +672,74 @@ final class TankScene: SKScene {
         electricAuraKey = nil
     }
 
+    // MARK: - Fart vent
+
+    /// Which way the double-tap plume leaves the creature.
+    ///
+    /// Gas comes out of the back end, so the plume's direction is a fact about
+    /// **how the sprite is drawn** rather than about the animal. A fish drawn
+    /// side-on has its rear at one flank; a crab drawn from above has it at the
+    /// top or the bottom edge of the frame depending on which way it faces, and
+    /// a paralarva drawn head-on has it straight up. Getting it wrong is
+    /// conspicuous — the bubbles come out of the creature's face.
+    enum FartVent: Equatable, Sendable {
+        /// Behind a side-on creature. Every fish and long-bodied swimmer in the
+        /// catalog is drawn facing +x, so the plume leaves to the left and
+        /// rises. The default, and what all but a handful of sprites use.
+        case rear
+        /// Out of the **top** of the frame — a creature drawn facing the viewer
+        /// or down-screen, so its back end is the top edge.
+        case above
+        /// Out of the **bottom** of the frame — a plan view with the animal
+        /// facing up-screen instead.
+        case below
+    }
+
+    /// The sprites whose rear is not where the side-on default assumes.
+    ///
+    /// Keyed by the **sprite's own asset name** (`<species>-<stage>`, built by
+    /// `assetName(.stage(_:))` rather than restated here so the two can't
+    /// drift), because that is exactly the granularity the decision has: a vent
+    /// is a property of one drawing. A stage sprite is drawn independently and
+    /// nothing forces two of them to share a heading — the freshwater crab
+    /// faces the viewer once it is grown but its hatchling is a plan view facing
+    /// up-screen, and the octopus is head-on as a paralarva and side-on
+    /// thereafter. Neither could be expressed by a species-level switch.
+    ///
+    /// A *stage*-level one would be worse than useless: `hatchling`, `juvenile`
+    /// and `adult` are shared vocabulary across the catalog (the medaka and the
+    /// pond turtle carry all three), so matching a bare stage id would turn a
+    /// dozen side-on fish sideways.
+    ///
+    /// Everything absent is `.rear`, which is the right default for a table of
+    /// exceptions: a new sprite gets the catalog's side-on reading and an
+    /// obvious thing to fix if it was drawn some other way, never a silent
+    /// guess extrapolated from the stages either side of it.
+    private static let fartVentOverrides: [String: FartVent] = [
+        // Head-on, carapace filling the frame with the eyes and claws along the
+        // bottom edge, so the rear is the top of the frame.
+        "freshwater-crab-juvenile": .above,
+        "freshwater-crab-adult": .above,
+        // The one crab sprite drawn the other way round — a plan view facing
+        // up-screen, so its rear is the bottom edge.
+        "freshwater-crab-hatchling": .below,
+        // Head-on with the mantle standing above the eyes, so the plume leaves
+        // past the mantle tip. Only this stage: the juvenile and the adult are
+        // drawn three-quarter with the mantle up and to the left, which is where
+        // the side-on default already points.
+        "octopus-paralarva": .above,
+    ]
+
+    /// Where this creature's plume vents, for the sprite the tank is currently
+    /// drawing.
+    ///
+    /// Like `emitsElectricAura`, this is a property of the *artwork* and so
+    /// lives here rather than on `Species` — `Models` sits at the bottom of the
+    /// DAG holding domain data, and which way a PNG faces is rendering.
+    static func fartVent(species: Species, stage: GrowthStage) -> FartVent {
+        fartVentOverrides[species.assetName(.stage(stage))] ?? .rear
+    }
+
     // MARK: - Swim pose
 
     /// The creature's transform at a point in the swim cycle. Split out of
@@ -845,10 +913,25 @@ final class TankScene: SKScene {
         return spent ? SwimPose(position: .zero, rotation: 0, scale: 0) : decayed
     }
 
+    /// The vent for whatever the tank is currently rendering, resolved from the
+    /// same species and water segment `applyCreature` draws its sprite from, so
+    /// the plume can never disagree with the drawing it comes out of. `.rear`
+    /// when there is no tank — nothing is on screen to vent from anyway.
+    private func currentFartVent(_ state: CreatureSimulationFeature.State) -> FartVent {
+        guard let species = state.currentTank?.companionSpecies else { return .rear }
+        return Self.fartVent(
+            species: species,
+            stage: species.growthStage(forWaterSegment: state.waterSegment)
+        )
+    }
+
     /// Schedules the matching `SKAction` once per non-nil edge of
     /// `state.activeReaction`. Keyed so the action doesn't restart per
     /// frame; cleared once the reducer dispatches `.reactionFinished`.
-    private func applyReaction(_ reaction: Reaction?) {
+    ///
+    /// `vent` is read only by the `.fart` case — where the plume leaves the
+    /// creature, and therefore which way it recoils.
+    private func applyReaction(_ reaction: Reaction?, vent: FartVent) {
         guard let reaction else {
             // Reducer cleared the flag — drop the run key so the next tap
             // can schedule a fresh action, and remove any leftover keyed
@@ -959,19 +1042,34 @@ final class TankScene: SKScene {
                 duration: 0.6
             )
         case .fart:
-            // One-shot bubble puff from the creature's rear/underside,
-            // added imperatively as a scene child (like the stage-
-            // transition burst — not a creature action). `applyReaction`
-            // is gated once per non-nil edge, so this spawns exactly once
-            // per double-tap.
-            let facing: CGFloat = 1   // creature faces +x by convention
-            let burst = makeFartBurst()
-            // Origin pushed well behind the creature (its left side, since
-            // it faces +x) so the puff clears the body and reads as a
-            // distinct trail rather than bubbles rising through the sprite.
+            // One-shot bubble puff from the creature's rear, added
+            // imperatively as a scene child (like the stage-transition
+            // burst — not a creature action). `applyReaction` is gated once
+            // per non-nil edge, so this spawns exactly once per double-tap.
+            //
+            // Origin is pushed just past the sprite's edge on whichever side
+            // the rear is (see `FartVent`) so the puff clears the body and
+            // reads as a distinct trail rather than bubbles rising through
+            // the artwork; the recoil is the shove the creature takes in the
+            // opposite direction as the gas expels.
+            let burst = makeFartBurst(vent: vent)
+            let extent = creatureNode.size
+            let origin: CGPoint
+            let recoil: CGVector
+            switch vent {
+            case .rear:
+                origin = CGPoint(x: -extent.width * 0.60, y: -extent.height * 0.15)
+                recoil = CGVector(dx: 16, dy: 0)
+            case .above:
+                origin = CGPoint(x: 0, y: extent.height * 0.60)
+                recoil = CGVector(dx: 0, dy: -16)
+            case .below:
+                origin = CGPoint(x: 0, y: -extent.height * 0.60)
+                recoil = CGVector(dx: 0, dy: 16)
+            }
             burst.position = CGPoint(
-                x: creatureNode.position.x - facing * creatureNode.size.width * 0.60,
-                y: creatureNode.position.y - creatureNode.size.height * 0.15
+                x: creatureNode.position.x + origin.x,
+                y: creatureNode.position.y + origin.y
             )
             burst.zPosition = creatureNode.zPosition - 1
             addChild(burst)
@@ -980,12 +1078,11 @@ final class TankScene: SKScene {
             // No SFX here: the fart cue plays from the Tank reducer's
             // `simulation.activeReaction` onChange hook via SoundEffectService,
             // keeping the scene free of audio / AppDependencies.
-            // Small forward recoil as the gas expels rearward; position-
-            // only (like leap/dart) so it composes with the per-frame swim
-            // reassignment the same proven way.
+            // The recoil is position-only (like leap/dart) so it composes with
+            // the per-frame swim reassignment the same proven way.
             action = .sequence([
-                .moveBy(x: facing * 16, y: 0, duration: 0.10),
-                .moveBy(x: -facing * 16, y: 0, duration: 0.60),
+                .moveBy(x: recoil.dx, y: recoil.dy, duration: 0.10),
+                .moveBy(x: -recoil.dx, y: -recoil.dy, duration: 0.60),
             ])
         }
         creatureNode.run(action, withKey: "reaction")
@@ -1079,18 +1176,15 @@ final class TankScene: SKScene {
         return e
     }
 
-    /// One-shot bubble plume for the double-tap "fart" from the creature's
-    /// rear. All overrides are scoped here only — the journey ambient
-    /// stream and the stage-transition burst keep the shared
-    /// `configureBubbles` defaults. Bubbles are deliberately **big and
-    /// chunky** with a wide size range for comedic variety. The 16
-    /// particles release over ~0.5s from a wide spawn box (not an
-    /// instantaneous pop) and fan out as they rise, so the plume disperses
-    /// instead of clumping into one blob. It's biased up-and-to-the-left
-    /// (emission angle past vertical + a leftward drift) so it trails away
-    /// from the creature's rear into open water — clearly visible and
-    /// expressive.
-    private func makeFartBurst() -> SKEmitterNode {
+    /// One-shot bubble plume for the double-tap "fart", travelling away from
+    /// whichever side of the sprite the creature's rear is on (`vent`). All
+    /// overrides are scoped here only — the journey ambient stream and the
+    /// stage-transition burst keep the shared `configureBubbles` defaults.
+    /// Bubbles are deliberately **big and chunky** with a wide size range for
+    /// comedic variety. The 16 particles release over ~0.5s from a wide spawn
+    /// box (not an instantaneous pop) and fan out as they travel, so the plume
+    /// disperses instead of clumping into one blob.
+    private func makeFartBurst(vent: FartVent) -> SKEmitterNode {
         let e = ParticleEmitterFactory.make(kind: .bubbles)
         // Wide spawn box + low birth rate so the 16 particles emit over
         // ~0.5s and scatter along the rise rather than overlapping into a
@@ -1105,13 +1199,29 @@ final class TankScene: SKScene {
         e.particleSpeed = 46
         e.particleSpeedRange = 26
         e.emissionAngleRange = .pi / 4
-        // Bias up-and-left: π/2 is straight up, π is straight left;
-        // ~2.25 rad (~129°) leans the puff leftward while still rising,
-        // and the negative xAcceleration keeps it drifting left over the
-        // particle lifetime (yAcceleration from configureBubbles still
-        // floats them up).
-        e.emissionAngle = 2.25
-        e.xAcceleration = -22
+        switch vent {
+        case .rear:
+            // Bias up-and-left: π/2 is straight up, π is straight left;
+            // ~2.25 rad (~129°) leans the puff leftward while still rising,
+            // and the negative xAcceleration keeps it drifting left over the
+            // particle lifetime (yAcceleration from configureBubbles still
+            // floats them up).
+            e.emissionAngle = 2.25
+            e.xAcceleration = -22
+        case .above:
+            // Straight up, out of the top of the frame. No lateral bias: a
+            // creature drawn from above has no near flank for the plume to
+            // trail away toward, so a sideways drift would only read as wind.
+            e.emissionAngle = .pi / 2
+        case .below:
+            // Straight down, out of the bottom of the frame. `configureBubbles`'
+            // gentle +8 `yAcceleration` is deliberately left in place: the puff
+            // sinks clear of the body and then slows as buoyancy catches it,
+            // which is what expelled gas actually does. It is far too small to
+            // reverse the plume inside a particle's life — the descent is ~120pt
+            // over the 4s lifetime — so the puff still plainly goes down.
+            e.emissionAngle = -.pi / 2
+        }
         return e
     }
 

@@ -53,9 +53,13 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
     case loop
 
     /// Double-tap easter egg — the creature "farts" a bubble burst from
-    /// its rear with a small recoil nudge. Species-agnostic, **never in
-    /// the tap pool** (the only bubble-emitting reaction). Plays the
-    /// `reaction-fart` cue like every other case (see `soundEffectName`).
+    /// its rear with a small recoil nudge. Chosen species-agnostically (every
+    /// creature farts) and **never in the tap pool** — it is the only
+    /// bubble-emitting reaction. Which *way* the plume leaves is not
+    /// species-agnostic: the rear is wherever the sprite happens to have drawn
+    /// it, so the scene resolves a direction per species and growth stage (see
+    /// `TankScene.fartVent(species:stage:)`). Plays the `reaction-fart` cue like
+    /// every other case (see `soundEffectName`).
     case fart
 
     /// The single-tap random pool — every reaction except `fart` (which
