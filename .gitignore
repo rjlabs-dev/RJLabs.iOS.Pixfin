@@ -93,3 +93,7 @@ marketing/clips/src/__pycache__/
 marketing/clips/src/**/.DS_Store
 # Rendered marketing card carousel (`fastlane cards`) — regenerable from fixtures
 marketing/cards/
+
+# Journey ambient-audio working files (masters, previews, bake scratch).
+# The shipped asset is the baked .m4a under Sources/AudioServices/Resources/Audio/.
+/audio/
