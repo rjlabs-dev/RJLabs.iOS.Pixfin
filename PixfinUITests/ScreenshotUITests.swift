@@ -10,10 +10,17 @@ import XCTest
 /// Each test seats a polished, deterministic state with a `screenshot*` launch flag (seeded
 /// app-side in `AppLaunch.seedScreenshotStateIfRequested`), navigates to the target screen, and
 /// calls `snapshot(_:)`. One independent test per XCUITest-reachable App Store screen. Run with
-/// `fastlane screenshots`, which drives these once per device — iPhone 16 Pro Max (6.9") + iPad Pro
-/// 13-inch (M4) (13") — in en-US per `fastlane/Snapfile`; `snapshot(_:)` is a harmless no-op
-/// outside fastlane. The tests are device-agnostic: they navigate by accessibility id and snapshot,
-/// so the same six functions produce both the iPhone and iPad sets with no per-device branching.
+/// `fastlane screenshots`, which drives these once per device per language — iPhone 16 Pro Max
+/// (6.9") + iPad Pro 13-inch (M4) (13"), across all nine shipped localizations per
+/// `fastlane/Snapfile`; `snapshot(_:)` is a harmless no-op outside fastlane. The tests are
+/// device- and locale-agnostic: they navigate by accessibility id and snapshot, so the same six
+/// functions produce every device × language set with no branching.
+///
+/// **Locale-agnostic means id-only, and it is a live constraint rather than a nicety.** snapshot
+/// relaunches the app under `-AppleLanguages` / `-AppleLocale` for each language, so any selector
+/// that matches on visible English text stops resolving in the other eight. Everything here goes
+/// through `AccessibilityID`; the one place that could still fall back to a title is the Gallery
+/// tab, which is why that call passes an explicit `fallbackIndex`.
 ///
 /// Frame order (companion-first), with the creature each frame stars:
 ///   01_Hero      — clownfish · Tropical Reef, in a hero pose (frozen centered via `screenshotPose`)
@@ -166,7 +173,11 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// opened on whichever species happened to ship last.
     func testScreenshot05Gallery() {
         launchScreenshot(.screenshotGallery, .premiumEntitlement)
-        openTab(AccessibilityID.Tab.gallery, label: "Gallery")
+        // `fallbackIndex` is mandatory here, not defensive. `openTab`'s last resort matches the
+        // tab's *visible* title, and snapshot launches this app with `-AppleLanguages` for every
+        // locale in the Snapfile — so an English "Gallery" would be missing in eight of the nine
+        // and the frame would fail rather than capture. The index (1) is locale-independent.
+        openTab(AccessibilityID.Tab.gallery, label: "Gallery", fallbackIndex: 1)
         XCTAssertTrue(element(AccessibilityID.Gallery.root).waitForExistence(timeout: 15),
                       "gallery never appeared")
         MainActor.assumeIsolated { snapshot("05_Gallery") }

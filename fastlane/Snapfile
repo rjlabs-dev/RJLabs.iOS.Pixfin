@@ -2,19 +2,25 @@
 #
 #   fastlane screenshots
 #
-# Captures on iPhone 16 Pro Max (6.9") + iPad Pro 13-inch (M4) (13") — Apple's two required
-# App Store display sizes, since Pixfin ships iPad — in en-US, light mode. snapshot runs the whole
-# ScreenshotUITests suite once per device and writes the PNGs separated by device into
-# fastlane/screenshots/en-US/, each filename getting a per-device prefix (e.g.
-# "iPhone 16 Pro Max-01_Hero.png" / "iPad Pro 13-inch (M4)-01_Hero.png") — so nothing collides.
+# Captures on iPhone 16 Pro Max (6.9") + iPad Pro 13-inch (M4) (13") - Apple's two required
+# App Store display sizes, since Pixfin ships iPad - across all nine shipped localizations, light
+# mode. snapshot runs the whole ScreenshotUITests suite once per device per language and writes the
+# PNGs into one folder per language (fastlane/screenshots/<language>/), each filename getting a
+# per-device prefix (e.g. "iPhone 16 Pro Max-01_Hero.png" / "iPad Pro 13-inch (M4)-01_Hero.png") -
+# so nothing collides.
 #
 # Each of the six ScreenshotUITests functions (01_Hero, 02_Meet, 03_Completed, 04_DeepSea,
 # 05_Gallery, 06_Stats) seeds a deterministic state via a `screenshot*` launch flag (see
 # AppLaunch.seedScreenshotStateIfRequested) and calls snapshot(...). The remaining two frames
-# aren't XCUITest-reachable and are captured manually into fastlane/screenshots/en-US/: 07_Watch
-# (the watchOS-simulator tank glance) and 08_Widget (the home-screen widget) — re-add both after
-# each run, since clear_previous_screenshots wipes the directory. Add more languages below, or a
-# dark-mode pass (dark_mode is a single boolean — see the Fastfile), when needed.
+# aren't XCUITest-reachable and are captured manually into fastlane/screenshots/<language>/:
+# 07_Watch (the watchOS-simulator tank glance) and 08_Widget (the home-screen widget) - re-add both
+# after each run, since clear_previous_screenshots wipes the directory. Those two do NOT multiply
+# themselves across the nine languages: each is a by-hand capture, so a fully localized deck needs
+# the pair repeated per language (set -AppleLanguages / -AppleLocale in the scheme alongside the
+# existing seed flag). Capture them only for the locales whose metadata you actually ship.
+#
+# Still light-mode only. dark_mode is a single boolean rather than a list, so both appearances mean
+# a second capture_screenshots pass into its own output directory - see the Fastfile.
 #
 # Every name here must resolve to exactly ONE installed simulator (as the iPhone does today), so the
 # Fastfile's warm-boot isn't ambiguous. Verify with:
@@ -27,7 +33,38 @@ devices([
   "iPhone 16 Pro Max",     # 6.9" — required iPhone display
   "iPad Pro 13-inch (M4)", # 13"  — required iPad display
 ])
-languages(["en-US"])
+# All nine shipped localizations. snapshot runs the whole suite once per (device, language), so
+# this is 9 x 2 x 6 = 108 frames from 18 xcodebuild passes - budget well over half an hour, and
+# note number_of_retries(0) below means one failure ends the lane (frames already collected stay
+# on disk).
+#
+# **These are App Store Connect locale codes, deliberately, and the bare ones are not oversights.**
+# ASC names some localizations with a region and some without (it, ja, zh-Hans, zh-Hant), and the
+# code chosen here is also the output folder name - so matching ASC exactly is what lets these be
+# uploaded without renaming anything. It costs nothing on the language side, because iOS falls back
+# within a language: `-AppleLanguages (de-DE)` resolves to the `de` catalog.
+#
+# The region half is handled for free too. SnapshotHelper derives the locale from the language when
+# it isn't given one - `Locale(identifier:).identifier` - so en-US becomes en_US, pt-BR becomes
+# pt_BR, and the bare codes resolve to their CLDR default region (it -> Italy, ja -> Japan,
+# zh-Hant -> Taiwan). That matters because numbers, dates and weekday names read
+# Locale.autoupdatingCurrent, which follows the REGION rather than the language: the failure this
+# avoids is Japanese copy over US dates.
+#
+# Do NOT reach for snapshot's ["lang", "locale"] pair form to pin a region more precisely. The
+# output folder is `locale || language`, so a pair renames the folder to e.g. `ja_JP` and it stops
+# being an ASC code - trading a deliver-ready deck for a formatting nuance no frame shows.
+languages([
+  "en-US",   # development region
+  "de-DE",   # also serves de-AT / de-CH
+  "es-ES",   # also serves all of Latin America
+  "fr-FR",   # also serves fr-CA / fr-BE / fr-CH
+  "it",      # also serves it-CH
+  "pt-BR",   # the pt catalog is Brazilian by decision; pt-PT falls back to it
+  "ja",
+  "zh-Hans", # Singapore + Malaysia (China mainland is outside the availability set)
+  "zh-Hant", # Taiwan, Hong Kong, Macau
+])
 
 # The app target's scheme. The screenshot suite lives in the PixfinUITests target, which is
 # in the UITests test plan (the AllTests plan stays the default ⌘U fast suite).

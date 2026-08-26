@@ -117,7 +117,7 @@ platform :ios do
     )
   end
 
-  desc "Capture App Store screenshots (iPhone 6.9\" + iPad 13\", en-US) from the ScreenshotUITests UI tests"
+  desc "Capture App Store screenshots (iPhone 6.9\" + iPad 13\", all nine localizations) from the ScreenshotUITests UI tests"
   lane :screenshots do
     # The XCUITest accessibility loader times out ("Failed to initialize for UI testing —
     # XCTDaemonErrorDomain Code=18: Timed out waiting for AX loaded notification") when an
@@ -125,9 +125,13 @@ platform :ios do
     # on a cold boot of that runtime. The same simulator passes warm in Xcode. So fully boot
     # and settle EVERY target simulator FIRST, then let snapshot reuse them warm.
     #
-    # snapshot runs the suite once per device, so this list must match fastlane/Snapfile's
-    # devices([...]). iPhone 16 Pro Max (6.9") + iPad Pro 13-inch (M4) (13") on iOS 26.0 — the 26.5
-    # runtime's duplicate AX bundle wedges the loader, so capture on 26.0 (Pixfin's minimum).
+    # snapshot runs the suite once per device PER LANGUAGE, so this list must match
+    # fastlane/Snapfile's devices([...]). iPhone 16 Pro Max (6.9") + iPad Pro 13-inch (M4) (13") on
+    # iOS 26.0 — the 26.5 runtime's duplicate AX bundle wedges the loader, so capture on 26.0
+    # (Pixfin's minimum). With the Snapfile's nine languages that is 18 xcodebuild passes, and
+    # number_of_retries(0) means the first failure ends the lane — though every frame collected
+    # before it is already on disk, so a late failure costs the remaining locales rather than the
+    # run.
     devices = ["iPhone 16 Pro Max", "iPad Pro 13-inch (M4)"]
 
     # The XCUITest "AX loaded" timeout (Code=18) hits when the simulator runs HEADLESS: a
@@ -141,6 +145,14 @@ platform :ios do
     # we boot here. The manual `open -a Simulator` + warm-boot below just PRE-warm each target so the
     # cold iOS 26 AX (>60s) is ready by the time snapshot launches; `headless(false)` is what keeps
     # the GUI attached for snapshot's own run.
+    #
+    # Worth knowing before trusting this too far: the warm boot below is NOT held across the run.
+    # snapshot's prepare_simulators_for_launch kills the Simulator app and runs
+    # `simctl shutdown booted` at the start of EVERY language iteration, unconditionally, so only
+    # the first language actually launches into the simulators warmed here. What the pre-warm still
+    # buys the other eight is the OS-level caches the first boot populated, which is why a re-boot
+    # of an already-used runtime comes up far faster than a first-ever one — but it does mean the
+    # AX-timeout exposure scales with the number of languages rather than being paid once.
     UI.message("Launching the Simulator GUI…")
     sh("open -a Simulator")  # pre-warm the GUI (headless(false) reopens the right one)
     devices.each do |device|
@@ -151,8 +163,11 @@ platform :ios do
     sleep(8)  # let the accessibility daemons settle on every booted device
 
     # Reads fastlane/Snapfile — builds the Pixfin scheme, runs only PixfinUITests/ScreenshotUITests
-    # on each booted simulator, and collects the PNGs into fastlane/screenshots (per-device
-    # filenames). Each test seeds its own state via a `screenshot*` launch flag.
+    # on each simulator for each language, and collects the PNGs into
+    # fastlane/screenshots/<language>/ (per-device filenames). Each test seeds its own state via a
+    # `screenshot*` launch flag; the language arrives separately, as the `-AppleLanguages` /
+    # `-AppleLocale` arguments SnapshotHelper appends in setUp — which is why the suite's
+    # launchScreenshot APPENDS its flags rather than replacing launchArguments.
     capture_screenshots
   end
 
