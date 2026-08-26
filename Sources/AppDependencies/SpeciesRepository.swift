@@ -12,6 +12,21 @@ public struct BundledSpeciesRepository: SpeciesRepository {
 
     public init() {}
 
+    /// How many species the bundled catalog ships.
+    ///
+    /// A build-time fact rather than a runtime lookup, which is why it is a
+    /// static and not something read through `@Dependency`. The paywall
+    /// interpolates it into the premium tier's feature list, and reaching it
+    /// through the dependency system meant every construction site of
+    /// `PaywallFeature.State` - including the ones in Stats, Settings, Tank
+    /// and Gallery that only present the sheet - had to have a species
+    /// repository in scope. Several of those build the state outside any
+    /// `withDependencies` context, where no override can reach.
+    ///
+    /// Injecting a different count is still possible where it is genuinely
+    /// wanted: `PaywallFeature.State.init` takes it as a defaulted parameter.
+    public static let catalogCount: Int = catalog.count
+
     public func allSpecies() -> [Species] { Self.catalog }
 
     public func species(in theme: SpeciesTheme) -> [Species] {

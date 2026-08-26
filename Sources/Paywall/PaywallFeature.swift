@@ -71,16 +71,25 @@ public struct PaywallFeature {
         /// the unlisted rjlabs.app/pixfin pages); the system back chevron clears
         /// this through the `navigationDestination(item:)` binding.
         var legalDocument: LegalDocument?
-        /// How many species the bundled catalog holds, read once at init and
-        /// interpolated into the premium tier's feature list.
+        /// How many species the bundled catalog holds, interpolated into the
+        /// premium tier's feature list.
         ///
         /// The count used to be typed into the copy, which meant every content
         /// drop silently invalidated it: the string still said 28 two species
         /// after the reef gained a mantis shrimp and a shark. Reading it from
-        /// the catalog is the only version that cannot go stale. Resolved in
-        /// `init` rather than on `.onLoad` so the card never renders a zero
-        /// first — `TestStore` evaluates `initialState` inside its
-        /// `withDependencies` context, so a test can still override it.
+        /// the catalog is the only version that cannot go stale. Resolved at
+        /// init rather than on `.onLoad` so the card never renders a zero
+        /// first.
+        ///
+        /// It comes from a static default rather than `@Dependency`, because
+        /// the catalog's size is a build-time fact and reading it through the
+        /// dependency system made it everyone's problem: `State.init` runs
+        /// wherever the sheet is presented from, so Stats, Settings, Tank and
+        /// Gallery all had to carry a species repository just to construct a
+        /// paywall they never inspect. Several of them build the state outside
+        /// any `withDependencies` context, where no override can reach it, and
+        /// the two suites that pass `UnimplementedSpeciesRepository` to assert
+        /// they never touch species would have had to stop asserting it.
         let speciesCount: Int
 
         /// How many themes the paid tier unlocks, and how many encyclopedias
@@ -91,9 +100,14 @@ public struct PaywallFeature {
         var premiumThemeCount: Int { SpeciesTheme.allCases.filter(\.isPremium).count }
         var encyclopediaCount: Int { SpeciesTheme.allCases.count }
 
-        public init(entryPoint: PaywallEntryPoint) {
-            @Dependency(\.speciesRepository) var speciesRepository
-            self.speciesCount = speciesRepository.allSpecies().count
+        /// `speciesCount` is defaulted rather than fixed so a test can still
+        /// pin it to a known number and prove the feature list is not carrying
+        /// a literal.
+        public init(
+            entryPoint: PaywallEntryPoint,
+            speciesCount: Int = BundledSpeciesRepository.catalogCount
+        ) {
+            self.speciesCount = speciesCount
             self.entryPoint = entryPoint
             self.selectedPlan = .yearly
             self.isLoading = false
