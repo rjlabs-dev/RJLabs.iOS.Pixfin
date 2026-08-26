@@ -35,20 +35,20 @@ public enum WatchLaunch {
     private static func seedScreenshotSnapshotIfRequested() {
         let flag = "-" + UITestLaunchArgument.screenshotWatch.rawValue
         guard ProcessInfo.processInfo.arguments.contains(flag),
-              let goldfish = BundledSpeciesRepository().species(id: "goldfish") else { return }
+              let clownfish = BundledSpeciesRepository().species(id: "clownfish") else { return }
 
         let tank = Tank(
             startedAt: Date(),
             tankStartStepsSnapshot: 0,
             tankOrdinal: 15,
-            companionSpecies: goldfish,
-            journeyID: "freshwater-drift",
-            waterSegmentsPerBar: max(1, goldfish.stageCount - 1),
+            companionSpecies: clownfish,
+            journeyID: "tropical-reef-swim",
+            waterSegmentsPerBar: max(1, clownfish.stageCount - 1),
             stepsSegmentsPerBar: 5,
-            companionName: "Goldie"
+            companionName: "Sunny"
         )
         // Water full (30 of the tank-#15 budget → terminal segment → mature) + steps ~4/5 of 60k,
-        // matching the 01_Hero framing: a fully-grown goldfish, full water ring, near-full steps
+        // matching the 01_Hero framing: a fully-grown clownfish, full water ring, near-full steps
         // ring, "Day 10". `dayNumber` is authoritative on the snapshot (the glance reads it
         // directly), so it doesn't derive from `startedAt`.
         WatchSnapshotStore.save(WatchTankSnapshot(
@@ -57,8 +57,8 @@ public enum WatchLaunch {
             tankWaterLogCount: 30,
             todayWaterCount: 3,
             dayNumber: 10,
-            creaturesRaised: 15,
-            daysActive: 132,
+            creaturesRaised: 32,
+            daysActive: 340,
             generatedAt: Date()
         ))
     }

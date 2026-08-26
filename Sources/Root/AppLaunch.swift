@@ -177,7 +177,7 @@ public enum AppLaunch {
     /// (`ScreenshotUITests` + fastlane snapshot). Each `screenshot*` flag seats a full
     /// tank / gallery / stats state in the App-Group slices so the captured screen needs no
     /// manual setup — mirroring a real experienced-user state (tank #3+ → 60k / 30 budgets, a
-    /// 14-creature roster, 132 active days). Runs only under `uiTestRun`, after the clean-slate
+    /// 32-creature roster, 340 active days). Runs only under `uiTestRun`, after the clean-slate
     /// reset, so a normal dev launch is untouched.
     private static func seedScreenshotStateIfRequested() {
         let now = Date()
@@ -254,66 +254,87 @@ public enum AppLaunch {
             MockHealthKitService.setSteps(n)
         }
         // Light the in-scene speaker toggle for the frames that render it (01_Hero, 03_Completed,
-        // 04_Reef) — a lit speaker signals the ambient-soundscape feature. Actual playback is
+        // 04_DeepSea) — a lit speaker signals the ambient-soundscape feature. Actual playback is
         // suppressed for UI-test runs (TankFeature.updateAmbientAudio), so capture stays silent.
         func setSound(_ on: Bool) { Shared(wrappedValue: false, .soundEnabled).withLock { $0 = on } }
 
-        // 01_Hero — the companion-first lead: mature tank-#3+ goldfish, water 30/30, steps 4/5 of
-        // 60k, Day 10. Paired test-side with `screenshotPose`, which freezes the creature centered.
+        // 01_Hero — the companion-first lead: mature tank-#3+ clownfish on the Tropical Reef,
+        // water 30/30, steps 4/5 of 60k, Day 10. Paired test-side with `screenshotPose`, which
+        // freezes the creature centered, and with `premiumEntitlement` so the premium theme keeps
+        // rendering through the StoreKit reconcile.
+        //
+        // The clownfish is the most recognisable fish in the catalog and the reef's dedicated
+        // turquoise palette is its most saturated water, which is what frame 1 needs — the
+        // goldfish-on-freshwater this replaced was the palest, plainest tile in the deck. The
+        // creature's NAME is not rendered on the active tank screen (only the completed screen and
+        // the gallery show it), so "Sunny" here is purely fixture bookkeeping: it matches the dev
+        // roster's clownfish, the same name the video pipeline's `creatureName(for:)` uses.
         if UITestLaunchArgument.screenshotHome.isEnabled,
-           let tank = makeTank("goldfish", .freshwater, ordinal: 15, startedDaysAgo: 9, completed: false, name: "Goldie") {
+           let tank = makeTank("clownfish", .tropicalReef, ordinal: 15, startedDaysAgo: 9, completed: false, name: "Sunny") {
             setTank(tank); setOrdinal(15)
             setLogs(logs(30, since: tank.startedAt))
             setSteps(48_000)
-            setDays(daysActive(132))
+            setDays(daysActive(340))
             setSound(true)
         }
 
         // 03_Completed — Tank complete!: a completed betta + its archived record (so the
-        // celebration shows record-frozen stats and "creatures raised" reads 15). Paired test-side
+        // celebration shows record-frozen stats). The completed screen renders no creature count,
+        // so appending to the full roster here only matters for the stats it freezes. Paired test-side
         // with `screenshotPose`, which freezes the still-mounted creature centered and skips the
         // bloom replay.
         if UITestLaunchArgument.screenshotCompleted.isEnabled,
-           let tank = makeTank("betta", .freshwater, ordinal: 15, startedDaysAgo: 10, completed: true, name: "Sunny") {
+           let tank = makeTank("betta", .freshwater, ordinal: 15, startedDaysAgo: 10, completed: true, name: "Ember") {
             setTank(tank); setOrdinal(15)
             setLogs(logs(30, since: tank.startedAt))
             setSteps(60_000)
-            setDays(daysActive(132))
+            setDays(daysActive(340))
             setSound(true)
-            let sunny = GalleryRecord(
-                tankID: tank.id, tankOrdinal: 15, creatureName: "Sunny",
+            let ember = GalleryRecord(
+                tankID: tank.id, tankOrdinal: 15, creatureName: "Ember",
                 species: tank.companionSpecies, theme: .freshwater, journeyID: tank.journeyID,
                 waterSegmentsPerBar: tank.waterSegmentsPerBar, stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
                 startedAt: tank.startedAt, completedAt: now, daysToComplete: 10,
                 totalSteps: 60_000, totalWaterLogs: 30, seed: 1
             )
             Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords)
-                .withLock { $0 = MockGalleryRepository.illustratedSeed + [sunny] }
+                .withLock { $0 = screenshotRoster() + [ember] }
         }
 
-        // 04_Reef — Premium variety: a mature octopus in a Tropical Reef tank. The test pairs this
-        // with `premiumEntitlement` (reef stays unlocked through the StoreKit reconcile) and
-        // `screenshotPose` (the octopus is frozen centered for a clean hero frame).
-        if UITestLaunchArgument.screenshotReef.isEnabled,
-           let tank = makeTank("octopus", .tropicalReef, ordinal: 15, startedDaysAgo: 9, completed: false, name: "Inky") {
+        // 04_DeepSea — Premium variety: a mature moon jellyfish in a Deep Sea tank. The test pairs
+        // this with `premiumEntitlement` (the theme stays unlocked through the StoreKit reconcile)
+        // and `screenshotPose` (the medusa is frozen centered for a clean hero frame).
+        //
+        // A non-fish on the darkest water in the catalog, which is the job of this frame: it
+        // carries the "Collect every creature" headline, and a glowing cyan medusa over
+        // deep-sea-descent's navy is the deck's only dark tile. It replaced a Tropical Reef
+        // octopus when frame 1 took the reef.
+        if UITestLaunchArgument.screenshotDeepSea.isEnabled,
+           let tank = makeTank("jellyfish", .deepSea, ordinal: 15, startedDaysAgo: 9, completed: false, name: "Bubbles") {
             setTank(tank); setOrdinal(15)
             setLogs(logs(30, since: tank.startedAt))
             setSteps(48_000)
-            setDays(daysActive(132))
+            setDays(daysActive(340))
             setSound(true)
         }
 
-        // 05_Gallery — lifetime-stats header atop the 15-creature roster. Seeded explicitly rather
-        // than left to `seedGalleryIfEmpty` (which runs after this and skips a non-empty slice):
-        // the dev seed now leads with two art-less themes back to back, Amazon then Satoyama, and
-        // a store screenshot of fourteen SF Symbol placeholders is not a screenshot. Swap back to
-        // the full seed once that art lands. (`illustratedSeed` is now exactly 15 records after
-        // the freshwater crab art landed; the angelfish's tint still follows its Amazon theme.)
+        // 05_Gallery — lifetime-stats header atop the FULL 32-species roster. The header's four
+        // numbers are chosen to agree with each other rather than picked independently: the seed's
+        // 32 records sum to 319 days-to-complete, 3,373,000 steps and 938 water logs, so the
+        // baseline is 340 days active (319 plus slack for gaps) and the hydration log is seeded
+        // with exactly those 938 logs. Steps needs no seeding here — the header sums it off the
+        // records. At ~10 days a tank that is precisely the §3.7.1 steady-state pace, so "32
+        // creatures raised in 340 days" is a claim the app's own ramp supports. Seeded explicitly
+        // rather than left to `seedGalleryIfEmpty` (which runs after this and skips a non-empty
+        // slice), for a reason that has changed since this branch was written: it used to filter
+        // out the species whose sprites hadn't shipped, and now every species in the catalog has
+        // art, so the filter is gone and the curation is about ORDER instead — see
+        // `screenshotRoster()`.
         if UITestLaunchArgument.screenshotGallery.isEnabled {
             Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords)
-                .withLock { $0 = MockGalleryRepository.illustratedSeed }
-            setDays(daysActive(132))
-            setLogs(logs(140, since: cal.date(byAdding: .day, value: -132, to: now) ?? now))
+                .withLock { $0 = screenshotRoster() }
+            setDays(daysActive(340))
+            setLogs(logs(938, since: cal.date(byAdding: .day, value: -340, to: now) ?? now))
         }
 
         // 06_Stats — a trailing-12-month water history + an active tank so the days pill opens the
@@ -325,7 +346,7 @@ public enum AppLaunch {
             setTank(tank); setOrdinal(15)
             setLogs(statsWaterSeries())
             setSteps(9_500)
-            setDays(daysActive(132))
+            setDays(daysActive(340))
         }
 
         // 02_Meet — Meet your fish: the CreatureNaming step of the new-tank flow. The test walks
@@ -335,7 +356,75 @@ public enum AppLaunch {
         // from. Only the experienced-user lifetime baseline is seeded (invisible on the pushed
         // naming screen, but keeps the framing consistent with the other captures).
         if UITestLaunchArgument.screenshotMeet.isEnabled {
-            setDays(daysActive(132))
+            setDays(daysActive(340))
+        }
+    }
+
+    /// The dev gallery roster, re-ordered for the App Store capture so the most striking creatures
+    /// land in the rows the frame actually shows.
+    ///
+    /// **Why any curation at all.** The gallery renders `sortedRecords`, newest-matured first, so
+    /// the visible cells are decided by each seed record's `completedDaysAgo` — not by the seed's
+    /// array order and not by anything a caller passes. Those dates were assigned as each species
+    /// was added, so the five most recently added species are the five most recent completions,
+    /// and the visible rows had drifted to whatever shipped last rather than to whatever looks
+    /// best. That is a poor trade on the one frame whose whole pitch is "collect them all": it was
+    /// opening on a grey blobfish, a beige sea pig and a grey reef shark.
+    ///
+    /// **What this does.** Every species in the catalog is included — the headline number is the
+    /// point, so nothing is filtered out — and `leadOrder` names only the creatures that must
+    /// occupy the visible rows. Everything else keeps its existing relative order behind them.
+    /// Completion dates are then re-stamped one day apart down that order, with each record's
+    /// `startedAt` shifted by the same delta so `daysToComplete` (which the cell caption prints)
+    /// stays the number it was authored as.
+    ///
+    /// This is deliberately local to the screenshot path: `MockGalleryRepository.seed` keeps its
+    /// own dates, so the dev roster, the snapshot fixtures and the video beats are all untouched.
+    private static func screenshotRoster() -> [GalleryRecord] {
+        // Ranked on the terminal-stage sprite each cell renders — saturation, contrast against the
+        // theme tint, and how recognisable the animal is at ~80pt. Roughly the first dozen are
+        // visible on an iPad and the first six on an iPhone; the tail order is immaterial.
+        let leadOrder = [
+            "clownfish", "betta", "koi", "poison-frog", "jellyfish", "blue-tang",
+            "mantis-shrimp", "octopus", "piranha", "giant-squid", "genji-firefly", "seahorse",
+            "rosy-bitterling", "angelfish", "anglerfish", "goldfish",
+        ]
+        var rank: [String: Int] = [:]
+        for (index, speciesID) in leadOrder.enumerated() { rank[speciesID] = index }
+        let ordered = MockGalleryRepository.seed.enumerated().sorted { a, b in
+            // Unranked species fall behind every ranked one, keeping their seed order among
+            // themselves. Folding the original index into the unranked key makes this a strict
+            // total order, so the result is deterministic without relying on `sorted(by:)` being
+            // stable — it isn't guaranteed to be.
+            let ra = rank[a.element.species.id] ?? (leadOrder.count + a.offset)
+            let rb = rank[b.element.species.id] ?? (leadOrder.count + b.offset)
+            return ra < rb
+        }.map { $0.element }   // not `map(\.element)`: Swift has no key paths into tuples
+
+        let now = Date()
+        let day: TimeInterval = 24 * 60 * 60
+        return ordered.enumerated().map { index, record in
+            let completedAt = now.addingTimeInterval(-Double(index + 1) * day)
+            let delta = completedAt.timeIntervalSince(record.completedAt)
+            return GalleryRecord(
+                id: record.id,
+                tankID: record.tankID,
+                tankOrdinal: record.tankOrdinal,
+                creatureName: record.creatureName,
+                species: record.species,
+                theme: record.theme,
+                journeyID: record.journeyID,
+                waterSegmentsPerBar: record.waterSegmentsPerBar,
+                stepsSegmentsPerBar: record.stepsSegmentsPerBar,
+                startedAt: record.startedAt.addingTimeInterval(delta),
+                completedAt: completedAt,
+                daysToComplete: record.daysToComplete,
+                totalSteps: record.totalSteps,
+                totalWaterLogs: record.totalWaterLogs,
+                decorPlacements: record.decorPlacements,
+                seed: record.seed,
+                dailyEffort: record.dailyEffort
+            )
         }
     }
 
@@ -552,11 +641,14 @@ public enum AppLaunch {
     /// static snapshot from the App Group file `widget-snapshot.json`, which the app writes from
     /// `currentTank` via `WatchSyncFeature` (a plain cross-process file write — no WCSession). The
     /// widget extension is spawned by the OS, so it can't be seeded directly; instead this seeds
-    /// the Goldie hero `currentTank` state (same as `screenshotHome`/01_Hero) on the app, and
+    /// the "Sunny" clownfish hero `currentTank` state (same as `screenshotHome`/01_Hero) on the app, and
     /// `WatchSyncFeature` then writes the matching snapshot on launch — so a widget placed on the
     /// home screen renders Goldie rather than the `.empty` placeholder. Seeding `currentTank` (vs.
     /// writing the widget file directly) is deliberate: it's what stops `WatchSyncFeature`'s launch
     /// push from immediately overwriting a hand-written file with the real tank's state.
+    ///
+    /// Keep the species and theme in step with `screenshotHome` — the widget frame sits beside the
+    /// hero frame in the listing, so a mismatch reads as two different tanks.
     ///
     /// Read as a single-token presence flag (set by hand on the Pixfin scheme, not appended by an
     /// `XCUIApplication`), and NOT gated on `uiTestRun` — the capture is a normal app launch, not
@@ -568,20 +660,20 @@ public enum AppLaunch {
     private static func seedWidgetScreenshotIfRequested() {
         let flag = "-" + UITestLaunchArgument.screenshotWidget.rawValue
         guard ProcessInfo.processInfo.arguments.contains(flag),
-              let goldfish = BundledSpeciesRepository().species(id: "goldfish") else { return }
+              let clownfish = BundledSpeciesRepository().species(id: "clownfish") else { return }
 
-        let journey = BundledJourneyRepository().defaultJourney(for: .freshwater)
+        let journey = BundledJourneyRepository().defaultJourney(for: .tropicalReef)
         let now = Date()
         let startedAt = Calendar.current.date(byAdding: .day, value: -9, to: now) ?? now
         let tank = Tank(
             startedAt: startedAt,
             tankStartStepsSnapshot: 0,
             tankOrdinal: 15,
-            companionSpecies: goldfish,
+            companionSpecies: clownfish,
             journeyID: journey.id,
-            waterSegmentsPerBar: max(1, goldfish.stageCount - 1),
+            waterSegmentsPerBar: max(1, clownfish.stageCount - 1),
             stepsSegmentsPerBar: journey.segmentsPerBar,
-            companionName: "Goldie"
+            companionName: "Sunny"
         )
         // Hero state matching 01_Hero: water full (30 of the tank-#15 budget → mature), steps ~4/5
         // of 60k, "Day 10". `WatchSyncFeature` derives the widget snapshot from these on launch.

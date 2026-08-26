@@ -15,13 +15,34 @@ import XCTest
 /// outside fastlane. The tests are device-agnostic: they navigate by accessibility id and snapshot,
 /// so the same six functions produce both the iPhone and iPad sets with no per-device branching.
 ///
-/// Frame order (companion-first):
-///   01_Hero      — the mature creature in a hero pose (frozen centered via `screenshotPose`)
-///   02_Meet      — the "meet your fish" naming step of the new-tank flow
-///   03_Completed — the "Tank complete!" celebration scene (creature frozen via `screenshotPose`)
-///   04_Reef      — premium creature variety (the octopus reef, frozen via `screenshotPose`)
-///   05_Gallery   — the creature roster grid + lifetime-stats header
+/// Frame order (companion-first), with the creature each frame stars:
+///   01_Hero      — clownfish · Tropical Reef, in a hero pose (frozen centered via `screenshotPose`)
+///   02_Meet      — koi · Satoyama, at the "meet your fish" naming step of the new-tank flow
+///   03_Completed — betta · Freshwater, the "Tank complete!" scene (frozen via `screenshotPose`)
+///   04_DeepSea   — jellyfish · Deep Sea, premium creature variety (frozen via `screenshotPose`)
+///   05_Gallery   — the full 32-species roster grid + lifetime-stats header
 ///   06_Stats     — weekly steps + water charts (depth, demoted from the lead)
+///
+/// **How the four creature frames were picked.** Every species in the catalog now ships art, so
+/// the old constraint — use whichever creatures had sprites — is gone and the choice is purely
+/// what sells. Three rules did the work:
+///
+///   1. *Frame 1 is a fish, and the most recognisable one there is.* Its listing headline is "A
+///      fish that grows when you do", so it cannot be an invertebrate, and at thumbnail size
+///      recognition beats novelty. The clownfish also fixed a second problem: the freshwater
+///      palette renders as a pale wash in Light mode, so the lead frame used to be the palest tile
+///      in the deck. The reef's dedicated turquoise is the most saturated water in the app.
+///   2. *No two frames share a biome, and one of them is dark.* The deck now reads turquoise →
+///      sage green → freshwater-plus-aura → deep navy, which is what stops four tank screenshots
+///      looking like one screenshot recoloured. Frame 4 is the only dark tile, and it carries the
+///      "Collect every creature" headline, so it stars a non-fish.
+///   3. *The free tier keeps a frame.* Frames 1, 2 and 4 are all premium content; 03_Completed is
+///      deliberately a Freshwater betta — the best-looking of the three free species, and the one
+///      whose flowing adult fins are themselves the "fully matured" payoff.
+///
+/// Amazon is the one theme absent from the tank frames — four frames cannot cover five themes and
+/// still leave one to the free tier. It is well represented in 05_Gallery, whose roster leads with
+/// the poison frog and the piranha.
 ///
 /// Two frames are produced OUTSIDE this suite — neither is reachable by XCUITest (the widget is a
 /// separate extension; the watch is a separate watchOS target with no XCUITest/snapshot capture
@@ -31,9 +52,13 @@ import XCTest
 ///                  with `-uitest-screenshot-watch` in the scheme's Run arguments (the sim has no
 ///                  phone sync, so this seeds a demo tank glance — see `WatchLaunch`); capture and
 ///                  save as `en-US-07_Watch.png`.
-///   08_Widget    — run the Pixfin app scheme with `-uitest-screenshot-widget` (seeds the Goldie
-///                  hero tank so the widget the app writes renders it — see `AppLaunch`), add the
-///                  widget to the home screen, capture, save as `en-US-08_Widget.png`.
+///   08_Widget    — run the Pixfin app scheme with `-uitest-screenshot-widget` (seeds the "Sunny"
+///                  clownfish hero tank so the widget the app writes renders it — see
+///                  `AppLaunch`), add the widget to the home screen, capture, save as
+///                  `en-US-08_Widget.png`.
+///
+/// Both manual seeds mirror 01_Hero's creature and theme on purpose — they sit beside the hero
+/// frame in the listing, so they move whenever the hero's species does.
 ///
 /// Needs `SnapshotHelper.swift` in this target (provides `setupSnapshot` / `snapshot`).
 final class ScreenshotUITests: PixfinUITestCase {
@@ -54,32 +79,42 @@ final class ScreenshotUITests: PixfinUITestCase {
         }
     }
 
-    /// 01_Hero — the companion-first lead: the mature tank-#3+ goldfish, both progress bars, the
-    /// named pills. `screenshotPose` freezes the creature centered + upright so the frame is a
-    /// deterministic, flattering hero shot rather than a random point in the perpetual swim.
+    /// 01_Hero — the companion-first lead: the mature tank-#3+ **clownfish on the Tropical Reef**,
+    /// both progress bars, the named pills. `screenshotPose` freezes the creature centered +
+    /// upright so the frame is a deterministic, flattering hero shot rather than a random point in
+    /// the perpetual swim. `premiumEntitlement` keeps the reef theme rendering through the async
+    /// StoreKit reconcile — the tank is seeded rather than created, but entitlement still has to
+    /// survive that pass.
     func testScreenshot01Hero() {
-        launchScreenshot(.screenshotHome, .screenshotPose)
+        launchScreenshot(.screenshotHome, .premiumEntitlement, .screenshotPose)
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 15),
                       "active tank scene never appeared")
         MainActor.assumeIsolated { snapshot("01_Hero") }
     }
 
-    /// 02_Meet — the "meet your fish" naming moment. Walks the new-tank flow (Tropical Reef →
-    /// Sunset Reef → blue tang) to the CreatureNaming step, where the species hero + name + Confirm
-    /// read as meeting the creature. `premiumEntitlement` unlocks the Tropical Reef theme + Sunset
-    /// Reef journey (both premium) so the walk advances rather than hitting the paywall.
-    /// `screenshotMeet` seeds the empty-tank baseline (so the create-tank entry is present to walk
-    /// from), names the creature "Azure" (app-side, DEBUG), AND suppresses the field auto-focus so
-    /// no keyboard crowds the frame.
+    /// 02_Meet — the "meet your fish" naming moment. Walks the new-tank flow (Satoyama → Dragon
+    /// Gate → koi) to the CreatureNaming step, where the species hero + name + Confirm read as
+    /// meeting the creature. `premiumEntitlement` unlocks the Satoyama theme + Dragon Gate journey
+    /// (both premium) so the walk advances rather than hitting the paywall. `screenshotMeet` seeds
+    /// the empty-tank baseline (so the create-tank entry is present to walk from), names the
+    /// creature "Kohaku" (app-side, DEBUG), AND suppresses the field auto-focus so no keyboard
+    /// crowds the frame.
+    ///
+    /// Koi rather than the blue tang this used to walk, for two reasons the frame is uniquely able
+    /// to use. Naming is the screen's whole subject and koi are the one species people genuinely
+    /// do name and collect, so "Kohaku" reads as a real name rather than a placeholder. And the
+    /// picker screens render the chosen journey's water behind them, so this is the deck's chance
+    /// to show a non-ocean biome: Dragon Gate's sage green sits between frame 1's turquoise and
+    /// frame 4's navy, and the red-on-white koi is at its most legible on it.
     func testScreenshot02Meet() {
         launchScreenshot(.screenshotMeet, .premiumEntitlement)
-        // Walk entry → theme (Tropical Reef, premium) → journey (Sunset Reef) → species (blue tang) → naming.
+        // Walk entry → theme (Satoyama, premium) → journey (Dragon Gate) → species (koi) → naming.
         tapButton(AccessibilityID.CreateTank.entry)
-        tapButton(AccessibilityID.CreateTank.theme(.tropicalReef))
+        tapButton(AccessibilityID.CreateTank.theme(.satoyama))
         tapButton(AccessibilityID.CreateTank.themeContinue)
-        tapButton(AccessibilityID.CreateTank.journey("sunset-reef"))
+        tapButton(AccessibilityID.CreateTank.journey("dragon-gate"))
         tapButton(AccessibilityID.CreateTank.journeyContinue)
-        tapButton(AccessibilityID.CreateTank.species("blue-tang"))
+        tapButton(AccessibilityID.CreateTank.species("koi"))
         tapButton(AccessibilityID.CreateTank.speciesContinue)
         XCTAssertTrue(app.textFields[AccessibilityID.CreateTank.nameField].waitForExistence(timeout: 15),
                       "naming step never appeared")
@@ -87,9 +122,15 @@ final class ScreenshotUITests: PixfinUITestCase {
     }
 
     /// 03_Completed — the "Tank complete!" celebration scene (creature name, stats grid,
-    /// Start-a-new-tank). `screenshotPose` freezes the still-mounted creature centered AND
-    /// suppresses the on-appearance bloom replay, so the celebration is a deterministic hero
-    /// frame rather than a mid-bloom animation.
+    /// Start-a-new-tank), starring a **Freshwater betta**. `screenshotPose` freezes the
+    /// still-mounted creature centered AND suppresses the on-appearance bloom replay, so the
+    /// celebration is a deterministic hero frame rather than a mid-bloom animation.
+    ///
+    /// The deliberate free-tier frame: the other three tank frames are premium, and the betta is
+    /// both the best-looking free species and the one whose adult form reads as "fully matured" on
+    /// sight. This is also the only tank frame whose creature NAME is rendered, which is why the
+    /// seed names it "Ember" — the dev roster's betta used to share "Sunny" with the clownfish now
+    /// starring frame 1.
     func testScreenshot03Completed() {
         launchScreenshot(.screenshotCompleted, .screenshotPose)
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: 15),
@@ -97,18 +138,32 @@ final class ScreenshotUITests: PixfinUITestCase {
         MainActor.assumeIsolated { snapshot("03_Completed") }
     }
 
-    /// 04_Reef — premium creature variety: the octopus reef. `premiumEntitlement` keeps the
-    /// entitlement through the async StoreKit reconcile so the premium tank renders;
-    /// `screenshotPose` freezes the octopus centered for a clean hero frame.
-    func testScreenshot04Reef() {
-        launchScreenshot(.screenshotReef, .premiumEntitlement, .screenshotPose)
+    /// 04_DeepSea — premium creature variety: a moon jellyfish in the Deep Sea.
+    /// `premiumEntitlement` keeps the entitlement through the async StoreKit reconcile so the
+    /// premium tank renders; `screenshotPose` freezes the medusa centered for a clean hero frame.
+    ///
+    /// This frame carries the listing's "Collect every creature" headline, so it stars a non-fish
+    /// — and a glowing cyan medusa over deep-sea-descent's navy is the only dark tile in a deck of
+    /// otherwise light water. It was a Tropical Reef octopus until frame 1 took the reef; two reef
+    /// frames would have spent the deck's variety budget on a single biome.
+    ///
+    /// **Renaming note:** this used to capture as `04_Reef`, so the studio deck's slide id and its
+    /// "unlock the reef 🐙" label are now stale copy — the capture writes `04_DeepSea`.
+    func testScreenshot04DeepSea() {
+        launchScreenshot(.screenshotDeepSea, .premiumEntitlement, .screenshotPose)
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 15),
-                      "reef tank scene never appeared")
-        MainActor.assumeIsolated { snapshot("04_Reef") }
+                      "deep sea tank scene never appeared")
+        MainActor.assumeIsolated { snapshot("04_DeepSea") }
     }
 
-    /// 05_Gallery — the creature roster grid + lifetime-stats header. `premiumEntitlement` unlocks
-    /// the full roster (the free tier caps at 3 and overlays a "Subscribe to keep" paywall).
+    /// 05_Gallery — the creature roster grid + lifetime-stats header, over the **full 32-species
+    /// roster**. `premiumEntitlement` unlocks it (the free tier caps at 3 and overlays a
+    /// "Subscribe to keep" paywall).
+    ///
+    /// The grid sorts newest-matured first, so which creatures are visible is decided by the seed
+    /// records' completion dates rather than by anything this test passes — `AppLaunch`'s
+    /// `screenshotRoster()` re-stamps them so the striking species lead. Without it the frame
+    /// opened on whichever species happened to ship last.
     func testScreenshot05Gallery() {
         launchScreenshot(.screenshotGallery, .premiumEntitlement)
         openTab(AccessibilityID.Tab.gallery, label: "Gallery")

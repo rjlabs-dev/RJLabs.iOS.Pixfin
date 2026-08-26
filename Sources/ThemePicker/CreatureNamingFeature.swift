@@ -55,7 +55,10 @@ public struct CreatureNamingFeature {
             // a different name here, but its new-tank beat was cut — the video now opens on a
             // creature mid-growth, so nothing in it reaches this screen.
             if UITestLaunchArgument.screenshotMeet.isEnabled {
-                self.creatureName = "Azure"
+                // Matches the dev roster's koi. A real nishikigoi variety name rather than a pet
+                // name, which is the point of naming a koi at all — and the flow the capture walks
+                // ends on the koi, so this has to move with it if that pick ever changes.
+                self.creatureName = "Kohaku"
             }
             #endif
         }

@@ -83,22 +83,42 @@ public enum UITestLaunchArgument: String {
 
     // MARK: - Screenshot capture (fastlane snapshot)
 
-    /// Seed the App Store hero state: a mature tank-#3+ goldfish (ordinal 15 → 60k / 30 budgets),
-    /// water bar full (30 logs → mature), steps ~4/5, "Day 10", 132 days active. Captured by
-    /// `ScreenshotUITests.testScreenshot01Hero`, paired with `screenshotPose` so the creature
-    /// lands centered and vibrant rather than mid-drift.
+    /// Seed the App Store hero state: a mature tank-#3+ **clownfish on the Tropical Reef**
+    /// (ordinal 15 → 60k / 30 budgets), water bar full (30 logs → mature), steps ~4/5, "Day 10",
+    /// 340 days active. Captured by `ScreenshotUITests.testScreenshot01Hero`, paired with
+    /// `screenshotPose` so the creature lands centered and vibrant rather than mid-drift.
+    ///
+    /// Clownfish-on-reef rather than the goldfish this used to seed, on two counts that both
+    /// belong to frame 1 specifically: it is the most widely recognised fish there is, so it
+    /// reads at listing-thumbnail size, and the reef's dedicated turquoise palette is vivid where
+    /// the freshwater stops render a pale wash in Light mode — the lead frame was the palest tile
+    /// in the deck. Pair with `premiumEntitlement`: the tank is seeded rather than created, but
+    /// the entitlement has to survive the StoreKit reconcile for the premium theme to keep
+    /// rendering.
     case screenshotHome = "uitest-screenshot-home"
 
-    /// Seed a completed goldfish tank plus its archived gallery record, so the "Tank complete!"
-    /// celebration scene shows with 10 days-to-complete / 60k steps / 30 logs and 15 creatures raised.
+    /// Seed a completed **betta** tank plus its archived gallery record, so the "Tank complete!"
+    /// celebration scene shows with 10 days-to-complete / 60k steps / 30 logs.
+    ///
+    /// The betta is deliberately the one **free-tier** creature in the deck's tank frames: it is
+    /// the best-looking of the three Freshwater species (the flowing fins are themselves the
+    /// "fully matured" signal), and the completion aura darkens the pale freshwater water enough
+    /// that the frame doesn't suffer the wash that pushed frame 1 to the reef.
     case screenshotCompleted = "uitest-screenshot-completed"
 
-    /// Seed a mature premium octopus (Tropical Reef) tank for the premium-variety screenshot.
+    /// Seed a mature premium **jellyfish (Deep Sea)** tank for the premium-variety screenshot.
     /// Pair with `premiumEntitlement` so the entitlement survives the StoreKit reconcile.
-    case screenshotReef = "uitest-screenshot-reef"
+    ///
+    /// A non-fish on the catalog's darkest water, which is what this frame is for: its headline
+    /// is "Collect every creature", so it has to say *creature* rather than *another fish*, and a
+    /// glowing cyan medusa on deep navy is the one dark tile in a deck that is otherwise all
+    /// light water. It replaced a Tropical Reef octopus once frame 1 took the reef — two reef
+    /// frames would have spent the deck's variety on one biome.
+    case screenshotDeepSea = "uitest-screenshot-deep-sea"
 
-    /// Seed the lifetime-stats header (132 days active, big step + water totals) atop the
-    /// 14-creature illustrated roster for the Gallery screenshot.
+    /// Seed the lifetime-stats header (340 days active, 938 water logs, ~3.4M steps) atop the
+    /// **full 32-species roster** for the Gallery screenshot, ordered so the most striking
+    /// creatures occupy the visible rows (see `AppLaunch`'s screenshot-roster helper).
     case screenshotGallery = "uitest-screenshot-gallery"
 
     /// Seed a week of water history + an active tank for the Stats screenshot. Also read by
@@ -106,7 +126,7 @@ public enum UITestLaunchArgument: String {
     /// enum) so it returns a varied 7-day step series and the weekly chart renders full bars.
     case screenshotStats = "uitest-screenshot-stats"
 
-    /// Seed the "meet your fish" naming baseline: an experienced-user lifetime baseline (132 days
+    /// Seed the "meet your fish" naming baseline: an experienced-user lifetime baseline (340 days
     /// active) with NO active tank, so the Home tab shows the create-tank entry and
     /// `ScreenshotUITests.testScreenshot02Meet` can walk the new-tank flow to the CreatureNaming
     /// step. Also read (DEBUG) by `CreatureNamingScreenContent` to suppress the field auto-focus,
