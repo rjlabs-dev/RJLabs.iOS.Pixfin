@@ -44,29 +44,26 @@ extension DependencyValues {
 }
 
 /// In-memory `GalleryRepository` seeded with one fixed-date record per
-/// shipped species — all 28 — so dev runs and snapshot tests have a stable
+/// bundled species - all 32 - so dev runs and snapshot tests have a stable
 /// gallery that exercises every creature's mature sprite.
 ///
 /// The seed spans all five themes and every non-fish class in the roster
 /// (octopus + giant squid cephalopods, jellyfish cnidarian, Satoyama's
 /// crustacean, reptile, insect and amphibian, and Amazon's elasmobranch,
 /// mammal and anuran) so every sprite path is covered. It uses descending
-/// `tankOrdinal` 28 → 1 — newest first, so the seven Amazon creatures head
-/// the roster — with step totals scaled at roughly 10k/day over each tank's
+/// `tankOrdinal` 32 → 1 - newest first, so Deep Sea's two late additions head
+/// the roster - with step totals scaled at roughly 10k/day over each tank's
 /// length (steps typically fill well before water paces completion) and the
 /// ordinal-based water budget (ordinal 1 = 15 logs, 2 = 23, 3+ = 30). Fixed
 /// `Date(timeIntervalSince1970:)` constants keep the rendered captions
 /// ("[species] · [N] days") and the newest-first sort deterministic across
 /// runs.
 ///
-/// **Thirteen of the twenty-eight cells render an SF Symbol rather than a
-/// sprite** — six Satoyama species and all of Amazon bar the angelfish, whose
-/// art shipped long before the biology correction moved it into that theme.
-/// Two mostly art-less themes back to back means the dev gallery now opens on
-/// a wall of placeholders, which is unlovely and is also the honest state of
-/// the app; it is exactly wrong on a marketing surface, though.
-/// `illustratedSeed` is the subset that does have artwork; use it wherever
-/// real sprites are required.
+/// **Every cell renders a real sprite.** For a long stretch it did not, and an
+/// `illustratedSeed` filter existed to hand the marketing surfaces the subset
+/// that had artwork. Every one of the 32 species now ships a full stage ladder
+/// plus a hero card, so that subset is simply the seed and the filter is gone:
+/// read `seed` everywhere.
 public final class MockGalleryRepository: GalleryRepository, Sendable {
 
     /// Anchor: 2026-05-01 00:00 UTC. All seed records' `completedAt` /
@@ -520,7 +517,12 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             id: "55555555-5555-5555-5555-555555555555",
             tankID: "65555555-5555-5555-5555-555555555555",
             ordinal: 2,
-            name: "Sunny",
+            // Not "Sunny": that is the clownfish's name a few records up, and the two used to
+            // collide. Invisible in most fixtures, but the App Store gallery frame re-orders this
+            // roster so both land in the visible rows, where two identically-named creatures read
+            // as a bug. `UITestLaunchArgument.creatureName(for:)` pins "Sunny" to the clownfish
+            // for the video pipeline, so the betta is the side that moves.
+            name: "Ember",
             speciesID: "betta",
             theme: .freshwater,
             completedDaysAgo: 247,
@@ -543,47 +545,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             seed: 0x0000_0000_0000_0001
         ),
     ]
-
-    /// The subset of `seed` whose creature sprites have actually shipped.
-    /// Surfaces that must show real artwork read this instead of `seed`: the
-    /// App Store screenshot deck, and the free-cap snapshot variant that
-    /// renders only the first three records. Delete it and point those call
-    /// sites back at `seed` once every species' sprites land.
-    /// Species whose sprite folders have not shipped, so their seed records
-    /// render an SF Symbol. **Remove an id the day its art lands** — that is the
-    /// only maintenance this needs, and forgetting costs a marketing surface a
-    /// grey glyph where a finished creature should be.
-    ///
-    /// This used to be `theme != .satoyama`, and Amazon is what broke that: the
-    /// angelfish is an Amazon species whose art shipped years ago, so a
-    /// theme-shaped filter now excludes a record it should keep. The concept was
-    /// never really "which theme" — it was always "which sprites exist".
-    ///
-    /// It cannot ask the resolver directly. `Species.image(_:)` lives in
-    /// `SharedUI`, which is this target's *sibling* in the module graph rather
-    /// than its dependency, so the honest runtime check is out of reach here and
-    /// a hand-kept list is what is left. `CreatureSpriteResolutionTests` holds
-    /// the complementary list of ids that *have* shipped and asserts the two
-    /// partition the catalog, which is what stops them drifting apart.
-    static let unillustratedSpeciesIDs: Set<String> = [
-        // Tropical Reef — the two later additions. The rest of the reef shipped
-        // art long ago, so this is the first time a *finished* theme carries
-        // placeholders, and it is the reef that fronts the paywall.
-        "mantis-shrimp", "blacktip-reef-shark",
-        // Satoyama — three remaining after the freshwater crab, pond turtle,
-        // Genji firefly, and giant salamander art shipped.
-        "medaka", "rosy-bitterling", "koi",
-        // Amazon — the angelfish, river dolphin, and silver arowana have art.
-        "river-stingray", "piranha", "electric-eel",
-        "arapaima", "poison-frog",
-        // Deep Sea - the remaining later addition. Like the reef's pair, it is
-        // a placeholder inside a theme that was otherwise fully illustrated.
-        "sea-pig",
-    ]
-
-    public static let illustratedSeed: [GalleryRecord] = seed.filter {
-        !unillustratedSpeciesIDs.contains($0.species.id)
-    }
 
     /// Look up a seed record by species id. Prefer this over `seed[i]` in
     /// tests: an index silently re-points at a different creature the next
