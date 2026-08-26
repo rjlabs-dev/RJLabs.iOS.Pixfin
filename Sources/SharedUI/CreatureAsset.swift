@@ -34,7 +34,8 @@ extension Species {
     public var displayNameKey: String { "Species.\(id).Name" }
 
     /// The species' display name **for rendering** — the single canonical common
-    /// name shown to the user (e.g. "Giant Squid", "Moon Jellyfish"). Every
+    /// name shown to the user (e.g. "Giant squid", "Moon jellyfish" - English
+    /// common names are sentence case, and each locale carries its own). Every
     /// surface that labels a species (gallery, species picker, stats records,
     /// watch, widget) uses this, so the name stays consistent and never leaks
     /// the raw kebab `id`.

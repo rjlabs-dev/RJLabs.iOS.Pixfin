@@ -803,7 +803,7 @@ public struct StatsFeature {
         let topMonth = monthCounts.max { $0.value < $1.value }
 
         // Keep a representative Species per id so the winner can resolve its
-        // display name (the record shows "Giant Squid", not "giant-squid").
+        // display name (the record shows "Giant squid", not "giant-squid").
         var speciesCounts: [String: (species: Species, count: Int)] = [:]
         for record in records {
             let existing = speciesCounts[record.species.id]

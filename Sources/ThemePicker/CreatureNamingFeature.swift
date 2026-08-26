@@ -15,9 +15,9 @@ import SwiftUI
 /// collapses the entire new-tank flow off the path and commits the new
 /// tank.
 ///
-/// The creature name defaults to the species display name (capitalized, e.g.
-/// "Giant Squid") so the Confirm button is reachable in one tap. The user is
-/// free to edit before tapping.
+/// The creature name defaults to the species display name verbatim (e.g.
+/// "Goldfish", "Giant squid") so the Confirm button is reachable in one tap.
+/// The user is free to edit before tapping.
 ///
 /// `journey` is threaded through state (not currently rendered on the
 /// screen) so a future scene-preview header can read it without re-wiring.
@@ -37,9 +37,12 @@ public struct CreatureNamingFeature {
             self.theme = theme
             self.journey = journey
             self.species = species
-            // The canonical display name is already title-cased ("Goldfish",
-            // "Giant Squid"), so use it verbatim — the prefilled name starts
-            // with a capital letter.
+            // Verbatim, not re-cased. The catalog stores each locale's own
+            // correct casing - English common names are sentence case
+            // ("Goldfish", "Giant squid"), and capitalizing per word here
+            // would mangle the other eight locales rather than help them.
+            // The first letter is already capital in every catalog that
+            // capitalizes at all, which is all the prefill needs.
             self.creatureName = species.displayName
             #if DEBUG
             // App Store "meet your fish" capture (02_Meet): show a chosen name rather than the

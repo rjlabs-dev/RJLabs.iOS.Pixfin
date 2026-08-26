@@ -53,8 +53,11 @@ struct CreatureNamingFeatureTests {
         #expect(state.creatureName == "Goldfish")
         #expect(state.canConfirm)
 
-        // A multi-word species defaults to the title-cased display name
-        // ("Giant Squid"), never the raw kebab id ("giant-squid").
+        // A multi-word species defaults to the catalog's display name verbatim
+        // ("Giant squid"), never the raw kebab id ("giant-squid"). Sentence
+        // case is the convention across all 19 multi-word English names, so
+        // do not "restore" the title case: it was corrected deliberately, and
+        // title-casing a localized name would mangle the other eight locales.
         let squid = BundledSpeciesRepository().species(id: "giant-squid")!
         let squidState = CreatureNamingFeature.State(
             theme: .deepSea,
@@ -62,7 +65,7 @@ struct CreatureNamingFeatureTests {
             species: squid
         )
         #expect(squid.id == "giant-squid")
-        #expect(squidState.creatureName == "Giant Squid")
+        #expect(squidState.creatureName == "Giant squid")
     }
 
     // MARK: - onLoad
