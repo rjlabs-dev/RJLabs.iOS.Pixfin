@@ -157,12 +157,21 @@ struct TropicalReefCatalogTests {
         }
     }
 
+    /// Two species, two statuses, and the contrast between them is the point:
+    /// this is the encyclopedia's conservation line rather than decoration.
     /// The blacktip reef shark is the only Vulnerable species the reef holds,
-    /// and the status is the encyclopedia's conservation line rather than
-    /// decoration. It is a 2020 IUCN assessment, not a guess.
-    @Test("the shark carries its real conservation status")
-    func sharkIsVulnerable() {
+    /// off a real 2020 IUCN assessment rather than a guess.
+    ///
+    /// The mantis shrimp is Not Evaluated, which is a different claim from
+    /// Data Deficient rather than a softer version of it: DD means assessed
+    /// and inconclusive, NE means never assessed at all, and no IUCN
+    /// assessment of Odontodactylus scyllarus exists. It read Data Deficient
+    /// until `notEvaluated` was added to the enum, because DD had been the
+    /// catch-all for both meanings. Do not normalise it back - Data Deficient
+    /// here asserts an assessment that was never made.
+    @Test("the shark and the mantis shrimp carry their real conservation statuses")
+    func conservationStatusesAreReal() {
         #expect(species.species(id: "blacktip-reef-shark")?.conservationStatus == .vulnerable)
-        #expect(species.species(id: "mantis-shrimp")?.conservationStatus == .dataDeficient)
+        #expect(species.species(id: "mantis-shrimp")?.conservationStatus == .notEvaluated)
     }
 }
