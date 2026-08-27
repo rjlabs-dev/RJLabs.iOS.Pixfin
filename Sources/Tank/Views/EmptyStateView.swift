@@ -27,7 +27,7 @@ struct EmptyStateView: View {
     var body: some View {
         ZStack {
             TankBackgroundView(
-                palette: Self.stillWaterPalette,
+                palette: SceneGradients.stillWater,
                 // Marine life in silhouette rather than bubbles — this is the one
                 // screen with no creature in it, and a field of anonymous bubbles
                 // said nothing about what the app is for. Shapes you can name do.
@@ -93,20 +93,5 @@ struct EmptyStateView: View {
         .attentionPulse(reduceMotion: reduceMotion)
         .accessibilityIdentifier(AccessibilityID.CreateTank.entry)
         .padding(.horizontal, 12)
-    }
-
-    /// The Still Water gradient stops (top → bottom) — a saturated, theme-neutral
-    /// aquarium teal deepening to blue, vivid in **both** appearances.
-    ///
-    /// It was a pale wash before (7-27% saturation in Light, against 74-82% in
-    /// Dark), which made the one screen with nothing on it also the one screen
-    /// with no colour in it. Being vivid in both is what lets a single pale
-    /// creature silhouette read on either, without `particleColor` having to
-    /// become appearance-aware.
-    ///
-    /// The colorsets live in `SharedUI`'s asset catalog with Light + Dark
-    /// variants, so they resolve against that bundle, not Tank's.
-    private static let stillWaterPalette: [Color] = (1...4).map {
-        Color("Scene.StillWater.Stop\($0)", bundle: .sharedUI)
     }
 }

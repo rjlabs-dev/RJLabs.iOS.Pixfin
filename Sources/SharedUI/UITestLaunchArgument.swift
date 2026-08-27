@@ -160,6 +160,21 @@ public enum UITestLaunchArgument: String {
     /// a throwaway screenshot sim.)
     case screenshotWidget = "uitest-screenshot-widget"
 
+    /// 07_WidgetAndWatch — the glance-showcase frame: a medium home-screen widget above an Apple
+    /// Watch mock, both starring the same mature guppy, over the empty tank's Still Water scene.
+    ///
+    /// Unlike every other `screenshot*` flag this seeds no state and navigates nowhere. It swaps
+    /// the whole root screen for `GlanceShowcaseView` (DEBUG, in `RootView`), because neither
+    /// surface is reachable from the app: the widget is a separate extension process and the watch
+    /// is a separate device. The frame renders the real `TankWidgetView` and the real
+    /// `TankGlancePage` rather than mock-ups of them, so it can't advertise a widget the app
+    /// doesn't ship — the creature state is a fixture inside the showcase, not the user's tank.
+    ///
+    /// Supersedes the two hand-captured frames (`screenshotWatch` / `screenshotWidget`) for the
+    /// deck; those flags stay because they capture the real watch sim and the real home screen,
+    /// which is a different (and slower) kind of truth.
+    case screenshotGlances = "uitest-screenshot-glances"
+
     // MARK: - Marketing video capture (fastlane clips)
 
     // The marketing-video seeds are NOT here — they carry a value (which species, which shot)

@@ -335,4 +335,15 @@ public enum AccessibilityID {
     public enum Legal {
         public static let root = "legal"
     }
+
+    /// `GlanceShowcaseView` — the DEBUG-only App Store frame that composites the home-screen
+    /// widget and the watch glance over the empty tank's water (07_WidgetAndWatch).
+    ///
+    /// One id for the whole screen, because the screen collapses to a single accessibility
+    /// element (`.accessibilityElement(children: .combine)`): it is a marketing composite with nothing to navigate
+    /// and nothing to tap, so there are no descendants for the id to leak onto — the failure mode
+    /// a container-level id normally has here can't arise. The test waits on this, then snapshots.
+    public enum GlanceShowcase {
+        public static let root = "glance-showcase"
+    }
 }

@@ -29,6 +29,8 @@ import XCTest
 ///   04_DeepSea   — jellyfish · Deep Sea, premium creature variety (frozen via `screenshotPose`)
 ///   05_Gallery   — the full 32-species roster grid + lifetime-stats header
 ///   06_Stats     — weekly steps + water charts (depth, demoted from the lead)
+///   07_WidgetAndWatch — guppy · Freshwater, on a medium home-screen widget above an Apple Watch,
+///                  over the empty tank's water (the "widget + watch, both free" wedge)
 ///
 /// **How the four creature frames were picked.** Every species in the catalog now ships art, so
 /// the old constraint — use whichever creatures had sprites — is gone and the choice is purely
@@ -51,10 +53,16 @@ import XCTest
 /// still leave one to the free tier. It is well represented in 05_Gallery, whose roster leads with
 /// the poison frog and the piranha.
 ///
-/// Two frames are produced OUTSIDE this suite — neither is reachable by XCUITest (the widget is a
-/// separate extension; the watch is a separate watchOS target with no XCUITest/snapshot capture
-/// path). Capture each manually and drop it into `fastlane/screenshots/en-US/`; note that
-/// `clear_previous_screenshots` wipes that directory on every run, so re-add both after each run:
+/// Neither glance surface is reachable by XCUITest in its own right — the widget is a separate
+/// extension process, the watch a separate watchOS target with no XCUITest/snapshot capture path.
+/// 07_WidgetAndWatch gets around that by compositing both INSIDE the app, rendering the real
+/// `TankWidgetView` and the real `TankGlancePage` over the empty tank's water, which makes it an
+/// ordinary member of this suite: captured on every device × language pass, never re-added by hand.
+///
+/// The two hand-captured frames it supersedes are kept below, because each still captures
+/// something that one can't — a real placed widget on a real home screen, and a real watch sim.
+/// Both are optional now. `clear_previous_screenshots` wipes `fastlane/screenshots/` on every run,
+/// so re-add them after a run if you want them:
 ///   07_Watch     — run the PixfinWatch app on the Apple Watch Series 11 (46mm) / watchOS 26 sim
 ///                  with `-uitest-screenshot-watch` in the scheme's Run arguments (the sim has no
 ///                  phone sync, so this seeds a demo tank glance — see `WatchLaunch`); capture and
@@ -194,6 +202,26 @@ final class ScreenshotUITests: PixfinUITestCase {
         XCTAssertTrue(element(AccessibilityID.Stats.root).waitForExistence(timeout: 15),
                       "stats sheet never appeared")
         MainActor.assumeIsolated { snapshot("06_Stats") }
+    }
+
+    /// 07_WidgetAndWatch — the two glance surfaces on one frame: a medium home-screen widget above
+    /// an Apple Watch, both starring the same **mature guppy on Freshwater**, over the empty tank's
+    /// Still Water scene.
+    ///
+    /// This is the deck's answer to the benchmark rival's loudest user complaint — it paywalls the
+    /// widget and the watch app, which Pixfin ships free — so the frame's whole job is to put both
+    /// surfaces in one image. It is also the only frame in the suite that isn't an app screen:
+    /// `screenshotGlances` swaps the root for `GlanceShowcaseView`, so there is nothing to seed and
+    /// nowhere to navigate. Both device surfaces are the *real* views (not replicas), which is what
+    /// stops a listing image from outliving the UI it depicts.
+    ///
+    /// No `premiumEntitlement`: Freshwater is the free theme and neither surface gates on
+    /// entitlement, so the frame renders identically on either tier — which is the point.
+    func testScreenshot07WidgetAndWatch() {
+        launchScreenshot(.screenshotGlances)
+        XCTAssertTrue(element(AccessibilityID.GlanceShowcase.root).waitForExistence(timeout: 15),
+                      "glance showcase never appeared")
+        MainActor.assumeIsolated { snapshot("07_WidgetAndWatch") }
     }
 
     // MARK: - Launch

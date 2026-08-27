@@ -35,6 +35,7 @@ let package = Package(
         .library(name: "WatchUI",             targets: ["WatchUI"]),
         .library(name: "WatchComplications",  targets: ["WatchComplications"]),
         .library(name: "Widgets",             targets: ["Widgets"]),
+        .library(name: "GlanceShowcase",      targets: ["GlanceShowcase"]),
     ],
     dependencies: [
         .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.26.1"),
@@ -351,6 +352,7 @@ let package = Package(
                 "Models",
                 "SharedUI",
                 "AppDependencies",
+                "GlanceShowcase",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ]
@@ -407,6 +409,28 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "Progression",
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        // MARK: Marketing
+
+        // The App Store deck's 07_WidgetAndWatch frame — the home-screen widget
+        // and the watch glance composited over the empty tank's water. Its own
+        // target rather than a corner of `Root` for two reasons: it is the only
+        // thing in the app that links BOTH `Widgets` and `WatchUI` (two surfaces
+        // that otherwise belong to other processes entirely), and it carries the
+        // watch bezel artwork, which has no business sitting in the app's
+        // routing spine. Reached only from a DEBUG branch in `RootView`.
+        .target(
+            name: "GlanceShowcase",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "TankBackground",
+                "Widgets",
+                "WatchUI",
             ],
             resources: [.process("Resources")]
         ),

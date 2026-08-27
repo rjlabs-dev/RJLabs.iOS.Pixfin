@@ -21,11 +21,15 @@ import UIKit
 /// in either the folder name or the catalog string would have shipped a
 /// transparent backdrop with nothing to catch it.
 ///
-/// **Not covered:** the standalone `Scene.StillWater` / `Scene.OpenWater` /
-/// `Scene.KelpGarden` palettes. Those names are written literally at their call
-/// sites in the Tank, Gallery and Encyclopedia targets rather than published
-/// anywhere `SharedUI` can enumerate, so listing them here would just duplicate
-/// the strings it is trying to protect.
+/// `Scene.StillWater` is covered too, since it is published here as
+/// `SceneGradients.stillWaterColorIDs` — two surfaces paint it now (the empty
+/// tank and the App Store glance-showcase frame), and the appearance check below
+/// is what actually defends its "vivid in **both** appearances" claim.
+///
+/// **Not covered:** the `Scene.OpenWater` / `Scene.KelpGarden` palettes. Those
+/// names are still written literally at their call sites rather than published
+/// as an enumerable list of ids, so listing them here would just duplicate the
+/// strings it is trying to protect.
 @MainActor
 struct GradientPaletteTests {
 
@@ -49,6 +53,15 @@ struct GradientPaletteTests {
     /// The string-addressed half, and the one that actually carries the risk:
     /// these ids live in the bundled journey catalog, several targets away from
     /// the asset folders they name.
+    @Test("the Still Water scene's four stops resolve to a real colorset")
+    func stillWaterStopsResolve() {
+        let ids = SceneGradients.stillWaterColorIDs
+        #expect(ids.count == 4, "Still Water should declare four stops, got \(ids.count)")
+        for id in ids {
+            #expect(resolve(id) != nil, "Still Water: \(id) is not in SharedUI's asset catalog")
+        }
+    }
+
     @Test("every journey keyframe's gradient stops resolve to a real colorset")
     func journeyKeyframeStopsResolve() {
         for journey in journeys.allJourneys() {
@@ -77,7 +90,7 @@ struct GradientPaletteTests {
         let themeIDs = SpeciesTheme.allCases.flatMap(\.galleryGradientColorIDs)
         let journeyIDs = journeys.allJourneys().flatMap { $0.keyframes.flatMap(\.gradientColorIDs) }
 
-        for id in Set(themeIDs + journeyIDs) {
+        for id in Set(themeIDs + journeyIDs + SceneGradients.stillWaterColorIDs) {
             guard let color = resolve(id) else { continue }  // reported by the tests above
             let light = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
             let dark = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))

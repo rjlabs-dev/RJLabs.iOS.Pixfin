@@ -77,6 +77,44 @@ extension SpeciesTheme {
     }
 }
 
+/// Named gradient palettes for the ambient scenes that belong to no journey and
+/// no theme — the screens that render water without a tank behind it.
+public enum SceneGradients {
+
+    /// Asset-catalog names of the Still Water stops, in order.
+    ///
+    /// Exposed separately from `stillWater` for the same reason
+    /// `galleryGradientColorIDs` is — a named-color lookup that misses returns a
+    /// *blank* `Color` rather than failing, so the only guard is a test that can
+    /// ask the catalog whether these resolve. Spelled out literally rather than
+    /// generated from a prefix so a name is still greppable from the asset
+    /// folder it points at.
+    public static let stillWaterColorIDs = [
+        "Scene.StillWater.Stop1",
+        "Scene.StillWater.Stop2",
+        "Scene.StillWater.Stop3",
+        "Scene.StillWater.Stop4",
+    ]
+
+    /// The Still Water gradient stops (top → bottom) — a saturated,
+    /// theme-neutral aquarium teal deepening to blue, vivid in **both**
+    /// appearances.
+    ///
+    /// It was a pale wash before (7-27% saturation in Light, against 74-82% in
+    /// Dark), which made the one screen with nothing on it also the one screen
+    /// with no colour in it. Being vivid in both is what lets a single pale
+    /// creature silhouette read on either, without `particleColor` having to
+    /// become appearance-aware.
+    ///
+    /// Lives here rather than on its one screen because a second surface now
+    /// paints it: `EmptyStateView` is the empty tank, and the App Store
+    /// screenshot deck's glance-showcase frame reuses the same water so the two
+    /// can't drift into different "empty tank" scenes.
+    public static var stillWater: [Color] {
+        stillWaterColorIDs.map { Color($0, bundle: .module) }
+    }
+}
+
 /// Named gradient palettes not tied to a `SpeciesTheme` — for surfaces that want
 /// a vivid, journey-specific swatch (e.g. the paywall scene preview).
 public enum JourneyGradients {

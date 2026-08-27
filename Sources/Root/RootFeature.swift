@@ -9,8 +9,10 @@ import AppDependencies
 import AppRoot
 import ComposableArchitecture
 import Foundation
+import GlanceShowcase
 import Models
 import Onboarding
+import SharedUI
 import SwiftUI
 
 @Reducer
@@ -98,16 +100,21 @@ public struct RootView: View {
 
     public var body: some View {
         Group {
-            switch store.screen {
-            case .onboarding:
-                if let store = store.scope(\.screen.onboarding, action: \.screen.onboarding) {
-                    OnboardingView(store: store)
-                }
-            case .app:
-                if let store = store.scope(\.screen.app, action: \.screen.app) {
-                    AppView(store: store)
-                }
+            #if DEBUG
+            // The App Store deck's 07_WidgetAndWatch frame composites the widget
+            // and the watch glance, and neither is reachable from inside the app
+            // — one is a separate extension process, the other a separate device
+            // — so it replaces the app rather than living somewhere in it. Same
+            // shape as every other screenshot override in the codebase: a DEBUG
+            // `isEnabled` check at the exact render site.
+            if UITestLaunchArgument.screenshotGlances.isEnabled {
+                GlanceShowcaseView()
+            } else {
+                screen
             }
+            #else
+            screen
+            #endif
         }
         .onOpenURL { store.send(.openURL($0)) }
         // Applied once at the window root so it overrides the color scheme for
@@ -115,6 +122,20 @@ public struct RootView: View {
         // scene. Reading `store.appearanceMode` here re-evaluates this on any
         // change written from Settings.
         .preferredColorScheme(preferredColorScheme)
+    }
+
+    @ViewBuilder
+    private var screen: some View {
+        switch store.screen {
+        case .onboarding:
+            if let store = store.scope(\.screen.onboarding, action: \.screen.onboarding) {
+                OnboardingView(store: store)
+            }
+        case .app:
+            if let store = store.scope(\.screen.app, action: \.screen.app) {
+                AppView(store: store)
+            }
+        }
     }
 
     /// The forced scheme for the app-wide appearance override, or `nil` to

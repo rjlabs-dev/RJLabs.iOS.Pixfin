@@ -9,12 +9,17 @@
 # per-device prefix (e.g. "iPhone 16 Pro Max-01_Hero.png" / "iPad Pro 13-inch (M4)-01_Hero.png") -
 # so nothing collides.
 #
-# Each of the six ScreenshotUITests functions (01_Hero, 02_Meet, 03_Completed, 04_DeepSea,
-# 05_Gallery, 06_Stats) seeds a deterministic state via a `screenshot*` launch flag (see
-# AppLaunch.seedScreenshotStateIfRequested) and calls snapshot(...). The remaining two frames
-# aren't XCUITest-reachable and are captured manually into fastlane/screenshots/<language>/:
-# 07_Watch (the watchOS-simulator tank glance) and 08_Widget (the home-screen widget) - re-add both
-# after each run, since clear_previous_screenshots wipes the directory. Those two do NOT multiply
+# Each of the seven ScreenshotUITests functions (01_Hero, 02_Meet, 03_Completed, 04_DeepSea,
+# 05_Gallery, 06_Stats, 07_WidgetAndWatch) seeds a deterministic state via a `screenshot*` launch
+# flag (see AppLaunch.seedScreenshotStateIfRequested) and calls snapshot(...). 07_WidgetAndWatch is
+# the exception that seeds nothing: `screenshotGlances` swaps the root for GlanceShowcaseView, which
+# composites the real home-screen widget and the real watch glance over the empty tank's water -
+# neither surface is XCUITest-reachable in its own right, so this is how they get into the deck.
+#
+# The two hand-captured frames it supersedes still exist and are now optional: 07_Watch (a real
+# watchOS simulator) and 08_Widget (a real widget on a real home screen). Each captures something
+# the composited frame can't, but neither is needed for the deck - and clear_previous_screenshots
+# wipes the directory, so re-add them after a run if you want them. Those two do NOT multiply
 # themselves across the nine languages: each is a by-hand capture, so a fully localized deck needs
 # the pair repeated per language (set -AppleLanguages / -AppleLocale in the scheme alongside the
 # existing seed flag). Capture them only for the locales whose metadata you actually ship.
@@ -34,7 +39,7 @@ devices([
   "iPad Pro 13-inch (M4)", # 13"  — required iPad display
 ])
 # All nine shipped localizations. snapshot runs the whole suite once per (device, language), so
-# this is 9 x 2 x 6 = 108 frames from 18 xcodebuild passes - budget well over half an hour, and
+# this is 9 x 2 x 7 = 126 frames from 18 xcodebuild passes - budget well over half an hour, and
 # note number_of_retries(0) below means one failure ends the lane (frames already collected stay
 # on disk).
 #
