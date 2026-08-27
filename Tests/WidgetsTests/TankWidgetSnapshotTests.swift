@@ -60,25 +60,43 @@ struct TankWidgetSnapshotTests {
         }
     }
 
+    /// The snapshot matrix is the only place that enumerates families besides
+    /// the widget configuration itself, and nothing else ties the two together
+    /// - a family can be given a layout in `TankWidgetView` and still never be
+    /// offered, which is how `systemExtraLarge` stayed unavailable on iPad. This
+    /// fails in both directions: an undeclared family, and a declared one with
+    /// no baseline.
+    @Test("every shipped family has a snapshot baseline")
+    func familyCoverage() {
+        #expect(Set(Family.allCases.map(\.widgetFamily)) == Set(TankWidget.supportedFamilies))
+    }
+
     enum Family: String, CaseIterable, Sendable {
-        case small, medium, large, circular, rectangular, inline
+        case small, medium, large, extraLarge, circular, rectangular, inline
 
         var widgetFamily: WidgetFamily {
             switch self {
             case .small:       return .systemSmall
             case .medium:      return .systemMedium
             case .large:       return .systemLarge
+            case .extraLarge:  return .systemExtraLarge
             case .circular:    return .accessoryCircular
             case .rectangular: return .accessoryRectangular
             case .inline:      return .accessoryInline
             }
         }
 
+        /// iPhone widget sizes, except `extraLarge` - that family exists only on
+        /// iPad, so it takes the 13" iPad's own dimensions. It is the widest
+        /// canvas the widget ships and therefore where a long localized name or
+        /// stage caption is *least* likely to clip, but the check is worth
+        /// having on the one family whose layout has no smaller sibling.
         var size: CGSize {
             switch self {
             case .small:       return CGSize(width: 158, height: 158)
             case .medium:      return CGSize(width: 338, height: 158)
             case .large:       return CGSize(width: 354, height: 382)
+            case .extraLarge:  return CGSize(width: 752, height: 364)
             case .circular:    return CGSize(width: 76, height: 76)
             case .rectangular: return CGSize(width: 172, height: 76)
             case .inline:      return CGSize(width: 172, height: 26)

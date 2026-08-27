@@ -10,20 +10,24 @@ public enum WidgetFamilyKind: String, Sendable, CaseIterable {
     case systemSmall          = "system_small"
     case systemMedium         = "system_medium"
     case systemLarge          = "system_large"
+    /// iPad only - iPhone never offers this size, so its share of
+    /// `widget_active` doubles as an iPad-adoption read.
+    case systemExtraLarge     = "system_extra_large"
     case accessoryCircular    = "accessory_circular"
     case accessoryRectangular = "accessory_rectangular"
     case accessoryInline      = "accessory_inline"
 
     /// Maps a WidgetKit family to our stable kind, or `nil` for families this
-    /// widget doesn't ship (e.g. `systemExtraLarge`). The system cases only
-    /// exist on iOS, so they're guarded — accessory families resolve on both
-    /// iOS and watchOS.
+    /// widget doesn't ship (e.g. visionOS's `systemExtraLargePortrait`). The
+    /// system cases only exist on iOS, so they're guarded - accessory families
+    /// resolve on both iOS and watchOS.
     public init?(_ family: WidgetFamily) {
         switch family {
         #if os(iOS)
         case .systemSmall:          self = .systemSmall
         case .systemMedium:         self = .systemMedium
         case .systemLarge:          self = .systemLarge
+        case .systemExtraLarge:     self = .systemExtraLarge
         #endif
         case .accessoryCircular:    self = .accessoryCircular
         case .accessoryRectangular: self = .accessoryRectangular

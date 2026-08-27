@@ -6,10 +6,11 @@ import SwiftUI
 import WidgetKit
 
 /// Renders the home-screen tank widget for whichever family the system asks
-/// for. System families (small/medium/large) draw the creature sprite over the
-/// theme gradient with progress bars + a "Day N · stage" caption; accessory
-/// families (lock-screen) lean on gauges + text, which survive the system
-/// monochrome tint (a full-colour sprite would desaturate to a silhouette).
+/// for. System families (small/medium/large, plus the iPad-only extra-large)
+/// draw the creature sprite over the theme gradient with progress bars + a
+/// "Day N · stage" caption; accessory families (lock-screen) lean on gauges +
+/// text, which survive the system monochrome tint (a full-colour sprite would
+/// desaturate to a silhouette).
 ///
 /// All progress math comes from `ProgressionBudgets` — the same rules the home
 /// tab and watch complication use — so the surfaces can never drift.
@@ -36,6 +37,7 @@ struct TankWidgetView: View {
         case .systemSmall:          small
         case .systemMedium:         medium
         case .systemLarge:          large
+        case .systemExtraLarge:     extraLarge
         case .accessoryCircular:    circular
         case .accessoryRectangular: rectangular
         case .accessoryInline:      inline
@@ -88,7 +90,7 @@ struct TankWidgetView: View {
             }
             .foregroundStyle(.white)
         } else {
-            emptySystem
+            emptySystem()
         }
     }
 
@@ -123,7 +125,7 @@ struct TankWidgetView: View {
             }
             .foregroundStyle(.white)
         } else {
-            emptySystem
+            emptySystem()
         }
     }
 
@@ -158,17 +160,65 @@ struct TankWidgetView: View {
             }
             .foregroundStyle(.white)
         } else {
-            emptySystem
+            emptySystem()
         }
     }
 
-    private var emptySystem: some View {
+    /// iPad-only. Roughly 2:1 (752×364 on a 13" iPad) - twice `large`'s width
+    /// at about its height - so it takes `medium`'s side-by-side shape rather
+    /// than a stretched `large`, with the creature given the whole left half.
+    /// Everything is scaled up rather than padded out: at `large`'s type sizes
+    /// this canvas reads as a small widget stranded in a big frame.
+    @ViewBuilder
+    private var extraLarge: some View {
+        if let metrics {
+            HStack(spacing: 28) {
+                sprite(metrics)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                VStack(alignment: .leading, spacing: 12) {
+                    metrics.nameText
+                        .font(.title.weight(.bold))
+                        .lineLimit(1)
+                    caption(metrics)
+                        .font(.title3)
+                        .opacity(0.85)
+                    Spacer(minLength: 0)
+                    labelledBar(
+                        icon: "drop.fill",
+                        value: metrics.waterFraction,
+                        trailing: metrics.waterTrailing,
+                        tint: .cyan,
+                        style: .expanded
+                    )
+                    labelledBar(
+                        icon: "figure.walk",
+                        value: metrics.stepsFraction,
+                        trailing: metrics.stepsTrailing,
+                        tint: .green,
+                        style: .expanded
+                    )
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .foregroundStyle(.white)
+        } else {
+            emptySystem(symbolFont: .system(size: 64), textFont: .title2)
+        }
+    }
+
+    /// Takes its type sizes as parameters so the extra-large canvas doesn't
+    /// render a `largeTitle` fish adrift in 750pt of width. The defaults are
+    /// what small/medium/large draw.
+    private func emptySystem(
+        symbolFont: Font = .largeTitle,
+        textFont: Font = .callout
+    ) -> some View {
         VStack(spacing: 10) {
             Image(systemName: "fish")
-                .font(.largeTitle)
+                .font(symbolFont)
                 .foregroundStyle(.secondary)
             Text("Widget.Empty", bundle: .module)
-                .font(.callout)
+                .font(textFont)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
         }
@@ -271,8 +321,21 @@ struct TankWidgetView: View {
         }
     }
 
+    /// Bar sizing per family. `compact` is what small/medium/large draw;
+    /// `expanded` is for the extra-large canvas, where a 5pt capsule spanning
+    /// ~350pt reads as a hairline rather than a progress bar.
+    private struct BarStyle {
+        let barHeight: CGFloat
+        let iconWidth: CGFloat
+        let font: Font
+        let spacing: CGFloat
+
+        static let compact = BarStyle(barHeight: 5, iconWidth: 16, font: .caption2, spacing: 6)
+        static let expanded = BarStyle(barHeight: 10, iconWidth: 26, font: .body, spacing: 12)
+    }
+
     /// Thin unlabelled progress capsule for the small family.
-    private func miniBar(_ value: Double, tint: Color) -> some View {
+    private func miniBar(_ value: Double, tint: Color, height: CGFloat = BarStyle.compact.barHeight) -> some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(.white.opacity(0.25))
@@ -281,18 +344,24 @@ struct TankWidgetView: View {
                     .frame(width: max(4, geo.size.width * min(1, max(0, value))))
             }
         }
-        .frame(height: 5)
+        .frame(height: height)
     }
 
-    /// Icon + capsule + trailing count, for the medium/large families.
-    private func labelledBar(icon: String, value: Double, trailing: String, tint: Color) -> some View {
-        HStack(spacing: 6) {
+    /// Icon + capsule + trailing count, for the medium/large/extra-large families.
+    private func labelledBar(
+        icon: String,
+        value: Double,
+        trailing: String,
+        tint: Color,
+        style: BarStyle = .compact
+    ) -> some View {
+        HStack(spacing: style.spacing) {
             Image(systemName: icon)
-                .font(.caption2)
-                .frame(width: 16)
-            miniBar(value, tint: tint)
+                .font(style.font)
+                .frame(width: style.iconWidth)
+            miniBar(value, tint: tint, height: style.barHeight)
             Text(verbatim: trailing)
-                .font(.caption2.monospacedDigit())
+                .font(style.font.monospacedDigit())
                 .opacity(0.85)
         }
     }
