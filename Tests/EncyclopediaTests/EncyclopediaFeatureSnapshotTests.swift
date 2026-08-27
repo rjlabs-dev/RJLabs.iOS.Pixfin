@@ -157,4 +157,76 @@ struct EncyclopediaSpeciesDetailSnapshotTests {
         var label: String { rawValue }
     }
 }
+
+/// The two blocks the species detail wraps around `SpeciesDetailContent`.
+///
+/// They are snapshotted apart from that content on purpose: it is reused
+/// verbatim by the gallery entry and the creature detail and is already
+/// baselined across five species and every language, so folding a
+/// collection-flavoured strip into it would re-record all of that to test two
+/// small views. Keeping them store-less also means the blocked state renders
+/// without seating a tank into the shared slice.
+@MainActor
+@Suite(.serialized, .snapshots(record: .missing))
+struct SpeciesDetailCalloutSnapshotTests {
+
+    @Test(arguments: CalloutVariant.allCases, SnapshotLanguage.allCases)
+    func calloutSnapshot(variant: CalloutVariant, language: SnapshotLanguage) {
+        let species = BundledSpeciesRepository().species(id: "goldfish")!
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let view = VStack(spacing: 24) {
+                    SpeciesCollectionStrip(raisedCount: variant.raisedCount, species: species)
+                    RaiseNextCallout(canRaise: variant.canRaise, onTap: {})
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 24)
+                .frame(width: device.width)
+                .background(.background)
+                .snapshotGlassDisabled()
+                .snapshotLanguage(language)
+                .preferredColorScheme(theme.colorScheme)
+                .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "\(variant.label)-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
+    enum CalloutVariant: String, CaseIterable, Sendable {
+        /// Arrived from an un-raised gallery cell between tanks: the strip counts
+        /// the stages waiting and the CTA is live.
+        case unraisedBetweenTanks
+        /// Already raised, and still offering another - raising a second one is
+        /// the point of the collection, not a duplicate.
+        case raisedBetweenTanks
+        /// A tank is running, so the CTA is replaced by the explanation rather
+        /// than greyed out.
+        case blockedMidTank
+
+        var raisedCount: Int {
+            switch self {
+            case .unraisedBetweenTanks, .blockedMidTank: 0
+            case .raisedBetweenTanks: 3
+            }
+        }
+
+        var canRaise: Bool {
+            switch self {
+            case .unraisedBetweenTanks, .raisedBetweenTanks: true
+            case .blockedMidTank: false
+            }
+        }
+
+        var label: String { rawValue }
+    }
+}
 #endif

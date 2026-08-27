@@ -140,6 +140,23 @@ public struct AppFeature {
                 state.selectedTab = .tank
                 return .none
 
+            // Gallery → Tank: "Raise this one next" on a browsed species.
+            // Cross-tab routing is AppFeature's job - the Gallery only
+            // announces the intent, because it cannot start a tank - while what
+            // a pre-seeded flow looks like belongs to the Tank stack, so this
+            // hands the species over and lets `openNewTankFlow` decide. Per the
+            // parent-to-child rule that is a `mutating` helper, not a poke at
+            // `state.tank.path`.
+            //
+            // The helper is a no-op while a tank is in flight (mid-tank
+            // abandonment is forbidden), so the tab still switches and the user
+            // lands on the tank they already have - which is the honest answer
+            // to "raise this next" in that state.
+            case let .gallery(.delegate(.raiseSpeciesRequested(species))):
+                state.selectedTab = .tank
+                state.tank.openNewTankFlow(preferredSpecies: species)
+                return .none
+
             // Tank → HealthSync: every water log mirrors to Apple Health via
             // the count-based write (HealthSync owns the canonical sample
             // size internally).

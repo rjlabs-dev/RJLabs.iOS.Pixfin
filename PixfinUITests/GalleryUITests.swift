@@ -1,38 +1,50 @@
+import Models
 import SharedUI
 import XCTest
 
-/// End-to-end tests for the **Gallery tab** — the matured-creature roster, the free-tier cap
-/// overlay, the archived-creature detail push, and the "Browse all species" → encyclopedia link.
+/// End-to-end tests for the **Gallery tab** - the species collection grid, its free-tier cap
+/// banner, the three destinations a cell can route to, and the "Browse all species" link.
 ///
-/// DEBUG launches always seed the gallery with the 14-creature dev roster, so the default launch
-/// lands on a populated, free-tier gallery (entitlement resets to `.notSubscribed`, so the
-/// 3-creature cap applies). `premium: true` lifts the cap; `emptyGallery: true` skips the seed to
-/// exercise the empty-roster branch. No active tank is seeded — the Gallery reads the gallery
-/// slice independently of `currentTank`, and the tab bar is present regardless.
+/// **A cell is a species, not a creature.** The grid draws all 32 catalog species from the first
+/// launch, so "no cells" is never a valid state and positional selection is meaningless - cells
+/// are addressed by `Species.id` (`Gallery.cell(_:)` / `Gallery.lockedCell(_:)`).
 ///
-/// Cells are combined accessibility elements carrying `Gallery.cell` (unlocked) or
-/// `Gallery.lockedCell` (free-cap), so the suite counts them and taps them via the type-agnostic
-/// `elements(_:)` / `tapAny(_:)` helpers rather than `app.cells`.
+/// DEBUG launches seed every species (goldfish five times), so the default launch lands on a populated,
+/// free-tier gallery: Freshwater's three cells are collected and reachable, the four premium
+/// biomes are locked, and the roster is past the 3-creature cap so the banner shows.
+/// `premium: true` unlocks every biome; `emptyGallery: true` leaves every cell un-raised. The
+/// seed holds goldfish five times over, so that one cell routes to the roster while every other
+/// collected cell routes straight to its entry.
 final class GalleryUITests: PixfinUITestCase {
 
-    /// The populated gallery shows its creature roster (free tier keeps the first three
-    /// interactive) — proving the tab loaded its records.
-    func testGalleryShowsCreatureRoster() {
+    /// The grid draws every biome, not just the collected part of it - that whole-catalog view is
+    /// the point of the rework, and the thing the old creature roster could not show.
+    func testGalleryShowsEveryBiomeSection() {
         openGallery()
-        XCTAssertTrue(elements(AccessibilityID.Gallery.cell).firstMatch.waitForExistence(timeout: 5),
-                      "No creature cells rendered in the seeded gallery")
+
+        for theme in SpeciesTheme.allCases {
+            let section = element(AccessibilityID.Gallery.section(theme))
+            scrollIntoView(section)
+            XCTAssertTrue(section.waitForExistence(timeout: 5),
+                          "Missing the \(theme) section from the collection grid")
+        }
     }
 
-    /// Tapping an unlocked creature cell pushes its detail; the share action is reachable there,
-    /// and the system back chevron returns to the roster.
-    func testTapCreatureOpensDetailAndBack() {
-        let gallery = openGallery()
+    /// A species with exactly one creature skips the roster: a list of one exists only to be
+    /// tapped through. Betta, not goldfish - the dev seed deliberately holds five goldfish so the
+    /// roster has a path to it, which makes betta the single-record case.
+    ///
+    /// Premium, because the seed is 44 records and a free user keeps 3: the betta is past the cap,
+    /// and a capped single-creature cell now opens the paywall rather than its entry (there is no
+    /// roster to veil it in). That is the point of `speciesTappedCappedSingleRecordOpensPaywall`.
+    func testSingleCreatureCellOpensEntryDirectly() {
+        let gallery = openGallery(premium: true)
 
-        tapAny(AccessibilityID.Gallery.cell)   // first unlocked cell
+        tapAny(AccessibilityID.Gallery.cell("betta"))
 
         let detail = element(AccessibilityID.GalleryEntry.root)
         XCTAssertTrue(detail.waitForExistence(timeout: 5),
-                      "Tapping a creature cell did not push the entry detail")
+                      "A cell holding one creature did not go straight to its entry")
 
         let share = app.buttons[AccessibilityID.GalleryEntry.share]
         XCTAssertTrue(share.waitForExistence(timeout: 5), "Share button missing from the entry detail")
@@ -40,16 +52,99 @@ final class GalleryUITests: PixfinUITestCase {
 
         tapBackButton()
         XCTAssertTrue(detail.waitForNonExistence(timeout: 5), "Back did not pop the entry detail")
-        XCTAssertTrue(gallery.waitForExistence(timeout: 5), "Back did not return to the gallery roster")
+        XCTAssertTrue(gallery.waitForExistence(timeout: 5), "Back did not return to the grid")
+    }
+
+    /// A species with several creatures opens the roster first, and a row from there opens the
+    /// entry - the two-hop path the single-creature case deliberately skips.
+    ///
+    /// Premium, because the dev seed's 44 records are all newer than the goldfish: on the free
+    /// tier the 3 kept creatures are the sea pig, the blobfish and the reef shark, so every
+    /// goldfish row would be capped and this would be testing the lock instead. That path has its
+    /// own case below.
+    func testMultipleCreaturesOpenRosterThenEntry() {
+        let gallery = openGallery(premium: true)
+
+        tapAny(AccessibilityID.Gallery.cell("goldfish"))
+
+        let roster = element(AccessibilityID.SpeciesRoster.root)
+        XCTAssertTrue(roster.waitForExistence(timeout: 5),
+                      "A cell holding several creatures did not open the species roster")
+        XCTAssertTrue(elements(AccessibilityID.SpeciesRoster.row).firstMatch.waitForExistence(timeout: 5),
+                      "The roster rendered no rows")
+
+        tapAny(AccessibilityID.SpeciesRoster.row)
+        XCTAssertTrue(element(AccessibilityID.GalleryEntry.root).waitForExistence(timeout: 5),
+                      "A roster row did not open its creature's entry")
+
+        tapBackButton()
+        tapBackButton()
+        XCTAssertTrue(gallery.waitForExistence(timeout: 5), "Back did not walk out to the grid")
+    }
+
+    /// Free tier: a roster row past the 3-creature cap is dimmed rather than hidden - it is still
+    /// a creature the user raised and named - and tapping it opens the paywall instead of the
+    /// entry. On the dev seed every goldfish is past the cap, so the whole roster is locked.
+    func testCappedRosterRowOpensPaywall() {
+        openGallery()   // default launch is free tier
+
+        tapAny(AccessibilityID.Gallery.cell("goldfish"))
+        XCTAssertTrue(element(AccessibilityID.SpeciesRoster.root).waitForExistence(timeout: 5),
+                      "The goldfish cell did not open the species roster")
+
+        let locked = elements(AccessibilityID.SpeciesRoster.lockedRow)
+        XCTAssertTrue(locked.firstMatch.waitForExistence(timeout: 5),
+                      "A free user past the cap should have locked roster rows")
+        assertCount(elements(AccessibilityID.SpeciesRoster.row), equals: 0)
+
+        tapAny(AccessibilityID.SpeciesRoster.lockedRow)
+        XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
+                      "Tapping a capped roster row did not present the paywall")
+    }
+
+    /// An un-raised species opens its page rather than a dead cell - the screen that has to make
+    /// the user want to go and raise it.
+    func testUnraisedCellOpensSpeciesDetail() {
+        openGallery(emptyGallery: true)
+
+        tapAny(AccessibilityID.Gallery.cell("goldfish"))
+
+        XCTAssertTrue(element(AccessibilityID.Encyclopedia.speciesDetail).waitForExistence(timeout: 5),
+                      "An un-raised cell did not open the species page")
+        XCTAssertTrue(app.buttons[AccessibilityID.Encyclopedia.raiseNext].waitForExistence(timeout: 5),
+                      "The species page is missing its raise-next CTA between tanks")
+    }
+
+    /// The whole point of the un-raised cell: it hands the user across to the Home tab with the
+    /// new-tank flow already seeded, rather than leaving them to find the species again by hand.
+    func testRaiseNextJumpsToASeededNewTankFlow() {
+        // `uiTestRun` wipes every persisted slice, so there is no tank in flight and the CTA is
+        // live - which is the only state it fires in.
+        openGallery(premium: true, emptyGallery: true)
+
+        tapAny(AccessibilityID.Gallery.cell("octopus"))
+        XCTAssertTrue(element(AccessibilityID.Encyclopedia.speciesDetail).waitForExistence(timeout: 5),
+                      "An un-raised cell did not open the species page")
+
+        tapButton(AccessibilityID.Encyclopedia.raiseNext)
+
+        // Landed on the Home tab's theme step, opened on the octopus's own biome rather than the
+        // top of the theme list.
+        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.themeContinue].waitForExistence(timeout: 5),
+                      "Raise-next did not open the new-tank flow on the Home tab")
+        let reef = element(AccessibilityID.CreateTank.theme(.tropicalReef))
+        XCTAssertTrue(reef.waitForExistence(timeout: 5), "The seeded theme step is missing the reef card")
+        XCTAssertTrue(reef.isSelected, "The flow did not open on the species' own biome")
     }
 
     /// The detail's growth-stage scrubber moves through the species's lifecycle. The screen opens
-    /// on the mature (last) stage; dragging the slider to the first stage updates the stage caption
-    /// ("Mature · Stage 5 of 5" → "Hatchling · Stage 1 of 5"). Every seeded creature is multi-stage,
-    /// so the scrubber is always present.
+    /// on the mature (last) stage; dragging to the first updates the caption.
+    ///
+    /// Premium for the same reason as the single-creature case above: on the seed's 44 records the
+    /// betta sits past the free cap.
     func testStageSliderScrubsStages() {
-        openGallery()
-        tapAny(AccessibilityID.Gallery.cell)   // first unlocked creature
+        openGallery(premium: true)
+        tapAny(AccessibilityID.Gallery.cell("betta"))
 
         XCTAssertTrue(element(AccessibilityID.GalleryEntry.root).waitForExistence(timeout: 5),
                       "Creature detail did not open")
@@ -58,8 +153,6 @@ final class GalleryUITests: PixfinUITestCase {
         XCTAssertTrue(caption.waitForExistence(timeout: 5), "Stage caption missing")
         let matureCaption = caption.label
 
-        // Opens on the mature (rightmost) stage — drag to the first stage and confirm the caption
-        // tracked the move.
         let slider = app.sliders[AccessibilityID.GalleryEntry.stageSlider]
         XCTAssertTrue(slider.waitForExistence(timeout: 5), "Stage slider missing")
         slider.adjust(toNormalizedSliderPosition: 0)
@@ -67,55 +160,59 @@ final class GalleryUITests: PixfinUITestCase {
         assertLabelChanges(caption, from: matureCaption)
     }
 
-    /// Free tier: only the first three creatures are interactive; the rest carry a locked cap
-    /// overlay whose tap opens the paywall (not the detail). Closing it returns to the roster.
-    func testFreeCapLockedCellOpensPaywall() {
+    /// Free tier: a premium biome's cells are visible but gated - seeing the paid roster is the
+    /// pitch, and tapping one opens the paywall rather than a species screen.
+    func testLockedBiomeCellOpensPaywall() {
         let gallery = openGallery()   // default launch is free tier
 
-        // Exactly the cap is unlocked; the rest are locked.
-        assertCount(elements(AccessibilityID.Gallery.cell), equals: GalleryFreeCap.unlockedLimit)
-        XCTAssertTrue(elements(AccessibilityID.Gallery.lockedCell).firstMatch.waitForExistence(timeout: 5),
-                      "A free user past the cap should have locked cells")
+        XCTAssertTrue(element(AccessibilityID.Gallery.cell("goldfish")).waitForExistence(timeout: 5),
+                      "Freshwater should stay reachable on the free tier")
 
-        tapAny(AccessibilityID.Gallery.lockedCell)
+        tapAny(AccessibilityID.Gallery.lockedCell("octopus"))
 
         let paywall = element(AccessibilityID.Paywall.root)
         XCTAssertTrue(paywall.waitForExistence(timeout: 5),
-                      "Tapping a locked cell did not present the paywall")
+                      "Tapping a locked biome's cell did not present the paywall")
 
         tapButton(AccessibilityID.Paywall.close)
         XCTAssertTrue(paywall.waitForNonExistence(timeout: 5), "Closing did not dismiss the paywall")
         XCTAssertTrue(gallery.waitForExistence(timeout: 5), "Gallery not visible after closing the paywall")
     }
 
-    /// Premium lifts the cap: no cell is locked, and a cell *past* the free limit — the 4th
-    /// creature, which a free user sees locked — opens its detail instead of the paywall.
-    func testPremiumHasNoLockedCellsAndCellsAreInteractive() {
-        openGallery(premium: true)
+    /// The free-tier creature cap now surfaces on the header rather than on a cell - a collected
+    /// species must never visibly un-collect itself.
+    func testCapBannerOpensPaywall() {
+        openGallery()   // the dev seed is well past the 3-creature cap
 
-        // Assert the roster loaded *before* asserting "no locked cells", so the zero count can't
-        // pass simply because the screen hadn't rendered yet.
-        XCTAssertTrue(elements(AccessibilityID.Gallery.cell).firstMatch.waitForExistence(timeout: 5),
-                      "Premium gallery rendered no creature cells")
-        assertCount(elements(AccessibilityID.Gallery.lockedCell), equals: 0)
+        tapAny(AccessibilityID.Gallery.capBanner)
 
-        // Tap the first cell *past* the free cap (the 4th creature — locked for a free user).
-        // Opening its detail rather than the paywall is what proves premium lifted the gate;
-        // the always-unlocked first three wouldn't demonstrate that.
-        let beyondCap = elements(AccessibilityID.Gallery.cell).element(boundBy: GalleryFreeCap.unlockedLimit)
-        XCTAssertTrue(beyondCap.waitForExistence(timeout: 5), "Premium gallery is missing a cell past the free cap")
-        scrollIntoView(beyondCap)
-        beyondCap.tap()
-
-        XCTAssertTrue(element(AccessibilityID.GalleryEntry.root).waitForExistence(timeout: 5),
-                      "A premium creature cell past the free cap did not open its detail")
+        XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
+                      "The cap banner did not present the paywall")
     }
 
-    /// The "Browse all species" row beneath the grid pushes the encyclopedia; back returns.
+    /// Premium unlocks every biome: nothing is locked, the cap banner is gone, and a premium
+    /// species' cell routes like any other.
+    func testPremiumUnlocksEveryBiome() {
+        openGallery(premium: true)
+
+        let octopus = element(AccessibilityID.Gallery.cell("octopus"))
+        // Assert the grid rendered *before* asserting "nothing is locked", so a zero count can't
+        // pass simply because the screen hadn't drawn yet.
+        scrollIntoView(octopus)
+        XCTAssertTrue(octopus.waitForExistence(timeout: 5), "Premium gallery is missing the octopus cell")
+        assertCount(elements(AccessibilityID.Gallery.lockedCell("octopus")), equals: 0)
+        assertCount(elements(AccessibilityID.Gallery.capBanner), equals: 0)
+
+        octopus.tap()
+        XCTAssertTrue(element(AccessibilityID.GalleryEntry.root).waitForExistence(timeout: 5),
+                      "A premium biome's collected cell did not open its entry")
+    }
+
+    /// The toolbar's encyclopedia button pushes the species reference; back returns.
     func testBrowseAllSpeciesOpensEncyclopedia() {
         let gallery = openGallery()
 
-        tapButton(AccessibilityID.Gallery.browseAllSpecies)   // scrolls into view (below the grid)
+        tapButton(AccessibilityID.Gallery.browseAllSpecies)
         let encyclopedia = element(AccessibilityID.Encyclopedia.root)
         XCTAssertTrue(encyclopedia.waitForExistence(timeout: 5),
                       "Browse all species did not push the encyclopedia")
@@ -125,37 +222,31 @@ final class GalleryUITests: PixfinUITestCase {
         XCTAssertTrue(gallery.waitForExistence(timeout: 5), "Back did not return to the gallery")
     }
 
-    /// With no archived creatures, the gallery shows its empty state — no cells — while the
-    /// "Browse all species" row stays available.
-    func testEmptyGalleryShowsEmptyState() {
+    /// With nothing raised the header's first-run line shows - but the grid still draws every
+    /// slot, which is the difference between an empty state and an empty screen.
+    func testEmptyGalleryKeepsEverySlot() {
         openGallery(emptyGallery: true)
 
         XCTAssertTrue(element(AccessibilityID.Gallery.emptyState).waitForExistence(timeout: 5),
-                      "Empty gallery did not show its empty state")
-        assertCount(elements(AccessibilityID.Gallery.cell), equals: 0)
+                      "Empty gallery did not show its first-run line")
+        XCTAssertTrue(element(AccessibilityID.Gallery.cell("goldfish")).waitForExistence(timeout: 5),
+                      "The grid should still draw every species slot with nothing raised")
         XCTAssertTrue(app.buttons[AccessibilityID.Gallery.browseAllSpecies].waitForExistence(timeout: 5),
-                      "Browse all species row should remain in the empty state")
+                      "The encyclopedia button should stay in the toolbar with nothing raised")
     }
 
     // MARK: - Helpers
 
-    /// Launches past onboarding, switches to the Gallery tab, and asserts the roster root appeared.
+    /// Launches past onboarding, switches to the Gallery tab, and asserts the grid root appeared.
     @discardableResult
     private func openGallery(premium: Bool = false, emptyGallery: Bool = false,
                              file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         launch(onboardingSeen: true, premium: premium, emptyGallery: emptyGallery)
-        // "Gallery" is the en-US tab title — the label fallback for when the tab-item id doesn't
+        // "Gallery" is the en-US tab title - the label fallback for when the tab-item id doesn't
         // surface on the tab-bar button.
-        openTab(AccessibilityID.Tab.gallery, label: "Gallery", file: file, line: line)
+        openTab(AccessibilityID.Tab.gallery, label: "Gallery", fallbackIndex: 1, file: file, line: line)
         let gallery = element(AccessibilityID.Gallery.root)
         XCTAssertTrue(gallery.waitForExistence(timeout: 5), "Gallery tab did not appear", file: file, line: line)
         return gallery
     }
-}
-
-/// The free-tier gallery cap, mirrored from `GalleryListFeature.State.freeCapLimit` (which is
-/// `internal`, so the black-box UI target can't read it). Frozen by the same contract as the
-/// shipped accessibility-id values — if the product cap changes, both move together.
-private enum GalleryFreeCap {
-    static let unlockedLimit = 3
 }

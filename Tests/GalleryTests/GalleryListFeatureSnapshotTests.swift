@@ -61,34 +61,78 @@ struct GalleryListFeatureSnapshotTests {
     }
 
     enum Variant: String, CaseIterable, Sendable {
-        case empty
-        case threeRecordsFree
-        case fullSeedSubscribed
-        case fullSeedFree
+        /// Nothing raised: every one of the 32 slots is a silhouette, so this is
+        /// the layout a brand-new user actually sees - and the one the old
+        /// creature grid could only render as an empty-state placeholder.
+        case emptyCollection
+        /// Three creatures on the free tier: Freshwater filled, four premium
+        /// biomes locked, no cap banner yet.
+        case partialFree
+        /// The same three creatures with a subscription, so the premium biomes
+        /// render as reachable silhouettes rather than locked ones.
+        case partialSubscribed
+        /// Past the 3-creature cap on the free tier - the only variant that
+        /// draws the cap banner.
+        case cappedFree
+        /// Every species collected: the "done" state, where the header's nudge
+        /// line disappears because there is nothing closest left.
+        case fullSubscribed
 
         var state: GalleryListFeature.State {
             var state = GalleryListFeature.State()
             state.stats = MockGalleryStatsRepository.stats
+            // The grid draws the catalog, not the roster, so every variant needs
+            // it - including the empty one, which is the whole point.
+            state.catalog = BundledSpeciesRepository().allSpecies()
             switch self {
-            case .empty:
+            case .emptyCollection:
                 state.$entitlement.withLock { $0 = .notSubscribed }
                 state.records = []
-            case .threeRecordsFree:
+            case .partialFree:
                 state.$entitlement.withLock { $0 = .notSubscribed }
-                // The free-cap layout is read off three real sprites. That used
-                // to mean filtering the seed to the illustrated subset, because
-                // it led with whichever roster landed last and that roster's art
-                // was still pending; every species has art now, so the plain
-                // seed's first three are real sprites.
-                state.records = Array(MockGalleryRepository.seed.prefix(3))
-            case .fullSeedSubscribed:
+                state.records = Self.freshwaterRecords(count: 3)
+            case .partialSubscribed:
                 state.$entitlement.withLock { $0 = .lifetime }
-                state.records = MockGalleryRepository.seed
-            case .fullSeedFree:
+                state.records = Self.freshwaterRecords(count: 3)
+            case .cappedFree:
                 state.$entitlement.withLock { $0 = .notSubscribed }
+                // Four creatures across three species: the cap bites while every
+                // Freshwater slot stays filled, which is the state the banner
+                // exists to explain.
+                state.records = Self.freshwaterRecords(count: 3)
+                    + [Self.record(speciesID: "goldfish", index: 3)]
+            case .fullSubscribed:
+                state.$entitlement.withLock { $0 = .lifetime }
                 state.records = MockGalleryRepository.seed
             }
             return state
+        }
+
+        /// One creature of each free species, oldest first.
+        private static func freshwaterRecords(count: Int) -> [GalleryRecord] {
+            ["goldfish", "betta", "guppy"]
+                .prefix(count)
+                .enumerated()
+                .map { index, id in record(speciesID: id, index: index) }
+        }
+
+        private static func record(speciesID: String, index: Int) -> GalleryRecord {
+            let seeded = MockGalleryRepository.seedRecord(speciesID: speciesID)
+            return GalleryRecord(
+                id: UUID(uuidString: "BBBB0000-0000-0000-0000-\(String(format: "%012d", index))")!,
+                tankID: seeded.tankID,
+                tankOrdinal: index + 1,
+                creatureName: seeded.creatureName,
+                species: seeded.species,
+                theme: seeded.theme,
+                journeyID: seeded.journeyID,
+                startedAt: seeded.startedAt,
+                completedAt: Date(timeIntervalSince1970: TimeInterval(index + 1) * 86_400),
+                daysToComplete: seeded.daysToComplete,
+                totalSteps: seeded.totalSteps,
+                totalWaterLogs: seeded.totalWaterLogs,
+                seed: seeded.seed
+            )
         }
 
         var label: String { rawValue }

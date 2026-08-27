@@ -12,8 +12,8 @@ import TankBackground
 /// — the question that decides where the CTAs belong — is answerable.
 ///
 /// The parameter is deliberately **required**: the paywall is reachable from
-/// six places, and a default would let a seventh silently report itself as one
-/// of the others. Add a case when you add an entry point; a compile error at
+/// seven places, and a default would let an eighth silently report itself as
+/// one of the others. Add a case when you add an entry point; a compile error at
 /// the new call site is the whole point.
 public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// Settings → the "Pixfin Premium" / current-plan row.
@@ -24,8 +24,14 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// (every premium journey sits under an already-premium theme) but wired
     /// for v1.1+ premium journeys under free themes.
     case journeyLocked        = "journey_locked"
-    /// Gallery → the free-tier 3-creature cap overlay.
+    /// Gallery → the free-tier 3-creature cap: the header banner, or an
+    /// aged-out row inside a species roster.
     case galleryFreeCap       = "gallery_free_cap"
+    /// Gallery → any species cell in a subscriber-locked biome. Distinct from
+    /// `themeLocked`, which is the new-tank flow's theme card: same gate, but
+    /// a browsing tap rather than a creation one, and conflating them would
+    /// hide which of the two actually converts.
+    case galleryLockedBiome   = "gallery_locked_biome"
     /// Encyclopedia → a locked Tropical Reef / Deep Sea section.
     case encyclopediaLocked   = "encyclopedia_locked"
     /// Stats → a premium card's `LockedStatCard` Unlock button.

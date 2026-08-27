@@ -2,161 +2,159 @@ import Models
 import SharedUI
 import SwiftUI
 
-/// One archived-creature cell in the gallery grid.
+/// One slot in the Gallery's species grid.
 ///
-/// Renders the species sprite (~80pt) over a theme-tinted gradient backdrop,
-/// with a name + species/days caption underneath. When `isLocked` is true
-/// (free user, position past the 3-creature cap), a translucent
-/// `GalleryFreeCapOverlay` covers the whole cell and routes any tap to
-/// `onCapOverlayTap` — the underlying tap gesture is preempted.
+/// The cell is a **species**, not a creature: it exists from the first launch
+/// whether or not the user has raised that species, because a slot you can see
+/// but have not filled is the thing that makes a collection a collection. Three
+/// states, all drawn on the same theme-tinted tile so the grid reads as one
+/// set rather than as two lists stacked:
 ///
-/// The long-press context menu Share button calls `onShare`, which the
-/// feature routes through `SharingService` to render the creature portrait
-/// card and present the system share sheet.
+/// - `collected` - the matured sprite at full strength, plus a count badge once
+///   the species has been raised more than once.
+/// - `undiscovered` - the same sprite dimmed. Deliberately *not* a blanked-out
+///   "???" tile: Pixfin lets the user pick their species outright, so nothing
+///   here is a secret, and you cannot want a creature you have never seen.
+/// - `locked` - a premium biome on the free tier. Dimmed further and badged,
+///   and its tap opens the paywall rather than a species screen. The names and
+///   silhouettes stay visible on purpose - the paid roster *is* the pitch.
 struct GalleryCell: View {
 
-    let record: GalleryRecord
-    let isLocked: Bool
+    enum Presentation: Equatable {
+        case collected(raisedCount: Int)
+        case undiscovered
+        case locked
+    }
+
+    let species: Species
+    let presentation: Presentation
     let onTap: () -> Void
-    let onCapOverlayTap: () -> Void
-    let onShare: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            cellArtwork
+            tile
                 .aspectRatio(1, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(alignment: .center) {
-                    if isLocked {
-                        GalleryFreeCapOverlay()
-                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            .onTapGesture { onCapOverlayTap() }
-                    }
-                }
 
-            VStack(alignment: .leading, spacing: 2) {
-                // The creature's name is unbounded user input, so one line and
-                // an ellipsis is the only honest handling: there is no width at
-                // which an arbitrary typed string is guaranteed to fit.
-                Text(verbatim: record.creatureName)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                // The species caption is the opposite case, and must never
-                // clip. It is a bounded, app-authored string, and the species
-                // is what the cell is *for* — a roster that renders "Murena
-                // fiocco di neve · 14 giorni" as "Murena fiocco di neve · 14…"
-                // has dropped the collectible's identity to save one line. So
-                // no line limit at all rather than a raised one: two lines
-                // clears the current worst case (33 characters, Italian and
-                // French, against roughly 27 per line in a ~165pt cell), but a
-                // cap would only sit there waiting for a longer species or a
-                // larger Dynamic Type size. `fixedSize` is what makes the wrap
-                // actually happen — the cell is measured with an ambiguous
-                // height, which collapses an unpinned `Text` back to one line
-                // and tail-truncates it.
-                speciesAndDaysCaption
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            species.displayNameText
+                .font(.caption.weight(isCollected ? .semibold : .regular))
+                .sceneOverlayForegroundStyle(secondary: !isCollected)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .contentShape(Rectangle())
-        .onTapGesture {
-            // The locked-cell tap is consumed by the overlay before reaching
-            // here; this branch only fires for unlocked cells.
-            if !isLocked {
-                onTap()
-            }
-        }
-        .contextMenu {
-            Button {
-                onShare()
-            } label: {
-                Label {
-                    Text("Gallery.Cell.ContextMenu.Share", bundle: .module)
-                } icon: {
-                    Image(systemName: "square.and.arrow.up")
-                }
-            }
-        }
+        .onTapGesture { onTap() }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(accessibilityLabelText)
-        // The cell activates via `.onTapGesture` (the locked overlay intercepts), which carries
-        // no button semantics — announce it as a button and route VoiceOver activation to the
-        // same handler the gesture uses, so the roster is operable without a tap landing on it.
+        .accessibilityLabel(species.displayNameText)
+        .accessibilityValue(stateDescription)
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction {
-            if isLocked { onCapOverlayTap() } else { onTap() }
-        }
-        // Distinct ids by lock state so the e2e suite can target each path: an unlocked cell
-        // opens the detail, a locked one routes to the paywall.
-        .accessibilityIdentifier(isLocked ? AccessibilityID.Gallery.lockedCell : AccessibilityID.Gallery.cell)
+        .accessibilityAction { onTap() }
+        .accessibilityIdentifier(
+            presentation == .locked
+                ? AccessibilityID.Gallery.lockedCell(species.id)
+                : AccessibilityID.Gallery.cell(species.id)
+        )
     }
 
-    private var cellArtwork: some View {
+    private var isCollected: Bool {
+        if case .collected = presentation { return true }
+        return false
+    }
+
+    private var tile: some View {
         ZStack {
-            // Soft biome tint so the cell still reads as its theme (Freshwater
-            // green / Reef turquoise / Deep-Sea indigo), but translucent so the
-            // clear glass beneath — and the Gallery water scene through it —
-            // read through the tile rather than an opaque gradient.
             LinearGradient(
-                colors: record.theme.galleryGradientColors,
+                colors: species.theme.galleryGradientColors,
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
-            .opacity(0.5)
+            .opacity(isCollected ? 0.5 : 0.28)
 
-            if !isLocked {
-                // Hide the creature sprite when the locked overlay is on top
-                // — the lock + "Subscribe to keep" CTA reads cleanly against
-                // the tinted glass alone, without the fish silhouette poking
-                // through the translucent material.
-                creatureSprite
+            creatureSprite
+                .opacity(spriteOpacity)
+                .accessibilityHidden(true)
+
+            if case .locked = presentation {
+                Image(systemName: "lock.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(6)
+                    .background(.black.opacity(0.35), in: Circle())
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .padding(6)
+                    .accessibilityHidden(true)
+            }
+
+            if case let .collected(count) = presentation, count > 1 {
+                countBadge(count)
             }
         }
-        // Translucent clear Liquid Glass base (matches the stats pills + theme
-        // cards) so the Gallery water scene reads through the tinted tile. The
-        // whole cell's tap region comes from the outer `.contentShape(Rectangle())`
-        // in `body`, so this non-hit-testable glass fill needs no contentShape.
+        // Clear Liquid Glass over the water scene, matching the header pills and
+        // the new-tank flow's cards. Purely a fill - the tap region is the whole
+        // cell's `.contentShape(Rectangle())` above, since a glass fill never
+        // hit-tests on its own.
         .glassSurface(in: RoundedRectangle(cornerRadius: 14, style: .continuous), clear: true)
     }
 
-    /// The matured-stage sprite over the gradient. Falls back to the
-    /// species' SF Symbol when that stage's imageset hasn't shipped.
+    /// Dimmed rather than hidden for the two un-raised states. The old
+    /// creature grid hid the sprite entirely behind its cap veil, but there the
+    /// veil carried its own copy; here the silhouette *is* the content, and a
+    /// blank tile would tell the user nothing about what they are missing.
+    private var spriteOpacity: Double {
+        switch presentation {
+        case .collected:   return 1
+        case .undiscovered: return 0.3
+        case .locked:      return 0.22
+        }
+    }
+
+    /// The matured sprite - the form the user is collecting toward. Falls back
+    /// to the species' SF Symbol when the imageset has not shipped.
     @ViewBuilder
     private var creatureSprite: some View {
-        if let mature = record.species.growthStages.last,
-           let art = record.species.image(.stage(mature)) {
+        if let mature = species.growthStages.last,
+           let art = species.image(.stage(mature)) {
             art
                 .resizable()
                 .scaledToFit()
-                .padding(24)
+                .padding(14)
         } else {
-            Image(systemName: record.species.symbolPlaceholder)
-                .font(.system(size: 56, weight: .light))
+            Image(systemName: species.symbolPlaceholder)
+                .font(.system(size: 40, weight: .light))
                 .foregroundStyle(.white)
                 .symbolRenderingMode(.hierarchical)
         }
     }
 
-    private var speciesAndDaysCaption: Text {
-        // SwiftUI extracts the format key as `"Gallery.Cell.SpeciesAndDays
-        // %@ %lld"`; the catalog supplies the localized layout (e.g. "%1$@
-        // · %2$lld days" with String Catalog plural variations). The species
-        // name is interpolated as a `Text`, not a `String`, so it resolves
-        // against the same environment locale as the layout around it — the
-        // resolved-`String` form rendered "Moon Jellyfish · 14日".
-        Text(
-            "Gallery.Cell.SpeciesAndDays \(record.species.displayNameText) \(record.daysToComplete)",
-            bundle: .module
-        )
+    private func countBadge(_ count: Int) -> some View {
+        Text(verbatim: "×\(count)")
+            .font(.caption2.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(.white)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(.black.opacity(0.35), in: Capsule())
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+            .padding(6)
+            // The count is spoken by the cell's combined label, so the badge
+            // itself would otherwise be read twice.
+            .accessibilityHidden(true)
     }
 
-    private var accessibilityLabelText: Text {
-        if isLocked {
-            return Text("Gallery.FreeCap.Subscribe.Title", bundle: .module)
+    /// The cell's state, spoken as its accessibility *value* so the species
+    /// name can stay the label - VoiceOver then reads "Goldfish, raised 3 times,
+    /// button" without a composite key whose plural would have two arguments to
+    /// agree with.
+    private var stateDescription: Text {
+        switch presentation {
+        case let .collected(count):
+            return Text("Gallery.Roster.RaisedCount \(count)", bundle: .module)
+        case .undiscovered:
+            return Text("Gallery.Cell.NotRaised", bundle: .module)
+        case .locked:
+            return Text("Gallery.Cell.Locked", bundle: .module)
         }
-        return Text(verbatim: "\(record.creatureName), \(record.species.scientificName), \(record.daysToComplete) days")
     }
 }

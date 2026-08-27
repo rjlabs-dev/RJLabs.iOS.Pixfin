@@ -43,7 +43,10 @@ extension DependencyValues {
     }
 }
 
-/// In-memory `GalleryRepository` seeded with one fixed-date record per
+/// In-memory `GalleryRepository` seeded with 44 fixed-date records covering
+/// every one of the 32 catalog species. Six species are raised more than once -
+/// see the `Repeat raisings` block above `Goldie` for the distribution and why
+/// it is lopsided - and the other 25 have one record per
 /// bundled species - all 32 - so dev runs and snapshot tests have a stable
 /// gallery that exercises every creature's mature sprite.
 ///
@@ -531,6 +534,210 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             totalWaterLogs: 23,
             seed: 0x0000_0000_0000_0002
         ),
+        // MARK: Repeat raisings
+        //
+        // Twelve records that give six species more than one creature, so the
+        // grid shows a believable spread of `xN` badges rather than a uniform
+        // wall of ones. The distribution is deliberately lopsided - goldfish 5,
+        // clownfish and koi 3, betta / seahorse / jellyfish / angelfish 2, and
+        // the remaining 25 species exactly 1 - because that is what a real
+        // roster looks like: a couple of favourites returned to, and a long
+        // tail raised once. A grid where every cell carried a badge would say
+        // nothing, and one where none did could not demo the per-species roster
+        // at all, since a cell holding one creature routes straight past it.
+        //
+        // The repeats are placed where the App Store gallery frame can see
+        // them. The grid renders in catalog order - Freshwater first, then
+        // Tropical Reef - so goldfish, betta, clownfish and seahorse all land
+        // in the first two rows, while guppy, blue-tang and octopus stay at one
+        // beside them. Contrast is the point: a badge only reads as meaningful
+        // next to a cell without one.
+        //
+        // Journeys alternate within a species. The roster's rows differ by
+        // name, scene, days and date; five goldfish all on `freshwater-drift`
+        // would exercise the layout without exercising the thing it is for.
+        //
+        // Names follow each theme's own register, which is also why they are
+        // worth reading before adding more: Freshwater and the reef take plain
+        // English pet names, Satoyama takes Japanese (the koi repeats are real
+        // nishikigoi varieties, like Kohaku), and Amazon takes Portuguese.
+        //
+        // **Their ordinals sit above the rest of the seed rather than in date
+        // order.** Every ordinal from 1 to 32 is already spoken for, and
+        // renumbering 32 hand-authored records would also invalidate their
+        // per-ordinal water budgets (ordinal 1 = 15 logs, 2 = 23, 3+ = 30) for
+        // no visible gain: `tankOrdinal` is never rendered, only carried into
+        // analytics. Each of these is internally consistent at 30 logs.
+        record(
+            id: "66666666-6666-6666-6666-666666666033",
+            tankID: "76666666-6666-6666-6666-666666666033",
+            ordinal: 33,
+            name: "Saffron",
+            speciesID: "goldfish",
+            theme: .freshwater,
+            completedDaysAgo: 35,
+            daysToComplete: 12,
+            totalSteps: 112_600,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0021,
+            journeyID: "quiet-pond"
+        ),
+        record(
+            id: "66666666-6666-6666-6666-666666666034",
+            tankID: "76666666-6666-6666-6666-666666666034",
+            ordinal: 34,
+            // Not "Pip": that is the guppy's name, and both are Freshwater, so
+            // the two sit in the same first row of the grid. Same collision the
+            // betta's comment records for "Sunny". Comet is a real goldfish
+            // variety, which puts it in the koi's register.
+            name: "Comet",
+            speciesID: "goldfish",
+            theme: .freshwater,
+            completedDaysAgo: 25,
+            daysToComplete: 10,
+            totalSteps: 97_500,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0022
+        ),
+        record(
+            id: "66666666-6666-6666-6666-666666666035",
+            tankID: "76666666-6666-6666-6666-666666666035",
+            ordinal: 35,
+            name: "Marigold",
+            speciesID: "goldfish",
+            theme: .freshwater,
+            completedDaysAgo: 16,
+            daysToComplete: 11,
+            totalSteps: 104_800,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0023,
+            journeyID: "quiet-pond"
+        ),
+        record(
+            id: "66666666-6666-6666-6666-666666666036",
+            tankID: "76666666-6666-6666-6666-666666666036",
+            ordinal: 36,
+            name: "Nugget",
+            speciesID: "goldfish",
+            theme: .freshwater,
+            completedDaysAgo: 8,
+            daysToComplete: 9,
+            totalSteps: 92_400,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0024
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000037",
+            tankID: "6b000000-0000-0000-0000-000000000037",
+            ordinal: 37,
+            name: "Cinder",
+            speciesID: "betta",
+            theme: .freshwater,
+            completedDaysAgo: 6,
+            daysToComplete: 9,
+            totalSteps: 91_200,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0025,
+            journeyID: "quiet-pond"
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000038",
+            tankID: "6b000000-0000-0000-0000-000000000038",
+            ordinal: 38,
+            name: "Marmalade",
+            speciesID: "clownfish",
+            theme: .tropicalReef,
+            completedDaysAgo: 11,
+            daysToComplete: 11,
+            totalSteps: 105_400,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0026,
+            journeyID: "sunset-reef"
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000039",
+            tankID: "6b000000-0000-0000-0000-000000000039",
+            ordinal: 39,
+            name: "Bandit",
+            speciesID: "clownfish",
+            theme: .tropicalReef,
+            completedDaysAgo: 18,
+            daysToComplete: 10,
+            totalSteps: 98_100,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0027,
+            journeyID: "moonlit-reef"
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000040",
+            tankID: "6b000000-0000-0000-0000-000000000040",
+            ordinal: 40,
+            name: "Sable",
+            speciesID: "seahorse",
+            theme: .tropicalReef,
+            completedDaysAgo: 27,
+            daysToComplete: 12,
+            totalSteps: 114_700,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0028,
+            journeyID: "moonlit-reef"
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000041",
+            tankID: "6b000000-0000-0000-0000-000000000041",
+            ordinal: 41,
+            name: "Halo",
+            speciesID: "jellyfish",
+            theme: .deepSea,
+            completedDaysAgo: 44,
+            daysToComplete: 10,
+            totalSteps: 96_800,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0029,
+            journeyID: "marine-snow"
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000042",
+            tankID: "6b000000-0000-0000-0000-000000000042",
+            ordinal: 42,
+            name: "Sanke",
+            speciesID: "koi",
+            theme: .satoyama,
+            completedDaysAgo: 58,
+            daysToComplete: 11,
+            totalSteps: 107_300,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_002A,
+            journeyID: "petal-raft"
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000043",
+            tankID: "6b000000-0000-0000-0000-000000000043",
+            ordinal: 43,
+            name: "Ogon",
+            speciesID: "koi",
+            theme: .satoyama,
+            completedDaysAgo: 78,
+            daysToComplete: 12,
+            totalSteps: 113_500,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_002B,
+            journeyID: "maple-fall"
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000044",
+            tankID: "6b000000-0000-0000-0000-000000000044",
+            ordinal: 44,
+            name: "Tuíra",
+            speciesID: "angelfish",
+            theme: .amazon,
+            completedDaysAgo: 96,
+            daysToComplete: 10,
+            totalSteps: 99_600,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_002C,
+            journeyID: "blackwater-night"
+        ),
         record(
             id: "66666666-6666-6666-6666-666666666666",
             tankID: "76666666-6666-6666-6666-666666666666",
@@ -571,7 +778,12 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         daysToComplete: Int,
         totalSteps: Int,
         totalWaterLogs: Int,
-        seed: UInt64
+        seed: UInt64,
+        // Defaults to the theme's canonical journey rather than the model's own
+        // `""`. An empty id resolves to no journey at all, which is invisible
+        // everywhere except a species roster, where it is the row caption - so
+        // the dev fixture would demo that screen with every scene name missing.
+        journeyID: String? = nil
     ) -> GalleryRecord {
         let completedAt = anchor.addingTimeInterval(-Double(completedDaysAgo) * secondsPerDay)
         let startedAt = completedAt.addingTimeInterval(-Double(daysToComplete) * secondsPerDay)
@@ -585,6 +797,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             creatureName: name,
             species: species,
             theme: theme,
+            journeyID: journeyID ?? BundledJourneyRepository().defaultJourney(for: theme).id,
             startedAt: startedAt,
             completedAt: completedAt,
             daysToComplete: daysToComplete,

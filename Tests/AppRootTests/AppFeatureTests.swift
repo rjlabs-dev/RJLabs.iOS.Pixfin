@@ -7,6 +7,10 @@ import Models
 import Testing
 
 @testable import AppRoot
+// The cross-tab raise-next cases assert on `pendingPreferredSpecies` and the
+// seeded theme step, both internal to their own targets.
+@testable import Tank
+@testable import ThemePicker
 
 /// Covers AppFeature's app-global wiring: widget adoption + tap-through
 /// analytics and the deep-link routing. These actions don't fan into the tab
@@ -205,6 +209,60 @@ struct AppFeatureTests {
         // launch restore, so this forward never fires on a normal in-app water log.
         await store.send(.cloudSync(.reconciledHydrationLog([])))
         await store.receive(\.tank.tank.progression.start)
+        await store.finish()
+    }
+
+    // MARK: - Gallery to Tank ("raise this one next")
+
+    @Test("raiseSpeciesRequested switches to the Tank tab and seeds the flow with that species")
+    func raiseSpeciesRequestedSwitchesTabAndSeedsFlow() async {
+        let recorder = RecordingAnalyticsProvider()
+        let octopus = BundledSpeciesRepository().species(id: "octopus")!
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .gallery
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.tank.tank.$entitlement.withLock { $0 = .lifetime }
+        }
+
+        await store.send(.gallery(.delegate(.raiseSpeciesRequested(octopus))))
+
+        #expect(store.state.selectedTab == .tank)
+        #expect(store.state.tank.path.count == 1)
+        #expect(store.state.tank.pendingPreferredSpecies == octopus)
+        // The flow opens on the species' own biome, so the user is one tap from
+        // the scene step rather than back at the top of the theme list.
+        #expect(
+            store.state.tank.path[id: store.state.tank.path.ids[0], case: \.themePicker]?
+                .selectedTheme == .tropicalReef
+        )
+
+        await store.finish()
+    }
+
+    @Test("raiseSpeciesRequested still switches tabs while a tank is in flight, but opens no flow")
+    func raiseSpeciesRequestedRefusesOverALiveTank() async {
+        let recorder = RecordingAnalyticsProvider()
+        let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .gallery
+            state.tank.tank.$currentTank.withLock {
+                $0 = Tank(
+                    startedAt: Date(timeIntervalSinceReferenceDate: 0),
+                    tankStartStepsSnapshot: 0,
+                    tankOrdinal: 1,
+                    companionSpecies: goldfish,
+                    companionName: "Goldie"
+                )
+            }
+        }
+
+        await store.send(.gallery(.delegate(.raiseSpeciesRequested(goldfish))))
+
+        // Mid-tank abandonment is forbidden, so the honest answer to
+        // "raise this next" here is the tank they already have.
+        #expect(store.state.selectedTab == .tank)
+        #expect(store.state.tank.path.isEmpty)
+
         await store.finish()
     }
 }

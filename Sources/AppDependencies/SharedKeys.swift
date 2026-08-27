@@ -13,7 +13,7 @@ import Sharing
 //   • DEBUG   — local App Group persistence (the `.dev` container, see
 //     `AppGroup`). Survives relaunch, but stays purely on-device: dev builds
 //     never round-trip through a real iCloud account. One exception:
-//     `galleryRecords` is in-memory in DEBUG (seeded with a 21-creature dev
+//     `galleryRecords` is in-memory in DEBUG (seeded with a 44-creature dev
 //     roster, resets each launch) so the gallery always opens onto a full set.
 //   • RELEASE — the irreplaceable slices (`currentTank`, `hydrationLog`,
 //     `galleryRecords`, `daysActive`, `lifetimeTanksStarted`) mirror to the
@@ -122,7 +122,7 @@ extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<Int>.Defa
 extension SharedReaderKey where Self == InMemoryKey<[GalleryRecord]>.Default {
 
     /// DEBUG — in-memory; resets each launch. `AppLaunch.bootstrap()` seeds it
-    /// with the 21-creature dev roster (`MockGalleryRepository.seed`) at launch
+    /// with the 44-creature dev roster (`MockGalleryRepository.seed`) at launch
     /// — written, not defaulted, so every binding (the gallery repo + Tank's
     /// archive view) agrees and completing a tank extends the roster. Completed
     /// tanks show in-session but don't survive relaunch. Never CloudKit.

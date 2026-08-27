@@ -151,3 +151,20 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.completedAt = try c.decodeIfPresent(Date.self, forKey: .completedAt)
     }
 }
+
+extension Tank {
+
+    /// Whether a new tank may begin right now.
+    ///
+    /// Pixfin forbids mid-tank abandonment: the run you are on is the run you
+    /// finish. So a new tank can only start from a clean slate (none yet) or
+    /// once the current one has matured and been archived.
+    ///
+    /// Lives on the model rather than inside either feature because two targets
+    /// gate on it - the Tank flow refuses to seed itself over a live tank, and
+    /// the species detail's "raise this one next" CTA goes quiet - and a second
+    /// copy of the rule is a rule that eventually disagrees with itself.
+    public static func allowsNewTank(currentTank: Tank?) -> Bool {
+        currentTank?.isCompleted ?? true
+    }
+}

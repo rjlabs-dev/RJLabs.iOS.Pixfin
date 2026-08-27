@@ -227,17 +227,24 @@ struct CreatureDetailContent: View {
         VStack(spacing: 24) {
             hero
             nameField
+            speciesCaption
             statsGrid
             SpeciesInfoSections(species: tank.companionSpecies)
         }
         .frame(maxWidth: .infinity)
     }
 
-    /// The hero card — theme gradient + the creature's current-stage sprite.
-    /// Mirrors the Gallery entry detail's visual treatment. The sprite is the
-    /// **active** stage (whatever the water bar has the creature at right
-    /// now), not the mature stage — this is the live tank, not an archived
-    /// memory.
+    /// The hero card — theme gradient + the creature's current-stage sprite,
+    /// and nothing else. The species names sit in `speciesCaption` below, and
+    /// the given name is the editable field between them.
+    ///
+    /// Mirrors the Gallery entry detail's visual treatment, with one deliberate
+    /// difference: that hero carries the creature's given name over the art,
+    /// because there it is frozen and uneditable. Here it has to be a field.
+    ///
+    /// The sprite is the **active** stage (whatever the water bar has the
+    /// creature at right now), not the mature stage — this is the live tank, not
+    /// an archived memory.
     private var hero: some View {
         ZStack {
             ThemeBackdrop(tank.companionSpecies.theme)
@@ -247,13 +254,37 @@ struct CreatureDetailContent: View {
         .frame(maxWidth: .infinity)
         .frame(height: 240)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(alignment: .bottomLeading) {
+    }
+
+    /// What the creature *is*, beneath the card rather than on it.
+    ///
+    /// These two lines lived in the hero overlay, which left the artwork
+    /// carrying taxonomy in white text over whatever the sprite happened to be
+    /// doing. The card is the portrait; the species belongs to the reference
+    /// material below it, where it reads in normal semantic colours.
+    ///
+    /// Centred rather than leading-aligned, unlike the gallery entry's: it sits
+    /// directly under the name field, which is centred, and a leading caption
+    /// beneath a centred title reads as a mistake.
+    private var speciesCaption: some View {
+        VStack(spacing: 2) {
+            tank.companionSpecies.displayNameText
+                .font(.title3.weight(.semibold))
+                // Catalog-bounded (25 characters at the German longest), so both
+                // lines wrap freely. The fixedSize is the documented guard
+                // against a Text collapsing to one line and tail-truncating when
+                // its height proposal is ambiguous, which is how the offscreen
+                // snapshot path proposes.
+                .fixedSize(horizontal: false, vertical: true)
             Text(verbatim: tank.companionSpecies.scientificName)
                 .font(.subheadline.italic())
-                .foregroundStyle(.white.opacity(0.85))
-                .shadow(radius: 2)
-                .padding(20)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        // The two read as one identity phrase ("Goldfish, Carassius auratus").
+        .accessibilityElement(children: .combine)
     }
 
     /// Sprite for the creature's current growth stage. Falls back to the

@@ -188,7 +188,12 @@ struct GalleryEntryContent: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            hero
+            // The portrait and its caption are one unit, so they sit closer to
+            // each other than to anything else on the page.
+            VStack(alignment: .leading, spacing: 10) {
+                hero
+                speciesCaption
+            }
             if record.species.growthStages.count > 1 {
                 stageScrubber
             }
@@ -219,20 +224,50 @@ struct GalleryEntryContent: View {
         .frame(height: 240)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(alignment: .bottomLeading) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: record.creatureName)
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(.white)
-                    .shadow(radius: 2)
-                Text(verbatim: record.species.scientificName)
-                    .font(.subheadline.italic())
-                    .foregroundStyle(.white.opacity(0.85))
-                    .shadow(radius: 2)
-            }
-            .padding(20)
-            // Name + scientific name read as one identity phrase ("Goldie, Carassius auratus").
-            .accessibilityElement(children: .combine)
+            Text(verbatim: record.creatureName)
+                .font(.largeTitle.bold())
+                .foregroundStyle(.white)
+                .shadow(radius: 2)
+                // Creature names are unbounded user input, and this overlay sits
+                // outside the hero's `clipShape`, so an unconstrained one would
+                // spill off the card rather than being cut. Two lines that
+                // shrink to fit bound the height without ever truncating a name
+                // the user chose.
+                .lineLimit(2)
+                .minimumScaleFactor(0.5)
+                .multilineTextAlignment(.leading)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 16)
         }
+    }
+
+    /// What the creature *is*, beneath the card rather than on it.
+    ///
+    /// These two lines lived in the hero overlay alongside the given name, which
+    /// stacked three sizes of white text over the artwork and left the card
+    /// carrying both the pet name and the taxonomy. The card is the portrait, so
+    /// it keeps the name it was given; the species belongs to the reference
+    /// material below it - and on the page background it reads in normal
+    /// semantic colours instead of white-on-whatever-the-sprite-is-doing.
+    private var speciesCaption: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            record.species.displayNameText
+                .font(.title3.weight(.semibold))
+                // Catalog-bounded (25 characters at the German longest), so both
+                // lines wrap freely. The fixedSize is the documented guard
+                // against a Text collapsing to one line and tail-truncating when
+                // its height proposal is ambiguous, which is how the offscreen
+                // snapshot path proposes.
+                .fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: record.species.scientificName)
+                .font(.subheadline.italic())
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // The two read as one identity phrase ("Goldfish, Carassius auratus").
+        .accessibilityElement(children: .combine)
     }
 
     /// The sprite for the currently-scrubbed growth stage. Falls back to the

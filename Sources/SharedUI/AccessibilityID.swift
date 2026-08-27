@@ -208,26 +208,61 @@ public enum AccessibilityID {
         public static let tankRecordsUnlock = "stats.tank-records.unlock"
     }
 
-    /// `GalleryListFeature` — the matured-creature roster, lifetime-stats header, free-tier
-    /// cap overlay, and the "Browse all species" link.
+    /// `GalleryListFeature` — the species collection grid, its progress header, the free-tier
+    /// cap banner, and the "Browse all species" link.
     public enum Gallery {
         /// Root anchor (on the list `ScrollView`); assert visible to confirm the Gallery tab is
         /// shown — a Tank test also uses it to check the creatures pill switched tabs.
         public static let root = "gallery"
-        /// An interactive (unlocked) creature cell — tapping it opens the entry detail. Every
-        /// unlocked cell carries this id, so a suite counts them or taps one via `boundBy:`. For
-        /// a free user only the first three are unlocked; for premium, all are.
-        public static let cell = "gallery.cell"
-        /// A free-cap-locked cell (free tier, position past the 3-creature cap). Tapping its
-        /// overlay routes to the paywall instead of the detail. Premium users have none.
-        public static let lockedCell = "gallery.locked-cell"
-        /// The "Browse all species" row beneath the grid — pushes the encyclopedia.
+        /// A reachable species cell, keyed by the stable `Species.id`. Covers both the raised and
+        /// the not-yet-raised states: which of the two it is decides where the tap lands, and a
+        /// suite that wants one specific species needs the id, not a positional `boundBy:`.
+        /// (Positional selection stopped working when the grid became catalog-ordered rather than
+        /// newest-first.)
+        public static func cell(_ speciesID: String) -> String { "gallery.cell.\(speciesID)" }
+        /// A species cell in a biome the user has not subscribed to — its tap opens the paywall
+        /// rather than a species screen. Premium users have none.
+        public static func lockedCell(_ speciesID: String) -> String {
+            "gallery.locked-cell.\(speciesID)"
+        }
+        /// One biome's block in the grid, keyed by theme. Assert its existence to confirm the
+        /// whole catalog rendered, not just the collected part of it.
+        public static func section(_ theme: SpeciesTheme) -> String {
+            switch theme {
+            case .freshwater:   "gallery.section.freshwater"
+            case .tropicalReef: "gallery.section.tropical-reef"
+            case .deepSea:      "gallery.section.deep-sea"
+            case .satoyama:     "gallery.section.satoyama"
+            case .amazon:       "gallery.section.amazon"
+            }
+        }
+        /// The free-tier cap banner on the header — shown only past 3 archived creatures on the
+        /// free tier, and routes to the paywall.
+        public static let capBanner = "gallery.cap-banner"
+        /// The toolbar button that pushes the encyclopedia. It sat beneath the grid until the
+        /// collection rework put 32 cells and five section headers above it; a browse destination
+        /// you have to scroll past everything to reach is one nobody reaches.
         public static let browseAllSpecies = "gallery.browse-all-species"
         /// Toolbar button sharing the whole roster as one card — distinct from
-        /// a cell's single-creature share.
+        /// a row's single-creature share.
         public static let shareRoster = "gallery.share-roster"
-        /// The empty-roster state (shown only when there are no archived creatures).
+        /// The first-run line above the grid (shown only when nothing has been raised yet). The
+        /// grid itself is never empty — it always draws every species — so this is a banner
+        /// rather than a replacement for it.
         public static let emptyState = "gallery.empty-state"
+    }
+
+    /// `SpeciesRosterFeature` — every creature the user has raised of one species, pushed when a
+    /// grid cell holds two or more. A cell holding exactly one skips straight to `GalleryEntry`.
+    public enum SpeciesRoster {
+        /// Root anchor (on the roster `ScrollView`); assert visible to confirm the push landed.
+        public static let root = "species-roster"
+        /// One raising. Every reachable row carries this id, so a suite counts them or taps one
+        /// via `boundBy:`.
+        public static let row = "species-roster.row"
+        /// A row past the free-tier 3-creature cap — tapping it opens the paywall instead of the
+        /// entry detail. Premium users have none.
+        public static let lockedRow = "species-roster.locked-row"
     }
 
     /// `GalleryEntryFeature` — the archived-creature detail pushed when a gallery cell is tapped.
@@ -266,6 +301,12 @@ public enum AccessibilityID {
         /// The pushed species detail screen (root anchor on its `ScrollView`). Dismissed via the
         /// system back chevron, so there's no dedicated close-button id.
         public static let speciesDetail = "encyclopedia.species-detail"
+        /// The "Raise this one next" CTA on the species detail — switches to the Tank tab and
+        /// opens the new-tank flow seeded with this species.
+        public static let raiseNext = "encyclopedia.species-detail.raise-next"
+        /// The line that replaces that CTA while a tank is already in progress. Asserting on this
+        /// is how a suite proves the mid-tank guard is live rather than merely styled.
+        public static let raiseNextBlocked = "encyclopedia.species-detail.raise-next-blocked"
     }
 
     /// `CreatureDetailFeature` — the "Your creature" long-press detail sheet.

@@ -3,24 +3,33 @@ import AppDependencies
 import ComposableArchitecture
 import Foundation
 import Models
+import Paywall
 import SharedUI
 import SwiftUI
 import TankBackground
 
-/// Root of the Gallery tab — the matured-creature roster + lifetime stats
-/// header + "Browse all species" link.
+/// Root of the Gallery tab - the species collection grid, its progress header,
+/// and the "Browse all species" link.
 ///
-/// Read-only against `galleryRepository` for v1.0: writes happen in Tank's
-/// archive flow (it'll mutate `@Shared(.galleryRecords)` directly), never
-/// here. State holds the snapshot returned by the repo on `.onLoad` rather
-/// than tracking the `@Shared` slice in real time — going through the
-/// `galleryRepository` abstraction keeps the feature decoupled from the
-/// storage strategy and lets tests inject a fixed roster (e.g.
-/// `MockGalleryRepository.seed`) without seeding the App Group container by
-/// hand. The free-tier 3-record cap is enforced visually (cells past the
-/// cap get a translucent overlay that routes to the paywall) but doesn't
-/// filter records out — every matured creature stays in the list, the cap
-/// only gates interaction.
+/// **A cell is a species, not a creature.** The grid is the bundled catalog
+/// grouped by biome (32 species across five themes), joined against the user's
+/// archived roster by `SpeciesCollection`. That inversion is the whole point:
+/// a roster of what you raised cannot show you what is left to raise, so it has
+/// no set to complete and nothing to say about the 29 species behind the
+/// paywall. Every species gets a slot from day one; raising one fills it.
+///
+/// Read-only against `galleryRepository`: writes happen in Tank's archive flow
+/// (which mutates `@Shared(.galleryRecords)` directly), never here. State holds
+/// the snapshot the repo returned on `.onLoad` rather than tracking the shared
+/// slice live - going through the repository keeps the feature decoupled from
+/// the storage strategy and lets tests inject a fixed roster without seeding the
+/// App Group container by hand.
+///
+/// The free-tier 3-creature cap is **not** enforced on this grid. It is a cap on
+/// archived creatures, and a species cell that un-collected itself once the cap
+/// bit would take back something the user had already earned. Instead the cap
+/// surfaces as a header banner here and as a lock veil on the extra rows inside
+/// a species roster, so `lockedRecordIDs` is computed here and handed down.
 @Reducer
 public struct GalleryListFeature {
 
@@ -29,39 +38,65 @@ public struct GalleryListFeature {
     @ObservableState
     public struct State: Equatable {
         var records: [GalleryRecord]
+        /// The bundled species catalog - the grid's slots. Loaded synchronously
+        /// on `.onLoad` (it is a pure in-memory read, no effect needed) and
+        /// settable directly so snapshot fixtures can render a grid without
+        /// running the reducer.
+        var catalog: [Species]
         var stats: GalleryStats
-        /// App-wide premium entitlement — written only by
-        /// `SubscriptionService` implementations (purchase / restore /
-        /// launch reconcile / renewal updates); the free-tier gallery cap
-        /// reads the same slice every other premium surface does.
+        /// App-wide premium entitlement - written only by `SubscriptionService`
+        /// implementations (purchase / restore / launch reconcile / renewal
+        /// updates); the locked-biome gate reads the same slice every other
+        /// premium surface does.
         @Shared(.iapEntitlements) var entitlement: Entitlement
         var isLoading: Bool
 
         public init() {
             self.records = []
+            self.catalog = []
             self.stats = .zero
             self.isLoading = false
         }
 
-        /// Newest-matured first. Cap-overlay enforcement reads from this
-        /// ordering — the *first* three are always interactive; everything
-        /// past index 2 gets the lock overlay for non-premium users.
+        /// The grid: every catalog species, grouped by biome, with the records
+        /// that filled it.
+        var collection: SpeciesCollection {
+            SpeciesCollection.make(catalog: catalog, records: records)
+        }
+
+        /// Newest-matured first. The cap reads from this ordering - the first
+        /// three creatures are always kept, everything older is locked.
         var sortedRecords: [GalleryRecord] {
             records.sorted { $0.completedAt > $1.completedAt }
         }
 
-        /// Free-tier cap predicate: the user is past 3 archived creatures
-        /// AND is not a premium subscriber.
+        /// Free-tier cap predicate: past 3 archived creatures AND not premium.
         var freeCapApplies: Bool {
             !entitlement.isPremium && sortedRecords.count > Self.freeCapLimit
         }
 
         static let freeCapLimit: Int = 3
 
+        /// The records a free user has aged out of. Handed to a species roster
+        /// so it can veil those rows; empty for a premium user.
+        ///
+        /// Replaces the old positional `isLocked(atIndex:)`, which only worked
+        /// while the grid itself was in `completedAt` order. It no longer is.
+        var lockedRecordIDs: Set<UUID> {
+            guard !entitlement.isPremium else { return [] }
+            return Set(sortedRecords.dropFirst(Self.freeCapLimit).map(\.id))
+        }
+
+        /// Non-nil only while the cap is biting: what the header banner states.
+        var capStatus: GalleryCapStatus? {
+            guard freeCapApplies else { return nil }
+            return GalleryCapStatus(kept: Self.freeCapLimit, total: sortedRecords.count)
+        }
+
         /// The creatures the roster share card draws: newest first, and for a
-        /// free user only the three the gallery actually shows them. Sharing a
-        /// creature the app has locked behind the paywall would put content in
-        /// a post that the user can't reach in the app.
+        /// free user only the three the gallery actually keeps. Sharing a
+        /// creature the app has locked would put content in a post that the
+        /// user can't reach in the app.
         var shareableRoster: [RosterShareCreature] {
             let visible = entitlement.isPremium
                 ? sortedRecords
@@ -71,10 +106,43 @@ public struct GalleryListFeature {
             }
         }
 
-        /// True when the cell at `index` (in `sortedRecords`) should render
-        /// the locked overlay. Always false for premium users.
-        func isLocked(atIndex index: Int) -> Bool {
-            !entitlement.isPremium && index >= Self.freeCapLimit
+        /// Whether a biome's cells are reachable. Premium biomes open the
+        /// paywall instead of a species screen - the same per-theme gate the
+        /// Encyclopedia and the theme picker apply, rather than the positional
+        /// one the old creature grid used.
+        func isUnlocked(_ theme: SpeciesTheme) -> Bool {
+            !theme.isPremium || entitlement.isPremium
+        }
+
+        /// Where a cell tap goes. Declared once and read by both the reducer and
+        /// the analytics closure: they answered the same question separately
+        /// before, which is how the free-cap case below came to be handled in
+        /// one and not the other.
+        enum SpeciesRoute: Equatable {
+            case lockedBiome
+            case cappedCreature
+            case preview
+            case entry(GalleryRecord)
+            case roster
+        }
+
+        func route(for species: Species) -> SpeciesRoute {
+            guard isUnlocked(species.theme) else { return .lockedBiome }
+            let records = collection.entry(forSpeciesID: species.id)?.records ?? []
+            switch records.count {
+            case 0:
+                return .preview
+            case 1:
+                // A species raised once has no roster to show the cap veil on,
+                // so the gate has to happen here or a capped creature would be
+                // readable by tapping its cell - which is the whole thing the
+                // cap withholds. Two or more fall through to the roster, which
+                // veils the aged-out rows individually.
+                let record = records[0]
+                return lockedRecordIDs.contains(record.id) ? .cappedCreature : .entry(record)
+            default:
+                return .roster
+            }
         }
     }
 
@@ -82,25 +150,39 @@ public struct GalleryListFeature {
         case binding(BindingAction<State>)
         case onLoad
         case loadResolved(records: [GalleryRecord], stats: GalleryStats)
-        case recordTapped(GalleryRecord)
-        case capOverlayTapped
+        /// One cell tap. The reducer resolves where it goes - paywall, species
+        /// preview, a single creature, or that species' roster - so the routing
+        /// rule is unit-testable rather than living in the view.
+        case speciesTapped(Species)
+        case capBannerTapped
         case browseSpeciesTapped
-        case shareTapped(GalleryRecord)
-        /// Share the whole roster as one card (the Gallery toolbar), as
-        /// opposed to `shareTapped`'s single-creature portrait.
+        /// Share the whole roster as one card (the Gallery toolbar). Per-creature
+        /// portraits are shared from a species roster row or the entry screen -
+        /// a species cell can stand for several creatures, so it has no single
+        /// portrait to offer.
         case shareRosterTapped
         case delegate(Delegate)
     }
 
     @CasePathable
     public enum Delegate: Equatable, Sendable {
+        /// Exactly one creature of this species: skip the roster and go
+        /// straight to it.
         case openEntry(GalleryRecord)
+        /// Two or more: the roster screen picks between them.
+        case openSpeciesRoster(Species)
+        /// None yet: the species page, framed as something to go and raise.
+        case openSpeciesPreview(Species)
         case openEncyclopedia
-        case requestPaywall
+        /// Carries its own entry point rather than letting the stack assume
+        /// one - the Gallery now opens the paywall for two different reasons,
+        /// and a surface that mislabels itself makes the conversion numbers lie.
+        case requestPaywall(PaywallEntryPoint)
     }
 
     @Dependency(\.galleryRepository)      var galleryRepository
     @Dependency(\.galleryStatsRepository) var galleryStatsRepository
+    @Dependency(\.speciesRepository)      var speciesRepository
     @Dependency(\.sharingService)         var sharingService
 
     public var body: some ReducerOf<Self> {
@@ -114,6 +196,10 @@ public struct GalleryListFeature {
 
             case .onLoad:
                 state.isLoading = true
+                // The catalog is a bundled in-memory read, so it lands
+                // synchronously and the grid draws its slots on the first frame
+                // even while the roster is still resolving.
+                state.catalog = speciesRepository.allSpecies()
                 return .run { [galleryRepository, galleryStatsRepository] send in
                     async let records = galleryRepository.records()
                     async let stats = galleryStatsRepository.loadStats()
@@ -129,26 +215,30 @@ public struct GalleryListFeature {
                 state.isLoading = false
                 return .none
 
-            case let .recordTapped(record):
-                return .send(.delegate(.openEntry(record)))
+            case let .speciesTapped(species):
+                switch state.route(for: species) {
+                case .lockedBiome:
+                    return .send(.delegate(.requestPaywall(.galleryLockedBiome)))
+                case .cappedCreature:
+                    return .send(.delegate(.requestPaywall(.galleryFreeCap)))
+                case .preview:
+                    return .send(.delegate(.openSpeciesPreview(species)))
+                case let .entry(record):
+                    // One creature needs no list to choose from - a roster of
+                    // one is a screen that exists only to be tapped through.
+                    return .send(.delegate(.openEntry(record)))
+                case .roster:
+                    return .send(.delegate(.openSpeciesRoster(species)))
+                }
 
-            case .capOverlayTapped:
-                return .send(.delegate(.requestPaywall))
+            case .capBannerTapped:
+                return .send(.delegate(.requestPaywall(.galleryFreeCap)))
 
             case .browseSpeciesTapped:
                 return .send(.delegate(.openEncyclopedia))
 
-            case let .shareTapped(record):
-                // Share the matured creature (the cell has no stage scrubber,
-                // and shows the matured sprite). Fire-and-forget — no
-                // follow-up action; analytics is in the `.analytics` modifier.
-                return .run { [sharingService] _ in
-                    let matureIndex = max(0, record.species.growthStages.count - 1)
-                    await sharingService.share(.creaturePortrait(record, stageIndex: matureIndex))
-                }
-
             case .shareRosterTapped:
-                // Nothing to show off yet — an empty roster card would just be
+                // Nothing to show off yet - an empty roster card would just be
                 // a big "0", so the toolbar button is hidden in that state and
                 // this is a defensive no-op.
                 let roster = state.shareableRoster
@@ -164,46 +254,55 @@ public struct GalleryListFeature {
         .analytics { state, action in
             switch action {
             case .onLoad:
+                // Fires against pre-base state, so the counts are whatever the
+                // previous load left behind (zero on a cold open). That is the
+                // established shape for this screen's view event.
                 return [
                     .screen(.gallery),
                     .track(.init(
                         id: .galleryViewed,
                         properties: [
-                            .recordsCount:   .int(state.sortedRecords.count),
-                            .freeCapApplies: .bool(state.freeCapApplies),
-                            .isPremium:      .bool(state.entitlement.isPremium),
+                            .recordsCount:     .int(state.sortedRecords.count),
+                            .speciesCollected: .int(state.collection.speciesCollected),
+                            .freeCapApplies:   .bool(state.freeCapApplies),
+                            .isPremium:        .bool(state.entitlement.isPremium),
                         ]
                     )),
                 ]
 
-            case let .recordTapped(record):
+            case let .speciesTapped(species):
+                switch state.route(for: species) {
+                case .lockedBiome:
+                    return [.track(.init(
+                        id: .galleryLockedBiomeTapped,
+                        properties: [
+                            .theme:     .string(species.theme.analyticsName),
+                            .speciesId: .string(species.id),
+                        ]
+                    ))]
+                case .cappedCreature:
+                    // The free cap, reported as the free cap - the same event a
+                    // capped row inside a roster fires.
+                    return [.track(.init(id: .galleryFreeCapOverlayTapped))]
+                case .preview, .entry, .roster:
+                    break
+                }
+                let raised = state.collection.entry(forSpeciesID: species.id)?.raisedCount ?? 0
                 return [.track(.init(
-                    id: .galleryRecordTapped,
+                    id: .gallerySpeciesTapped,
                     properties: [
-                        .tankId:          .string(record.tankID.uuidString),
-                        .speciesId:       .string(record.species.id),
-                        .theme:           .string(record.theme.analyticsName),
-                        .tankOrdinal:     .int(record.tankOrdinal),
-                        .daysToComplete:  .int(record.daysToComplete),
+                        .speciesId:   .string(species.id),
+                        .theme:       .string(species.theme.analyticsName),
+                        .isCollected: .bool(raised > 0),
+                        .raisedCount: .int(raised),
                     ]
                 ))]
 
-            case .capOverlayTapped:
-                return [.track(.init(id: .galleryFreeCapOverlayTapped))]
+            case .capBannerTapped:
+                return [.track(.init(id: .galleryCapBannerTapped))]
 
             case .browseSpeciesTapped:
                 return [.track(.init(id: .galleryBrowseSpeciesTapped))]
-
-            case let .shareTapped(record):
-                return [.track(.init(
-                    id: .galleryShareTapped,
-                    properties: [
-                        .tankId:      .string(record.tankID.uuidString),
-                        .speciesId:   .string(record.species.id),
-                        .theme:       .string(record.theme.analyticsName),
-                        .tankOrdinal: .int(record.tankOrdinal),
-                    ]
-                ))]
 
             case .shareRosterTapped:
                 let roster = state.shareableRoster
@@ -242,11 +341,11 @@ public struct GalleryListView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 24)
         }
-        // Ambient "Open Water" backdrop behind the whole roster. Mounted on the
+        // Ambient "Open Water" backdrop behind the whole grid. Mounted on the
         // ScrollView (not the content) so it fills the viewport and stays put
         // while the grid scrolls over it. `sceneOverlayBackdrop(brightInLightMode:)`
         // is applied outermost so both the scrolling content AND the navigation
-        // title read the same brightness signal — dark chrome in Light mode over
+        // title read the same brightness signal - dark chrome in Light mode over
         // the bright scene, white in Dark mode over the deep scene.
         .background {
             GalleryBackground()
@@ -254,11 +353,34 @@ public struct GalleryListView: View {
         }
         .accessibilityIdentifier(AccessibilityID.Gallery.root)
         .navigationTitle(Text("Gallery.Title", bundle: .module))
-        // Share the whole roster as one card. Hidden on an empty gallery —
-        // "0 creatures raised" is not a post, and an affordance that renders
-        // nothing is worse than no affordance.
         .toolbar {
+            // The encyclopedia. It used to be a row beneath the grid, which put
+            // it under 32 cells and five section headers - a destination the
+            // user had to scroll past everything to find, on a screen whose
+            // whole job is browsing. Declared before the share button so share
+            // keeps the trailing edge it has always had.
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    store.send(.browseSpeciesTapped)
+                } label: {
+                    Image(systemName: "books.vertical")
+                }
+                .accessibilityLabel(Text("Gallery.BrowseAllSpecies.Title", bundle: .module))
+                .accessibilityIdentifier(AccessibilityID.Gallery.browseAllSpecies)
+            }
+
+            // Share the whole roster as one card. Hidden on an empty gallery -
+            // "0 creatures raised" is not a post, and an affordance that renders
+            // nothing is worse than no affordance.
             if !store.sortedRecords.isEmpty {
+                // Adjacent toolbar items share one glass background, which drew
+                // these two as a single capsule with two glyphs in it - they read
+                // as one control. The spacer splits the group so each gets its
+                // own, which is what says they go to different places. It lives
+                // inside this branch so an empty gallery doesn't leave a gap
+                // trailing off a lone button.
+                ToolbarSpacer(.fixed, placement: .topBarTrailing)
+
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         store.send(.shareRosterTapped)
@@ -276,7 +398,7 @@ public struct GalleryListView: View {
     }
 }
 
-/// The full vertical content stack of the gallery list — extracted from
+/// The full vertical content stack of the gallery - extracted from
 /// `GalleryListView` so snapshot tests can render it via
 /// `.image(layout: .sizeThatFits)` without `ScrollView`'s lack of intrinsic
 /// content size getting in the way. Marked `internal` so
@@ -285,67 +407,63 @@ struct GalleryListContent: View {
 
     @Bindable var store: StoreOf<GalleryListFeature>
 
-    private let columns: [GridItem] = [
-        GridItem(.adaptive(minimum: 160), spacing: 12),
-    ]
-
     var body: some View {
-        VStack(spacing: 24) {
+        let collection = store.collection
+
+        return VStack(spacing: 24) {
             GalleryHeaderView(
-                stats: store.stats,
-                creaturesRaised: store.sortedRecords.count
+                collection: collection,
+                creaturesRaised: store.sortedRecords.count,
+                daysActive: store.stats.daysActiveCount,
+                isPremium: store.entitlement.isPremium,
+                capStatus: store.state.capStatus,
+                onCapBannerTap: { store.send(.capBannerTapped) }
             )
 
-            if store.sortedRecords.isEmpty {
+            // The grid is never empty now - it always draws all 32 slots - so
+            // the first-run copy is a line above it rather than a replacement
+            // for it.
+            if collection.hasNoCreatures {
                 GalleryEmptyStateView()
                     .accessibilityIdentifier(AccessibilityID.Gallery.emptyState)
-            } else {
-                LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(Array(store.sortedRecords.enumerated()), id: \.element.id) { index, record in
-                        GalleryCell(
-                            record: record,
-                            isLocked: store.state.isLocked(atIndex: index),
-                            onTap: { store.send(.recordTapped(record)) },
-                            onCapOverlayTap: { store.send(.capOverlayTapped) },
-                            onShare: { store.send(.shareTapped(record)) }
-                        )
-                    }
-                }
             }
 
-            BrowseAllSpeciesRow {
-                store.send(.browseSpeciesTapped)
+            ForEach(collection.sections) { section in
+                GallerySectionView(
+                    section: section,
+                    isUnlocked: store.state.isUnlocked(section.theme),
+                    onSpeciesTap: { store.send(.speciesTapped($0)) }
+                )
             }
-            .accessibilityIdentifier(AccessibilityID.Gallery.browseAllSpecies)
+
         }
     }
 }
 
 // MARK: - Background
 
-/// The Gallery tab's ambient "Open Water" backdrop — a theme-neutral ocean-blue
+/// The Gallery tab's ambient "Open Water" backdrop - a theme-neutral ocean-blue
 /// water column (calm rising bubbles + a soft downwelling light shaft) that
 /// follows system luminance: pale sunlit blue in Light so dark captions read,
 /// deep ocean navy in Dark so white captions read.
 ///
-/// Deliberately none of the eight journeys, and distinct from the empty-tank
-/// "Still Water" scene. The gallery holds matured creatures from every theme
-/// (Freshwater green, Tropical turquoise, Deep-Sea indigo) and each cell already
-/// carries its own biome tint, so the backdrop belongs to no single biome — a
-/// clean neutral blue lets the theme-tinted cells sit on top without competing,
-/// and only breathes through the grid gaps + behind the glass stats pills.
+/// Deliberately none of the seventeen journeys, and distinct from the empty-tank
+/// "Still Water" scene. The gallery holds species from every theme and each cell
+/// already carries its own biome tint, so the backdrop belongs to no single
+/// biome - a clean neutral blue lets the theme-tinted cells sit on top without
+/// competing, and only breathes through the grid gaps + behind the glass pills.
 ///
 /// Store-less and render-only. There is no live "steps" metric here, so a low
 /// constant `progress` keeps the drift a gentle ambience rather than a journey
 /// current; Reduce Motion drops the current and clamps particle density inside
 /// `TankBackgroundView`. Because it observes `accessibilityReduceMotion` in the
 /// view and mutates no reducer state, there's no unit/snapshot surface for the
-/// motion path — verify it manually with Reduce Motion toggled.
+/// motion path - verify it manually with Reduce Motion toggled.
 struct GalleryBackground: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Open Water gradient stops (top → bottom), Light + Dark variants in
+    /// Open Water gradient stops (top to bottom), Light + Dark variants in
     /// SharedUI's asset catalog.
     private static let palette: [Color] = (1...4).map {
         Color("Scene.OpenWater.Stop\($0)", bundle: .sharedUI)
@@ -354,7 +472,7 @@ struct GalleryBackground: View {
     var body: some View {
         TankBackgroundView(
             palette: Self.palette,
-            // Calm, slow rising bubbles — the same particle behaviour as the
+            // Calm, slow rising bubbles - the same particle behaviour as the
             // empty-tank "Still Water" scene (low density, slow drift), rather
             // than the busier falling marine-snow.
             // Density rides the unified ramp at this screen's fixed progress; only
@@ -362,7 +480,7 @@ struct GalleryBackground: View {
             // behind static content reads as restless.
             particle: ParticleConfig(kind: .bubbles, speed: 0.2),
             lightRays: .twilight,
-            // Gentle drift current — no live "steps" metric here, so a low
+            // Gentle drift current - no live "steps" metric here, so a low
             // constant matching the empty tank's.
             progress: 0.45,
             reduceMotion: reduceMotion

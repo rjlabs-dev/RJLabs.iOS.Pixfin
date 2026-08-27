@@ -26,11 +26,25 @@ public struct SpeciesPickerFeature {
         var availableSpecies: [Species]
         var selectedSpecies: Species?
 
-        public init(theme: SpeciesTheme, journey: Journey) {
+        /// `preselectedSpecies` seeds the selection from outside the flow -
+        /// the Gallery's "raise this one next" CTA carries a species across the
+        /// tab boundary, and it should be the one already checked when the user
+        /// arrives here. Defaulted so every existing call site is unaffected.
+        ///
+        /// An out-of-theme species is dropped rather than trusted: this screen
+        /// lists `species(in: theme)`, so keeping it would check a row that is
+        /// not on screen and could hand the naming step a theme and a species
+        /// that do not belong together. Falling through to `nil` restores the
+        /// usual first-row default.
+        public init(
+            theme: SpeciesTheme,
+            journey: Journey,
+            preselectedSpecies: Species? = nil
+        ) {
             self.theme = theme
             self.journey = journey
             self.availableSpecies = []
-            self.selectedSpecies = nil
+            self.selectedSpecies = preselectedSpecies.flatMap { $0.theme == theme ? $0 : nil }
         }
 
         var canContinue: Bool { selectedSpecies != nil }
@@ -66,13 +80,19 @@ public struct SpeciesPickerFeature {
 
             case let .speciesLoaded(species):
                 state.availableSpecies = species
-                // Preselect the first available creature so Continue is
-                // reachable in one tap, matching the journey step (which the
-                // parent seeds with the theme's default). Guarded so a
-                // selection made before the list resolves isn't clobbered.
-                if state.selectedSpecies == nil {
-                    state.selectedSpecies = species.first
-                }
+                // Preselect so Continue is reachable in one tap: a species
+                // carried in from outside the flow if the catalog actually
+                // ships it, a tap that landed before the list resolved if there
+                // was one, and otherwise the first creature.
+                //
+                // Re-resolving *through* the loaded list is what drops a
+                // preselection the catalog no longer contains - a stale id would
+                // otherwise stay selected with no row on screen to show it - and
+                // normalises the selection to the catalog's own instance rather
+                // than the caller's copy.
+                state.selectedSpecies = state.selectedSpecies
+                    .flatMap { selected in species.first { $0.id == selected.id } }
+                    ?? species.first
                 return .none
 
             case let .speciesTapped(species):

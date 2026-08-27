@@ -8,7 +8,7 @@ import XCTest
 /// the paywall, while every species row pushes a detail screen onto the navigation stack.
 ///
 /// Each test launches with `emptyGallery: true` so the "Browse all species" row sits near the top
-/// of the Gallery scroll (no swiping past the 14-creature dev roster); the encyclopedia catalog is
+/// of the Gallery scroll (it is a toolbar button now, not a row under the grid); the encyclopedia catalog is
 /// independent of the gallery, so an empty roster doesn't affect it.
 final class EncyclopediaUITests: PixfinUITestCase {
 

@@ -200,4 +200,98 @@ struct SpeciesPickerFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [])
     }
+
+    // MARK: - Preselection carried in from outside the flow
+
+    @Test("an in-theme preselection is selected before the list resolves and survives it")
+    func inThemePreselectionSurvivesLoad() async {
+        let betta = Self.freshwaterSpecies.first { $0.id == "betta" }!
+        let store = TestStore(
+            initialState: SpeciesPickerFeature.State(
+                theme: .freshwater,
+                journey: Self.freshwaterJourney,
+                preselectedSpecies: betta
+            )
+        ) {
+            SpeciesPickerFeature()
+        } withDependencies: {
+            $0.speciesRepository = BundledSpeciesRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        // Checked at init, before any load - the user arriving from the Gallery
+        // should never see the first row flash as the selected one.
+        #expect(store.state.selectedSpecies == betta)
+
+        await store.send(.onLoad)
+        await store.receive(\.speciesLoaded) {
+            $0.availableSpecies = Self.freshwaterSpecies
+            $0.selectedSpecies = betta
+        }
+        await store.finish()
+    }
+
+    @Test("an out-of-theme preselection is dropped, restoring the first-row default")
+    func outOfThemePreselectionIsDropped() async {
+        let octopus = BundledSpeciesRepository().species(id: "octopus")!
+        let store = TestStore(
+            initialState: SpeciesPickerFeature.State(
+                theme: .freshwater,
+                journey: Self.freshwaterJourney,
+                preselectedSpecies: octopus
+            )
+        ) {
+            SpeciesPickerFeature()
+        } withDependencies: {
+            $0.speciesRepository = BundledSpeciesRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        // Keeping it would check a row that is not on screen, and could hand the
+        // naming step a theme and a species that do not belong together.
+        #expect(store.state.selectedSpecies == nil)
+
+        await store.send(.onLoad)
+        await store.receive(\.speciesLoaded) {
+            $0.availableSpecies = Self.freshwaterSpecies
+            $0.selectedSpecies = Self.freshwaterSpecies.first
+        }
+        await store.finish()
+    }
+
+    @Test("a preselection the catalog no longer ships is normalised away on load")
+    func stalePreselectionIsNormalisedAway() async {
+        // Same theme, so the init guard lets it through - only the loaded list
+        // can tell that no row would render for it.
+        let retired = Species(
+            id: "retired-fish",
+            theme: .freshwater,
+            scientificName: "Testus retiratus",
+            conservationStatus: .notEvaluated,
+            growthStages: [GrowthStage(id: "mature", nameKey: "GrowthStage.Mature")],
+            symbolPlaceholder: "fish.fill"
+        )
+        let store = TestStore(
+            initialState: SpeciesPickerFeature.State(
+                theme: .freshwater,
+                journey: Self.freshwaterJourney,
+                preselectedSpecies: retired
+            )
+        ) {
+            SpeciesPickerFeature()
+        } withDependencies: {
+            $0.speciesRepository = BundledSpeciesRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        #expect(store.state.selectedSpecies == retired)
+
+        await store.send(.onLoad)
+        await store.receive(\.speciesLoaded) {
+            $0.availableSpecies = Self.freshwaterSpecies
+            // A stale id would otherwise stay selected with no row on screen.
+            $0.selectedSpecies = Self.freshwaterSpecies.first
+        }
+        await store.finish()
+    }
 }

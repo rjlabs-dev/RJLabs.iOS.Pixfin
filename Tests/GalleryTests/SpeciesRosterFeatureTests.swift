@@ -1,0 +1,214 @@
+import Analytics
+import AppDependencies
+import AppTesting
+import ComposableArchitecture
+import Foundation
+import Models
+import SharedUI
+import Testing
+
+@testable import Gallery
+
+/// Covers the per-species roster - the screen reached when one grid cell holds
+/// two or more creatures. Its whole reason to exist is that every row is the
+/// same species, so the tests here are about which row goes where and which
+/// rows the free cap has taken away, not about rendering.
+@MainActor
+struct SpeciesRosterFeatureTests {
+
+    init() { uncheckedUseMainSerialExecutor = true }
+
+    private static func species(_ id: String) -> Species {
+        BundledSpeciesRepository().species(id: id)!
+    }
+
+    private static func record(
+        species: Species,
+        index: Int,
+        journeyID: String = "freshwater-drift"
+    ) -> GalleryRecord {
+        GalleryRecord(
+            id: UUID(uuidString: "EEEE0000-0000-0000-0000-\(String(format: "%012d", index))")!,
+            tankID: UUID(uuidString: "EEEE1111-0000-0000-0000-\(String(format: "%012d", index))")!,
+            tankOrdinal: index + 1,
+            creatureName: "Creature \(index)",
+            species: species,
+            theme: species.theme,
+            journeyID: journeyID,
+            startedAt: Date(timeIntervalSince1970: 0),
+            completedAt: Date(timeIntervalSince1970: TimeInterval(index + 1) * 86_400),
+            daysToComplete: 5 + index,
+            totalSteps: 40_000,
+            totalWaterLogs: 15,
+            seed: 0
+        )
+    }
+
+    private static func makeStore(
+        records: [GalleryRecord],
+        lockedRecordIDs: Set<UUID> = [],
+        journeyRepository: any JourneyRepository & Sendable = UnimplementedJourneyRepository(),
+        sharingService: any SharingService & Sendable = InertSharingService(),
+        recorder: RecordingAnalyticsProvider? = nil
+    ) -> TestStoreOf<SpeciesRosterFeature> {
+        TestStore(
+            initialState: SpeciesRosterFeature.State(
+                species: species("goldfish"),
+                records: records,
+                lockedRecordIDs: lockedRecordIDs
+            )
+        ) {
+            SpeciesRosterFeature()
+        } withDependencies: {
+            $0.journeyRepository = journeyRepository
+            $0.sharingService = sharingService
+            $0.analyticsService = AnalyticsServiceImpl(providers: recorder.map { [$0] } ?? [])
+        }
+    }
+
+    // MARK: - onLoad
+
+    @Test("onLoad resolves each row's journey synchronously and tracks the screen")
+    func onLoadResolvesJourneys() async {
+        let recorder = RecordingAnalyticsProvider()
+        let goldfish = Self.species("goldfish")
+        let records = [
+            Self.record(species: goldfish, index: 0, journeyID: "freshwater-drift"),
+            Self.record(species: goldfish, index: 1, journeyID: "quiet-pond"),
+            // A repeat of the first journey must not cost a second lookup.
+            Self.record(species: goldfish, index: 2, journeyID: "freshwater-drift"),
+        ]
+        let store = Self.makeStore(
+            records: records,
+            journeyRepository: BundledJourneyRepository(),
+            recorder: recorder
+        )
+
+        await store.send(.onLoad) {
+            $0.journeysByID = [
+                "freshwater-drift": BundledJourneyRepository().journey(id: "freshwater-drift")!,
+                "quiet-pond": BundledJourneyRepository().journey(id: "quiet-pond")!,
+            ]
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .screen(.gallerySpeciesRoster),
+            .track(.init(
+                id: .gallerySpeciesRosterViewed,
+                properties: [
+                    .speciesId:   .string("goldfish"),
+                    .theme:       .string("freshwater"),
+                    .raisedCount: .int(3),
+                ]
+            )),
+        ])
+    }
+
+    @Test("a journey id the catalog no longer resolves drops its caption rather than blocking the row")
+    func onLoadToleratesUnknownJourney() async {
+        let goldfish = Self.species("goldfish")
+        let record = Self.record(species: goldfish, index: 0, journeyID: "retired-journey")
+        let store = Self.makeStore(
+            records: [record],
+            journeyRepository: BundledJourneyRepository()
+        )
+
+        await store.send(.onLoad)
+
+        #expect(store.state.journeysByID.isEmpty)
+        #expect(store.state.journey(for: record) == nil)
+    }
+
+    // MARK: - Row taps
+
+    @Test("recordTapped opens that creature's entry and tracks it")
+    func recordTappedOpensEntry() async {
+        let recorder = RecordingAnalyticsProvider()
+        let record = Self.record(species: Self.species("goldfish"), index: 0)
+        let store = Self.makeStore(records: [record], recorder: recorder)
+
+        await store.send(.recordTapped(record))
+        await store.receive(\.delegate.openEntry, record)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .galleryRecordTapped,
+                properties: [
+                    .tankId:         .string(record.tankID.uuidString),
+                    .speciesId:      .string("goldfish"),
+                    .theme:          .string("freshwater"),
+                    .tankOrdinal:    .int(1),
+                    .daysToComplete: .int(5),
+                ]
+            )),
+        ])
+    }
+
+    @Test("a capped row's tap opens the paywall instead of the entry, even via VoiceOver")
+    func lockedRecordTappedRequestsPaywall() async {
+        let recorder = RecordingAnalyticsProvider()
+        let record = Self.record(species: Self.species("goldfish"), index: 0)
+        let store = Self.makeStore(
+            records: [record],
+            lockedRecordIDs: [record.id],
+            recorder: recorder
+        )
+
+        // The view routes a locked row through `lockedRowTapped`, but the guard
+        // is repeated in `recordTapped` so an accessibility activation or a
+        // stale view can't slip past it.
+        await store.send(.recordTapped(record))
+        await store.receive(\.delegate.requestPaywall, .galleryFreeCap)
+
+        await store.finish()
+        // A locked row was never a record view, so it must not report one.
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("lockedRowTapped opens the free-cap paywall")
+    func lockedRowTapped() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(records: [], recorder: recorder)
+
+        await store.send(.lockedRowTapped)
+        await store.receive(\.delegate.requestPaywall, .galleryFreeCap)
+
+        await store.finish()
+        #expect(await recorder.commands == [.track(.init(id: .galleryFreeCapOverlayTapped))])
+    }
+
+    // MARK: - Share
+
+    @Test("shareTapped shares the matured portrait of that one creature")
+    func shareTappedSharesMatureStage() async {
+        let sharing = RecordingSharingService()
+        let goldfish = Self.species("goldfish")
+        let record = Self.record(species: goldfish, index: 0)
+        let store = Self.makeStore(records: [record], sharingService: sharing)
+
+        await store.send(.shareTapped(record))
+        await store.finish()
+
+        let matureIndex = goldfish.growthStages.count - 1
+        #expect(await sharing.shared == [.creaturePortrait(record, stageIndex: matureIndex)])
+    }
+
+    // MARK: - State helpers
+
+    @Test("isLocked reads the ids handed down by the gallery, not a rule of its own")
+    func isLockedReadsHandedDownIDs() {
+        let goldfish = Self.species("goldfish")
+        let records = (0..<3).map { Self.record(species: goldfish, index: $0) }
+        let state = SpeciesRosterFeature.State(
+            species: goldfish,
+            records: records,
+            lockedRecordIDs: [records[2].id]
+        )
+
+        #expect(state.isLocked(records[0]) == false)
+        #expect(state.isLocked(records[1]) == false)
+        #expect(state.isLocked(records[2]))
+    }
+}

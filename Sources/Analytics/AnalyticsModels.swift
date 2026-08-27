@@ -156,8 +156,23 @@ public enum AnalyticsEventId: String, Sendable {
     case galleryRosterShareTapped   = "gallery_roster_share_tapped"
     case galleryFreeCapOverlayTapped       = "gallery_free_cap_overlay_tapped"
     case galleryBrowseSpeciesTapped        = "gallery_browse_species_tapped"
+    /// A species cell in the collection grid. Carries whether that species had
+    /// been raised, so the grid's two halves - filled slots and empty ones -
+    /// can be told apart without joining against the roster.
+    case gallerySpeciesTapped              = "gallery_species_tapped"
+    /// A species cell in a biome the user has not subscribed to.
+    case galleryLockedBiomeTapped          = "gallery_locked_biome_tapped"
+    /// The free-cap banner on the gallery header.
+    case galleryCapBannerTapped            = "gallery_cap_banner_tapped"
+    /// The per-species roster, opened when one species has several creatures.
+    case gallerySpeciesRosterViewed        = "gallery_species_roster_viewed"
     case galleryEntryViewed                = "gallery_entry_viewed"
     case galleryEntryDismissed             = "gallery_entry_dismissed"
+
+    /// "Raise this one next" on a species detail - the browse-to-create
+    /// conversion, and the only measure of whether surfacing un-raised species
+    /// makes anyone go and raise one.
+    case encyclopediaRaiseNextTapped       = "encyclopedia_raise_next_tapped"
 
     // MARK: Stats
     case statsShareTapped                  = "stats_share_tapped"
@@ -188,7 +203,7 @@ public enum AnalyticsParameterId: String, Sendable {
     case theme                 = "theme"
     case speciesId             = "species_id"
     case journeyId             = "journey_id"
-    /// Which surface presented the paywall. The paywall is reachable from six
+    /// Which surface presented the paywall. The paywall is reachable from seven
     /// places, so without this the conversion funnel can't be attributed to
     /// the trigger — the one thing that says where the CTAs should live.
     case entryPoint            = "entry_point"
@@ -210,6 +225,14 @@ public enum AnalyticsParameterId: String, Sendable {
     case dayNumber             = "day_number"
     case stepDelta             = "step_delta"
     case recordsCount          = "records_count"
+    /// How many of the bundled catalog's species the user has raised at least
+    /// once - the collection grid's headline number, and the one that says
+    /// whether the set is being worked through rather than merely revisited.
+    case speciesCollected      = "species_collected"
+    /// Whether the tapped species had already been raised.
+    case isCollected           = "is_collected"
+    /// How many creatures of one species the user has raised.
+    case raisedCount           = "raised_count"
     case freeCapApplies        = "free_cap_applies"
     case daysToComplete        = "days_to_complete"
     case family                = "family"
@@ -247,6 +270,7 @@ public enum AnalyticsScreen: String, Sendable {
     case waterReminders      = "water_reminders"
     case gallery             = "gallery"
     case galleryEntry        = "gallery_entry"
+    case gallerySpeciesRoster = "gallery_species_roster"
     case tank                = "tank"
     case stats               = "stats"
     case watch               = "watch"

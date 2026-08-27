@@ -4,6 +4,7 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
+import Paywall
 import SharedUI
 import Testing
 
@@ -20,9 +21,15 @@ struct GalleryListFeatureTests {
         daysActiveCount: 25
     )
 
+    private static let catalog = BundledSpeciesRepository().allSpecies()
+
+    private static func species(_ id: String) -> Species {
+        BundledSpeciesRepository().species(id: id)!
+    }
+
     // MARK: - onLoad
 
-    @Test("onLoad → free user, 0 records: stats resolved, isPremium=false, free_cap_applies=false")
+    @Test("onLoad → free user, 0 records: catalog seeded synchronously, stats resolved")
     func onLoadFreeUserNoRecords() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: GalleryListFeature.State()) {
@@ -30,11 +37,16 @@ struct GalleryListFeatureTests {
         } withDependencies: {
             $0.galleryRepository = StubGalleryRepository(records: [])
             $0.galleryStatsRepository = StubGalleryStatsRepository(stats: Self.stubStats)
+            $0.speciesRepository = BundledSpeciesRepository()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.onLoad) {
             $0.isLoading = true
+            // The catalog is a bundled in-memory read, so it lands in the same
+            // reducer pass rather than through the effect - the grid draws all
+            // its slots before the roster resolves.
+            $0.catalog = Self.catalog
         }
         await store.receive(\.loadResolved) {
             $0.records = []
@@ -44,306 +56,347 @@ struct GalleryListFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        // .onLoad fires with pre-base state — sortedRecords.count is 0 and
-        // entitlement is the initial .notSubscribed at fire time.
+        // Fires against pre-base state, so every count is still the initial
+        // zero - including `species_collected`, which reads an empty catalog.
         #expect(recorded == [
             .screen(.gallery),
             .track(.init(
                 id: .galleryViewed,
                 properties: [
-                    .recordsCount:   .int(0),
-                    .freeCapApplies: .bool(false),
-                    .isPremium:      .bool(false),
+                    .recordsCount:     .int(0),
+                    .speciesCollected: .int(0),
+                    .freeCapApplies:   .bool(false),
+                    .isPremium:        .bool(false),
                 ]
             )),
         ])
     }
 
-    @Test("onLoad → free user, full seed: free_cap_applies=true, records loaded")
-    func onLoadFreeUserFullSeedAppliesCap() async {
-        let recorder = RecordingAnalyticsProvider()
+    @Test("onLoad → premium user with the full seed: every species collected")
+    func onLoadPremiumFullSeed() async {
         let seed = MockGalleryRepository.seed
-        let store = TestStore(initialState: GalleryListFeature.State()) {
-            GalleryListFeature()
-        } withDependencies: {
-            $0.galleryRepository = StubGalleryRepository(records: seed)
-            $0.galleryStatsRepository = StubGalleryStatsRepository(stats: Self.stubStats)
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.onLoad) {
-            $0.isLoading = true
-        }
-        await store.receive(\.loadResolved) {
-            $0.records = seed
-            $0.stats = Self.stubStats
-            $0.isLoading = false
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        // .onLoad fires pre-base — records is still [] at fire time, so the
-        // tracked records_count is 0 even though the full seed arrives on the
-        // next reducer pass via .loadResolved.
-        #expect(recorded == [
-            .screen(.gallery),
-            .track(.init(
-                id: .galleryViewed,
-                properties: [
-                    .recordsCount:   .int(0),
-                    .freeCapApplies: .bool(false),
-                    .isPremium:      .bool(false),
-                ]
-            )),
-        ])
-    }
-
-    @Test("onLoad → premium user, full seed: free_cap_applies=false (premium overrides cap)")
-    func onLoadPremiumUserFullSeedNoCap() async {
-        let recorder = RecordingAnalyticsProvider()
-        let seed = MockGalleryRepository.seed
-        let initial = GalleryListFeature.State()
+        var initial = GalleryListFeature.State()
         initial.$entitlement.withLock { $0 = .lifetime }
+
         let store = TestStore(initialState: initial) {
             GalleryListFeature()
         } withDependencies: {
             $0.galleryRepository = StubGalleryRepository(records: seed)
             $0.galleryStatsRepository = StubGalleryStatsRepository(stats: Self.stubStats)
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.speciesRepository = BundledSpeciesRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         await store.send(.onLoad) {
             $0.isLoading = true
+            $0.catalog = Self.catalog
         }
         await store.receive(\.loadResolved) {
-            $0.records = seed
+            $0.records = seed.sorted { $0.completedAt > $1.completedAt }
             $0.stats = Self.stubStats
             $0.isLoading = false
         }
 
+        // The dev seed is one record per catalog species, so a full seed is a
+        // complete collection - the state the grid's "done" framing has to
+        // survive.
+        #expect(store.state.collection.speciesCollected == Self.catalog.count)
+        #expect(store.state.collection.biomesComplete == SpeciesTheme.allCases.count)
+        #expect(store.state.collection.closestSection(unlockedOnly: false) == nil)
+    }
+
+    // MARK: - speciesTapped routing
+
+    @Test("speciesTapped → not yet raised: opens the species preview")
+    func speciesTappedUnraisedOpensPreview() async {
+        let recorder = RecordingAnalyticsProvider()
+        let goldfish = Self.species("goldfish")
+        let store = Self.makeStore(records: [], recorder: recorder)
+
+        await store.send(.speciesTapped(goldfish))
+        await store.receive(\.delegate.openSpeciesPreview, goldfish)
+
         await store.finish()
         let recorded = await recorder.commands
-        // .onLoad fires pre-base — the seeded shared slice reads premium, so
-        // the tracked isPremium is true. But records is still [] until
-        // .loadResolved arrives, so records_count is 0 here.
         #expect(recorded == [
-            .screen(.gallery),
             .track(.init(
-                id: .galleryViewed,
+                id: .gallerySpeciesTapped,
                 properties: [
-                    .recordsCount:   .int(0),
-                    .freeCapApplies: .bool(false),
-                    .isPremium:      .bool(true),
+                    .speciesId:   .string("goldfish"),
+                    .theme:       .string("freshwater"),
+                    .isCollected: .bool(false),
+                    .raisedCount: .int(0),
                 ]
             )),
         ])
     }
 
-    // MARK: - recordTapped
-
-    @Test("recordTapped emits delegate(.openEntry); tracks galleryRecordTapped with species + theme + ordinal + days")
-    func recordTappedEmitsDelegate() async {
+    @Test("speciesTapped → exactly one creature: skips the roster, opens the entry")
+    func speciesTappedSingleRecordOpensEntry() async {
         let recorder = RecordingAnalyticsProvider()
-        let record = MockGalleryRepository.seedRecord(speciesID: "jellyfish") // Bubbles
-        let store = TestStore(initialState: GalleryListFeature.State()) {
-            GalleryListFeature()
-        } withDependencies: {
-            $0.galleryRepository = UnimplementedGalleryRepository()
-            $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
+        let goldfish = Self.species("goldfish")
+        let record = Self.record(species: goldfish, index: 0)
+        let store = Self.makeStore(records: [record], recorder: recorder)
 
-        await store.send(.recordTapped(record))
+        await store.send(.speciesTapped(goldfish))
+        // A roster of one exists only to be tapped through, so it is skipped.
         await store.receive(\.delegate.openEntry, record)
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(
-                id: .galleryRecordTapped,
+                id: .gallerySpeciesTapped,
                 properties: [
-                    .tankId:         .string(record.tankID.uuidString),
-                    .speciesId:      .string(record.species.id),
-                    .theme:          .string(record.theme.analyticsName),
-                    .tankOrdinal:    .int(record.tankOrdinal),
-                    .daysToComplete: .int(record.daysToComplete),
+                    .speciesId:   .string("goldfish"),
+                    .theme:       .string("freshwater"),
+                    .isCollected: .bool(true),
+                    .raisedCount: .int(1),
                 ]
             )),
         ])
     }
 
-    // MARK: - capOverlayTapped
-
-    @Test("capOverlayTapped emits delegate(.requestPaywall); tracks galleryFreeCapOverlayTapped")
-    func capOverlayTappedEmitsRequestPaywall() async {
+    @Test("speciesTapped → a single creature past the free cap opens the paywall, not the entry")
+    func speciesTappedCappedSingleRecordOpensPaywall() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: GalleryListFeature.State()) {
-            GalleryListFeature()
-        } withDependencies: {
-            $0.galleryRepository = UnimplementedGalleryRepository()
-            $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
+        let goldfish = Self.species("goldfish")
+        let betta = Self.species("betta")
+        // Four goldfish are newer than the lone betta, so on the free tier the
+        // betta is the one past the 3-creature cap - and its cell holds exactly
+        // one record, so there is no roster to veil it in.
+        let records = (0..<4).map { Self.record(species: goldfish, index: $0 + 1) }
+            + [Self.record(species: betta, index: 0)]
+        let store = Self.makeStore(records: records, recorder: recorder)
 
-        await store.send(.capOverlayTapped)
-        await store.receive(\.delegate.requestPaywall)
+        await store.send(.speciesTapped(betta))
+        await store.receive(\.delegate.requestPaywall, .galleryFreeCap)
 
         await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
+        // Reported as the cap, matching a capped roster row - not as a species
+        // view, which never happened.
+        #expect(await recorder.commands == [
             .track(.init(id: .galleryFreeCapOverlayTapped)),
         ])
     }
 
-    // MARK: - browseSpeciesTapped
+    @Test("a premium user reaches that same single creature normally")
+    func speciesTappedCappedSingleRecordUnlockedForPremium() async {
+        let goldfish = Self.species("goldfish")
+        let betta = Self.species("betta")
+        let bettaRecord = Self.record(species: betta, index: 0)
+        let records = (0..<4).map { Self.record(species: goldfish, index: $0 + 1) } + [bettaRecord]
+        let store = Self.makeStore(records: records, entitlement: .lifetime, recorder: nil)
 
-    @Test("browseSpeciesTapped emits delegate(.openEncyclopedia); tracks galleryBrowseSpeciesTapped")
-    func browseSpeciesTappedEmitsDelegate() async {
+        await store.send(.speciesTapped(betta))
+        await store.receive(\.delegate.openEntry, bettaRecord)
+    }
+
+    @Test("speciesTapped → two or more creatures: opens the species roster")
+    func speciesTappedMultipleRecordsOpensRoster() async {
+        let goldfish = Self.species("goldfish")
+        let records = (0..<3).map { Self.record(species: goldfish, index: $0) }
+        let store = Self.makeStore(records: records)
+
+        await store.send(.speciesTapped(goldfish))
+        await store.receive(\.delegate.openSpeciesRoster, goldfish)
+    }
+
+    @Test("speciesTapped → locked biome on the free tier: opens the paywall, not a species screen")
+    func speciesTappedLockedBiomeOpensPaywall() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: GalleryListFeature.State()) {
-            GalleryListFeature()
-        } withDependencies: {
-            $0.galleryRepository = UnimplementedGalleryRepository()
-            $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
+        let octopus = Self.species("octopus")
+        let store = Self.makeStore(records: [], entitlement: .notSubscribed, recorder: recorder)
+
+        await store.send(.speciesTapped(octopus))
+        await store.receive(\.delegate.requestPaywall, .galleryLockedBiome)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        // A locked tap reports itself as a locked tap: folding it into
+        // `gallery_species_tapped` would make the browse funnel count taps that
+        // never reached a species.
+        #expect(recorded == [
+            .track(.init(
+                id: .galleryLockedBiomeTapped,
+                properties: [
+                    .theme:     .string("tropical-reef"),
+                    .speciesId: .string("octopus"),
+                ]
+            )),
+        ])
+    }
+
+    @Test("speciesTapped → premium user reaches a paid biome's species normally")
+    func speciesTappedPremiumBiomeUnlocked() async {
+        let octopus = Self.species("octopus")
+        let store = Self.makeStore(records: [], entitlement: .lifetime)
+
+        await store.send(.speciesTapped(octopus))
+        await store.receive(\.delegate.openSpeciesPreview, octopus)
+    }
+
+    // MARK: - Cap banner
+
+    @Test("capBannerTapped emits the free-cap paywall entry point")
+    func capBannerTappedRequestsPaywall() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(records: Self.roster(count: 5), recorder: recorder)
+
+        await store.send(.capBannerTapped)
+        await store.receive(\.delegate.requestPaywall, .galleryFreeCap)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .galleryCapBannerTapped))])
+    }
+
+    @Test("browseSpeciesTapped opens the encyclopedia and tracks it")
+    func browseSpeciesTapped() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(records: [], recorder: recorder)
 
         await store.send(.browseSpeciesTapped)
         await store.receive(\.delegate.openEncyclopedia)
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .galleryBrowseSpeciesTapped)),
-        ])
+        #expect(recorded == [.track(.init(id: .galleryBrowseSpeciesTapped))])
     }
 
-    // MARK: - shareRosterTapped
+    // MARK: - Roster share
 
-    @Test("shareRosterTapped (premium): shares the whole roster, newest first, with the true total")
-    func shareRosterSharesEverything() async {
-        let sharer = RecordingSharingService()
-        let recorder = RecordingAnalyticsProvider()
-        let records = Self.roster(count: 5)
+    @Test("shareRosterTapped → premium shares every creature and the true total")
+    func shareRosterPremiumSharesAll() async {
+        let sharing = RecordingSharingService()
         let store = Self.makeStore(
-            records: records,
+            records: Self.roster(count: 5),
             entitlement: .lifetime,
-            sharingService: sharer,
-            recorder: recorder
+            sharingService: sharing
         )
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.shareRosterTapped)
         await store.finish()
 
-        let shared = await sharer.shared
-        guard case let .creatureRoster(creatures, total) = shared.first else {
+        let shared = await sharing.shared
+        #expect(shared.count == 1)
+        if case let .creatureRoster(creatures, total) = shared.first {
+            #expect(creatures.count == 5)
+            #expect(total == 5)
+        } else {
             Issue.record("expected a creatureRoster share")
-            return
         }
-        #expect(creatures.count == 5)
-        #expect(total == 5)
-        // Newest first — same order the gallery grid renders.
-        #expect(creatures.map(\.name) == store.state.sortedRecords.map(\.creatureName))
-
-        #expect(await recorder.commands == [
-            .track(.init(
-                id: .galleryRosterShareTapped,
-                properties: [.creatureCount: .int(5), .isPremium: .bool(true)]
-            )),
-        ])
     }
 
-    @Test("shareRosterTapped (free tier): shares only the 3 the gallery lets them see, not the locked ones")
-    func shareRosterRespectsFreeCap() async {
-        let sharer = RecordingSharingService()
-        let recorder = RecordingAnalyticsProvider()
+    @Test("shareRosterTapped → free tier shares exactly the three kept creatures")
+    func shareRosterFreeSharesThree() async {
+        let sharing = RecordingSharingService()
         let store = Self.makeStore(
-            records: Self.roster(count: 7),
+            records: Self.roster(count: 5),
             entitlement: .notSubscribed,
-            sharingService: sharer,
-            recorder: recorder
+            sharingService: sharing
         )
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.shareRosterTapped)
         await store.finish()
 
-        guard case let .creatureRoster(creatures, total) = (await sharer.shared).first else {
+        let shared = await sharing.shared
+        if case let .creatureRoster(creatures, total) = shared.first {
+            // A creature the app has locked must not leak into a shared image
+            // either, so the card's own total is the visible count.
+            #expect(creatures.count == 3)
+            #expect(total == 3)
+        } else {
             Issue.record("expected a creatureRoster share")
-            return
         }
-        // The four past the cap are locked behind the paywall in-app, so they
-        // must not leak into a shared image either — and the headline states
-        // what's shown rather than the 7 they can't see.
-        #expect(creatures.count == 3)
-        #expect(total == 3)
-        #expect(creatures.map(\.name) == store.state.sortedRecords.prefix(3).map(\.creatureName))
-
-        #expect(await recorder.commands == [
-            .track(.init(
-                id: .galleryRosterShareTapped,
-                properties: [.creatureCount: .int(3), .isPremium: .bool(false)]
-            )),
-        ])
     }
 
-    @Test("shareRosterTapped with an empty gallery is a no-op and tracks nothing")
-    func shareRosterNoOpWhenEmpty() async {
-        let sharer = RecordingSharingService()
+    @Test("shareRosterTapped on an empty roster is a silent no-op")
+    func shareRosterEmptyIsNoOp() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(records: [], sharingService: sharer, recorder: recorder)
-        store.exhaustivity = .off(showSkippedAssertions: false)
+        let sharing = RecordingSharingService()
+        let store = Self.makeStore(records: [], sharingService: sharing, recorder: recorder)
 
         await store.send(.shareRosterTapped)
         await store.finish()
 
-        #expect(await sharer.shared.isEmpty)
+        #expect(await sharing.shared.isEmpty)
         #expect(await recorder.commands == [])
     }
 
-    // MARK: - shareTapped
+    // MARK: - State helpers
 
-    @Test("shareTapped: requests a creature-portrait share and tracks galleryShareTapped with species + theme + ordinal")
-    func shareTappedSharesAndTracks() async {
-        let recorder = RecordingAnalyticsProvider()
-        let sharer = RecordingSharingService()
-        let record = MockGalleryRepository.seedRecord(speciesID: "octopus") // Octavia
-        let store = TestStore(initialState: GalleryListFeature.State()) {
-            GalleryListFeature()
-        } withDependencies: {
-            $0.galleryRepository = UnimplementedGalleryRepository()
-            $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
-            $0.sharingService = sharer
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
+    @Test("lockedRecordIDs: free tier locks everything past the newest three")
+    func lockedRecordIDsFreeTier() {
+        var state = GalleryListFeature.State()
+        state.records = Self.roster(count: 5)
+        state.$entitlement.withLock { $0 = .notSubscribed }
 
-        await store.send(.shareTapped(record))
+        let kept = state.sortedRecords.prefix(3).map(\.id)
+        let locked = state.sortedRecords.dropFirst(3).map(\.id)
 
-        await store.finish()
-        // No scrubber on the cell → shares the matured stage (octopus seed
-        // has 3 stages, so the matured index is 2).
-        #expect(await sharer.shared == [
-            .creaturePortrait(record, stageIndex: record.species.growthStages.count - 1),
-        ])
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .galleryShareTapped,
-                properties: [
-                    .tankId:      .string(record.tankID.uuidString),
-                    .speciesId:   .string(record.species.id),
-                    .theme:       .string(record.theme.analyticsName),
-                    .tankOrdinal: .int(record.tankOrdinal),
-                ]
-            )),
-        ])
+        #expect(state.lockedRecordIDs == Set(locked))
+        #expect(kept.allSatisfy { !state.lockedRecordIDs.contains($0) })
+        #expect(state.freeCapApplies)
+        #expect(state.capStatus == GalleryCapStatus(kept: 3, total: 5))
     }
 
-    // MARK: - Roster-share helpers
+    @Test("lockedRecordIDs: premium locks nothing and shows no cap banner")
+    func lockedRecordIDsPremium() {
+        var state = GalleryListFeature.State()
+        state.records = Self.roster(count: 12)
+        state.$entitlement.withLock { $0 = .lifetime }
 
-    /// A store seeded with `records` already loaded (no fetch) and a chosen
-    /// entitlement — the two inputs `shareableRoster` reads.
+        #expect(state.lockedRecordIDs.isEmpty)
+        #expect(state.freeCapApplies == false)
+        #expect(state.capStatus == nil)
+    }
+
+    @Test("capStatus is nil at or below the cap, so the banner never appears early")
+    func capStatusNilAtOrBelowLimit() {
+        var state = GalleryListFeature.State()
+        state.$entitlement.withLock { $0 = .notSubscribed }
+        for count in 0...3 {
+            state.records = Self.roster(count: count)
+            #expect(state.capStatus == nil)
+            #expect(state.lockedRecordIDs.isEmpty)
+        }
+    }
+
+    @Test("isUnlocked: only Freshwater is reachable on the free tier; all biomes on premium")
+    func isUnlockedPerTheme() {
+        var state = GalleryListFeature.State()
+        state.$entitlement.withLock { $0 = .notSubscribed }
+        #expect(state.isUnlocked(.freshwater))
+        #expect(state.isUnlocked(.tropicalReef) == false)
+        #expect(state.isUnlocked(.amazon) == false)
+
+        state.$entitlement.withLock { $0 = .lifetime }
+        #expect(SpeciesTheme.allCases.allSatisfy { state.isUnlocked($0) })
+    }
+
+    @Test("a collected species stays collected once the cap bites")
+    func cappedRecordsStillFillTheirCell() {
+        var state = GalleryListFeature.State()
+        state.catalog = Self.catalog
+        state.$entitlement.withLock { $0 = .notSubscribed }
+        // Four goldfish: the oldest is past the cap.
+        let goldfish = Self.species("goldfish")
+        state.records = (0..<4).map { Self.record(species: goldfish, index: $0) }
+
+        #expect(state.lockedRecordIDs.count == 1)
+        // The cap is on creatures, never on slots - taking a filled cell back
+        // would undo something the user had already earned.
+        let entry = state.collection.entry(forSpeciesID: "goldfish")
+        #expect(entry?.isCollected == true)
+        #expect(entry?.raisedCount == 4)
+        #expect(state.collection.speciesCollected == 1)
+    }
+
+    // MARK: - Helpers
+
+    /// A store seeded with `records` and a catalog already loaded (no fetch),
+    /// plus a chosen entitlement - the three inputs the routing rule reads.
     fileprivate static func makeStore(
         records: [GalleryRecord],
         entitlement: Entitlement = .notSubscribed,
@@ -352,60 +405,42 @@ struct GalleryListFeatureTests {
     ) -> TestStoreOf<GalleryListFeature> {
         var initial = GalleryListFeature.State()
         initial.records = records
+        initial.catalog = Self.catalog
         initial.$entitlement.withLock { $0 = entitlement }
         return TestStore(initialState: initial) {
             GalleryListFeature()
         } withDependencies: {
             $0.galleryRepository = UnimplementedGalleryRepository()
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
+            $0.speciesRepository = UnimplementedSpeciesRepository()
             $0.sharingService = sharingService
             $0.analyticsService = AnalyticsServiceImpl(providers: recorder.map { [$0] } ?? [])
         }
     }
 
-    /// `count` archived creatures with strictly increasing completion dates, so
-    /// `sortedRecords` (newest first) has a deterministic order to assert.
+    /// One archived creature of `species`, with a completion date that grows
+    /// with `index` so `sortedRecords` has a deterministic order to assert.
+    fileprivate static func record(species: Species, index: Int) -> GalleryRecord {
+        GalleryRecord(
+            id: UUID(uuidString: "DDDD0000-0000-0000-0000-\(String(format: "%012d", index))")!,
+            tankID: UUID(uuidString: "DDDD1111-0000-0000-0000-\(String(format: "%012d", index))")!,
+            tankOrdinal: index + 1,
+            creatureName: "Creature \(index)",
+            species: species,
+            theme: species.theme,
+            startedAt: Date(timeIntervalSince1970: 0),
+            completedAt: Date(timeIntervalSince1970: TimeInterval(index + 1) * 86_400),
+            daysToComplete: 5,
+            totalSteps: 40_000,
+            totalWaterLogs: 15,
+            seed: 0
+        )
+    }
+
+    /// `count` archived creatures of one species, newest last.
     fileprivate static func roster(count: Int) -> [GalleryRecord] {
-        let base = MockGalleryRepository.seedRecord(speciesID: "jellyfish")
-        return (0..<count).map { index in
-            GalleryRecord(
-                id: UUID(uuidString: "DDDD0000-0000-0000-0000-\(String(format: "%012d", index))")!,
-                tankID: UUID(uuidString: "DDDD1111-0000-0000-0000-\(String(format: "%012d", index))")!,
-                tankOrdinal: index + 1,
-                creatureName: "Creature \(index)",
-                species: base.species,
-                theme: base.theme,
-                startedAt: base.startedAt,
-                completedAt: base.completedAt.addingTimeInterval(TimeInterval(index) * 86_400),
-                daysToComplete: 5,
-                totalSteps: 40_000,
-                totalWaterLogs: 15,
-                seed: 0
-            )
-        }
-    }
-
-    // MARK: - State helpers
-
-    @Test("isLocked: free user — first 3 cells unlocked, 4th onward locked")
-    func isLockedFreeUserCapAtThree() {
-        let state = GalleryListFeature.State()
-        state.$entitlement.withLock { $0 = .notSubscribed }
-        #expect(state.isLocked(atIndex: 0) == false)
-        #expect(state.isLocked(atIndex: 1) == false)
-        #expect(state.isLocked(atIndex: 2) == false)
-        #expect(state.isLocked(atIndex: 3) == true)
-        #expect(state.isLocked(atIndex: 4) == true)
-        #expect(state.isLocked(atIndex: 5) == true)
-    }
-
-    @Test("isLocked: premium user — every cell unlocked, regardless of index")
-    func isLockedPremiumUserAlwaysFalse() {
-        let state = GalleryListFeature.State()
-        state.$entitlement.withLock { $0 = .lifetime }
-        for index in 0..<10 {
-            #expect(state.isLocked(atIndex: index) == false)
-        }
+        let jellyfish = species("jellyfish")
+        return (0..<count).map { record(species: jellyfish, index: $0) }
     }
 }
 

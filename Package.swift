@@ -463,7 +463,15 @@ let package = Package(
         ),
         .testTarget(
             name: "AppRootTests",
-            dependencies: ["AppRoot", "Models", "AppDependencies", "AppTesting", "Analytics"]
+            // `Tank` and `ThemePicker` are test-only: the Gallery-to-Tank
+            // raise-next case asserts that the *species* crossed the tab
+            // boundary, which is visible as the seeded theme step and
+            // `pendingPreferredSpecies` - both internal to those targets. Without
+            // them the test would pass even if AppFeature dropped the species.
+            dependencies: [
+                "AppRoot", "Models", "AppDependencies", "AppTesting", "Analytics",
+                "Tank", "ThemePicker",
+            ]
         ),
         .testTarget(
             name: "OnboardingTests",

@@ -30,7 +30,60 @@ public struct TankNavigationStackFeature {
         public var path = StackState<Path.State>()
         public var tank = TankFeature.State()
 
+        /// A species the user asked to raise from outside this tab (the
+        /// "raise this one next" CTA on a Gallery species detail).
+        ///
+        /// Held here - on the feature that owns the flow - rather than threaded
+        /// through the theme and journey steps' delegate payloads: neither step
+        /// renders a species, so both would grow a parameter that means nothing
+        /// in their own vocabulary, and `ThemePicker` is a target Settings also
+        /// mounts. Consumed when the species step is appended; cleared when the
+        /// committed theme stops matching it, when the flow is confirmed, and
+        /// when the flow is abandoned.
+        var pendingPreferredSpecies: Species?
+
         public init() {}
+
+        /// Opens - or restarts - the new-tank flow at its theme step.
+        ///
+        /// With no `preferredSpecies` the theme step opens on the first
+        /// non-premium theme so Continue is reachable in one tap; free themes
+        /// are usable on every entitlement, so that is always a valid default.
+        /// With one, the theme step opens on that species' theme and the
+        /// species step will open with it already selected.
+        ///
+        /// Shared by all three entries into the flow: the empty-state CTA, the
+        /// completed-scene "Start a new tank" CTA (both arriving as
+        /// `TankFeature.Delegate.openNewTankFlow`), and the cross-tab hop.
+        public mutating func openNewTankFlow(preferredSpecies: Species? = nil) {
+            // Pixfin forbids mid-tank abandonment. Guarded here rather than only
+            // at the call sites because the naming step's confirm writes
+            // `@Shared(.currentTank)` unconditionally - a flow opened over a
+            // live tank would end by silently destroying it.
+            guard Tank.allowsNewTank(currentTank: tank.currentTank) else { return }
+
+            // A premium species can only be preselected for an entitled user;
+            // otherwise the seed would hand a free user a lit Continue button
+            // into a theme the picker itself would have refused. Defensive in
+            // v1 - the Gallery's locked cells open the paywall and the
+            // Encyclopedia hides premium sections, so a free user cannot reach
+            // a premium species' detail at all - but the guard is one line and
+            // the failure it prevents is a dead end mid-flow.
+            let preferred = preferredSpecies.flatMap {
+                ($0.theme.isPremium && !tank.entitlement.isPremium) ? nil : $0
+            }
+            let defaultTheme = SpeciesTheme.allCases.first { !$0.isPremium } ?? .freshwater
+
+            pendingPreferredSpecies = preferred
+            // Restart rather than append: the flow may already be part-way open
+            // (left mid-way, re-entered from the Gallery), and a second theme
+            // step pushed onto a live flow would corrupt the stack. A no-op for
+            // the two Tank CTAs, which can only fire from the root screen.
+            path = StackState()
+            path.append(.themePicker(ThemePickerFeature.State(
+                selectedTheme: preferred?.theme ?? defaultTheme
+            )))
+        }
     }
 
     public enum Action {
@@ -42,26 +95,16 @@ public struct TankNavigationStackFeature {
 
     public init() {}
 
-    /// Pushes the new-tank flow's first step (theme), preselected to the
-    /// first non-premium theme so Continue is reachable in one tap. Free
-    /// themes are usable on every entitlement, so this is always a valid
-    /// default regardless of subscription state. Shared by both entries
-    /// into the flow: the empty-state CTA and the completed-scene "Start a
-    /// new tank" CTA (both emit `TankFeature.Delegate.openNewTankFlow`).
-    private func appendNewTankFlow(into path: inout StackState<Path.State>) {
-        let defaultTheme = SpeciesTheme.allCases.first { !$0.isPremium } ?? .freshwater
-        path.append(.themePicker(ThemePickerFeature.State(selectedTheme: defaultTheme)))
-    }
-
     public var body: some ReducerOf<Self> {
         Scope(\.tank, action: \.tank, TankFeature.init)
         Reduce { state, action in
             switch action {
 
-            // Tank requested the new-tank flow be opened — push the theme
-            // step (see `appendNewTankFlow` for the preselection rationale).
+            // Tank requested the new-tank flow be opened - push the theme
+            // step (see `State.openNewTankFlow` for the preselection and
+            // mid-tank rules).
             case .tank(.delegate(.openNewTankFlow)):
-                appendNewTankFlow(into: &state.path)
+                state.openNewTankFlow()
                 return .none
 
             // Theme step Continue → push the journey step. The journey picker
@@ -69,6 +112,15 @@ public struct TankNavigationStackFeature {
             // button is reachable in one tap; the user can override before
             // confirming.
             case let .path(.element(_, action: .themePicker(.delegate(.themeSelected(theme))))):
+                // A pre-seeded species survives only while the committed theme
+                // still matches it: the species step lists `species(in: theme)`,
+                // so a species from another theme could never be among the rows
+                // it would preselect. This is the moment the theme choice is
+                // *committed* - tapping a theme cell emits no delegate - so it
+                // is the only place the mismatch can be detected.
+                if state.pendingPreferredSpecies?.theme != theme {
+                    state.pendingPreferredSpecies = nil
+                }
                 let defaultJourney = journeyRepository.defaultJourney(for: theme)
                 state.path.append(.journeyPicker(JourneyPickerFeature.State(
                     theme: theme,
@@ -90,7 +142,12 @@ public struct TankNavigationStackFeature {
             case let .path(.element(_, action: .journeyPicker(.delegate(.journeySelected(theme, journey))))):
                 state.path.append(.speciesPicker(SpeciesPickerFeature.State(
                     theme: theme,
-                    journey: journey
+                    journey: journey,
+                    // Deliberately not cleared on consumption: the species list
+                    // depends on the theme alone, so backing out to change the
+                    // journey and coming forward again should land on the same
+                    // preselection.
+                    preselectedSpecies: state.pendingPreferredSpecies
                 )))
                 return .none
 
@@ -119,9 +176,24 @@ public struct TankNavigationStackFeature {
             // hand the values to Tank for commit.
             case let .path(.element(_, action: .creatureNaming(.delegate(.confirmed(theme, journey, species, name))))):
                 state.path = StackState()
+                // The seed dies with the flow it seeded - otherwise a later
+                // "Start a new tank" from the completed scene would silently
+                // re-seed a stale species.
+                state.pendingPreferredSpecies = nil
                 return state.tank
                     .confirmNewTank(theme: theme, journey: journey, species: species, name: name)
                     .map(Action.tank)
+
+            // Abandoning the flow drops the pre-seed with it. The theme step is
+            // always the flow's root (every other Tank surface is a sheet), so
+            // popping it collapses everything. `forEach` pops *after* the base
+            // reducer runs, so the element is still in the stack to identify
+            // here - checking `path.isEmpty` afterwards would never be true.
+            case let .path(.popFrom(id)):
+                if state.path[id: id, case: \.themePicker] != nil {
+                    state.pendingPreferredSpecies = nil
+                }
+                return .none
 
             default:
                 return .none

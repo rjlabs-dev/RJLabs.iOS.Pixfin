@@ -275,11 +275,11 @@ private struct JourneyCell: View {
                     }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(LocalizedStringKey(journey.displayNameKey), bundle: .module)
+                    Text(LocalizedStringKey(journey.displayNameKey), bundle: .sharedUI)
                         .font(.headline)
                         .sceneOverlayForegroundStyle()
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(LocalizedStringKey(journey.descriptionKey), bundle: .module)
+                    Text(LocalizedStringKey(journey.descriptionKey), bundle: .sharedUI)
                         .font(.subheadline)
                         .sceneOverlayForegroundStyle(secondary: true)
                         .fixedSize(horizontal: false, vertical: true)

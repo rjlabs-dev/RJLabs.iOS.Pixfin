@@ -514,7 +514,7 @@ final class VideoUITests: PixfinUITestCase {
 
         switch shot {
         case .gallery, .encyclopedia:
-            // A full 14-creature roster + a 132-day lifetime header, so the grid is worth scrolling.
+            // The full 32-species grid + a 132-day lifetime header, so it is worth scrolling.
             args += UITestLaunchArgument.screenshotGallery.launchArguments
         case .stats:
             // A week of water history, a varied 7-day step series and an active tank to open the

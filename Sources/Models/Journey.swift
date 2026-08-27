@@ -82,9 +82,17 @@ public struct Journey: Identifiable, Hashable, Codable, Sendable {
     public let isPremium: Bool
 
     /// Localization key (resolved against the SharedUI bundle's `Localizable.xcstrings`)
-    /// for the user-visible journey name shown in the picker and on completion
-    /// receipts. Stored as a key (not a literal string) so journey copy stays
-    /// localizable across the app's localizations.
+    /// for the user-visible journey name shown in the picker, on completion
+    /// receipts, and on a gallery species roster's rows. Stored as a key (not a
+    /// literal string) so journey copy stays localizable across the app's
+    /// localizations.
+    ///
+    /// **SharedUI is load-bearing, not incidental.** A key on the model rather
+    /// than a per-feature switch is a promise that any target can render a
+    /// journey's name, and that only holds while the strings live in the one
+    /// catalog every target links. They sat in `ThemePicker`'s for a while,
+    /// which worked for the picker and drew the raw key everywhere else;
+    /// `JourneyDisplayNameTests` now fails rather than letting that recur.
     public let displayNameKey: String
 
     /// Localization key for the one-line journey description shown in the

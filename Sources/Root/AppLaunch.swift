@@ -177,7 +177,7 @@ public enum AppLaunch {
     /// (`ScreenshotUITests` + fastlane snapshot). Each `screenshot*` flag seats a full
     /// tank / gallery / stats state in the App-Group slices so the captured screen needs no
     /// manual setup — mirroring a real experienced-user state (tank #3+ → 60k / 30 budgets, a
-    /// 32-creature roster, 340 active days). Runs only under `uiTestRun`, after the clean-slate
+    /// 44-creature roster, 470 active days). Runs only under `uiTestRun`, after the clean-slate
     /// reset, so a normal dev launch is untouched.
     private static func seedScreenshotStateIfRequested() {
         let now = Date()
@@ -318,12 +318,13 @@ public enum AppLaunch {
             setSound(true)
         }
 
-        // 05_Gallery — lifetime-stats header atop the FULL 32-species roster. The header's four
-        // numbers are chosen to agree with each other rather than picked independently: the seed's
-        // 32 records sum to 319 days-to-complete, 3,373,000 steps and 938 water logs, so the
-        // baseline is 340 days active (319 plus slack for gaps) and the hydration log is seeded
-        // with exactly those 938 logs. Steps needs no seeding here — the header sums it off the
-        // records. At ~10 days a tank that is precisely the §3.7.1 steady-state pace, so "32
+        // 05_Gallery — the collection header atop the FULL 32-species grid. The header's numbers
+        // are chosen to agree with each other rather than picked independently: the seed's
+        // 44 records sum to 446 days-to-complete, 4,606,900 steps and 1,298 water logs, so the
+        // baseline is 470 days active (446 plus slack for gaps) and the hydration log is seeded
+        // with exactly those 1,298 logs. Steps needs no seeding here — the header sums it off the
+        // records. Note the two counts differ on purpose: 32 species collected, 44 creatures
+        // raised, because six species are in there more than once. At ~10 days a tank that is precisely the §3.7.1 steady-state pace, so "32
         // creatures raised in 340 days" is a claim the app's own ramp supports. Seeded explicitly
         // rather than left to `seedGalleryIfEmpty` (which runs after this and skips a non-empty
         // slice), for a reason that has changed since this branch was written: it used to filter
@@ -333,8 +334,8 @@ public enum AppLaunch {
         if UITestLaunchArgument.screenshotGallery.isEnabled {
             Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords)
                 .withLock { $0 = screenshotRoster() }
-            setDays(daysActive(340))
-            setLogs(logs(938, since: cal.date(byAdding: .day, value: -340, to: now) ?? now))
+            setDays(daysActive(470))
+            setLogs(logs(1_298, since: cal.date(byAdding: .day, value: -470, to: now) ?? now))
         }
 
         // 06_Stats — a trailing-12-month water history + an active tank so the days pill opens the
@@ -382,8 +383,17 @@ public enum AppLaunch {
     /// own dates, so the dev roster, the snapshot fixtures and the video beats are all untouched.
     private static func screenshotRoster() -> [GalleryRecord] {
         // Ranked on the terminal-stage sprite each cell renders — saturation, contrast against the
-        // theme tint, and how recognisable the animal is at ~80pt. Roughly the first dozen are
-        // visible on an iPad and the first six on an iPhone; the tail order is immaterial.
+        // theme tint, and how recognisable the animal is at ~80pt.
+        //
+        // **This no longer decides which cells the gallery frame shows.** The grid became a
+        // species collection, and it renders in catalog order (Freshwater, then Tropical Reef, …)
+        // rather than newest-matured first, so what leads the frame is now goldfish / betta /
+        // guppy whatever this says. What the order still drives is the record list itself: the
+        // roster share card draws it in this order, and the re-stamped dates below follow it, so
+        // the striking creatures carry the most recent dates on a species roster's rows.
+        //
+        // Left in place rather than deleted because both of those still matter; keep the ranking
+        // honest, just don't reach for it to choose what the grid leads with.
         let leadOrder = [
             "clownfish", "betta", "koi", "poison-frog", "jellyfish", "blue-tang",
             "mantis-shrimp", "octopus", "piranha", "giant-squid", "genji-firefly", "seahorse",
@@ -393,11 +403,13 @@ public enum AppLaunch {
         for (index, speciesID) in leadOrder.enumerated() { rank[speciesID] = index }
         let ordered = MockGalleryRepository.seed.enumerated().sorted { a, b in
             // Unranked species fall behind every ranked one, keeping their seed order among
-            // themselves. Folding the original index into the unranked key makes this a strict
-            // total order, so the result is deterministic without relying on `sorted(by:)` being
-            // stable — it isn't guaranteed to be.
-            let ra = rank[a.element.species.id] ?? (leadOrder.count + a.offset)
-            let rb = rank[b.element.species.id] ?? (leadOrder.count + b.offset)
+            // themselves. The seed index is the second key rather than being folded into the
+            // first, which makes this a strict total order, so the result is deterministic
+            // without relying on `sorted(by:)` being stable — it isn't guaranteed to be. The
+            // second key also has to carry ties among *ranked* records now that goldfish
+            // appears five times; the old arithmetic only broke ties for unranked ones.
+            let ra = (rank[a.element.species.id] ?? leadOrder.count, a.offset)
+            let rb = (rank[b.element.species.id] ?? leadOrder.count, b.offset)
             return ra < rb
         }.map { $0.element }   // not `map(\.element)`: Swift has no key paths into tuples
 
@@ -622,7 +634,7 @@ public enum AppLaunch {
     }
 
     /// Dev only: the gallery slice is in-memory in DEBUG (resets each launch),
-    /// so seed it with the 21-creature roster at launch so the gallery always
+    /// so seed it with the 44-creature roster at launch so the gallery always
     /// opens onto a full set of sprites. Writing the value (rather than baking
     /// the seed into the key's `default`) keeps every binding consistent — the
     /// gallery repo and Tank's archive view read the same written slice, so
@@ -636,6 +648,7 @@ public enum AppLaunch {
         guard gallery.wrappedValue.isEmpty else { return }
         gallery.withLock { $0 = MockGalleryRepository.seed }
     }
+
 
     /// Manual App Store widget-screenshot capture (08_Widget). The home-screen widget renders a
     /// static snapshot from the App Group file `widget-snapshot.json`, which the app writes from

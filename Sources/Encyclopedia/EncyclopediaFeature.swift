@@ -467,11 +467,16 @@ struct ConservationBadge: View {
 
 // MARK: - Species detail
 
-/// The species detail screen — **pushed** onto the navigation stack that hosts
+/// The species detail screen - **pushed** onto the navigation stack that hosts
 /// the Encyclopedia (Gallery's stack today) rather than presented as a sheet.
-/// It's a pure display surface with no editable state, effects, or delegate, so
-/// the reducer is a thin wrapper around the tapped `Species` for the parent's
-/// `Path` element. The parent stack owns presentation and dismissal.
+///
+/// Mostly a display surface. The one thing it *does* is offer to make this
+/// species the companion of the user's next tank: it cannot start the tank -
+/// that flow lives on another tab - so it announces the intent and lets the
+/// stack above it route.
+///
+/// Reached from two places with one shape: the Encyclopedia catalog, and a
+/// not-yet-raised cell in the Gallery's species grid.
 @Reducer
 public struct SpeciesDetailFeature {
 
@@ -479,19 +484,101 @@ public struct SpeciesDetailFeature {
 
     @ObservableState
     public struct State: Hashable {
+
         public let species: Species
+
+        /// The active tank and the archived roster, read **live** rather than
+        /// snapshotted by the parent at push time.
+        ///
+        /// A tank can complete while this screen is on screen and the Tank tab
+        /// is not - a HealthKit background step delivery filling the steps bar,
+        /// a water log from the wrist - and a tank can be seated by a CloudKit
+        /// restore. A flag captured at push would therefore leave the CTA
+        /// stale in both directions (dead after the tank finished, or live into
+        /// a jump the Tank side then refuses) until the user popped and
+        /// re-pushed. Reading the slices also means the two push sites need no
+        /// coordination: `init(species:)` stays a one-argument call.
+        @Shared(.currentTank) var currentTank: Tank?
+        @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
+
         public init(species: Species) {
             self.species = species
         }
+
+        /// How many creatures of this species the user has raised. Drives the
+        /// status strip, which is what tells a Gallery visitor that this cell
+        /// is one of the empty ones.
+        var raisedCount: Int {
+            galleryRecords.filter { $0.species.id == species.id }.count
+        }
+
+        /// Pixfin forbids mid-tank abandonment, so the CTA is live only between
+        /// tanks. Same predicate the Tank tab's own flow guards on.
+        var canRaiseNext: Bool { Tank.allowsNewTank(currentTank: currentTank) }
+
+        // `@Shared` isn't `Hashable`, so `Hashable` can't be synthesized through
+        // the wrapper. Hash the wrapped values - which is what the synthesized
+        // `==` already compares. (A pushed element's hash can therefore change
+        // while it sits in `StackState`; navigation is keyed on
+        // `StackElementID`, not the hash, so that is inert - and
+        // `ThemePickerFeature.State` has had the same property since it shipped.)
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(species)
+            hasher.combine(currentTank)
+            hasher.combine(galleryRecords)
+        }
     }
 
-    /// No actions: the screen only displays. System back (drawn by the parent
-    /// `NavigationStack`) pops it — no close button, no `dismissed` delegate
-    /// (per the pushed-screen convention).
-    public enum Action: Sendable {}
+    /// System back (drawn by the parent `NavigationStack`) pops the screen, so
+    /// there is no close action and no `dismissed` delegate, per the
+    /// pushed-screen convention.
+    public enum Action: Sendable {
+        case raiseNextTapped
+        case delegate(Delegate)
+    }
+
+    @CasePathable
+    public enum Delegate: Equatable, Sendable {
+        /// The user asked to make this species the companion of their next
+        /// tank. Named in this screen's own vocabulary - it knows nothing about
+        /// tabs or navigation stacks; whoever hosts it decides where that goes.
+        case raiseNextRequested(Species)
+    }
 
     public var body: some ReducerOf<Self> {
-        EmptyReducer()
+        Reduce { state, action in
+            switch action {
+
+            case .raiseNextTapped:
+                // The CTA is replaced while a tank is in flight, but the tank
+                // can be seated between render and tap (a wrist log finishing
+                // the previous one, a CloudKit restore landing), so the rule is
+                // enforced here and not only in the view.
+                guard state.canRaiseNext else { return .none }
+                return .send(.delegate(.raiseNextRequested(state.species)))
+
+            case .delegate:
+                return .none
+            }
+        }
+        .analytics { state, action in
+            switch action {
+            case .raiseNextTapped:
+                guard state.canRaiseNext else { return [] }
+                // The browse-to-create conversion. Without it there is no way
+                // to tell whether surfacing un-raised species made anyone
+                // actually raise one.
+                return [.track(.init(
+                    id: .encyclopediaRaiseNextTapped,
+                    properties: [
+                        .speciesId: .string(state.species.id),
+                        .theme:     .string(state.species.theme.analyticsName),
+                    ]
+                ))]
+            default:
+                return []
+            }
+        }
     }
 }
 
@@ -512,14 +599,104 @@ public struct SpeciesDetailView: View {
         // scroll container's width so the hero photo's edge-to-edge negative
         // inset can't widen the scrollable region and let the screen drift
         // sideways. Mirrors CreatureDetailView.
+        //
+        // The status strip and the CTA sit *outside* `SpeciesDetailContent` on
+        // purpose. That view is reused verbatim by the gallery entry and the
+        // creature detail, and it is snapshotted directly across every species
+        // and language - so putting anything collection-flavoured inside it
+        // would leak this screen's framing into two others and re-record a
+        // large baseline set for nothing.
         ScrollView(.vertical) {
-            SpeciesDetailContent(species: store.species)
-                .containerRelativeFrame(.horizontal)
+            VStack(spacing: 0) {
+                SpeciesCollectionStrip(raisedCount: store.raisedCount, species: store.species)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
+
+                SpeciesDetailContent(species: store.species)
+
+                RaiseNextCallout(
+                    canRaise: store.canRaiseNext,
+                    onTap: { store.send(.raiseNextTapped) }
+                )
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
+            }
+            .containerRelativeFrame(.horizontal)
         }
         .background(.background)
         .accessibilityIdentifier(AccessibilityID.Encyclopedia.speciesDetail)
         .navigationTitle(speciesText("Encyclopedia.Species.\(store.species.id).Name"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Where this species sits in the user's collection: raised N times, or not
+/// yet - in which case it says how many growth stages are waiting, which is the
+/// concrete thing an un-raised species has to offer.
+///
+/// Store-less so both states snapshot without seeding a roster.
+struct SpeciesCollectionStrip: View {
+
+    let raisedCount: Int
+    let species: Species
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: raisedCount > 0 ? "checkmark.seal.fill" : "sparkles")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(raisedCount > 0 ? Color.accentColor : Color.secondary)
+                .accessibilityHidden(true)
+
+            if raisedCount > 0 {
+                Text("Encyclopedia.Detail.Collection.Raised \(raisedCount)", bundle: .module)
+            } else {
+                Text("Encyclopedia.Detail.Collection.NotRaised \(species.stageCount)", bundle: .module)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The "raise this one next" CTA and its calm stand-in.
+///
+/// When a tank is already running the button is **replaced**, not disabled: a
+/// greyed-out control reads as a bug the user caused, where a sentence explains
+/// the rule - the tank you have is the tank you finish.
+///
+/// Store-less (a `Bool` and a closure) so both states are directly
+/// snapshottable without seating a tank into the shared slice.
+struct RaiseNextCallout: View {
+
+    let canRaise: Bool
+    let onTap: () -> Void
+
+    var body: some View {
+        Group {
+            if canRaise {
+                Button(action: onTap) {
+                    Text("Encyclopedia.Detail.RaiseNext.CTA", bundle: .module)
+                        .frame(maxWidth: .infinity)
+                }
+                // The prominent style, not the clear over-water one: this
+                // screen is on a plain `.background`, and `glassButtonStyle`
+                // draws a white label meant to sit over the water scene.
+                .glassProminentButtonStyle()
+                .accessibilityIdentifier(AccessibilityID.Encyclopedia.raiseNext)
+            } else {
+                Text("Encyclopedia.Detail.RaiseNext.Blocked", bundle: .module)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier(AccessibilityID.Encyclopedia.raiseNextBlocked)
+            }
+        }
     }
 }
 

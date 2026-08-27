@@ -17,55 +17,12 @@ struct GalleryListNavigationStackFeatureTests {
 
     private static let record = MockGalleryRepository.seedRecord(speciesID: "jellyfish") // Bubbles
 
-    private static let goldfish = Species(
-        id: "goldfish",
-        theme: .freshwater,
-        scientificName: "Carassius auratus",
-        conservationStatus: .leastConcern,
-        growthStages: [],
-        symbolPlaceholder: "fish.fill"
-    )
+    private static let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
+    private static let octopus = BundledSpeciesRepository().species(id: "octopus")!
 
-    @Test("gallery .openEntry → path appends entryDetails(record)")
-    func openEntryAppendsEntryDetails() async {
-        let store = TestStore(initialState: GalleryListNavigationStackFeature.State()) {
-            GalleryListNavigationStackFeature()
-        } withDependencies: {
-            $0.galleryRepository = UnimplementedGalleryRepository()
-            $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.speciesRepository = UnimplementedSpeciesRepository()
-            $0.analyticsService = InertAnalyticsService()
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.gallery(.delegate(.openEntry(Self.record)))) {
-            $0.path.append(.entryDetails(GalleryEntryFeature.State(record: Self.record)))
-        }
-    }
-
-    @Test("gallery .openEncyclopedia → path appends encyclopedia")
-    func openEncyclopediaAppendsToPath() async {
-        let store = TestStore(initialState: GalleryListNavigationStackFeature.State()) {
-            GalleryListNavigationStackFeature()
-        } withDependencies: {
-            $0.galleryRepository = UnimplementedGalleryRepository()
-            $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.speciesRepository = UnimplementedSpeciesRepository()
-            $0.analyticsService = InertAnalyticsService()
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.gallery(.delegate(.openEncyclopedia))) {
-            $0.path.append(.encyclopedia(EncyclopediaFeature.State()))
-        }
-    }
-
-    @Test("path encyclopedia .subscribePromptTapped → presents paywall over the stack (encyclopedia stays)")
-    func encyclopediaSubscribePromptPresentsPaywall() async {
-        var initial = GalleryListNavigationStackFeature.State()
-        initial.path.append(.encyclopedia(EncyclopediaFeature.State()))
+    private static func makeStore(
+        _ initial: GalleryListNavigationStackFeature.State = .init()
+    ) -> TestStoreOf<GalleryListNavigationStackFeature> {
         let store = TestStore(initialState: initial) {
             GalleryListNavigationStackFeature()
         } withDependencies: {
@@ -73,9 +30,145 @@ struct GalleryListNavigationStackFeatureTests {
             $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.speciesRepository = UnimplementedSpeciesRepository()
+            $0.journeyRepository = UnimplementedJourneyRepository()
             $0.analyticsService = InertAnalyticsService()
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
+        return store
+    }
+
+    /// One archived creature of `species`, dated by `index` so a roster has a
+    /// deterministic order.
+    private static func record(species: Species, index: Int) -> GalleryRecord {
+        GalleryRecord(
+            id: UUID(uuidString: "CCCC0000-0000-0000-0000-\(String(format: "%012d", index))")!,
+            tankID: UUID(),
+            tankOrdinal: index + 1,
+            creatureName: "Creature \(index)",
+            species: species,
+            theme: species.theme,
+            startedAt: Date(timeIntervalSince1970: 0),
+            completedAt: Date(timeIntervalSince1970: TimeInterval(index + 1) * 86_400),
+            daysToComplete: 5,
+            totalSteps: 40_000,
+            totalWaterLogs: 15,
+            seed: 0
+        )
+    }
+
+    // MARK: - Grid taps
+
+    @Test("gallery .openEntry → path appends entryDetails(record)")
+    func openEntryAppendsEntryDetails() async {
+        let store = Self.makeStore()
+
+        await store.send(.gallery(.delegate(.openEntry(Self.record)))) {
+            $0.path.append(.entryDetails(GalleryEntryFeature.State(record: Self.record)))
+        }
+    }
+
+    @Test("gallery .openSpeciesRoster → pushes that species' records plus the cap the root resolved")
+    func openSpeciesRosterAppendsRoster() async {
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.gallery.catalog = BundledSpeciesRepository().allSpecies()
+        // Four goldfish on the free tier: the oldest is past the 3-creature cap.
+        let records = (0..<4).map { Self.record(species: Self.goldfish, index: $0) }
+        initial.gallery.records = records
+        initial.gallery.$entitlement.withLock { $0 = .notSubscribed }
+
+        let store = Self.makeStore(initial)
+        let lockedIDs = store.state.gallery.lockedRecordIDs
+        #expect(lockedIDs.count == 1)
+
+        await store.send(.gallery(.delegate(.openSpeciesRoster(Self.goldfish)))) {
+            $0.path.append(.speciesRoster(SpeciesRosterFeature.State(
+                species: Self.goldfish,
+                records: records.sorted { $0.completedAt > $1.completedAt },
+                // The root owns the whole roster's ordering, so it is the only
+                // place the cap can be resolved; the roster renders the answer.
+                lockedRecordIDs: lockedIDs
+            )))
+        }
+    }
+
+    @Test("gallery .openSpeciesPreview → pushes the species detail")
+    func openSpeciesPreviewPushesDetail() async {
+        let store = Self.makeStore()
+
+        await store.send(.gallery(.delegate(.openSpeciesPreview(Self.goldfish)))) {
+            $0.path.append(.speciesDetail(SpeciesDetailFeature.State(species: Self.goldfish)))
+        }
+    }
+
+    @Test("gallery .openEncyclopedia → path appends encyclopedia")
+    func openEncyclopediaAppendsToPath() async {
+        let store = Self.makeStore()
+
+        await store.send(.gallery(.delegate(.openEncyclopedia))) {
+            $0.path.append(.encyclopedia(EncyclopediaFeature.State()))
+        }
+    }
+
+    // MARK: - Paywall entry points
+
+    @Test("gallery .requestPaywall carries its own entry point: the free cap")
+    func requestPaywallFreeCap() async {
+        let store = Self.makeStore()
+
+        await store.send(.gallery(.delegate(.requestPaywall(.galleryFreeCap)))) {
+            $0.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
+        }
+    }
+
+    @Test("gallery .requestPaywall carries its own entry point: a locked biome")
+    func requestPaywallLockedBiome() async {
+        let store = Self.makeStore()
+
+        // The stack must not assume one reason - the Gallery opens the paywall
+        // for two, and conflating them would hide which of them converts.
+        await store.send(.gallery(.delegate(.requestPaywall(.galleryLockedBiome)))) {
+            $0.paywall = PaywallFeature.State(entryPoint: .galleryLockedBiome)
+        }
+    }
+
+    // MARK: - Pushed screens
+
+    @Test("roster .openEntry → pushes the creature's entry on top of the roster")
+    func rosterOpenEntryPushesEntry() async {
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.speciesRoster(SpeciesRosterFeature.State(
+            species: Self.goldfish,
+            records: [Self.record]
+        )))
+        let store = Self.makeStore(initial)
+
+        let id = store.state.path.ids[0]
+        await store.send(.path(.element(id: id, action: .speciesRoster(.delegate(.openEntry(Self.record)))))) {
+            $0.path.append(.entryDetails(GalleryEntryFeature.State(record: Self.record)))
+        }
+    }
+
+    @Test("roster .requestPaywall → presents the sheet over the roster, which stays on the stack")
+    func rosterRequestPaywallPresentsSheet() async {
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.speciesRoster(SpeciesRosterFeature.State(
+            species: Self.goldfish,
+            records: [Self.record]
+        )))
+        let store = Self.makeStore(initial)
+
+        let id = store.state.path.ids[0]
+        await store.send(.path(.element(id: id, action: .speciesRoster(.delegate(.requestPaywall(.galleryFreeCap)))))) {
+            $0.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
+        }
+        #expect(store.state.path.count == 1)
+    }
+
+    @Test("path encyclopedia .subscribePromptTapped → presents paywall over the stack (encyclopedia stays)")
+    func encyclopediaSubscribePromptPresentsPaywall() async {
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.encyclopedia(EncyclopediaFeature.State()))
+        let store = Self.makeStore(initial)
 
         let id = store.state.path.ids[0]
         await store.send(.path(.element(id: id, action: .encyclopedia(.delegate(.subscribePromptTapped(.tropicalReef)))))) {
@@ -87,16 +180,7 @@ struct GalleryListNavigationStackFeatureTests {
     func encyclopediaSpeciesSelectedPushesDetail() async {
         var initial = GalleryListNavigationStackFeature.State()
         initial.path.append(.encyclopedia(EncyclopediaFeature.State()))
-        let store = TestStore(initialState: initial) {
-            GalleryListNavigationStackFeature()
-        } withDependencies: {
-            $0.galleryRepository = UnimplementedGalleryRepository()
-            $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.speciesRepository = UnimplementedSpeciesRepository()
-            $0.analyticsService = InertAnalyticsService()
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
+        let store = Self.makeStore(initial)
 
         let id = store.state.path.ids[0]
         await store.send(.path(.element(id: id, action: .encyclopedia(.delegate(.speciesSelected(Self.goldfish)))))) {
@@ -104,38 +188,36 @@ struct GalleryListNavigationStackFeatureTests {
         }
     }
 
-    @Test("gallery .requestPaywall → presents paywall sheet")
-    func requestPaywallPresentsSheet() async {
-        let store = TestStore(initialState: GalleryListNavigationStackFeature.State()) {
-            GalleryListNavigationStackFeature()
-        } withDependencies: {
-            $0.galleryRepository = UnimplementedGalleryRepository()
-            $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.speciesRepository = UnimplementedSpeciesRepository()
-            $0.analyticsService = InertAnalyticsService()
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
+    // MARK: - Raise-next hand-off
 
-        await store.send(.gallery(.delegate(.requestPaywall))) {
-            $0.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
+    @Test("speciesDetail .raiseNextRequested → pops only the detail and delegates upward")
+    func raiseNextPopsDetailAndDelegates() async {
+        var initial = GalleryListNavigationStackFeature.State()
+        // Pushed from the encyclopedia catalog, which must survive the tab jump.
+        initial.path.append(.encyclopedia(EncyclopediaFeature.State()))
+        initial.path.append(.speciesDetail(SpeciesDetailFeature.State(species: Self.octopus)))
+        let store = Self.makeStore(initial)
+
+        let detailID = store.state.path.ids[1]
+        await store.send(
+            .path(.element(id: detailID, action: .speciesDetail(.delegate(.raiseNextRequested(Self.octopus)))))
+        ) {
+            $0.path.pop(from: detailID)
         }
+        await store.receive(\.delegate.raiseSpeciesRequested, Self.octopus)
+
+        // The browse position below the detail is deliberately left intact -
+        // only the screen the action made stale is dismissed.
+        #expect(store.state.path.count == 1)
     }
+
+    // MARK: - Paywall lifecycle
 
     @Test("paywall delegate(.subscribed(.lifetime)) → dismisses sheet (entitlement arrives via the shared slice)")
     func paywallSubscribedDismissesSheet() async {
         var initial = GalleryListNavigationStackFeature.State()
         initial.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
-        let store = TestStore(initialState: initial) {
-            GalleryListNavigationStackFeature()
-        } withDependencies: {
-            $0.galleryRepository = UnimplementedGalleryRepository()
-            $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.speciesRepository = UnimplementedSpeciesRepository()
-            $0.analyticsService = InertAnalyticsService()
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
+        let store = Self.makeStore(initial)
 
         await store.send(.paywall(.presented(.delegate(.subscribed(.lifetime))))) {
             $0.paywall = nil
@@ -146,16 +228,7 @@ struct GalleryListNavigationStackFeatureTests {
     func paywallDismissedClearsSheet() async {
         var initial = GalleryListNavigationStackFeature.State()
         initial.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
-        let store = TestStore(initialState: initial) {
-            GalleryListNavigationStackFeature()
-        } withDependencies: {
-            $0.galleryRepository = UnimplementedGalleryRepository()
-            $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.speciesRepository = UnimplementedSpeciesRepository()
-            $0.analyticsService = InertAnalyticsService()
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
+        let store = Self.makeStore(initial)
 
         await store.send(.paywall(.presented(.delegate(.dismissed)))) {
             $0.paywall = nil

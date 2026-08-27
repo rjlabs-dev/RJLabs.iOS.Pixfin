@@ -1,0 +1,186 @@
+import Analytics
+import AppDependencies
+import AppTesting
+import ComposableArchitecture
+import Foundation
+import Models
+import Testing
+
+@testable import Encyclopedia
+
+/// Covers the species detail's one action: offering to make this species the
+/// companion of the user's next tank.
+///
+/// The screen reads the active tank live rather than taking a flag at push
+/// time, so these tests seed `@Shared(.currentTank)` directly - which is also
+/// the only way to prove the mid-tank guard is a rule rather than a style.
+@MainActor
+struct SpeciesDetailFeatureTests {
+
+    init() { uncheckedUseMainSerialExecutor = true }
+
+    private static let goldfish = Species(
+        id: "goldfish",
+        theme: .freshwater,
+        scientificName: "Carassius auratus",
+        conservationStatus: .leastConcern,
+        growthStages: [
+            GrowthStage(id: "hatchling", nameKey: "GrowthStage.Hatchling"),
+            GrowthStage(id: "mature", nameKey: "GrowthStage.Mature"),
+        ],
+        symbolPlaceholder: "fish.fill"
+    )
+
+    private static func tank(completedAt: Date?) -> Tank {
+        Tank(
+            startedAt: Date(timeIntervalSince1970: 0),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: goldfish,
+            companionName: "Goldie",
+            completedAt: completedAt
+        )
+    }
+
+    private static func record(index: Int) -> GalleryRecord {
+        GalleryRecord(
+            tankID: UUID(),
+            tankOrdinal: index + 1,
+            creatureName: "Creature \(index)",
+            species: goldfish,
+            theme: .freshwater,
+            startedAt: Date(timeIntervalSince1970: 0),
+            completedAt: Date(timeIntervalSince1970: TimeInterval(index + 1) * 86_400),
+            daysToComplete: 5,
+            totalSteps: 40_000,
+            totalWaterLogs: 15,
+            seed: 0
+        )
+    }
+
+    private static func makeStore(
+        currentTank: Tank?,
+        records: [GalleryRecord] = [],
+        recorder: RecordingAnalyticsProvider? = nil
+    ) -> TestStoreOf<SpeciesDetailFeature> {
+        let initial = SpeciesDetailFeature.State(species: goldfish)
+        initial.$currentTank.withLock { $0 = currentTank }
+        initial.$galleryRecords.withLock { $0 = records }
+        return TestStore(initialState: initial) {
+            SpeciesDetailFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: recorder.map { [$0] } ?? [])
+        }
+    }
+
+    // MARK: - The CTA
+
+    @Test("raiseNextTapped with no tank at all delegates the species upward and tracks it")
+    func raiseNextWithNoTank() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: nil, recorder: recorder)
+
+        await store.send(.raiseNextTapped)
+        await store.receive(\.delegate.raiseNextRequested, Self.goldfish)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .encyclopediaRaiseNextTapped,
+                properties: [
+                    .speciesId: .string("goldfish"),
+                    .theme:     .string("freshwater"),
+                ]
+            )),
+        ])
+    }
+
+    @Test("raiseNextTapped with a completed tank awaiting its replacement still delegates")
+    func raiseNextWithCompletedTank() async {
+        let store = Self.makeStore(
+            currentTank: Self.tank(completedAt: Date(timeIntervalSince1970: 86_400))
+        )
+
+        await store.send(.raiseNextTapped)
+        await store.receive(\.delegate.raiseNextRequested, Self.goldfish)
+    }
+
+    @Test("raiseNextTapped with a tank in flight is a silent no-op, and reports nothing")
+    func raiseNextWithActiveTankIsNoOp() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: Self.tank(completedAt: nil), recorder: recorder)
+
+        // Mid-tank abandonment is forbidden. The view replaces the CTA in this
+        // state, but a tank can be seated between render and tap, so the
+        // reducer enforces the rule too - and a tap that did nothing must not
+        // be counted as a conversion.
+        await store.send(.raiseNextTapped)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    // MARK: - Derived state
+
+    @Test("canRaiseNext across the three tank states")
+    func canRaiseNextTruthTable() {
+        // One state, mutated in place: every `SpeciesDetailFeature.State` reads
+        // the *same* shared slice, so three separately-seeded states would all
+        // see the last write and the test would only pass by statement order.
+        let state = SpeciesDetailFeature.State(species: Self.goldfish)
+
+        state.$currentTank.withLock { $0 = nil }
+        #expect(state.canRaiseNext)
+
+        state.$currentTank.withLock { $0 = Self.tank(completedAt: nil) }
+        #expect(state.canRaiseNext == false)
+
+        state.$currentTank.withLock { $0 = Self.tank(completedAt: Date(timeIntervalSince1970: 1)) }
+        #expect(state.canRaiseNext)
+    }
+
+    @Test("raisedCount counts only this species, so the status strip can't borrow another's total")
+    func raisedCountFiltersBySpecies() {
+        let otherSpecies = Species(
+            id: "betta",
+            theme: .freshwater,
+            scientificName: "Betta splendens",
+            conservationStatus: .vulnerable,
+            growthStages: [],
+            symbolPlaceholder: "fish.fill"
+        )
+        var mixed = (0..<2).map { Self.record(index: $0) }
+        mixed.append(GalleryRecord(
+            tankID: UUID(),
+            tankOrdinal: 9,
+            creatureName: "Finn",
+            species: otherSpecies,
+            theme: .freshwater,
+            startedAt: Date(timeIntervalSince1970: 0),
+            completedAt: Date(timeIntervalSince1970: 86_400),
+            daysToComplete: 5,
+            totalSteps: 1,
+            totalWaterLogs: 1,
+            seed: 0
+        ))
+
+        let state = SpeciesDetailFeature.State(species: Self.goldfish)
+        state.$galleryRecords.withLock { $0 = mixed }
+        #expect(state.raisedCount == 2)
+    }
+
+    @Test("the shared slices reach the hash, which `@Shared` blocks synthesis of")
+    func hashCombinesSharedSlices() {
+        let state = SpeciesDetailFeature.State(species: Self.goldfish)
+        state.$currentTank.withLock { $0 = nil }
+        state.$galleryRecords.withLock { $0 = [] }
+        let betweenTanks = state.hashValue
+
+        state.$currentTank.withLock { $0 = Self.tank(completedAt: nil) }
+        #expect(state.hashValue != betweenTanks)
+
+        state.$currentTank.withLock { $0 = nil }
+        state.$galleryRecords.withLock { $0 = [Self.record(index: 0)] }
+        #expect(state.hashValue != betweenTanks)
+    }
+}

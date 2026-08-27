@@ -60,6 +60,8 @@ struct TankNavigationStackFeatureTests {
         await store.send(.tank(.delegate(.openNewTankFlow))) {
             $0.path.append(.themePicker(ThemePickerFeature.State(selectedTheme: .freshwater)))
         }
+        // Opened from Tank's own CTA, so nothing is carried in from elsewhere.
+        #expect(store.state.pendingPreferredSpecies == nil)
 
         await store.finish()
     }
@@ -234,6 +236,213 @@ struct TankNavigationStackFeatureTests {
         // TankFeatureTests. Here we only lock the path-collapse contract.
         #expect(store.state.path.isEmpty)
 
+        await store.finish()
+    }
+
+    // MARK: - Cross-tab seeding ("raise this one next")
+
+    private static let octopus = BundledSpeciesRepository().species(id: "octopus")!
+
+    private static func activeTank() -> Tank {
+        Tank(
+            startedAt: Date(timeIntervalSinceReferenceDate: 0),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: goldfish,
+            companionName: "Goldie"
+        )
+    }
+
+    @Test("openNewTankFlow(preferredSpecies:) opens on that species' theme and remembers it")
+    func openNewTankFlowSeedsPreferredSpecies() {
+        var state = TankNavigationStackFeature.State()
+        state.tank.$entitlement.withLock { $0 = .lifetime }
+
+        state.openNewTankFlow(preferredSpecies: Self.octopus)
+
+        #expect(state.pendingPreferredSpecies == Self.octopus)
+        #expect(state.path.count == 1)
+        #expect(state.path[id: state.path.ids[0], case: \.themePicker]?.selectedTheme == .tropicalReef)
+    }
+
+    @Test("openNewTankFlow restarts the flow rather than stacking a second theme step on it")
+    func openNewTankFlowRestartsAnOpenFlow() {
+        var state = TankNavigationStackFeature.State()
+        state.tank.$entitlement.withLock { $0 = .lifetime }
+        // Mid-flow: the user walked to the species step and then jumped in from
+        // the Gallery.
+        state.openNewTankFlow()
+        state.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .freshwater)))
+
+        state.openNewTankFlow(preferredSpecies: Self.octopus)
+
+        // A second theme step pushed onto a live flow would corrupt the stack.
+        #expect(state.path.count == 1)
+        #expect(state.path[id: state.path.ids[0], case: \.themePicker]?.selectedTheme == .tropicalReef)
+    }
+
+    @Test("openNewTankFlow is a total no-op while a tank is in flight")
+    func openNewTankFlowRefusesOverALiveTank() {
+        var state = TankNavigationStackFeature.State()
+        state.tank.$currentTank.withLock { $0 = Self.activeTank() }
+
+        state.openNewTankFlow(preferredSpecies: Self.octopus)
+
+        // The naming step's confirm writes `currentTank` unconditionally, so a
+        // flow opened here would end by destroying the tank the user is on.
+        #expect(state.path.isEmpty)
+        #expect(state.pendingPreferredSpecies == nil)
+    }
+
+    @Test("openNewTankFlow allows a new flow once the current tank has completed")
+    func openNewTankFlowAllowedAfterCompletion() {
+        var state = TankNavigationStackFeature.State()
+        var completed = Self.activeTank()
+        completed.completedAt = Date(timeIntervalSinceReferenceDate: 86_400)
+        state.tank.$currentTank.withLock { $0 = completed }
+
+        state.openNewTankFlow()
+
+        #expect(state.path.count == 1)
+    }
+
+    @Test("a premium species preselected by a free user downgrades to the default free theme")
+    func openNewTankFlowDowngradesLockedSpecies() {
+        var state = TankNavigationStackFeature.State()
+        state.tank.$entitlement.withLock { $0 = .notSubscribed }
+
+        state.openNewTankFlow(preferredSpecies: Self.octopus)
+
+        // Otherwise the seed would hand a free user a lit Continue button into
+        // a theme the picker itself refuses - a dead end mid-flow.
+        #expect(state.pendingPreferredSpecies == nil)
+        #expect(state.path[id: state.path.ids[0], case: \.themePicker]?.selectedTheme == .freshwater)
+    }
+
+    @Test("confirming the flow clears the seed along with the path")
+    func confirmClearsSeed() async {
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
+        initial.openNewTankFlow(preferredSpecies: Self.octopus)
+        initial.path.append(.creatureNaming(CreatureNamingFeature.State(
+            theme: .tropicalReef,
+            journey: Self.tropicalReefSwim,
+            species: Self.octopus
+        )))
+        let store = Self.makeStore(initial)
+        let namingID = store.state.path.ids[1]
+
+        await store.send(.path(.element(
+            id: namingID,
+            action: .creatureNaming(.delegate(.confirmed(
+                theme: .tropicalReef,
+                journey: Self.tropicalReefSwim,
+                species: Self.octopus,
+                name: "Octavia"
+            )))
+        )))
+
+        // Otherwise a later "Start a new tank" from the completed scene would
+        // silently re-seed a stale species.
+        #expect(store.state.path.isEmpty)
+        #expect(store.state.pendingPreferredSpecies == nil)
+        await store.finish()
+    }
+
+    @Test("themeSelected keeps the seed when the committed theme matches it")
+    func themeSelectedKeepsMatchingSeed() async {
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
+        initial.openNewTankFlow(preferredSpecies: Self.octopus)
+        let store = Self.makeStore(initial)
+        let id = store.state.path.ids[0]
+
+        await store.send(.path(.element(
+            id: id,
+            action: .themePicker(.delegate(.themeSelected(.tropicalReef)))
+        )))
+
+        #expect(store.state.pendingPreferredSpecies == Self.octopus)
+        await store.finish()
+    }
+
+    @Test("themeSelected drops the seed when the user commits to a different theme")
+    func themeSelectedDropsMismatchedSeed() async {
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
+        initial.openNewTankFlow(preferredSpecies: Self.octopus)
+        let store = Self.makeStore(initial)
+        let id = store.state.path.ids[0]
+
+        // The species step lists `species(in: theme)`, so a species from another
+        // theme could never be among the rows it would preselect. Committing the
+        // theme is the only moment that mismatch is detectable.
+        await store.send(.path(.element(
+            id: id,
+            action: .themePicker(.delegate(.themeSelected(.freshwater)))
+        )))
+
+        #expect(store.state.pendingPreferredSpecies == nil)
+        await store.finish()
+    }
+
+    @Test("journeySelected hands the seed to the species step and keeps it for a re-entry")
+    func journeySelectedPassesSeedToSpeciesPicker() async {
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
+        initial.openNewTankFlow(preferredSpecies: Self.octopus)
+        initial.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .tropicalReef)))
+        let store = Self.makeStore(initial)
+        let journeyID = store.state.path.ids[1]
+
+        await store.send(.path(.element(
+            id: journeyID,
+            action: .journeyPicker(.delegate(.journeySelected(
+                theme: .tropicalReef,
+                journey: Self.tropicalReefSwim
+            )))
+        ))) {
+            $0.path.append(.speciesPicker(SpeciesPickerFeature.State(
+                theme: .tropicalReef,
+                journey: Self.tropicalReefSwim,
+                preselectedSpecies: Self.octopus
+            )))
+        }
+
+        // Not cleared on consumption: backing out to change the journey and
+        // coming forward again should land on the same preselection.
+        #expect(store.state.pendingPreferredSpecies == Self.octopus)
+        await store.finish()
+    }
+
+    @Test("popping the theme step drops the seed with the flow it seeded")
+    func popFromThemeStepClearsSeed() async {
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
+        initial.openNewTankFlow(preferredSpecies: Self.octopus)
+        let store = Self.makeStore(initial)
+        let id = store.state.path.ids[0]
+
+        await store.send(.path(.popFrom(id: id)))
+
+        #expect(store.state.path.isEmpty)
+        #expect(store.state.pendingPreferredSpecies == nil)
+        await store.finish()
+    }
+
+    @Test("popping a step above the theme step leaves the seed alone")
+    func popFromInnerStepKeepsSeed() async {
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
+        initial.openNewTankFlow(preferredSpecies: Self.octopus)
+        initial.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .tropicalReef)))
+        let store = Self.makeStore(initial)
+        let journeyID = store.state.path.ids[1]
+
+        await store.send(.path(.popFrom(id: journeyID)))
+
+        // Stepping back one screen is not abandoning the flow.
+        #expect(store.state.pendingPreferredSpecies == Self.octopus)
         await store.finish()
     }
 }
