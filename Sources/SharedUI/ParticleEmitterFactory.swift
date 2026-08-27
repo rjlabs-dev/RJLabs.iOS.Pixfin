@@ -1743,7 +1743,10 @@ public enum ParticleEmitterFactory {
         e.particleSpeedRange = 3
         e.emissionAngle = -.pi / 2
         e.emissionAngleRange = .pi / 3
-        e.particleLifetime = 11.0        // The longest-lived kind in the catalog.
+        // Joint-longest of the kinds a journey draws, with `.marineSnow`,
+        // `.duckweed` and `.salpChain`. Only `.driftingCreatures` outlives it,
+        // and that one belongs to no journey — it is the empty tank's.
+        e.particleLifetime = 11.0
         e.particleLifetimeRange = 4.0
         e.yAcceleration = -3             // Barely heavier than the water.
         e.xAcceleration = 2

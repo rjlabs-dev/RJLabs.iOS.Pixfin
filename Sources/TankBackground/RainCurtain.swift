@@ -58,6 +58,17 @@ final class RainCurtain {
     /// rain is falling fast or slowly.
     static let bubblesPerFall = 34
 
+    /// Steps per bubble when reconstructing a drop's column at build time, in
+    /// `preRollTrail`. One would do; two gives the placement headroom.
+    ///
+    /// The cost is real but bounded and rare: summed over the drops it is **420
+    /// `advanceSimulationTime` calls at the usual dozen columns, 840 at the
+    /// 24-column cap**, and a rebuild only happens when the layout settles at a
+    /// new size (`shouldRebuild`) rather than on every frame of a drag. In
+    /// simulated emitter-seconds it roughly doubles what the rebuild already
+    /// spent on the aeration field.
+    static let preRollStepsPerBubble = 2
+
     /// How much longer than the fall a bubble lives. **Greater than 1 on
     /// purpose**: the first bubble shed has to still be there when the drop
     /// reaches the bottom, or the column detaches from the surface — the exact
@@ -157,15 +168,51 @@ final class RainCurtain {
 
     private var drops: [SKNode] = []
     private var aeration: SKEmitterNode?
+    /// The scene size seen on the previous tick, for the resize debounce in
+    /// `shouldRebuild`.
+    private var lastSeenSize: CGSize = .zero
     /// The layout currently on screen. Readable so tests can assert what the
     /// shared ramps resolved to without re-deriving the arithmetic.
     private(set) var settings: Settings?
 
     /// Lays the curtain out, or does nothing if it already matches.
+    ///
+    /// A *resize* waits for the bounds to settle first — see `shouldRebuild`.
     func update(_ new: Settings, in scene: SKScene) {
+        defer { lastSeenSize = new.sceneSize }
         guard new != settings else { return }
+        guard Self.shouldRebuild(new, current: settings, lastSeen: lastSeenSize) else { return }
         settings = new
         rebuild(new, in: scene)
+    }
+
+    /// Whether this tick should lay the curtain out again — the resize debounce,
+    /// extracted so it can be tested without a live scene.
+    ///
+    /// A rebuild is expensive and *visually destructive*: it reallocates a node
+    /// and an emitter per drop, walks every drop's column back into existence,
+    /// and restarts the `SKAction`s that drive the fall — so doing it every frame
+    /// freezes the rain in place. `sceneSize` is part of `Settings` and the layer
+    /// re-syncs it from the view's bounds every tick, so a Split View drag or a
+    /// rotation animation would otherwise rebuild on every frame of the gesture.
+    ///
+    /// So a size change waits until the bounds have **settled**: equal to last
+    /// tick's. A drag never presents the same bounds on two consecutive frames,
+    /// which bounds the whole gesture to one rebuild, when the user lets go. The
+    /// same debounce `TankParticleDriver.shouldPreRoll` uses on the ambient field,
+    /// for the same reason.
+    ///
+    /// Everything else applies immediately: a change to the drop count or the
+    /// fall is the ramps responding to the tank, and holding that back would make
+    /// the rain lag the steps bar.
+    ///
+    /// The cost is that a widening drag leaves the new margins unrained until
+    /// release — a beat of latency, against frozen rain and a dropped frame on
+    /// every frame of the gesture.
+    static func shouldRebuild(_ new: Settings, current: Settings?, lastSeen: CGSize) -> Bool {
+        guard let current else { return true }
+        if new.sceneSize == current.sceneSize { return true }
+        return new.sceneSize == lastSeen
     }
 
     /// Drops every node. Called when the journey stops being a falling band, so
@@ -176,6 +223,7 @@ final class RainCurtain {
         aeration?.removeFromParent()
         aeration = nil
         settings = nil
+        lastSeenSize = .zero
     }
 
     private func rebuild(_ s: Settings, in scene: SKScene) {
@@ -238,6 +286,11 @@ final class RainCurtain {
                 // appearing out of nothing.
                 trail?.particleBirthRate = baseRate * alpha
             }
+            // The node has to be in the scene BEFORE the pre-roll below: the
+            // trail's `targetNode` hands each bubble to scene space at birth, and
+            // that conversion needs a real parent chain to convert through.
+            scene.addChild(node)
+            preRollTrail(node: node, trail: trail, to: phase, step: step, duration: s.duration)
             step(node, phase)
 
             // The first cycle is a *partial* one so the drops start staggered
@@ -262,9 +315,75 @@ final class RainCurtain {
                 first, respawn, .repeatForever(.sequence([cycle, respawn])),
             ]))
 
-            scene.addChild(node)
             drops.append(node)
         }
+    }
+
+    /// Gives a drop the bubble column it *would* have shed getting to where it
+    /// starts.
+    ///
+    /// The drops are staggered through the fall by phase, so on the first frame
+    /// the last of them is almost at the bottom — and its emitter was created a
+    /// moment ago, so it is empty. Without this the band opens as a dozen drops
+    /// hanging in clear water with no wake above them, which is the same
+    /// empty-emitter artifact the ambient field and the aeration both pre-roll
+    /// away, and it is the one thing this layer exists to depict.
+    ///
+    /// It cannot be a single `advanceSimulationTime(phase × duration)` the way
+    /// those two are. `targetNode` deposits a bubble at the emitter's position
+    /// *at the moment of birth*, so advancing in one call with the drop already
+    /// parked at its start would pile the whole column onto that one point — a
+    /// clump at the drop rather than a track behind it, which is precisely the
+    /// failure the node-per-drop design was built to avoid. So this walks the
+    /// drop through its partial fall instead, re-running the same `step` closure
+    /// the live action does and advancing the emitter between positions. The
+    /// column comes out bunched near the drop and sparser toward the surface for
+    /// free, because `descent` and `opacity` are doing the same work they do
+    /// live.
+    ///
+    /// No bubble expires during the walk: a wake bubble lives
+    /// `bubblePersistence` × the fall, which is longer than the whole fall, let
+    /// alone the part of it being reconstructed.
+    private func preRollTrail(
+        node: SKNode,
+        trail: SKEmitterNode,
+        to phase: CGFloat,
+        step: (SKNode, CGFloat) -> Void,
+        duration: TimeInterval
+    ) {
+        guard phase > 0, duration > 0 else { return }
+        // The ordering this depends on, made a precondition rather than a
+        // comment: the trail's `targetNode` converts each bubble into scene
+        // space through the node's parent chain, so an unparented drop sheds its
+        // whole column into nowhere and the walk is a silent no-op. Anything
+        // that moves `addChild` back below this trips here instead of shipping.
+        guard node.parent != nil else {
+            assertionFailure("a drop must be in the scene before its wake is walked")
+            return
+        }
+        let steps = Self.preRollSteps(phase: phase)
+        let dt = duration * Double(phase) / Double(steps)
+        for i in 0..<steps {
+            // Position and shed rate at the start of this slice; the bubbles born
+            // during it are deposited there. A left-hand sum, which is the same
+            // approximation the 60 Hz action makes, at a comparable resolution.
+            step(node, phase * CGFloat(i) / CGFloat(steps))
+            trail.advanceSimulationTime(dt)
+        }
+    }
+
+    /// How many slices to walk a drop's partial fall in.
+    ///
+    /// **One step per bubble is the floor.** Below that, two bubbles are born at
+    /// the same simulated position and the column beads into pairs instead of
+    /// tracking the drop — which is the same "dotted line" failure the entry
+    /// brake is capped to avoid, arriving from the other direction. So the count
+    /// scales with the bubbles the drop would actually have shed getting here,
+    /// not with the fall's duration.
+    static func preRollSteps(phase: CGFloat) -> Int {
+        let clamped = max(0, min(1, phase))
+        let bubbles = (CGFloat(bubblesPerFall) * clamped).rounded(.up)
+        return max(1, Int(bubbles) * preRollStepsPerBubble)
     }
 
     /// The **surface aeration**: the same bubble the drops shed, scattered
@@ -304,12 +423,18 @@ final class RainCurtain {
         // renderer solves the count; this only has to not contradict it.
         field.particleBirthRate = CGFloat(s.aerationCount) / CGFloat(Self.aerationLifetime)
         scene.addChild(field)
-        // Run it forward a full lifetime before the first frame. An emitter
-        // starts empty and fills over one lifetime, which here would read as the
-        // storm switching on six seconds after you opened the tank. The drops
-        // don't need this — they stagger themselves by phase — so this is the
-        // one place in the layer that has to be pre-rolled.
-        field.advanceSimulationTime(Self.aerationLifetime)
+        // Run it forward before the first frame. An emitter starts empty and
+        // fills over one lifetime, which here would read as the storm switching
+        // on six seconds after you opened the tank.
+        //
+        // By the **maximum** lifetime, not the mean: the range spreads lifetimes
+        // ±15% around it, so stopping at the mean leaves the long tail of the
+        // distribution short. Read off the emitter rather than recomputed, so it
+        // cannot drift from the two lines above. Same rule the ambient field's
+        // pre-roll follows.
+        field.advanceSimulationTime(
+            TimeInterval(field.particleLifetime + field.particleLifetimeRange / 2)
+        )
         aeration = field
     }
 }

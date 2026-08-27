@@ -39,6 +39,16 @@ final class TankParticleDriver {
     private var particleEmitters: [SKEmitterNode] = []
     private var lastParticleKind: ParticleKind?
 
+    /// Set when the emitters are (re)built, cleared once they have been run
+    /// forward to steady state. See `preRollIfNeeded`.
+    private var needsPreRoll = false
+
+    /// The spawn box the field was last run forward at, and the one seen on the
+    /// previous tick. Together they debounce the resize re-roll — see
+    /// `shouldPreRoll`.
+    private var preRolledSize: CGSize = .zero
+    private var lastSeenSize: CGSize = .zero
+
     /// The kind's authored motion profile, captured from
     /// `ParticleEmitterFactory.make` when the emitter is (re)created.
     ///
@@ -273,6 +283,7 @@ final class TankParticleDriver {
                 Self.inkAreaCache[config.kind] = particleBaseInkUnit
             }
             lastParticleKind = config.kind
+            needsPreRoll = true
         }
 
         // Fill the tank edge-to-edge: spawn the ambient field across the whole
@@ -366,12 +377,99 @@ final class TankParticleDriver {
             emitter.xAcceleration = flow * scale
             emitter.yAcceleration = particleBaseYAcceleration * scale
         }
+
+        preRollIfNeeded(in: scene)
+    }
+
+    /// Runs a freshly-built field forward to steady state before its first frame.
+    ///
+    /// An emitter starts **empty** and fills over one particle lifetime, and the
+    /// lifetimes here are long: 22 s for `.driftingCreatures` (25.5 s counting
+    /// the range), 11 s for `.marineSnow`, `.duckweed` and `.salpChain`. So the
+    /// water every screen opens on was arriving at roughly a tenth of its
+    /// intended density and thickening for the next half minute — which reads as
+    /// the scene switching on rather than as water you swam into. It is worst
+    /// exactly where it is most visible: the empty tank has no creature to look
+    /// at, and it draws the longest-lived kind in the catalog.
+    ///
+    /// Advancing by the **maximum** lifetime (mean + half the range) is what
+    /// guarantees a full field: every particle that could still be alive has by
+    /// then been born. The mean would leave the long tail of the distribution
+    /// under-represented.
+    ///
+    /// Deliberately at the END of the tick, not at creation: the factory's birth
+    /// rate is a placeholder, and the loop above is what lands the ramped values
+    /// for this scene's size and progress. Pre-rolling before that would bake a
+    /// field at the wrong density and the wrong pace, then leave it to decay into
+    /// the right one — a slower version of the bug.
+    ///
+    /// Same move `RainCurtain` makes for its aeration field, for the same reason.
+    /// Its *drops* need a walked variant instead — `targetNode` deposits a bubble
+    /// where the emitter was when it was born, so a drop's column has to be
+    /// reconstructed by moving it rather than advanced in place.
+    ///
+    /// **A resize has to re-roll, and that is not obvious.** `particlePositionRange`
+    /// decides where a particle is *born*, so widening it leaves every particle
+    /// already simulated sitting in the old, smaller box while the newly exposed
+    /// margins fill over a whole lifetime — the exact artifact this exists to
+    /// remove, back again on a rotation or an iPad Split View drag. Re-rolling is
+    /// safe rather than doubling: advancing a full max lifetime retires every
+    /// particle that was already alive.
+    private func preRollIfNeeded(in scene: SKScene) {
+        let size = scene.size
+        defer { lastSeenSize = size }
+        guard !particleEmitters.isEmpty else { return }
+        // A scene that hasn't been sized yet would pre-roll against a 1×1 spawn
+        // box and bake every particle at the origin. Wait a tick; SpriteView
+        // sizes the scene in `didMove(to:)` and the driver re-checks each frame,
+        // so this is a first-frame guard, not a lasting one.
+        guard size.width > 1, size.height > 1 else { return }
+        guard Self.shouldPreRoll(
+            needsPreRoll: needsPreRoll,
+            size: size,
+            lastSeen: lastSeenSize,
+            preRolled: preRolledSize
+        ) else { return }
+
+        needsPreRoll = false
+        preRolledSize = size
+        for emitter in particleEmitters {
+            emitter.advanceSimulationTime(TimeInterval(particleBaseMaxLifetime))
+        }
+    }
+
+    /// Whether this tick should run the field forward — the whole of the resize
+    /// debounce, extracted so it can be tested without a live SpriteKit scene
+    /// (the simulation itself leaves no trace on the emitter to assert against).
+    ///
+    /// A fresh build always rolls. After that it rolls only when the spawn box
+    /// has **settled** at a size the field wasn't built for: equal to last tick's
+    /// and different from the one it was rolled at. Settling rather than a size
+    /// delta is what bounds a continuous drag to a single roll — a drag never
+    /// presents the same bounds on two consecutive frames, so this fires once,
+    /// when the user lets go. It costs one frame of latency after a rotation,
+    /// which is invisible against the 25.5 s artifact it prevents.
+    ///
+    /// A *shrink* re-rolls too. It buys nothing on screen by itself, but it keeps
+    /// `preRolledSize` honest, so growing back to the original size is still
+    /// recognised as a size the current field wasn't built for.
+    static func shouldPreRoll(
+        needsPreRoll: Bool,
+        size: CGSize,
+        lastSeen: CGSize,
+        preRolled: CGSize
+    ) -> Bool {
+        if needsPreRoll { return true }
+        return size == lastSeen && size != preRolled
     }
 
     private func teardownEmitters() {
         particleEmitters.forEach { $0.removeFromParent() }
         particleEmitters = []
         lastParticleKind = nil
+        needsPreRoll = false
+        preRolledSize = .zero
+        lastSeenSize = .zero
     }
 
     // MARK: - Falling band

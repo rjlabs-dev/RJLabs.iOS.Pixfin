@@ -842,5 +842,169 @@ struct TankParticleDriverTests {
         let (e, _) = try configured(.bubbles, steps: 1, trim: 0)
         #expect(e.particleBirthRate == 0)
     }
+
+    // MARK: - Pre-roll
+
+    /// The field is run forward to steady state before its first frame, because
+    /// an emitter starts empty and fills over one particle lifetime — up to
+    /// 25.5s for the empty tank's `.driftingCreatures`.
+    ///
+    /// The simulation itself leaves no trace on the emitter to assert against,
+    /// so what is tested is the part that actually carries the risk: the
+    /// decision. `shouldPreRoll` is the whole resize debounce.
+    private let box = CGSize(width: 320, height: 320)
+    private let wide = CGSize(width: 640, height: 320)
+
+    @Test("a freshly built field always rolls, whatever the sizes say")
+    func freshBuildAlwaysRolls() {
+        #expect(TankParticleDriver.shouldPreRoll(
+            needsPreRoll: true, size: box, lastSeen: box, preRolled: box
+        ))
+    }
+
+    @Test("a settled, unchanged scene does not roll again")
+    func steadyTicksDoNotReRoll() {
+        #expect(!TankParticleDriver.shouldPreRoll(
+            needsPreRoll: false, size: box, lastSeen: box, preRolled: box
+        ))
+    }
+
+    /// Mid-drag the size differs every frame, so the debounce holds: a rotation
+    /// or Split View drag must not fire a full simulation per frame.
+    @Test("a size still changing between ticks does not roll")
+    func midResizeDoesNotRoll() {
+        #expect(!TankParticleDriver.shouldPreRoll(
+            needsPreRoll: false, size: wide, lastSeen: box, preRolled: box
+        ))
+    }
+
+    /// `particlePositionRange` decides where a particle is *born*, so a wider
+    /// box leaves everything already simulated in the old one and the new
+    /// margins empty. Once the size settles, the field is rebuilt into it.
+    @Test("a settled new size rolls once")
+    func settledResizeRolls() {
+        #expect(TankParticleDriver.shouldPreRoll(
+            needsPreRoll: false, size: wide, lastSeen: wide, preRolled: box
+        ))
+    }
+
+    @Test("the roll does not repeat on the ticks after a resize")
+    func settledResizeRollsOnlyOnce() {
+        #expect(!TankParticleDriver.shouldPreRoll(
+            needsPreRoll: false, size: wide, lastSeen: wide, preRolled: wide
+        ))
+    }
+
+    /// A shrink re-rolls too. It buys nothing on screen by itself, but it keeps
+    /// `preRolledSize` honest — without it, growing back to the original size
+    /// would look like a size the field had already been built for.
+    @Test("shrinking and growing back is still recognised as a new box")
+    func shrinkThenGrowBackStillRolls() {
+        #expect(TankParticleDriver.shouldPreRoll(
+            needsPreRoll: false, size: box, lastSeen: box, preRolled: wide
+        ))
+    }
+
+    // MARK: - Drop-wake pre-roll
+
+    /// The drops start staggered through the fall, so each one has to start with
+    /// the column it *would* have shed getting there — otherwise the band's first
+    /// frame is a dozen drops hanging in clear water.
+    ///
+    /// The walk that reconstructs it is resolution-sensitive in one direction
+    /// only: too few slices and two bubbles are born at the same position, so the
+    /// column beads into pairs rather than tracking the drop. That is the rule
+    /// worth pinning.
+    /// The assertion is the **floor** — one slice per bubble — not the chosen
+    /// resolution: `preRollStepsPerBubble` is free to be 1, and this exists to
+    /// stop it reaching 0 or the formula losing its ceiling.
+    @Test("the pre-roll never places two bubbles at one position",
+          arguments: [0.04, 0.2, 0.5, 0.75, 0.958, 1.0] as [CGFloat])
+    func preRollResolvesEveryBubble(phase: CGFloat) {
+        let steps = RainCurtain.preRollSteps(phase: phase)
+        // Bubbles the drop would have shed by `phase`, generously over-counted:
+        // the real rate is gated by `opacity`, which is below 1 at both ends.
+        let bubbles = CGFloat(RainCurtain.bubblesPerFall) * phase
+        #expect(CGFloat(steps) >= bubbles,
+                "\(steps) slices for \(bubbles) bubbles at phase \(phase)")
+    }
+
+    /// A drop barely under the surface still gets a walk rather than a divide by
+    /// zero, and the count rises with how far it has to be reconstructed.
+    @Test("the walk is always at least one slice, and grows with the phase")
+    func preRollStepsAreSaneAcrossThePhase() {
+        #expect(RainCurtain.preRollSteps(phase: 0) >= 1)
+        #expect(RainCurtain.preRollSteps(phase: -1) >= 1, "a negative phase must not underflow")
+        var previous = 0
+        for i in 0...20 {
+            let steps = RainCurtain.preRollSteps(phase: CGFloat(i) / 20)
+            #expect(steps >= previous, "the walk got coarser as the phase grew")
+            previous = steps
+        }
+        // Bounded: this runs per drop on every rebuild, so it must stay cheap.
+        #expect(RainCurtain.preRollSteps(phase: 1) <= 100,
+                "\(RainCurtain.preRollSteps(phase: 1)) slices per drop is no longer cheap")
+    }
+
+    /// The column is deposited in scene space at the position the drop had when
+    /// each bubble was born, which only works if the drop is in the scene graph
+    /// *while the walk runs* — an unparented node has no transform to convert
+    /// through.
+    ///
+    /// This asserts the necessary condition, not the ordering: by the time
+    /// `rebuild` returns every drop is parented either way, so moving
+    /// `addChild` back below the walk would not fail here. The ordering itself
+    /// is guarded where it can be — a precondition inside `preRollTrail` that
+    /// traps on an unparented node.
+    @Test("every drop is parented to the scene, so its wake converts correctly")
+    func dropsArePartOfTheSceneGraph() {
+        let (_, scene) = fallingBand(steps: 0.5)
+        let drops = dropNodes(in: scene)
+        #expect(!drops.isEmpty, "no rain")
+        for drop in drops {
+            #expect(drop.parent === scene, "a drop is not in the scene it sheds into")
+        }
+    }
+
+    // MARK: - Rebuild debounce
+
+    /// A rebuild reallocates every drop, walks every column back into existence
+    /// and restarts the `SKAction`s that drive the fall — so doing it on each
+    /// frame of a resize freezes the rain in place. `sceneSize` is part of
+    /// `Settings` and the layer re-syncs it from the view's bounds every tick,
+    /// so the drag has to be debounced.
+    private func rainSettings(_ size: CGSize) -> RainCurtain.Settings {
+        RainCurtain.Settings(
+            dropCount: 12, aerationCount: 40, distance: size.height / 3,
+            duration: 2, sceneSize: size
+        )
+    }
+
+    @Test("the first layout always builds")
+    func firstRainLayoutBuilds() {
+        #expect(RainCurtain.shouldRebuild(rainSettings(box), current: nil, lastSeen: .zero))
+    }
+
+    /// The ramps responding to the tank must not lag: only a *size* change waits.
+    @Test("a non-size change applies immediately")
+    func rainRampChangeIsImmediate() {
+        var next = rainSettings(box)
+        next.dropCount = 18
+        #expect(RainCurtain.shouldRebuild(next, current: rainSettings(box), lastSeen: box))
+    }
+
+    @Test("a size still changing between ticks does not rebuild")
+    func rainMidResizeDoesNotRebuild() {
+        #expect(!RainCurtain.shouldRebuild(
+            rainSettings(wide), current: rainSettings(box), lastSeen: box
+        ))
+    }
+
+    @Test("a settled new size rebuilds")
+    func rainSettledResizeRebuilds() {
+        #expect(RainCurtain.shouldRebuild(
+            rainSettings(wide), current: rainSettings(box), lastSeen: wide
+        ))
+    }
 }
 #endif
