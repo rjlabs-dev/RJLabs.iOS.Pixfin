@@ -491,13 +491,13 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Noch nicht aufgezogen · %lld Wachstumsstadien"
+                  "value": "Noch nicht großgezogen · %lld Wachstumsstadien"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Noch nicht aufgezogen · %lld Wachstumsstadium"
+                  "value": "Noch nicht großgezogen · %lld Wachstumsstadium"
                 }
               }
             }
@@ -545,13 +545,13 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Pas encore élevée · %lld stades de croissance"
+                  "value": "Espèce pas encore élevée · %lld stades de croissance"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Pas encore élevée · %lld stade de croissance"
+                  "value": "Espèce pas encore élevée · %lld stade de croissance"
                 }
               }
             }
@@ -563,13 +563,13 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Non ancora allevata · %lld fasi di crescita"
+                  "value": "Specie non ancora allevata · %lld fasi di crescita"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Non ancora allevata · %lld fase di crescita"
+                  "value": "Specie non ancora allevata · %lld fase di crescita"
                 }
               }
             }
@@ -581,7 +581,7 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "まだ育てていません・%lld段階の成長"
+                  "value": "まだ育てていません・成長段階%lld"
                 }
               }
             }
@@ -593,13 +593,13 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Ainda não criada · %lld fases de crescimento"
+                  "value": "Espécie ainda não criada · %lld fases de crescimento"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Ainda não criada · %lld fase de crescimento"
+                  "value": "Espécie ainda não criada · %lld fase de crescimento"
                 }
               }
             }
@@ -641,13 +641,13 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld Mal aufgezogen"
+                  "value": "%lld Mal großgezogen"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld Mal aufgezogen"
+                  "value": "%lld Mal großgezogen"
                 }
               }
             }
@@ -677,13 +677,13 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Criada %lld veces"
+                  "value": "Especie criada %lld veces"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Criada %lld vez"
+                  "value": "Especie criada %lld vez"
                 }
               }
             }
@@ -695,13 +695,13 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Élevée %lld fois"
+                  "value": "Espèce élevée %lld fois"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Élevée %lld fois"
+                  "value": "Espèce élevée %lld fois"
                 }
               }
             }
@@ -713,13 +713,13 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Allevata %lld volte"
+                  "value": "Specie allevata %lld volte"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Allevata %lld volta"
+                  "value": "Specie allevata %lld volta"
                 }
               }
             }
@@ -743,13 +743,13 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Criada %lld vezes"
+                  "value": "Espécie criada %lld vezes"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Criada %lld vez"
+                  "value": "Espécie criada %lld vez"
                 }
               }
             }
@@ -1025,7 +1025,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du ziehst gerade ein Tier auf. Schließe dieses Becken ab, dann ist dieses hier dran."
+            "value": "Du ziehst gerade ein Tier groß. Schließe dieses Becken ab, dann ist dieses hier dran."
           }
         },
         "en": {
@@ -1037,19 +1037,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ahora mismo estás criando una criatura. Termina ese acuario y esta puede ser la siguiente."
+            "value": "Ahora mismo estás criando una criatura. Termina ese acuario y esta especie puede ser la siguiente."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous élevez déjà une créature. Terminez cet aquarium et celle-ci pourra suivre."
+            "value": "Vous élevez déjà une créature. Terminez cet aquarium et cette espèce pourra suivre."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stai già allevando una creatura. Completa quell'acquario e questa potrà essere la prossima."
+            "value": "Stai già allevando una creatura. Completa quell’acquario e questa specie potrà essere la prossima."
           }
         },
         "ja": {
@@ -1061,19 +1061,19 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Você já está criando uma criatura. Termine esse aquário e esta pode ser a próxima."
+            "value": "Você já está criando uma criatura. Termine esse aquário e esta espécie pode ser a próxima."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你正在养育一只生物。完成那个鱼缸后，就轮到这一种了。"
+            "value": "你正在养育一只伙伴。完成那个鱼缸后，就轮到这一种了。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你正在養育一隻生物。完成那個魚缸後，就輪到這一種了。"
+            "value": "你正在養育一隻夥伴。完成那個魚缸後，就輪到這一種了。"
           }
         }
       }
@@ -1085,7 +1085,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Tier als Nächstes aufziehen"
+            "value": "Dieses Tier als Nächstes großziehen"
           }
         },
         "en": {
@@ -1103,13 +1103,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Élever celle-ci ensuite"
+            "value": "Élever cette espèce ensuite"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alleva questa la prossima volta"
+            "value": "Alleva questa specie la prossima volta"
           }
         },
         "ja": {
@@ -1121,7 +1121,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Criar esta na próxima"
+            "value": "Criar esta espécie na próxima"
           }
         },
         "zh-Hans": {

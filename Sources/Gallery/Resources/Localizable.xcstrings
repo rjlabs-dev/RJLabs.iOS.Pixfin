@@ -128,7 +128,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abonniere, um jedes Tier zu behalten, das du aufziehst."
+            "value": "Abonniere, um jedes Tier zu behalten, das du großziehst."
           }
         },
         "en": {
@@ -170,13 +170,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "订阅后可保留你养育的每一只生物。"
+            "value": "订阅后可保留你养育的每一只伙伴。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "訂閱後可保留你養育的每一隻生物。"
+            "value": "訂閱後可保留你養育的每一隻夥伴。"
           }
         }
       }
@@ -218,7 +218,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$lld匹中%1$lld匹を保持"
+            "value": "残せるのは%2$lld匹中%1$lld匹"
           }
         },
         "pt": {
@@ -230,13 +230,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已保留 %2$lld 只中的 %1$lld 只"
+            "value": "已保留 %2$lld 只伙伴中的 %1$lld 只"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已保留 %2$lld 隻中的 %1$lld 隻"
+            "value": "已保留 %2$lld 隻夥伴中的 %1$lld 隻"
           }
         }
       }
@@ -368,7 +368,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch nicht aufgezogen"
+            "value": "Noch nicht großgezogen"
           }
         },
         "en": {
@@ -386,13 +386,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas encore élevée"
+            "value": "Espèce pas encore élevée"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non ancora allevata"
+            "value": "Specie non ancora allevata"
           }
         },
         "ja": {
@@ -404,7 +404,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ainda não criada"
+            "value": "Espécie ainda não criada"
           }
         },
         "zh-Hans": {
@@ -1142,7 +1142,7 @@
       }
     },
     "Gallery.FreeCap.Subscribe.Title": {
-      "comment": "Headline inside the free-tier cap overlay placed over older gallery cells",
+      "comment": "Caption on a locked row inside a species roster, where the free-tier cap has aged that creature out.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1328,7 +1328,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fast geschafft"
+            "value": "Am nächsten"
           }
         },
         "en": {
@@ -1340,13 +1340,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Más cerca"
+            "value": "El más cercano"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Au plus près"
+            "value": "Le plus proche"
           }
         },
         "it": {
@@ -1358,7 +1358,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "あと少し"
+            "value": "完成に一番近い"
           }
         },
         "pt": {
@@ -1721,13 +1721,13 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld Mal aufgezogen"
+                  "value": "%lld Mal großgezogen"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld Mal aufgezogen"
+                  "value": "%lld Mal großgezogen"
                 }
               }
             }
@@ -1757,13 +1757,13 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Criada %lld veces"
+                  "value": "Especie criada %lld veces"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Criada %lld vez"
+                  "value": "Especie criada %lld vez"
                 }
               }
             }
@@ -1775,13 +1775,13 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Élevée %lld fois"
+                  "value": "Espèce élevée %lld fois"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Élevée %lld fois"
+                  "value": "Espèce élevée %lld fois"
                 }
               }
             }
@@ -1793,13 +1793,13 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Allevata %lld volte"
+                  "value": "Specie allevata %lld volte"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Allevata %lld volta"
+                  "value": "Specie allevata %lld volta"
                 }
               }
             }
@@ -1823,13 +1823,13 @@
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Criada %lld vezes"
+                  "value": "Espécie criada %lld vezes"
                 }
               },
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Criada %lld vez"
+                  "value": "Espécie criada %lld vez"
                 }
               }
             }
@@ -2090,19 +2090,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Río Amazonas"
+            "value": "Amazonas"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Amazone"
+            "value": "Amazonie"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rio delle Amazzoni"
+            "value": "Amazzonia"
           }
         },
         "ja": {
@@ -2114,7 +2114,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rio Amazonas"
+            "value": "Amazônia"
           }
         },
         "zh-Hans": {
@@ -2210,19 +2210,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mar profundo"
+            "value": "Abismo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grands fonds"
+            "value": "Abysses"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mare profondo"
+            "value": "Abissi"
           }
         },
         "ja": {
@@ -2234,7 +2234,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mar profundo"
+            "value": "Mar Profundo"
           }
         },
         "zh-Hans": {
@@ -2294,7 +2294,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Água doce"
+            "value": "Água Doce"
           }
         },
         "zh-Hans": {
@@ -2378,31 +2378,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Satoyama"
+            "value": "Satoyama 里山"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Satoyama"
+            "value": "Satoyama 里山"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Satoyama"
+            "value": "Satoyama 里山"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Satoyama"
+            "value": "Satoyama 里山"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Satoyama"
+            "value": "Satoyama 里山"
           }
         },
         "ja": {
@@ -2414,7 +2414,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Satoyama"
+            "value": "Satoyama 里山"
           }
         },
         "zh-Hans": {
@@ -2462,19 +2462,19 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Barriera corallina tropicale"
+            "value": "Barriera corallina"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "熱帯のサンゴ礁"
+            "value": "サンゴ礁"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recife tropical"
+            "value": "Recife Tropical"
           }
         },
         "zh-Hans": {
