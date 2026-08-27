@@ -73,9 +73,7 @@ struct TankWidgetView: View {
         if let metrics {
             VStack(spacing: 6) {
                 HStack(spacing: 4) {
-                    metrics.nameText
-                        .font(.caption.weight(.semibold))
-                        .lineLimit(1)
+                    nameLabel(metrics, font: .caption.weight(.semibold))
                     Spacer(minLength: 0)
                     Text("Widget.Day \(metrics.dayNumber)", bundle: .module)
                         .font(.caption2)
@@ -101,9 +99,7 @@ struct TankWidgetView: View {
                 sprite(metrics)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 VStack(alignment: .leading, spacing: 8) {
-                    metrics.nameText
-                        .font(.headline)
-                        .lineLimit(1)
+                    nameLabel(metrics, font: .headline)
                     caption(metrics)
                         .font(.caption)
                         .opacity(0.85)
@@ -134,9 +130,7 @@ struct TankWidgetView: View {
         if let metrics {
             VStack(spacing: 10) {
                 VStack(spacing: 2) {
-                    metrics.nameText
-                        .font(.title3.weight(.bold))
-                        .lineLimit(1)
+                    nameLabel(metrics, font: .title3.weight(.bold), alignment: .center)
                     caption(metrics)
                         .font(.subheadline)
                         .opacity(0.85)
@@ -176,9 +170,7 @@ struct TankWidgetView: View {
                 sprite(metrics)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 VStack(alignment: .leading, spacing: 12) {
-                    metrics.nameText
-                        .font(.title.weight(.bold))
-                        .lineLimit(1)
+                    nameLabel(metrics, font: .title.weight(.bold))
                     caption(metrics)
                         .font(.title3)
                         .opacity(0.85)
@@ -240,9 +232,16 @@ struct TankWidgetView: View {
         if let metrics {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 4) {
+                    // One line, unlike every system family: this canvas is a
+                    // fixed ~3 text rows tall and the two bars below already
+                    // take two of them, so a wrapped name would push the steps
+                    // bar off the complication rather than make the name
+                    // readable. It scales down instead, which still shows the
+                    // whole name - just smaller.
                     metrics.nameText
                         .font(.headline)
                         .lineLimit(1)
+                        .minimumScaleFactor(Self.accessoryNameMinimumScale)
                     Spacer(minLength: 0)
                     Text("Widget.Day \(metrics.dayNumber)", bundle: .module)
                         .font(.caption2)
@@ -319,6 +318,39 @@ struct TankWidgetView: View {
                 bundle: .module
             )
         }
+    }
+
+    /// The creature name, wrapped rather than truncated.
+    ///
+    /// The name is the one string here with no length ceiling - it is user
+    /// data, and the default is the localized species name, which is already
+    /// long enough to ellipse on the *widest* canvas the widget ships
+    /// ("Blacktip reef sh…" on extra-large). A truncated name is the worst
+    /// failure available to this surface, because the name is what the glance
+    /// is about, so it takes a second line; the scale factor only engages when
+    /// two lines still don't fit, which is where the small family lands on the
+    /// longest names.
+    private static let nameLineLimit = 2
+    private static let nameMinimumScale = 0.7
+
+    /// The floor for the lock-screen rectangular family, whose canvas can't
+    /// take a second line (`rectangular` says why) and so has nothing but the
+    /// scale factor to work with. It has to reach further down than the system
+    /// families' 0.7: the longest name in any catalog is the German peacock
+    /// mantis shrimp, "Pfauen-Fangschreckenkrebs", and on 172pt shared with the
+    /// day counter that still ellipses at 0.7.
+    private static let accessoryNameMinimumScale = 0.6
+
+    private func nameLabel(
+        _ metrics: Metrics,
+        font: Font,
+        alignment: TextAlignment = .leading
+    ) -> some View {
+        metrics.nameText
+            .font(font)
+            .lineLimit(Self.nameLineLimit)
+            .minimumScaleFactor(Self.nameMinimumScale)
+            .multilineTextAlignment(alignment)
     }
 
     /// Bar sizing per family. `compact` is what small/medium/large draw;

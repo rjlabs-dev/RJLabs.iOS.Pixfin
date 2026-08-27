@@ -37,27 +37,95 @@ struct TankWidgetSnapshotTests {
         // covered in English. See `SnapshotLanguage.themes`.
         for theme in language.themes {
             for family in Family.allCases {
-                let traits = UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                let widget = TankWidgetView(entry: Self.entry(variant.snapshot))
-                let view = ZStack {
-                    widget.widgetBackground(for: family.widgetFamily)
-                    widget.content(for: family.widgetFamily)
-                }
-                .snapshotLanguage(language)
-                .preferredColorScheme(theme.colorScheme)
-                let host = UIHostingController(rootView: view)
-                host.overrideUserInterfaceStyle = theme.uiStyle
-                assertSnapshot(
-                    of: host,
-                    as: .image(
-                        on: ViewImageConfig(safeArea: .zero, size: family.size, traits: traits),
-                        traits: traits
-                    ),
-                    named: "\(family.rawValue)-\(variant.rawValue)-\(theme.label)",
-                    language: language
+                assertWidget(
+                    variant.snapshot,
+                    family: family,
+                    theme: theme,
+                    language: language,
+                    named: "\(family.rawValue)-\(variant.rawValue)-\(theme.label)"
                 )
             }
         }
+    }
+
+    /// The creature name is the only string the widget draws with no length
+    /// ceiling: it is user data, and its default is the localized species name,
+    /// which is already long enough to ellipse on the *widest* canvas the widget
+    /// ships - an unnamed blacktip reef shark rendered as "Blacktip reef sh…" on
+    /// extra-large. The matrix above can't catch that: its fixture is named
+    /// "Goldie", which fits everywhere.
+    ///
+    /// The fixture is the worst case rather than the reported one, because a
+    /// fit test that renders the *second*-longest string can pass while the
+    /// longest still clips. Across all nine catalogs that is the German peacock
+    /// mantis shrimp, "Pfauen-Fangschreckenkrebs" - 25 characters, six more than
+    /// the shark, and harder again because a German compound is one unbreakable
+    /// word where the English name has two spaces to wrap at. Anything that
+    /// survives this survives every other name in the catalog.
+    ///
+    /// One language and one theme, then: the language is picked by where the
+    /// worst case lives rather than by coverage, and wrapping doesn't vary by
+    /// colour scheme. The per-locale fit of ordinary-length copy is what the
+    /// matrix's own language axis already covers.
+    @Test("the longest species name in any catalog wraps instead of truncating",
+          arguments: Family.allCases)
+    func longName(family: Family) {
+        assertWidget(
+            Self.snapshot(
+                logs: 0,
+                steps: 0,
+                day: 1,
+                completed: false,
+                speciesID: "mantis-shrimp",
+                name: ""
+            ),
+            family: family,
+            theme: .light,
+            language: .de,
+            named: "\(family.rawValue)-longName-\(Theme.light.label)"
+        )
+    }
+
+    /// Renders one family the way WidgetKit's container would - the background
+    /// under the content - into the language's baseline directory. Source
+    /// location is forwarded so a failure points at the calling test, and so the
+    /// caller's `#function` keeps naming the baseline file.
+    private func assertWidget(
+        _ snapshot: WatchTankSnapshot,
+        family: Family,
+        theme: Theme,
+        language: SnapshotLanguage,
+        named name: String,
+        fileID: StaticString = #fileID,
+        file filePath: StaticString = #filePath,
+        testName: String = #function,
+        line: UInt = #line,
+        column: UInt = #column
+    ) {
+        let traits = UITraitCollection(userInterfaceStyle: theme.uiStyle)
+        let widget = TankWidgetView(entry: Self.entry(snapshot))
+        let view = ZStack {
+            widget.widgetBackground(for: family.widgetFamily)
+            widget.content(for: family.widgetFamily)
+        }
+        .snapshotLanguage(language)
+        .preferredColorScheme(theme.colorScheme)
+        let host = UIHostingController(rootView: view)
+        host.overrideUserInterfaceStyle = theme.uiStyle
+        assertSnapshot(
+            of: host,
+            as: .image(
+                on: ViewImageConfig(safeArea: .zero, size: family.size, traits: traits),
+                traits: traits
+            ),
+            named: name,
+            language: language,
+            fileID: fileID,
+            file: filePath,
+            testName: testName,
+            line: line,
+            column: column
+        )
     }
 
     /// The snapshot matrix is the only place that enumerates families besides
@@ -126,26 +194,32 @@ extension TankWidgetSnapshotTests {
         TankWidgetEntry(date: Date(timeIntervalSince1970: 1000), snapshot: snapshot)
     }
 
-    /// A goldfish (5-stage → 4 water segments / 5 steps segments) tank #1 at a
-    /// given water-log count + lifetime step total, built directly so the
-    /// derived bars/stage are deterministic.
+    /// A tank #1 at a given water-log count + lifetime step total, built
+    /// directly so the derived bars/stage are deterministic. Defaults to a
+    /// goldfish (5-stage → 4 water segments / 5 steps segments) named "Goldie".
+    ///
+    /// An empty `name` is not a degenerate fixture - it is the state a tank is
+    /// actually in until the user renames the creature, and the view falls back
+    /// to the localized species name there.
     nonisolated static func snapshot(
         logs: Int,
         steps: Int,
         day: Int,
-        completed: Bool
+        completed: Bool,
+        speciesID: String = "goldfish",
+        name: String = "Goldie"
     ) -> WatchTankSnapshot {
-        let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
+        let species = BundledSpeciesRepository().species(id: speciesID)!
         let tank = Tank(
             id: UUID(uuidString: "00000000-0000-0000-0000-0000000000AA")!,
             startedAt: Date(timeIntervalSince1970: 0),
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,
-            companionSpecies: goldfish,
+            companionSpecies: species,
             journeyID: "freshwater-drift",
-            waterSegmentsPerBar: 4,
+            waterSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: 5,
-            companionName: "Goldie",
+            companionName: name,
             completedAt: completed ? Date(timeIntervalSince1970: 500) : nil
         )
         return WatchTankSnapshot(
