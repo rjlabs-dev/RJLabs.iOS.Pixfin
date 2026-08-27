@@ -29,8 +29,8 @@ import XCTest
 ///   04_DeepSea   — jellyfish · Deep Sea, premium creature variety (frozen via `screenshotPose`)
 ///   05_Gallery   — the full 32-species roster grid + lifetime-stats header
 ///   06_Stats     — weekly steps + water charts (depth, demoted from the lead)
-///   07_WidgetAndWatch — guppy · Freshwater, on a medium home-screen widget above an Apple Watch,
-///                  over the empty tank's water (the "widget + watch, both free" wedge)
+///   07_WidgetAndWatch — guppy · Freshwater, on a home-screen widget above an Apple Watch, over
+///                  the empty tank's water (the "widget + watch, both free" wedge)
 ///
 /// **How the four creature frames were picked.** Every species in the catalog now ships art, so
 /// the old constraint — use whichever creatures had sprites — is gone and the choice is purely
@@ -204,9 +204,10 @@ final class ScreenshotUITests: PixfinUITestCase {
         MainActor.assumeIsolated { snapshot("06_Stats") }
     }
 
-    /// 07_WidgetAndWatch — the two glance surfaces on one frame: a medium home-screen widget above
-    /// an Apple Watch, both starring the same **mature guppy on Freshwater**, over the empty tank's
-    /// Still Water scene.
+    /// 07_WidgetAndWatch — the two glance surfaces on one frame: a home-screen widget above an
+    /// Apple Watch, both starring the same **mature guppy on Freshwater**, over the empty tank's
+    /// Still Water scene. The widget takes the family the capture device actually offers — medium
+    /// on the 6.9" phone, extra-large on the 13" iPad.
     ///
     /// This is the deck's answer to the benchmark rival's loudest user complaint — it paywalls the
     /// widget and the watch app, which Pixfin ships free — so the frame's whole job is to put both

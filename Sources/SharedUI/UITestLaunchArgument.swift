@@ -160,8 +160,9 @@ public enum UITestLaunchArgument: String {
     /// a throwaway screenshot sim.)
     case screenshotWidget = "uitest-screenshot-widget"
 
-    /// 07_WidgetAndWatch — the glance-showcase frame: a medium home-screen widget above an Apple
-    /// Watch mock, both starring the same mature guppy, over the empty tank's Still Water scene.
+    /// 07_WidgetAndWatch — the glance-showcase frame: a home-screen widget above an Apple Watch
+    /// mock, both starring the same mature guppy, over the empty tank's Still Water scene. The
+    /// widget takes the family the device actually offers — medium on a phone, extra-large on iPad.
     ///
     /// Unlike every other `screenshot*` flag this seeds no state and navigates nowhere. It swaps
     /// the whole root screen for `GlanceShowcaseView` (DEBUG, in `RootView`), because neither

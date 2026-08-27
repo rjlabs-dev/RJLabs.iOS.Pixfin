@@ -8,9 +8,13 @@ import WatchUI
 import Widgets
 import WidgetKit
 
-/// The App Store deck's **07_WidgetAndWatch** frame: a medium home-screen widget
-/// above an Apple Watch, both showing the same mature guppy, floating over the
-/// empty tank's Still Water scene.
+/// The App Store deck's **07_WidgetAndWatch** frame: a home-screen widget above
+/// an Apple Watch, both showing the same mature guppy, floating over the empty
+/// tank's Still Water scene.
+///
+/// The widget is whichever family the device really offers, at the canvas it
+/// really has there — medium on a phone, extra-large on an iPad, which is the
+/// tile that dominates an iPad home screen the way the real one does.
 ///
 /// It exists because neither surface is reachable from inside the app — the
 /// widget runs in a separate extension process and the watch is a separate
@@ -51,7 +55,14 @@ public struct GlanceShowcaseView: View {
     public var body: some View {
         GeometryReader { geo in
             let size = geo.size
-            let watchWidth = watchWidth(in: size)
+            // The status bar / Dynamic Island region. `.ignoresSafeArea` below
+            // makes `size` the whole screen while leaving the insets readable,
+            // which is what lets the widget sit under the bar rather than under
+            // the screen edge.
+            let navBottom = geo.safeAreaInsets.top
+            let tile = Self.widgetTile(for: size)
+            let watch = watchSize(in: size, navBottom: navBottom, widget: tile.canvas)
+            let watchTop = size.height - size.height * Layout.bottomInsetFraction - watch.height
 
             ZStack {
                 // The empty tank's own scene, at the same fixed progress and the
@@ -64,14 +75,14 @@ public struct GlanceShowcaseView: View {
                     reduceMotion: reduceMotion
                 )
 
-                VStack(spacing: 0) {
-                    widget
-                    Spacer(minLength: size.height * Layout.minGapFraction)
-                    watch(width: watchWidth)
-                }
-                .padding(.top, size.height * Layout.topInsetFraction)
-                .padding(.bottom, size.height * Layout.bottomInsetFraction)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                watchMock(width: watch.width)
+                    .position(x: size.width / 2, y: watchTop + watch.height / 2)
+
+                // Centred in the band between the navigation bar and the watch,
+                // so the water above and below it reads as one deliberate gap
+                // rather than two arbitrary insets.
+                widget(tile)
+                    .position(x: size.width / 2, y: (navBottom + watchTop) / 2)
             }
         }
         .ignoresSafeArea()
@@ -88,24 +99,64 @@ public struct GlanceShowcaseView: View {
 
     // MARK: - Widget
 
-    /// The medium family at its true 338 × 158 pt canvas on every device, never
-    /// scaled.
+    /// The largest family the device actually offers, at the canvas that family
+    /// actually has there, never scaled.
     ///
-    /// Scaling it would be wrong twice over: `scaleEffect` rasterises at the
-    /// pre-transform size, so a bigger widget arrives soft — and 338 × 158 pt is
-    /// what a medium widget *is*, so an enlarged one would also be a claim about
-    /// the product that isn't true. The watch below is scaled, and the difference
-    /// is exactly that: a bezel mock has no true on-screen size, so scaling it
+    /// Both halves matter. A widget's canvas is a real, fixed size per device,
+    /// so an enlarged one is a claim about the product that isn't true — and
+    /// `scaleEffect` rasterises at the pre-transform size, so it would arrive
+    /// soft as well as wrong. The watch below *is* scaled, and the difference is
+    /// exactly that: a bezel mock has no true on-screen size, so scaling it
     /// misrepresents nothing.
-    private var widget: some View {
+    ///
+    /// Which is why this is per-device rather than one medium tile everywhere.
+    /// iPadOS offers the extra-large family and iOS does not, and an iPhone-sized
+    /// medium tile stranded on an iPad canvas looks like a mistake next to how
+    /// the widget really sits on that home screen.
+    private func widget(_ tile: WidgetTile) -> some View {
         TankWidgetShowcase(
             entry: TankWidgetEntry(date: snapshot.generatedAt, snapshot: snapshot),
-            family: .systemMedium
+            family: tile.family
         )
-        .frame(width: Layout.widgetSize.width, height: Layout.widgetSize.height)
+        .frame(width: tile.canvas.width, height: tile.canvas.height)
         .clipShape(RoundedRectangle(cornerRadius: Layout.widgetCornerRadius, style: .continuous))
         .shadow(color: .black.opacity(0.28), radius: 20, y: 10)
         .environment(\.colorScheme, .dark)
+    }
+
+    /// A widget family paired with the canvas it occupies on this device.
+    struct WidgetTile: Equatable {
+        var family: WidgetFamily
+        var canvas: CGSize
+    }
+
+    /// Picks the family and canvas for a screen, from the real widget dimensions
+    /// of the two devices the deck captures.
+    ///
+    /// These are measured sizes, not guesses at a grid: a 6.9" iPhone
+    /// (440 × 956 pt) puts a medium tile at **374 × 170**, and a 13" iPad
+    /// (1024 × 1366 pt) puts an extra-large one at **752 × 364** — 73% of the
+    /// screen's width, which is what the widget on a real iPad home screen
+    /// measures.
+    ///
+    /// Extra-large is chosen by whether it *fits* rather than by a device check,
+    /// which is the same thing iPadOS is really expressing: the family exists
+    /// where there is room for it. Anything narrower falls back to medium, and
+    /// the canvas is clamped to the screen so a device the deck never captures
+    /// cannot overflow — at the cost of the tile's internal proportions there,
+    /// since the fonts inside it do not scale with the clamp.
+    static func widgetTile(for size: CGSize) -> WidgetTile {
+        let margin = Layout.minimumWidgetMargin
+        let nominal: (WidgetFamily, CGSize) =
+            size.width >= Layout.extraLargeCanvas.width + 2 * margin
+                ? (.systemExtraLarge, Layout.extraLargeCanvas)
+                : (.systemMedium, Layout.mediumCanvas)
+        let width = min(nominal.1.width, size.width - 2 * margin)
+        let aspect = nominal.1.width / nominal.1.height
+        return WidgetTile(
+            family: nominal.0,
+            canvas: CGSize(width: width, height: width / aspect)
+        )
     }
 
     // MARK: - Watch
@@ -130,7 +181,7 @@ public struct GlanceShowcaseView: View {
     /// `min` on the two axes keeps it undistorted, so it can never overflow —
     /// the clip is there for the display's rounded corners, and for the ~1 pt of
     /// letterbox the axis that didn't win leaves behind.
-    private func watch(width: CGFloat) -> some View {
+    private func watchMock(width: CGFloat) -> some View {
         let height = width / WatchBezel.aspectRatio
         let display = CGSize(
             width: width * WatchBezel.displayWidthFraction,
@@ -186,26 +237,47 @@ public struct GlanceShowcaseView: View {
 
     // MARK: - Layout
 
-    /// A fixed share of the canvas height, bounded by the artwork and by the
-    /// canvas width.
+    /// A fixed share of the canvas height, bounded three ways.
     ///
-    /// The artwork bound is the interesting one: the bezel is 1018 px, so it may
-    /// be drawn at most `1018 / displayScale` points before it upscales — 339 pt
-    /// on a 3× phone, 509 pt on a 2× iPad. Height-driven sizing lands at 334 pt
-    /// on a 6.9" phone (so the bound never binds there) and 481 pt on a 13" iPad,
-    /// which is what lets the watch grow into the taller canvas. An arbitrary
-    /// fixed cap does the opposite: it strands the widget above ~450 pt of dead
-    /// water on iPad, which is a third of that frame.
-    private func watchWidth(in size: CGSize) -> CGFloat {
-        min(
-            size.height * Layout.watchHeightFraction * WatchBezel.aspectRatio,
+    /// The **artwork** bound: the bezel is 1018 px, so it may be drawn at most
+    /// `1018 / displayScale` points before it upscales — 339 pt on a 3× phone,
+    /// 509 pt on a 2× iPad. Height-driven sizing lands at 334 pt on a 6.9" phone
+    /// (so it never binds there) and 477 pt on a 13" iPad, which is what lets the
+    /// watch grow into the taller canvas. An arbitrary fixed cap does the
+    /// opposite: it strands the widget above hundreds of points of dead water on
+    /// iPad.
+    ///
+    /// The **band** bound is what keeps the two from colliding. The widget
+    /// centres between the navigation bar and the watch, so that band has to be
+    /// able to hold it; this caps the watch at whatever leaves room for the tile
+    /// plus a gap either side. It binds on neither capture device (566 pt
+    /// available against 497 needed on the phone, 753 against 711 on the iPad) —
+    /// it is there so a shorter canvas degrades by shrinking the watch instead of
+    /// overlapping the widget.
+    ///
+    /// The **width** bound is a backstop for a canvas far wider than it is tall.
+    private func watchSize(in size: CGSize, navBottom: CGFloat, widget: CGSize) -> CGSize {
+        let bottomInset = size.height * Layout.bottomInsetFraction
+        let minGap = size.height * Layout.minGapFraction
+        let bandCeiling = size.height - navBottom - bottomInset - widget.height - 2 * minGap
+        let height = min(size.height * Layout.watchHeightFraction, max(0, bandCeiling))
+        let width = min(
+            height * WatchBezel.aspectRatio,
             WatchBezel.nativeWidth / max(1, displayScale),
             size.width * Layout.maxWatchWidthFraction
         )
+        return CGSize(width: width, height: width / WatchBezel.aspectRatio)
     }
 
     private enum Layout {
-        static let widgetSize = CGSize(width: 338, height: 158)
+        /// A medium tile on a 6.9" iPhone (440 x 956 pt), and an extra-large one
+        /// on a 13" iPad (1024 x 1366 pt) — the deck's two capture devices, at
+        /// the sizes those widgets really occupy there.
+        static let mediumCanvas = CGSize(width: 374, height: 170)
+        static let extraLargeCanvas = CGSize(width: 752, height: 364)
+        /// Breathing room a tile keeps from the screen edge, and the slack the
+        /// extra-large family needs before it is considered to fit.
+        static let minimumWidgetMargin: CGFloat = 24
         /// Roughly the iOS home-screen widget radius; `ContainerRelativeShape`
         /// only resolves inside a real widget, so it is named rather than read.
         static let widgetCornerRadius: CGFloat = 24
@@ -215,10 +287,10 @@ public struct GlanceShowcaseView: View {
         /// dial. Height is what sizes the watch.
         static let maxWatchWidthFraction: CGFloat = 0.86
 
-        static let topInsetFraction: CGFloat = 0.10
         static let bottomInsetFraction: CGFloat = 0.045
-        /// Floor on the water between the two devices — the deck's caption lands
-        /// here, so the gap is content, not slack.
+        /// Half the water the widget keeps clear of the watch and the navigation
+        /// bar. It sizes the watch only — the gap you actually see comes out of
+        /// centring the tile in the band between them.
         static let minGapFraction: CGFloat = 0.06
 
         /// The empty tank's own fixed particle progress.
