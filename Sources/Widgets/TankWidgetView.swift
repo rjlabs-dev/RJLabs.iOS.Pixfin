@@ -48,16 +48,20 @@ struct TankWidgetView: View {
     /// Full-bleed widget background: the theme gradient behind system families
     /// (a neutral fill when there's no tank), clear behind accessory families
     /// (the lock screen shows through).
+    ///
+    /// `ThemeBackdrop` rather than the raw gradient, because every system
+    /// family hardcodes white text over this and the themes' Light stops are
+    /// pale — Freshwater, the free tier's only theme and so the widget most new
+    /// users place, rendered its whole tile at 1.31:1. The backdrop pins the
+    /// dark stops; the secondary lines below also dropped an `.opacity(0.85)`
+    /// that took Freshwater's palest stop to 4.05:1, under the 4.5:1 floor.
+    /// They stay de-emphasised by size, which is what was carrying it anyway.
     @ViewBuilder
     func widgetBackground(for family: WidgetFamily) -> some View {
         switch family {
         case .systemSmall, .systemMedium, .systemLarge, .systemExtraLarge:
             if let metrics {
-                LinearGradient(
-                    colors: metrics.theme.galleryGradientColors,
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
+                ThemeBackdrop(metrics.theme)
             } else {
                 Color(.systemBackground)
             }
@@ -77,7 +81,6 @@ struct TankWidgetView: View {
                     Spacer(minLength: 0)
                     Text("Widget.Day \(metrics.dayNumber)", bundle: .module)
                         .font(.caption2)
-                        .opacity(0.85)
                 }
                 sprite(metrics)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -102,7 +105,6 @@ struct TankWidgetView: View {
                     nameLabel(metrics, font: .headline)
                     caption(metrics)
                         .font(.caption)
-                        .opacity(0.85)
                     Spacer(minLength: 0)
                     labelledBar(
                         icon: "drop.fill",
@@ -133,7 +135,6 @@ struct TankWidgetView: View {
                     nameLabel(metrics, font: .title3.weight(.bold), alignment: .center)
                     caption(metrics)
                         .font(.subheadline)
-                        .opacity(0.85)
                 }
                 sprite(metrics)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -173,7 +174,6 @@ struct TankWidgetView: View {
                     nameLabel(metrics, font: .title.weight(.bold))
                     caption(metrics)
                         .font(.title3)
-                        .opacity(0.85)
                     Spacer(minLength: 0)
                     labelledBar(
                         icon: "drop.fill",
@@ -394,7 +394,6 @@ struct TankWidgetView: View {
             miniBar(value, tint: tint, height: style.barHeight)
             Text(verbatim: trailing)
                 .font(style.font.monospacedDigit())
-                .opacity(0.85)
         }
     }
 

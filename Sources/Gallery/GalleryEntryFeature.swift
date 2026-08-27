@@ -207,11 +207,7 @@ struct GalleryEntryContent: View {
 
     private var hero: some View {
         ZStack {
-            LinearGradient(
-                colors: record.theme.galleryGradientColors,
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            ThemeBackdrop(record.theme)
             creatureArt
                 .accessibilityHidden(true)
         }

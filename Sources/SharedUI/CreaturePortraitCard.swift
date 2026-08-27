@@ -69,11 +69,7 @@ struct CreaturePortraitCard: View {
         .padding(28)
         .frame(width: format.size.width, height: format.size.height)
         .background {
-            LinearGradient(
-                colors: record.theme.galleryGradientColors,
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            ThemeBackdrop(record.theme)
         }
     }
 

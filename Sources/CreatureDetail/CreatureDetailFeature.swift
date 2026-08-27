@@ -240,11 +240,7 @@ struct CreatureDetailContent: View {
     /// memory.
     private var hero: some View {
         ZStack {
-            LinearGradient(
-                colors: tank.companionSpecies.theme.galleryGradientColors,
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            ThemeBackdrop(tank.companionSpecies.theme)
             creatureArt
                 .accessibilityHidden(true)
         }

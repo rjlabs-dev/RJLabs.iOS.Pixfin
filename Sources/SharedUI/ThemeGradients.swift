@@ -77,6 +77,54 @@ extension SpeciesTheme {
     }
 }
 
+/// A theme's biome gradient, drawn as the backdrop for white chrome.
+///
+/// Always resolves the theme's **dark** stops, whatever appearance the
+/// surrounding UI is in — which is the whole point of the type, so don't
+/// "restore" the ambient appearance here.
+///
+/// The stops follow system luminance, and the Light halves are pale by design
+/// (Freshwater opens on RGB 200/230/240, Satoyama on 237/242/220). Every
+/// surface below draws white text straight onto them, so following the
+/// appearance meant white-on-pale: measured against white, the Light stops run
+/// **1.15:1 to 4.86:1**, and only Deep Sea — the darkest palette in the
+/// catalog — cleared the 4.5:1 floor at all. Freshwater is the one that matters
+/// most, since it is the free tier's only theme and therefore the widget most
+/// new users place. Pinned to the dark stops the same text measures
+/// **4.89:1 to 20.93:1**, and `ThemeBackdropContrastTests` holds that floor.
+///
+/// This is the same fix, for the same failure, that `CreatureRosterCard` makes
+/// for the Open Water stops it draws its own white labels over.
+///
+/// Deliberately **not** used by two surfaces that also paint these stops:
+/// - `GalleryCell`, which draws them at 0.5 opacity over clear glass so the
+///   Gallery water scene reads through, and puts its caption *below* the tile
+///   rather than on it. Nothing white sits on that gradient.
+/// - the paywall's theme-band tile, where the bands are swatches with their
+///   label underneath.
+///
+/// Both want the ambient appearance, and neither has the contrast problem.
+public struct ThemeBackdrop: View {
+
+    private let theme: SpeciesTheme
+
+    public init(_ theme: SpeciesTheme) {
+        self.theme = theme
+    }
+
+    public var body: some View {
+        LinearGradient(
+            colors: theme.galleryGradientColors,
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        // Resolves the four named colorsets against the dark trait. Applied to
+        // the gradient alone, so a sibling sprite or caption in the same
+        // container keeps the ambient appearance.
+        .environment(\.colorScheme, .dark)
+    }
+}
+
 /// Named gradient palettes for the ambient scenes that belong to no journey and
 /// no theme — the screens that render water without a tank behind it.
 public enum SceneGradients {

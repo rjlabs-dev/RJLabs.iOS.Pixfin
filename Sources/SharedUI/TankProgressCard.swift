@@ -80,11 +80,7 @@ struct TankProgressCard: View {
         .padding(28)
         .frame(width: format.size.width, height: format.size.height)
         .background {
-            LinearGradient(
-                colors: data.theme.galleryGradientColors,
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+            ThemeBackdrop(data.theme)
         }
     }
 
