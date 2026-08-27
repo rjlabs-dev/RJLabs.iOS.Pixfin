@@ -192,10 +192,24 @@ public enum UITestLaunchArgument: String {
 /// `NSArgumentDomain` mechanism as `UITestLaunchArgument`, just read as a string instead of a
 /// Bool (`-uitest-video-species octopus` rather than `-uitest-video-shot YES`).
 ///
-/// Only the marketing-video capture needs this so far. One parameterized shot recorded once per
-/// species beats fourteen near-identical flags, and `Species.theme` means the species id alone
-/// resolves the theme, the journey and the growth-stage count.
+/// Both marketing captures use it. The video needs it because one parameterized shot recorded
+/// once per species beats fourteen near-identical flags, and `Species.theme` means the species id
+/// alone resolves the theme, the journey and the growth-stage count. The watch deck needs it
+/// because its two frames differ only in which page they mount.
 public enum UITestLaunchValue: String {
+
+    /// Which watch page the App Store **watch deck** frame renders - `glance` or `water`, the raw
+    /// values of `WatchShowcaseView.Page`.
+    ///
+    /// Its presence is what arms the watch showcase at all; there is no separate Bool flag, the
+    /// same shape `videoShot` uses. `RootView` swaps the whole app for `WatchShowcaseView` when it
+    /// parses, so like `screenshotGlances` this seeds no state and navigates nowhere - the two
+    /// pages are mounted from a fixture, not from the live `@Shared` slices.
+    ///
+    /// watchOS has no XCUITest, so the frames are rendered inside a real watch point canvas on the
+    /// phone and cropped out of the capture to the exact watch pixel size by `fastlane screenshots`
+    /// - see `WatchShowcaseView` for the geometry.
+    case screenshotWatchPage = "uitest-screenshot-watch-page"
 
     /// Which species stars in the shot (a `Species.id`, e.g. `octopus`, `snowflake-moray`).
     /// Defaults to `goldfish` app-side when absent.

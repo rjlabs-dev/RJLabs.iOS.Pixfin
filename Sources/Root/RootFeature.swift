@@ -101,13 +101,19 @@ public struct RootView: View {
     public var body: some View {
         Group {
             #if DEBUG
-            // The App Store deck's 07_WidgetAndWatch frame composites the widget
-            // and the watch glance, and neither is reachable from inside the app
-            // — one is a separate extension process, the other a separate device
-            // — so it replaces the app rather than living somewhere in it. Same
-            // shape as every other screenshot override in the codebase: a DEBUG
-            // `isEnabled` check at the exact render site.
-            if UITestLaunchArgument.screenshotGlances.isEnabled {
+            // Two App Store frames replace the app rather than living somewhere
+            // in it, because what they show isn't reachable from inside it: the
+            // widget is a separate extension process and the watch a separate
+            // device. Same shape as every other screenshot override in the
+            // codebase - a DEBUG check at the exact render site.
+            if let page = watchShowcasePage {
+                // The watch deck. watchOS has no XCUITest, so each page renders
+                // inside a real watch point canvas here and is cropped out of
+                // the capture to the exact watch pixel size by the lane.
+                WatchShowcaseView(page: page)
+            } else if UITestLaunchArgument.screenshotGlances.isEnabled {
+                // 07_WidgetAndWatch - the widget and the watch glance composited
+                // over the empty tank's water.
                 GlanceShowcaseView()
             } else {
                 screen
@@ -123,6 +129,15 @@ public struct RootView: View {
         // change written from Settings.
         .preferredColorScheme(preferredColorScheme)
     }
+
+    #if DEBUG
+    /// The watch page the App Store watch deck asked for, if any. Presence of a
+    /// parseable value is what arms the showcase - there is no separate Bool
+    /// flag, the same shape the video capture's `videoShot` uses.
+    private var watchShowcasePage: WatchShowcaseView.Page? {
+        UITestLaunchValue.screenshotWatchPage.stringValue.flatMap(WatchShowcaseView.Page.init(rawValue:))
+    }
+    #endif
 
     @ViewBuilder
     private var screen: some View {

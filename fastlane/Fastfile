@@ -31,6 +31,66 @@ SCHEME = "Pixfin"
 # don't apply; we bump the xcconfig directly (see bump_build_number! below).
 BUILD_NUMBER_XCCONFIG = "App/Configs/Shared.xcconfig"
 
+# --- Screenshot capture -------------------------------------------------------
+#
+# The devices `capture_screenshots` runs on, each with the deck folder its frames
+# are filed into and the scale it renders at. **Keep the keys in step with
+# fastlane/Snapfile's `devices([...])`** - snapshot prefixes every filename with
+# the device name, and this is what parses that prefix back off.
+#
+# The scale is what the watch crop is arithmetic over, so it is not decoration:
+# iPhone 16 Pro Max is 1320 × 2868 px over a 440 × 956 pt screen (3×), iPad Pro
+# 13-inch (M4) is 2064 × 2752 over 1032 × 1376 (2×).
+SCREENSHOT_DEVICES = {
+  "iPhone 16 Pro Max"     => { folder: "iPhone", scale: 3 },
+  "iPad Pro 13-inch (M4)" => { folder: "iPad",   scale: 2 },
+}.freeze
+
+# --- Watch deck ---------------------------------------------------------------
+#
+# watchOS has no XCUITest and no `snapshot(_:)`, so the two watch frames are
+# rendered INSIDE the iOS app - one real watch page inside a real watch point
+# canvas, centred on black (`WatchShowcaseView`) - and cut out of the device
+# capture here.
+#
+# WATCH_CANVAS_PT / WATCH_OUTPUT_PX mirror `WatchShowcaseView.canvas` and
+# `.outputPixelSize` in Sources/GlanceShowcase/WatchShowcaseView.swift. **Keep
+# the two in sync** - nothing but this comment couples them, and a mismatch
+# mis-crops silently rather than failing.
+#
+# Apple Watch Ultra 3 (49 mm): 422 × 514 px at 2×, i.e. 211 × 257 pt.
+WATCH_CANVAS_PT = [211, 257].freeze
+WATCH_OUTPUT_PX = [422, 514].freeze
+
+# The device the watch frames are cropped from. Both devices capture them (they
+# are ordinary tests in the suite and snapshot can't skip a test per device), but
+# the canvas is a fixed point size, so the two captures differ only in scale -
+# one is kept and the other discarded.
+#
+# **The iPad rather than the iPhone, and the reason is arithmetic.** A watch is a
+# 2× display, so cropping the 2× capture is exact twice over: the canvas lands on
+# 422 × 514 px, which is already WATCH_OUTPUT_PX (no resample at all), and it
+# centres at an integer origin - (2064 − 422) / 2 = 821, (2752 − 514) / 2 = 1119.
+# The 3× iPhone gives neither: 633 × 771 has to be resampled down, and it centres
+# at 343.5 / 1048.5, so a centred crop is inherently half a pixel off. That
+# half pixel is harmless (the canvas and the field around it are both black, so
+# the seam is black-over-black - which is why the field is black rather than a
+# marker colour), but taking a path with no rounding at all is better than
+# relying on it, and a native 2× render is what a real watch produces anyway.
+WATCH_SOURCE_DEVICE = "iPad Pro 13-inch (M4)"
+
+# Capture name → the name it takes inside the `watch/` deck. The watch is its own
+# App Store screenshot slot, so it gets its own numbering; the capture names stay
+# globally unique because everything is flat on disk until this runs.
+#
+# The glance leads: the creature is what the watch app is *for*, the logging is
+# how. (The app's own TabView has water on top - the drawn page dots follow the
+# app, not the deck.)
+WATCH_FRAMES = {
+  "08_WatchGlance"   => "01_Glance",
+  "09_WatchLogWater" => "02_LogWater",
+}.freeze
+
 # fastlane probes `xcodebuild -showBuildSettings` before a test run and gives it 3 seconds.
 # On this workspace that call resolves the whole SPM graph (~18 packages, ~25 internal targets)
 # and takes well over a minute cold, so every test lane dies on the four retries before it ever
@@ -132,7 +192,7 @@ platform :ios do
     # number_of_retries(0) means the first failure ends the lane — though every frame collected
     # before it is already on disk, so a late failure costs the remaining locales rather than the
     # run.
-    devices = ["iPhone 16 Pro Max", "iPad Pro 13-inch (M4)"]
+    devices = SCREENSHOT_DEVICES.keys
 
     # The XCUITest "AX loaded" timeout (Code=18) hits when the simulator runs HEADLESS: a
     # command-line `xcodebuild test` (what fastlane runs) boots the sim's daemons but never opens
@@ -169,6 +229,11 @@ platform :ios do
     # `-AppleLocale` arguments SnapshotHelper appends in setUp — which is why the suite's
     # launchScreenshot APPENDS its flags rather than replacing launchArguments.
     capture_screenshots
+
+    # snapshot leaves everything flat and device-prefixed
+    # (`en-US/iPhone 16 Pro Max-01_Hero.png`). File it into per-device decks and
+    # cut the two watch frames down to the watch's own pixel size.
+    organize_screenshots!(File.join(project_root(BUILD_NUMBER_XCCONFIG), "fastlane", "screenshots"))
   end
 
   desc "Render the marketing card carousel (day 1 → mature → roster, both aspects) into marketing/cards/"
@@ -276,6 +341,131 @@ platform :ios do
     rendered = species_ids.sum { |id| Dir[File.join(out_dir, id, "*.png")].length }
     UI.success("🖼  #{rendered} cards across #{species_ids.length} species in #{out_dir}")
   end
+end
+
+# Re-file a finished `capture_screenshots` run into per-device decks, and cut the
+# watch frames out of the phone capture at the watch's own pixel size.
+#
+#   en-US/iPhone 16 Pro Max-01_Hero.png  →  en-US/iPhone/01_Hero.png
+#   en-US/iPad Pro 13-inch (M4)-01_Hero.png  →  en-US/iPad/01_Hero.png
+#   en-US/iPhone 16 Pro Max-08_WatchGlance.png  →  en-US/watch/01_Glance.png (cropped)
+#
+# Runs over the whole output directory rather than a single language, because
+# snapshot writes one folder per language and every one needs the same treatment.
+#
+# Only top-level PNGs in a language folder are touched, so re-running the
+# organizer over an already-organized directory is a no-op rather than a mess -
+# though `clear_previous_screenshots(true)` means a real run always starts flat.
+def organize_screenshots!(dir)
+  unless File.directory?(dir)
+    UI.user_error!("No screenshots at #{dir} - did capture_screenshots run?")
+  end
+
+  moved = 0
+  cropped = 0
+  languages = Dir.children(dir).select { |entry| File.directory?(File.join(dir, entry)) }.sort
+
+  languages.each do |language|
+    language_dir = File.join(dir, language)
+
+    Dir[File.join(language_dir, "*.png")].sort.each do |path|
+      name = File.basename(path, ".png")
+
+      # Device names contain hyphens ("iPad Pro 13-inch (M4)"), so match the known
+      # prefixes rather than splitting on the separator.
+      device = SCREENSHOT_DEVICES.keys.find { |candidate| name.start_with?("#{candidate}-") }
+      unless device
+        UI.important("Skipping #{language}/#{File.basename(path)} - no known device prefix")
+        next
+      end
+      frame = name[(device.length + 1)..]
+
+      if (watch_frame = WATCH_FRAMES[frame])
+        # Both devices captured it; the canvas is a fixed point size, so only the
+        # source device's copy is worth keeping.
+        if device == WATCH_SOURCE_DEVICE
+          destination = File.join(language_dir, "watch", "#{watch_frame}.png")
+          crop_watch_screenshot!(path, destination, SCREENSHOT_DEVICES[device][:scale])
+          cropped += 1
+        end
+        FileUtils.rm_f(path)
+      else
+        destination = File.join(language_dir, SCREENSHOT_DEVICES[device][:folder], "#{frame}.png")
+        FileUtils.mkdir_p(File.dirname(destination))
+        FileUtils.mv(path, destination)
+        moved += 1
+      end
+    end
+  end
+
+  # snapshot's index page links the flat filenames this just moved, so every image
+  # on it would 404. Drop it rather than ship a broken artifact.
+  FileUtils.rm_f(File.join(dir, "screenshots.html"))
+
+  if cropped.zero?
+    UI.important("No watch frames found - is #{WATCH_SOURCE_DEVICE} still in SCREENSHOT_DEVICES?")
+  end
+  UI.success("🗂  #{moved} device frames + #{cropped} watch frames across #{languages.length} languages in #{dir}")
+end
+
+# Cut one watch frame out of a device capture and resample it to the exact size
+# App Store Connect wants.
+#
+# `WatchShowcaseView` centres the watch canvas on a full-screen black field, so a
+# **centred** crop lands on it with no shared origin to keep in sync - and the
+# half pixel a centred crop of an odd-width canvas can be off by falls on
+# black-over-black, where it is invisible.
+#
+# Up to two sips passes: crop at the capture's own scale, then resample down to
+# WATCH_OUTPUT_PX - skipped entirely when the source scale already lands on it,
+# which is the case for the 2× iPad the deck crops from. Both sizes are asserted,
+# because the failure this guards is a silently wrong picture rather than an
+# error: a stale WATCH_CANVAS_PT would crop the wrong region and still exit 0.
+def crop_watch_screenshot!(source, destination, scale)
+  crop_width = WATCH_CANVAS_PT[0] * scale
+  crop_height = WATCH_CANVAS_PT[1] * scale
+
+  source_width, source_height = png_pixel_size(source)
+  if source_width < crop_width || source_height < crop_height
+    UI.user_error!(
+      "#{File.basename(source)} is #{source_width}x#{source_height}px - too small for the " \
+      "#{crop_width}x#{crop_height}px watch crop. Check WATCH_CANVAS_PT against WatchShowcaseView.canvas."
+    )
+  end
+
+  FileUtils.mkdir_p(File.dirname(destination))
+  if [crop_width, crop_height] == WATCH_OUTPUT_PX
+    run_sips!(["--cropToHeightWidth", crop_height.to_s, crop_width.to_s, source, "--out", destination])
+  else
+    cropped = "#{destination}.crop.png"
+    begin
+      run_sips!(["--cropToHeightWidth", crop_height.to_s, crop_width.to_s, source, "--out", cropped])
+      run_sips!(["--resampleHeightWidth", WATCH_OUTPUT_PX[1].to_s, WATCH_OUTPUT_PX[0].to_s, cropped, "--out", destination])
+    ensure
+      FileUtils.rm_f(cropped)
+    end
+  end
+
+  written = png_pixel_size(destination)
+  unless written == WATCH_OUTPUT_PX
+    UI.user_error!("#{destination} came out #{written.join('x')}px, expected #{WATCH_OUTPUT_PX.join('x')}px")
+  end
+end
+
+# `sips` with the arguments passed as a list (no shell), so a device name with
+# spaces or parentheses can't be re-split. Raises on a non-zero exit - sips is
+# quiet on success and chatty on failure, so its own output is the diagnostic.
+def run_sips!(arguments)
+  return if system("sips", *arguments, out: File::NULL)
+
+  UI.user_error!("sips failed: sips #{arguments.join(' ')}")
+end
+
+# A PNG's [width, height] in pixels, read with sips rather than an image gem so
+# the lane keeps its zero-dependency Homebrew install.
+def png_pixel_size(path)
+  output = `sips -g pixelWidth -g pixelHeight #{path.shellescape} 2>/dev/null`
+  [output[/pixelWidth:\s*(\d+)/, 1].to_i, output[/pixelHeight:\s*(\d+)/, 1].to_i]
 end
 
 # Resolve the UDID of the simulator named `device` (assuming one install, like the Snapfile), boot

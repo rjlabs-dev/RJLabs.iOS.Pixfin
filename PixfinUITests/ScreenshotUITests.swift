@@ -13,8 +13,9 @@ import XCTest
 /// `fastlane screenshots`, which drives these once per device per language — iPhone 16 Pro Max
 /// (6.9") + iPad Pro 13-inch (M4) (13"), across all nine shipped localizations per
 /// `fastlane/Snapfile`; `snapshot(_:)` is a harmless no-op outside fastlane. The tests are
-/// device- and locale-agnostic: they navigate by accessibility id and snapshot, so the same six
-/// functions produce every device × language set with no branching.
+/// device- and locale-agnostic: they navigate by accessibility id and snapshot, so the same nine
+/// functions produce every device × language set with no branching. The lane files the flat,
+/// device-prefixed output it leaves behind into `<language>/{iPhone,iPad,watch}/`.
 ///
 /// **Locale-agnostic means id-only, and it is a live constraint rather than a nicety.** snapshot
 /// relaunches the app under `-AppleLanguages` / `-AppleLocale` for each language, so any selector
@@ -31,6 +32,11 @@ import XCTest
 ///   06_Stats     — weekly steps + water charts (depth, demoted from the lead)
 ///   07_WidgetAndWatch — guppy · Freshwater, on a home-screen widget above an Apple Watch, over
 ///                  the empty tank's water (the "widget + watch, both free" wedge)
+///
+/// Plus the **watch deck** - its own App Store screenshot slot at its own pixel size, so these
+/// two are cropped out of the phone capture rather than filed beside it:
+///   08_WatchGlance - guppy · Freshwater, the wrist's tank glance
+///   09_WatchLogWater - the wrist's one-tap water logging
 ///
 /// **How the four creature frames were picked.** Every species in the catalog now ships art, so
 /// the old constraint — use whichever creatures had sprites — is gone and the choice is purely
@@ -55,12 +61,19 @@ import XCTest
 ///
 /// Neither glance surface is reachable by XCUITest in its own right — the widget is a separate
 /// extension process, the watch a separate watchOS target with no XCUITest/snapshot capture path.
-/// 07_WidgetAndWatch gets around that by compositing both INSIDE the app, rendering the real
-/// `TankWidgetView` and the real `TankGlancePage` over the empty tank's water, which makes it an
-/// ordinary member of this suite: captured on every device × language pass, never re-added by hand.
+/// The last three frames get around that by rendering the real views INSIDE the app:
+/// 07_WidgetAndWatch composites the real `TankWidgetView` and the real `TankGlancePage` over the
+/// empty tank's water, and the watch deck mounts one real watch page inside a real watch point
+/// canvas. That makes all three ordinary members of this suite - captured on every device ×
+/// language pass, never re-added by hand.
 ///
-/// The two hand-captured frames it supersedes are kept below, because each still captures
-/// something that one can't — a real placed widget on a real home screen, and a real watch sim.
+/// **The watch deck is cropped, not captured at size.** A watch screenshot has to be exactly
+/// 422 × 514 px (Apple Watch Ultra 3, 49 mm) and a phone can't produce that directly, so
+/// 08 / 09 capture the whole device screen with the watch canvas centred on black and the
+/// `screenshots` lane cuts them down. Geometry lives on `WatchShowcaseView`, mirrored in the Fastfile.
+///
+/// The two hand-captured frames all this supersedes are kept below, because each still captures
+/// something these can't - a real placed widget on a real home screen, and a real watch sim.
 /// Both are optional now. `clear_previous_screenshots` wipes `fastlane/screenshots/` on every run,
 /// so re-add them after a run if you want them:
 ///   07_Watch     — run the PixfinWatch app on the Apple Watch Series 11 (46mm) / watchOS 26 sim
@@ -225,16 +238,66 @@ final class ScreenshotUITests: PixfinUITestCase {
         MainActor.assumeIsolated { snapshot("07_WidgetAndWatch") }
     }
 
+    // MARK: - Watch deck
+
+    /// 08_WatchGlance - the watch deck's lead frame: the tank glance, starring the same **mature
+    /// guppy "Pip" on Freshwater** that 07_WidgetAndWatch's watch shows, so the two watch
+    /// surfaces in the listing agree.
+    ///
+    /// Leads the watch deck because the creature is what the watch app is *for*; logging is how.
+    /// (In the app's own vertical `TabView` the order is the other way round - water on top - so
+    /// the drawn page dots put the filled dot second here.)
+    ///
+    /// No `premiumEntitlement`: Freshwater is the free theme and neither watch page gates on
+    /// entitlement, so the frame renders identically on either tier - which is the point, since
+    /// the watch app being free is the wedge this deck exists to state.
+    func testScreenshot08WatchGlance() {
+        launchScreenshot(value: (.screenshotWatchPage, WatchPage.glance))
+        XCTAssertTrue(element(AccessibilityID.WatchShowcase.root).waitForExistence(timeout: 15),
+                      "watch glance showcase never appeared")
+        MainActor.assumeIsolated { snapshot("08_WatchGlance") }
+    }
+
+    /// 09_WatchLogWater - the watch deck's second frame: one-tap water logging from the wrist,
+    /// today's count above the button.
+    ///
+    /// The page falls back to its "start a tank on your iPhone" empty state unless the snapshot
+    /// carries an active, INCOMPLETE tank, so this frame depends on the shared fixture leaving
+    /// the steps bar short of its terminal segment. It does (water full, steps 4/5) - which is
+    /// also what makes 07_WidgetAndWatch's rings read as "creature grown, walk to finish" rather
+    /// than tripping the completion gate. One fixture, three surfaces, no drift.
+    func testScreenshot09WatchLogWater() {
+        launchScreenshot(value: (.screenshotWatchPage, WatchPage.water))
+        XCTAssertTrue(element(AccessibilityID.WatchShowcase.root).waitForExistence(timeout: 15),
+                      "watch water-log showcase never appeared")
+        MainActor.assumeIsolated { snapshot("09_WatchLogWater") }
+    }
+
+    /// The `-uitest-screenshot-watch-page` vocabulary, spelled once.
+    ///
+    /// `WatchShowcaseView.Page` lives in `GlanceShowcase`, which this black-box target
+    /// deliberately doesn't link (it takes only `SharedUI` + `Models`), so the two raw values are
+    /// restated here rather than imported. Keep them in step with that enum - a typo would fall
+    /// through to the normal app and snapshot the tank screen instead of failing.
+    private enum WatchPage {
+        static let glance = "glance"
+        static let water = "water"
+    }
+
     // MARK: - Launch
 
     /// Launches with the always-on `uiTestRun` clean-slate reset + `completeOnboarding` (land on
     /// the main UI) plus the given screenshot seed flags. **Appends** to `app.launchArguments`
     /// (rather than replacing, as the base `launch()` does) so the fastlane arguments that
     /// `setupSnapshot` added in `setUp` survive.
-    private func launchScreenshot(_ flags: UITestLaunchArgument...) {
+    private func launchScreenshot(
+        _ flags: UITestLaunchArgument...,
+        value: (key: UITestLaunchValue, value: String)? = nil
+    ) {
         var args = UITestLaunchArgument.uiTestRun.launchArguments
         args += UITestLaunchArgument.completeOnboarding.launchArguments
         for flag in flags { args += flag.launchArguments }
+        if let value { args += value.key.launchArguments(value.value) }
         app.launchArguments += args
         app.launch()
     }

@@ -5,20 +5,33 @@
 # Captures on iPhone 16 Pro Max (6.9") + iPad Pro 13-inch (M4) (13") - Apple's two required
 # App Store display sizes, since Pixfin ships iPad - across all nine shipped localizations, light
 # mode. snapshot runs the whole ScreenshotUITests suite once per device per language and writes the
-# PNGs into one folder per language (fastlane/screenshots/<language>/), each filename getting a
-# per-device prefix (e.g. "iPhone 16 Pro Max-01_Hero.png" / "iPad Pro 13-inch (M4)-01_Hero.png") -
-# so nothing collides.
+# PNGs flat into one folder per language (fastlane/screenshots/<language>/), each filename getting
+# a per-device prefix (e.g. "iPhone 16 Pro Max-01_Hero.png") so nothing collides.
 #
-# Each of the seven ScreenshotUITests functions (01_Hero, 02_Meet, 03_Completed, 04_DeepSea,
-# 05_Gallery, 06_Stats, 07_WidgetAndWatch) seeds a deterministic state via a `screenshot*` launch
-# flag (see AppLaunch.seedScreenshotStateIfRequested) and calls snapshot(...). 07_WidgetAndWatch is
-# the exception that seeds nothing: `screenshotGlances` swaps the root for GlanceShowcaseView, which
-# composites the real home-screen widget and the real watch glance over the empty tank's water -
-# neither surface is XCUITest-reachable in its own right, so this is how they get into the deck.
+# **That flat layout is not the final one.** The Fastfile's `screenshots` lane runs
+# organize_screenshots! afterwards, which files each frame into its own deck and drops the prefix:
 #
-# The two hand-captured frames it supersedes still exist and are now optional: 07_Watch (a real
-# watchOS simulator) and 08_Widget (a real widget on a real home screen). Each captures something
-# the composited frame can't, but neither is needed for the deck - and clear_previous_screenshots
+#   fastlane/screenshots/en-US/iPhone/01_Hero.png
+#   fastlane/screenshots/en-US/iPad/01_Hero.png
+#   fastlane/screenshots/en-US/watch/01_Glance.png
+#
+# Nine ScreenshotUITests functions run per pass. Seven seed a deterministic state via a
+# `screenshot*` launch flag (see AppLaunch.seedScreenshotStateIfRequested) and call snapshot(...):
+# 01_Hero, 02_Meet, 03_Completed, 04_DeepSea, 05_Gallery, 06_Stats, 07_WidgetAndWatch. The last of
+# those seeds nothing - `screenshotGlances` swaps the root for GlanceShowcaseView, which composites
+# the real home-screen widget and the real watch glance over the empty tank's water, neither being
+# XCUITest-reachable in its own right.
+#
+# The other two are the **watch deck** - 08_WatchGlance and 09_WatchLogWater. watchOS has no
+# XCUITest, so each renders one real watch page inside a real watch point canvas on the phone
+# (WatchShowcaseView) and the lane crops it out at the watch's own pixel size: 422 x 514, an Apple
+# Watch Ultra 3 (49mm). They are cropped from the **iPad** pass, where a 2x capture makes the crop
+# exact in both origin and size with no resampling; the iPhone's copies are discarded.
+#
+# The two hand-captured frames all this supersedes still exist and are now optional: 07_Watch (a
+# real watchOS simulator) and 08_Widget (a real widget on a real home screen). Each captures
+# something these can't - a real watch running the real watch app, and a real widget placed on a
+# real home screen - but neither is needed for the deck any more, and clear_previous_screenshots
 # wipes the directory, so re-add them after a run if you want them. Those two do NOT multiply
 # themselves across the nine languages: each is a by-hand capture, so a fully localized deck needs
 # the pair repeated per language (set -AppleLanguages / -AppleLocale in the scheme alongside the
@@ -32,16 +45,20 @@
 #   xcrun simctl list devices available | grep -iE 'iPhone 16 Pro Max|iPad Pro 13-inch'
 # If "iPad Pro 13-inch (M4)" collides across the installed iOS 26.0 runtimes, swap it for
 # "iPad Pro (12.9-inch) (6th generation)" (also a 13"-class App Store display). Keep this list in
-# sync with the `devices` array in the Fastfile's `screenshots` lane.
+# sync with SCREENSHOT_DEVICES in the Fastfile - that map parses the device prefix back off every
+# filename, so a device here that is missing there has its whole deck left flat and unfiled, and a
+# device swap has to carry its scale across (the watch crop is arithmetic over that scale).
 
 devices([
   "iPhone 16 Pro Max",     # 6.9" — required iPhone display
   "iPad Pro 13-inch (M4)", # 13"  — required iPad display
 ])
 # All nine shipped localizations. snapshot runs the whole suite once per (device, language), so
-# this is 9 x 2 x 7 = 126 frames from 18 xcodebuild passes - budget well over half an hour, and
-# note number_of_retries(0) below means one failure ends the lane (frames already collected stay
-# on disk).
+# this is 9 x 2 x 9 = 162 captures from 18 xcodebuild passes, landing as 144 files (7 iPhone +
+# 7 iPad + 2 watch per language, the iPhone's watch copies being discarded) - budget well over
+# half an hour, and note number_of_retries(0) below means one failure ends the lane. Frames
+# already collected stay on disk, but organize_screenshots! only runs after capture_screenshots
+# returns, so a lane that dies mid-run leaves them flat and device-prefixed.
 #
 # **These are App Store Connect locale codes, deliberately, and the bare ones are not oversights.**
 # ASC names some localizations with a region and some without (it, ja, zh-Hans, zh-Hant), and the

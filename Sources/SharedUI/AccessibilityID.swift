@@ -346,4 +346,16 @@ public enum AccessibilityID {
     public enum GlanceShowcase {
         public static let root = "glance-showcase"
     }
+
+    /// `WatchShowcaseView` - the DEBUG-only App Store **watch deck** frames, which render one
+    /// watch page inside a real watch point canvas so the capture can be cropped to the exact
+    /// watch pixel size.
+    ///
+    /// One id for both pages, and for the same reason `GlanceShowcase` has one for its whole
+    /// screen: the view collapses to a single accessibility element, so there are no descendants
+    /// for the id to leak onto. Which page is showing is decided by the launch argument, not by
+    /// the selector, so the two tests wait on the same id.
+    public enum WatchShowcase {
+        public static let root = "watch-showcase"
+    }
 }
