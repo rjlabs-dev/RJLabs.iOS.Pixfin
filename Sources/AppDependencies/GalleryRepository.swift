@@ -44,7 +44,7 @@ extension DependencyValues {
 }
 
 /// In-memory `GalleryRepository` seeded with 44 fixed-date records covering
-/// every one of the 32 catalog species. Six species are raised more than once -
+/// every one of the 32 catalog species. Seven species are raised more than once -
 /// see the `Repeat raisings` block above `Goldie` for the distribution and why
 /// it is lopsided - and the other 25 have one record per
 /// bundled species - all 32 - so dev runs and snapshot tests have a stable
@@ -536,7 +536,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         ),
         // MARK: Repeat raisings
         //
-        // Twelve records that give six species more than one creature, so the
+        // Twelve records that give seven species more than one creature, so the
         // grid shows a believable spread of `xN` badges rather than a uniform
         // wall of ones. The distribution is deliberately lopsided - goldfish 5,
         // clownfish and koi 3, betta / seahorse / jellyfish / angelfish 2, and

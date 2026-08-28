@@ -9,12 +9,16 @@ import XCTest
 /// launch, so "no cells" is never a valid state and positional selection is meaningless - cells
 /// are addressed by `Species.id` (`Gallery.cell(_:)` / `Gallery.lockedCell(_:)`).
 ///
-/// DEBUG launches seed every species (goldfish five times), so the default launch lands on a populated,
-/// free-tier gallery: Freshwater's three cells are collected and reachable, the four premium
-/// biomes are locked, and the roster is past the 3-creature cap so the banner shows.
-/// `premium: true` unlocks every biome; `emptyGallery: true` leaves every cell un-raised. The
-/// seed holds goldfish five times over, so that one cell routes to the roster while every other
-/// collected cell routes straight to its entry.
+/// DEBUG launches seed all 32 species across 44 records, so the default launch lands on a
+/// populated, free-tier gallery: Freshwater's three cells are collected and reachable, the four
+/// premium biomes are locked, and the roster is past the 3-creature cap so the banner shows.
+/// `premium: true` unlocks every biome; `emptyGallery: true` leaves every cell un-raised.
+///
+/// **Seven species are raised more than once** - goldfish 5, clownfish and koi 3, and betta,
+/// seahorse, jellyfish and angelfish 2 apiece - so those cells route to the per-species roster
+/// and the other 25 route straight to their entry. Guppy is the single-record cell these tests
+/// reach for; betta was, until the seed's repeat-raisings block gave it a second creature.
+/// Re-check that block before picking a species for a single- or multi-record path.
 final class GalleryUITests: PixfinUITestCase {
 
     /// The grid draws every biome, not just the collected part of it - that whole-catalog view is
@@ -31,16 +35,17 @@ final class GalleryUITests: PixfinUITestCase {
     }
 
     /// A species with exactly one creature skips the roster: a list of one exists only to be
-    /// tapped through. Betta, not goldfish - the dev seed deliberately holds five goldfish so the
-    /// roster has a path to it, which makes betta the single-record case.
+    /// tapped through. Guppy, because it is the Freshwater species the seed raises exactly once -
+    /// goldfish is there five times and betta twice, and both of those route to the roster.
     ///
-    /// Premium, because the seed is 44 records and a free user keeps 3: the betta is past the cap,
-    /// and a capped single-creature cell now opens the paywall rather than its entry (there is no
-    /// roster to veil it in). That is the point of `speciesTappedCappedSingleRecordOpensPaywall`.
+    /// Premium, because the seed is 44 records and a free user keeps 3: Pip the guppy is 197 days
+    /// back, well past the cap, and a capped single-creature cell opens the paywall rather than
+    /// its entry (there is no roster to veil it in). That is the point of
+    /// `speciesTappedCappedSingleRecordOpensPaywall`.
     func testSingleCreatureCellOpensEntryDirectly() {
         let gallery = openGallery(premium: true)
 
-        tapAny(AccessibilityID.Gallery.cell("betta"))
+        tapCell(AccessibilityID.Gallery.cell("guppy"))
 
         let detail = element(AccessibilityID.GalleryEntry.root)
         XCTAssertTrue(detail.waitForExistence(timeout: 5),
@@ -65,7 +70,7 @@ final class GalleryUITests: PixfinUITestCase {
     func testMultipleCreaturesOpenRosterThenEntry() {
         let gallery = openGallery(premium: true)
 
-        tapAny(AccessibilityID.Gallery.cell("goldfish"))
+        tapCell(AccessibilityID.Gallery.cell("goldfish"))
 
         let roster = element(AccessibilityID.SpeciesRoster.root)
         XCTAssertTrue(roster.waitForExistence(timeout: 5),
@@ -88,7 +93,7 @@ final class GalleryUITests: PixfinUITestCase {
     func testCappedRosterRowOpensPaywall() {
         openGallery()   // default launch is free tier
 
-        tapAny(AccessibilityID.Gallery.cell("goldfish"))
+        tapCell(AccessibilityID.Gallery.cell("goldfish"))
         XCTAssertTrue(element(AccessibilityID.SpeciesRoster.root).waitForExistence(timeout: 5),
                       "The goldfish cell did not open the species roster")
 
@@ -107,7 +112,7 @@ final class GalleryUITests: PixfinUITestCase {
     func testUnraisedCellOpensSpeciesDetail() {
         openGallery(emptyGallery: true)
 
-        tapAny(AccessibilityID.Gallery.cell("goldfish"))
+        tapCell(AccessibilityID.Gallery.cell("goldfish"))
 
         XCTAssertTrue(element(AccessibilityID.Encyclopedia.speciesDetail).waitForExistence(timeout: 5),
                       "An un-raised cell did not open the species page")
@@ -122,7 +127,7 @@ final class GalleryUITests: PixfinUITestCase {
         // live - which is the only state it fires in.
         openGallery(premium: true, emptyGallery: true)
 
-        tapAny(AccessibilityID.Gallery.cell("octopus"))
+        tapCell(AccessibilityID.Gallery.cell("octopus"))
         XCTAssertTrue(element(AccessibilityID.Encyclopedia.speciesDetail).waitForExistence(timeout: 5),
                       "An un-raised cell did not open the species page")
 
@@ -140,11 +145,12 @@ final class GalleryUITests: PixfinUITestCase {
     /// The detail's growth-stage scrubber moves through the species's lifecycle. The screen opens
     /// on the mature (last) stage; dragging to the first updates the caption.
     ///
-    /// Premium for the same reason as the single-creature case above: on the seed's 44 records the
-    /// betta sits past the free cap.
+    /// Guppy and premium for the same reasons as the single-creature case above: it is the one
+    /// Freshwater species the seed raises exactly once, so the cell reaches an entry rather than a
+    /// roster, and it sits past the free cap.
     func testStageSliderScrubsStages() {
         openGallery(premium: true)
-        tapAny(AccessibilityID.Gallery.cell("betta"))
+        tapCell(AccessibilityID.Gallery.cell("guppy"))
 
         XCTAssertTrue(element(AccessibilityID.GalleryEntry.root).waitForExistence(timeout: 5),
                       "Creature detail did not open")
@@ -168,7 +174,7 @@ final class GalleryUITests: PixfinUITestCase {
         XCTAssertTrue(element(AccessibilityID.Gallery.cell("goldfish")).waitForExistence(timeout: 5),
                       "Freshwater should stay reachable on the free tier")
 
-        tapAny(AccessibilityID.Gallery.lockedCell("octopus"))
+        tapCell(AccessibilityID.Gallery.lockedCell("octopus"))
 
         let paywall = element(AccessibilityID.Paywall.root)
         XCTAssertTrue(paywall.waitForExistence(timeout: 5),
@@ -236,6 +242,27 @@ final class GalleryUITests: PixfinUITestCase {
     }
 
     // MARK: - Helpers
+
+    /// Taps a grid cell by id, scrolling it into view **first**.
+    ///
+    /// The sections are `LazyVGrid`s, so a cell below the fold is not merely off screen - it has
+    /// never been instantiated, and is absent from the accessibility tree entirely. `tapAny` waits
+    /// for existence *before* it scrolls, so it fails outright on anything past the first screen
+    /// (the reef's octopus onwards). `scrollIntoView` swipes while `isHittable` is false, which
+    /// covers "not built yet" as well as "built but off screen" - so it has to run first, and the
+    /// existence check becomes the assertion that the swiping actually found the cell.
+    ///
+    /// Scoped to this suite rather than folded into `tapAny`: the Gallery is the one screen the
+    /// runtime-memory rules require to be lazy, and reordering the shared helper would make every
+    /// other suite swipe at a sheet that is merely still presenting.
+    private func tapCell(_ id: String, timeout: TimeInterval = 5,
+                         file: StaticString = #filePath, line: UInt = #line) {
+        let cell = element(id)
+        scrollIntoView(cell)
+        XCTAssertTrue(cell.waitForExistence(timeout: timeout),
+                      "\(id) not found in the grid", file: file, line: line)
+        cell.tap()
+    }
 
     /// Launches past onboarding, switches to the Gallery tab, and asserts the grid root appeared.
     @discardableResult

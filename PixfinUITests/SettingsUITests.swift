@@ -89,6 +89,34 @@ final class SettingsUITests: PixfinUITestCase {
         XCTAssertFalse(light.isSelected, "Light should clear once System is re-picked")
     }
 
+    /// The Language row sits under Appearance and deep-links out to Pixfin's own pane in iOS
+    /// Settings - the only place iOS exposes "Preferred Language", since the app deliberately ships
+    /// no in-app switcher (a live switch couldn't carry the widget, the watch, or queued
+    /// notifications with it).
+    ///
+    /// What's asserted is that Pixfin *leaves the foreground*, not anything Settings.app then shows:
+    /// that pane is Apple's, localized, and out of process. The URL itself is pinned in
+    /// `SettingsFeatureTests.languageRowTappedOpensSystemSettings`; the gap only an e2e run closes
+    /// is that the row is on a real screen, reachable below the fold, and wired to that effect.
+    /// Unlike "Write a Review" (the App Store composer, absent on the simulator), Settings.app is
+    /// present here, so this deep link genuinely runs.
+    func testLanguageRowOpensSystemSettings() {
+        let settings = openSettings()
+
+        XCTAssertTrue(app.buttons[AccessibilityID.Settings.languageRow].waitForExistence(timeout: 5),
+                      "Language row missing")
+
+        tapButton(AccessibilityID.Settings.languageRow)
+        assertLeftForeground()
+
+        // Come back rather than stranding the simulator in Settings.app for whatever runs next -
+        // and prove the round trip leaves Pixfin intact. (iOS only restarts the app when the
+        // language actually changes, which this test doesn't do.)
+        app.activate()
+        XCTAssertTrue(settings.waitForExistence(timeout: 5),
+                      "Did not return to Settings after the deep link")
+    }
+
     /// The "How to add widget" row opens the instructional sheet; its close button dismisses it.
     func testWidgetGuideOpensAndCloses() {
         openSettings()
@@ -181,6 +209,22 @@ final class SettingsUITests: PixfinUITestCase {
         let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)],
                                       timeout: timeout)
         XCTAssertEqual(result, .completed, "element never became selected", file: file, line: line)
+    }
+
+    /// Waits until Pixfin is no longer the foreground app - the observable half of a deep link out
+    /// to another app, and as far as an XCUITest of *this* target should go (Settings.app is a
+    /// separate, Apple-owned process).
+    ///
+    /// Deliberately "not foreground" rather than `app.wait(for: .runningBackground, timeout:)`: a
+    /// backgrounded app settles on to `.runningBackgroundSuspended` within a few seconds, so waiting
+    /// on that one exact state can miss the transition between polls and fail a working deep link.
+    private func assertLeftForeground(timeout: TimeInterval = 10,
+                                      file: StaticString = #filePath, line: UInt = #line) {
+        let predicate = NSPredicate(format: "state != %ld", XCUIApplication.State.runningForeground.rawValue)
+        let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: app)],
+                                      timeout: timeout)
+        XCTAssertEqual(result, .completed, "app never left the foreground - the deep link did not open",
+                       file: file, line: line)
     }
 
     /// Launches past onboarding, switches to the Settings tab, and asserts it appeared.
