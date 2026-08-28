@@ -600,26 +600,40 @@ public struct SpeciesDetailView: View {
         // inset can't widen the scrollable region and let the screen drift
         // sideways. Mirrors CreatureDetailView.
         //
-        // The status strip and the CTA sit *outside* `SpeciesDetailContent` on
-        // purpose. That view is reused verbatim by the gallery entry and the
-        // creature detail, and it is snapshotted directly across every species
-        // and language - so putting anything collection-flavoured inside it
-        // would leak this screen's framing into two others and re-record a
-        // large baseline set for nothing.
+        // The status strip sits *outside* `SpeciesDetailContent` on purpose.
+        // That view's inner half, `SpeciesInfoSections`, is reused verbatim by
+        // the gallery entry and the creature detail, and the whole of it is
+        // snapshotted directly across five species and every language - so
+        // folding anything collection-flavoured into it would leak this
+        // screen's framing into two other screens and re-record a large
+        // baseline set for nothing.
+        //
+        // The raise-next action is a *bar* item rather than anything in the
+        // entry. Inside the entry it had nowhere good to go: a filled capsule
+        // above the hero read as a promo banner butted against a full-bleed
+        // photo, and an entry runs to a hero, a quick-facts row, the fact
+        // bullets, three prose sections and a life-stage list, so a button
+        // after all of that is one nobody scrolls to. A bar item is neither in
+        // the way nor unreachable - it costs the entry no vertical space and
+        // stays on screen the whole way down, which matters because this is
+        // where the gallery sends someone who has *not* raised the species.
         ScrollView(.vertical) {
             VStack(spacing: 0) {
                 SpeciesCollectionStrip(raisedCount: store.raisedCount, species: store.species)
                     .padding(.horizontal, 20)
                     .padding(.top, 16)
 
-                SpeciesDetailContent(species: store.species)
+                // Mid-tank, the bar button is gone and this says why. It reads
+                // as a second line of the strip's own status rather than as a
+                // notice of its own, so it shares the strip's leading edge and
+                // sits close under it.
+                if !store.canRaiseNext {
+                    RaiseNextBlockedNote()
+                        .padding(.horizontal, 20)
+                        .padding(.top, 6)
+                }
 
-                RaiseNextCallout(
-                    canRaise: store.canRaiseNext,
-                    onTap: { store.send(.raiseNextTapped) }
-                )
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                SpeciesDetailContent(species: store.species)
             }
             .containerRelativeFrame(.horizontal)
         }
@@ -627,6 +641,16 @@ public struct SpeciesDetailView: View {
         .accessibilityIdentifier(AccessibilityID.Encyclopedia.speciesDetail)
         .navigationTitle(speciesText("Encyclopedia.Species.\(store.species.id).Name"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // Removed rather than disabled while a tank runs: a greyed-out
+            // control reads as a bug the user caused, where the note above
+            // explains the rule - the tank you have is the tank you finish.
+            if store.canRaiseNext {
+                ToolbarItem(placement: .topBarTrailing) {
+                    RaiseNextButton { store.send(.raiseNextTapped) }
+                }
+            }
+        }
     }
 }
 
@@ -662,41 +686,61 @@ struct SpeciesCollectionStrip: View {
     }
 }
 
-/// The "raise this one next" CTA and its calm stand-in.
+/// The "raise this one next" action, as it appears in the navigation bar.
 ///
-/// When a tank is already running the button is **replaced**, not disabled: a
-/// greyed-out control reads as a bug the user caused, where a sentence explains
-/// the rule - the tank you have is the tank you finish.
+/// The label is short because a bar item has to be, and the full sentence is
+/// the accessibility label, so VoiceOver still hears *which* raise this is
+/// rather than a bare verb.
 ///
-/// Store-less (a `Bool` and a closure) so both states are directly
-/// snapshottable without seating a tank into the shared slice.
-struct RaiseNextCallout: View {
+/// **It carries no button style, and that is what makes it Liquid Glass.** iOS
+/// draws every bar item on its own glass capsule already - the same capsule the
+/// back chevron sits in one item away - so a style here can only make it match
+/// the bar less well. Neither of the two on offer is right: `.glassProminent`
+/// is the accent-*tinted* variant, which renders a filled pill beside that
+/// clear circle and is the reason this button read as a blue slab when it lived
+/// in the entry; and `glassButtonStyle` is not a bar style at all, but the
+/// full-width white-labelled CTA meant to sit over the water scene, which would
+/// be wrong here in every dimension. The name invites the mistake - don't.
+///
+/// Watch this in the long locales. The bar is a fixed canvas holding this
+/// label, the back chevron and a centre-aligned species name, so a long pair -
+/// German "Großziehen" beside "Schneeflocken-Muräne" - is what would truncate
+/// the title. There is no navigation-bar snapshot in the suite to catch it, so
+/// it is a manual check.
+///
+/// Store-less (a closure) so it snapshots without seating a tank.
+struct RaiseNextButton: View {
 
-    let canRaise: Bool
     let onTap: () -> Void
 
     var body: some View {
-        Group {
-            if canRaise {
-                Button(action: onTap) {
-                    Text("Encyclopedia.Detail.RaiseNext.CTA", bundle: .module)
-                        .frame(maxWidth: .infinity)
-                }
-                // The prominent style, not the clear over-water one: this
-                // screen is on a plain `.background`, and `glassButtonStyle`
-                // draws a white label meant to sit over the water scene.
-                .glassProminentButtonStyle()
-                .accessibilityIdentifier(AccessibilityID.Encyclopedia.raiseNext)
-            } else {
-                Text("Encyclopedia.Detail.RaiseNext.Blocked", bundle: .module)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityIdentifier(AccessibilityID.Encyclopedia.raiseNextBlocked)
-            }
+        Button(action: onTap) {
+            Text("Encyclopedia.Detail.RaiseNext.Short", bundle: .module)
         }
+        .accessibilityLabel(Text("Encyclopedia.Detail.RaiseNext.CTA", bundle: .module))
+        .accessibilityIdentifier(AccessibilityID.Encyclopedia.raiseNext)
+    }
+}
+
+/// What stands in for the bar button while a tank is already running.
+///
+/// The button is **removed**, not disabled: a greyed-out control reads as a bug
+/// the user caused, where a sentence explains the rule - the tank you have is
+/// the tank you finish. It lives in the entry rather than the bar because a bar
+/// has no room for a sentence, and it is leading-aligned to read as a second
+/// line of the status strip it sits under. (It was centred while it stood in
+/// for a full-width button; that button is gone.)
+///
+/// Store-less so it renders without seating a tank into the shared slice.
+struct RaiseNextBlockedNote: View {
+
+    var body: some View {
+        Text("Encyclopedia.Detail.RaiseNext.Blocked", bundle: .module)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier(AccessibilityID.Encyclopedia.raiseNextBlocked)
     }
 }
 

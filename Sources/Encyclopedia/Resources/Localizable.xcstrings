@@ -1138,6 +1138,66 @@
         }
       }
     },
+    "Encyclopedia.Detail.RaiseNext.Short": {
+      "comment": "Short label for the raise-next action, which lives in the species detail's navigation bar. A bar item has to be short - the full sentence (Encyclopedia.Detail.RaiseNext.CTA) is its accessibility label, so VoiceOver still hears which \"raise\" this is.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Großziehen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raise"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Élever"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleva"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "育てる"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "养育"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "養育"
+          }
+        }
+      }
+    },
     "Encyclopedia.Detail.Range": {
       "extractionState": "manual",
       "localizations": {
