@@ -106,13 +106,24 @@ public struct CreatureNamingFeature {
             }
         }
         .analytics { state, action in
+            // Journey rides along on both, and it matters most on the confirm:
+            // this is the flow's terminal step, the journey is picked two steps
+            // back, and no tank exists yet whose id could join these events to
+            // the `tank_created` that does report it. Without it the funnel can
+            // count how many people finish, but not which scene they finished
+            // with - and the scene is the one axis of the flow the catalog keeps
+            // adding to.
+            let journeyID: AnalyticsValue = .string(state.journey.id)
             switch action {
             case .onLoad:
                 return [
                     .screen(.themePickerNaming),
                     .track(.init(
                         id: .themePickerNamingViewed,
-                        properties: [.speciesId: .string(state.species.id)]
+                        properties: [
+                            .speciesId: .string(state.species.id),
+                            .journeyId: journeyID,
+                        ]
                     )),
                 ]
 
@@ -123,6 +134,7 @@ public struct CreatureNamingFeature {
                     properties: [
                         .theme:     .string(state.theme.analyticsName),
                         .speciesId: .string(state.species.id),
+                        .journeyId: journeyID,
                     ]
                 ))]
 

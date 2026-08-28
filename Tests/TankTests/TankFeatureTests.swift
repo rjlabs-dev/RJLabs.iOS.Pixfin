@@ -90,22 +90,38 @@ struct TankFeatureTests {
 
     // MARK: - Tank viewed
 
-    @Test("onLoad names the creature on screen, so tank-tab engagement splits by species")
-    func onLoadTracksViewWithSpecies() async {
+    @Test("onLoad names the creature, its stage and its scene, so tank-tab engagement splits by all three")
+    func onLoadTracksViewWithCreatureContext() async {
+        let active = Self.activeTank(journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift)
+        // 6 logs against tank #1's 15-log budget over the 5-segment default bar
+        // is segment 2 - deliberately NOT the segment a fresh tank sits at, so a
+        // stage wired to a constant instead of to the water bar fails here.
+        let log = Shared<[HydrationEntry]>(value: Self.waterEntries(6, after: active.startedAt))
         let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(currentTank: Self.activeTank(), recorder: recorder)
+        let store = Self.makeStore(
+            currentTank: active,
+            hydrationLog: log,
+            recorder: recorder
+        )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onLoad)
         await store.finish()
 
+        // Stage index 2 of the goldfish's 5-stage ladder is `juvenile`. Both
+        // halves are carried because neither reads alone across species: the
+        // same index names a different stage on a 3-stage octopus, and the same
+        // stage id sits at a different index.
         #expect(await recorder.commands == [
             .screen(.tank),
             .track(.init(
                 id: .tankViewed,
                 properties: [
-                    .tankId:    .string(Self.tankID.uuidString),
-                    .speciesId: .string("goldfish"),
+                    .tankId:             .string(Self.tankID.uuidString),
+                    .speciesId:          .string("goldfish"),
+                    .journeyId:          .string(BundledJourneyRepository.JourneyID.freshwaterDrift),
+                    .creatureStage:      .string("juvenile"),
+                    .creatureStageIndex: .int(2),
                 ]
             )),
         ])
@@ -120,11 +136,12 @@ struct TankFeatureTests {
         await store.send(.onLoad)
         await store.finish()
 
-        // Empty rather than `species_id: ""` — the empty state genuinely has no
-        // creature, and a blank string would show up as its own species in a
-        // breakdown. (The progression events use `""` instead, because there the
-        // property has to stay present for the stage columns beside it to be
-        // readable at all.)
+        // Empty rather than `species_id: ""` and a stage of 0 - the empty state
+        // genuinely has no creature, no stage and no scene, and blank strings
+        // would show up as their own species / journey in a breakdown while a
+        // zero index would read as a tank full of hatchlings. (The progression
+        // events use `""` instead, because there the property has to stay
+        // present for the stage columns beside it to be readable at all.)
         #expect(await recorder.commands == [
             .screen(.tank),
             .track(.init(id: .tankViewed)),
@@ -421,8 +438,13 @@ struct TankFeatureTests {
 
     @Test("shareCompletionTapped on a completed tank → shares the matured creature portrait; tracks tankCompletionShareTapped")
     func shareCompletionSharesMaturePortrait() async {
-        let completed = Self.activeTank(completedAt: Self.fixedNow)
-        let record = Self.galleryRecord(for: completed)
+        let completed = Self.activeTank(
+            journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift,
+            completedAt: Self.fixedNow
+        )
+        // 6 days rather than the fixture default of 1, so the assertion can't
+        // pass on a coincidence with a hardcoded 1.
+        let record = Self.galleryRecord(for: completed, daysToComplete: 6)
         let sharer = RecordingSharingService()
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
@@ -441,14 +463,19 @@ struct TankFeatureTests {
         await store.finish()
         let matureIndex = max(0, record.species.growthStages.count - 1)
         #expect(await sharer.shared == [.creaturePortrait(record, stageIndex: matureIndex)])
+        // Journey + days-to-complete are what the trophy is OF: the scene it
+        // was raised in and how long it took. No stage - an archived creature is
+        // terminal by definition.
         #expect(await recorder.commands == [
             .track(.init(
                 id: .tankCompletionShareTapped,
                 properties: [
-                    .tankId:      .string(record.tankID.uuidString),
-                    .speciesId:   .string(record.species.id),
-                    .theme:       .string(record.theme.analyticsName),
-                    .tankOrdinal: .int(record.tankOrdinal),
+                    .tankId:         .string(record.tankID.uuidString),
+                    .speciesId:      .string(record.species.id),
+                    .theme:          .string(record.theme.analyticsName),
+                    .tankOrdinal:    .int(record.tankOrdinal),
+                    .journeyId:      .string(BundledJourneyRepository.JourneyID.freshwaterDrift),
+                    .daysToComplete: .int(6),
                 ]
             )),
         ])
@@ -456,7 +483,10 @@ struct TankFeatureTests {
 
     @Test("shareCompletionTapped still shares (a tank-derived record) when the archived record isn't in galleryRecords")
     func shareCompletionFallsBackToTankDerivedRecord() async {
-        let completed = Self.activeTank(completedAt: Self.fixedNow)
+        let completed = Self.activeTank(
+            journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift,
+            completedAt: Self.fixedNow
+        )
         let sharer = RecordingSharingService()
         let recorder = RecordingAnalyticsProvider()
         // No archived record for this tank — mirrors DEBUG's in-memory gallery
@@ -486,15 +516,20 @@ struct TankFeatureTests {
         #expect(record.creatureName == completed.companionName)
         #expect(record.species == completed.companionSpecies)
         #expect(stageIndex == completed.companionSpecies.growthStages.count - 1)
-        // Analytics fires off the same derived record.
+        // Analytics fires off the same derived record - including the two
+        // fields the fallback has to synthesise: the journey copied off the tank
+        // and a days-to-complete measured from its `startedAt` (a day before
+        // `fixedNow`, so 2).
         #expect(await recorder.commands == [
             .track(.init(
                 id: .tankCompletionShareTapped,
                 properties: [
-                    .tankId:      .string(completed.id.uuidString),
-                    .speciesId:   .string(completed.companionSpecies.id),
-                    .theme:       .string(completed.companionSpecies.theme.analyticsName),
-                    .tankOrdinal: .int(completed.tankOrdinal),
+                    .tankId:         .string(completed.id.uuidString),
+                    .speciesId:      .string(completed.companionSpecies.id),
+                    .theme:          .string(completed.companionSpecies.theme.analyticsName),
+                    .tankOrdinal:    .int(completed.tankOrdinal),
+                    .journeyId:      .string(BundledJourneyRepository.JourneyID.freshwaterDrift),
+                    .daysToComplete: .int(2),
                 ]
             )),
         ])
@@ -1067,7 +1102,8 @@ struct TankFeatureTests {
 
     @Test("shareProgressTapped on an active tank → shares a day-N progress card built from the same values the bars render; tracks tankProgressShareTapped")
     func shareProgressSharesDayNCard() async {
-        let active = Self.activeTank()             // started 1 day before `fixedNow` → Day 2
+        // Started 1 day before `fixedNow` → Day 2.
+        let active = Self.activeTank(journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift)
         // 6 logs after the tank started, 2 of them today, so the card's
         // tank-cumulative count and its "Today" line differ — the whole point
         // of showing both.
@@ -1120,16 +1156,22 @@ struct TankFeatureTests {
             species: active.companionSpecies
         ))
 
+        // Stage + journey say what the card DREW, and the stage here is the
+        // same segment-2 `juvenile` asserted on the card payload above - so the
+        // event and the image can be checked against each other.
         #expect(await recorder.commands == [
             .track(.init(
                 id: .tankProgressShareTapped,
                 properties: [
-                    .tankId:        .string(active.id.uuidString),
-                    .speciesId:     .string(active.companionSpecies.id),
-                    .theme:         .string(active.companionSpecies.theme.analyticsName),
-                    .tankOrdinal:   .int(active.tankOrdinal),
-                    .dayNumber:     .int(2),
-                    .waterLogCount: .int(6),
+                    .tankId:             .string(active.id.uuidString),
+                    .speciesId:          .string(active.companionSpecies.id),
+                    .theme:              .string(active.companionSpecies.theme.analyticsName),
+                    .tankOrdinal:        .int(active.tankOrdinal),
+                    .journeyId:          .string(BundledJourneyRepository.JourneyID.freshwaterDrift),
+                    .dayNumber:          .int(2),
+                    .waterLogCount:      .int(6),
+                    .creatureStage:      .string("juvenile"),
+                    .creatureStageIndex: .int(2),
                 ]
             )),
         ])
@@ -1242,13 +1284,21 @@ extension TankFeatureTests {
 
     fileprivate static let tankID = UUID(uuidString: "11111111-0000-0000-0000-000000000001")!
 
-    fileprivate static func activeTank(completedAt: Date? = nil) -> Tank {
+    /// `journeyID` defaults to the empty string a pre-journey persisted tank
+    /// decodes to (render paths fall back to the theme default) - the tests
+    /// that only need *a* tank keep it, and the ones that assert on the journey
+    /// pass a real catalog id.
+    fileprivate static func activeTank(
+        journeyID: String = "",
+        completedAt: Date? = nil
+    ) -> Tank {
         Tank(
             id: tankID,
             startedAt: fixedNow.addingTimeInterval(-86400),
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,
             companionSpecies: goldfish,
+            journeyID: journeyID,
             companionName: "Goldie",
             decorPlacements: [],
             completedAt: completedAt

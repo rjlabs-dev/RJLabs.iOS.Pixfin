@@ -52,7 +52,14 @@ struct SpeciesPickerFeatureTests {
             .screen(.themePickerSpecies),
             .track(.init(
                 id: .themePickerSpeciesViewed,
-                properties: [.theme: .string("freshwater")]
+                properties: [
+                    .theme:     .string("freshwater"),
+                    // Picked one step back and carried in state: nothing
+                    // downstream of this flow can recover it, since a theme
+                    // holds several journeys and no tank id exists yet to join
+                    // these events to `tank_created`.
+                    .journeyId: .string(Self.freshwaterJourney.id),
+                ]
             )),
         ])
     }
@@ -111,7 +118,10 @@ struct SpeciesPickerFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .themePickerSpeciesSelected,
-                properties: [.speciesId: .string("goldfish")]
+                properties: [
+                    .speciesId: .string("goldfish"),
+                    .journeyId: .string(Self.freshwaterJourney.id),
+                ]
             )),
         ])
     }
@@ -143,7 +153,10 @@ struct SpeciesPickerFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .themePickerSpeciesSelected,
-                properties: [.speciesId: .string("betta")]
+                properties: [
+                    .speciesId: .string("betta"),
+                    .journeyId: .string(Self.freshwaterJourney.id),
+                ]
             )),
         ])
     }
@@ -174,7 +187,10 @@ struct SpeciesPickerFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .themePickerSpeciesContinued,
-                properties: [.speciesId: .string("goldfish")]
+                properties: [
+                    .speciesId: .string("goldfish"),
+                    .journeyId: .string(Self.freshwaterJourney.id),
+                ]
             )),
         ])
     }

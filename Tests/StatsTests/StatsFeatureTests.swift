@@ -330,13 +330,20 @@ struct StatsFeatureTests {
                 windowEnd: initial.windowEnd
             )),
         ])
+        // Tier rides along because the card is tier-adaptive: this one is the
+        // weekly chart alone, the premium one below also carries the all-time
+        // records section, and pooling the two would hide which card people
+        // actually think is worth posting.
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .statsShareTapped))])
+        #expect(recorded == [
+            .track(.init(id: .statsShareTapped, properties: [.isPremium: .bool(false)])),
+        ])
     }
 
-    @Test("shareTapped (premium): the shared card carries the all-time records section")
+    @Test("shareTapped (premium): the shared card carries the all-time records section; tracked as premium")
     func shareTappedPremiumIncludesRecords() async {
         let sharer = RecordingSharingService()
+        let recorder = RecordingAnalyticsProvider()
         let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
         var initial = StatsFeature.State()
         initial.$entitlement.withLock { $0 = .lifetime }
@@ -360,7 +367,7 @@ struct StatsFeatureTests {
             $0.healthKitService = UnimplementedHealthKitService()
             $0.hydrationRepository = UnimplementedHydrationRepository()
             $0.sharingService = sharer
-            $0.analyticsService = AnalyticsServiceImpl(providers: [RecordingAnalyticsProvider()])
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.shareTapped)
@@ -376,6 +383,11 @@ struct StatsFeatureTests {
         #expect(data.records.count == 3)
         // Most-raised value is the resolved display name, not the id.
         #expect(data.records.last?.value == goldfish.displayName)
+        // The same event as the free case, split by the tier that decided which
+        // card got rendered.
+        #expect(await recorder.commands == [
+            .track(.init(id: .statsShareTapped, properties: [.isPremium: .bool(true)])),
+        ])
     }
 
     @Test("connectAppleHealthTapped: no state change, no effect, no analytics")

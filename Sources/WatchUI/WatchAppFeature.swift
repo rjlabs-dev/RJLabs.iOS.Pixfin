@@ -31,15 +31,20 @@ public struct WatchAppFeature {
         /// Outcome of the most recent send, for a transient "queued" hint when
         /// the phone was unreachable.
         var lastDelivery: WatchLogDelivery?
+        /// Whether this session has already reported its glance. One report per
+        /// launch, on the first snapshot adopted - see `glanceRendered`.
+        var hasReportedGlance: Bool
 
         public init(
             snapshot: WatchTankSnapshot = .empty,
             pendingLogs: Int = 0,
-            lastDelivery: WatchLogDelivery? = nil
+            lastDelivery: WatchLogDelivery? = nil,
+            hasReportedGlance: Bool = false
         ) {
             self.snapshot = snapshot
             self.pendingLogs = pendingLogs
             self.lastDelivery = lastDelivery
+            self.hasReportedGlance = hasReportedGlance
         }
 
         /// Today's water count as shown on the wrist: the phone's authoritative
@@ -53,6 +58,18 @@ public struct WatchAppFeature {
         case watchEvent(WatchSyncEvent)
         case logTapped
         case logDelivered(WatchLogDelivery)
+        /// The wrist has state to draw. Dispatched once per launch, by whichever
+        /// snapshot the wrist adopts first, and observed only by analytics.
+        ///
+        /// The report can't ride `.onLoad` the way every other screen's view
+        /// event does: at load the snapshot is still `.empty`, so a payload
+        /// built there would say "no tank" for every user on every launch. And
+        /// it can't be derived in the analytics closure either - that runs ahead
+        /// of the reducer, so it would report the snapshot being replaced rather
+        /// than the one about to be shown, and it would have to restate the
+        /// staleness rule `adopt` already owns. Letting the reducer decide and
+        /// announce keeps one copy of that rule.
+        case glanceRendered(WatchTankSnapshot)
     }
 
     /// A celebratory transition the wrist should buzz for.
@@ -87,8 +104,7 @@ public struct WatchAppFeature {
                 )
 
             case let .snapshotLoaded(snapshot):
-                state.adopt(snapshot)
-                return .none
+                return state.adoptReportingGlance(snapshot)
 
             case let .watchEvent(.snapshotReceived(snapshot)):
                 // Detect a milestone against the current snapshot *before*
@@ -96,14 +112,14 @@ public struct WatchAppFeature {
                 // background path is the phone's milestone notification, which
                 // watchOS forwards to the wrist on its own.
                 let milestone = state.milestone(adopting: snapshot)
-                state.adopt(snapshot)
+                let glance = state.adoptReportingGlance(snapshot)
                 switch milestone {
                 case .tankCompleted:
-                    return .run { [hapticsService] _ in await hapticsService.celebrate() }
+                    return .merge(glance, .run { [hapticsService] _ in await hapticsService.celebrate() })
                 case .stageAdvanced:
-                    return .run { [hapticsService] _ in await hapticsService.stageAdvanced() }
+                    return .merge(glance, .run { [hapticsService] _ in await hapticsService.stageAdvanced() })
                 case nil:
-                    return .none
+                    return glance
                 }
 
             case .watchEvent(.logWaterRequested), .watchEvent(.reachabilityChanged):
@@ -128,12 +144,47 @@ public struct WatchAppFeature {
             case let .logDelivered(delivery):
                 state.lastDelivery = delivery
                 return .none
+
+            case .glanceRendered:
+                // Analytics-only; the state it reports was already adopted.
+                return .none
             }
         }
         .analytics { _, action in
             switch action {
             case .onLoad:
                 return [.screen(.watch)]
+
+            // The wrist's counterpart to `tank_viewed`, and reported in the
+            // same shape so the two devices' glances are comparable: which
+            // creature, how grown, in which scene. Read off the action's own
+            // snapshot rather than off state, because this closure runs ahead
+            // of the reducer.
+            case let .glanceRendered(snapshot):
+                guard let tank = snapshot.tank else {
+                    // A wrist showing its "start a tank on your iPhone" empty
+                    // state is still a glance, but it has no creature to name -
+                    // and blank ids would show up as their own species in a
+                    // breakdown.
+                    return [.track(.init(id: .watchTankViewed))]
+                }
+                let stageIndex = State.stageIndex(
+                    of: tank,
+                    waterLogCount: snapshot.tankWaterLogCount
+                )
+                return [.track(.init(
+                    id: .watchTankViewed,
+                    properties: [
+                        .tankId:             .string(tank.id.uuidString),
+                        .speciesId:          .string(tank.companionSpecies.id),
+                        .journeyId:          .string(tank.journeyID),
+                        .creatureStage:      .string(
+                            tank.companionSpecies.growthStage(forWaterSegment: stageIndex).id
+                        ),
+                        .creatureStageIndex: .int(stageIndex),
+                        .dayNumber:          .int(snapshot.dayNumber),
+                    ]
+                ))]
 
             case let .logDelivered(delivery):
                 return [.track(.init(
@@ -157,10 +208,26 @@ extension WatchAppFeature.State {
     /// log's own snapshot can briefly clear an optimistic bump early; the
     /// log's snapshot restores it a beat later. That window is small enough to
     /// accept rather than track per-log acknowledgements.
-    mutating func adopt(_ snapshot: WatchTankSnapshot) {
-        guard snapshot.generatedAt >= self.snapshot.generatedAt else { return }
+    @discardableResult
+    mutating func adopt(_ snapshot: WatchTankSnapshot) -> Bool {
+        guard snapshot.generatedAt >= self.snapshot.generatedAt else { return false }
         self.snapshot = snapshot
         self.pendingLogs = 0
+        return true
+    }
+
+    /// Adopts `snapshot` and, the first time this session adopts anything,
+    /// announces the glance for analytics.
+    ///
+    /// Gated on `adopt` actually taking the snapshot so a stale delivery can't
+    /// report a glance the wrist never drew - which is also why the staleness
+    /// rule stays in `adopt` alone rather than being restated here.
+    mutating func adoptReportingGlance(
+        _ snapshot: WatchTankSnapshot
+    ) -> Effect<WatchAppFeature.Action> {
+        guard adopt(snapshot), !hasReportedGlance else { return .none }
+        hasReportedGlance = true
+        return .send(.glanceRendered(snapshot))
     }
 
     /// The celebratory milestone crossed by adopting `new` (vs the current

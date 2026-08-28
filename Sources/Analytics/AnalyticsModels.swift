@@ -189,6 +189,11 @@ public enum AnalyticsEventId: String, Sendable {
     case widgetOpened                      = "widget_opened"
 
     // MARK: Watch
+    /// The wrist glance, with the creature it rendered - the watch's
+    /// counterpart to `tank_viewed`. It cannot ride the screen view the way
+    /// every other surface's does: at load the wrist has no snapshot yet, so it
+    /// fires on the first one it adopts.
+    case watchTankViewed                   = "watch_tank_viewed"
     case watchLogDelivered                 = "watch_log_delivered"
 }
 

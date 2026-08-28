@@ -534,12 +534,19 @@ public struct CreatureSimulationFeature {
             // analytics modifier observes the action even when the reducer
             // guards it out, so the keys stay present for a stable schema.
             let species = state.currentTank?.companionSpecies
+            // The stage id and its index, from the one already-clamped
+            // `stageIndex`, so they cannot describe different stages. Both are
+            // carried for the same reason `progression_creature_advanced`
+            // carries both: ladders run 3-7 stages, so the index alone is
+            // unnameable and the id alone is not comparable across species -
+            // `adult` is index 2 for an octopus and index 4 for a goldfish.
             let creatureProperties: [AnalyticsParameterId: AnalyticsValue] = [
                 .tankId: .string(state.currentTank?.id.uuidString ?? ""),
                 .speciesId: .string(species?.id ?? ""),
                 .creatureStage: .string(
                     species?.growthStage(forWaterSegment: state.stageIndex).id ?? ""
                 ),
+                .creatureStageIndex: .int(state.stageIndex),
             ]
             switch action {
             case .creatureTapped:

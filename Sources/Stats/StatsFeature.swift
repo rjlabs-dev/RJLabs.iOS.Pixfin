@@ -465,12 +465,21 @@ public struct StatsFeature {
                 return .none
             }
         }
-        .analytics { _, action in
+        .analytics { state, action in
             switch action {
             case .onLoad:
                 return [.screen(.stats)]
+            // Tier, because the card is tier-adaptive: a free share is the
+            // weekly chart alone, a subscriber's also carries the all-time
+            // records section. Without it the two are one undifferentiated
+            // count of "a stats card was shared" - and which card people think
+            // is worth posting is the whole question. Mirrors
+            // `gallery_roster_share_tapped`, whose own share is capped by tier.
             case .shareTapped:
-                return [.track(.init(id: .statsShareTapped))]
+                return [.track(.init(
+                    id: .statsShareTapped,
+                    properties: [.isPremium: .bool(state.entitlement.isPremium)]
+                ))]
             case let .unlockTapped(card):
                 return [.track(.init(
                     id: .statsUnlockTapped,

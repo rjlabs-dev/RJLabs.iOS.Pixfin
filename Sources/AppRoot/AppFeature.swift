@@ -224,10 +224,27 @@ public struct AppFeature {
                 return .none
             }
         }
-        .analytics { _, action in
+        .analytics { state, action in
+            // `state.tank.tank.creatureContext` is what the user is coming back
+            // TO, and both re-entry events below carry it: a widget tap and a
+            // push tap are the same question asked of two surfaces - which
+            // creature, how grown, in which scene - and the answer only means
+            // something against the tank view event, which reports the identical
+            // payload. The widget in particular draws the creature, its two bars
+            // and a "Day N · stage" caption, so "does tap-through rise as the
+            // creature nears mature" is the whole glanceable-joy question, and
+            // `family` alone cannot answer it.
+            //
+            // Read inside each case rather than hoisted above the switch: this
+            // closure runs for EVERY action in the app (every tab feature is
+            // composed into this reducer), and the water segment behind the
+            // stage is a filter over the lifetime hydration log. Hoisting it
+            // would pay that scan on every action to serve two of them.
             switch action {
             case let .widgetConfigsLoaded(families):
                 guard !families.isEmpty else { return [] }
+                // Adoption, not engagement: this is which families are
+                // installed, so it takes no creature context.
                 return [.track(.init(
                     id: .widgetActive,
                     properties: [
@@ -239,18 +256,21 @@ public struct AppFeature {
                 ))]
 
             case let .widgetOpened(family):
-                return [.track(.init(
-                    id: .widgetOpened,
-                    properties: [.family: .string(family.rawValue)]
-                ))]
+                var properties = state.tank.tank.creatureContext
+                properties[.family] = .string(family.rawValue)
+                return [.track(.init(id: .widgetOpened, properties: properties))]
 
             // Closes the re-engagement loop: `tank_completion_push_scheduled`
             // says a push went out, and this says it brought someone back.
+            //
+            // A milestone push lands on a completed tank, so its stage is
+            // terminal by construction; the context earns its place on the
+            // reminder half, where "do reminders get opened when the creature is
+            // one log from advancing" is a real question.
             case let .notificationOpened(kind):
-                return [.track(.init(
-                    id: .pushOpened,
-                    properties: [.pushKind: .string(kind.rawValue)]
-                ))]
+                var properties = state.tank.tank.creatureContext
+                properties[.pushKind] = .string(kind.rawValue)
+                return [.track(.init(id: .pushOpened, properties: properties))]
 
             default:
                 return []

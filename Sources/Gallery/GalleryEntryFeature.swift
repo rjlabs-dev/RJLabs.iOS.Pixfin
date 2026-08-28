@@ -82,15 +82,22 @@ public struct GalleryEntryFeature {
         .analytics { state, action in
             switch action {
             case .onLoad:
+                // Journey and days-to-complete are the two things that differ
+                // between two raisings of the SAME species, which is exactly
+                // what this screen is browsing. Without them, revisits can only
+                // be grouped by creature - and every record of one species looks
+                // identical under that grouping.
                 return [
                     .screen(.galleryEntry),
                     .track(.init(
                         id: .galleryEntryViewed,
                         properties: [
-                            .tankId:      .string(state.record.tankID.uuidString),
-                            .tankOrdinal: .int(state.record.tankOrdinal),
-                            .speciesId:   .string(state.record.species.id),
-                            .theme:       .string(state.record.theme.analyticsName),
+                            .tankId:         .string(state.record.tankID.uuidString),
+                            .tankOrdinal:    .int(state.record.tankOrdinal),
+                            .speciesId:      .string(state.record.species.id),
+                            .theme:          .string(state.record.theme.analyticsName),
+                            .journeyId:      .string(state.record.journeyID),
+                            .daysToComplete: .int(state.record.daysToComplete),
                         ]
                     )),
                 ]
@@ -103,6 +110,7 @@ public struct GalleryEntryFeature {
                         .speciesId:   .string(state.record.species.id),
                         .theme:       .string(state.record.theme.analyticsName),
                         .tankOrdinal: .int(state.record.tankOrdinal),
+                        .journeyId:   .string(state.record.journeyID),
                     ]
                 ))]
 

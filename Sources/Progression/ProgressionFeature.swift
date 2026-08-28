@@ -306,12 +306,20 @@ public struct ProgressionFeature {
                     ]
                 ))]
 
+            // The one progression beat that carries the journey, because it is
+            // the one the journey has anything to do with: the steps bar's
+            // segment count comes from the journey, and the scene shifting as
+            // you walk is what the steps bar is FOR. The stage events above
+            // leave it off - stage advances are water-driven, and the journey
+            // has no bearing on the water budget - and completion reports it
+            // already, on the canonical `tank_archived_to_gallery`.
             case .delegate(.stepsBarFilled):
                 return [.track(.init(
                     id: .progressionStepsBarFilled,
                     properties: [
                         .tankId:      tankID,
                         .speciesId:   speciesID,
+                        .journeyId:   .string(state.tank?.journeyID ?? ""),
                         .tankOrdinal: .int(state.tank?.tankOrdinal ?? 0),
                         .stepDelta:   .int(state.stepDelta),
                     ]

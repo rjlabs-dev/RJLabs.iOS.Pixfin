@@ -16,7 +16,7 @@ struct GalleryEntryFeatureTests {
 
     private static let record = MockGalleryRepository.seedRecord(speciesID: "octopus") // Octavia
 
-    @Test("onLoad → tracks screen + galleryEntryViewed with tank ordinal + species + theme")
+    @Test("onLoad → tracks screen + galleryEntryViewed with ordinal + species + theme + journey + days")
     func onLoadTracksViewed() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: GalleryEntryFeature.State(record: Self.record)) {
@@ -29,15 +29,21 @@ struct GalleryEntryFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
+        // Journey + days are read off the record rather than restated as
+        // literals, matching the species/theme lines above. Neither is vacuous:
+        // the seed fixture carries the theme's real default journey and a real
+        // completion length, so a dropped key fails the equality.
         #expect(recorded == [
             .screen(.galleryEntry),
             .track(.init(
                 id: .galleryEntryViewed,
                 properties: [
-                    .tankId:      .string(Self.record.tankID.uuidString),
-                    .tankOrdinal: .int(Self.record.tankOrdinal),
-                    .speciesId:   .string(Self.record.species.id),
-                    .theme:       .string(Self.record.theme.analyticsName),
+                    .tankId:         .string(Self.record.tankID.uuidString),
+                    .tankOrdinal:    .int(Self.record.tankOrdinal),
+                    .speciesId:      .string(Self.record.species.id),
+                    .theme:          .string(Self.record.theme.analyticsName),
+                    .journeyId:      .string(Self.record.journeyID),
+                    .daysToComplete: .int(Self.record.daysToComplete),
                 ]
             )),
         ])
@@ -97,7 +103,7 @@ struct GalleryEntryFeatureTests {
         ])
     }
 
-    @Test("shareTapped → shares the scrubber's current stage; tracks galleryShareTapped with species + theme + ordinal")
+    @Test("shareTapped → shares the scrubber's current stage; tracks galleryShareTapped with species + theme + ordinal + journey")
     func shareTappedSharesSelectedStageAndTracks() async {
         let recorder = RecordingAnalyticsProvider()
         let sharer = RecordingSharingService()
@@ -126,6 +132,7 @@ struct GalleryEntryFeatureTests {
                     .speciesId:   .string(Self.record.species.id),
                     .theme:       .string(Self.record.theme.analyticsName),
                     .tankOrdinal: .int(Self.record.tankOrdinal),
+                    .journeyId:   .string(Self.record.journeyID),
                 ]
             )),
         ])

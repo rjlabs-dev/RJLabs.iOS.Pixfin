@@ -349,10 +349,17 @@ public struct PaywallFeature {
                 guard state.priceLoadState == .failed else { return [] }
                 return [.track(.init(id: .paywallPricesRetryTapped))]
 
+            // Entry point here too: it sits between the impression and the
+            // subscribe tap, which both carry it, so without it the funnel has
+            // a hole exactly where "which surface makes people reach for
+            // Lifetime rather than Yearly" would be answered.
             case let .planSelected(plan):
                 return [.track(.init(
                     id: .paywallPlanSelected,
-                    properties: [.plan: .string(plan.rawValue)]
+                    properties: [
+                        .plan:       .string(plan.rawValue),
+                        .entryPoint: entryPoint,
+                    ]
                 ))]
 
             case .subscribeTapped:

@@ -135,6 +135,11 @@ public struct SpeciesRosterFeature {
 
             case let .recordTapped(record):
                 guard !state.isLocked(record) else { return [] }
+                // Journey rides along because on this screen it is the whole
+                // visual axis: every row is the same species, so the journey's
+                // palette spine is the one thing that tells two rows apart. An
+                // event about which row was tapped that can't name the journey
+                // can't say which scene people go back to.
                 return [.track(.init(
                     id: .galleryRecordTapped,
                     properties: [
@@ -142,6 +147,7 @@ public struct SpeciesRosterFeature {
                         .speciesId:      .string(record.species.id),
                         .theme:          .string(record.theme.analyticsName),
                         .tankOrdinal:    .int(record.tankOrdinal),
+                        .journeyId:      .string(record.journeyID),
                         .daysToComplete: .int(record.daysToComplete),
                     ]
                 ))]
@@ -149,6 +155,8 @@ public struct SpeciesRosterFeature {
             case .lockedRowTapped:
                 return [.track(.init(id: .galleryFreeCapOverlayTapped))]
 
+            // Same event id and same payload shape as the entry screen's Share,
+            // so the two surfaces aggregate as one share number.
             case let .shareTapped(record):
                 return [.track(.init(
                     id: .galleryShareTapped,
@@ -157,6 +165,7 @@ public struct SpeciesRosterFeature {
                         .speciesId:   .string(record.species.id),
                         .theme:       .string(record.theme.analyticsName),
                         .tankOrdinal: .int(record.tankOrdinal),
+                        .journeyId:   .string(record.journeyID),
                     ]
                 ))]
 

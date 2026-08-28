@@ -83,7 +83,10 @@ struct CreatureNamingFeatureTests {
             .screen(.themePickerNaming),
             .track(.init(
                 id: .themePickerNamingViewed,
-                properties: [.speciesId: .string("goldfish")]
+                properties: [
+                    .speciesId: .string("goldfish"),
+                    .journeyId: .string(Self.journey.id),
+                ]
             )),
         ])
     }
@@ -146,6 +149,9 @@ struct CreatureNamingFeatureTests {
                 properties: [
                     .theme:     .string("freshwater"),
                     .speciesId: .string("goldfish"),
+                    // The flow's terminal step, and the only place the journey
+                    // is reportable before a tank exists to carry its id.
+                    .journeyId: .string(Self.journey.id),
                 ]
             )),
         ])
@@ -172,6 +178,7 @@ struct CreatureNamingFeatureTests {
                 properties: [
                     .theme:     .string("freshwater"),
                     .speciesId: .string("goldfish"),
+                    .journeyId: .string(Self.journey.id),
                 ]
             )),
         ])

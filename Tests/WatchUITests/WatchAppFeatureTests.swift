@@ -153,13 +153,22 @@ struct WatchAppFeatureTests {
             )
         ) {
             WatchAppFeature()
+        } withDependencies: {
+            // Adopting reports the glance, and that effect resolves the
+            // analytics dependency; an empty-provider service satisfies it
+            // without asserting on what it emitted (covered below).
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         let fresher = Self.snapshot(today: 3, at: 200)
         await store.send(.watchEvent(.snapshotReceived(fresher))) {
             $0.snapshot = fresher
             $0.pendingLogs = 0
+            $0.hasReportedGlance = true
         }
+        // The first adopted snapshot is what the wrist actually draws, so it is
+        // also where the glance gets reported.
+        await store.receive(\.glanceRendered)
         // 3 from the phone, optimistic delta cleared.
         #expect(store.state.todayWaterCount == 3)
     }
@@ -187,12 +196,16 @@ struct WatchAppFeatureTests {
             WatchAppFeature()
         } withDependencies: {
             $0.hapticsService = haptics
+            // Adopting also reports the glance; see `newerSnapshotAdopted`.
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         let advanced = Self.tankSnapshot(logs: 4, at: 200)   // stage 0 → 1
         await store.send(.watchEvent(.snapshotReceived(advanced))) {
             $0.snapshot = advanced
+            $0.hasReportedGlance = true
         }
+        await store.receive(\.glanceRendered)
         await store.finish()
         #expect(await haptics.calls == [.stageAdvanced])
     }
@@ -206,12 +219,16 @@ struct WatchAppFeatureTests {
             WatchAppFeature()
         } withDependencies: {
             $0.hapticsService = haptics
+            // Adopting also reports the glance; see `newerSnapshotAdopted`.
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         let completed = Self.tankSnapshot(logs: 4, completed: true, at: 200)
         await store.send(.watchEvent(.snapshotReceived(completed))) {
             $0.snapshot = completed
+            $0.hasReportedGlance = true
         }
+        await store.receive(\.glanceRendered)
         await store.finish()
         #expect(await haptics.calls == [.celebrate])
     }
@@ -225,12 +242,16 @@ struct WatchAppFeatureTests {
             WatchAppFeature()
         } withDependencies: {
             $0.hapticsService = haptics
+            // Adopting also reports the glance; see `newerSnapshotAdopted`.
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         let same = Self.tankSnapshot(logs: 4, at: 200)
         await store.send(.watchEvent(.snapshotReceived(same))) {
             $0.snapshot = same
+            $0.hasReportedGlance = true
         }
+        await store.receive(\.glanceRendered)
         await store.finish()
         #expect(await haptics.calls == [])
     }
@@ -244,14 +265,123 @@ struct WatchAppFeatureTests {
             WatchAppFeature()
         } withDependencies: {
             $0.hapticsService = haptics
+            // Adopting also reports the glance; see `newerSnapshotAdopted`.
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
         let first = Self.tankSnapshot(logs: 4, at: 200)
         await store.send(.watchEvent(.snapshotReceived(first))) {
             $0.snapshot = first
+            $0.hasReportedGlance = true
         }
+        await store.receive(\.glanceRendered)
         await store.finish()
         #expect(await haptics.calls == [])
+    }
+
+    // MARK: - Glance report
+
+    @Test("the first adopted snapshot reports the wrist glance, with the creature it drew")
+    func firstAdoptedSnapshotReportsGlance() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: WatchAppFeature.State()) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // 4 logs against tank #1's 15-log budget over this fixture's 4-segment
+        // bar is segment 1 - mid-ladder, so a payload reporting a constant stage
+        // rather than the snapshot's own fails here.
+        let snapshot = Self.tankSnapshot(logs: 4, at: 200)
+        await store.send(.watchEvent(.snapshotReceived(snapshot))) {
+            $0.snapshot = snapshot
+            $0.hasReportedGlance = true
+        }
+        await store.receive(\.glanceRendered)
+        await store.finish()
+
+        // Same shape the phone's `tank_viewed` reports, so the two devices'
+        // glances are comparable - plus the day number, which the wrist is
+        // handed precomputed and the phone derives.
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .watchTankViewed,
+                properties: [
+                    .tankId:             .string(snapshot.tank!.id.uuidString),
+                    .speciesId:          .string("goldfish"),
+                    .journeyId:          .string("freshwater-drift"),
+                    .creatureStage:      .string("fry"),
+                    .creatureStageIndex: .int(1),
+                    .dayNumber:          .int(1),
+                ]
+            )),
+        ])
+    }
+
+    @Test("the glance is reported once per launch, not on every snapshot the phone pushes")
+    func glanceReportedOncePerLaunch() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: WatchAppFeature.State()) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // The phone fans a snapshot on every shared-state change, so a wrist
+        // worn through a day of walking adopts dozens - one glance each would
+        // make the event a step-delivery counter rather than a view count.
+        for seconds in [200.0, 300.0, 400.0] {
+            await store.send(.watchEvent(.snapshotReceived(Self.tankSnapshot(logs: 4, at: seconds))))
+        }
+        await store.finish()
+
+        let recorded = await recorder.commands
+        let glances = recorded.filter { command in
+            if case let .track(event) = command { return event.id == .watchTankViewed }
+            return false
+        }
+        #expect(glances.count == 1)
+    }
+
+    @Test("a stale snapshot reports no glance - the wrist never drew it")
+    func staleSnapshotReportsNoGlance() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 4, at: 200))
+        ) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.watchEvent(.snapshotReceived(Self.tankSnapshot(logs: 0, at: 100))))
+        await store.finish()
+
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("a wrist with no tank still reports a glance, with no creature to name")
+    func tanklessGlanceReportsBareEvent() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: WatchAppFeature.State()) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        let tankless = Self.snapshot(today: 0, at: 200)
+        await store.send(.snapshotLoaded(tankless)) {
+            $0.snapshot = tankless
+            $0.hasReportedGlance = true
+        }
+        await store.receive(\.glanceRendered)
+        await store.finish()
+
+        // The "start a tank on your iPhone" empty state is still a glance, but
+        // blank ids would show up as their own species in a breakdown.
+        #expect(await recorder.commands == [.track(.init(id: .watchTankViewed))])
     }
 }
 

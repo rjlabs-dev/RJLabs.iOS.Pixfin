@@ -544,6 +544,10 @@ struct ProgressionFeatureTests {
                 properties: [
                     .tankId:      .string(Self.tankId1.uuidString),
                     .speciesId:   .string("goldfish"),
+                    // The one progression beat carrying the journey: the steps
+                    // bar's segment count comes from it, and the scene shifting
+                    // as you walk is what filling this bar looks like.
+                    .journeyId:   .string("freshwater-drift"),
                     .tankOrdinal: .int(1),
                     .stepDelta:   .int(40_000),
                 ]
@@ -581,6 +585,7 @@ struct ProgressionFeatureTests {
                 properties: [
                     .tankId:      .string(Self.tankId1.uuidString),
                     .speciesId:   .string("goldfish"),
+                    .journeyId:   .string("freshwater-drift"),
                     .tankOrdinal: .int(1),
                     .stepDelta:   .int(40_000),
                 ]
@@ -704,6 +709,10 @@ extension ProgressionFeatureTests {
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,
             companionSpecies: goldfish,
+            // A real catalog journey rather than the model's `""` default, so
+            // the steps-bar event's journey assertion isn't vacuous. The two
+            // fixtures carry different scenes because a journey is per-tank.
+            journeyID: "freshwater-drift",
             // n stages → n-1 water segments (one per stage transition):
             // 5-stage goldfish → 4 segments. Mirrors what TankFeature.
             // beginNewTank snapshots in production.
@@ -718,6 +727,7 @@ extension ProgressionFeatureTests {
             tankStartStepsSnapshot: 40_000,
             tankOrdinal: 2,
             companionSpecies: goldfish,
+            journeyID: "quiet-pond",
             // n stages → n-1 water segments: 5-stage goldfish → 4 segments.
             waterSegmentsPerBar: goldfish.stageCount - 1
         )

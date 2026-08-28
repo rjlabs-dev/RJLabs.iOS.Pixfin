@@ -15,7 +15,13 @@ import Testing
 /// Covers AppFeature's app-global wiring: widget adoption + tap-through
 /// analytics and the deep-link routing. These actions don't fan into the tab
 /// subtrees, so the store only needs the analytics + widget-info dependencies.
+///
+/// Serialized because the gameplay slices these cases seed (`currentTank`,
+/// `hydrationLog`) are file-backed and therefore process-global, not per-store:
+/// one case nilling the tank while another asserts on the creature it seeded
+/// would fail intermittently rather than for a reason.
 @MainActor
+@Suite(.serialized)
 struct AppFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
@@ -48,6 +54,48 @@ struct AppFeatureTests {
 
     private static func uniqueSuite() -> String {
         "AppFeatureTests.\(UUID().uuidString)"
+    }
+
+    private static let tankStart = Date(timeIntervalSinceReferenceDate: 0)
+    private static let seededTankID = UUID(uuidString: "CCCC0000-0000-0000-0000-000000000001")!
+
+    /// Seeds a goldfish tank on `quiet-pond` plus 6 water logs. Against tank
+    /// #1's 15-log budget over the 5-segment default bar that is segment 2, so
+    /// the creature is a `juvenile` - deliberately mid-ladder, so a re-entry
+    /// event reporting a constant stage instead of the live one fails.
+    ///
+    /// Both slices are file-backed, so seeding them explicitly is what keeps
+    /// these cases hermetic; the tests that want the tankless payload nil the
+    /// tank for the same reason.
+    private static func seedActiveTank(_ state: inout AppFeature.State) {
+        let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
+        state.tank.tank.$currentTank.withLock {
+            $0 = Tank(
+                id: seededTankID,
+                startedAt: tankStart,
+                tankStartStepsSnapshot: 0,
+                tankOrdinal: 1,
+                companionSpecies: goldfish,
+                journeyID: "quiet-pond",
+                companionName: "Goldie"
+            )
+        }
+        state.tank.tank.progression.$hydrationLog.withLock {
+            $0 = (0..<6).map { i in
+                HydrationEntry(loggedAt: tankStart.addingTimeInterval(TimeInterval(i + 1) * 60))
+            }
+        }
+    }
+
+    /// The payload both re-entry events share, for the seeded tank above.
+    private static var expectedCreatureContext: [AnalyticsParameterId: AnalyticsValue] {
+        [
+            .tankId:             .string(seededTankID.uuidString),
+            .speciesId:          .string("goldfish"),
+            .journeyId:          .string("quiet-pond"),
+            .creatureStage:      .string("juvenile"),
+            .creatureStageIndex: .int(2),
+        ]
     }
 
     // MARK: - Adoption (#1)
@@ -84,11 +132,12 @@ struct AppFeatureTests {
 
     // MARK: - Tap-through (#2)
 
-    @Test("widgetOpened surfaces the tank tab and tracks widget_opened with the family")
+    @Test("widgetOpened surfaces the tank tab and tracks widget_opened with the family AND what was tapped")
     func widgetOpenedSelectsTankAndTracks() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(recorder: recorder) {
-            $0.selectedTab = .gallery   // start elsewhere to prove the switch
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .gallery   // start elsewhere to prove the switch
+            Self.seedActiveTank(&state)
         }
 
         await store.send(.widgetOpened(.systemSmall)) {
@@ -96,6 +145,31 @@ struct AppFeatureTests {
         }
         await store.finish()
 
+        // The widget draws the creature, its two bars and a "Day N · stage"
+        // caption, so the family alone cannot answer the question this event
+        // exists for - whether tap-through rises as the creature nears mature.
+        // The payload is the same one `tank_viewed` reports, so the two join.
+        var expected = Self.expectedCreatureContext
+        expected[.family] = .string("system_small")
+        #expect(await recorder.commands == [
+            .track(.init(id: .widgetOpened, properties: expected)),
+        ])
+    }
+
+    @Test("widgetOpened with no tank mounted reports the family alone, not a blank creature")
+    func widgetOpenedWithoutTankTracksFamilyOnly() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+        }
+
+        await store.send(.widgetOpened(.systemSmall)) {
+            $0.selectedTab = .tank
+        }
+        await store.finish()
+
+        // Absent rather than blank: a "" species would show up as its own
+        // species in a breakdown and a 0 index would read as a hatchling.
         #expect(await recorder.commands == [
             .track(.init(
                 id: .widgetOpened,
@@ -112,8 +186,9 @@ struct AppFeatureTests {
     )
     func notificationOpenedSelectsTankAndTracks(_ kind: PushNotificationKind) async {
         let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(recorder: recorder) {
-            $0.selectedTab = .settings   // start elsewhere to prove the switch
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .settings   // start elsewhere to prove the switch
+            Self.seedActiveTank(&state)
         }
 
         await store.send(.notificationOpened(kind)) {
@@ -123,9 +198,13 @@ struct AppFeatureTests {
 
         // The kind is on the event rather than pooled: a milestone celebration
         // and a hydration nudge are different asks, so "do pushes bring people
-        // back" has a different answer for each.
+        // back" has a different answer for each. The creature context is the
+        // same payload the widget tap and the tank view carry, so all three
+        // re-entry paths are comparable.
+        var expected = Self.expectedCreatureContext
+        expected[.pushKind] = .string(kind.rawValue)
         #expect(await recorder.commands == [
-            .track(.init(id: .pushOpened, properties: [.pushKind: .string(kind.rawValue)])),
+            .track(.init(id: .pushOpened, properties: expected)),
         ])
     }
 

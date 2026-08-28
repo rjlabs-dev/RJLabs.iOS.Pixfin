@@ -226,6 +226,7 @@ struct CreatureSimulationFeatureTests {
                 .tankId: .string(Self.tankID.uuidString),
                 .speciesId: .string("goldfish"),
                 .creatureStage: .string("hatchling"),
+                .creatureStageIndex: .int(0),
             ]
         ))])
     }
@@ -263,6 +264,7 @@ struct CreatureSimulationFeatureTests {
                 .tankId: .string(Self.tankID.uuidString),
                 .speciesId: .string("goldfish"),
                 .creatureStage: .string("hatchling"),
+                .creatureStageIndex: .int(0),
             ]
         ))])
     }
@@ -313,6 +315,7 @@ struct CreatureSimulationFeatureTests {
                 .tankId: .string(Self.tankID.uuidString),
                 .speciesId: .string("goldfish"),
                 .creatureStage: .string("hatchling"),
+                .creatureStageIndex: .int(0),
             ]
         ))])
     }
@@ -350,6 +353,7 @@ struct CreatureSimulationFeatureTests {
                 .tankId: .string(Self.tankID.uuidString),
                 .speciesId: .string("goldfish"),
                 .creatureStage: .string("hatchling"),
+                .creatureStageIndex: .int(0),
             ]
         ))])
     }
@@ -384,6 +388,7 @@ struct CreatureSimulationFeatureTests {
                 .tankId: .string(Self.tankID.uuidString),
                 .speciesId: .string("goldfish"),
                 .creatureStage: .string("fry"),
+                .creatureStageIndex: .int(1),
             ]
         ))])
     }
@@ -703,6 +708,7 @@ struct CreatureSimulationFeatureTests {
                 .tankId: .string(Self.tankID.uuidString),
                 .speciesId: .string("goldfish"),
                 .creatureStage: .string("fry"),
+                .creatureStageIndex: .int(1),
             ]
         ))])
     }
@@ -741,6 +747,7 @@ struct CreatureSimulationFeatureTests {
                 .tankId: .string(Self.tankID.uuidString),
                 .speciesId: .string("goldfish"),
                 .creatureStage: .string("hatchling"),
+                .creatureStageIndex: .int(0),
             ]
         ))])
     }
@@ -761,8 +768,10 @@ struct CreatureSimulationFeatureTests {
         await store.finish()
         // The analytics modifier still observes the action — same rationale
         // as creatureTappedNoOpWhileReactionActive: user intent is real even
-        // when the action's primary effect is gated out. No tank is mounted,
-        // so the species / stage properties default to "".
+        // when the action's primary effect is gated out. No tank is mounted, so
+        // the species / stage properties default to "" and the index to a plain
+        // 0; the keys stay present so the schema doesn't change shape between a
+        // guarded tap and a real one.
         let recorded = await recorder.commands
         #expect(recorded == [.track(.init(
             id: .tankCreatureLongPressed,
@@ -770,6 +779,7 @@ struct CreatureSimulationFeatureTests {
                 .tankId: .string(""),
                 .speciesId: .string(""),
                 .creatureStage: .string(""),
+                .creatureStageIndex: .int(0),
             ]
         ))])
     }

@@ -44,11 +44,23 @@ struct PaywallFeatureTests {
         await store.send(.planSelected(.yearly))   { $0.selectedPlan = .yearly }
 
         await store.finish()
+        // Entry point on every step of the funnel, this one included: it sits
+        // between the impression and the subscribe tap, which both carry it.
+        let entryPoint = AnalyticsValue.string(PaywallEntryPoint.settingsSubscription.rawValue)
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallPlanSelected, properties: [.plan: .string("monthly")])),
-            .track(.init(id: .paywallPlanSelected, properties: [.plan: .string("lifetime")])),
-            .track(.init(id: .paywallPlanSelected, properties: [.plan: .string("yearly")])),
+            .track(.init(
+                id: .paywallPlanSelected,
+                properties: [.plan: .string("monthly"), .entryPoint: entryPoint]
+            )),
+            .track(.init(
+                id: .paywallPlanSelected,
+                properties: [.plan: .string("lifetime"), .entryPoint: entryPoint]
+            )),
+            .track(.init(
+                id: .paywallPlanSelected,
+                properties: [.plan: .string("yearly"), .entryPoint: entryPoint]
+            )),
         ])
     }
 

@@ -112,27 +112,44 @@ public struct SpeciesPickerFeature {
             }
         }
         .analytics { state, action in
+            // The journey was picked one step back and is carried in state, so
+            // every step from here on names it. It is the one selection in this
+            // flow that nothing downstream can recover: theme is derivable from
+            // species at query time, but a theme holds two to five journeys, and
+            // no tank exists yet whose id could join these events to the
+            // `tank_created` that does report the journey. Dropping it here is
+            // what makes per-journey drop-off unanswerable.
+            let journeyID: AnalyticsValue = .string(state.journey.id)
             switch action {
             case .onLoad:
                 return [
                     .screen(.themePickerSpecies),
                     .track(.init(
                         id: .themePickerSpeciesViewed,
-                        properties: [.theme: .string(state.theme.analyticsName)]
+                        properties: [
+                            .theme:     .string(state.theme.analyticsName),
+                            .journeyId: journeyID,
+                        ]
                     )),
                 ]
 
             case let .speciesTapped(species):
                 return [.track(.init(
                     id: .themePickerSpeciesSelected,
-                    properties: [.speciesId: .string(species.id)]
+                    properties: [
+                        .speciesId: .string(species.id),
+                        .journeyId: journeyID,
+                    ]
                 ))]
 
             case .continueTapped:
                 guard let species = state.selectedSpecies else { return [] }
                 return [.track(.init(
                     id: .themePickerSpeciesContinued,
-                    properties: [.speciesId: .string(species.id)]
+                    properties: [
+                        .speciesId: .string(species.id),
+                        .journeyId: journeyID,
+                    ]
                 ))]
 
             default:

@@ -140,6 +140,7 @@ struct SpeciesRosterFeatureTests {
                     .speciesId:      .string("goldfish"),
                     .theme:          .string("freshwater"),
                     .tankOrdinal:    .int(1),
+                    .journeyId:      .string("freshwater-drift"),
                     .daysToComplete: .int(5),
                 ]
             )),
@@ -181,18 +182,39 @@ struct SpeciesRosterFeatureTests {
 
     // MARK: - Share
 
-    @Test("shareTapped shares the matured portrait of that one creature")
+    @Test("shareTapped shares the matured portrait of that one creature, and names the scene it was raised in")
     func shareTappedSharesMatureStage() async {
         let sharing = RecordingSharingService()
+        let recorder = RecordingAnalyticsProvider()
         let goldfish = Self.species("goldfish")
-        let record = Self.record(species: goldfish, index: 0)
-        let store = Self.makeStore(records: [record], sharingService: sharing)
+        // A non-default journey, so the tracked id has to have been read off
+        // this record rather than defaulted from the theme.
+        let record = Self.record(species: goldfish, index: 0, journeyID: "quiet-pond")
+        let store = Self.makeStore(
+            records: [record],
+            sharingService: sharing,
+            recorder: recorder
+        )
 
         await store.send(.shareTapped(record))
         await store.finish()
 
         let matureIndex = goldfish.growthStages.count - 1
         #expect(await sharing.shared == [.creaturePortrait(record, stageIndex: matureIndex)])
+        // Same event id and payload shape as the entry screen's Share, so the
+        // two surfaces aggregate as one share number.
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .galleryShareTapped,
+                properties: [
+                    .tankId:      .string(record.tankID.uuidString),
+                    .speciesId:   .string("goldfish"),
+                    .theme:       .string("freshwater"),
+                    .tankOrdinal: .int(1),
+                    .journeyId:   .string("quiet-pond"),
+                ]
+            )),
+        ])
     }
 
     // MARK: - State helpers

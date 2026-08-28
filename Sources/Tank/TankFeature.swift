@@ -166,6 +166,28 @@ public struct TankFeature {
             return tank.isCompleted ? .completed : .active
         }
 
+        /// The creature's current growth stage paired with its index in the
+        /// species's ladder - `nil` when no tank is mounted.
+        ///
+        /// Both halves are derived from ONE water segment, so a caller cannot
+        /// report a stage id and an index that describe different stages. That
+        /// invariant is the reason this is a single property returning a pair
+        /// rather than two.
+        ///
+        /// It backs `creatureContext`, the analytics payload four events share
+        /// across two modules - so the derivation lives here rather than at each
+        /// call site, and `AppRoot` (which composes `Tank` but does not link
+        /// `Progression`) can report a stage without reaching
+        /// `ProgressionBudgets` itself.
+        public var creatureStage: (stage: GrowthStage, index: Int)? {
+            guard let species = currentTank?.companionSpecies else { return nil }
+            let segment = progression.computedWaterSegment
+            return (
+                ProgressionBudgets.growthStage(forWaterSegment: segment, species: species),
+                ProgressionBudgets.growthStageIndex(forWaterSegment: segment, species: species)
+            )
+        }
+
         /// The gallery record for the currently-completed tank, if any.
         /// Derived (not stored) so it survives relaunch with no extra
         /// persisted state: archiving is automatic at completion and the
@@ -944,27 +966,56 @@ extension TankFeature {
 
 // MARK: - Analytics mapping
 
+extension TankFeature.State {
+
+    /// The creature payload shared by every event that reports what is on
+    /// screen right now - the tank view, the progress share, and (via
+    /// `AppRoot`) the widget and push tap-throughs.
+    ///
+    /// One definition rather than one per call site, because these events are
+    /// only useful when they can be read against each other: a widget tap and a
+    /// tank view describing the same creature differently cannot be joined.
+    ///
+    /// The stage is reported as both the id and the index, matching
+    /// `progression_creature_advanced` so the stage columns join. Neither half
+    /// reads alone - ladders run 3-7 stages, so `adult` is index 2 for an
+    /// octopus and index 4 for a goldfish - and both come from the same water
+    /// segment via `creatureStage`, so they cannot disagree.
+    ///
+    /// Empty (not blank strings) when no tank is mounted: the empty state
+    /// genuinely has no creature, no stage and no scene, and a blank id would
+    /// show up as its own species in a breakdown while a zero index would read
+    /// as a tank full of hatchlings.
+    public var creatureContext: [AnalyticsParameterId: AnalyticsValue] {
+        guard let tank = currentTank, let stage = creatureStage else { return [:] }
+        return [
+            .tankId:             .string(tank.id.uuidString),
+            .speciesId:          .string(tank.companionSpecies.id),
+            .journeyId:          .string(tank.journeyID),
+            .creatureStage:      .string(stage.stage.id),
+            .creatureStageIndex: .int(stage.index),
+        ]
+    }
+}
+
 extension TankFeature {
 
     static func mapAnalytics(state: State, action: Action) -> [AnalyticsCommand] {
         switch action {
 
         case .onLoad:
+            // This is the denominator every other tank-tab number is divided
+            // by, so it carries the full creature context: without it "opens
+            // per day" cannot be split by creature, by how grown that creature
+            // is, or by which scene it is swimming through - and those are the
+            // three things that change what the tab looks like between one open
+            // and the next. Reading the stage here is safe despite the closure
+            // running ahead of the reducer: it derives from the shared tank +
+            // hydration log, and `.onLoad` only arms progression's crossing
+            // memory, which moves neither.
             return [
                 .screen(.tank),
-                // Species rides along because this is the denominator for
-                // tank-tab engagement, and species variety is a paid lever —
-                // "do people open the app more often for an octopus than a
-                // goldfish" is only answerable if the view event says which.
-                .track(.init(
-                    id: .tankViewed,
-                    properties: state.currentTank.map {
-                        [
-                            .tankId:    .string($0.id.uuidString),
-                            .speciesId: .string($0.companionSpecies.id),
-                        ]
-                    } ?? [:]
-                )),
+                .track(.init(id: .tankViewed, properties: state.creatureContext)),
             ]
 
         case .createFirstTankTapped:
@@ -1055,13 +1106,21 @@ extension TankFeature {
 
         case .shareCompletionTapped:
             guard let record = state.shareableRecord else { return [] }
+            // Journey and days-to-complete come off the archived record because
+            // they are what the trophy is OF: the scene it was raised in and how
+            // long it took. Without them "do people share the fast tanks?" and
+            // "which scenes produce postable tanks?" have no column to group by.
+            // No stage - an archived creature is terminal by definition, so a
+            // stage here would be a constant.
             return [.track(.init(
                 id: .tankCompletionShareTapped,
                 properties: [
-                    .tankId:      .string(record.tankID.uuidString),
-                    .speciesId:   .string(record.species.id),
-                    .theme:       .string(record.theme.analyticsName),
-                    .tankOrdinal: .int(record.tankOrdinal),
+                    .tankId:         .string(record.tankID.uuidString),
+                    .speciesId:      .string(record.species.id),
+                    .theme:          .string(record.theme.analyticsName),
+                    .tankOrdinal:    .int(record.tankOrdinal),
+                    .journeyId:      .string(record.journeyID),
+                    .daysToComplete: .int(record.daysToComplete),
                 ]
             ))]
 
@@ -1074,17 +1133,17 @@ extension TankFeature {
             @Dependency(\.date.now) var now
             // Day number + water count ride along so the share loop can be read
             // as a curve: which day of a tank people actually post from.
-            return [.track(.init(
-                id: .tankProgressShareTapped,
-                properties: [
-                    .tankId:        .string(tank.id.uuidString),
-                    .speciesId:     .string(tank.companionSpecies.id),
-                    .theme:         .string(tank.companionSpecies.theme.analyticsName),
-                    .tankOrdinal:   .int(tank.tankOrdinal),
-                    .dayNumber:     .int(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)),
-                    .waterLogCount: .int(state.progression.computedWaterLogCount),
-                ]
-            ))]
+            //
+            // The rest is `creatureContext` - the same creature, stage and
+            // scene the card DRAWS, reported the same way the tank view event
+            // reports them, so "what gets posted" and "what gets looked at" are
+            // comparable rather than two differently-shaped payloads.
+            var properties = state.creatureContext
+            properties[.theme] = .string(tank.companionSpecies.theme.analyticsName)
+            properties[.tankOrdinal] = .int(tank.tankOrdinal)
+            properties[.dayNumber] = .int(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now))
+            properties[.waterLogCount] = .int(state.progression.computedWaterLogCount)
+            return [.track(.init(id: .tankProgressShareTapped, properties: properties))]
 
         default:
             return []
