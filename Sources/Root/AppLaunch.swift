@@ -663,16 +663,17 @@ public enum AppLaunch {
     /// Keep the species and theme in step with `screenshotHome` — the widget frame sits beside the
     /// hero frame in the listing, so a mismatch reads as two different tanks.
     ///
-    /// Read as a single-token presence flag (set by hand on the Pixfin scheme, not appended by an
-    /// `XCUIApplication`), and NOT gated on `uiTestRun` — the capture is a normal app launch, not
-    /// an XCUITest run. During `fastlane screenshots` the flag isn't passed, so this no-ops there.
+    /// Set by hand on the Pixfin scheme rather than appended by an `XCUIApplication`, so it is
+    /// typed as the single-token `-uitest-screenshot-widget`; `isEnabled` accepts that spelling
+    /// alongside the `-key YES` pair. NOT gated on `uiTestRun` - the capture is a normal app
+    /// launch, not an XCUITest run. During `fastlane screenshots` the flag isn't passed, so this
+    /// no-ops there.
     ///
     /// Capture: Pixfin scheme → Run → Arguments → add `-uitest-screenshot-widget`; run on the iOS
     /// sim; add the Pixfin widget to the home screen; capture the home screen; save
     /// `en-US-08_Widget.png`. NOTE: this writes `currentTank` locally — use a screenshot sim.
     private static func seedWidgetScreenshotIfRequested() {
-        let flag = "-" + UITestLaunchArgument.screenshotWidget.rawValue
-        guard ProcessInfo.processInfo.arguments.contains(flag),
+        guard UITestLaunchArgument.screenshotWidget.isEnabled,
               let clownfish = BundledSpeciesRepository().species(id: "clownfish") else { return }
 
         let journey = BundledJourneyRepository().defaultJourney(for: .tropicalReef)

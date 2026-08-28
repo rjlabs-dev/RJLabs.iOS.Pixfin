@@ -27,14 +27,14 @@ public enum WatchLaunch {
     /// reads on launch (`WatchSnapshotStore.load()` in `WatchAppFeature.onLoad`), so the glance
     /// renders a real tank — a mature goldfish "Goldie", water ring full, steps ~4/5, "Day 10".
     ///
-    /// Read as a single-token presence flag (set by hand in the scheme, not appended by an
-    /// `XCUIApplication` as `-key YES`), so `ProcessInfo` — not the argument-domain `.isEnabled`.
+    /// Set by hand in the scheme rather than appended by an `XCUIApplication` as `-key YES`, so
+    /// it is typed as the single-token `-uitest-screenshot-watch`; `isEnabled` accepts that
+    /// spelling alongside the pair form.
     ///
     /// Capture steps: PixfinWatch scheme → Run → Arguments → add `-uitest-screenshot-watch`; run
     /// on the Apple Watch Series 11 (46mm) / watchOS 26 sim; ⌘S; save as `en-US-07_Watch.png`.
     private static func seedScreenshotSnapshotIfRequested() {
-        let flag = "-" + UITestLaunchArgument.screenshotWatch.rawValue
-        guard ProcessInfo.processInfo.arguments.contains(flag),
+        guard UITestLaunchArgument.screenshotWatch.isEnabled,
               let clownfish = BundledSpeciesRepository().species(id: "clownfish") else { return }
 
         let tank = Tank(

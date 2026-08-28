@@ -10,6 +10,11 @@ import Foundation
 ///
 /// This covers the state the argument domain *can't* reach on its own: the App-Group file
 /// slices (`currentTank`, `lifetimeTanksStarted`, …) that survive a plain relaunch.
+///
+/// A flag can also be set BY HAND in a scheme's Run arguments, to drive the app the way a test
+/// would without running one. Type it as one row - `-uitest-empty-gallery`, or the pair
+/// `-uitest-empty-gallery YES` - and `isEnabled` accepts either, plus the bare `uitest-empty-gallery`
+/// the scheme editor invites by not showing a dash. See `isEnabled` for why all three are read.
 public enum UITestLaunchArgument: String {
 
     /// Marks the process as an XCUITest run. `PixfinUITestCase` sets it on *every* launch, and
@@ -185,7 +190,30 @@ public enum UITestLaunchArgument: String {
     public var launchArguments: [String] { ["-\(rawValue)", "YES"] }
 
     /// Whether this flag was set for the current process (app side, DEBUG).
-    public var isEnabled: Bool { UserDefaults.standard.bool(forKey: rawValue) }
+    ///
+    /// Three spellings count, because two different mechanisms set these flags and only one of
+    /// them can produce a value `UserDefaults` will parse. `XCUIApplication` appends the
+    /// `-key YES` pair from `launchArguments`, which lands in `NSArgumentDomain` and reads back
+    /// as a Bool. A flag set BY HAND in a scheme's Run arguments is usually neither: the field
+    /// takes one token per row, so what actually gets typed is a lone `-key`, or a bare `key`,
+    /// since the leading dash looks like punctuation rather than the thing that makes the
+    /// argument parse at all. Neither carries a value, so both used to read back as `false`
+    /// while looking perfectly correct in the scheme editor, and the flag silently did nothing.
+    public var isEnabled: Bool {
+        Self.isEnabled(rawValue, arguments: ProcessInfo.processInfo.arguments, defaults: .standard)
+    }
+
+    /// The spelling rule behind `isEnabled`, split out so it can be tested against an argument
+    /// list rather than the process's own.
+    ///
+    /// The argument domain is consulted first and wins outright when it says `true`; the two
+    /// presence spellings are the fallback. Presence is only ever read as *enabling* because no
+    /// flag is ever passed `NO` - `launchArguments` always emits `YES`, and a hand-typed flag
+    /// carries no value to negate.
+    static func isEnabled(_ key: String, arguments: [String], defaults: UserDefaults) -> Bool {
+        if defaults.bool(forKey: key) { return true }
+        return arguments.contains("-\(key)") || arguments.contains(key)
+    }
 }
 
 /// Launch arguments that carry a **value** rather than mere presence — the same
