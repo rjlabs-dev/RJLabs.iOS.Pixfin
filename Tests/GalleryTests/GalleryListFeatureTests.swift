@@ -75,7 +75,7 @@ struct GalleryListFeatureTests {
     @Test("onLoad → premium user with the full seed: every species collected")
     func onLoadPremiumFullSeed() async {
         let seed = MockGalleryRepository.seed
-        var initial = GalleryListFeature.State()
+        let initial = GalleryListFeature.State()
         initial.$entitlement.withLock { $0 = .lifetime }
 
         let store = TestStore(initialState: initial) {
@@ -365,7 +365,7 @@ struct GalleryListFeatureTests {
 
     @Test("isUnlocked: only Freshwater is reachable on the free tier; all biomes on premium")
     func isUnlockedPerTheme() {
-        var state = GalleryListFeature.State()
+        let state = GalleryListFeature.State()
         state.$entitlement.withLock { $0 = .notSubscribed }
         #expect(state.isUnlocked(.freshwater))
         #expect(state.isUnlocked(.tropicalReef) == false)
