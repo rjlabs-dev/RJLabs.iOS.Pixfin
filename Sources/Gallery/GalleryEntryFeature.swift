@@ -50,7 +50,8 @@ public struct GalleryEntryFeature {
         case dismissed
     }
 
-    @Dependency(\.sharingService) var sharingService
+    @Dependency(\.journeyRepository) var journeyRepository
+    @Dependency(\.sharingService)    var sharingService
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -68,8 +69,18 @@ public struct GalleryEntryFeature {
                 // Share the stage the scrubber is currently on, so the card
                 // matches what the user is looking at. Fire-and-forget — no
                 // follow-up action.
-                return .run { [record = state.record, stageIndex = state.stagePreviewIndex, sharingService] _ in
-                    await sharingService.share(.creaturePortrait(record, stageIndex: stageIndex))
+                // The scrubber can sit mid-ladder, but the *water* is still the
+                // one this tank finished in — the journey's terminal keyframe.
+                // Stage and scene are independent axes of the card.
+                let scene = journeyRepository.scene(
+                    journeyID: state.record.journeyID,
+                    theme: state.record.theme,
+                    progress: 1
+                )
+                return .run { [record = state.record, stageIndex = state.stagePreviewIndex, sharingService, scene] _ in
+                    await sharingService.share(
+                        .creaturePortrait(record, stageIndex: stageIndex, scene: scene)
+                    )
                 }
 
             case .dismissTapped:

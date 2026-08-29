@@ -142,8 +142,13 @@ struct MarketingCardExportTests {
         switch card {
         case let .progress(data):
             view = AnyView(TankProgressCard(data: data, format: format))
-        case let .portrait(record, stageIndex):
-            view = AnyView(CreaturePortraitCard(record: record, stageIndex: stageIndex, format: format))
+        case let .portrait(record, stageIndex, scene):
+            view = AnyView(CreaturePortraitCard(
+                record: record,
+                stageIndex: stageIndex,
+                scene: scene,
+                format: format
+            ))
         case let .roster(creatures):
             view = AnyView(CreatureRosterCard(creatures: creatures, format: format))
         }
@@ -152,7 +157,18 @@ struct MarketingCardExportTests {
         // the first export came out with narrow-space group separators
         // ("40 000") because of it. These are assets for an en-US audience.
         let renderer = ImageRenderer(
-            content: AnyView(view.environment(\.locale, Locale(identifier: "en_US")))
+            content: AnyView(
+                view
+                    .environment(\.locale, Locale(identifier: "en_US"))
+                    // Pinned for the same reason the locale is: the cards follow
+                    // the appearance now, and `ImageRenderer` inherits none — so
+                    // without this the deck would take whatever SwiftUI defaults
+                    // to. Dark is the deliberate pick for marketing: it is the
+                    // richer, more saturated read of every journey palette, and
+                    // a carousel wants to look like one set rather than like
+                    // whatever the exporting machine was set to.
+                    .environment(\.colorScheme, .dark)
+            )
         )
         renderer.scale = 3
         renderer.isOpaque = true
@@ -193,13 +209,26 @@ struct Carousel {
 
     enum Card {
         case progress(TankProgressShareData)
-        case portrait(GalleryRecord, stageIndex: Int)
+        case portrait(GalleryRecord, stageIndex: Int, scene: JourneyScene?)
         case roster([CreatureRosterCard.RosterCreature])
     }
 
     /// Tank #1 budgets.
     private let waterBudget = 15
     private let stepBudget = 40_000
+
+    /// The water every frame in this species' carousel is drawn on — its
+    /// theme's default journey, the scene a new installer would actually be
+    /// given for that biome.
+    ///
+    /// Carried at the carousel level rather than per frame so the five cards
+    /// read as one tank across a week: the journey holds while the steps
+    /// fraction climbs, which walks the keyframe's hue ramp and thickens the
+    /// particle field frame by frame. A per-frame journey would make the
+    /// carousel five different tanks.
+    private var journey: Journey {
+        BundledJourneyRepository().defaultJourney(for: species.theme)
+    }
 
     /// One water segment per stage transition — the same shape a real tank
     /// snapshots at creation, so the exported bar has the density the app
@@ -215,7 +244,12 @@ struct Carousel {
         case .day5:
             return .progress(progress(day: 5, water: 12, steps: 31_800, todayWater: 3, todaySteps: 8_020))
         case .day7Mature:
-            return .portrait(maturedRecord, stageIndex: max(0, species.growthStages.count - 1))
+            return .portrait(
+                maturedRecord,
+                stageIndex: max(0, species.growthStages.count - 1),
+                // Terminal: the trophy shows the water the creature matured in.
+                scene: JourneyScene(journey: journey, progress: 1)
+            )
         case .roster:
             return .roster(roster)
         }
@@ -252,7 +286,11 @@ struct Carousel {
             // Every v1 journey is a 5-segment steps bar.
             stepsSegmentsPerBar: 5,
             todayWaterLogs: todayWater,
-            todaySteps: todaySteps
+            todaySteps: todaySteps,
+            scene: JourneyScene(
+                journey: journey,
+                progress: Double(steps) / Double(stepBudget)
+            )
         )
     }
 

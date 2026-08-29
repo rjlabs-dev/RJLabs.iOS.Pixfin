@@ -1,4 +1,5 @@
 #if os(iOS)
+import AppDependencies
 import Foundation
 import Models
 import Testing
@@ -33,7 +34,7 @@ struct ShareCaptionTests {
     @Test("the completion caption resolves, names the creature, and carries the brand hashtag")
     func completionCaption() {
         let caption = SharingServiceImpl.caption(
-            for: .creaturePortrait(Self.record, stageIndex: 4)
+            for: .creaturePortrait(Self.record, stageIndex: 4, scene: nil)
         )
 
         #expect(caption.contains("Goldie"))
@@ -70,7 +71,7 @@ struct ShareCaptionTests {
     func captionsCarryNoURL() {
         let captions = [
             SharingServiceImpl.caption(for: .tankProgress(Self.progressData)),
-            SharingServiceImpl.caption(for: .creaturePortrait(Self.record, stageIndex: 4)),
+            SharingServiceImpl.caption(for: .creaturePortrait(Self.record, stageIndex: 4, scene: nil)),
             SharingServiceImpl.caption(
                 for: .creatureRoster(
                     creatures: [RosterShareCreature(id: UUID(), name: "Goldie", species: Self.goldfish)],
@@ -94,7 +95,7 @@ struct ShareCaptionTests {
     func rendersBothFormats() {
         let contents: [ShareContent] = [
             .tankProgress(Self.progressData),
-            .creaturePortrait(Self.record, stageIndex: 4),
+            .creaturePortrait(Self.record, stageIndex: 4, scene: Self.scene),
             .creatureRoster(
                 creatures: (0..<6).map {
                     RosterShareCreature(id: UUID(), name: "Creature \($0)", species: Self.goldfish)
@@ -172,6 +173,18 @@ struct ShareCaptionTests {
         symbolPlaceholder: "fish.fill"
     )
 
+    /// A real journey scene rather than `nil`, so the render test exercises the
+    /// water backdrop — gradient, light rays and the static particle field —
+    /// rather than only the flat-gradient fallback. This is the assertion that
+    /// the `Canvas` field renders through `ImageRenderer` at all, which is the
+    /// whole premise of drawing particles on a card.
+    static let scene = JourneyScene(
+        journey: BundledJourneyRepository().journey(
+            id: BundledJourneyRepository.JourneyID.freshwaterDrift
+        )!,
+        progress: 0.4
+    )
+
     static let progressData = TankProgressShareData(
         creatureName: "Goldie",
         species: goldfish,
@@ -185,7 +198,8 @@ struct ShareCaptionTests {
         stepBudget: 40_000,
         stepsSegmentsPerBar: 5,
         todayWaterLogs: 3,
-        todaySteps: 5_888
+        todaySteps: 5_888,
+        scene: scene
     )
 
     static let record = GalleryRecord(

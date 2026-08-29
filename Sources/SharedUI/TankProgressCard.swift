@@ -36,6 +36,16 @@ struct TankProgressCard: View {
     /// locale deterministically.
     @Environment(\.locale) private var locale
 
+    /// The card follows the app's appearance so it looks like the tank it was
+    /// shared from, which means its labels can't be a fixed white — over a
+    /// bright-in-Light scene they flip to near-black, exactly as the tank's own
+    /// chrome does. `SharingService` injects the live appearance into the render.
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var ink: ShareCardInk {
+        ShareCardInk.resolve(scene: data.scene, theme: data.theme, colorScheme: colorScheme)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             header
@@ -74,13 +84,13 @@ struct TankProgressCard: View {
             Text(verbatim: "Pixfin")
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .tracking(3)
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(ink.wordmark)
                 .padding(.top, 18)
         }
         .padding(28)
         .frame(width: format.size.width, height: format.size.height)
         .background {
-            ThemeBackdrop(data.theme)
+            ShareWaterBackdrop(scene: data.scene, theme: data.theme)
         }
     }
 
@@ -97,7 +107,7 @@ struct TankProgressCard: View {
                     .monospacedDigit()
                 stageText
                     .font(.system(size: 16, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(ink.tier(0.85))
             }
             Spacer(minLength: 12)
             Text(verbatim: data.creatureName)
@@ -105,7 +115,7 @@ struct TankProgressCard: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(ink.tier())
     }
 
     /// Today's contribution — steps and logs recorded today, above the
@@ -117,7 +127,7 @@ struct TankProgressCard: View {
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .textCase(.uppercase)
                 .tracking(1)
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(ink.tier(0.7))
 
             if let todaySteps = data.todaySteps {
                 todayValue(systemImage: "figure.walk", value: todaySteps.formatted(.number.locale(locale)))
@@ -136,7 +146,7 @@ struct TankProgressCard: View {
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .monospacedDigit()
         }
-        .foregroundStyle(.white.opacity(0.95))
+        .foregroundStyle(ink.tier(0.95))
     }
 
     // MARK: Cumulative rows
@@ -162,16 +172,16 @@ struct TankProgressCard: View {
                     .monospacedDigit()
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(ink.tier())
 
-            SegmentedShareBar(fraction: fraction(value, of: budget), segments: segments)
+            SegmentedShareBar(fraction: fraction(value, of: budget), segments: segments, ink: ink)
                 .frame(height: 10)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 13)
         .background {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(.white.opacity(0.16))
+                .fill(ink.panelFill(0.16))
         }
     }
 
@@ -202,7 +212,7 @@ struct TankProgressCard: View {
         } else {
             Image(systemName: data.species.symbolPlaceholder)
                 .font(.system(size: 96, weight: .light))
-                .foregroundStyle(.white)
+                .foregroundStyle(ink.tier())
                 .symbolRenderingMode(.hierarchical)
         }
     }
@@ -234,6 +244,10 @@ struct SegmentedShareBar: View {
     /// Overall fill across the whole bar, `0…1`.
     let fraction: Double
     let segments: Int
+    /// Passed in rather than read from the environment: the bar is drawn inside
+    /// a card whose ink depends on the *scene*, which this view has no way to
+    /// see. Defaults to white so any other caller gets the original look.
+    var ink: ShareCardInk = ShareCardInk(isDark: false)
 
     var body: some View {
         GeometryReader { proxy in
@@ -244,10 +258,10 @@ struct SegmentedShareBar: View {
             HStack(spacing: gap) {
                 ForEach(0..<count, id: \.self) { index in
                     Capsule()
-                        .fill(.white.opacity(0.22))
+                        .fill(ink.panelFill(0.22))
                         .overlay(alignment: .leading) {
                             Capsule()
-                                .fill(.white)
+                                .fill(ink.tier())
                                 .frame(width: slot * fill(ofSegment: index, slots: count))
                         }
                         .frame(width: slot)

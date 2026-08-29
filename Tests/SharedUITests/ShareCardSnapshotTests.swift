@@ -1,4 +1,5 @@
 #if os(iOS)
+import AppDependencies
 import AppTesting
 import Foundation
 import Models
@@ -30,6 +31,7 @@ struct ShareCardSnapshotTests {
                 let view = CreaturePortraitCard(
                     record: fixture.record,
                     stageIndex: fixture.stageIndex,
+                    scene: fixture.scene,
                     format: format
                 )
                 .environment(\.colorScheme, appearance.colorScheme)
@@ -177,6 +179,30 @@ enum ShareCardFixtures {
             }
         }
 
+        /// The water each portrait is drawn on. Chosen to spread the backdrop's
+        /// three moving parts across the four baselines rather than to match a
+        /// species to its likeliest journey: `freshwater-drift` is the theme
+        /// gradient with the shared dot, `quiet-pond` a shaped particle on the
+        /// same gradient, `moonlit-reef` the only one here with **light rays**
+        /// (and a dedicated palette), and `marine-snow` a dedicated palette with
+        /// the catalog's one irregular silhouette. Between them a regression in
+        /// the gradient, the rays or the particle field fails at least one.
+        var scene: JourneyScene {
+            let id: String
+            switch self {
+            case .goldfishMature:   id = BundledJourneyRepository.JourneyID.freshwaterDrift
+            case .goldfishJuvenile: id = BundledJourneyRepository.JourneyID.quietPond
+            case .octopusAdult:     id = BundledJourneyRepository.JourneyID.moonlitReef
+            case .gulperEelAdult:   id = BundledJourneyRepository.JourneyID.marineSnow
+            }
+            // An archived tank is terminal, so every portrait draws the
+            // journey's last keyframe.
+            return JourneyScene(
+                journey: BundledJourneyRepository().journey(id: id)!,
+                progress: 1
+            )
+        }
+
         var record: GalleryRecord {
             switch self {
             case .goldfishMature:
@@ -194,36 +220,88 @@ enum ShareCardFixtures {
     /// In-progress tank states worth locking: a fresh tank, a mid-tank report
     /// (the day the card is most likely to be posted), a tank whose creature is
     /// mature but whose steps bar still holds it open (the AND-gate's held-back
-    /// state), and a mid-tank report with no readable step data.
+    /// state), and a mid-tank report with no readable step data — plus two that
+    /// vary the *backdrop* rather than the tank (see `scene`).
     enum Progress: String, CaseIterable, Sendable {
         case dayOne
         case midTank
         case waterFullStepsPending
         case noHealthSteps
+        case stormBand
+        case noScene
 
         var label: String { rawValue }
+
+        /// The journey each in-progress card is drawn on.
+        ///
+        /// Two of these exist for the backdrop rather than for the tank state.
+        /// `stormBand` is `river-storm`, the catalog's one `.fallingBand` layer
+        /// and so the only case that exercises the rain path — drops, their
+        /// wakes, and the froth in the strip — which shares no code with the
+        /// ambient field every other journey draws. `noScene` locks the
+        /// fallback: a journey id that no longer resolves still has to share, as
+        /// the flat theme gradient the cards drew before.
+        ///
+        /// The rest ramp `petal-raft` (Satoyama's rose water, clumped petals)
+        /// across the density curve, so day 1 and a nearly-finished tank land
+        /// visibly different amounts of water on the same palette — which is the
+        /// coverage ramp doing its job, and the thing a regression would flatten.
+        var scene: JourneyScene? {
+            switch self {
+            case .noScene:
+                return nil
+            case .stormBand:
+                return JourneyScene(
+                    journey: BundledJourneyRepository().journey(
+                        id: BundledJourneyRepository.JourneyID.riverStorm
+                    )!,
+                    progress: 0.5
+                )
+            case .dayOne:
+                return Self.petalRaft(progress: 0.06)
+            case .midTank:
+                return Self.petalRaft(progress: 0.40)
+            case .waterFullStepsPending:
+                return Self.petalRaft(progress: 0.68)
+            case .noHealthSteps:
+                return Self.petalRaft(progress: 0.40)
+            }
+        }
+
+        private static func petalRaft(progress: Double) -> JourneyScene {
+            JourneyScene(
+                journey: BundledJourneyRepository().journey(
+                    id: BundledJourneyRepository.JourneyID.petalRaft
+                )!,
+                progress: progress
+            )
+        }
 
         var data: TankProgressShareData {
             switch self {
             case .dayOne:
                 return ShareCardFixtures.progress(
                     day: 1, stageIndex: 0,
-                    water: 1, steps: 2_400, todayWater: 1, todaySteps: 2_400
+                    water: 1, steps: 2_400, todayWater: 1, todaySteps: 2_400,
+                    scene: scene
                 )
-            case .midTank:
+            case .midTank, .stormBand, .noScene:
                 return ShareCardFixtures.progress(
                     day: 3, stageIndex: 1,
-                    water: 7, steps: 16_052, todayWater: 3, todaySteps: 5_888
+                    water: 7, steps: 16_052, todayWater: 3, todaySteps: 5_888,
+                    scene: scene
                 )
             case .waterFullStepsPending:
                 return ShareCardFixtures.progress(
                     day: 6, stageIndex: 4,
-                    water: 15, steps: 27_300, todayWater: 2, todaySteps: 4_100
+                    water: 15, steps: 27_300, todayWater: 2, todaySteps: 4_100,
+                    scene: scene
                 )
             case .noHealthSteps:
                 return ShareCardFixtures.progress(
                     day: 3, stageIndex: 1,
-                    water: 7, steps: 0, todayWater: 3, todaySteps: nil
+                    water: 7, steps: 0, todayWater: 3, todaySteps: nil,
+                    scene: scene
                 )
             }
         }
@@ -329,7 +407,8 @@ enum ShareCardFixtures {
         water: Int,
         steps: Int,
         todayWater: Int,
-        todaySteps: Int?
+        todaySteps: Int?,
+        scene: JourneyScene? = nil
     ) -> TankProgressShareData {
         TankProgressShareData(
             creatureName: "Goldie",
@@ -345,7 +424,8 @@ enum ShareCardFixtures {
             stepBudget: 40_000,
             stepsSegmentsPerBar: 5,
             todayWaterLogs: todayWater,
-            todaySteps: todaySteps
+            todaySteps: todaySteps,
+            scene: scene
         )
     }
 

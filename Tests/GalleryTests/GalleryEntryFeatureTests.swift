@@ -110,6 +110,11 @@ struct GalleryEntryFeatureTests {
         let store = TestStore(initialState: GalleryEntryFeature.State(record: Self.record)) {
             GalleryEntryFeature()
         } withDependencies: {
+            // Sharing resolves the record's journey to put the right water on
+            // the card, so this test reaches the repository. Stated rather than
+            // left to the key's default, which is what every other dependency
+            // here does.
+            $0.journeyRepository = BundledJourneyRepository()
             $0.sharingService = sharer
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -122,7 +127,17 @@ struct GalleryEntryFeatureTests {
         await store.send(.shareTapped)
 
         await store.finish()
-        #expect(await sharer.shared == [.creaturePortrait(Self.record, stageIndex: 0)])
+        // Stage and scene are independent axes: the scrubber picked stage 0, but
+        // the water is still the journey's TERMINAL keyframe — the tank the
+        // creature actually finished in.
+        let expectedScene = JourneyScene(
+            journey: BundledJourneyRepository().journey(id: Self.record.journeyID)!,
+            progress: 1
+        )
+        #expect(
+            await sharer.shared
+                == [.creaturePortrait(Self.record, stageIndex: 0, scene: expectedScene)]
+        )
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(

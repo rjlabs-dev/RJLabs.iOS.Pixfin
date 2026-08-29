@@ -110,9 +110,16 @@ public struct SpeciesRosterFeature {
             case let .shareTapped(record):
                 // Share the matured creature - the roster shows the terminal
                 // sprite, and this screen has no stage scrubber.
-                return .run { [sharingService] _ in
+                let scene = journeyRepository.scene(
+                    journeyID: record.journeyID,
+                    theme: record.theme,
+                    progress: 1
+                )
+                return .run { [sharingService, scene] _ in
                     let matureIndex = max(0, record.species.growthStages.count - 1)
-                    await sharingService.share(.creaturePortrait(record, stageIndex: matureIndex))
+                    await sharingService.share(
+                        .creaturePortrait(record, stageIndex: matureIndex, scene: scene)
+                    )
                 }
 
             case .delegate:

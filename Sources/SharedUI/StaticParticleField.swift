@@ -1,0 +1,564 @@
+// `#if os(iOS)` rather than `#if canImport(SpriteKit)` — the same trap
+// `ParticleEmitterFactory` records. SpriteKit imports on watchOS, where
+// `UIGraphicsImageRenderer` does not exist, so a capability check would compile
+// this straight into the watch build and fail on every texture it reads.
+#if os(iOS)
+import Foundation
+import Models
+import SpriteKit
+import SwiftUI
+import UIKit
+
+/// A **still frame** of a journey's ambient particle field, drawn in pure
+/// SwiftUI so it survives the offscreen render path.
+///
+/// The live tank draws its particles through SpriteKit (`TankParticleLayer` →
+/// `SKEmitterNode`), and Metal does not render through `ImageRenderer` or
+/// `UIHostingController.snapshotView`. So a share card that simply layered the
+/// real `TankBackgroundView` behind itself would come out as gradient + light
+/// rays with a **blank** particle layer — the water without the thing that makes
+/// it read as water. This view is the answer: the same silhouettes, the same
+/// tints, the same density, scattered once and drawn as a `Canvas`.
+///
+/// **It is not a look-alike.** Every input is read back off the real emitter
+/// (`ParticleEmitterFactory.make(kind:)`) rather than re-authored here — the
+/// texture, the tint, the scale and its range, the alpha ramp or keyframe
+/// sequence, the rotation range, the blend mode. The count comes from the same
+/// coverage rule `TankParticleDriver` solves for, priced off the same measured
+/// ink area (`ParticleEmitterFactory.inkAreaUnitScale(of:)`). Change a kind's
+/// authored look and this follows it without being touched, which is the whole
+/// reason it reads from the emitter instead of a parallel table.
+///
+/// What it deliberately does **not** reproduce is motion — there is nothing to
+/// animate in a still image. That also means **Reduce Motion has no bearing
+/// here**: the setting exists to suppress vection, and a photograph has none,
+/// so thinning the field under it would only make the card worse for the people
+/// who set it. The live field still honours it; this doesn't take a flag.
+///
+/// Deterministic: the scatter is seeded, so the same journey at the same
+/// progress renders identically every time. That is what makes a share card
+/// reproducible and its snapshot baselines stable.
+public struct StaticParticleField: View {
+
+    private let config: ParticleConfig
+    private let progress: Double
+    private let seed: UInt64
+    private let densityScale: Double
+
+    /// - Parameters:
+    ///   - config: The keyframe's particle layer — kind, intensity and motion.
+    ///   - progress: Steps fraction (0…1) driving the density ramp, exactly as
+    ///     the live field reads it. A `.fallingBand` layer ignores this and uses
+    ///     its own `rampProgress`, because weather is weather however far you
+    ///     have walked.
+    ///   - seed: Fixes the scatter. Pass `StaticParticleField.seed(for:)` with
+    ///     the journey id so different journeys land differently and one journey
+    ///     is reproducible.
+    ///   - densityScale: Multiplies the coverage the shared ramp solves for.
+    ///     `1` is parity with the live field and is the default; a still frame
+    ///     generally wants more, because it loses the motion that makes the live
+    ///     one register (see `ShareWaterBackdrop.densityScale`). It scales the
+    ///     whole curve rather than replacing it, so the ramp's shape survives.
+    public init(
+        config: ParticleConfig,
+        progress: Double,
+        seed: UInt64,
+        densityScale: Double = 1
+    ) {
+        self.config = config
+        self.progress = progress
+        self.seed = seed
+        self.densityScale = densityScale
+    }
+
+    public var body: some View {
+        // Resolved in `body`, which is `@MainActor`, because the factory is —
+        // the `Canvas` renderer closure is not, so it may only do arithmetic and
+        // drawing. That is why `Spec` holds a resolved `Image` rather than a
+        // texture, and numbers rather than an emitter.
+        let spec = Spec.resolve(config)
+        Canvas { context, size in
+            spec.draw(
+                into: &context,
+                size: size,
+                config: config,
+                progress: progress,
+                seed: seed,
+                densityScale: densityScale
+            )
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// A stable seed for a journey id.
+    ///
+    /// FNV-1a rather than `hashValue`: Swift seeds `Hashable` per process, so a
+    /// hash-derived scatter would differ between the app, the marketing export
+    /// and a snapshot run — which is exactly the reproducibility this exists to
+    /// provide.
+    public static func seed(for journeyID: String) -> UInt64 {
+        var hash: UInt64 = 0xCBF2_9CE4_8422_2325
+        for byte in journeyID.utf8 {
+            hash ^= UInt64(byte)
+            hash = hash &* 0x0000_0100_0000_01B3
+        }
+        return hash
+    }
+}
+
+// MARK: - Density
+
+/// The density and pricing rules the still field shares with the live one.
+///
+/// The numbers are `TankParticleDriver`'s, restated here because that type lives
+/// in `TankBackground`, which depends on `SharedUI` and so cannot be imported
+/// from it. `StaticParticleParityTests` (in `TankBackgroundTests`, the one
+/// target that sees both) asserts the two sets agree, so a change to the live
+/// ramp fails rather than silently leaving the card at the old density.
+public enum StaticParticleMetrics {
+
+    /// Fraction of the scene the layer inks over on a fresh tank.
+    public static let minCoverage: CGFloat = 0.0064
+    /// …and on a full one.
+    public static let maxCoverage: CGFloat = 0.0276
+
+    /// Edge of the reference spawn box. Only used to bound the scene area, so a
+    /// large canvas thins rather than multiplying the count without limit.
+    public static let spawnReferenceExtent: CGFloat = 320
+    public static let maxAreaFactor: CGFloat = 4
+
+    /// Bubbles one rain column sheds over a fall, and the mean alpha they carry.
+    /// `RainCurtain`'s, for the same reason as the coverage pair above.
+    public static let rainBubblesPerFall = 34
+    public static let rainMeanBubbleAlpha: CGFloat = 0.6
+    /// Ink the surface froth gets, as a share of what the columns get.
+    public static let rainAerationCoverageShare: CGFloat = 0.5
+
+    /// Ceiling on drawn particles. The live field has no equivalent because an
+    /// emitter's particles are nearly free; here every one is a draw call in a
+    /// single synchronous render, and a malformed `intensity` should thin the
+    /// water rather than hang the share sheet.
+    public static let maxDrawnParticles = 900
+
+    /// Ceiling on rain columns, matching `RainCurtain`'s.
+    public static let maxRainColumns = 24
+
+    /// Opacity the live curtain's drop peaks at. It is drawn as a plain sprite
+    /// at scale 1 rather than as a particle, so it takes neither the wake's
+    /// scale nor its alpha ramp.
+    public static let rainDropAlpha: Double = 0.9
+
+    public static func coverage(_ fraction: Double) -> CGFloat {
+        let f = CGFloat(max(0, min(1, fraction)))
+        return minCoverage + (maxCoverage - minCoverage) * f
+    }
+
+    /// Scene area, bounded — below the ceiling, coverage is resolution-free
+    /// because the area cancels against the count it implies.
+    public static func boundedArea(of size: CGSize) -> CGFloat {
+        let reference = spawnReferenceExtent * spawnReferenceExtent
+        return min(size.width * size.height, reference * maxAreaFactor)
+    }
+}
+
+// MARK: - Spec
+
+extension StaticParticleField {
+
+    /// Everything needed to draw one kind, read back off its real emitter.
+    ///
+    /// Carries only immutable values — a resolved `Image` and numbers — so the
+    /// `Canvas` closure can capture it without reaching back into the
+    /// `@MainActor` factory at draw time.
+    ///
+    /// `@unchecked` rather than plain `Sendable` because `Image`'s own
+    /// conformance is an SDK detail this file has no reason to depend on. The
+    /// audit is trivial: every stored property is a `let`, and an `Image` is an
+    /// immutable handle to an immutable bitmap.
+    struct Spec: @unchecked Sendable {
+
+        struct Variant: @unchecked Sendable {
+            /// Pre-tinted, so drawing is a plain `context.draw` with no filter
+            /// or layer per particle. At most three of these exist per kind.
+            let image: Image
+            /// The texture's own point size; the rendered size is this times the
+            /// particle's scale, exactly as SpriteKit sizes it.
+            let textureSize: CGSize
+        }
+
+        let variants: [Variant]
+        /// Ink one particle covers at scale 1, averaged across the variants —
+        /// the same averaging the live driver does, and for the same reason:
+        /// a kind drawn as three silhouettes must not be priced as whichever
+        /// happened to be first.
+        let meanInkUnit: CGFloat
+
+        let scale: CGFloat
+        let scaleRange: CGFloat
+
+        /// Birth alpha and its spread.
+        let alphaBase: CGFloat
+        let alphaRange: CGFloat
+        /// Total alpha change across a full lifetime (`particleAlphaSpeed` times
+        /// the lifetime), so a particle's age can be applied as a fraction.
+        let alphaDrift: CGFloat
+        /// Non-empty for a kind driven by an `SKKeyframeSequence` (the firefly's
+        /// double pulse). Sampled evenly over the lifetime; a particle picks one
+        /// uniformly, which is the right distribution because a steady-state
+        /// field's ages are uniform.
+        let alphaSamples: [CGFloat]
+
+        let baseRotation: CGFloat
+        let rotationRange: CGFloat
+        let additive: Bool
+
+        /// The rain drop sprite and its wake bubble, for `.fallingBand`. The
+        /// drop is not a particle — it is a sprite the wake trails behind — so
+        /// it is carried separately rather than as another variant.
+        let rainDrop: Variant?
+        let rainDropInkUnit: CGFloat
+
+        @MainActor
+        static func resolve(_ config: ParticleConfig) -> Spec {
+            let kind = config.kind
+            let emitter = ParticleEmitterFactory.make(kind: kind)
+            let tints = ParticleEmitterFactory.tintVariants(for: kind)
+            let shapes = ParticleEmitterFactory.shapeVariants(for: kind)
+
+            // One entry per variant, mirroring how the live renderer builds one
+            // emitter per variant and splits the density between them — so a
+            // kind drawn in three colours puts the same amount on screen as one
+            // drawn in a single colour.
+            let variantCount = max(1, max(tints.count, shapes.count))
+            let baseTexture = emitter.particleTexture
+            var variants: [Variant] = []
+            var inkUnits: [CGFloat] = []
+            for index in 0..<variantCount {
+                let texture: SKTexture? = index < shapes.count ? shapes[index] : baseTexture
+                guard let texture else { continue }
+                let tint = index < tints.count ? tints[index] : emitter.particleColor
+                guard let image = tinted(texture, with: tint, blend: emitter.particleColorBlendFactor)
+                else { continue }
+                variants.append(Variant(image: Image(uiImage: image), textureSize: texture.size()))
+                inkUnits.append(ParticleEmitterFactory.inkAreaUnitScale(of: texture))
+            }
+
+            let lifetime = max(0.0001, CGFloat(emitter.particleLifetime))
+            var samples: [CGFloat] = []
+            if let sequence = emitter.particleAlphaSequence {
+                // Eight is enough to carry the firefly's rise-dip-rise without
+                // storing a curve; the field is a scatter, not an animation.
+                samples = (0..<8).map { step in
+                    let t = CGFloat(step) / 7
+                    let sampled = (sequence.sample(atTime: t) as? NSNumber)?.doubleValue
+                    return max(0, min(1, sampled.map { CGFloat($0) } ?? emitter.particleAlpha))
+                }
+            }
+
+            let rainDrop: Variant?
+            let rainDropInk: CGFloat
+            if case .fallingBand = config.motion {
+                let dropTexture = ParticleEmitterFactory.raindropBulbTexture
+                rainDrop = tinted(dropTexture, with: emitter.particleColor, blend: 1.0)
+                    .map { Variant(image: Image(uiImage: $0), textureSize: dropTexture.size()) }
+                rainDropInk = ParticleEmitterFactory.inkAreaUnitScale(of: dropTexture)
+            } else {
+                rainDrop = nil
+                rainDropInk = 0
+            }
+
+            return Spec(
+                variants: variants,
+                meanInkUnit: inkUnits.isEmpty ? 1 : inkUnits.reduce(0, +) / CGFloat(inkUnits.count),
+                scale: emitter.particleScale,
+                scaleRange: emitter.particleScaleRange,
+                alphaBase: emitter.particleAlpha,
+                alphaRange: emitter.particleAlphaRange,
+                alphaDrift: CGFloat(emitter.particleAlphaSpeed) * lifetime,
+                alphaSamples: samples,
+                baseRotation: emitter.particleRotation,
+                rotationRange: emitter.particleRotationRange,
+                additive: emitter.particleBlendMode == .add,
+                rainDrop: rainDrop,
+                rainDropInkUnit: rainDropInk
+            )
+        }
+
+        /// Paints a white silhouette mask with its runtime tint, once per
+        /// variant, so the draw loop is a plain image blit.
+        ///
+        /// **Reads the texture back through `cgImage()`.** Every silhouette here
+        /// was drawn as a `UIImage` and wrapped, so the round trip returns what
+        /// was drawn — but it is the one step in this file that trusts SpriteKit
+        /// rather than measuring, and four kinds would show a vertical flip if
+        /// that trust were misplaced: the baitfish swims the way it faces, the
+        /// duckweed's roots hang, the raindrop's tip points up, and the drifting
+        /// jellyfish and octopus wear their bodies above their trailing parts.
+        /// The rest either tumble freely or are symmetric. **Check those four in
+        /// the first recorded baseline**; if they are upside down the fix is one
+        /// `.downMirrored` orientation here, not a change anywhere else.
+        @MainActor
+        private static func tinted(_ texture: SKTexture, with color: UIColor, blend: CGFloat) -> UIImage? {
+            let cgImage = texture.cgImage()
+            let size = texture.size()
+            guard size.width > 0, size.height > 0, cgImage.width > 0 else { return nil }
+            let scale = CGFloat(cgImage.width) / size.width
+            let source = UIImage(cgImage: cgImage, scale: scale, orientation: .up)
+            guard blend > 0 else { return source }
+
+            let format = UIGraphicsImageRendererFormat.default()
+            format.scale = scale
+            format.opaque = false
+            return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+                let rect = CGRect(origin: .zero, size: size)
+                source.draw(in: rect)
+                // `sourceIn` keeps the mask's alpha and replaces its colour —
+                // the raster equivalent of `particleColorBlendFactor = 1`, which
+                // is what every kind in the catalog authors.
+                ctx.cgContext.setBlendMode(.sourceIn)
+                color.setFill()
+                ctx.cgContext.fill(rect)
+            }
+        }
+    }
+}
+
+// MARK: - Drawing
+
+extension StaticParticleField.Spec {
+
+    func draw(
+        into context: inout GraphicsContext,
+        size: CGSize,
+        config: ParticleConfig,
+        progress: Double,
+        seed: UInt64,
+        densityScale: Double
+    ) {
+        guard !variants.isEmpty, size.width > 0, size.height > 0 else { return }
+        var rng = SplitMix64(seed: seed)
+        context.blendMode = additive ? .plusLighter : .normal
+
+        switch config.motion {
+        case .ambient:
+            drawAmbient(
+                into: context,
+                size: size,
+                config: config,
+                progress: progress,
+                densityScale: densityScale,
+                rng: &rng
+            )
+        case let .fallingBand(travelFraction, rampProgress):
+            drawFallingBand(
+                into: context,
+                size: size,
+                config: config,
+                travelFraction: CGFloat(travelFraction),
+                rampProgress: rampProgress,
+                densityScale: densityScale,
+                rng: &rng
+            )
+        }
+    }
+
+    /// The edge-to-edge field every journey but `river-storm` draws.
+    private func drawAmbient(
+        into context: GraphicsContext,
+        size: CGSize,
+        config: ParticleConfig,
+        progress: Double,
+        densityScale: Double,
+        rng: inout SplitMix64
+    ) {
+        let coverage = StaticParticleMetrics.coverage(progress)
+            * CGFloat(max(0, config.intensity))
+            * CGFloat(max(0, densityScale))
+        let ink = meanInkUnit * scale * scale
+        let count = Self.count(
+            coverage * StaticParticleMetrics.boundedArea(of: size) / max(ink, 0.0001),
+            cap: StaticParticleMetrics.maxDrawnParticles
+        )
+        guard count > 0 else { return }
+
+        // Spawn beyond the edges by half the largest particle so silhouettes
+        // clip at the border the way a live field's do, instead of every one
+        // sitting wholly inside the card and ringing it with empty margin.
+        let overscan = largestRenderedExtent / 2
+        for index in 0..<count {
+            let variant = variants[index % variants.count]
+            let position = CGPoint(
+                x: CGFloat.random(in: -overscan...(size.width + overscan), using: &rng),
+                y: CGFloat.random(in: -overscan...(size.height + overscan), using: &rng)
+            )
+            draw(variant, at: position, into: context, rng: &rng)
+        }
+    }
+
+    /// `river-storm`'s curtain: drops falling through the top `travelFraction`
+    /// of the scene, each trailing the wake it has already shed, plus the froth
+    /// churning in the band around them.
+    ///
+    /// A **still** reading of the live curtain rather than a frozen frame of it:
+    /// the live version brakes each drop on an exponential and sheds bubbles as
+    /// it goes, which is a property of time. What a photograph of it shows is a
+    /// column of bubbles thinning upward with a drop at the bottom, and that is
+    /// what this draws — bunched near the drop, sparser toward the surface,
+    /// because the drop slows as it falls.
+    private func drawFallingBand(
+        into context: GraphicsContext,
+        size: CGSize,
+        config: ParticleConfig,
+        travelFraction: CGFloat,
+        rampProgress: Double,
+        densityScale: Double,
+        rng: inout SplitMix64
+    ) {
+        guard let drop = rainDrop, let wake = variants.first else { return }
+        let coverage = StaticParticleMetrics.coverage(rampProgress)
+            * CGFloat(max(0, config.intensity))
+            * CGFloat(max(0, densityScale))
+        let strip = StaticParticleMetrics.boundedArea(of: size) * travelFraction
+        let bubbleInk = meanInkUnit * scale * scale * StaticParticleMetrics.rainMeanBubbleAlpha
+        // The drop is priced unscaled because the live curtain draws it as a
+        // plain sprite at scale 1 — only the wake rides `particleScale`.
+        let columnInk = rainDropInkUnit
+            + CGFloat(StaticParticleMetrics.rainBubblesPerFall) * bubbleInk
+
+        let columns = Self.count(
+            coverage * strip / max(columnInk, 0.0001),
+            cap: StaticParticleMetrics.maxRainColumns
+        )
+        let travel = size.height * travelFraction
+
+        // The froth first, so the tracks read as sitting in the churn rather
+        // than behind it.
+        let froth = Self.count(
+            coverage * StaticParticleMetrics.rainAerationCoverageShare * strip
+                / max(bubbleInk, 0.0001),
+            cap: StaticParticleMetrics.maxDrawnParticles
+        )
+        for _ in 0..<froth {
+            let position = CGPoint(
+                x: CGFloat.random(in: 0...size.width, using: &rng),
+                y: CGFloat.random(in: 0...travel, using: &rng)
+            )
+            draw(wake, at: position, into: context, rng: &rng)
+        }
+
+        for _ in 0..<columns {
+            let x = CGFloat.random(in: 0...size.width, using: &rng)
+            // How far this drop has got. Uniform, because at any instant the
+            // pool's drops are spread through their fall.
+            let depth = CGFloat.random(in: 0.15...1.0, using: &rng) * travel
+            let shed = Int(CGFloat(StaticParticleMetrics.rainBubblesPerFall) * depth / max(travel, 1))
+            for step in 0..<max(0, shed) {
+                // Squared spacing: the drop decelerates, so the bubbles it left
+                // bunch toward it and thin out toward the surface.
+                let t = CGFloat(step) / CGFloat(max(1, shed))
+                let y = depth * (1 - t * t)
+                let jitter = CGFloat.random(in: -2...2, using: &rng)
+                draw(wake, at: CGPoint(x: x + jitter, y: y), into: context, rng: &rng)
+            }
+            draw(
+                drop,
+                at: CGPoint(x: x, y: depth),
+                into: context,
+                rng: &rng,
+                forcedScale: 1,
+                forcedAlpha: StaticParticleMetrics.rainDropAlpha
+            )
+        }
+    }
+
+    // MARK: One particle
+
+    private func draw(
+        _ variant: Variant,
+        at position: CGPoint,
+        into context: GraphicsContext,
+        rng: inout SplitMix64,
+        forcedScale: CGFloat? = nil,
+        forcedAlpha: Double? = nil
+    ) {
+        let s = forcedScale ?? max(0, scale + scaleRange * CGFloat.random(in: -0.5...0.5, using: &rng))
+        guard s > 0 else { return }
+        let w = variant.textureSize.width * s
+        let h = variant.textureSize.height * s
+
+        // Copying the context rather than `drawLayer` per particle: opacity and
+        // transform are per-copy state on a value type, so this costs no
+        // offscreen buffer. A layer is only needed to isolate a filter or a
+        // blend group, and neither applies to a plain tinted blit.
+        var g = context
+        g.opacity = forcedAlpha ?? alpha(using: &rng)
+        g.translateBy(x: position.x, y: position.y)
+        let rotation = baseRotation + rotationRange * CGFloat.random(in: -0.5...0.5, using: &rng)
+        if rotation != 0 { g.rotate(by: .radians(Double(rotation))) }
+        g.draw(variant.image, in: CGRect(x: -w / 2, y: -h / 2, width: w, height: h))
+    }
+
+    private func alpha(using rng: inout SplitMix64) -> Double {
+        if !alphaSamples.isEmpty {
+            let index = Int.random(in: 0..<alphaSamples.count, using: &rng)
+            return Double(max(0, min(1, alphaSamples[index])))
+        }
+        // Age is uniform in a steady-state field, so the drift term is sampled
+        // uniformly too — which is what puts bubbles at every stage of their
+        // fade on screen at once, as the live layer does.
+        let age = CGFloat.random(in: 0...1, using: &rng)
+        let jitter = alphaRange * CGFloat.random(in: -0.5...0.5, using: &rng)
+        return Double(max(0, min(1, alphaBase + jitter + alphaDrift * age)))
+    }
+
+    /// Rounds a coverage-derived count into a drawable one.
+    ///
+    /// The `isFinite` guard is not defensive theatre: this runs inside the share
+    /// sheet's synchronous render, and `Int(_:)` **traps** on a non-finite
+    /// `CGFloat`. A crash there would take the user's share with it, so a
+    /// nonsense budget draws nothing instead.
+    private static func count(_ raw: CGFloat, cap: Int) -> Int {
+        guard raw.isFinite, raw > 0 else { return 0 }
+        // Clamped *before* the conversion, not after: `Int(_:)` traps on
+        // overflow as well as on NaN, and the cap makes a large value
+        // uninteresting anyway.
+        return Int(min(raw, CGFloat(cap)).rounded())
+    }
+
+    /// The largest a particle of this kind can render, used only to size the
+    /// spawn overscan.
+    private var largestRenderedExtent: CGFloat {
+        let maxScale = scale + scaleRange / 2
+        let longest = variants.map { max($0.textureSize.width, $0.textureSize.height) }.max() ?? 0
+        return longest * max(0, maxScale)
+    }
+}
+
+// MARK: - Deterministic RNG
+
+/// SplitMix64 — small, fast, and *stable across processes*, which is the point.
+///
+/// Swift's `SystemRandomNumberGenerator` and `Hashable` are both seeded per
+/// launch, so either would give the same card a different scatter in the app,
+/// in the marketing export and in a snapshot run. A card that cannot be
+/// re-rendered identically cannot be snapshot-tested, and a share sheet that
+/// reshuffles the water on every tap looks broken rather than alive.
+struct SplitMix64: RandomNumberGenerator {
+
+    private var state: UInt64
+
+    init(seed: UInt64) {
+        self.state = seed
+    }
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
+    }
+}
+
+#endif

@@ -495,7 +495,20 @@ struct TankFeatureTests {
 
         await store.finish()
         let matureIndex = max(0, record.species.growthStages.count - 1)
-        #expect(await sharer.shared == [.creaturePortrait(record, stageIndex: matureIndex)])
+        // The card's water is the journey's TERMINAL keyframe: a completed tank
+        // is shared as the scene its creature matured in, never the one it
+        // hatched in. Resolved here from the same bundled catalog the reducer
+        // reads, so a wiring change that dropped the scene fails this.
+        let expectedScene = JourneyScene(
+            journey: BundledJourneyRepository().journey(
+                id: BundledJourneyRepository.JourneyID.freshwaterDrift
+            )!,
+            progress: 1
+        )
+        #expect(
+            await sharer.shared
+                == [.creaturePortrait(record, stageIndex: matureIndex, scene: expectedScene)]
+        )
         // Journey + days-to-complete are what the trophy is OF: the scene it
         // was raised in and how long it took. No stage - an archived creature is
         // terminal by definition.
@@ -541,7 +554,7 @@ struct TankFeatureTests {
 
         let shared = await sharer.shared
         #expect(shared.count == 1)
-        guard case let .creaturePortrait(record, stageIndex) = shared.first else {
+        guard case let .creaturePortrait(record, stageIndex, scene) = shared.first else {
             Issue.record("expected a creaturePortrait share")
             return
         }
@@ -549,6 +562,10 @@ struct TankFeatureTests {
         #expect(record.creatureName == completed.companionName)
         #expect(record.species == completed.companionSpecies)
         #expect(stageIndex == completed.companionSpecies.growthStages.count - 1)
+        // The scene survives the record fallback: it is resolved off the tank's
+        // own journey id, which the derived record carries.
+        #expect(scene?.journeyID == BundledJourneyRepository.JourneyID.freshwaterDrift)
+        #expect(scene?.progress == 1)
         // Analytics fires off the same derived record - including the two
         // fields the fallback has to synthesise: the journey copied off the tank
         // and a days-to-complete measured from its `startedAt` (a day before
@@ -1188,6 +1205,19 @@ struct TankFeatureTests {
             forWaterSegment: 2,
             species: active.companionSpecies
         ))
+        // The water the card is drawn on: this tank's journey, at the fraction
+        // its own steps bar is showing. Not the terminal keyframe — an active
+        // card depicts the scene mid-journey, which is what makes it differ
+        // from the completion trophy.
+        let expectedProgress = 16_052.0 / Double(ProgressionBudgets.stepsBudget(forTankOrdinal: 1))
+        #expect(data.scene?.journeyID == BundledJourneyRepository.JourneyID.freshwaterDrift)
+        #expect(data.scene?.progress == expectedProgress)
+        #expect(
+            data.scene?.keyframe
+                == BundledJourneyRepository()
+                    .journey(id: BundledJourneyRepository.JourneyID.freshwaterDrift)!
+                    .keyframe(atProgress: expectedProgress)
+        )
 
         // Stage + journey say what the card DREW, and the stage here is the
         // same segment-2 `juvenile` asserted on the card payload above - so the
@@ -1430,11 +1460,12 @@ extension TankFeatureTests {
             $0.ambientAudioService  = ambientAudioService
             $0.soundEffectService   = soundEffectService
             $0.speciesRepository    = UnimplementedSpeciesRepository()
-            // Journey is passed in explicitly via `.newTankConfirmed` now
-            // (post Journey-Picker step). The reducer no longer calls
-            // `journeyRepository.defaultJourney(for:)` — but tests still
-            // wire the bundled live impl because the test itself looks up
-            // the canonical default to construct the payload.
+            // Journey is passed in explicitly via `.newTankConfirmed` (post
+            // Journey-Picker step), so tank creation doesn't need this — but the
+            // two share actions do: each resolves the tank's journey into the
+            // card's water, falling back to `defaultJourney(for:)` on a miss.
+            // The bundled live impl is also what the tests look up to construct
+            // the expected payload.
             $0.journeyRepository    = BundledJourneyRepository()
             // Empty-provider impl so the `.analytics` modifier's `.run`
             // completes immediately. `InertAnalyticsService` suspends

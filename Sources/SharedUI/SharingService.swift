@@ -7,7 +7,7 @@ import LinkPresentation
 #endif
 
 /// What the user is sharing — a domain descriptor, never a pre-rendered
-/// image. Reducers fire `share(.creaturePortrait(record, stageIndex:))` and a `TestStore`
+/// image. Reducers fire `share(.creaturePortrait(record, stageIndex:scene:))` and a `TestStore`
 /// asserts exactly that, with no rendering involved; `SharingService` is the
 /// only place that turns a descriptor into pixels.
 public enum ShareContent: Equatable, Sendable {
@@ -15,7 +15,11 @@ public enum ShareContent: Equatable, Sendable {
     /// index (clamped to the species's stages). The gallery cell shares its
     /// matured stage; the entry detail shares whichever stage the scrubber
     /// is currently on.
-    case creaturePortrait(GalleryRecord, stageIndex: Int)
+    ///
+    /// `scene` is the journey the tank swam, resolved by the caller because the
+    /// card cannot reach `JourneyRepository` from here. `nil` falls back to the
+    /// flat theme gradient — see `ShareWaterBackdrop`.
+    case creaturePortrait(GalleryRecord, stageIndex: Int, scene: JourneyScene?)
     /// The *in-progress* tank as a day-N progress report, shared from the
     /// active Home screen. The completion card is a trophy — postable once per
     /// finished tank — so it can't carry the share loop on its own; this one is
@@ -79,6 +83,12 @@ public struct TankProgressShareData: Equatable, Sendable {
     public let creatureName: String
     public let species: Species
     public let theme: SpeciesTheme
+    /// The tank's journey at its current steps progress — the water the card is
+    /// drawn on, so a shared card looks like the tank the user has been
+    /// watching rather than a flat biome swatch. Resolved by the caller (the
+    /// card can't reach the journey catalog); `nil` falls back to the theme
+    /// gradient the cards drew before.
+    public let scene: JourneyScene?
     /// Index into `species.growthStages` for the sprite + stage caption
     /// (clamped by the card).
     public let stageIndex: Int
@@ -113,11 +123,13 @@ public struct TankProgressShareData: Equatable, Sendable {
         stepBudget: Int,
         stepsSegmentsPerBar: Int,
         todayWaterLogs: Int,
-        todaySteps: Int?
+        todaySteps: Int?,
+        scene: JourneyScene? = nil
     ) {
         self.creatureName = creatureName
         self.species = species
         self.theme = theme
+        self.scene = scene
         self.stageIndex = stageIndex
         self.dayNumber = dayNumber
         self.waterLogCount = waterLogCount
@@ -236,7 +248,7 @@ public struct SharingServiceImpl: SharingService {
     /// verbatim.
     static func caption(for content: ShareContent) -> String {
         switch content {
-        case let .creaturePortrait(record, _):
+        case let .creaturePortrait(record, _, _):
             return String(
                 localized: "Share.Caption.Completion \(record.creatureName)",
                 bundle: .module
@@ -260,12 +272,30 @@ public struct SharingServiceImpl: SharingService {
     /// `format` picks the aspect: the in-app share sheet always uses `.feed`
     /// (the carousel shape); the marketing card export renders both formats of
     /// the same content.
+    ///
+    /// `colorScheme` decides the appearance the card is drawn in, and passing it
+    /// is not optional in spirit: **`ImageRenderer` inherits no trait from the
+    /// screen**, so a card rendered without one takes SwiftUI's default (Light)
+    /// regardless of what the user is looking at. Since the cards now follow the
+    /// appearance rather than pinning dark — that pin is what made a Light-mode
+    /// tank share as a dark card — getting this wrong is directly visible.
+    /// `nil` resolves it from the key window, which is what the app wants; the
+    /// marketing export and the snapshot suites pin it instead.
     @MainActor
-    static func renderImage(for content: ShareContent, format: ShareCardFormat = .feed) -> UIImage? {
+    static func renderImage(
+        for content: ShareContent,
+        format: ShareCardFormat = .feed,
+        colorScheme: ColorScheme? = nil
+    ) -> UIImage? {
         let card: AnyView
         switch content {
-        case let .creaturePortrait(record, stageIndex):
-            card = AnyView(CreaturePortraitCard(record: record, stageIndex: stageIndex, format: format))
+        case let .creaturePortrait(record, stageIndex, scene):
+            card = AnyView(CreaturePortraitCard(
+                record: record,
+                stageIndex: stageIndex,
+                scene: scene,
+                format: format
+            ))
         case let .tankProgress(data):
             card = AnyView(TankProgressCard(data: data, format: format))
         case let .creatureRoster(creatures, total):
@@ -281,12 +311,36 @@ public struct SharingServiceImpl: SharingService {
             // keeps its own authored height rather than taking a format.
             card = AnyView(StatsSummaryCard(data: data))
         }
-        let renderer = ImageRenderer(content: card)
+        let scheme = colorScheme ?? Self.interfaceColorScheme()
+        let renderer = ImageRenderer(content: AnyView(card.environment(\.colorScheme, scheme)))
         // Cards are authored in points; scale 3 → 1080×1350 (feed) or
         // 1080×1920 (story) px.
         renderer.scale = 3
         renderer.isOpaque = true
         return renderer.uiImage
+    }
+
+    /// The appearance the app is currently showing, read off the key window.
+    ///
+    /// The window is the right source rather than `UITraitCollection.current`:
+    /// this runs from a detached effect, not inside a view update, where
+    /// `.current` is unspecified. It also picks up the in-app Appearance
+    /// override, since that is applied as a `preferredColorScheme` at the window
+    /// root — so a user forcing Light inside a Dark system gets a Light card.
+    @MainActor
+    static func interfaceColorScheme() -> ColorScheme {
+        #if os(iOS)
+        let style = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }?
+            .windows
+            .first { $0.isKeyWindow }?
+            .traitCollection
+            .userInterfaceStyle
+        return style == .dark ? .dark : .light
+        #else
+        return .dark
+        #endif
     }
 
     #if os(iOS)

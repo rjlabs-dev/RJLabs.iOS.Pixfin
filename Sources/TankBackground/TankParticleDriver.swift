@@ -115,7 +115,7 @@ final class TankParticleDriver {
     /// Edge of the original fixed spawn box (`ParticleEmitterFactory.make` ships
     /// 320×320). Retained only to bound the scene area below, so a large iPad
     /// cannot drive an unbounded particle count.
-    private static let particleSpawnReferenceExtent: CGFloat = 320
+    static let particleSpawnReferenceExtent: CGFloat = 320
 
     /// The unified **density** ramp, as the fraction of the scene the particle
     /// layer inks over: every journey covers `minCoverage` of the screen on a
@@ -134,13 +134,13 @@ final class TankParticleDriver {
     /// Being a *fraction*, it is resolution-independent by construction — the
     /// scene-area term cancels — which the old birth-rate-times-area-factor form
     /// only approximated.
-    private static let minCoverage: CGFloat = 0.0064
-    private static let maxCoverage: CGFloat = 0.0276
+    static let minCoverage: CGFloat = 0.0064
+    static let maxCoverage: CGFloat = 0.0276
 
     /// Ceiling on the spawn-area multiplier so a large landscape iPad can't
     /// drive an unbounded particle count — past this the density is allowed
     /// to thin rather than the count to explode.
-    private static let particleMaxAreaFactor: CGFloat = 4
+    static let particleMaxAreaFactor: CGFloat = 4
 
     /// Shape of the steps-driven "current" (scene-points/sec², composed onto the
     /// kind's own `xAcceleration`). Negative = leftward flow = creature reads as
@@ -182,7 +182,7 @@ final class TankParticleDriver {
     /// so the count is a real allocation. Coverage lands near a dozen on a phone;
     /// this only bites on a very large scene, and thinning rain is a better
     /// failure than a scene full of emitters.
-    private static let maxRainColumns = 24
+    static let maxRainColumns = 24
 
     /// Ink the surface-aeration field gets, as a fraction of what the shared
     /// coverage ramp already gives the strip's rain columns.
@@ -203,7 +203,7 @@ final class TankParticleDriver {
     /// calmer as a whole** — the journey's own `intensity` trim is, and that one
     /// moves the columns and the froth together, which is what you almost always
     /// want. Reach for this only to change the *balance* between them.
-    private static let aerationCoverageShare: CGFloat = 0.5
+    static let aerationCoverageShare: CGFloat = 0.5
 
     /// Swaps the emitter when `kind` changes (one alloc per kind, not per
     /// tick), updates birth rate + speed from the per-tick intensity, and
@@ -590,60 +590,24 @@ final class TankParticleDriver {
 
     // MARK: - Ink area
 
-    /// Cache keyed by kind: measuring costs a texture readback, and the answer
-    /// is a property of the (procedural, immutable) texture.
+    /// Cache keyed by kind. The per-texture measurement itself lives in
+    /// `ParticleEmitterFactory` (and caches there too) because the share cards'
+    /// `StaticParticleField` prices its still field off the same numbers — one
+    /// measurement is what keeps the live layer and the card at equal density.
+    /// This cache stays here because it keys the *averaged* figure for a kind
+    /// drawn as several shapes, which is a renderer concern.
     private static var inkAreaCache: [ParticleKind: CGFloat] = [:]
 
-    /// How much of the screen one of this emitter's particles covers at
-    /// `particleScale` **1**, in points². The caller applies the live scale.
-    ///
-    /// Measured unscaled because a falling band restretches its texture every
-    /// tick to match the fall — folding a scale into the cached figure would pin
-    /// the density to whatever size the first frame happened to use.
-    ///
-    /// Measured as the texture's mean alpha times its footprint, because these
-    /// textures are silhouettes on a mostly-shared canvas and the fraction they
-    /// fill is not something you can eyeball from the shape: a tomoe swirl and a
-    /// pair of caiman eyes occupy the same box and nothing like the same ink.
-    /// Falls back to the full footprint if the readback fails, which errs toward
-    /// fewer particles rather than a flood.
+    /// The emitter overload — reads the texture the emitter is currently drawing.
     private static func inkAreaUnitScale(of emitter: SKEmitterNode) -> CGFloat {
         guard let texture = emitter.particleTexture else { return 1 }
-        return inkAreaUnitScale(of: texture)
+        return ParticleEmitterFactory.inkAreaUnitScale(of: texture)
     }
 
     /// The texture overload. Split out because the rain curtain prices a *sprite*
     /// — its drop is not a particle and so has no emitter to read it from.
     private static func inkAreaUnitScale(of texture: SKTexture) -> CGFloat {
-        let size = texture.size()
-        let footprint = size.width * size.height
-        let cgImage = texture.cgImage()   // non-optional on SKTexture
-
-        let w = cgImage.width, h = cgImage.height
-        guard w > 0, h > 0 else { return footprint }
-
-        // The buffer has to outlive the draw, not just the initializer, so the
-        // context is built and used inside `withUnsafeMutableBytes` rather than
-        // handed a `&array` pointer whose lifetime ends when the init returns.
-        // A negative result signals "could not measure" without a second guard.
-        var pixels = [UInt8](repeating: 0, count: w * h * 4)
-        let meanAlpha: CGFloat = pixels.withUnsafeMutableBytes { buffer in
-            guard let base = buffer.baseAddress,
-                  let context = CGContext(
-                    data: base,
-                    width: w, height: h,
-                    bitsPerComponent: 8, bytesPerRow: w * 4,
-                    space: CGColorSpaceCreateDeviceRGB(),
-                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-                  )
-            else { return -1 }
-            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: w, height: h))
-            var total = 0
-            for i in stride(from: 3, to: buffer.count, by: 4) { total += Int(buffer[i]) }
-            return CGFloat(total) / CGFloat(w * h * 255)
-        }
-        guard meanAlpha >= 0 else { return footprint }
-        return footprint * meanAlpha
+        ParticleEmitterFactory.inkAreaUnitScale(of: texture)
     }
 }
 

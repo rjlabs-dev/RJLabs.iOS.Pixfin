@@ -192,6 +192,10 @@ struct SpeciesRosterFeatureTests {
         let record = Self.record(species: goldfish, index: 0, journeyID: "quiet-pond")
         let store = Self.makeStore(
             records: [record],
+            // Real, not `makeStore`'s Unimplemented default: sharing resolves the
+            // record's journey to put the right water on the card, so this test
+            // reaches the repository where it used to only read `record.journeyID`.
+            journeyRepository: BundledJourneyRepository(),
             sharingService: sharing,
             recorder: recorder
         )
@@ -200,7 +204,17 @@ struct SpeciesRosterFeatureTests {
         await store.finish()
 
         let matureIndex = goldfish.growthStages.count - 1
-        #expect(await sharing.shared == [.creaturePortrait(record, stageIndex: matureIndex)])
+        // The scene rides the record's own journey, not the theme default —
+        // `quiet-pond` above is exactly the case that would pass vacuously if
+        // the reducer fell back to `freshwater-drift`.
+        let expectedScene = JourneyScene(
+            journey: BundledJourneyRepository().journey(id: "quiet-pond")!,
+            progress: 1
+        )
+        #expect(
+            await sharing.shared
+                == [.creaturePortrait(record, stageIndex: matureIndex, scene: expectedScene)]
+        )
         // Same event id and payload shape as the entry screen's Share, so the
         // two surfaces aggregate as one share number.
         #expect(await recorder.commands == [

@@ -21,6 +21,10 @@ struct CreaturePortraitCard: View {
     /// (clamped). The entry detail passes the scrubber's selection; the
     /// gallery cell passes the matured index.
     let stageIndex: Int
+    /// The journey the tank swam, resolved by the caller — the card can't reach
+    /// the journey catalog from `SharedUI`. `nil` falls back to the flat theme
+    /// gradient.
+    let scene: JourneyScene?
     let format: ShareCardFormat
 
     /// `Int.formatted()` ignores SwiftUI's environment and reads
@@ -28,9 +32,23 @@ struct CreaturePortraitCard: View {
     /// the render process's locale rather than the card's context.
     @Environment(\.locale) private var locale
 
-    init(record: GalleryRecord, stageIndex: Int, format: ShareCardFormat = .feed) {
+    /// See `TankProgressCard.ink` — the card follows the app's appearance, so
+    /// the ink adapts rather than the water being forced dark.
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var ink: ShareCardInk {
+        ShareCardInk.resolve(scene: scene, theme: record.theme, colorScheme: colorScheme)
+    }
+
+    init(
+        record: GalleryRecord,
+        stageIndex: Int,
+        scene: JourneyScene? = nil,
+        format: ShareCardFormat = .feed
+    ) {
         self.record = record
         self.stageIndex = stageIndex
+        self.scene = scene
         self.format = format
     }
 
@@ -54,22 +72,25 @@ struct CreaturePortraitCard: View {
                     .minimumScaleFactor(0.6)
                 Text(verbatim: record.species.scientificName)
                     .font(.system(size: 15).italic())
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(ink.tier(0.85))
                     .lineLimit(1)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(ink.tier())
 
             statsRow
 
             Text(verbatim: "Pixfin")
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .tracking(3)
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(ink.wordmark)
         }
         .padding(28)
         .frame(width: format.size.width, height: format.size.height)
         .background {
-            ThemeBackdrop(record.theme)
+            // An archived tank is finished by definition, so its scene is the
+            // journey's terminal keyframe — the water the creature matured in,
+            // not the one it hatched in.
+            ShareWaterBackdrop(scene: scene, theme: record.theme)
         }
     }
 
@@ -88,11 +109,11 @@ struct CreaturePortraitCard: View {
         .font(.system(size: 13, weight: .bold, design: .rounded))
         .textCase(.uppercase)
         .tracking(1.5)
-        .foregroundStyle(.white.opacity(0.95))
+        .foregroundStyle(ink.tier(0.95))
         .padding(.horizontal, 14)
         .padding(.vertical, 7)
         .background {
-            Capsule().fill(.white.opacity(0.18))
+            Capsule().fill(ink.panelFill(0.18))
         }
     }
 
@@ -136,7 +157,7 @@ struct CreaturePortraitCard: View {
         } else {
             Image(systemName: record.species.symbolPlaceholder)
                 .font(.system(size: 96, weight: .light))
-                .foregroundStyle(.white)
+                .foregroundStyle(ink.tier())
                 .symbolRenderingMode(.hierarchical)
         }
     }
@@ -187,7 +208,7 @@ struct CreaturePortraitCard: View {
         .frame(maxWidth: .infinity)
         .background {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(.white.opacity(0.16))
+                .fill(ink.panelFill(0.16))
         }
     }
 
@@ -195,16 +216,16 @@ struct CreaturePortraitCard: View {
         VStack(spacing: 3) {
             Image(systemName: systemImage)
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.9))
+                .foregroundStyle(ink.tier(0.9))
             Text(verbatim: value)
                 .font(.system(size: 21, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(ink.tier())
                 .monospacedDigit()
             caption
                 .font(.system(size: 11, weight: .semibold, design: .rounded))
                 .textCase(.uppercase)
                 .tracking(0.6)
-                .foregroundStyle(.white.opacity(0.75))
+                .foregroundStyle(ink.tier(0.75))
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity)
@@ -212,7 +233,7 @@ struct CreaturePortraitCard: View {
 
     private var divider: some View {
         Rectangle()
-            .fill(.white.opacity(0.22))
+            .fill(ink.panelFill(0.22))
             .frame(width: 1, height: 40)
     }
 }

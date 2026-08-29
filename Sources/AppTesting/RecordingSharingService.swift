@@ -13,7 +13,7 @@ import SharedUI
 //     }
 //     await store.send(.shareTapped(record))
 //     await store.finish()
-//     #expect(await sharer.shared == [.creaturePortrait(record, stageIndex: 0)])
+//     #expect(await sharer.shared == [.creaturePortrait(record, stageIndex: 0, scene: nil)])
 //
 // `await store.finish()` flushes the fire-and-forget `.run` share effect
 // before the assertion reads `shared`.

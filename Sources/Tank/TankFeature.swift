@@ -614,9 +614,19 @@ extension TankFeature {
             // tank-derived fallback) means Share works even when the archived
             // record isn't resolvable — see its doc comment.
             guard let record = state.shareableRecord else { return .none }
-            return .run { [sharingService] _ in
+            // The scene is resolved here rather than in the card: a completed
+            // tank's water is its journey's TERMINAL keyframe, and only this
+            // side of the boundary can reach the journey catalog.
+            let completionScene = journeyRepository.scene(
+                journeyID: record.journeyID,
+                theme: record.theme,
+                progress: 1
+            )
+            return .run { [sharingService, completionScene] _ in
                 let matureIndex = max(0, record.species.growthStages.count - 1)
-                await sharingService.share(.creaturePortrait(record, stageIndex: matureIndex))
+                await sharingService.share(
+                    .creaturePortrait(record, stageIndex: matureIndex, scene: completionScene)
+                )
             }
 
         case .shareProgressTapped:
@@ -639,7 +649,17 @@ extension TankFeature {
                 forWaterSegment: waterSegment,
                 species: tank.companionSpecies
             )
-            return .run { [healthKitService, sharingService, now] _ in
+            // The water the card is drawn on: this tank's journey at the steps
+            // fraction its own bar is showing, so the card and the screen carry
+            // the same keyframe — the same palette, the same particles, the same
+            // rays. Resolved here because the card can't reach the catalog.
+            let stepBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)
+            let scene = journeyRepository.scene(
+                journeyID: tank.journeyID,
+                theme: tank.companionSpecies.theme,
+                progress: stepBudget > 0 ? Double(stepDelta) / Double(stepBudget) : 0
+            )
+            return .run { [healthKitService, sharingService, now, scene] _ in
                 // Today's steps is the one value the reducer doesn't already
                 // hold (the tank tracks steps since it started, not since
                 // midnight). A denied or failing read yields nil, and the card
@@ -656,10 +676,11 @@ extension TankFeature {
                     waterBudget: ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal),
                     waterSegmentsPerBar: tank.waterSegmentsPerBar,
                     stepDelta: stepDelta,
-                    stepBudget: ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal),
+                    stepBudget: stepBudget,
                     stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
                     todayWaterLogs: todayWaterLogs,
-                    todaySteps: todaySteps
+                    todaySteps: todaySteps,
+                    scene: scene
                 )))
             }
 

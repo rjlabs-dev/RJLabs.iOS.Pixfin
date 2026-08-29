@@ -6,8 +6,11 @@ import UIKit
 @testable import SharedUI
 
 /// Contrast floor for `ThemeBackdrop` — the biome gradient every surface that
-/// draws white chrome over a theme paints: the home-screen widget, both share
-/// cards, and the Gallery-entry and Creature-detail hero cards.
+/// draws white chrome over a theme paints: the home-screen widget, the
+/// Gallery-entry and Creature-detail hero cards, and the share cards' *fallback*
+/// water (they draw the journey's own palette now — see
+/// `ShareWaterBackdropContrastTests` — and land here only when a journey id
+/// fails to resolve).
 ///
 /// The backdrop pins itself to each theme's **dark** stops precisely so this
 /// holds. Following the ambient appearance did not: the Light stops are pale by
@@ -35,9 +38,11 @@ struct ThemeBackdropContrastTests {
     /// its secondary lines lost the `.opacity(0.85)` that had been the one
     /// thing keeping them under the floor on Freshwater's palest stop.
     ///
-    /// The two share cards and the two hero cards still de-emphasise some
-    /// labels with a 0.85 / 0.7 white, and those tiers are **not** covered
-    /// here: on Freshwater's Stop4 alone they composite to 4.05:1 and 3.30:1.
+    /// The two hero cards, and the share cards on their theme fallback, still
+    /// de-emphasise some labels with a 0.85 / 0.7 white, and those tiers are
+    /// **not** covered here: on Freshwater's Stop4 alone they composite to
+    /// 4.05:1 and 3.30:1. (On journey water both tiers clear the floor, which
+    /// `ShareWaterBackdropContrastTests` does assert.)
     /// Every other theme's worst stop stays clear at both (5.84:1 and 4.55:1),
     /// so the gap is one colorset: `Theme.Freshwater.Stop4`'s dark variant is
     /// the lightest stop in the whole dark catalog at 4.89:1, against 7.33:1

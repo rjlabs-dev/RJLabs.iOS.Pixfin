@@ -2841,5 +2841,68 @@ public enum ParticleEmitterFactory {
         texture.filteringMode = .linear
         return texture
     }()
+    // MARK: - Ink area
+
+    /// Cache keyed by texture identity: measuring costs a readback, and the
+    /// answer is a property of the (procedural, immutable) texture.
+    private static var inkAreaCache: [ObjectIdentifier: CGFloat] = [:]
+
+    /// How much of the screen one particle drawn with `texture` covers at
+    /// `particleScale` **1**, in points². The caller applies the live scale.
+    ///
+    /// Measured unscaled because a falling band restretches its texture every
+    /// tick to match the fall — folding a scale into the cached figure would pin
+    /// the density to whatever size the first frame happened to use.
+    ///
+    /// Measured as the texture's mean alpha times its footprint, because these
+    /// textures are silhouettes on a mostly-shared canvas and the fraction they
+    /// fill is not something you can eyeball from the shape: a tomoe swirl and a
+    /// pair of caiman eyes occupy the same box and nothing like the same ink.
+    /// Falls back to the full footprint if the readback fails, which errs toward
+    /// fewer particles rather than a flood.
+    ///
+    /// Lives here rather than in `TankParticleDriver` because a second renderer
+    /// prices particles off it — `StaticParticleField`, which draws the same
+    /// coverage budget as a still image for the share cards. One measurement
+    /// keeps the live field and the card at the same density by construction.
+    public static func inkAreaUnitScale(of texture: SKTexture) -> CGFloat {
+        let key = ObjectIdentifier(texture)
+        if let cached = inkAreaCache[key] { return cached }
+        let measured = measureInkArea(of: texture)
+        inkAreaCache[key] = measured
+        return measured
+    }
+
+    private static func measureInkArea(of texture: SKTexture) -> CGFloat {
+        let size = texture.size()
+        let footprint = size.width * size.height
+        let cgImage = texture.cgImage()   // non-optional on SKTexture
+
+        let w = cgImage.width, h = cgImage.height
+        guard w > 0, h > 0 else { return footprint }
+
+        // The buffer has to outlive the draw, not just the initializer, so the
+        // context is built and used inside `withUnsafeMutableBytes` rather than
+        // handed a `&array` pointer whose lifetime ends when the init returns.
+        // A negative result signals "could not measure" without a second guard.
+        var pixels = [UInt8](repeating: 0, count: w * h * 4)
+        let meanAlpha: CGFloat = pixels.withUnsafeMutableBytes { buffer in
+            guard let base = buffer.baseAddress,
+                  let context = CGContext(
+                    data: base,
+                    width: w, height: h,
+                    bitsPerComponent: 8, bytesPerRow: w * 4,
+                    space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                  )
+            else { return -1 }
+            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: w, height: h))
+            var total = 0
+            for i in stride(from: 3, to: buffer.count, by: 4) { total += Int(buffer[i]) }
+            return CGFloat(total) / CGFloat(w * h * 255)
+        }
+        guard meanAlpha >= 0 else { return footprint }
+        return footprint * meanAlpha
+    }
 }
 #endif

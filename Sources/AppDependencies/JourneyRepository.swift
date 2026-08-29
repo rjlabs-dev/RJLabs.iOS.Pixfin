@@ -43,6 +43,21 @@ public protocol JourneyRepository: Sendable {
     func defaultJourney(for theme: SpeciesTheme) -> Journey
 }
 
+public extension JourneyRepository {
+
+    /// The scene a tank is currently swimming, packed by value for a renderer
+    /// that cannot reach this catalog — the share cards, which live in
+    /// `SharedUI` and so have no way to resolve a journey id themselves.
+    ///
+    /// Falls back to the theme's default journey on a miss, mirroring what every
+    /// render path already does with `journey(id:)`, so a card never loses its
+    /// water to an id that has drifted out of the catalog.
+    func scene(journeyID: Journey.ID, theme: SpeciesTheme, progress: Double) -> JourneyScene {
+        let resolved = journey(id: journeyID) ?? defaultJourney(for: theme)
+        return JourneyScene(journey: resolved, progress: progress)
+    }
+}
+
 // MARK: - Bundled implementation
 
 public struct BundledJourneyRepository: JourneyRepository {

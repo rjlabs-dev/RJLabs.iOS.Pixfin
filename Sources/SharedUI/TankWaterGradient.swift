@@ -16,6 +16,10 @@ import SwiftUI
 /// Appearance automatically. An empty palette falls back to a flat teal tint —
 /// the same brief-window fallback the creature backdrop uses when no keyframe
 /// is loaded yet.
+///
+/// Lives in `SharedUI` rather than beside `TankBackgroundView` because the share
+/// cards draw it too, and `TankBackground` depends on `SharedUI` — a view both
+/// need has to sit at the lower level. Same reason `LightRaysView` is here.
 public struct TankWaterGradient: View {
 
     let palette: [Color]
