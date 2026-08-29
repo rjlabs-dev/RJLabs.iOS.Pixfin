@@ -447,22 +447,22 @@ public struct OnboardingView: View {
 
     /// The journey whose scene each onboarding page swims in.
     ///
-    /// **`river-storm` is the odd one here and it is worth knowing why.** It is
-    /// the catalog's only falling band, so unlike every other page it ignores the
-    /// `progress: 0` below entirely — a falling band pins both ramps to its own
-    /// constant, because weather does not answer to a steps bar. That page shows
-    /// rain at full pace falling through the top third of the screen, which is
-    /// what the journey *is*, rather than the calm straight-rising field the
-    /// other four render.
+    /// **`flooded-forest` is the odd one here and it is worth knowing why.** It
+    /// is the only page that draws light rays (`.canopy`), and the background
+    /// suppresses the far-plane depth blob wherever there are rays — rays and
+    /// blobs both say "depth", so stacking them reads busy. So `showsDepthLayer`
+    /// below is opted into for all five pages but only lands on four.
     ///
-    /// Note also that no page draws light rays any more, now that `moonlit-reef`
-    /// is off this list — so the far-plane depth blob (`showsDepthLayer`, which
-    /// suppresses itself under rays) is visible on all five.
+    /// It replaced `river-storm`, which was odd for the opposite reason: a
+    /// falling band pins both particle ramps to its own constant, so that page
+    /// ignored the `progress: 0` below entirely and showed rain at full pace
+    /// through the top third of the screen. Every page now renders the calm
+    /// straight-rising field that `progress: 0` describes.
     private func journeyID(for step: OnboardingFeature.Step) -> String {
         switch step {
         case .concept:       BundledJourneyRepository.JourneyID.freshwaterDrift
         case .surface:       BundledJourneyRepository.JourneyID.tropicalReefSwim
-        case .depth:         BundledJourneyRepository.JourneyID.riverStorm
+        case .depth:         BundledJourneyRepository.JourneyID.floodedForest
         case .healthKit:     BundledJourneyRepository.JourneyID.sunsetReef
         case .notifications: BundledJourneyRepository.JourneyID.deepSeaDescent
         }
@@ -486,8 +486,8 @@ public struct OnboardingView: View {
             // live tank renders behind its creature — the tank gets it from its
             // creature scene, which onboarding doesn't mount, so we opt the
             // reusable background into the depth layer here to match. It's opted
-            // in for every page, but the background suppresses it on pages with
-            // light rays (depth / notifications), where the rays are the scene's
+            // in for every page, but the background suppresses it on the one
+            // page with light rays (depth), where the rays are the scene's
             // signature and the blobs would just read busy.
             TankBackgroundView(
                 journey: journey,
