@@ -91,5 +91,54 @@ struct GalleryEntrySnapshotTests {
             }
         }
     }
+
+    /// The width cap, which nothing else in this suite reaches.
+    ///
+    /// Both tests above pin the scrubber to the terminal stage, and terminal
+    /// sprites are tall - the octopus is drawn at about a third of the band's
+    /// width - so their baselines are byte-identical whether the cap is in place
+    /// or deleted. The electric eel is the one archived species whose *terminal*
+    /// sprite is a long thin one (1506 x 223 px, 6.8:1), which makes it the only
+    /// record that showed a reader this card stretched without their having
+    /// scrubbed anywhere, and the only one whose baseline moves.
+    ///
+    /// One language, because what is under test is geometry and no translation
+    /// changes it. `displayScale` is pinned to the scale the device axis is
+    /// modelling because the cap is counted in device pixels, so an unpinned one
+    /// would compute a different layout on a 3x host than a 2x one. It pins the
+    /// cap arithmetic only - the raster scale still comes from the runner, which
+    /// is why the other baselines in this suite are 3x images of layouts that
+    /// never read it.
+    @Test
+    func wideTerminalSpriteIsCapped() {
+        let record = MockGalleryRepository.seedRecord(speciesID: "electric-eel")
+        let matureIndex = max(0, record.species.growthStages.count - 1)
+        for theme in Theme.allCases {
+            for device in DeviceConfig.allCases {
+                let view = GalleryEntryContent(
+                    record: record,
+                    stageIndex: .constant(matureIndex)
+                )
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 24)
+                    .frame(width: device.width)
+                    .background(.background)
+                    .environment(\.displayScale, device.displayScale)
+                    .snapshotLanguage(.en)
+                    .preferredColorScheme(theme.colorScheme)
+                    .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "electric-eel-\(theme.label)-\(device.label)",
+                    language: .en
+                )
+            }
+        }
+    }
 }
 #endif

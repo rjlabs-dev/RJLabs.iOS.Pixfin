@@ -6,6 +6,7 @@ import Models
 import SharedUI
 import SwiftUI
 import TankBackground
+import UIKit
 
 @Reducer
 public struct EncyclopediaFeature {
@@ -748,6 +749,8 @@ struct SpeciesDetailContent: View {
 
     let species: Species
 
+    @Environment(\.displayScale) private var displayScale
+
     var body: some View {
         VStack(spacing: 24) {
             hero
@@ -759,10 +762,35 @@ struct SpeciesDetailContent: View {
 
     @ViewBuilder
     private var heroArt: some View {
-        if let art = species.encyclopediaPhoto() {
-            art
+        if let photo = species.encyclopediaPhotoImage() {
+            Image(uiImage: photo)
                 .resizable()
                 .scaledToFit()
+                // The photo bleeds, so its width is the *screen's*, and every
+                // one of these is 1448 px. On a 13-inch iPad in landscape that
+                // asked for 2752 px and got a 1.90x enlargement of a
+                // photograph, which shows softness far more readily than the
+                // flat-shaded sprites do. It also meant a 4:3 photo occupying
+                // 1376 x 1032 pt, i.e. the entire viewport, so the species'
+                // name was below the fold on the screen whose job is to name it.
+                //
+                // Capping at the photo's own resolution settles both: it is
+                // drawn 1:1 and centred, and the height comes down with it. The
+                // cap is above every compact width, so on iPhone the photo still
+                // bleeds edge to edge exactly as before - what it ends is the
+                // bleed on canvases too wide for the asset to fill honestly.
+                .frame(
+                    maxWidth: CreatureArtSizing.naturalWidth(
+                        of: photo,
+                        displayScale: displayScale
+                    ) ?? .infinity
+                )
+                // Keeps what this view *reports* equal to the width it was
+                // offered, rather than shrinking to the capped photo. The
+                // centring does not depend on it - the padding below is
+                // symmetric, so the photo sits mid-canvas whatever the cap
+                // resolves to - and today the prose beneath already sets the
+                // column width. It is here so that stops being load-bearing.
                 .frame(maxWidth: .infinity)
                 // Negative inset cancels SpeciesDetailContent's .padding(.horizontal, 20)
                 // so the photo bleeds to both screen edges.

@@ -246,7 +246,7 @@ struct SpeciesRosterContent: View {
                     .accessibilityHidden(true)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 200)
+            .frame(height: CreatureHeroArt.Metrics.rosterHeader.bandHeight)
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
 
             VStack(spacing: 4) {
@@ -267,19 +267,12 @@ struct SpeciesRosterContent: View {
         }
     }
 
-    @ViewBuilder
+    /// The species' matured sprite.
+    ///
+    /// `CreatureHeroArt` carries the width cap that keeps a long thin creature
+    /// centred at its own resolution instead of stretched across the header, and
+    /// the SF Symbol fallback for an imageset that hasn't shipped.
     private func creatureArt(for species: Species) -> some View {
-        if let mature = species.growthStages.last,
-           let art = species.image(.stage(mature)) {
-            art
-                .resizable()
-                .scaledToFit()
-                .padding(28)
-        } else {
-            Image(systemName: species.symbolPlaceholder)
-                .font(.system(size: 88, weight: .light))
-                .foregroundStyle(.white)
-                .symbolRenderingMode(.hierarchical)
-        }
+        CreatureHeroArt(species: species, stage: species.growthStages.last, metrics: .rosterHeader)
     }
 }

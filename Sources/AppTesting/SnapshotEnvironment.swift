@@ -46,6 +46,24 @@ public enum DeviceConfig: String, CaseIterable, Sendable {
         }
     }
 
+    /// The scale a real device of this class reports, and so the scale a layout
+    /// that reads `\.displayScale` should be modelled at.
+    ///
+    /// The axis is otherwise width-only, and the runner rasterizes at whatever
+    /// the host simulator's screen scale happens to be - which is why the
+    /// recorded iPad images are a 3x render of a 1024 pt canvas rather than the
+    /// 2x a real iPad would produce. That was harmless while no layout read the
+    /// scale. It stopped being harmless the moment one did: an image capped at
+    /// its own resolution lands at a different width on a 2x host than on a 3x
+    /// one, so its baseline would silently depend on which simulator recorded
+    /// it. A suite whose layout reads the scale pins it from here instead.
+    public var displayScale: CGFloat {
+        switch self {
+        case .iPhone: return 3
+        case .iPad:   return 2
+        }
+    }
+
     public var label: String { rawValue }
 }
 

@@ -229,7 +229,7 @@ struct GalleryEntryContent: View {
         // landscape sprite (clownfish, moray, gulper eel) otherwise
         // proposes its own natural width into the ZStack.
         .frame(maxWidth: .infinity)
-        .frame(height: 240)
+        .frame(height: CreatureHeroArt.Metrics.heroCard.bandHeight)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(alignment: .bottomLeading) {
             Text(verbatim: record.creatureName)
@@ -278,23 +278,14 @@ struct GalleryEntryContent: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The sprite for the currently-scrubbed growth stage. Falls back to the
-    /// species' SF Symbol when the stage's imageset hasn't shipped (or when
-    /// `growthStages` is empty — a malformed-catalog defensive path).
-    @ViewBuilder
+    /// The sprite for the currently-scrubbed growth stage.
+    ///
+    /// `CreatureHeroArt` carries the width cap that keeps a long thin early
+    /// stage centred at its own resolution instead of stretched across the card,
+    /// and the SF Symbol fallback for a stage whose imageset hasn't shipped or a
+    /// species with no stages at all.
     private var creatureArt: some View {
-        if let stage = currentStage,
-           let art = record.species.image(.stage(stage)) {
-            art
-                .resizable()
-                .scaledToFit()
-                .padding(32)
-        } else {
-            Image(systemName: record.species.symbolPlaceholder)
-                .font(.system(size: 96, weight: .light))
-                .foregroundStyle(.white)
-                .symbolRenderingMode(.hierarchical)
-        }
+        CreatureHeroArt(species: record.species, stage: currentStage, metrics: .heroCard)
     }
 
     /// The clamped current stage. Out-of-range `stageIndex` (e.g. stale

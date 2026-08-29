@@ -549,6 +549,9 @@ let package = Package(
             dependencies: [
                 "Encyclopedia",
                 "Models",
+                // `SpeciesPhotoSizingTests` checks the photograph against
+                // `CreatureArtSizing`, the shared no-upscale arithmetic.
+                "SharedUI",
                 "AppDependencies",
                 "AppTesting",
                 "Analytics",

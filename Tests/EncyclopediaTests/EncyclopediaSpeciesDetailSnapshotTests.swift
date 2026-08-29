@@ -45,16 +45,64 @@ struct EncyclopediaSpeciesDetailSnapshotTests {
         }
     }
 
+    /// The hero photograph, which the suite above cannot see.
+    ///
+    /// `.image(layout: .sizeThatFits)` proposes a height of **zero**, and a
+    /// `.resizable()` image has no intrinsic size to fall back on, so the
+    /// photograph resolves to nothing in all ninety of those baselines - the
+    /// species name sits directly under the top padding, and has done since long
+    /// before the photographs shipped. That is a property of the strategy rather
+    /// than of the screen: the real screen is a `ScrollView`, which proposes an
+    /// unbounded height, and an aspect-fit image resolves that from its width.
+    ///
+    /// So this one renders into a real viewport, inside the `ScrollView` and
+    /// `containerRelativeFrame` the screen actually uses, which is the only way
+    /// to see the photograph at all - and therefore the only way to see the cap
+    /// that keeps it inside its own resolution. It clips to the viewport, which
+    /// costs nothing: the hero is the first thing on the screen.
+    ///
+    /// One species and one appearance, because what is under test is the photo's
+    /// geometry and no translation or colour scheme moves it. `displayScale` is
+    /// pinned to the device the axis models, because the cap is counted in
+    /// device pixels: the iPad column shows the capped 724 pt photo, and the
+    /// iPhone one still bleeds edge to edge because 375 pt is under the cap.
+    @Test
+    func heroPhotographSnapshot() {
+        for device in DeviceConfig.allCases {
+            let host = UIHostingController(
+                rootView: ScrollView {
+                    SpeciesDetailContent(species: SampleSpecies.freshwaterGoldfish.species)
+                        .containerRelativeFrame(.horizontal)
+                }
+                .background(.background)
+                .snapshotLanguage(.en)
+                .environment(\.displayScale, device.displayScale)
+            )
+            host.overrideUserInterfaceStyle = .light
+
+            assertSnapshot(
+                of: host,
+                as: .image(
+                    on: device.config,
+                    traits: UITraitCollection(userInterfaceStyle: .light)
+                ),
+                named: "hero-photo-\(device.label)",
+                language: .en
+            )
+        }
+    }
+
     /// One representative per theme. The first three sample the original themes;
     /// the last two were added for Satoyama and Amazon, and they are not more of
     /// the same.
     ///
-    /// **They are the only samples whose art has not shipped**, which makes them
-    /// the only ones that render either placeholder branch. `SpeciesDetailContent`
-    /// falls back to `symbolPlaceholder` twice - once for the hero and once for
-    /// the real-world photograph - and goldfish, octopus and jellyfish all ship
-    /// both, so until these two existed neither fallback appeared in a single
-    /// baseline. Fourteen of thirty species render through them today: every
+    /// **They were added as the samples whose art had not shipped**, to reach the
+    /// `symbolPlaceholder` fallbacks no other sample rendered. That reason has
+    /// since expired on this screen: all thirty-two species now ship a
+    /// `-photo.imageset`, and the photograph is the only asset
+    /// `SpeciesDetailContent` draws, so no sample reaches its fallback any more.
+    /// They still earn their place on the structural grounds below. The species
+    /// whose *stage sprites* are still pending: every
     /// Satoyama creature except the illustrated crab and pond turtle, every
     /// Amazon one but the angelfish (whose art shipped long before the biology
     /// correction moved it into that theme), and the reef's two later additions.

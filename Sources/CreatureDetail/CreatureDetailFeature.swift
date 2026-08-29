@@ -252,7 +252,7 @@ struct CreatureDetailContent: View {
                 .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 240)
+        .frame(height: CreatureHeroArt.Metrics.heroCard.bandHeight)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
@@ -287,23 +287,14 @@ struct CreatureDetailContent: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Sprite for the creature's current growth stage. Falls back to the
-    /// species' SF Symbol when the stage's imageset hasn't shipped (or when
-    /// `growthStages` is malformed-empty).
-    @ViewBuilder
+    /// Sprite for the creature's current growth stage.
+    ///
+    /// `CreatureHeroArt` carries the width cap that keeps a long thin early
+    /// stage centred at its own resolution instead of stretched across the card,
+    /// and the SF Symbol fallback for a stage whose imageset hasn't shipped or a
+    /// species whose stages are malformed-empty.
     private var creatureArt: some View {
-        if let stage = currentStage,
-           let art = tank.companionSpecies.image(.stage(stage)) {
-            art
-                .resizable()
-                .scaledToFit()
-                .padding(32)
-        } else {
-            Image(systemName: tank.companionSpecies.symbolPlaceholder)
-                .font(.system(size: 96, weight: .light))
-                .foregroundStyle(.white)
-                .symbolRenderingMode(.hierarchical)
-        }
+        CreatureHeroArt(species: tank.companionSpecies, stage: currentStage, metrics: .heroCard)
     }
 
     /// The growth stage the creature is currently at. Reads the parent-pushed

@@ -1,6 +1,5 @@
 import Models
 import SharedUI
-import SwiftUI
 import UIKit
 
 extension Species {
@@ -13,8 +12,12 @@ extension Species {
     /// `assetName(.photo)`, just against Encyclopedia's `Bundle.module`. Returns
     /// `nil` when the photo hasn't shipped, so the caller falls back to the
     /// species' SF Symbol — mirroring `Species.image(_:)` in SharedUI.
-    func encyclopediaPhoto() -> Image? {
+    ///
+    /// Handed back as a `UIImage` rather than a `SwiftUI.Image` because the
+    /// detail screen has to read the photo's pixel width: these are 1448 px
+    /// across and the screen draws them full-bleed, so on a wide canvas the
+    /// layout needs to know when it is asking for more pixels than exist.
+    func encyclopediaPhotoImage() -> UIImage? {
         UIImage(named: assetName(.photo), in: .module, with: nil)
-            .map(Image.init(uiImage:))
     }
 }
