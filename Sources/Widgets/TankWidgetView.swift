@@ -280,9 +280,24 @@ struct TankWidgetView: View {
 
     /// The creature at its current growth stage, or the species' SF Symbol
     /// fallback when that stage's imageset hasn't shipped.
+    ///
+    /// Three sources, in order. `entry.sprite` is the App Group cache the host
+    /// app fills, and the only one the shipping extension can use: this target
+    /// does not link `CreatureArt`, because Xcode copies an SPM resource bundle
+    /// into every product that links its target and doing so here would put a
+    /// second ~93 MB copy of the catalog inside the app.
+    ///
+    /// The catalog branch is not dead code, and it is never taken in the
+    /// extension: `TankWidgetShowcase` mounts this same view *inside the app*
+    /// for the App Store deck's `07_WidgetAndWatch` frame, where the catalog is
+    /// present. Without it that marketing frame would render an SF Symbol.
     @ViewBuilder
     private func sprite(_ metrics: Metrics) -> some View {
-        if let art = metrics.species.image(.stage(metrics.stage)) {
+        if let cached = entry.sprite {
+            Image(uiImage: cached)
+                .resizable()
+                .scaledToFit()
+        } else if let art = metrics.species.image(.stage(metrics.stage)) {
             art
                 .resizable()
                 .scaledToFit()

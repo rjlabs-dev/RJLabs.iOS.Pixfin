@@ -8,10 +8,71 @@ import Testing
 
 @testable import AppRoot
 
+/// `.serialized` because these cases read and write `CreatureSpriteOutbox`, a
+/// single file in the shared App Group container that decides whether a sprite
+/// is transferred at all. Each case sets it explicitly before asserting; running
+/// them concurrently would let one case's marker decide another's outcome.
 @MainActor
+@Suite(.serialized)
 struct WatchSyncFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
+
+    /// A store whose shared gameplay slices are seeded **explicitly**, including
+    /// to `nil`.
+    ///
+    /// `WatchSyncFeature.State` binds `currentTank` and `hydrationLog` from
+    /// file-backed `@Shared` keys, which live in one container for the whole
+    /// test bundle. Constructing the state without setting them makes a case
+    /// depend on whatever a previous test - or a previous run - happened to
+    /// leave there, and here that is not academic: whether a tank exists decides
+    /// whether `distribute` transfers a creature sprite at all.
+    private static func makeStore(
+        currentTank: Tank? = nil,
+        hydrationLog: [HydrationEntry] = [],
+        now: Date = Date(timeIntervalSince1970: 1000),
+        sync: RecordingWatchSyncService
+    ) -> TestStoreOf<WatchSyncFeature> {
+        let state = WatchSyncFeature.State(currentLifetimeSteps: Shared(value: 0))
+        state.$currentTank.withLock { $0 = currentTank }
+        state.$hydrationLog.withLock { $0 = hydrationLog }
+        return TestStore(initialState: state) {
+            WatchSyncFeature()
+        } withDependencies: {
+            $0.watchSyncService = sync
+            $0.date.now = now
+        }
+    }
+
+    private static let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
+
+    /// A goldfish tank with no water logged, so the creature sits at stage 0 and
+    /// the sprite the watch needs is `goldfish-hatchling`. Goldfish is one of the
+    /// species whose art has shipped, which matters: `pushSpriteIfChanged`
+    /// resolves the asset before transferring, so a species with no sprite would
+    /// silently send nothing.
+    private static let activeTank = Tank(
+        id: UUID(uuidString: "DDDD0000-0000-0000-0000-000000000001")!,
+        startedAt: Date(timeIntervalSince1970: 0),
+        tankStartStepsSnapshot: 0,
+        tankOrdinal: 1,
+        companionSpecies: goldfish,
+        journeyID: "freshwater-drift",
+        waterSegmentsPerBar: 4,
+        stepsSegmentsPerBar: 5,
+        companionName: "Goldie",
+        completedAt: nil
+    )
+
+    private static let hatchlingKey = "goldfish-hatchling"
+
+    /// Every snapshot push the service received, in order.
+    private static func snapshotPushes(_ sync: RecordingWatchSyncService) -> [WatchTankSnapshot] {
+        sync.calls.compactMap { call in
+            guard case let .pushSnapshot(snapshot) = call else { return nil }
+            return snapshot
+        }
+    }
 
     /// Regression: a freshly launched (or reconnected) `WCSession` must re-push
     /// current state. The publisher's launch push on `.start` can fire before
@@ -23,24 +84,17 @@ struct WatchSyncFeatureTests {
     func reachabilityChangedRepushesCurrentState() async {
         let now = Date(timeIntervalSince1970: 1000)
         let sync = RecordingWatchSyncService()
-        let store = TestStore(initialState: WatchSyncFeature.State(currentLifetimeSteps: Shared(value: 0))) {
-            WatchSyncFeature()
-        } withDependencies: {
-            $0.watchSyncService = sync
-            $0.date.now = now
-        }
+        let store = Self.makeStore(currentTank: nil, now: now, sync: sync)
 
         await store.send(.watchEvent(.reachabilityChanged(isReachable: true)))
         await store.finish()
 
-        // Exactly one push (the re-push), and it carries a snapshot freshly
-        // built from `now` — i.e. the current projection, not a cached one.
+        // Exactly one call, and it is the snapshot push carrying a projection
+        // freshly built from `now` rather than a cached one. The tank is seeded
+        // nil, so this is also the assertion that no creature sprite is
+        // transferred when there is no creature.
         #expect(sync.calls.count == 1)
-        guard case let .pushSnapshot(snapshot) = sync.calls.first else {
-            Issue.record("reachabilityChanged should push a snapshot")
-            return
-        }
-        #expect(snapshot.generatedAt == now)
+        #expect(Self.snapshotPushes(sync).first?.generatedAt == now)
     }
 
     /// The phone sends snapshots but never consumes them, so an inbound snapshot
@@ -48,17 +102,81 @@ struct WatchSyncFeatureTests {
     @Test("snapshotReceived does not push anything back")
     func snapshotReceivedIsInert() async {
         let sync = RecordingWatchSyncService()
-        let store = TestStore(initialState: WatchSyncFeature.State(currentLifetimeSteps: Shared(value: 0))) {
-            WatchSyncFeature()
-        } withDependencies: {
-            $0.watchSyncService = sync
-            $0.date.now = Date(timeIntervalSince1970: 1000)
-        }
+        let store = Self.makeStore(currentTank: Self.activeTank, sync: sync)
 
         await store.send(.watchEvent(.snapshotReceived(.empty)))
         await store.finish()
 
+        // Seeded *with* a tank on purpose: an echo must produce neither a
+        // snapshot push nor a sprite transfer.
         #expect(sync.calls.isEmpty)
+    }
+
+    /// The wrist carries no art catalog, so a sprite it is missing has no local
+    /// remedy — and the phone cannot detect the gap on its own, because
+    /// `CreatureSpriteOutbox` records what it *sent*, not what arrived. After a
+    /// watch reinstall the phone would otherwise skip re-sending and leave the
+    /// placeholder up until the next stage advance, days away on a steady-state
+    /// tank. A request must therefore produce a fresh distribution.
+    @Test("spriteRequested re-distributes so the missing sprite is sent again")
+    func spriteRequestedRedistributes() async {
+        let now = Date(timeIntervalSince1970: 2000)
+        let sync = RecordingWatchSyncService()
+        // The outbox believes the sprite is already on the wrist - exactly the
+        // state a watch reinstall leaves behind, and the reason the request
+        // exists at all.
+        CreatureSpriteOutbox.markSent(key: Self.hatchlingKey)
+        let store = Self.makeStore(currentTank: Self.activeTank, now: now, sync: sync)
+
+        await store.send(.watchEvent(.spriteRequested(key: Self.hatchlingKey)))
+        await store.finish()
+
+        #expect(Self.snapshotPushes(sync).first?.generatedAt == now)
+        // The marker is cleared before re-distributing, so the sprite the phone
+        // had written off as delivered is sent again.
+        #expect(sync.calls.contains(.pushSprite(key: Self.hatchlingKey)))
+    }
+
+    /// The wrist does not link the art catalog - one compiled copy is 93MB
+    /// against a 75MB ceiling for a watchOS variant - so this transfer is the
+    /// only route by which the real creature ever reaches it. Without it the
+    /// glance renders an SF Symbol forever.
+    ///
+    /// This case also guards the linkage indirectly: `pushSpriteIfChanged`
+    /// resolves the asset before transferring, so if `AppRootTests` ever stopped
+    /// shipping `CreatureArt` there would be no sprite to send and this fails.
+    @Test("distribute transfers the creature sprite the watch cannot bundle")
+    func distributeTransfersSprite() async {
+        let sync = RecordingWatchSyncService()
+        // Start from "nothing delivered" - the state a fresh pairing is in.
+        CreatureSpriteOutbox.clear()
+        let store = Self.makeStore(currentTank: Self.activeTank, sync: sync)
+
+        await store.send(.watchEvent(.reachabilityChanged(isReachable: true)))
+        await store.finish()
+
+        #expect(sync.calls.contains(.pushSprite(key: Self.hatchlingKey)))
+    }
+
+    /// `distribute` runs on every gameplay change - every water log, every step
+    /// delivery - while the creature's appearance changes only on a stage
+    /// advance. Re-sending a 0.3-2MB file each time would be an absurd amount of
+    /// radio for a picture that did not change, which is what the outbox marker
+    /// exists to prevent.
+    @Test("the same sprite is transferred once, not on every distribution")
+    func spriteTransferredOncePerKey() async {
+        let sync = RecordingWatchSyncService()
+        CreatureSpriteOutbox.clear()
+        let store = Self.makeStore(currentTank: Self.activeTank, sync: sync)
+
+        await store.send(.watchEvent(.reachabilityChanged(isReachable: true)))
+        await store.finish()
+        await store.send(.watchEvent(.reachabilityChanged(isReachable: true)))
+        await store.finish()
+
+        // Both distributions push the snapshot; only the first pushes the sprite.
+        #expect(Self.snapshotPushes(sync).count == 2)
+        #expect(sync.calls.filter { $0 == .pushSprite(key: Self.hatchlingKey) }.count == 1)
     }
 
     /// Launch-freeze fix: `.start` must NOT touch the `WCSession` synchronously.
@@ -101,12 +219,7 @@ struct WatchSyncFeatureTests {
     @Test("logWaterRequested forwards as a delegate")
     func logWaterRequestedForwardsDelegate() async {
         let sync = RecordingWatchSyncService()
-        let store = TestStore(initialState: WatchSyncFeature.State(currentLifetimeSteps: Shared(value: 0))) {
-            WatchSyncFeature()
-        } withDependencies: {
-            $0.watchSyncService = sync
-            $0.date.now = Date(timeIntervalSince1970: 1000)
-        }
+        let store = Self.makeStore(sync: sync)
 
         await store.send(.watchEvent(.logWaterRequested))
         await store.receive(\.delegate.logWaterRequested)

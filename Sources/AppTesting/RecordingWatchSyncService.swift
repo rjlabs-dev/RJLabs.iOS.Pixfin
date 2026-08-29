@@ -27,6 +27,10 @@ public final class RecordingWatchSyncService: WatchSyncService, @unchecked Senda
     public enum Call: Equatable, Sendable {
         case activate
         case pushSnapshot(WatchTankSnapshot)
+        // Records the key only, not the PNG bytes: a test asserts *which*
+        // sprite was sent and how often, never the pixels.
+        case pushSprite(key: String)
+        case requestSprite(key: String)
         case sendLogWater
     }
 
@@ -48,6 +52,15 @@ public final class RecordingWatchSyncService: WatchSyncService, @unchecked Senda
 
     public func pushSnapshot(_ snapshot: WatchTankSnapshot) async {
         storage.withLock { $0.calls.append(.pushSnapshot(snapshot)) }
+    }
+
+    public func pushSprite(_ pngData: Data, key: String) async -> Bool {
+        storage.withLock { $0.calls.append(.pushSprite(key: key)) }
+        return true
+    }
+
+    public func requestSprite(key: String) async {
+        storage.withLock { $0.calls.append(.requestSprite(key: key)) }
     }
 
     public func sendLogWater() async -> WatchLogDelivery {

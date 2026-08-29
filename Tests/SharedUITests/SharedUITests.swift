@@ -6,7 +6,7 @@ import Testing
 
 /// Regression guard for the creature image-naming convention: the asset
 /// name `Species.assetName(.stage(_:))` (`<id>-<stage.id>`) must resolve to
-/// a real imageset in `SharedUI`'s `Bundle.module` for every growth stage
+/// a real imageset in `CreatureArt`'s `Bundle.module` for every growth stage
 /// of every species whose sprite folder has shipped.
 ///
 /// This existed because the octopus and gulper-eel **terminal** imagesets
@@ -19,7 +19,7 @@ import Testing
 struct CreatureSpriteAtlasTests {
 
     /// Species whose sprite folders have shipped under
-    /// `SharedUI/Resources/Assets.xcassets`, with the real `GrowthStage.id`
+    /// the `CreatureArt` package's `Assets.xcassets`, with the real `GrowthStage.id`
     /// list. Add a row here when a new species's imagesets land.
     static let shipped: [Species] = [
         Species(

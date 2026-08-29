@@ -34,17 +34,36 @@ public struct WatchAppFeature {
         /// Whether this session has already reported its glance. One report per
         /// launch, on the first snapshot adopted - see `glanceRendered`.
         var hasReportedGlance: Bool
+        /// Key of the growth-stage sprite currently sitting in
+        /// `CreatureSpriteCache`, or `nil` when nothing has been received.
+        ///
+        /// The watch does not carry the art catalog, so the creature arrives as
+        /// a file transfer from the phone. The cache is read by the view but
+        /// lives on disk, which SwiftUI cannot observe - holding the key in
+        /// state is what re-renders the glance at the moment a sprite lands,
+        /// rather than leaving the placeholder up until some later snapshot
+        /// happens to change something else.
+        var cachedSpriteKey: String?
+        /// Key of the sprite already asked for, so a missing creature produces
+        /// one request rather than one per snapshot. Cleared when the link
+        /// comes back, which is the natural retry point for a request that went
+        /// out while the phone was unreachable.
+        var requestedSpriteKey: String?
 
         public init(
             snapshot: WatchTankSnapshot = .empty,
             pendingLogs: Int = 0,
             lastDelivery: WatchLogDelivery? = nil,
-            hasReportedGlance: Bool = false
+            hasReportedGlance: Bool = false,
+            cachedSpriteKey: String? = nil,
+            requestedSpriteKey: String? = nil
         ) {
             self.snapshot = snapshot
             self.pendingLogs = pendingLogs
             self.lastDelivery = lastDelivery
             self.hasReportedGlance = hasReportedGlance
+            self.cachedSpriteKey = cachedSpriteKey
+            self.requestedSpriteKey = requestedSpriteKey
         }
 
         /// Today's water count as shown on the wrist: the phone's authoritative
@@ -55,6 +74,9 @@ public struct WatchAppFeature {
     public enum Action: Sendable {
         case onLoad
         case snapshotLoaded(WatchTankSnapshot)
+        /// The sprite key found in the App Group cache at launch, read off the
+        /// reducer like the snapshot beside it.
+        case spriteCacheLoaded(String?)
         case watchEvent(WatchSyncEvent)
         case logTapped
         case logDelivered(WatchLogDelivery)
@@ -83,6 +105,24 @@ public struct WatchAppFeature {
 
     private enum CancelID { case events }
 
+    /// Ask the phone for the sprite the current snapshot calls for, when the
+    /// cache doesn't hold it and it hasn't already been asked for.
+    ///
+    /// The watch does not link `CreatureArt`, so a missing sprite has no local
+    /// remedy - and the phone cannot detect the gap on its own, because
+    /// `CreatureSpriteOutbox` records what it *sent*, not what arrived. After a
+    /// watch reinstall or a lost transfer the phone would therefore believe the
+    /// art is already on the wrist and skip re-sending, leaving the placeholder
+    /// up until the next stage advance, which on a steady-state tank is days
+    /// away. This is the only thing that closes that hole.
+    private func requestSpriteIfMissing(_ state: inout State) -> Effect<Action> {
+        guard let creature = state.snapshot.creature else { return .none }
+        let key = CreatureSpriteKey.make(species: creature.species, stage: creature.stage)
+        guard state.cachedSpriteKey != key, state.requestedSpriteKey != key else { return .none }
+        state.requestedSpriteKey = key
+        return .run { [watchSyncService] _ in await watchSyncService.requestSprite(key: key) }
+    }
+
     public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
@@ -92,7 +132,22 @@ public struct WatchAppFeature {
                     .run { [watchSyncService] _ in await watchSyncService.activate() },
                     // Seed from the last snapshot the service cached to the App
                     // Group file, so the wrist shows known state immediately.
+                    //
+                    // Both App Group reads happen here rather than inline in the
+                    // reducer, and that is deliberate: `AppGroup.containerURL`
+                    // is computed, so each access is a fresh
+                    // `FileManager.containerURL` syscall, and the reducer runs
+                    // on the main actor during launch. Keeping synchronous I/O
+                    // out of the launch window is the same discipline that
+                    // `WatchSyncFeature.start` follows on the phone after a
+                    // WCSession handshake there froze the tank.
+                    //
+                    // The sprite key is sent *first* on purpose: `snapshotLoaded`
+                    // asks the phone for any sprite the cache is missing, so
+                    // arriving second means it can see a sprite an earlier
+                    // session already received and not re-request it.
                     .run { send in
+                        await send(.spriteCacheLoaded(CreatureSpriteCache.cachedKey()))
                         await send(.snapshotLoaded(WatchSnapshotStore.load() ?? .empty))
                     },
                     .run { [watchSyncService] send in
@@ -103,8 +158,13 @@ public struct WatchAppFeature {
                     .cancellable(id: CancelID.events, cancelInFlight: true)
                 )
 
+            case let .spriteCacheLoaded(key):
+                state.cachedSpriteKey = key
+                return .none
+
             case let .snapshotLoaded(snapshot):
-                return state.adoptReportingGlance(snapshot)
+                let glance = state.adoptReportingGlance(snapshot)
+                return .merge(glance, requestSpriteIfMissing(&state))
 
             case let .watchEvent(.snapshotReceived(snapshot)):
                 // Detect a milestone against the current snapshot *before*
@@ -113,18 +173,34 @@ public struct WatchAppFeature {
                 // watchOS forwards to the wrist on its own.
                 let milestone = state.milestone(adopting: snapshot)
                 let glance = state.adoptReportingGlance(snapshot)
+                // Must follow the adopt: a stage advance changes which sprite
+                // the glance needs, and the watch has no catalog to fall back
+                // on, so this is where the new one gets asked for.
+                let sprite = requestSpriteIfMissing(&state)
                 switch milestone {
                 case .tankCompleted:
-                    return .merge(glance, .run { [hapticsService] _ in await hapticsService.celebrate() })
+                    return .merge(glance, sprite, .run { [hapticsService] _ in await hapticsService.celebrate() })
                 case .stageAdvanced:
-                    return .merge(glance, .run { [hapticsService] _ in await hapticsService.stageAdvanced() })
+                    return .merge(glance, sprite, .run { [hapticsService] _ in await hapticsService.stageAdvanced() })
                 case nil:
-                    return glance
+                    return .merge(glance, sprite)
                 }
 
-            case .watchEvent(.logWaterRequested), .watchEvent(.reachabilityChanged):
-                // The watch sends logs and renders snapshots; it doesn't act on
-                // the phone-side request or connectivity events.
+            case let .watchEvent(.spriteReceived(key)):
+                state.cachedSpriteKey = key
+                return .none
+
+            case .watchEvent(.reachabilityChanged):
+                // The link just came back. A sprite request made while the
+                // phone was unreachable may never have been answered, so drop
+                // the "already asked" marker and allow exactly one more.
+                state.requestedSpriteKey = nil
+                return requestSpriteIfMissing(&state)
+
+            case .watchEvent(.logWaterRequested), .watchEvent(.spriteRequested):
+                // Both are requests the watch *sends* and the phone consumes -
+                // a water log, and a sprite the wrist is missing. They appear
+                // here only because one event type serves both devices.
                 return .none
 
             case .logTapped:

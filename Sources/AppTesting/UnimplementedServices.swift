@@ -282,6 +282,13 @@ public struct UnimplementedWatchSyncService: WatchSyncService {
     public func pushSnapshot(_ snapshot: WatchTankSnapshot) async {
         Issue.record("WatchSyncService.pushSnapshot should not be called in this test")
     }
+    public func pushSprite(_ pngData: Data, key: String) async -> Bool {
+        Issue.record("WatchSyncService.pushSprite should not be called in this test")
+        return false
+    }
+    public func requestSprite(key: String) async {
+        Issue.record("WatchSyncService.requestSprite should not be called in this test")
+    }
     public func sendLogWater() async -> WatchLogDelivery {
         Issue.record("WatchSyncService.sendLogWater should not be called in this test")
         return .queued

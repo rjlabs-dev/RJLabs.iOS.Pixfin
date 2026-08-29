@@ -3,6 +3,11 @@ import Combine
 import ComposableArchitecture
 import Foundation
 import Models
+import Progression
+// `Species.uiImage(.stage(_:))` for the sprite the watch cannot bundle, and
+// `UIImage.pngData()` to put it on the wire.
+import SharedUI
+import UIKit
 import WidgetKit
 
 /// Phone-side WCSession coordinator. No UI surface — `AppFeature` mounts it for
@@ -84,6 +89,82 @@ public struct WatchSyncFeature {
             WidgetSnapshotStore.save(snapshot)
             WidgetCenter.shared.reloadAllTimelines()
             await watchSyncService.pushSnapshot(snapshot)
+            // Sprite work runs last, after both glance surfaces already have
+            // the fresh snapshot: it decodes and re-encodes a PNG, and the
+            // numbers are what change on nearly every distribution while the
+            // creature's appearance changes only on a stage advance.
+            if Self.cacheSpriteForWidget(snapshot) {
+                // The widget draws from the cache, so it needs a second reload
+                // once a *new* sprite lands. Only on an actual change, which is
+                // why this is gated rather than folded into the reload above.
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+            await Self.pushSpriteIfChanged(snapshot, using: watchSyncService)
+        }
+    }
+
+    /// Cache the creature's current sprite for the home-screen widget, which
+    /// does not ship the art catalog.
+    ///
+    /// The widget extension deliberately does not link `CreatureArt`: Xcode
+    /// copies an SPM resource bundle into every product that links its target,
+    /// so a widget that could resolve sprites itself would carry a second ~93 MB
+    /// copy of the catalog inside the app. It reads this instead.
+    ///
+    /// This is a *local* App Group write, the same container the widget already
+    /// reads `WidgetSnapshotStore` from - so it introduces no new failure mode:
+    /// a widget that cannot see this write cannot see its snapshot either, and
+    /// would be rendering stale state regardless.
+    ///
+    /// Returns whether a new sprite was written, so the caller only asks
+    /// WidgetKit for a second reload when there is something new to draw.
+    @discardableResult
+    private static func cacheSpriteForWidget(_ snapshot: WatchTankSnapshot) -> Bool {
+        guard let creature = snapshot.creature else { return false }
+        let key = CreatureSpriteKey.make(species: creature.species, stage: creature.stage)
+        guard CreatureSpriteCache.cachedKey() != key else { return false }
+        guard
+            let art = creature.species.uiImage(.stage(creature.stage)),
+            let png = CreatureSpriteTransfer.encode(art, maxDimension: CreatureSpriteTransfer.widgetMaxDimension)
+        else { return false }
+        CreatureSpriteCache.save(pngData: png, key: key)
+        return true
+    }
+
+    /// Send the creature's growth-stage sprite to the watch, but only when it
+    /// is not the one already sent.
+    ///
+    /// The watch does not link the art catalog - one compiled copy is 93 MB
+    /// against a 75 MB ceiling for a watchOS variant - so this transfer is the
+    /// only route by which the real creature reaches the wrist. It is
+    /// deliberately not part of the snapshot: `distribute` runs on every water
+    /// log and every step delivery, while the sprite changes only on a stage
+    /// advance or a new tank, and a sprite is several thousand times the size
+    /// of the snapshot JSON.
+    ///
+    /// The key is recorded only once the queue accepts the transfer, and
+    /// `WatchSyncServiceImpl` clears it again if the transfer later fails, so a
+    /// dropped send is retried on the next gameplay change rather than leaving
+    /// the wrist on a placeholder until the next stage.
+    ///
+    /// The bytes are produced by `CreatureSpriteTransfer`, which downscales to
+    /// ~200 px before encoding. That is a transport decision, not an art one:
+    /// the shipped catalog is untouched and every iOS surface still draws the
+    /// full-resolution asset, but the wrist renders this in a 54 pt frame and a
+    /// megabyte-scale `transferFile` can sit queued for minutes on battery.
+    private static func pushSpriteIfChanged(
+        _ snapshot: WatchTankSnapshot,
+        using service: any WatchSyncService
+    ) async {
+        guard let creature = snapshot.creature else { return }
+        let key = CreatureSpriteKey.make(species: creature.species, stage: creature.stage)
+        guard CreatureSpriteOutbox.sentKey() != key else { return }
+        guard
+            let art = creature.species.uiImage(.stage(creature.stage)),
+            let png = CreatureSpriteTransfer.encode(art, maxDimension: CreatureSpriteTransfer.watchMaxDimension)
+        else { return }
+        if await service.pushSprite(png, key: key) {
+            CreatureSpriteOutbox.markSent(key: key)
         }
     }
 
@@ -156,8 +237,22 @@ public struct WatchSyncFeature {
                 // next progress event pushes again.
                 return distribute(state.makeSnapshot(now: now))
 
-            case .watchEvent(.snapshotReceived):
-                // The phone sends snapshots; it never consumes them.
+            case .watchEvent(.spriteRequested):
+                // The wrist is missing the sprite its snapshot calls for, which
+                // the outbox marker cannot detect on its own - it records what
+                // was sent, not what arrived, so a watch reinstall leaves the
+                // phone convinced the art is already there and the placeholder
+                // would stand until the next stage advance, days away on a
+                // steady-state tank. Clearing the marker makes the push below
+                // re-send. The requested key is deliberately ignored: what the
+                // wrist needs is whatever the *current* snapshot calls for, and
+                // a request for a stage that has since advanced should not send
+                // stale art.
+                CreatureSpriteOutbox.clear()
+                return distribute(state.makeSnapshot(now: now))
+
+            case .watchEvent(.snapshotReceived), .watchEvent(.spriteReceived):
+                // The phone sends both; it never consumes either.
                 return .none
 
             case .delegate:

@@ -38,6 +38,20 @@ let package = Package(
         .library(name: "GlanceShowcase",      targets: ["GlanceShowcase"]),
     ],
     dependencies: [
+        // The ~115 MB creature art catalog. A *package* rather than a target so
+        // nothing here can reach it except by naming its product deliberately.
+        //
+        // What keeps it off watchOS is a plain absence, NOT a platform
+        // condition: no watchOS target lists this product. Only `Root` (the
+        // app), `AppTesting` and `AppDependenciesTests` link it at all, and
+        // that list is load-bearing - a resource bundle is copied into every
+        // product that links its target, so each new edge here is another
+        // ~93 MB shipped. If art ever reappears in a watch or widget bundle,
+        // look for a new dependency edge rather than a broken guard.
+        //
+        // Its own manifest records why a dynamic product does NOT deduplicate
+        // the iOS copies, in case that looks like the obvious fix again.
+        .package(path: "Packages/CreatureArt"),
         .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.26.1"),
         .package(url: "https://github.com/pointfreeco/swift-sharing",                 from: "2.9.1"),
         .package(url: "https://github.com/pointfreeco/swift-dependencies",            from: "1.14.1"),
@@ -93,6 +107,11 @@ let package = Package(
         .target(
             name: "AppTesting",
             dependencies: [
+                // Ships the art into every test bundle that links `AppTesting`
+                // (21 of the 24), so snapshot suites render real creatures and
+                // the sprite-resolution tests can assert the catalog resolves.
+                // Test-only, so this never reaches a shipping product.
+                .product(name: "CreatureArt", package: "CreatureArt"),
                 "Models",
                 "SharedUI",
                 "AppDependencies",
@@ -332,6 +351,10 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "Analytics",
+                // Explicit rather than transitive through `Tank`: WatchSync
+                // derives the creature's current growth stage to decide which
+                // sprite the watch needs.
+                "Progression",
                 "Gallery",
                 "Settings",
                 "Tank",
@@ -346,6 +369,17 @@ let package = Package(
         .target(
             name: "Root",
             dependencies: [
+                // `Root` does not render a sprite; it is here to make the *app*
+                // the product that ships the ~93 MB catalog. Xcode copies an SPM
+                // resource bundle into every product linking its target, so this
+                // dependency is a shipping manifest, not a code dependency -
+                // `SharedUI.Species.uiImage` finds the bundle at runtime and
+                // needs no link. Deliberately absent from `Widgets`, `WatchUI`
+                // and `WatchComplications`: those render their one sprite from
+                // `CreatureSpriteCache` instead, which is what keeps the watch
+                // under the 75 MB ceiling and the widget extension from carrying
+                // a second copy inside the app.
+                .product(name: "CreatureArt", package: "CreatureArt"),
                 "Onboarding",
                 "AppRoot",
                 "WaterLog",
@@ -399,9 +433,12 @@ let package = Package(
 
         // iOS home-screen widget (WidgetKit). Lean target — timeline provider +
         // views + the `Widget` — mounted by the thin `Widget/` Xcode target's
-        // @main WidgetBundle. Reads the App Group `@Shared` slices directly
-        // (the phone process can, unlike the watch) and folds them into the
-        // same `WatchTankSnapshot` view-model the watch complication uses.
+        // @main WidgetBundle. Renders the fully-computed `WatchTankSnapshot`
+        // the app caches to the App Group via `WidgetSnapshotStore` — the same
+        // projection the watch receives, so the two can't drift — rather than
+        // re-reading the `@Shared` slices itself. Its creature sprite comes
+        // from `CreatureSpriteCache` in that same container, because this
+        // target deliberately does not link `CreatureArt`.
         .target(
             name: "Widgets",
             dependencies: [
@@ -450,7 +487,18 @@ let package = Package(
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),
-        .testTarget(name: "AppDependenciesTests", dependencies: ["AppDependencies", "SharedUI", "Models"]),
+        // `CreatureArt` because `CreatureSpriteResolutionTests` asserts every
+        // shipped species resolves; this target does not link `AppTesting`,
+        // which is where the other test bundles get the catalog from.
+        .testTarget(
+            name: "AppDependenciesTests",
+            dependencies: [
+                "AppDependencies",
+                "SharedUI",
+                "Models",
+                .product(name: "CreatureArt", package: "CreatureArt"),
+            ]
+        ),
         .testTarget(
             name: "AnalyticsTests",
             dependencies: [

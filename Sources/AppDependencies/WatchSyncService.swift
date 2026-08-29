@@ -17,6 +17,16 @@ public enum WatchSyncEvent: Sendable, Equatable {
     case snapshotReceived(WatchTankSnapshot)
     /// Phone side: the watch asked to log a glass of water.
     case logWaterRequested
+    /// Phone side: the watch has no cached sprite for `key` and is asking for
+    /// it. Sent when the wrist finds the sprite its snapshot calls for missing -
+    /// after a watch reinstall, a cleared container, or a transfer that never
+    /// arrived - none of which the phone can otherwise detect, since
+    /// `CreatureSpriteOutbox` only records what it *sent*.
+    case spriteRequested(key: String)
+    /// Watch side: a growth-stage sprite arrived and is now in
+    /// `CreatureSpriteCache`. Carries the key it was stored under so a view can
+    /// tell whether the sprite it is waiting for is the one that landed.
+    case spriteReceived(key: String)
     /// Either side: the counterpart's reachability changed.
     case reachabilityChanged(isReachable: Bool)
 }
@@ -51,6 +61,17 @@ public protocol WatchSyncService: Sendable {
     func activate() async
     /// Phone → watch: publish the latest snapshot (latest delivery wins).
     func pushSnapshot(_ snapshot: WatchTankSnapshot) async
+    /// Phone → watch: send the creature's current growth-stage sprite as PNG
+    /// bytes, tagged with its `CreatureSpriteKey`. Queued and guaranteed rather
+    /// than latest-wins: the watch does not carry the art catalog, so this is
+    /// the only way the real creature ever reaches the wrist. Returns whether
+    /// the transfer was accepted by the queue - the caller records the key only
+    /// on `true`, so a rejected send is retried on the next change.
+    func pushSprite(_ pngData: Data, key: String) async -> Bool
+    /// Watch → phone: ask for the sprite named by `key`, because it is not in
+    /// the local cache. Fire-and-forget - the phone answers with an ordinary
+    /// `pushSprite`, so there is nothing to await.
+    func requestSprite(key: String) async
     /// Watch → phone: request a water log. Awaits the phone's acknowledgement
     /// when reachable; otherwise (or on send failure) falls back to the
     /// guaranteed queue. The returned value says which path it took.
@@ -93,8 +114,10 @@ public final class WatchSyncServiceImpl: NSObject, WatchSyncService, @unchecked 
     private let continuations = Mutex<[UUID: AsyncStream<WatchSyncEvent>.Continuation]>([:])
 
     fileprivate static let snapshotKey = "snapshot"
+    fileprivate static let spriteKeyMetadataKey = "spriteKey"
     fileprivate static let commandKey = "command"
     fileprivate static let logWaterCommand = "logWater"
+    fileprivate static let requestSpriteCommand = "requestSprite"
 
     public override init() {
         super.init()
@@ -121,6 +144,48 @@ public final class WatchSyncServiceImpl: NSObject, WatchSyncService, @unchecked 
         // watch always wakes to the newest state — exactly the latest-wins
         // semantics a glance + complication want.
         try? session.updateApplicationContext([Self.snapshotKey: data])
+        #endif
+    }
+
+    public func pushSprite(_ pngData: Data, key: String) async -> Bool {
+        #if canImport(WatchConnectivity)
+        guard WCSession.isSupported() else { return false }
+        let session = WCSession.default
+        guard session.activationState == .activated else { return false }
+        // `transferFile` needs a file on disk, and it is the right channel here
+        // rather than `updateApplicationContext`: that payload is capped around
+        // 262 KB and a sprite runs 0.3 MB to 2 MB. File transfers are also
+        // queued and survive the watch being unreachable, which suits an asset
+        // the wrist cannot render without.
+        let stagingURL = FileManager.default.temporaryDirectory
+            .appending(path: "sprite-\(key)-\(UUID().uuidString).png")
+        guard (try? pngData.write(to: stagingURL, options: [.atomic])) != nil else { return false }
+        session.transferFile(stagingURL, metadata: [Self.spriteKeyMetadataKey: key])
+        return true
+        #else
+        return false
+        #endif
+    }
+
+    public func requestSprite(key: String) async {
+        #if canImport(WatchConnectivity)
+        guard WCSession.isSupported() else { return }
+        let session = WCSession.default
+        guard session.activationState == .activated else { return }
+        let payload: [String: Any] = [
+            Self.commandKey: Self.requestSpriteCommand,
+            Self.spriteKeyMetadataKey: key,
+        ]
+        // Queue when unreachable rather than dropping: the whole point of the
+        // request is that the wrist is stuck on a placeholder, and it stays
+        // stuck until the phone hears about it.
+        if session.isReachable {
+            session.sendMessage(payload, replyHandler: nil, errorHandler: { _ in
+                session.transferUserInfo(payload)
+            })
+        } else {
+            session.transferUserInfo(payload)
+        }
         #endif
     }
 
@@ -190,9 +255,30 @@ public final class WatchSyncServiceImpl: NSObject, WatchSyncService, @unchecked 
         emit(.snapshotReceived(snapshot))
     }
 
+    private func handleReceivedSprite(_ file: WCSessionFile) {
+        guard
+            let key = file.metadata?[Self.spriteKeyMetadataKey] as? String,
+            // The inbox file is deleted as soon as this delegate call returns,
+            // so read it here rather than handing the URL onward.
+            let data = try? Data(contentsOf: file.fileURL)
+        else { return }
+        CreatureSpriteCache.save(pngData: data, key: key)
+        // The complication draws from the same cache, so refresh it now that
+        // the real creature is available to it.
+        WidgetCenter.shared.reloadAllTimelines()
+        emit(.spriteReceived(key: key))
+    }
+
     private func handleCommandPayload(_ payload: [String: Any]) {
-        guard payload[Self.commandKey] as? String == Self.logWaterCommand else { return }
-        emit(.logWaterRequested)
+        switch payload[Self.commandKey] as? String {
+        case Self.logWaterCommand:
+            emit(.logWaterRequested)
+        case Self.requestSpriteCommand:
+            guard let key = payload[Self.spriteKeyMetadataKey] as? String else { return }
+            emit(.spriteRequested(key: key))
+        default:
+            return
+        }
     }
     #endif
 }
@@ -233,6 +319,22 @@ extension WatchSyncServiceImpl: WCSessionDelegate {
         handleCommandPayload(userInfo)
     }
 
+    public func session(_ session: WCSession, didReceive file: WCSessionFile) {
+        handleReceivedSprite(file)
+    }
+
+    public func session(
+        _ session: WCSession,
+        didFinish fileTransfer: WCSessionFileTransfer,
+        error: Error?
+    ) {
+        // Clean up the staging copy either way; on failure also drop the sent
+        // marker so the next snapshot change retries rather than assuming the
+        // watch has a sprite it never received.
+        try? FileManager.default.removeItem(at: fileTransfer.file.fileURL)
+        if error != nil { CreatureSpriteOutbox.clear() }
+    }
+
     #if os(iOS)
     // Required on iOS so the session can hand off to a newly-paired watch.
     public func sessionDidBecomeInactive(_ session: WCSession) {}
@@ -252,6 +354,8 @@ extension WatchSyncServiceImpl: WCSessionDelegate {
 struct NoopWatchSyncService: WatchSyncService {
     func activate() async {}
     func pushSnapshot(_ snapshot: WatchTankSnapshot) async {}
+    func pushSprite(_ pngData: Data, key: String) async -> Bool { false }
+    func requestSprite(key: String) async {}
     func sendLogWater() async -> WatchLogDelivery { .queued }
     func events() -> AsyncStream<WatchSyncEvent> { AsyncStream { $0.finish() } }
 }

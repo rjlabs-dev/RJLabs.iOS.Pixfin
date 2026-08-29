@@ -1,3 +1,4 @@
+import AppDependencies
 import ComposableArchitecture
 import Models
 import Progression
@@ -70,9 +71,35 @@ struct TankGlancePage: View {
         .padding(.horizontal, 8)
     }
 
+    /// The creature, from the phone rather than from a bundled catalog.
+    ///
+    /// `species.image(.stage(_:))` - what every iOS surface calls - is always
+    /// `nil` on watchOS: the art catalog is 93 MB compiled and a watchOS
+    /// variant may not exceed 75 MB after thinning, so `CreatureArt` is
+    /// excluded from the watch build entirely. The phone transfers the single
+    /// sprite for the current species and stage over WatchConnectivity and it
+    /// is read back from `CreatureSpriteCache` here.
+    ///
+    /// The key is compared against `store.cachedSpriteKey` rather than trusting
+    /// the cache on its own for two reasons: the cached file is invisible to
+    /// SwiftUI, so the state read is what re-renders the glance the moment a
+    /// transfer lands; and immediately after a stage advance the cache still
+    /// holds the *previous* stage, where drawing it would quietly show the
+    /// wrong creature. The placeholder covers that gap, which lasts as long as
+    /// one file transfer.
+    ///
+    /// The catalog branch in the middle is never taken on a watch and is not
+    /// dead code: this page is also mounted on the iOS host, by
+    /// `TankGlanceShowcase` for the App Store deck's watch frame and by the
+    /// watch-page snapshot tests. Both run in a process that has no sprite
+    /// cache but does link `CreatureArt`, so without it the marketing frame and
+    /// the baselines would render an SF Symbol where the creature belongs.
     @ViewBuilder
     private func sprite(species: Species, stage: GrowthStage) -> some View {
-        if let art = species.image(.stage(stage)) {
+        if store.cachedSpriteKey == CreatureSpriteKey.make(species: species, stage: stage),
+           let art = CreatureSpriteCache.image(species: species, stage: stage) {
+            Image(uiImage: art).resizable().scaledToFit()
+        } else if let art = species.image(.stage(stage)) {
             art.resizable().scaledToFit()
         } else {
             Image(systemName: species.symbolPlaceholder)

@@ -203,6 +203,12 @@ public struct InertWatchSyncService: WatchSyncService {
     public func pushSnapshot(_ snapshot: WatchTankSnapshot) async {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
+    public func pushSprite(_ pngData: Data, key: String) async -> Bool {
+        await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
+    }
+    public func requestSprite(key: String) async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
     public func sendLogWater() async -> WatchLogDelivery {
         await withCheckedContinuation { (_: CheckedContinuation<WatchLogDelivery, Never>) in }
     }

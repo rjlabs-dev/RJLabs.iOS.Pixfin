@@ -2,13 +2,77 @@ import Models
 import SwiftUI
 import UIKit
 
+/// Finds the creature art catalog's resource bundle inside whichever product
+/// this code is running in, without linking it.
+///
+/// **`SharedUI` deliberately does not depend on `CreatureArt`.** It is linked by
+/// every product in the app - the widget extension, the watch app, the watch
+/// complication - and Xcode copies an SPM resource bundle into *every product
+/// that links its target*, static or dynamic alike. A compile-time dependency
+/// here therefore shipped the ~93 MB catalog into all of them: the watch variant
+/// hit 213 MB against App Store Connect's 75 MB ceiling, and the widget
+/// extension carried a second full copy of it inside the app.
+///
+/// Resolving by name at runtime inverts that. Linking `CreatureArt` becomes a
+/// statement about *which product ships the art* rather than which code can
+/// call this, so only `Root` (the app) and `AppTesting` (test bundles) declare
+/// it, and the products that must stay small simply do not. Where the bundle is
+/// absent this is `nil`, `uiImage(_:)` returns `nil`, and every call site takes
+/// the `symbolPlaceholder` fallback it already had.
+///
+/// **The cost is that the dependency is no longer compile-time checked**, and it
+/// is worth being precise about what does and does not catch a mistake. A new
+/// target that renders sprites and forgets to ship the catalog gets silent
+/// placeholders rather than a build error.
+///
+/// `CreatureSpriteAtlasTests` and `CreatureSpriteResolutionTests` assert that
+/// every shipped species resolves every growth stage - but only inside the test
+/// bundle they run in, which gets the catalog from `AppTesting`. **They prove
+/// the naming convention holds; they cannot prove the app ships the art**, and
+/// no automated check does. That one is verified by looking: the App Store
+/// screenshot deck and the tank scene both render real creatures, so a build
+/// that lost the catalog would be obvious on the first screen. Keep the linker
+/// list in `Package.swift` short and deliberate rather than relying on tests to
+/// notice.
+private enum CreatureArtBundleLocator {
+
+    /// SwiftPM names a target's resource bundle `<PackageName>_<TargetName>`.
+    /// Both halves are `CreatureArt` here, and renaming either without changing
+    /// this string is what the sprite-resolution tests exist to catch.
+    private static let bundleName = "CreatureArt_CreatureArt.bundle"
+
+    static let resolved: Bundle? = {
+        // `Bundle(for:)` gives the product this code was linked into - the app
+        // bundle in the app, the `.xctest` under test - because `SharedUI` is
+        // statically linked into each. `Bundle.main` covers the app-extension
+        // case, where it is the appex itself.
+        let candidates = [
+            Bundle(for: BundleToken.self).resourceURL,
+            Bundle.main.resourceURL,
+            Bundle.main.bundleURL,
+        ]
+        for base in candidates {
+            guard
+                let url = base?.appendingPathComponent(bundleName),
+                let bundle = Bundle(url: url)
+            else { continue }
+            return bundle
+        }
+        return nil
+    }()
+
+    /// Only exists to give `Bundle(for:)` a class in this module.
+    private final class BundleToken {}
+}
+
 /// The image-asset naming convention for creatures — the single place that
 /// maps a `Species` to its asset-catalog names.
 ///
 /// `Species.id` is the only source of truth and is itself kebab-case
 /// (`gulper-eel`), so the id *is* the asset prefix — no transform. Every
 /// name is derived from it; there is no per-species override. One folder
-/// per creature lives in `SharedUI/Resources/Assets.xcassets/<id>/`:
+/// per creature lives in the `CreatureArt` package, under
+/// `Packages/CreatureArt/Sources/CreatureArt/Resources/Assets.xcassets/<id>/`:
 ///
 ///   - `<id>-hero`      stylized card image (Encyclopedia, picker, share)
 ///   - `<id>-<stage>`   growth-stage sprite for the tank scene
@@ -80,7 +144,8 @@ extension Species {
     }
 
     /// `UIImage` for SpriteKit / `SKTexture` use. `nil` when the imageset
-    /// hasn't shipped yet — callers fall back to `symbolPlaceholder`.
+    /// hasn't shipped yet, and `nil` for everything in a product that does not
+    /// ship the art catalog - callers fall back to `symbolPlaceholder`.
     ///
     /// Uses the `with:` (`UIImage.Configuration?`) initializer rather than
     /// `compatibleWith:` (`UITraitCollection?`): the latter is iOS/tvOS-only,
@@ -88,7 +153,13 @@ extension Species {
     /// universal + mode-invariant so a nil configuration resolves the same
     /// image on every platform.
     public func uiImage(_ kind: CreatureImageKind) -> UIImage? {
-        UIImage(named: assetName(kind), in: .module, with: nil)
+        // `nil` for every species in any product that does not ship the catalog
+        // - the widget extension, the watch app, the watch complication. That is
+        // a deliberate answer rather than a missing-asset signal: both of those
+        // surfaces render the one sprite they need from `CreatureSpriteCache`
+        // and fall back to `symbolPlaceholder` until it lands.
+        guard let bundle = CreatureArtBundleLocator.resolved else { return nil }
+        return UIImage(named: assetName(kind), in: bundle, with: nil)
     }
 
     /// SwiftUI `Image` for the asset, or `nil` when the imageset hasn't

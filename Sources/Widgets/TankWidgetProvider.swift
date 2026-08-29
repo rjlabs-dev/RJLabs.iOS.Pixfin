@@ -1,16 +1,33 @@
 import AppDependencies
 import Foundation
 import Models
+import Progression
+import UIKit
 import WidgetKit
 
 /// One home-screen-widget timeline entry — a point-in-time view of the tank.
 public struct TankWidgetEntry: TimelineEntry, Sendable {
     public let date: Date
     public let snapshot: WatchTankSnapshot
+    /// The creature's growth-stage sprite, resolved by the provider from
+    /// `CreatureSpriteCache` because this extension does not ship the art
+    /// catalog (see `TankWidgetView.sprite`).
+    ///
+    /// It is carried on the entry rather than read inside the view so the view
+    /// stays a pure function of its entry. The cache is a file in a shared App
+    /// Group container, invisible to any `withDependencies` override, so a view
+    /// that read it directly would render whatever that container happened to
+    /// hold - making the snapshot baselines depend on state written by an
+    /// unrelated test bundle or a previous dev run. This is the widget's
+    /// equivalent of the watch gating on `WatchAppFeature.State.cachedSpriteKey`.
+    ///
+    /// `nil` in tests and previews, which is what makes them deterministic.
+    public let sprite: UIImage?
 
-    public init(date: Date, snapshot: WatchTankSnapshot) {
+    public init(date: Date, snapshot: WatchTankSnapshot, sprite: UIImage? = nil) {
         self.date = date
         self.snapshot = snapshot
+        self.sprite = sprite
     }
 }
 
@@ -55,7 +72,19 @@ public struct TankWidgetProvider: TimelineProvider {
             daysActive: stored.daysActive,
             now: date
         )
-        return TankWidgetEntry(date: date, snapshot: snapshot)
+        return TankWidgetEntry(date: date, snapshot: snapshot, sprite: Self.sprite(for: snapshot))
+    }
+
+    /// The creature sprite for `snapshot`, from the App Group cache the host app
+    /// writes on every gameplay change.
+    ///
+    /// The species and stage come from the same `WatchTankSnapshot.creature`
+    /// derivation the watch uses, so the two glance surfaces can never disagree
+    /// about which sprite is current. `nil` with no tank, or before the app has
+    /// written one - the view then falls back to the species' SF Symbol.
+    private static func sprite(for snapshot: WatchTankSnapshot) -> UIImage? {
+        guard let creature = snapshot.creature else { return nil }
+        return CreatureSpriteCache.image(species: creature.species, stage: creature.stage)
     }
 
     public func placeholder(in context: Context) -> TankWidgetEntry {
