@@ -470,7 +470,7 @@ platform :ios do
     #   fastlane metadata                          # every locale, text + all three decks
     #   fastlane metadata lang:en-US               # one locale (do this first)
     #   fastlane metadata skip_screenshots:true    # copy only, the fast path
-    #   fastlane metadata force:true               # skip the HTML preview
+    #   fastlane metadata force:false              # confirm deliver's HTML preview first
     #   fastlane metadata sync:false               # deliver's delete-then-upload path
     #
     # Re-runnable and self-healing: every run clears the version's existing screenshots
@@ -480,6 +480,7 @@ platform :ios do
     version = marketing_version!(File.join(root, BUILD_NUMBER_XCCONFIG))
     skip_screenshots = options[:skip_screenshots].to_s == "true"
     sync = options[:sync].to_s != "false"
+    force = options[:force].to_s != "false"
     languages = resolve_screenshot_languages(options[:lang])
 
     # deliver gates its sync path behind this, and silently ignores `sync_screenshots`
@@ -531,9 +532,14 @@ platform :ios do
         sync_screenshots: sync,
         # Read only by the non-sync path, where it deletes the set before uploading.
         overwrite_screenshots: true,
-        # Defaulted off: for a nine-locale push, the HTML preview deliver otherwise
-        # opens is the cheapest way to catch a wrong locale mapping before it lands.
-        force: options[:force].to_s == "true",
+        # Skip the HTML preview deliver otherwise opens and blocks on, so the lane
+        # runs unattended. It was defaulted off while the locale mapping was unproven
+        # - the preview is the cheapest place to catch copy landing under the wrong
+        # locale - and that has since been confirmed good across all nine. Pass
+        # `force:false` to get it back, which is worth doing after any edit to the
+        # copy itself: the preview renders each locale in the listing layout, and it
+        # is the only place a wrong-language description is visible before upload.
+        force: force,
         # Nothing here submits. Review submission stays a deliberate act in ASC.
         submit_for_review: false,
         run_precheck_before_submit: false,
@@ -555,7 +561,7 @@ platform :ios do
     #
     #   fastlane listing                  # every locale, end to end
     #   fastlane listing lang:en-US       # one locale, end to end
-    #   fastlane listing force:true       # skip deliver's HTML preview at the end
+    #   fastlane listing force:false      # confirm deliver's HTML preview at the end
     #
     # ONLY `lang:` IS FORWARDED, and that is deliberate. `device:`, `test:` and
     # `frame:` narrow the capture and the compose but cannot narrow the upload, and
