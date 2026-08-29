@@ -122,12 +122,38 @@ struct TankFeatureTests {
                     .journeyId:          .string(BundledJourneyRepository.JourneyID.freshwaterDrift),
                     .creatureStage:      .string("juvenile"),
                     .creatureStageIndex: .int(2),
+                    .soundEnabled:       .bool(false),
                 ]
             )),
         ])
     }
 
-    @Test("onLoad with no tank still reports the view, with no creature to name")
+    @Test("onLoad reports the standing sound preference, which the toggle events can't - they count flips")
+    func onLoadTracksSoundEnabled() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            soundEnabled: true,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.finish()
+
+        // Read off the preference rather than defaulted: the soundscape is
+        // opt-in and off by default, so a payload hardcoding `false` would look
+        // right on every other test in this file.
+        let recorded = await recorder.commands
+        guard case let .track(event) = recorded.last else {
+            Issue.record("expected a tracked view event")
+            return
+        }
+        #expect(event.id == .tankViewed)
+        #expect(event.properties[.soundEnabled] == .bool(true))
+    }
+
+    @Test("onLoad with no tank still reports the view, with the sound preference but no creature to name")
     func onLoadWithoutTankTracksBareView() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(currentTank: nil, recorder: recorder)
@@ -136,15 +162,22 @@ struct TankFeatureTests {
         await store.send(.onLoad)
         await store.finish()
 
-        // Empty rather than `species_id: ""` and a stage of 0 - the empty state
-        // genuinely has no creature, no stage and no scene, and blank strings
-        // would show up as their own species / journey in a breakdown while a
-        // zero index would read as a tank full of hatchlings. (The progression
-        // events use `""` instead, because there the property has to stay
-        // present for the stage columns beside it to be readable at all.)
+        // The creature properties are absent rather than `species_id: ""` and a
+        // stage of 0 - the empty state genuinely has no creature, no stage and
+        // no scene, and blank strings would show up as their own species /
+        // journey in a breakdown while a zero index would read as a tank full of
+        // hatchlings. (The progression events use `""` instead, because there
+        // the property has to stay present for the stage columns beside it to be
+        // readable at all.)
+        //
+        // Sound is the exception and stays: the preference has a value whether
+        // or not a tank does.
         #expect(await recorder.commands == [
             .screen(.tank),
-            .track(.init(id: .tankViewed)),
+            .track(.init(
+                id: .tankViewed,
+                properties: [.soundEnabled: .bool(false)]
+            )),
         ])
     }
 

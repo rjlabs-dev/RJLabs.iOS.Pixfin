@@ -1013,9 +1013,20 @@ extension TankFeature {
             // running ahead of the reducer: it derives from the shared tank +
             // hydration log, and `.onLoad` only arms progression's crossing
             // memory, which moves neither.
+            //
+            // Sound rides along for a reason the toggle events cannot cover:
+            // the soundscape is opt-in and off by default, so
+            // `tank_sound_toggled` counts *flips* while this counts the
+            // standing state - which is what says whether anyone is actually
+            // listening, rather than how often the pill gets pressed. It is
+            // carried even with no tank: unlike the creature properties it
+            // always has a value, and a property that is sometimes absent is
+            // harder to aggregate than one that is always there.
+            var properties = state.creatureContext
+            properties[.soundEnabled] = .bool(state.soundEnabled)
             return [
                 .screen(.tank),
-                .track(.init(id: .tankViewed, properties: state.creatureContext)),
+                .track(.init(id: .tankViewed, properties: properties)),
             ]
 
         case .createFirstTankTapped:

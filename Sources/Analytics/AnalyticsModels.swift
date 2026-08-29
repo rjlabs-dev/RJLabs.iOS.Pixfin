@@ -201,6 +201,11 @@ public enum AnalyticsParameterId: String, Sendable {
     case step                  = "step"
     case granted               = "granted"
     case enabled               = "enabled"
+    /// The standing state of the ambient-soundscape preference, as reported by
+    /// a view event. Deliberately not the `enabled` above: that one is the state
+    /// a *toggle tap* lands on, and PostHog properties are global across events,
+    /// so one key meaning two things would be a mixed column.
+    case soundEnabled          = "sound_enabled"
     case source                = "source"
     case mode                  = "mode"
     case healthKitGranted      = "health_kit_granted"
