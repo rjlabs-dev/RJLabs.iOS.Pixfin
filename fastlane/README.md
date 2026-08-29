@@ -47,6 +47,14 @@ Render the marketing card carousel (day 1 → mature → roster, both aspects) i
 
 Compose App Store-ready screenshots from the raw captures (all locales, or a slice via lang:/device:/frame:)
 
+### ios metadata
+
+```sh
+[bundle exec] fastlane ios metadata
+```
+
+Upload App Store metadata + screenshots for the MARKETING_VERSION in Shared.xcconfig
+
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.

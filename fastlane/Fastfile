@@ -21,6 +21,7 @@
 require "fileutils"
 require "shellwords"
 require "json"
+require "tmpdir"
 
 default_platform(:ios)
 
@@ -106,6 +107,14 @@ WATCH_FRAMES = {
 # from `fastlane/.env` or the shell in charge.
 ENV["FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT"] ||= "180"
 ENV["FASTLANE_XCODEBUILD_SETTINGS_RETRIES"] ||= "2"
+
+# --- App Store upload ---------------------------------------------------------
+#
+# The decks `store_screenshots` composes, all three of which are uploaded: iPhone
+# and iPad are the two required iOS sizes, and watch is its own App Store Connect
+# screenshot slot rather than a third iOS one.
+STORE_SCREENSHOT_DECKS = %w[iPhone iPad watch].freeze
+
 
 platform :ios do
   desc "Build a Release archive, upload to TestFlight, then commit the build-number bump on success"
@@ -450,6 +459,92 @@ platform :ios do
     written = locale_dirs.sum { |path| Dir[File.join(path, "*", "*.png")].length }
     UI.success("🖼  #{written} screenshots across #{locale_dirs.length} locale(s) in #{out_dir}")
   end
+
+  desc "Upload App Store metadata + screenshots for the MARKETING_VERSION in Shared.xcconfig"
+  lane :metadata do |options|
+    # The version to edit is read from the same xcconfig every target builds
+    # against, so this lane can never target a version the binary isn't. `beta`
+    # owns CURRENT_PROJECT_VERSION in that file; this only ever reads
+    # MARKETING_VERSION, so the two never contend over it.
+    #
+    #   fastlane metadata                          # every locale, text + all three decks
+    #   fastlane metadata lang:en-US               # one locale (do this first)
+    #   fastlane metadata skip_screenshots:true    # copy only, the fast path
+    #   fastlane metadata force:true               # skip the HTML preview
+    #   fastlane metadata sync:false               # deliver's delete-then-upload path
+    #
+    # Re-runnable and self-healing: every run clears the version's existing screenshots
+    # for the locales it targets and re-uploads the local decks, so the result is always
+    # exactly what is on disk. Nothing has to be tidied by hand in App Store Connect.
+    root = project_root(BUILD_NUMBER_XCCONFIG)
+    version = marketing_version!(File.join(root, BUILD_NUMBER_XCCONFIG))
+    skip_screenshots = options[:skip_screenshots].to_s == "true"
+    sync = options[:sync].to_s != "false"
+    languages = resolve_screenshot_languages(options[:lang])
+
+    # deliver gates its sync path behind this, and silently ignores `sync_screenshots`
+    # without it, so set it here rather than relying on the shell environment.
+    ENV["FASTLANE_ENABLE_BETA_DELIVER_SYNC_SCREENSHOTS"] = "true" if sync
+
+    UI.message("Uploading App Store metadata for #{version} - #{languages.join(', ')}")
+
+    staged = stage_app_store_upload!(root, languages, screenshots: !skip_screenshots)
+
+    # Staging first is deliberate: a missing deck or a wrong-sized frame fails above
+    # this line, so App Store Connect is never emptied for an upload that can't run.
+    purge_remote_screenshots!(languages) unless skip_screenshots
+
+    begin
+      upload_to_app_store(
+        api_key: app_store_connect_api_key(
+          key_id: ENV.fetch("ASC_KEY_ID"),
+          issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+          key_filepath: ENV.fetch("ASC_KEY_FILEPATH")
+        ),
+        app_version: version,
+        metadata_path: File.join(staged, "metadata"),
+        screenshots_path: File.join(staged, "screenshots"),
+        # Binaries are `beta`'s job. Without this deliver hunts for an .ipa and fails.
+        skip_binary_upload: true,
+        skip_screenshots: skip_screenshots,
+        # SYNC RATHER THAN DELETE-THEN-UPLOAD, and this is not a preference.
+        # deliver's default screenshot path re-uploads the ENTIRE set whenever its
+        # post-upload verification is unhappy - and that verification compares each
+        # local file's MD5 against the `source_file_checksum` App Store Connect
+        # reports back, which ASC does not always populate promptly. When it doesn't,
+        # every screenshot reads as missing, `retry_upload_screenshots_if_needed`
+        # deletes only the *incomplete* ones and re-runs the whole upload, and each
+        # already-complete screenshot lands a second time. That is not theoretical:
+        # it put 2 watch frames up as 4, and 7 phone and 7 iPad frames up as 14 each,
+        # silently truncated to App Store Connect's per-set limit of 10.
+        #
+        # The sync path diffs instead. ScreenshotComparable keys every screenshot on
+        # "<locale>/<filename>/<checksum>", so uploads are `local - remote` and
+        # deletions are `remote - local`; anything already up there with the same name
+        # and bytes is left alone, which makes a re-run a no-op and makes its own retry
+        # idempotent. Our staged filenames and file contents are both stable across
+        # runs, so those keys match every time.
+        #
+        # It is still flagged beta upstream, hence the env var, which is set here
+        # rather than left to the caller so the option can't silently do nothing.
+        # `sync:false` falls back to the duplicating path if this ever regresses.
+        sync_screenshots: sync,
+        # Read only by the non-sync path, where it deletes the set before uploading.
+        overwrite_screenshots: true,
+        # Defaulted off: for a nine-locale push, the HTML preview deliver otherwise
+        # opens is the cheapest way to catch a wrong locale mapping before it lands.
+        force: options[:force].to_s == "true",
+        # Nothing here submits. Review submission stays a deliberate act in ASC.
+        submit_for_review: false,
+        run_precheck_before_submit: false,
+        precheck_include_in_app_purchases: false
+      )
+    ensure
+      FileUtils.remove_entry(staged)
+    end
+
+    UI.success("📝 #{version} metadata uploaded for #{languages.length} locale(s)")
+  end
 end
 
 # Re-file a finished `capture_screenshots` run into per-device decks, and cut the
@@ -782,4 +877,194 @@ def bump_build_number!(path)
 
   UI.success("Bumped build number #{match[1]} → #{bumped}")
   bumped
+end
+
+# The marketing version every target builds against, read from the one xcconfig
+# that already owns it - so `fastlane metadata` edits the App Store version the
+# binary actually declares, with nothing to keep in sync by hand. `bump_build_number!`
+# writes CURRENT_PROJECT_VERSION in the same file; this only reads, so they never contend.
+# Delete every screenshot App Store Connect currently holds for `languages`, so the
+# upload that follows lands on an empty set and the result is exactly the local decks.
+# Returns how many were removed.
+#
+# WHY THIS EXISTS - deliver has two screenshot paths and neither is sufficient alone.
+#
+# The DEFAULT path deletes the set first, then re-uploads the WHOLE set whenever its
+# post-upload verification is unhappy. That verification compares each local file's
+# MD5 against the `source_file_checksum` App Store Connect reports back, and ASC does
+# not reliably populate it; when it doesn't, every screenshot reads as missing,
+# `retry_upload_screenshots_if_needed` deletes only the *incomplete* ones (none) and
+# re-runs the whole upload, so each completed screenshot lands a second time. That is
+# measured, not theoretical: 2 watch frames became 4, and 7 phone and 7 iPad frames
+# became 14 each, silently truncated to the per-set limit of 10.
+#
+# The SYNC path fixes the re-upload - it diffs on "<locale>/<filename>/<checksum>", so
+# anything already up there with the same bytes is left alone and its retry is
+# idempotent - but it cannot clean up. Deletions are `remote - local` via `Array#-`,
+# which removes every equal element, so `[A, A, B] - [A, B]` is `[]`: a set that
+# already holds duplicates queues none of them for deletion and the diff no-ops.
+#
+# Purging first collapses both problems. From an empty set, "upload everything local"
+# and "make remote match local" are the same operation, and sync's idempotent retry
+# keeps it that way - which is what makes the lane safe to re-run and removes the
+# manual "Delete All" step from App Store Connect entirely.
+def purge_remote_screenshots!(languages)
+  require "spaceship"
+
+  Spaceship::ConnectAPI.auth(
+    key_id: ENV.fetch("ASC_KEY_ID"),
+    issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+    filepath: File.expand_path(ENV.fetch("ASC_KEY_FILEPATH"))
+  )
+
+  identifier = CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier)
+  app = Spaceship::ConnectAPI::App.find(identifier)
+  UI.user_error!("No App Store Connect app found for #{identifier}") if app.nil?
+
+  version = app.get_edit_app_store_version(platform: "IOS")
+  if version.nil?
+    UI.user_error!("No editable App Store version for #{identifier}. Create the version in " \
+                   "App Store Connect first - metadata can only be written to a version in an editable state.")
+  end
+
+  target = ->(locale) { languages.include?(locale) }
+  removed = 0
+  version.get_app_store_version_localizations.each do |localization|
+    next unless target.call(localization.locale)
+    localization.get_app_screenshot_sets.each do |set|
+      removed += (set.app_screenshots || []).count
+      set.delete!
+    end
+  end
+
+  if removed.zero?
+    UI.message("No existing screenshots to clear")
+    return 0
+  end
+
+  # ASC is eventually consistent here, so confirm the sets really are empty rather
+  # than trusting the delete calls - uploading into a set that still holds its old
+  # contents is exactly how the duplicates got there.
+  4.times do |attempt|
+    remaining = version.get_app_store_version_localizations
+                       .select { |l| target.call(l.locale) }
+                       .sum { |l| l.get_app_screenshot_sets.sum { |s| (s.app_screenshots || []).count } }
+    if remaining.zero?
+      UI.message("Cleared #{removed} existing screenshot(s) from #{version.version_string}")
+      return removed
+    end
+    UI.important("#{remaining} screenshot(s) still present, waiting...")
+    sleep(3 * (attempt + 1))
+  end
+
+  UI.user_error!("Could not clear the existing screenshots - they are still in App Store Connect. " \
+                 "Re-run, or clear them with Delete All in App Store Connect.")
+end
+
+# The pixel sizes App Store Connect accepts for the composed decks, read out of the
+# composer's own DEVICES table rather than restated here - the same "one list, in the
+# place that already had to be right" move as snapfile_languages and
+# screenshot_test_index. A retarget in compose.mjs therefore can't leave this
+# validation behind agreeing with nothing.
+#
+# Worth knowing: the iPhone deck is 6.5" 1284x2778, NOT the 6.9" 1320x2868 it was
+# captured at - compose.mjs deliberately scales the one capture down into the smaller
+# store slot, so validating against the capture size would reject every phone frame.
+# The watch deck is passthrough, already at the crop size the capture lane produced,
+# so it is the one size that isn't in that table.
+def store_screenshot_sizes
+  path = File.join(project_root(BUILD_NUMBER_XCCONFIG), "marketing", "screenshots", "src", "compose.mjs")
+  block = File.read(path, encoding: "UTF-8")[/const DEVICES = \{(.*?)\};/m, 1]
+  UI.user_error!("Couldn't read the DEVICES table from #{path}") if block.nil?
+  sizes = block.scan(/w:\s*(\d+),\s*h:\s*(\d+)/).map { |w, h| [w.to_i, h.to_i] }
+  UI.user_error!("No canvas sizes in the DEVICES table of #{path}") if sizes.empty?
+  (sizes + [WATCH_OUTPUT_PX]).uniq
+end
+
+def marketing_version!(path)
+  match = File.read(path).match(/^MARKETING_VERSION\s*=\s*([0-9][0-9.]*)/)
+  UI.user_error!("MARKETING_VERSION not found in #{path}") unless match
+  match[1]
+end
+
+# Stage the metadata text and the composed screenshot decks into a temp tree shaped
+# the way deliver reads them, and return its path (the caller removes it).
+#
+#   fastlane/metadata/<locale>/*.txt               -> <tmp>/metadata/<locale>/*.txt
+#   marketing/screenshots/<locale>/<deck>/NN_X.png -> <tmp>/screenshots/<locale>/<deck>-NN_X.png
+#
+# THE FLATTENING IS NOT OPTIONAL, and getting it wrong fails silently. Deliver::Loader
+# globs "<locale>/*.png" - one level, no recursion - so a per-device subfolder is never
+# visited and the upload carries zero screenshots while reporting success. The same
+# loader also hard-errors on any directory under its root whose name isn't an ASC
+# locale, which `marketing/screenshots/src` (the renderer, its captions and the bezel)
+# is. Neither tree can be handed over as it sits on disk.
+#
+# THE DECK PREFIX IS NOT COSMETIC EITHER. Every deck numbers its frames from 01, so
+# flattening without one collides iPhone/01_Hero.png with iPad/01_Hero.png. Prefixing
+# keeps them apart while leaving the NN_ ordering intact *within* a device, which is
+# the order that actually ships: after uploading, deliver re-sorts each screenshot set
+# in App Store Connect by natural filename order (Deliver::UploadScreenshots#sort_screenshots),
+# so the NN_ prefix is what pins 01_Hero, 02_Meet, 03_Completed and the rest into place.
+# Sets are grouped by pixel size rather than by name, so the prefix can never move a
+# frame into the wrong device.
+#
+# Screenshots are symlinked rather than copied: the decks run to ~186MB and deliver
+# only ever reads them.
+def stage_app_store_upload!(root, languages, screenshots: true)
+  metadata_root = File.join(root, "fastlane", "metadata")
+  decks_root = File.join(root, "marketing", "screenshots")
+
+  sizes = store_screenshot_sizes if screenshots
+
+  staged = Dir.mktmpdir("pixfin-appstore-")
+  FileUtils.mkdir_p(File.join(staged, "metadata"))
+  FileUtils.mkdir_p(File.join(staged, "screenshots"))
+
+  texts = 0
+  images = 0
+
+  languages.each do |language|
+    source = File.join(metadata_root, language)
+    UI.user_error!("No metadata for #{language} - expected #{source}") unless File.directory?(source)
+
+    destination = File.join(staged, "metadata", language)
+    FileUtils.mkdir_p(destination)
+    files = Dir[File.join(source, "*.txt")].sort
+    UI.user_error!("No .txt metadata in #{source}") if files.empty?
+    files.each do |path|
+      FileUtils.cp(path, destination)
+      texts += 1
+    end
+
+    next unless screenshots
+
+    destination = File.join(staged, "screenshots", language)
+    FileUtils.mkdir_p(destination)
+
+    STORE_SCREENSHOT_DECKS.each do |deck|
+      deck_dir = File.join(decks_root, language, deck)
+      unless File.directory?(deck_dir)
+        UI.user_error!("No #{deck} deck for #{language} - expected #{deck_dir}. Run `fastlane store_screenshots` first.")
+      end
+
+      frames = Dir[File.join(deck_dir, "*.png")].sort
+      UI.user_error!("The #{language} #{deck} deck is empty (#{deck_dir}).") if frames.empty?
+
+      frames.each do |path|
+        size = png_pixel_size(path)
+        unless sizes.include?(size)
+          UI.user_error!("#{language}/#{deck}/#{File.basename(path)} is #{size.join('x')}px, which App Store " \
+                         "Connect won't accept for that device. Re-run `fastlane store_screenshots`.")
+        end
+        FileUtils.ln_s(File.expand_path(path), File.join(destination, "#{deck}-#{File.basename(path)}"))
+        images += 1
+      end
+    end
+  end
+
+  summary = "Staged #{texts} metadata file(s)"
+  summary += " and #{images} screenshot(s)" if screenshots
+  UI.message("#{summary} across #{languages.length} locale(s)")
+  staged
 end
