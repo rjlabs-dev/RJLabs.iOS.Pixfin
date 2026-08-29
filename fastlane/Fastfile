@@ -46,6 +46,13 @@ SCREENSHOT_DEVICES = {
   "iPad Pro 13-inch (M4)" => { folder: "iPad",   scale: 2 },
 }.freeze
 
+# The suite `capture_screenshots` runs, and the source the lane's `test:` selector
+# reads its frame list out of. Parsing the tests rather than restating them here
+# is the same move the `cards` lane makes with the species catalog: one list, in
+# the place that already had to be right.
+SCREENSHOT_TEST_SUITE = "PixfinUITests/ScreenshotUITests".freeze
+SCREENSHOT_TEST_SOURCE = "PixfinUITests/ScreenshotUITests.swift".freeze
+
 # --- Watch deck ---------------------------------------------------------------
 #
 # watchOS has no XCUITest and no `snapshot(_:)`, so the two watch frames are
@@ -177,22 +184,50 @@ platform :ios do
     )
   end
 
-  desc "Capture App Store screenshots (iPhone 6.9\" + iPad 13\", all nine localizations) from the ScreenshotUITests UI tests"
-  lane :screenshots do
+  desc "Capture App Store screenshots (all frames × both devices × nine localizations, or a slice via test:/device:/lang:)"
+  lane :screenshots do |options|
+    # A bare run captures the whole deck - every frame, both devices, all nine localizations, which
+    # is 18 xcodebuild passes and well over half an hour. `test:` / `device:` / `lang:` narrow that
+    # WITHOUT giving up the two things this lane does around snapshot: the AX warm-boot below, and
+    # organize_screenshots! after. Each takes a comma-separated list and matches loosely - a frame
+    # by number, label, full name or test method; a device by deck folder or full simulator name; a
+    # language by ASC code or its language half:
+    #
+    #   fastlane screenshots                                            # the whole deck
+    #   fastlane screenshots test:05_Gallery                            # one frame, every device + language
+    #   fastlane screenshots test:05_Gallery lang:en-US device:iPhone   # one pass, minutes not hours
+    #   fastlane screenshots test:01,05,06 lang:en-US,ja
+    #
+    # **A narrowed re-run is safe for an already-filed deck**, which is what makes this worth
+    # having rather than just reaching for the standalone `fastlane snapshot`. snapshot's
+    # clear_previous_screenshots globs `<output>/*/*.png` - exactly one level deep - while
+    # organize_screenshots! has already moved every frame two levels down into
+    # `<language>/{iPhone,iPad,watch}/`. So a narrowed run overwrites only what it re-captures and
+    # leaves the rest of the deck standing. (The two hand-captured extras do sit flat at the
+    # language root, so those are still wiped - re-add them after any run, narrowed or not.)
+    selection = resolve_screenshot_selection(options[:test])
+    frames = (selection || screenshot_test_index).map { |entry| entry[:frame] }
+
     # The XCUITest accessibility loader times out ("Failed to initialize for UI testing —
     # XCTDaemonErrorDomain Code=18: Timed out waiting for AX loaded notification") when an
     # iOS 26.x simulator is cold-booted by the test run — the AX system takes >60s to come up
     # on a cold boot of that runtime. The same simulator passes warm in Xcode. So fully boot
     # and settle EVERY target simulator FIRST, then let snapshot reuse them warm.
     #
-    # snapshot runs the suite once per device PER LANGUAGE, so this list must match
+    # snapshot runs the suite once per device PER LANGUAGE, so the default list must match
     # fastlane/Snapfile's devices([...]). iPhone 16 Pro Max (6.9") + iPad Pro 13-inch (M4) (13") on
     # iOS 26.0 — the 26.5 runtime's duplicate AX bundle wedges the loader, so capture on 26.0
-    # (Pixfin's minimum). With the Snapfile's nine languages that is 18 xcodebuild passes, and
-    # number_of_retries(0) means the first failure ends the lane — though every frame collected
-    # before it is already on disk, so a late failure costs the remaining locales rather than the
-    # run.
-    devices = SCREENSHOT_DEVICES.keys
+    # (Pixfin's minimum). Passes are devices × languages, so 18 by default and one for a fully
+    # narrowed run, and number_of_retries(0) means the first failure ends the lane — though every
+    # frame collected before it is already on disk, so a late failure costs the remaining locales
+    # rather than the run.
+    devices = resolve_screenshot_devices(options[:device])
+    languages = resolve_screenshot_languages(options[:lang])
+
+    UI.message(
+      "Capturing #{frames.length} frame(s) - #{frames.join(', ')} - on #{devices.length} device(s) " \
+      "× #{languages.length} language(s): #{devices.length * languages.length} xcodebuild passes."
+    )
 
     # The XCUITest "AX loaded" timeout (Code=18) hits when the simulator runs HEADLESS: a
     # command-line `xcodebuild test` (what fastlane runs) boots the sim's daemons but never opens
@@ -228,12 +263,28 @@ platform :ios do
     # `screenshot*` launch flag; the language arrives separately, as the `-AppleLanguages` /
     # `-AppleLocale` arguments SnapshotHelper appends in setUp — which is why the suite's
     # launchScreenshot APPENDS its flags rather than replacing launchArguments.
-    capture_screenshots
+    #
+    # `languages` and `devices` are passed explicitly even on a full run: they resolve to the
+    # Snapfile's own lists, so nothing changes, and one code path keeps the count in the message
+    # above honest. `only_testing` is omitted entirely on a full run so the Snapfile's
+    # suite-wide value stands.
+    capture_arguments = { devices: devices, languages: languages }
+    if selection
+      capture_arguments[:only_testing] = selection.map { |entry| "#{SCREENSHOT_TEST_SUITE}/#{entry[:method]}" }
+    end
+    capture_screenshots(capture_arguments)
 
     # snapshot leaves everything flat and device-prefixed
     # (`en-US/iPhone 16 Pro Max-01_Hero.png`). File it into per-device decks and
     # cut the two watch frames down to the watch's own pixel size.
-    organize_screenshots!(File.join(project_root(BUILD_NUMBER_XCCONFIG), "fastlane", "screenshots"))
+    #
+    # A run that selected no watch frame (or dropped the device they are cropped from) is
+    # *expected* to produce none, so don't let it warn about a deck that isn't missing anything.
+    expect_watch = devices.include?(WATCH_SOURCE_DEVICE) && frames.any? { |frame| WATCH_FRAMES.key?(frame) }
+    organize_screenshots!(
+      File.join(project_root(BUILD_NUMBER_XCCONFIG), "fastlane", "screenshots"),
+      expect_watch: expect_watch
+    )
   end
 
   desc "Render the marketing card carousel (day 1 → mature → roster, both aspects) into marketing/cards/"
@@ -356,7 +407,108 @@ end
 # Only top-level PNGs in a language folder are touched, so re-running the
 # organizer over an already-organized directory is a no-op rather than a mess -
 # though `clear_previous_screenshots(true)` means a real run always starts flat.
-def organize_screenshots!(dir)
+# Every frame the screenshot suite captures, read straight out of the test source
+# so this is never a second list to maintain. Each test method maps 1:1 to the
+# `snapshot(...)` name it takes, and that name is what lands on disk, so one scan
+# gives both halves of the mapping the selectors below need.
+def screenshot_test_index
+  path = File.join(project_root(BUILD_NUMBER_XCCONFIG), SCREENSHOT_TEST_SOURCE)
+  # Explicit UTF-8, here and in snapfile_languages below: both sources carry non-ASCII in their
+  # prose, and File.read otherwise honours a locale that may not be UTF-8 (fastlane warns about
+  # exactly that), where a stray byte would fail the read rather than the match.
+  index = File.read(path, encoding: "UTF-8")
+              .scan(/func\s+(testScreenshot\w+)\s*\(\).*?snapshot\("([^"]+)"\)/m)
+              .map { |method, frame| { method: method, frame: frame } }
+  UI.user_error!("Couldn't read any screenshot tests from #{SCREENSHOT_TEST_SOURCE}.") if index.empty?
+  index
+end
+
+# The Snapfile's language list, parsed rather than restated. These are the App
+# Store Connect locale codes the output folders are named after, so a second copy
+# here could drift into naming a deck something ASC doesn't recognize.
+def snapfile_languages
+  path = File.join(project_root(BUILD_NUMBER_XCCONFIG), "fastlane", "Snapfile")
+  block = File.read(path, encoding: "UTF-8")[/^languages\(\[(.*?)\]\)/m, 1]
+  UI.user_error!("Couldn't read languages([...]) from fastlane/Snapfile.") if block.nil?
+  languages = block.scan(/"([^"]+)"/).flatten
+  UI.user_error!("fastlane/Snapfile's languages([...]) is empty.") if languages.empty?
+  languages
+end
+
+# Selectors are matched case- and punctuation-insensitively, so `05_Gallery`,
+# `05_gallery`, `Gallery` and `testScreenshot05Gallery` all land on one frame, and
+# `iPhone` on the same device as `iPhone 16 Pro Max`. Typing an exact simulator
+# name at the shell is exactly the friction these options exist to remove.
+def normalize_selector(value)
+  value.to_s.downcase.gsub(/[^a-z0-9]/, "")
+end
+
+def split_selector(value)
+  value.to_s.split(",").map(&:strip).reject(&:empty?)
+end
+
+# nil selector = the whole suite, i.e. leave the Snapfile's only_testing alone.
+def resolve_screenshot_selection(selector)
+  return nil if selector.nil?
+
+  index = screenshot_test_index
+  split_selector(selector).map do |query|
+    key = normalize_selector(query)
+    match = index.find do |entry|
+      number, label = entry[:frame].split("_", 2)
+      # `05`, `5`, `Gallery`, `05_Gallery` and the method name all resolve here.
+      [entry[:frame], entry[:method], number, number.to_i.to_s, label]
+        .compact
+        .map { |candidate| normalize_selector(candidate) }
+        .include?(key)
+    end
+    unless match
+      UI.user_error!(
+        "Unknown screenshot '#{query}'. Available: #{index.map { |entry| entry[:frame] }.join(', ')}"
+      )
+    end
+    match
+  end.uniq
+end
+
+def resolve_screenshot_devices(selector)
+  return SCREENSHOT_DEVICES.keys if selector.nil?
+
+  split_selector(selector).map do |query|
+    key = normalize_selector(query)
+    match = SCREENSHOT_DEVICES.keys.find do |device|
+      [device, SCREENSHOT_DEVICES[device][:folder]]
+        .map { |candidate| normalize_selector(candidate) }
+        .include?(key)
+    end
+    unless match
+      available = SCREENSHOT_DEVICES.map { |name, meta| "#{meta[:folder]} (#{name})" }.join(", ")
+      UI.user_error!("Unknown device '#{query}'. Available: #{available}")
+    end
+    match
+  end.uniq
+end
+
+def resolve_screenshot_languages(selector)
+  available = snapfile_languages
+  return available if selector.nil?
+
+  split_selector(selector).flat_map do |query|
+    key = normalize_selector(query)
+    matches = available.select do |language|
+      normalize_selector(language) == key || normalize_selector(language.split("-").first) == key
+    end
+    UI.user_error!("Unknown language '#{query}'. Available: #{available.join(', ')}") if matches.empty?
+    # `zh` is deliberately ambiguous: the two scripts are separate localizations that iOS never
+    # falls back between, so make the caller say which one rather than picking for them.
+    if matches.length > 1
+      UI.user_error!("Language '#{query}' is ambiguous - it matches #{matches.join(' and ')}. Pass the full code.")
+    end
+    matches
+  end.uniq
+end
+
+def organize_screenshots!(dir, expect_watch: true)
   unless File.directory?(dir)
     UI.user_error!("No screenshots at #{dir} - did capture_screenshots run?")
   end
@@ -402,7 +554,7 @@ def organize_screenshots!(dir)
   # on it would 404. Drop it rather than ship a broken artifact.
   FileUtils.rm_f(File.join(dir, "screenshots.html"))
 
-  if cropped.zero?
+  if cropped.zero? && expect_watch
     UI.important("No watch frames found - is #{WATCH_SOURCE_DEVICE} still in SCREENSHOT_DEVICES?")
   end
   UI.success("🗂  #{moved} device frames + #{cropped} watch frames across #{languages.length} languages in #{dir}")

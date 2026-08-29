@@ -92,6 +92,9 @@ languages([
 # in the UITests test plan (the AllTests plan stays the default ⌘U fast suite).
 scheme("Pixfin")
 testplan("UITests")
+# The whole suite by default. The `screenshots` lane overrides this (and the devices/languages above)
+# when given `test:` / `device:` / `lang:`, since a value passed to the action outranks a config
+# file in fastlane's precedence order - so a narrowed run needs no edit here.
 only_testing(["PixfinUITests/ScreenshotUITests"])
 
 output_directory("./fastlane/screenshots")
