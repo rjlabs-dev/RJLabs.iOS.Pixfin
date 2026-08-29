@@ -9,9 +9,10 @@ import SwiftUI
 
 /// Every creature the user has raised of one species.
 ///
-/// Reached only when a species cell has **two or more** records - a single
-/// creature skips straight to its entry, because a list of one exists only to
-/// be tapped through.
+/// Reached when a species cell has **two or more** records, or exactly one that
+/// has aged out past the free cap - this screen draws that creature's lock veil,
+/// and is the only place it is drawn. A single *unlocked* creature skips straight
+/// to its entry, because a list of one exists only to be tapped through.
 ///
 /// The design problem this screen solves: every creature here is the same
 /// species, so the sprite, the scientific name and the growth ladder are

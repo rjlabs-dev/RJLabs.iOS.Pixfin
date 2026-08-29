@@ -28,8 +28,11 @@ import TankBackground
 /// The free-tier 3-creature cap is **not** enforced on this grid. It is a cap on
 /// archived creatures, and a species cell that un-collected itself once the cap
 /// bit would take back something the user had already earned. Instead the cap
-/// surfaces as a header banner here and as a lock veil on the extra rows inside
-/// a species roster, so `lockedRecordIDs` is computed here and handed down.
+/// surfaces as a header banner here and as a lock veil on the aged-out rows
+/// inside a species roster, so `lockedRecordIDs` is computed here and handed
+/// down. **A cell tap therefore never opens the paywall for the cap** - only a
+/// locked biome does that. A capped creature is routed to the roster that draws
+/// its veil, so the cap stays enforced and, more to the point, stays visible.
 @Reducer
 public struct GalleryListFeature {
 
@@ -77,33 +80,73 @@ public struct GalleryListFeature {
 
         static let freeCapLimit: Int = 3
 
+        /// The species ids whose **cell** the user can open: every catalog
+        /// species in an unlocked biome. Keyed by id rather than by a record's
+        /// own archived theme so it answers exactly the question `route(for:)`
+        /// asks - a species that changed biome after a record was archived is
+        /// reachable through the cell the catalog draws today, not the one it
+        /// was raised in. `nil` before the catalog loads, which means "no theme
+        /// information yet" rather than "nothing is reachable".
+        private var reachableSpeciesIDs: Set<String>? {
+            guard !catalog.isEmpty else { return nil }
+            return Set(catalog.filter { isUnlocked($0.theme) }.map(\.id))
+        }
+
         /// The records a free user has aged out of. Handed to a species roster
         /// so it can veil those rows; empty for a premium user.
         ///
         /// Replaces the old positional `isLocked(atIndex:)`, which only worked
         /// while the grid itself was in `completedAt` order. It no longer is.
+        ///
+        /// **The kept slots go to creatures the user can actually open.** The cap
+        /// and the biome gate are two independent withholdings, and taking the
+        /// newest three of the *whole* roster let them stack: a creature already
+        /// locked behind its biome would also spend a kept slot, so a free user
+        /// whose three newest creatures are premium-biome ones was left with the
+        /// banner promising three kept and every reachable row veiled - nothing
+        /// readable at all. That is not a contrived shape; it is what the dev
+        /// roster has, and what any lapsed subscriber has the day their premium
+        /// creatures stop being the ones they can open. Filtering first means the
+        /// cap can only ever withhold on its own account.
         var lockedRecordIDs: Set<UUID> {
             guard !entitlement.isPremium else { return [] }
-            return Set(sortedRecords.dropFirst(Self.freeCapLimit).map(\.id))
+            let reachable = reachableSpeciesIDs
+            let kept = sortedRecords
+                .filter { reachable?.contains($0.species.id) ?? true }
+                .prefix(Self.freeCapLimit)
+                .map(\.id)
+            return Set(sortedRecords.map(\.id)).subtracting(kept)
         }
 
         /// Non-nil only while the cap is biting: what the header banner states.
+        ///
+        /// `kept` is counted rather than assumed to be `freeCapLimit`, because a
+        /// roster holding fewer than three reachable creatures really does keep
+        /// fewer than three - and a banner that overstates what it kept is the
+        /// same defect as the stacked gates above, one screen further out.
         var capStatus: GalleryCapStatus? {
             guard freeCapApplies else { return nil }
-            return GalleryCapStatus(kept: Self.freeCapLimit, total: sortedRecords.count)
+            let all = sortedRecords.count
+            return GalleryCapStatus(kept: all - lockedRecordIDs.count, total: all)
         }
 
-        /// The creatures the roster share card draws: newest first, and for a
-        /// free user only the three the gallery actually keeps. Sharing a
-        /// creature the app has locked would put content in a post that the
-        /// user can't reach in the app.
+        /// The creatures the roster share card draws: newest first, and only the
+        /// ones the gallery actually keeps. Sharing a creature the app has locked
+        /// would put content in a post that the user can't reach in the app.
+        ///
+        /// Reads `lockedRecordIDs` rather than re-deriving "the newest three",
+        /// which is what makes it agree with the grid by construction: once the
+        /// cap's kept slots stopped being the plain newest three, a card built on
+        /// `prefix(3)` would have posted exactly the premium-biome creatures the
+        /// user could no longer open. The premium branch is gone with it - a
+        /// subscriber has nothing locked, so the filter is already a no-op there.
         var shareableRoster: [RosterShareCreature] {
-            let visible = entitlement.isPremium
-                ? sortedRecords
-                : Array(sortedRecords.prefix(Self.freeCapLimit))
-            return visible.map {
-                RosterShareCreature(id: $0.id, name: $0.creatureName, species: $0.species)
-            }
+            // Hoisted: `lockedRecordIDs` is computed, so reading it inside the
+            // closure would rebuild the whole set once per record.
+            let locked = lockedRecordIDs
+            return sortedRecords
+                .filter { !locked.contains($0.id) }
+                .map { RosterShareCreature(id: $0.id, name: $0.creatureName, species: $0.species) }
         }
 
         /// Whether a biome's cells are reachable. Premium biomes open the
@@ -120,7 +163,6 @@ public struct GalleryListFeature {
         /// one and not the other.
         enum SpeciesRoute: Equatable {
             case lockedBiome
-            case cappedCreature
             case preview
             case entry(GalleryRecord)
             case roster
@@ -133,13 +175,16 @@ public struct GalleryListFeature {
             case 0:
                 return .preview
             case 1:
-                // A species raised once has no roster to show the cap veil on,
-                // so the gate has to happen here or a capped creature would be
-                // readable by tapping its cell - which is the whole thing the
-                // cap withholds. Two or more fall through to the roster, which
-                // veils the aged-out rows individually.
+                // A roster of one exists only to be tapped through - unless that
+                // one creature has aged out past the cap, because the roster is
+                // where its lock veil is drawn and so is where the tap has to
+                // land. Both alternatives are wrong: opening the entry would read
+                // a creature the cap withholds, and opening the paywall would make
+                // a bright, un-badged cell in the free biome behave as locked -
+                // indistinguishable from the cells beside it that open a screen,
+                // and taking back a species the user had already collected.
                 let record = records[0]
-                return lockedRecordIDs.contains(record.id) ? .cappedCreature : .entry(record)
+                return lockedRecordIDs.contains(record.id) ? .roster : .entry(record)
             default:
                 return .roster
             }
@@ -219,8 +264,6 @@ public struct GalleryListFeature {
                 switch state.route(for: species) {
                 case .lockedBiome:
                     return .send(.delegate(.requestPaywall(.galleryLockedBiome)))
-                case .cappedCreature:
-                    return .send(.delegate(.requestPaywall(.galleryFreeCap)))
                 case .preview:
                     return .send(.delegate(.openSpeciesPreview(species)))
                 case let .entry(record):
@@ -271,8 +314,11 @@ public struct GalleryListFeature {
                 ]
 
             case let .speciesTapped(species):
-                switch state.route(for: species) {
-                case .lockedBiome:
+                // A locked-biome tap reports itself as one: folding it into
+                // `gallery_species_tapped` would make the browse funnel count
+                // taps that never reached a species. Every other route does
+                // reach one, including a capped creature's roster.
+                if case .lockedBiome = state.route(for: species) {
                     return [.track(.init(
                         id: .galleryLockedBiomeTapped,
                         properties: [
@@ -280,12 +326,6 @@ public struct GalleryListFeature {
                             .speciesId: .string(species.id),
                         ]
                     ))]
-                case .cappedCreature:
-                    // The free cap, reported as the free cap - the same event a
-                    // capped row inside a roster fires.
-                    return [.track(.init(id: .galleryFreeCapOverlayTapped))]
-                case .preview, .entry, .roster:
-                    break
                 }
                 let raised = state.collection.entry(forSpeciesID: species.id)?.raisedCount ?? 0
                 return [.track(.init(

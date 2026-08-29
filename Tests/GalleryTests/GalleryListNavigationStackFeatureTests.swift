@@ -91,6 +91,38 @@ struct GalleryListNavigationStackFeatureTests {
         }
     }
 
+    @Test("gallery .openSpeciesRoster → a lone capped creature is pushed veiled, not left readable")
+    func openSpeciesRosterForASingleCappedRecordCarriesTheVeil() async {
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.gallery.catalog = BundledSpeciesRepository().allSpecies()
+        // The bug-report shape: one goldfish, older than three creatures of
+        // another species, so its own cell holds exactly one aged-out record.
+        // Routing that cell here instead of at the paywall is only correct if
+        // the roster it lands on actually draws the lock - otherwise the fix
+        // would have handed the user a creature the cap withholds.
+        //
+        // The three newer creatures have to be Freshwater ones. Premium-biome
+        // creatures no longer spend kept slots, so filling those slots with them
+        // would leave the goldfish kept rather than capped.
+        let goldfishRecord = Self.record(species: Self.goldfish, index: 0)
+        let betta = BundledSpeciesRepository().species(id: "betta")!
+        initial.gallery.records = [goldfishRecord]
+            + (1...3).map { Self.record(species: betta, index: $0) }
+        initial.gallery.$entitlement.withLock { $0 = .notSubscribed }
+
+        let store = Self.makeStore(initial)
+        let lockedIDs = store.state.gallery.lockedRecordIDs
+        #expect(lockedIDs == [goldfishRecord.id])
+
+        await store.send(.gallery(.delegate(.openSpeciesRoster(Self.goldfish)))) {
+            $0.path.append(.speciesRoster(SpeciesRosterFeature.State(
+                species: Self.goldfish,
+                records: [goldfishRecord],
+                lockedRecordIDs: lockedIDs
+            )))
+        }
+    }
+
     @Test("gallery .openSpeciesPreview → pushes the species detail")
     func openSpeciesPreviewPushesDetail() async {
         let store = Self.makeStore()
