@@ -545,6 +545,39 @@ platform :ios do
 
     UI.success("📝 #{version} metadata uploaded for #{languages.length} locale(s)")
   end
+
+  desc "Capture, compose and upload the whole App Store listing (screenshots, then store_screenshots, then metadata)"
+  lane :listing do |options|
+    # The three lanes this chains are each the slow part of a different loop and are
+    # each useful alone. This exists for the one case where you want all of it: a
+    # fresh capture, freshly composed, uploaded. Budget well over half an hour, nearly
+    # all of it in `screenshots` (18 xcodebuild passes for the full matrix).
+    #
+    #   fastlane listing                  # every locale, end to end
+    #   fastlane listing lang:en-US       # one locale, end to end
+    #   fastlane listing force:true       # skip deliver's HTML preview at the end
+    #
+    # ONLY `lang:` IS FORWARDED, and that is deliberate. `device:`, `test:` and
+    # `frame:` narrow the capture and the compose but cannot narrow the upload, and
+    # `metadata` requires all three decks present for every locale it touches. A
+    # narrowed run would therefore either hard-error while staging or, worse, upload a
+    # freshly captured iPhone deck beside a stale iPad one that nothing in this chain
+    # regenerated. Narrow with the individual lanes when that is what you want.
+    forwarded = options[:lang] ? { lang: options[:lang] } : {}
+
+    UI.message("[1/3] Capturing raw screenshots")
+    screenshots(forwarded)
+
+    UI.message("[2/3] Composing App Store frames")
+    store_screenshots(forwarded)
+
+    UI.message("[3/3] Uploading metadata and screenshots")
+    upload = forwarded.dup
+    %i[force sync].each { |key| upload[key] = options[key] unless options[key].nil? }
+    metadata(upload)
+
+    UI.success("🎬 App Store listing refreshed end to end")
+  end
 end
 
 # Re-file a finished `capture_screenshots` run into per-device decks, and cut the

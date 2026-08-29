@@ -55,6 +55,14 @@ Compose App Store-ready screenshots from the raw captures (all locales, or a sli
 
 Upload App Store metadata + screenshots for the MARKETING_VERSION in Shared.xcconfig
 
+### ios listing
+
+```sh
+[bundle exec] fastlane ios listing
+```
+
+Capture, compose and upload the whole App Store listing (screenshots, then store_screenshots, then metadata)
+
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.
