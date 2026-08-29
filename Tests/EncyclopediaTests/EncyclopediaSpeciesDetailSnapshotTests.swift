@@ -62,10 +62,12 @@ struct EncyclopediaSpeciesDetailSnapshotTests {
     /// costs nothing: the hero is the first thing on the screen.
     ///
     /// One species and one appearance, because what is under test is the photo's
-    /// geometry and no translation or colour scheme moves it. `displayScale` is
-    /// pinned to the device the axis models, because the cap is counted in
-    /// device pixels: the iPad column shows the capped 724 pt photo, and the
-    /// iPhone one still bleeds edge to edge because 375 pt is under the cap.
+    /// geometry and no translation or colour scheme moves it. The two devices
+    /// are the two shapes the photo has: the iPad config carries a regular size
+    /// class, so it renders the rounded plate capped at 724 pt, and the iPhone
+    /// one is compact and still bleeds edge to edge with square corners.
+    /// `displayScale` is pinned to the device the axis models because the cap is
+    /// counted in device pixels, and the configs deliberately leave it unset.
     @Test
     func heroPhotographSnapshot() {
         for device in DeviceConfig.allCases {

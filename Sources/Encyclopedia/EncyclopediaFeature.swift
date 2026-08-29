@@ -750,6 +750,7 @@ struct SpeciesDetailContent: View {
     let species: Species
 
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
         VStack(spacing: 24) {
@@ -760,41 +761,45 @@ struct SpeciesDetailContent: View {
         .padding(.vertical, 24)
     }
 
+    /// The photograph, in one of two shapes.
+    ///
+    /// **A compact width bleeds**, which is the phone idiom this screen was
+    /// built around: the photo runs edge to edge and keeps square corners,
+    /// because a rounded corner cut off by the screen edge reads as a mistake.
+    /// Nothing is enlarged there - the widest compact canvas is around 678 pt,
+    /// and even at scale 2 that is 1356 px against a 1448 px photograph.
+    ///
+    /// **A regular width does not bleed, because it cannot do so honestly.** A
+    /// 13-inch iPad in landscape asks for 2752 px and enlarged the photograph
+    /// 1.90x, and a 4:3 photo at that width fills the whole viewport, leaving
+    /// the species' name below the fold on the screen whose job is to name it.
+    /// So it drops the negative inset, sits inside the text column, is capped at
+    /// its own resolution on top of that, and takes the same corner radius as
+    /// the placeholder tile below - once it is a plate rather than a bleed,
+    /// square corners read as unstyled.
+    ///
+    /// Insetting to the *column* and not only to the cap is what keeps the two
+    /// states clean. Capping alone lands the photo 724 pt inside a 744 pt iPad
+    /// mini, leaving a 10 pt sliver of background either side that reads as a
+    /// misalignment; sharing the column's edges reads as a decision. The cap
+    /// still does the work wherever the column is the wider of the two, which
+    /// is every iPad canvas past about 764 pt.
     @ViewBuilder
     private var heroArt: some View {
         if let photo = species.encyclopediaPhotoImage() {
-            Image(uiImage: photo)
-                .resizable()
-                .scaledToFit()
-                // The photo bleeds, so its width is the *screen's*, and every
-                // one of these is 1448 px. On a 13-inch iPad in landscape that
-                // asked for 2752 px and got a 1.90x enlargement of a
-                // photograph, which shows softness far more readily than the
-                // flat-shaded sprites do. It also meant a 4:3 photo occupying
-                // 1376 x 1032 pt, i.e. the entire viewport, so the species'
-                // name was below the fold on the screen whose job is to name it.
-                //
-                // Capping at the photo's own resolution settles both: it is
-                // drawn 1:1 and centred, and the height comes down with it. The
-                // cap is above every compact width, so on iPhone the photo still
-                // bleeds edge to edge exactly as before - what it ends is the
-                // bleed on canvases too wide for the asset to fill honestly.
-                .frame(
-                    maxWidth: CreatureArtSizing.naturalWidth(
-                        of: photo,
-                        displayScale: displayScale
-                    ) ?? .infinity
-                )
-                // Keeps what this view *reports* equal to the width it was
-                // offered, rather than shrinking to the capped photo. The
-                // centring does not depend on it - the padding below is
-                // symmetric, so the photo sits mid-canvas whatever the cap
-                // resolves to - and today the prose beneath already sets the
-                // column width. It is here so that stops being load-bearing.
-                .frame(maxWidth: .infinity)
-                // Negative inset cancels SpeciesDetailContent's .padding(.horizontal, 20)
-                // so the photo bleeds to both screen edges.
-                .padding(.horizontal, -20)
+            if horizontalSizeClass == .regular {
+                photoAtOwnResolution(photo)
+                    // Clipped before the centring frame, so the corners are the
+                    // photo's own and not the column's.
+                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .frame(maxWidth: .infinity)
+            } else {
+                photoAtOwnResolution(photo)
+                    .frame(maxWidth: .infinity)
+                    // Negative inset cancels SpeciesDetailContent's .padding(.horizontal, 20)
+                    // so the photo bleeds to both screen edges.
+                    .padding(.horizontal, -20)
+            }
         } else {
             Image(systemName: species.symbolPlaceholder)
                 .font(.system(size: 96, weight: .light))
@@ -806,6 +811,25 @@ struct SpeciesDetailContent: View {
                         .fill(.tertiary)
                 }
         }
+    }
+
+    /// The photograph, never drawn wider than it has pixels for.
+    ///
+    /// The cap sits after `scaledToFit` so it narrows the proposal the aspect
+    /// fit resolves against, and it is a `maxWidth` rather than a `width` so a
+    /// canvas narrower than the photograph is left alone. Coalesced to
+    /// `.infinity` rather than passed through as nil, because a frame with every
+    /// size characteristic absent is documented to trap.
+    private func photoAtOwnResolution(_ photo: UIImage) -> some View {
+        Image(uiImage: photo)
+            .resizable()
+            .scaledToFit()
+            .frame(
+                maxWidth: CreatureArtSizing.naturalWidth(
+                    of: photo,
+                    displayScale: displayScale
+                ) ?? .infinity
+            )
     }
 
     private var hero: some View {

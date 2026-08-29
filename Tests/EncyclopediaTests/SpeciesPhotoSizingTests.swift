@@ -8,9 +8,11 @@ import UIKit
 
 @testable import Encyclopedia
 
-/// The species detail's photograph is drawn full-bleed, so its width is the
-/// screen's, and the cap that keeps it inside its own resolution is the only
-/// thing standing between it and a near-2x enlargement on a large iPad.
+/// The species detail's photograph is drawn full-bleed at a compact width, so
+/// there its width is the screen's. The two facts below are what decide that:
+/// the photographs are small enough that bleeding a large iPad would enlarge
+/// them, which is why a regular width insets instead, and large enough that no
+/// phone ever reaches the cap, which is why the bleed survives there untouched.
 ///
 /// These assert facts about the shipped photographs rather than re-deriving the
 /// clamp arithmetic, which `CreatureHeroArtTests` already owns. What can change
@@ -19,12 +21,12 @@ import UIKit
 @MainActor
 struct SpeciesPhotoSizingTests {
 
-    /// The full-bleed photo spans the whole canvas, so unlike the hero cards
-    /// there is no column padding or inset to subtract.
+    /// A bleeding photo spans the whole canvas, so unlike the hero cards there
+    /// is no column padding or inset to subtract.
     private static let widestCanvas: CGFloat = 1376   // 13-inch iPad, landscape
 
-    /// The widest a phone ever proposes in portrait, where the photo still
-    /// bleeds edge to edge.
+    /// The widest a phone ever proposes in portrait, and so the widest canvas
+    /// the photo is ever asked to bleed across.
     private static let widestPhoneCanvas: CGFloat = 440
 
     @Test("every species ships a photograph, and every one is single-scale")
@@ -49,7 +51,7 @@ struct SpeciesPhotoSizingTests {
         #expect(multiScale.isEmpty, "no longer single-scale: \(multiScale.joined(separator: ", "))")
     }
 
-    @Test("the photographs are still too small to fill a large iPad, so the cap is doing something")
+    @Test("the photographs are still too small to bleed a large iPad honestly")
     func photosStillNeedTheCap() {
         var stretched: [(String, CGFloat)] = []
 
@@ -61,16 +63,18 @@ struct SpeciesPhotoSizingTests {
             if ratio > 1.001 { stretched.append((species.id, ratio)) }
         }
 
-        // If this goes empty the photographs have been re-exported wide enough
-        // to bleed honestly on a 13-inch iPad, at which point the cap never
-        // binds and the full-bleed layout returns on its own. Worth knowing.
+        // This is the whole reason a regular width insets rather than bleeds.
+        // If it ever goes empty the photographs have been re-exported wide
+        // enough to bleed a 13-inch iPad without being enlarged, at which point
+        // the inset is no longer buying anything and the bleed could return
+        // everywhere. Worth knowing rather than discovering.
         #expect(
             !stretched.isEmpty,
             "no photograph would be enlarged any more - the art has outgrown the cap"
         )
     }
 
-    @Test("the cap leaves the phone bleed alone")
+    @Test("no phone is wide enough to reach the cap, so the bleed survives there")
     func capDoesNotBindOnAPhone() {
         var capped: [String] = []
         var checked = 0
