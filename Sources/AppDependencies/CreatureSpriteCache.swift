@@ -155,26 +155,38 @@ public enum CreatureSpriteTransfer {
 
     /// Long-edge cap, in pixels, for a sprite crossing the watch link.
     ///
-    /// The glance draws the creature in a 54 pt frame, so even the largest
-    /// Apple Watch needs about 162 px; 200 leaves headroom for a future layout
-    /// without being in the same order of magnitude as the source art, which
-    /// runs 1024–2132 px on the long edge and 0.3–2 MB per file.
+    /// `TankGlancePage` constrains the creature's **height** to 54 pt and leaves
+    /// its width free, so a wide sprite becomes width-bound and is drawn across
+    /// the full ~205 pt glance instead. 29 of the 153 stage sprites exceed the
+    /// 3.61:1 aspect where that happens, and an Apple Watch Ultra is scale 2, so
+    /// the real requirement is ~410 px rather than the ~110 px a height-bound
+    /// creature needs. 400 covers every shipped sprite with the width-bound case
+    /// included.
     ///
-    /// Size is the whole point rather than a micro-optimisation. `transferFile`
-    /// is opportunistic and gets deprioritised when the watch is on battery or
-    /// out of range, so a megabyte-scale payload can leave the wrist showing
-    /// `symbolPlaceholder` for minutes; at ~30 KB it lands almost immediately.
-    public static let watchMaxDimension: CGFloat = 200
+    /// Still two orders of magnitude under the source art (1024–2132 px, 0.3–2 MB
+    /// per file), which is the point. `transferFile` is opportunistic and gets
+    /// deprioritised when the watch is on battery or out of range, so a
+    /// megabyte-scale payload can leave the wrist on `symbolPlaceholder` for
+    /// minutes; at this size it lands almost immediately.
+    public static let watchMaxDimension: CGFloat = 400
 
     /// Long-edge cap for the copy the phone caches for its own home-screen
     /// widget, which does not ship the art catalog either.
     ///
-    /// Larger than the watch's because the canvas is: the iPad-only
-    /// `systemExtraLarge` family is 752 pt wide, so its creature can render
-    /// several hundred pixels across. This never crosses a radio link - it is a
-    /// local App Group write - so the only cost is disk, and 600 px still lands
-    /// an order of magnitude under the source asset.
-    public static let widgetMaxDimension: CGFloat = 600
+    /// **The binding family is `systemLarge` on the largest iPhone, not the
+    /// iPad's `systemExtraLarge`** - a trap this constant fell into at 600 px.
+    /// Reasoning from the iPad's 752 pt canvas compares the wrong numbers:
+    /// iPad is scale **2** and iPhone is scale **3**, so `systemExtraLarge`
+    /// needs ~692 px while `systemLarge` - the family most people actually
+    /// place - needs ~966 px, because its sprite takes the widget's full width
+    /// (`.frame(maxWidth: .infinity, maxHeight: .infinity)`). At 600 px that
+    /// was a 1.6x upscale on the app's most-placed glance surface.
+    ///
+    /// 1100 covers every family and matches the catalog's own working ceiling,
+    /// so for most sprites the cache write is close to a straight copy. Unlike
+    /// the watch's cap this never crosses a radio link - it is a local App Group
+    /// write - so the only cost is disk.
+    public static let widgetMaxDimension: CGFloat = 1100
 
     /// PNG bytes for `image`, downscaled when it exceeds `maxDimension`.
     ///
