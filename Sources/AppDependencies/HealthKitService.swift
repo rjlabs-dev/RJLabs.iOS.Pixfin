@@ -1,3 +1,22 @@
+// `#if os(iOS)`, not `#if canImport(HealthKit)` - the same trap
+// `ParticleEmitterFactory` records for SpriteKit, and for the same reason.
+// HealthKit *is* available on watchOS, so a capability check compiles this file
+// into the watch app, and App Store validation rejects the upload with
+// ITMS-90683: the two `NSHealth*UsageDescription` strings are demanded on any
+// bundle whose binary *references* the API, whether or not it ever calls it.
+//
+// The watch never does. The phone is the source of truth and the wrist renders
+// a `WatchTankSnapshot` delivered over `WCSession`, so it holds no HealthKit
+// entitlement and can never present the permission sheet. It compiled this in
+// only because it links `AppDependencies` whole. Nothing in `WatchUI` or
+// `WatchComplications` names `healthKitService`, so compiling the file out
+// costs the watch nothing and removes the reference the validator trips on.
+//
+// The alternative - restoring the two usage strings to the watch target - would
+// ship a permission prompt for a sheet that cannot exist, which is what moving
+// them onto the app target set out to remove. Matches the existing
+// `SharingService` / `ParticleEmitterFactory` guards.
+#if os(iOS)
 import Dependencies
 import Foundation
 import HealthKit
@@ -662,3 +681,4 @@ extension DependencyValues {
         #endif
     }
 }
+#endif
