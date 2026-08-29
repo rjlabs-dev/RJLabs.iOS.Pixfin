@@ -94,6 +94,15 @@ marketing/clips/src/**/.DS_Store
 # Rendered marketing card carousel (`fastlane cards`) — regenerable from fixtures
 marketing/cards/
 
+# Composed App Store screenshots (`fastlane store_screenshots`) — 9 locales x 16 frames of large
+# PNGs, regenerable from fastlane/screenshots. Same trailing-`**` trick as marketing/clips above:
+# the renderer, its captions and the iPhone bezel it composites ARE tracked, and git cannot
+# re-include a path whose parent directory is itself excluded.
+marketing/screenshots/**
+!marketing/screenshots/src/
+!marketing/screenshots/src/**
+marketing/screenshots/src/**/.DS_Store
+
 # Journey ambient-audio working files (masters, previews, bake scratch).
 # The shipped asset is the baked .m4a under Sources/AudioServices/Resources/Audio/.
 /audio/

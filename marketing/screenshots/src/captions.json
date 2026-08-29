@@ -1,0 +1,82 @@
+{
+  "_comment": "Marketing caption copy overlaid on each App Store frame by compose.mjs. Keyed frame id -> locale -> { label, headline }. `label` is the small uppercase accent line, `headline` the large one; a \\n in a headline is a hard line break. Locale keys are App Store Connect codes and must match the folder names snapshot writes under fastlane/screenshots/. A locale missing an entry falls back to en-US. This copy is NOT in the app's .xcstrings catalogs - it exists only here.",
+  "frames": {
+    "01_Hero": {
+      "en-US": { "label": "grow a real fish 🐠", "headline": "A fish that grows\nwhen you do" },
+      "de-DE": { "label": "zieh einen echten Fisch groß 🐠", "headline": "Ein Fisch,\nder mit dir wächst" },
+      "es-ES": { "label": "haz crecer un pez de verdad 🐠", "headline": "Un pez que\ncrece contigo" },
+      "fr-FR": { "label": "faites grandir un vrai poisson 🐠", "headline": "Un poisson qui\ngrandit avec vous" },
+      "it":    { "label": "fai crescere un pesce vero 🐠", "headline": "Un pesce che\ncresce insieme a te" },
+      "pt-BR": { "label": "faça crescer um peixe de verdade 🐠", "headline": "Um peixe que\ncresce com você" },
+      "ja":    { "label": "本物の魚を育てよう 🐠", "headline": "あなたと一緒に\n育つ魚" },
+      "zh-Hans": { "label": "养一条真实的鱼 🐠", "headline": "一条随你一起\n成长的鱼" },
+      "zh-Hant": { "label": "養一條真實的魚 🐠", "headline": "一條隨你一起\n成長的魚" }
+    },
+    "02_Meet": {
+      "en-US": { "label": "name your companion 🐟", "headline": "Meet your\nnew companion" },
+      "de-DE": { "label": "gib ihm einen Namen 🐟", "headline": "Lerne deinen\nBegleiter kennen" },
+      "es-ES": { "label": "ponle nombre 🐟", "headline": "Conoce a tu\nnuevo compañero" },
+      "fr-FR": { "label": "donnez-lui un nom 🐟", "headline": "Voici votre nouveau\ncompagnon" },
+      "it":    { "label": "dagli un nome 🐟", "headline": "Incontra il tuo\nnuovo compagno" },
+      "pt-BR": { "label": "dê um nome a ele 🐟", "headline": "Conheça seu\nnovo companheiro" },
+      "ja":    { "label": "名前をつけよう 🐟", "headline": "新しい仲間に\n出会おう" },
+      "zh-Hans": { "label": "给它取个名字 🐟", "headline": "认识你的\n新伙伴" },
+      "zh-Hant": { "label": "為牠取個名字 🐟", "headline": "認識你的\n新夥伴" }
+    },
+    "03_Completed": {
+      "en-US": { "label": "watch it grow up ✨", "headline": "Raise it to\nfull maturity" },
+      "de-DE": { "label": "sieh ihm beim Wachsen zu ✨", "headline": "Zieh ihn groß, bis er\nausgewachsen ist" },
+      "es-ES": { "label": "míralo crecer ✨", "headline": "Críalo hasta\nla madurez" },
+      "fr-FR": { "label": "regardez-le grandir ✨", "headline": "Élevez-le jusqu’à\nla maturité" },
+      "it":    { "label": "guardalo crescere ✨", "headline": "Allevalo fino alla\npiena maturità" },
+      "pt-BR": { "label": "veja seu peixe crescer ✨", "headline": "Crie-o até a\nmaturidade total" },
+      "ja":    { "label": "成長を見守ろう ✨", "headline": "成魚になるまで\n育てよう" },
+      "zh-Hans": { "label": "见证它的成长 ✨", "headline": "把它养到\n完全成熟" },
+      "zh-Hant": { "label": "見證牠的成長 ✨", "headline": "把牠養到\n完全成熟" }
+    },
+    "04_DeepSea": {
+      "en-US": { "label": "unlock the deep sea 🪼", "headline": "Collect every\ncreature" },
+      "de-DE": { "label": "entdecke die Tiefsee 🪼", "headline": "Sammle alle\nTiere" },
+      "es-ES": { "label": "descubre las profundidades 🪼", "headline": "Colecciona todas\nlas criaturas" },
+      "fr-FR": { "label": "explorez les abysses 🪼", "headline": "Collectionnez\nchaque créature" },
+      "it":    { "label": "esplora gli abissi 🪼", "headline": "Colleziona ogni\ncreatura" },
+      "pt-BR": { "label": "explore as profundezas 🪼", "headline": "Colecione cada\ncriatura" },
+      "ja":    { "label": "深海を探検しよう 🪼", "headline": "すべての生き物を\n集めよう" },
+      "zh-Hans": { "label": "探索深海 🪼", "headline": "收集\n每一只伙伴" },
+      "zh-Hant": { "label": "探索深海 🪼", "headline": "收集\n每一隻夥伴" }
+    },
+    "05_Gallery": {
+      "en-US": { "label": "collect them all 🏆", "headline": "Every creature\nyou’ve raised" },
+      "de-DE": { "label": "sammle sie alle 🏆", "headline": "Deine ganze\nSammlung" },
+      "es-ES": { "label": "consíguelos todos 🏆", "headline": "Cada criatura\nque has criado" },
+      "fr-FR": { "label": "collectionnez-les tous 🏆", "headline": "Votre collection\nde créatures" },
+      "it":    { "label": "collezionali tutti 🏆", "headline": "Ogni creatura\nche hai allevato" },
+      "pt-BR": { "label": "colecione todos 🏆", "headline": "Cada criatura\nque você criou" },
+      "ja":    { "label": "すべて集めよう 🏆", "headline": "育てた生き物が\nここに" },
+      "zh-Hans": { "label": "全部收集 🏆", "headline": "你养育过的\n每一只伙伴" },
+      "zh-Hant": { "label": "全部收集 🏆", "headline": "你養育過的\n每一隻夥伴" }
+    },
+    "06_Stats": {
+      "en-US": { "label": "your week at a glance 📊", "headline": "Your habits,\nvisualized" },
+      "de-DE": { "label": "deine Woche auf einen Blick 📊", "headline": "Deine Routinen,\nsichtbar gemacht" },
+      "es-ES": { "label": "tu semana de un vistazo 📊", "headline": "Tus hábitos,\nvisualizados" },
+      "fr-FR": { "label": "votre semaine en un coup d’œil 📊", "headline": "Vos habitudes,\nen images" },
+      "it":    { "label": "la tua settimana a colpo d’occhio 📊", "headline": "Le tue abitudini,\nin grafici" },
+      "pt-BR": { "label": "sua semana num relance 📊", "headline": "Seus hábitos,\nvisualizados" },
+      "ja":    { "label": "今週をひと目で 📊", "headline": "習慣を\n見える化" },
+      "zh-Hans": { "label": "一周概览 📊", "headline": "习惯，\n一目了然" },
+      "zh-Hant": { "label": "一週概覽 📊", "headline": "習慣，\n一目了然" }
+    },
+    "07_WidgetAndWatch": {
+      "en-US": { "label": "widget + watch ⌚️", "headline": "Always\na glance away" },
+      "de-DE": { "label": "Widget + Watch ⌚️", "headline": "Immer\nim Blick" },
+      "es-ES": { "label": "widget + reloj ⌚️", "headline": "Siempre\na un vistazo" },
+      "fr-FR": { "label": "widget + montre ⌚️", "headline": "Toujours\nsous les yeux" },
+      "it":    { "label": "widget + orologio ⌚️", "headline": "Sempre\nsott’occhio" },
+      "pt-BR": { "label": "widget + relógio ⌚️", "headline": "Sempre\nà vista" },
+      "ja":    { "label": "ウィジェット + Watch ⌚️", "headline": "いつでも\nひと目で" },
+      "zh-Hans": { "label": "小组件 + 手表 ⌚️", "headline": "随时\n一眼可见" },
+      "zh-Hant": { "label": "小工具 + 手錶 ⌚️", "headline": "隨時\n一眼可見" }
+    }
+  }
+}

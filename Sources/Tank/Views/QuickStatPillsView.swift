@@ -289,10 +289,16 @@ struct QuickStatPillsView: View {
                     .frame(width: captionWidth)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
-                    // Wrapping handles the multi-word captions; the scale floor
-                    // catches the single long word ("desactivado", "Compartilhar")
-                    // that has no space to break on. Shrinking a caption beats
-                    // trimming it.
+                    // Both kinds of caption use that second line: a phrase wraps
+                    // on its space, and a single long word with nowhere to break is
+                    // hyphenated across it - pt-BR's "Compartilhar" sets as
+                    // "Comparti-lhar" under the Share pill, App Store screenshots
+                    // included. That break is accepted rather than merely tolerated:
+                    // `.lineLimit(1)` would send the word to the scale floor and set
+                    // it on one line at about 0.8 instead, which was tried on device
+                    // and reads worse under a circle than the break does. So the
+                    // floor here is a backstop under both paths, for whatever still
+                    // doesn't fit in two lines. Shrinking a caption beats trimming it.
                     .minimumScaleFactor(0.7)
             }
             // The pill reports the capsule's width, not the caption's: a caption

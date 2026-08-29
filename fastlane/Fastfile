@@ -392,6 +392,64 @@ platform :ios do
     rendered = species_ids.sum { |id| Dir[File.join(out_dir, id, "*.png")].length }
     UI.success("🖼  #{rendered} cards across #{species_ids.length} species in #{out_dir}")
   end
+
+  desc "Compose App Store-ready screenshots from the raw captures (all locales, or a slice via lang:/device:/frame:)"
+  lane :store_screenshots do |options|
+    # Second half of the screenshot pipeline. `screenshots` captures bare device screens;
+    # this frames them.
+    #
+    #   in   fastlane/screenshots/<locale>/{iPhone,iPad,watch}/NN_Name.png   (disposable, wiped every capture)
+    #   out  marketing/screenshots/<locale>/{iPhone,iPad,watch}/NN_Name.png  (the upload set)
+    #
+    # Each phone/tablet frame is redrawn on the themed gradient with its localized marketing
+    # caption above the device, at the exact size App Store Connect wants. Watch frames are
+    # copied through untouched - already at their own store size, and a watch screenshot is
+    # conventionally bare rather than framed.
+    #
+    #   fastlane store_screenshots                                  # every locale, both devices
+    #   fastlane store_screenshots lang:en-US                       # one locale
+    #   fastlane store_screenshots lang:en-US,ja device:iPhone
+    #   fastlane store_screenshots frame:01,05                      # re-do two frames everywhere
+    #   fastlane store_screenshots out:/tmp/deck
+    #
+    # WHY A SEPARATE DIRECTORY. `deliver` defaults its screenshots_path to fastlane/screenshots,
+    # which is exactly where snapshot dumps the raws AND wipes on every run
+    # (clear_previous_screenshots) - so finals written there are destroyed by the next capture.
+    # The raws are inputs, not deliverables; marketing/ is where composed artifacts already live
+    # (see the `cards` lane), so the finals go there and a future upload lane points at them.
+    #
+    # The renderer is Node driving headless Chrome, with no npm install and no venv - the same
+    # engine the screenshots-studio editor previews in, which is what gets colour emoji and CJK
+    # font fallback right in the six non-English locales. Caption copy lives in
+    # marketing/screenshots/src/captions.json and is NOT in the app's .xcstrings catalogs.
+    root = project_root(BUILD_NUMBER_XCCONFIG)
+    script = File.join(root, "marketing", "screenshots", "src", "compose.mjs")
+    src_dir = options[:src] || File.join(root, "fastlane", "screenshots")
+    out_dir = options[:out] || File.join(root, "marketing", "screenshots")
+
+    UI.user_error!("Renderer missing at #{script}") unless File.exist?(script)
+    unless Dir.exist?(src_dir) && Dir[File.join(src_dir, "*", "*", "*.png")].any?
+      UI.user_error!("No captures under #{src_dir} - run `fastlane screenshots` first.")
+    end
+
+    args = ["node", script, "--src", src_dir, "--out", out_dir]
+    { lang: "--locales", device: "--devices", frame: "--frames" }.each do |key, flag|
+      args += [flag, options[key].to_s] if options[key]
+    end
+    args += ["--jobs", options[:jobs].to_s] if options[:jobs]
+    args += ["--chrome", options[:chrome].to_s] if options[:chrome]
+
+    # The renderer verifies every PNG's pixel size against the store size it targeted and exits
+    # non-zero if any frame missed, so a wrong-sized deck fails here rather than at upload.
+    sh(*args)
+
+    # `src` sits alongside the locale folders (it holds the renderer, its captions and the iPhone
+    # bezel), so exclude it from both counts or the summary reports an extra locale and counts
+    # mockup.png as a screenshot.
+    locale_dirs = Dir[File.join(out_dir, "*")].select { |path| File.directory?(path) && File.basename(path) != "src" }
+    written = locale_dirs.sum { |path| Dir[File.join(path, "*", "*.png")].length }
+    UI.success("🖼  #{written} screenshots across #{locale_dirs.length} locale(s) in #{out_dir}")
+  end
 end
 
 # Re-file a finished `capture_screenshots` run into per-device decks, and cut the

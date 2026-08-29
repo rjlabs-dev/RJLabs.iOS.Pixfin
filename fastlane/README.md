@@ -39,6 +39,14 @@ Capture App Store screenshots (all frames × both devices × nine localizations,
 
 Render the marketing card carousel (day 1 → mature → roster, both aspects) into marketing/cards/
 
+### ios store_screenshots
+
+```sh
+[bundle exec] fastlane ios store_screenshots
+```
+
+Compose App Store-ready screenshots from the raw captures (all locales, or a slice via lang:/device:/frame:)
+
 ----
 
 This README.md is auto-generated and will be re-generated every time [_fastlane_](https://fastlane.tools) is run.
