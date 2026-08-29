@@ -1,1 +1,1 @@
-agua,beber,acuario,pecera,peces,dibujos,juego,hábito,recordatorio,pasos,podómetro,widget,relax,salud
+agua,beber,pecera,peces,dibujos,juego,hábito,recordatorio,pasos,podómetro,widget,relax,salud,virtual

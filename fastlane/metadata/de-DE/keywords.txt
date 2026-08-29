@@ -1,1 +1,1 @@
-wasser,aquarium,becken,goldfisch,schrittzähler,schritte,gewohnheit,erinnerung,spiel,widget,sammeln
+wasser,becken,goldfisch,schrittzähler,schritte,gewohnheit,erinnerung,spiel,widget,sammeln,virtuell
