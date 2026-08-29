@@ -1880,7 +1880,330 @@ Every creature image — growth-stage sprites, the hero card, and the (future) r
 - **Satoyama's art is outstanding and the theme ships without it on purpose.** 33 stage sprites + 7 heroes (`CreatureArt`) + 7 encyclopedia photos (`Encyclopedia`) are pending, under the same naming contract. **This is safe because the fallback is real, not theoretical**: `Species.image(_:)` returns `nil` for an imageset that hasn't shipped and every call site falls back to `symbolPlaceholder`. So the `symbolPlaceholder` field — a defensive path no marine species hits — is the *live* rendering path for all 7 Satoyama species until the art lands, which is why their placeholders are chosen per-silhouette (`tortoise.fill` for the turtle, `ladybug.fill` for the firefly, and so on) rather than all defaulting to `fish.fill`. Journey audio is the same shape: a missing `<journeyID>.m4a` resolves to silence, never a crash, so all five Satoyama journeys are playable-and-silent today.
 - **Amazon's art is outstanding on the same terms.** 38 stage sprites + 7 heroes (`CreatureArt`) + 7 encyclopedia photos (`Encyclopedia`) are pending for the seven species that aren't the angelfish, and all four journeys are playable-and-silent. Their placeholders are likewise per-silhouette: `diamond.fill` for the stingray (a rhombus is the disc's actual outline, and a shape stands in for a creature on the same precedent that put `circle.hexagongrid.fill` on the octopus), `bolt.fill` for the electric eel, `lizard.fill` for the frog — the symbol set has no ray, no cetacean and no anuran. The dolphin takes `fish.fill` as a known compromise: a horizontal fluke is the one feature separating it from a fish and no glyph can draw it.
 - **Placeholders are now the dominant state of the roster** — eighteen of thirty-two cells render an SF Symbol, and since the reef's and Deep Sea's two later additions apiece they are no longer confined to the two art-less themes. That is honest in the app and wrong on a marketing surface, which is what `MockGalleryRepository.illustratedSeed` is for. **That filter used to be `theme != .satoyama` and Amazon broke it**, because the angelfish is an Amazon species whose art shipped: the concept was never "which theme" but "which sprites exist". It is now an explicit `unillustratedSpeciesIDs` set, and it cannot ask the resolver — `Species.image(_:)` lives in `SharedUI`, a *sibling* of `AppDependencies` rather than its dependency. A test asserts that set and `CreatureSpriteResolutionTests.shippedSpeciesIDs` partition the catalog, so shipping art without updating both fails loudly instead of leaving a grey glyph on a marketing card.
-- **Generation pipeline:** stage sprites are produced via GPT Image 2 (see project memory `feedback_gpt_image_2_for_stage_sprites.md` — NOT the Flux/LoRA path), background-cleaned, and dropped into `…/Assets.xcassets/<id>/<id>-<token>.imageset/` under the exact contract name. No code change needed when assets land.
+- **Generation pipeline:** stage sprites are produced via GPT Image 2 (see project memory `feedback_gpt_image_2_for_stage_sprites.md` — NOT the Flux/LoRA path), background-cleaned, and dropped into `…/Assets.xcassets/<id>/<id>-<token>.imageset/` under the exact contract name. No code change needed when assets land. **The full working prompt is §5.3.2** — it carries the dimensions, the compression pass and the paths, so drive a new species from that rather than from this paragraph.
+
+### 5.3.2 Creature asset generation prompt
+
+The prompt below generates a complete asset set for one species: every lifecycle sprite, the hero card, and the Encyclopedia photograph. It is the operational companion to §5.3.1, which defines the naming contract this prompt has to satisfy.
+
+**Three numbers in it are measured rather than chosen**, and each has a section of this document behind it. Sprites land between 1024 and 1280 px on the long edge because the largest a stage sprite is ever drawn is roughly 1142 px, on a 13-inch iPad during a tap reaction on a completed tank. Heroes are 512 x 512 because their biggest consumer is the creature-naming preview at 96 pt, which is 288 px on the largest iPhone and 192 px on iPad. And the compression step is `pngquant` before `oxipng`, because a lossless-only pass produces a byte-identical `Assets.car` and therefore saves nothing in the shipped app - measured with `actool`, 113.64 MiB of source became 107.46 MiB while the compiled catalog stayed at exactly 92.53 MiB.
+
+**Keep this section as the source of truth.** A copy on someone's desktop drifts the moment a path or a cap changes, and both have changed once already: the catalog moved out of `SharedUI` into its own package, and the hero size halved.
+
+````markdown
+Generate the complete creature asset set for this project.
+
+CREATURE: [Creature name]
+
+Workspace:
+- /Users/rokas/Projects/RJLabs.iOS.Pixfin
+
+Use the image-generation skill and complete the entire workflow without stopping after one stage. Do not ask me for stage names, filenames, species details, or asset dimensions when they can be discovered from the repository. Only ask if an unavoidable tool limitation blocks completion.
+
+Goal:
+- Generate every missing lifecycle sprite.
+- Generate the simple hero asset.
+- Generate the photorealistic Encyclopedia asset.
+- Correct existing creature assets if they contradict the Encyclopedia or established asset styles.
+- Do not commit unless I request it separately.
+
+1. Discover the creature configuration
+
+Find the creature in the repository and determine:
+
+- Its kebab-case species ID.
+- Its exact scientific species.
+- Its complete ordered list of growth stages.
+- Existing assets and missing assets.
+- Any relevant asset README or repository instructions.
+- The established `Contents.json` structure used by neighboring imagesets.
+
+Use `SpeciesRepository.swift`, the creature models, and existing asset catalogs as the source for IDs and stage names. Never invent additional lifecycle stages merely to reach a particular count.
+
+Expected locations:
+
+- Stage sprites:
+  `Packages/CreatureArt/Sources/CreatureArt/Resources/Assets.xcassets/<creature-id>/<creature-id>-<stage-id>.imageset/`
+
+- Hero:
+  `Packages/CreatureArt/Sources/CreatureArt/Resources/Assets.xcassets/<creature-id>/<creature-id>-hero.imageset/`
+
+- Photorealistic Encyclopedia image:
+  `Sources/Encyclopedia/Resources/Assets.xcassets/<creature-id>-photo.imageset/`
+
+The sprites and hero live in `Packages/CreatureArt`, a local sub-package holding the art catalog and nothing else. It is deliberately separate: an SPM resource bundle is copied into every product that links its target, and while this catalog lived in `SharedUI` it shipped four times per archive and pushed the watch app past App Store Connect's 75 MB limit. Only `Root` and `AppTesting` link it. Do not move art back under `Sources/SharedUI`, and do not add `CreatureArt` as a dependency of `SharedUI`, `Widgets`, `WatchUI` or `WatchComplications`.
+
+The Encyclopedia photo stays in `Sources/Encyclopedia` because only the species-detail screen uses it, which keeps roughly 10 MB of photographs out of every other target.
+
+Preserve unrelated user changes.
+
+2. Read the Encyclopedia before generating sprites
+
+Before generating any lifecycle sprite, read the creature's complete Encyclopedia entry, including:
+
+- Description
+- Anatomy
+- Coloration and markings
+- Habitat
+- Behavior
+- Diet
+- Size
+- Lifecycle or stage descriptions
+- Sex-specific differences
+- Relevant facts
+- Relevant localized variants if they contain additional anatomical wording
+
+Build an internal checklist for each lifecycle stage: anatomy, appendage counts, proportions, eye form, coloration, transparency, markings, and developmental changes.
+
+The Encyclopedia is the source of truth. If a sprite contradicts it, fix the sprite. Do not rewrite the Encyclopedia to accommodate an incorrect generated image unless I explicitly request a content change.
+
+Pay particular attention to singular versus paired anatomy, appendage counts, fin or limb development, eye structure, tail structure, sex-specific coloration, and whether a feature is present at that stage.
+
+3. Generate every lifecycle sprite
+
+Process every configured growth stage in order. Do not stop after the first successful stage.
+
+For each stage:
+
+A. Generate a real-world baseline reference first
+
+Generate a scientifically credible photorealistic or microscopy-style image of the exact species at that exact developmental stage.
+
+The baseline must:
+
+- Creature should be facing right.
+- Show the entire animal clearly.
+- Present the angle that best explains its anatomy.
+- Use correct proportions, appendage counts, eye structure, markings, coloration, and transparency for that stage.
+- Avoid invented anatomy and generic substitutes from related species.
+- Be useful as an anatomical reference, not as a dramatic promotional image.
+- Have no text or labels.
+
+Inspect the baseline before proceeding. Keep these baseline images as temporary generation references; do not add them to the shipping asset catalogs.
+
+B. Generate the cartoon sprite from the baseline
+
+Use the stage's real-world baseline as the main subject and anatomy reference. Existing approved sprites may be used only as style and progression references.
+
+Sprite style:
+
+A biologically accurate depiction of the exact species and stage, rendered as a smooth vector-gradient cartoon illustration on a fully transparent background.
+
+The anatomy must remain accurate: correct proportions, species coloration, real markings, appendage counts, fins, limbs, eyes, body plates, tail structures, and stage-specific development. Only the rendering is cartoon. Do not turn the creature into a mascot and do not simplify, exaggerate, or invent anatomy.
+
+Draw the eye as the real species has it: correct relative size, shape, iris color, pupil form, and stage-specific development. Do not add eyelids, eyebrows, lashes, expressions, or enlarged cute eyes. A single restrained white wet-looking specular dot is allowed.
+
+Use no outline or contour stroke. Define the form through the silhouette, internal color shapes, and smooth shading.
+
+Shade through hue rotation rather than neutral darkening:
+
+- Shadows move toward the deeper, more saturated end of the creature's own color.
+- Highlights move toward a pale, warm, desaturated tint.
+- Avoid muddy gray or brown shading.
+- Genuine dark markings are allowed only when the real species has them.
+- Follow the animal's real countershading and natural surface structure.
+
+Render scales, ridges, plates, suckers, rays, or skin patterns as restrained low-contrast tonal details that follow the body's curvature. Their density and scale must remain biologically credible. Translucent fins or appendages may use fine internal rays and pale trailing edges.
+
+Use one soft light source from above and slightly in front.
+
+Show the creature alive in a natural pose:
+
+- Fish should normally use a full side profile facing right.
+- Other animals should use the angle that best presents their defining anatomy.
+- Use a subtle natural body flex.
+- Keep fins or relevant appendages spread enough to be readable.
+- The subject should nearly fill its trimmed canvas.
+
+Do not draw:
+
+- An outline, ink line, or contour stroke
+- A cast shadow or drop shadow
+- Water, scenery, bubbles, plants, rocks, or props
+- Photorealistic textures
+- A 3D-rendered appearance
+- Mascot expressions
+- Enlarged eyes
+- Invented markings
+- Incorrect or duplicated appendages
+- Text, logos, borders, or watermarks
+
+C. Prepare the sprite for the asset catalog
+
+Each final lifecycle sprite must be:
+
+- PNG
+- Real transparency, straight (non-premultiplied) alpha
+- Cropped to exactly 3 pixels of transparent padding around the nontransparent alpha bounding box
+- After cropping, between 1024 and 1280 pixels on the long edge. Downscale anything larger; do not generate above 1280 and do not go below 1024.
+- Compressed with the two-step pass in section C2 below
+- Free from chroma-key halos or colored edge fringes
+- Correctly named:
+  `<creature-id>-<stage-id>.png`
+
+On the size range: the largest a stage sprite is ever drawn was measured across every surface in the app. The binding cases are the SpriteKit tank scene on a 13-inch iPad, which holds the creature at 880 px at rest and peaks near 1142 px during a tap reaction on a completed tank, the portrait share card at 978 px, and the `systemLarge` widget on the largest iPhone at 966 px. Nothing exceeds roughly 1142 px, so 1280 leaves a comfortable margin and anything beyond it is pure waste. The existing catalog still contains files up to 2132 px from before this was measured; do not treat those as the target.
+
+If you downscale, scale between a premultiply and an unpremultiply step. Scaling straight alpha bleeds the color stored under transparent pixels into the edges and haloes them:
+
+```
+ffmpeg -i in.png -vf "premultiply=inplace=1,scale=W:H:flags=lanczos,unpremultiply=inplace=1" -pix_fmt rgba out.png
+```
+
+C2. Compress the sprite the way the shipped catalog is compressed
+
+Run both steps, in this order, on every sprite and hero:
+
+```
+pngquant --quality 85-100 --skip-if-larger --force --ext .png <file>
+oxipng -o max --strip safe <file>
+```
+
+Both are Homebrew formulae (`brew install pngquant oxipng`).
+
+`pngquant` is the step that matters. Xcode's asset compiler decodes and re-encodes every image, so a lossless-only pass produces a byte-identical `Assets.car` and saves nothing in the shipped app. This was measured with `actool`: lossless optimization took the source from 113.64 MiB to 107.46 MiB and left the compiled catalog at exactly 92.53 MiB. Color reduction does survive the re-encode, and quantizing the catalog took it to 49.66 MiB.
+
+`--skip-if-larger` is doing real work, not decoration. It declines any file it cannot palettize at the quality floor, which is what protects gradient-heavy sprites from banding. 22 of the 185 shipped files came out of that pass still RGBA. If a new sprite is declined, that is correct; leave it RGBA and do not lower the quality floor to force it.
+
+`oxipng` after `pngquant` does not change the shipped catalog size, but it does shrink the file committed to git, which is worth having given the catalog is binary and every version is kept forever.
+
+Create or update its imageset and `Contents.json` by following the project's neighboring sprite imagesets.
+
+Inspect every finished PNG visually against both its real-world baseline and the Encyclopedia checklist before moving to the next stage.
+
+4. Check the complete lifecycle progression
+
+After all sprites exist, review them together in stage order.
+
+Verify that:
+
+- Development progresses continuously and plausibly.
+- Features appear only when biologically appropriate.
+- Appendage counts do not change accidentally.
+- Markings and adult coloration emerge at the correct stages.
+- Larval transparency is preserved where appropriate.
+- Juveniles are not merely scaled-down adults.
+- Adjacent stages remain visually distinct.
+- No sprite contradicts the Encyclopedia.
+- The rendering style remains consistent across the complete set.
+
+If anything contradicts the Encyclopedia or breaks the progression, regenerate or edit the sprite rather than changing the Encyclopedia.
+
+5. Generate the hero asset
+
+Inspect:
+
+`Packages/CreatureArt/Sources/CreatureArt/Resources/Assets.xcassets/goldfish/goldfish-hero.imageset/goldfish-hero.png`
+
+Use `goldfish-hero` as the controlling reference for hero detail density and construction. The creature's completed adult sprite may be used as the subject reference.
+
+The hero must be dramatically simpler than the lifecycle sprites:
+
+- Broad, smooth geometric shapes
+- Strong silhouette at thumbnail size
+- Very small, clean color palette
+- Mostly flat fills with only extremely gentle gradients
+- No outline
+- No shell, scale, hair, plate, or limb micro-texture
+- No fine spines, setae, veins, reflections, or tiny markings
+- Only a few large defining markings
+- Simplified secondary appendages
+- No mascot expression, smile, eyebrows, or invented facial features
+
+Retain only the creature's unmistakable major anatomy and identifying colors. Simplify the rendering, not the species identity. It should look as though it belongs directly beside `goldfish-hero`.
+
+Final hero requirements:
+
+- Transparent PNG
+- 512x512
+- Comfortable proportional padding comparable to `goldfish-hero`
+- Centered, compact silhouette
+- No background or shadow
+- Compressed with the same two-step pass as section C2
+- Correctly named:
+  `<creature-id>-hero.png`
+
+On 512: heroes were 1024x1024 until every consumer was measured. The largest is the creature-naming preview in the new-tank flow, a 120 pt frame with 12 pt padding, so 96 pt drawn, which is 288 px on the largest iPhone and only 192 px on iPad because iPad is scale 2. The paywall roster tiles, the species-picker card and the Encyclopedia list cell are all smaller. 1024 was 12.6x over-resolved by area with no surface using the headroom; 512 keeps a 1.8x margin. Generate at 1024 if the tool works better there, then downscale to 512 with the premultiplied scale above.
+
+Create the matching imageset and project-standard `Contents.json`.
+
+6. Generate the photorealistic Encyclopedia asset
+
+Generate one real-world adult photograph of the exact species in the habitat described by the Encyclopedia.
+
+The image must be:
+
+- Genuinely photorealistic wildlife photography
+- Scientifically credible
+- One clearly identifiable adult animal
+- Correct anatomy, proportions, eye structure, appendages, coloration, and markings
+- Shown in an appropriate real-world environment
+- Prominent enough to work as an edge-to-edge Encyclopedia header
+- Fully visible without cutting off defining anatomy
+- Naturally lit, with realistic optical depth and environmental texture
+- Free from text, logos, borders, and watermarks
+- Not an illustration, painting, plastic model, or 3D render
+- Not a generic related species
+- Not staged in an aquarium unless that is the biologically appropriate context for the species
+
+Final photo requirements:
+
+- JPEG, never PNG
+- RGB with no alpha channel
+- 4:3 landscape
+- 1448x1086 pixels
+- Progressive JPEG
+- High visual quality, approximately quality 88
+- Reasonably optimized file size
+- Correctly named:
+  `<creature-id>-photo.jpg`
+
+Save it in:
+
+`Sources/Encyclopedia/Resources/Assets.xcassets/<creature-id>-photo.imageset/`
+
+Create the project-standard `Contents.json`.
+
+7. Final validation
+
+Before finishing:
+
+- Visually inspect every generated asset.
+- Confirm every configured growth stage has a sprite.
+- Confirm the hero and Encyclopedia photo exist.
+- Validate all `Contents.json` files.
+- Confirm every sprite and hero has working transparency and transparent corners.
+- Confirm sprites have exactly 3 pixels of alpha padding.
+- Confirm the hero has suitable proportional padding.
+- Confirm every sprite's long edge is between 1024 and 1280, and that the hero is exactly 512x512.
+- Confirm each PNG is either color type 3 (palette, the normal result) or color type 6 (RGBA, meaning `pngquant` correctly declined it). Read this from the IHDR rather than trusting the tool's output.
+- Confirm the Encyclopedia image is a progressive RGB JPEG at 1448x1086.
+- Check for chroma-key halos, clipped anatomy, duplicate appendages, malformed eyes, and contradictory markings.
+- Run `git diff --check`.
+- Compile both affected asset catalogs with `xcrun actool` for iPhone and iPad, and report the resulting `Assets.car` size:
+
+```
+xcrun actool --output-format human-readable-text --notices --warnings \
+  --target-device iphone --target-device ipad --minimum-deployment-target 26.0 \
+  --platform iphoneos --compile <outdir> \
+  Packages/CreatureArt/Sources/CreatureArt/Resources/Assets.xcassets
+```
+
+- Do not commit unless separately requested.
+
+Not an asset, but the thing most often shipped broken alongside one: a new species also needs `Species.<id>.Name` in `Sources/SharedUI/Resources/Localizable.xcstrings`. Unlike a sprite it has no fallback, so a species missing it renders the literal key on screen. Check it exists.
+
+Continue iterating until every validation passes. Do not report partial completion as finished.
+
+In the final response:
+
+- Show the final hero and photorealistic image.
+- List every generated sprite path.
+- Report dimensions, color type, and file sizes.
+- Report the compiled `Assets.car` size before and after.
+- State that the Encyclopedia cross-check passed.
+- State that asset-catalog compilation passed.
+- Summarize the generation prompts and whether the built-in image workflow or a fallback was used.
+````
 
 ### 5.4 If we outgrow file-based storage
 
