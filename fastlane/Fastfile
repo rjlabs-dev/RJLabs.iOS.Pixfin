@@ -470,6 +470,7 @@ platform :ios do
     #   fastlane metadata                          # every locale, text + all three decks
     #   fastlane metadata lang:en-US               # one locale (do this first)
     #   fastlane metadata skip_screenshots:true    # copy only, the fast path
+    #   fastlane metadata fields:release_notes,promotional_text skip_screenshots:true
     #   fastlane metadata force:false              # confirm deliver's HTML preview first
     #   fastlane metadata sync:false               # deliver's delete-then-upload path
     #
@@ -482,14 +483,21 @@ platform :ios do
     sync = options[:sync].to_s != "false"
     force = options[:force].to_s != "false"
     languages = resolve_screenshot_languages(options[:lang])
+    # Which metadata fields to upload, named by filename without .txt. Omitted = all of
+    # them. deliver leaves any field it is not handed alone, so a subset is a genuine
+    # partial update rather than a blanking - which is what makes this safe on a version
+    # whose other fields are locked (a released one takes promotional_text, but not name,
+    # subtitle, keywords or description without a new version to attach them to).
+    fields = options[:fields] ? split_selector(options[:fields]) : nil
 
     # deliver gates its sync path behind this, and silently ignores `sync_screenshots`
     # without it, so set it here rather than relying on the shell environment.
     ENV["FASTLANE_ENABLE_BETA_DELIVER_SYNC_SCREENSHOTS"] = "true" if sync
 
-    UI.message("Uploading App Store metadata for #{version} - #{languages.join(', ')}")
+    scope = fields ? fields.join(", ") : "all fields"
+    UI.message("Uploading App Store metadata (#{scope}) for #{version} - #{languages.join(', ')}")
 
-    staged = stage_app_store_upload!(root, languages, screenshots: !skip_screenshots)
+    staged = stage_app_store_upload!(root, languages, screenshots: !skip_screenshots, fields: fields)
 
     # Staging first is deliberate: a missing deck or a wrong-sized frame fails above
     # this line, so App Store Connect is never emptied for an upload that can't run.
@@ -1050,7 +1058,7 @@ end
 #
 # Screenshots are symlinked rather than copied: the decks run to ~186MB and deliver
 # only ever reads them.
-def stage_app_store_upload!(root, languages, screenshots: true)
+def stage_app_store_upload!(root, languages, screenshots: true, fields: nil)
   metadata_root = File.join(root, "fastlane", "metadata")
   decks_root = File.join(root, "marketing", "screenshots")
 
@@ -1071,6 +1079,15 @@ def stage_app_store_upload!(root, languages, screenshots: true)
     FileUtils.mkdir_p(destination)
     files = Dir[File.join(source, "*.txt")].sort
     UI.user_error!("No .txt metadata in #{source}") if files.empty?
+    # Staging fewer files IS the field filter: deliver only assigns the attributes it
+    # finds a file for, and leaves every other remote field untouched. There is no
+    # "upload only these" option on its side, so this is where the selection happens.
+    if fields
+      files = files.select { |path| fields.include?(File.basename(path, ".txt")) }
+      if files.empty?
+        UI.user_error!("None of #{fields.join(', ')} exist in #{source}")
+      end
+    end
     files.each do |path|
       FileUtils.cp(path, destination)
       texts += 1

@@ -4834,6 +4834,7 @@ Limits are **characters, not bytes**, which matters for the three CJK locales: `
 fastlane metadata                       # every locale, text + all three decks
 fastlane metadata lang:en-US            # one locale — do this first
 fastlane metadata skip_screenshots:true # copy only, the fast path
+fastlane metadata fields:release_notes,promotional_text  # only those two fields
 fastlane metadata force:false           # confirm deliver's HTML preview before uploading
 ```
 
