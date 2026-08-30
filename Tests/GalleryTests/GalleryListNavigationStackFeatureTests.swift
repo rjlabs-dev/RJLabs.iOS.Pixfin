@@ -58,15 +58,6 @@ struct GalleryListNavigationStackFeatureTests {
 
     // MARK: - Grid taps
 
-    @Test("gallery .openEntry → path appends entryDetails(record)")
-    func openEntryAppendsEntryDetails() async {
-        let store = Self.makeStore()
-
-        await store.send(.gallery(.delegate(.openEntry(Self.record)))) {
-            $0.path.append(.entryDetails(GalleryEntryFeature.State(record: Self.record)))
-        }
-    }
-
     @Test("gallery .openSpeciesRoster → pushes that species' records plus the cap the root resolved")
     func openSpeciesRosterAppendsRoster() async {
         var initial = GalleryListNavigationStackFeature.State()

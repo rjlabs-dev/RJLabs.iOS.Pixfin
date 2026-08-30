@@ -14,9 +14,10 @@ import XCTest
 /// premium biomes are locked, and the roster is past the 3-creature cap so the banner shows.
 /// `premium: true` unlocks every biome; `emptyGallery: true` leaves every cell un-raised.
 ///
-/// **Seven species are raised more than once** - goldfish 5, clownfish and koi 3, and betta,
-/// seahorse, jellyfish and angelfish 2 apiece - so those cells route to the per-species roster
-/// and the other 25 route straight to their entry. Guppy is the single-record cell these tests
+/// **Every collected cell routes to the per-species roster**, however many creatures it holds,
+/// and the creature's entry is one row further in. **Seven species are raised more than once** -
+/// goldfish 5, clownfish and koi 3, and betta, seahorse, jellyfish and angelfish 2 apiece - so
+/// those are the cells whose roster holds a choice. Guppy is the single-record cell these tests
 /// reach for; betta was, until the seed's repeat-raisings block gave it a second creature.
 /// Re-check that block before picking a species for a single- or multi-record path.
 final class GalleryUITests: PixfinUITestCase {
@@ -34,22 +35,29 @@ final class GalleryUITests: PixfinUITestCase {
         }
     }
 
-    /// A species with exactly one creature skips the roster: a list of one exists only to be
-    /// tapped through. Guppy, because it is the Freshwater species the seed raises exactly once -
-    /// goldfish is there five times and betta twice, and both of those route to the roster.
+    /// A species with exactly **one** creature opens the roster too - the same two-hop path as a
+    /// species with five. It used to skip straight to the entry, which made two identical-looking
+    /// cells behave differently and hid the "Raised 1 time" header. Guppy, because it is the
+    /// Freshwater species the seed raises exactly once - goldfish is there five times and betta
+    /// twice.
     ///
     /// Premium, because the seed is 44 records and a free user keeps 3: Pip the guppy is 197 days
-    /// back, well past the cap, and a capped single-creature cell opens the paywall rather than
-    /// its entry (there is no roster to veil it in). That is the point of
-    /// `speciesTappedCappedSingleRecordOpensPaywall`.
-    func testSingleCreatureCellOpensEntryDirectly() {
+    /// back, well past the cap, so on the free tier that one row would arrive veiled and this
+    /// would be testing the cap rather than the navigation.
+    func testSingleCreatureCellOpensRosterThenEntry() {
         let gallery = openGallery(premium: true)
 
         tapCell(AccessibilityID.Gallery.cell("guppy"))
 
+        let roster = element(AccessibilityID.SpeciesRoster.root)
+        XCTAssertTrue(roster.waitForExistence(timeout: 5),
+                      "A cell holding one creature did not open the species roster")
+        assertCount(elements(AccessibilityID.SpeciesRoster.row), equals: 1)
+
+        tapAny(AccessibilityID.SpeciesRoster.row)
         let detail = element(AccessibilityID.GalleryEntry.root)
         XCTAssertTrue(detail.waitForExistence(timeout: 5),
-                      "A cell holding one creature did not go straight to its entry")
+                      "The roster's only row did not open its creature's entry")
 
         let share = app.buttons[AccessibilityID.GalleryEntry.share]
         XCTAssertTrue(share.waitForExistence(timeout: 5), "Share button missing from the entry detail")
@@ -57,11 +65,13 @@ final class GalleryUITests: PixfinUITestCase {
 
         tapBackButton()
         XCTAssertTrue(detail.waitForNonExistence(timeout: 5), "Back did not pop the entry detail")
+        tapBackButton()
         XCTAssertTrue(gallery.waitForExistence(timeout: 5), "Back did not return to the grid")
     }
 
     /// A species with several creatures opens the roster first, and a row from there opens the
-    /// entry - the two-hop path the single-creature case deliberately skips.
+    /// entry - the same two hops as the single-creature case above, with a choice to make on the
+    /// first one.
     ///
     /// Premium, so every row is live and the two-hop path is what's under test. On the free tier
     /// the cap keeps the newest three creatures the user can open - the betta, and two of these
@@ -157,11 +167,16 @@ final class GalleryUITests: PixfinUITestCase {
     /// on the mature (last) stage; dragging to the first updates the caption.
     ///
     /// Guppy and premium for the same reasons as the single-creature case above: it is the one
-    /// Freshwater species the seed raises exactly once, so the cell reaches an entry rather than a
-    /// roster, and it sits past the free cap.
+    /// Freshwater species the seed raises exactly once, and it sits past the free cap. The entry
+    /// is two hops in whatever the count - this test is about the scrubber, so it takes the
+    /// shortest route to one rather than re-testing the routing.
     func testStageSliderScrubsStages() {
         openGallery(premium: true)
         tapCell(AccessibilityID.Gallery.cell("guppy"))
+
+        XCTAssertTrue(element(AccessibilityID.SpeciesRoster.root).waitForExistence(timeout: 5),
+                      "The guppy cell did not open the species roster")
+        tapAny(AccessibilityID.SpeciesRoster.row)
 
         XCTAssertTrue(element(AccessibilityID.GalleryEntry.root).waitForExistence(timeout: 5),
                       "Creature detail did not open")
@@ -221,8 +236,11 @@ final class GalleryUITests: PixfinUITestCase {
         assertCount(elements(AccessibilityID.Gallery.capBanner), equals: 0)
 
         octopus.tap()
-        XCTAssertTrue(element(AccessibilityID.GalleryEntry.root).waitForExistence(timeout: 5),
-                      "A premium biome's collected cell did not open its entry")
+        // "Like any other" is the whole claim, and every collected cell opens its roster - the
+        // octopus is one of the three species the seed raises exactly once, so this is also the
+        // single-record path arriving from a premium biome.
+        XCTAssertTrue(element(AccessibilityID.SpeciesRoster.root).waitForExistence(timeout: 5),
+                      "A premium biome's collected cell did not open its roster")
     }
 
     /// The toolbar's encyclopedia button pushes the species reference; back returns.

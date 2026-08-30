@@ -58,10 +58,6 @@ public struct GalleryListNavigationStackFeature {
 
             // MARK: Grid taps
 
-            case let .gallery(.delegate(.openEntry(record))):
-                state.path.append(.entryDetails(GalleryEntryFeature.State(record: record)))
-                return .none
-
             case let .gallery(.delegate(.openSpeciesRoster(species))):
                 let entry = state.gallery.collection.entry(forSpeciesID: species.id)
                 state.path.append(.speciesRoster(SpeciesRosterFeature.State(

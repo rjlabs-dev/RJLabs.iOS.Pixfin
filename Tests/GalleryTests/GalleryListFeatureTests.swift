@@ -131,16 +131,19 @@ struct GalleryListFeatureTests {
         ])
     }
 
-    @Test("speciesTapped → exactly one creature: skips the roster, opens the entry")
-    func speciesTappedSingleRecordOpensEntry() async {
+    @Test("speciesTapped → exactly one creature: opens the roster, not that creature's entry")
+    func speciesTappedSingleRecordOpensRoster() async {
         let recorder = RecordingAnalyticsProvider()
         let goldfish = Self.species("goldfish")
         let record = Self.record(species: goldfish, index: 0)
         let store = Self.makeStore(records: [record], recorder: recorder)
 
         await store.send(.speciesTapped(goldfish))
-        // A roster of one exists only to be tapped through, so it is skipped.
-        await store.receive(\.delegate.openEntry, record)
+        // Every collected cell lands on the same kind of screen. A roster of one
+        // is not a screen to be skipped: it states how many times the species has
+        // been raised, which is exactly what a cell holding one creature would
+        // otherwise never say.
+        await store.receive(\.delegate.openSpeciesRoster, goldfish)
 
         await store.finish()
         let recorded = await recorder.commands
@@ -166,7 +169,10 @@ struct GalleryListFeatureTests {
         let store = Self.makeStore(records: records, entitlement: .lifetime, recorder: nil)
 
         await store.send(.speciesTapped(betta))
-        await store.receive(\.delegate.openEntry, bettaRecord)
+        // The roster, with its one row unveiled - the cap does not apply to a
+        // subscriber, so the creature behind it is reachable in one more tap.
+        await store.receive(\.delegate.openSpeciesRoster, betta)
+        #expect(store.state.lockedRecordIDs.isEmpty)
     }
 
     // MARK: - Regression: a free-biome cell must never jump to the paywall
@@ -262,8 +268,9 @@ struct GalleryListFeatureTests {
         #expect(state.lockedRecordIDs.isDisjoint(with: Set(reachable.map(\.id))))
         #expect(state.capStatus == GalleryCapStatus(kept: 3, total: 6))
         // And the free tier really can read them: Betta holds one unlocked
-        // record, Goldfish two.
-        #expect(state.route(for: betta) == .entry(reachable[2]))
+        // record, Goldfish two - both reached through their roster, and neither
+        // veiled once there.
+        #expect(state.route(for: betta) == .roster)
         #expect(state.route(for: goldfish) == .roster)
         // The premium biome is still gated - by its own gate, which is correct.
         #expect(state.route(for: jellyfish) == .lockedBiome)

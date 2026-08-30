@@ -164,30 +164,22 @@ public struct GalleryListFeature {
         enum SpeciesRoute: Equatable {
             case lockedBiome
             case preview
-            case entry(GalleryRecord)
             case roster
         }
 
         func route(for species: Species) -> SpeciesRoute {
             guard isUnlocked(species.theme) else { return .lockedBiome }
             let records = collection.entry(forSpeciesID: species.id)?.records ?? []
-            switch records.count {
-            case 0:
-                return .preview
-            case 1:
-                // A roster of one exists only to be tapped through - unless that
-                // one creature has aged out past the cap, because the roster is
-                // where its lock veil is drawn and so is where the tap has to
-                // land. Both alternatives are wrong: opening the entry would read
-                // a creature the cap withholds, and opening the paywall would make
-                // a bright, un-badged cell in the free biome behave as locked -
-                // indistinguishable from the cells beside it that open a screen,
-                // and taking back a species the user had already collected.
-                let record = records[0]
-                return lockedRecordIDs.contains(record.id) ? .roster : .entry(record)
-            default:
-                return .roster
-            }
+            // Every collected species opens its roster, a raising of one
+            // included. Skipping straight to the entry when there was exactly
+            // one saved a tap and cost the grid its predictability: two cells
+            // that look identical landed on different kinds of screen, and the
+            // one that jumped straight through hid the header stating how many
+            // times the species has been raised - the fact the roster exists to
+            // report. It also made the free cap unrepresentable for that cell,
+            // since the veil is drawn on a row, so a capped single creature
+            // needed a carve-out routing it back here anyway.
+            return records.isEmpty ? .preview : .roster
         }
     }
 
@@ -211,10 +203,8 @@ public struct GalleryListFeature {
 
     @CasePathable
     public enum Delegate: Equatable, Sendable {
-        /// Exactly one creature of this species: skip the roster and go
-        /// straight to it.
-        case openEntry(GalleryRecord)
-        /// Two or more: the roster screen picks between them.
+        /// Collected: the roster of every creature raised of this species,
+        /// however many that is.
         case openSpeciesRoster(Species)
         /// None yet: the species page, framed as something to go and raise.
         case openSpeciesPreview(Species)
@@ -266,10 +256,6 @@ public struct GalleryListFeature {
                     return .send(.delegate(.requestPaywall(.galleryLockedBiome)))
                 case .preview:
                     return .send(.delegate(.openSpeciesPreview(species)))
-                case let .entry(record):
-                    // One creature needs no list to choose from - a roster of
-                    // one is a screen that exists only to be tapped through.
-                    return .send(.delegate(.openEntry(record)))
                 case .roster:
                     return .send(.delegate(.openSpeciesRoster(species)))
                 }

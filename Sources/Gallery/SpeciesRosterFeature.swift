@@ -9,10 +9,10 @@ import SwiftUI
 
 /// Every creature the user has raised of one species.
 ///
-/// Reached when a species cell has **two or more** records, or exactly one that
-/// has aged out past the free cap - this screen draws that creature's lock veil,
-/// and is the only place it is drawn. A single *unlocked* creature skips straight
-/// to its entry, because a list of one exists only to be tapped through.
+/// Reached from **every collected species cell**, a raising of one included:
+/// the grid is predictable only if identical-looking cells land on the same kind
+/// of screen, and a list of one still carries the header's "Raised 1 time" and
+/// the free cap's lock veil - which is drawn on a row, and nowhere else.
 ///
 /// The design problem this screen solves: every creature here is the same
 /// species, so the sprite, the scientific name and the growth ladder are
