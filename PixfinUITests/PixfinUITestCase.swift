@@ -19,14 +19,18 @@ class PixfinUITestCase: XCTestCase {
     /// Launches with deterministic state. EVERY launch first wipes all persisted `@Shared` slices
     /// to their defaults (app-side, via the always-on `uiTestRun` flag) so nothing leaks between
     /// runs — create-tank therefore always starts from the empty Tank without an explicit reset.
+    /// The same flag also swaps the real StoreKit service for a mock on every launch, so the
+    /// simulator's persistent transaction store (which no app-side reset can reach) can't decide a
+    /// test's entitlement: omit every subscription flag below and the run is free tier, always.
     /// The parameters then layer positive state on top: `onboardingSeen` forces `hasSeenOnboarding`
     /// (omit → false, onboarding shows); `premium` seeds a `.lifetime` entitlement;
-    /// `freeTierSubscription` starts free with the in-process subscription mock (so a paywall
-    /// purchase completes without a StoreKit sheet); `restorePremium` starts free but lets
-    /// "Restore Purchases" recover premium in-process; `failingPurchase` starts free with a mock
-    /// whose purchase always throws (the paywall error path); `failingProductLoad` starts free with
-    /// a mock whose price fetch fails once then recovers (the paywall retry path); `seedActiveTank` seats a fresh active
-    /// tank; `seedWaterLog` mocks the hydration history; `emptyGallery` skips the dev gallery seed
+    /// `freeTierSubscription` names the free-tier mock explicitly — same tier as the default, and
+    /// worth passing where a test's point is the purchase path (it completes in-process, with no
+    /// StoreKit sheet); `restorePremium` starts free but lets "Restore Purchases" recover premium
+    /// in-process; `failingPurchase` starts free with a mock whose purchase always throws (the
+    /// paywall error path); `failingProductLoad` starts free with a mock whose price fetch fails
+    /// once then recovers (the paywall retry path); `seedActiveTank` seats a fresh active tank;
+    /// `seedWaterLog` mocks the hydration history; `emptyGallery` skips the dev gallery seed
     /// so the roster opens empty (it's otherwise seeded with 14 creatures on every DEBUG launch);
     /// `denyPermissions` makes the HealthKit + Notifications mocks report unauthorized, surfacing the
     /// denied-permission UI (Stats' "Connect Apple Health" prompt, Settings' "Not connected" rows).

@@ -63,10 +63,10 @@ final class GalleryUITests: PixfinUITestCase {
     /// A species with several creatures opens the roster first, and a row from there opens the
     /// entry - the two-hop path the single-creature case deliberately skips.
     ///
-    /// Premium, because the dev seed's 44 records are all newer than the goldfish: on the free
-    /// tier the 3 kept creatures are the sea pig, the blobfish and the reef shark, so every
-    /// goldfish row would be capped and this would be testing the lock instead. That path has its
-    /// own case below.
+    /// Premium, so every row is live and the two-hop path is what's under test. On the free tier
+    /// the cap keeps the newest three creatures the user can open - the betta, and two of these
+    /// five goldfish - so the roster would come up part-veiled and this would be testing the cap
+    /// as much as the navigation. That path has its own case below.
     func testMultipleCreaturesOpenRosterThenEntry() {
         let gallery = openGallery(premium: true)
 
@@ -89,7 +89,17 @@ final class GalleryUITests: PixfinUITestCase {
 
     /// Free tier: a roster row past the 3-creature cap is dimmed rather than hidden - it is still
     /// a creature the user raised and named - and tapping it opens the paywall instead of the
-    /// entry. On the dev seed every goldfish is past the cap, so the whole roster is locked.
+    /// entry.
+    ///
+    /// The goldfish roster is deliberately **mixed**, and asserting the split is the point. The
+    /// cap's three kept slots go to the newest creatures a free user can actually open - on this
+    /// seed Cinder the betta (6 days back) and the goldfish Nugget (8) and Marigold (16) - so two
+    /// goldfish rows stay live and the three older ones (25, 35 and 263 days) are veiled. Until
+    /// the cap was fixed to choose the kept set from reachable records only, the slots went to the
+    /// three newest records outright - the sea pig, the blobfish and the reef shark, every one of
+    /// them in a premium biome the user could not open anyway - and the whole reachable roster
+    /// came out veiled. Asserting 2 live rows rather than the "every goldfish is capped" the old
+    /// positional rule produced is what keeps that from coming back.
     func testCappedRosterRowOpensPaywall() {
         openGallery()   // default launch is free tier
 
@@ -100,7 +110,8 @@ final class GalleryUITests: PixfinUITestCase {
         let locked = elements(AccessibilityID.SpeciesRoster.lockedRow)
         XCTAssertTrue(locked.firstMatch.waitForExistence(timeout: 5),
                       "A free user past the cap should have locked roster rows")
-        assertCount(elements(AccessibilityID.SpeciesRoster.row), equals: 0)
+        assertCount(locked, equals: 3)
+        assertCount(elements(AccessibilityID.SpeciesRoster.row), equals: 2)
 
         tapAny(AccessibilityID.SpeciesRoster.lockedRow)
         XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),

@@ -85,9 +85,11 @@ public enum AppLaunch {
 
     #if DEBUG
     /// XCUITest dependency overrides — MUST run before any `@Dependency` is resolved (hence
-    /// first in `bootstrap`). With `premiumEntitlement` set, swap in the lifetime subscription
-    /// mock so AppFeature's async StoreKit reconcile re-derives `.lifetime`; the real service
-    /// would re-derive the simulator's empty `currentEntitlements` and overwrite the seed below.
+    /// first in `bootstrap`). Every UI-test launch gets a subscription mock, flagged or not, so
+    /// the run never reads real StoreKit: with `premiumEntitlement` set it's the lifetime mock, so
+    /// AppFeature's async reconcile re-derives `.lifetime` instead of overwriting the seed below;
+    /// with no flag it's the free-tier mock, so the simulator's persistent transaction store can't
+    /// publish a stale entitlement over the clean-slate reset (see the `else` branch).
     private static func prepareUITestDependencies() {
         guard UITestLaunchArgument.uiTestRun.isEnabled else { return }
         prepareDependencies {
@@ -102,9 +104,10 @@ public enum AppLaunch {
                 defaults.removePersistentDomain(forName: suiteName)
                 $0.defaultAppStorage = defaults
             }
-            // Swap in the subscription mock for the active paywall/entitlement flag — the real
-            // service would re-derive the simulator's empty `currentEntitlements`, clobbering the
-            // seeded entitlement.
+            // Pick the subscription mock for the active paywall/entitlement flag. The real
+            // service is never used under test: it re-derives from the simulator-wide StoreKit
+            // transaction store, which would clobber the seeded entitlement — with `.notSubscribed`
+            // when that store is empty, and with a stale premium/trial when it is not.
             if UITestLaunchArgument.premiumEntitlement.isEnabled {
                 $0.subscriptionService = MockSubscriptionServicePaidLifetimeTier()
             } else if UITestLaunchArgument.freeTierSubscriptionMock.isEnabled {
@@ -120,6 +123,19 @@ public enum AppLaunch {
                 // Mock whose price fetch fails once then recovers — the paywall price-load
                 // failure → retry path.
                 $0.subscriptionService = MockSubscriptionServiceFailingProductLoad()
+            } else {
+                // No subscription flag → free tier, explicitly. NOT the real service: StoreKit's
+                // transaction store lives in the *simulator*, not the app container, so neither
+                // the clean-slate reset below nor the isolated App-Group/appStorage containers can
+                // reach it. Any transaction left there — a purchase made by hand in a dev run, or
+                // one seeded through Xcode's StoreKit configuration — survives every relaunch and
+                // reinstall, and the launch reconcile would publish it over the `.notSubscribed`
+                // the reset just wrote. That is what made Settings read "Trial active" on a
+                // free-tier test and route the subscription row to Apple's manage-subscriptions
+                // sheet instead of the paywall. No e2e test wants the real StoreKit environment —
+                // the flagged branches above all mock it — so the unflagged default mocks it too,
+                // and the suite is isolated from whatever the simulator remembers.
+                $0.subscriptionService = MockSubscriptionServiceFreeTier()
             }
         }
     }
@@ -134,6 +150,9 @@ public enum AppLaunch {
     /// seeds `.lifetime` immediately so there's no "not premium" frame before the StoreKit
     /// reconcile lands on the same value. Gated on `uiTestRun` (always set by `PixfinUITestCase`)
     /// so a normal dev launch is untouched.
+    ///
+    /// State that lives OUTSIDE the app — the simulator's StoreKit transaction store — can't be
+    /// wiped from here at all; `prepareUITestDependencies` mocks it out of reach instead.
     private static func applyUITestOverrides() {
         guard UITestLaunchArgument.uiTestRun.isEnabled else { return }
         resetPersistedSharedState()
