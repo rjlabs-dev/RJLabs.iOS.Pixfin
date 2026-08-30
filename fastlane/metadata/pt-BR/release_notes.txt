@@ -1,23 +1,3 @@
-Pixfin 2.0 é a maior atualização desde o lançamento.
+Todas as espécies da galeria agora abrem do mesmo jeito.
 
-DOIS MUNDOS NOVOS
-O Satoyama leva você aos lagos e arrozais do Japão, por um ano de cerejeiras em flor, vaga-lumes, bordos e neve. O Amazonas vai da floresta alagada à noite de águas negras. Entre eles: uma carpa koi, um vaga-lume que se ergue da água, um boto, uma enguia-elétrica, uma piranha e um pirarucu.
-
-32 ESPÉCIES, TODAS ILUSTRADAS
-Cada criatura agora tem arte própria em cada fase de crescimento, e o recife e o mar profundo ganharam moradores novos: um camarão-mantis-pavão, um tubarão-de-pontas-negras, um porquinho-do-mar e um peixe-gota.
-
-UMA GALERIA QUE É UMA COLEÇÃO
-A galeria foi reconstruída em torno do catálogo completo. Cada espécie tem um espaço desde o primeiro dia, agrupada por habitat, para você sempre ver o que já colecionou e o que ainda está lá fora. Crie a mesma espécie mais de uma vez e cada criatura guarda o próprio nome, o próprio cenário e a própria história. Reveja as fases de crescimento de qualquer criatura e veja em quais dias você mais caminhou e mais bebeu.
-
-AGORA EM NOVE IDIOMAS
-Alemão, espanhol, francês, italiano, português, japonês, chinês simplificado e chinês tradicional se juntam ao inglês.
-
-TAMBÉM NESTA ATUALIZAÇÃO
-• Um widget extragrande para iPad
-• Som ambiente em cada cenário, todos os dezessete
-• Os cartões de compartilhamento agora desenham a água do seu próprio aquário, e você pode compartilhar a coleção inteira em um só cartão
-• Os lembretes de água chegam no idioma do app e agora aparecem também com o app aberto
-• Barras de progresso mais suaves, e transformações de crescimento que esperam até você estar olhando
-• Dez espécies ganharam uma segunda curiosidade “você sabia?”, com longevidades e status de conservação revisados
-
-Obrigado por criar algo com a gente.
+Uma espécie criada uma só vez levava você direto para aquela criatura; uma criada mais vezes abria primeiro a lista. Agora cada espécie da sua coleção abre essa lista, por poucas criaturas que ela tenha. Assim a galeria se comporta igual em todo lugar e sempre diz quantas vezes você criou aquela espécie.
