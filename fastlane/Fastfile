@@ -480,7 +480,16 @@ platform :ios do
     root = project_root(BUILD_NUMBER_XCCONFIG)
     version = marketing_version!(File.join(root, BUILD_NUMBER_XCCONFIG))
     skip_screenshots = options[:skip_screenshots].to_s == "true"
-    sync = options[:sync].to_s != "false"
+    # `sync` is forced off when screenshots are skipped, and that is a guard rather than a
+    # preference: the two together DELETE THE ENTIRE REMOTE SET. `skip_screenshots` makes
+    # deliver's collect_screenshots return [], but its runner picks the sync path on
+    # `sync_screenshots` alone - and only the legacy path that choice bypasses carries the
+    # `return if options[:skip_screenshots]` guard. SyncScreenshots#sync has none, so it
+    # diffs an empty local set against the remote one and deletes every frame it finds.
+    # Measured on 2.0.1: `fields:promotional_text,release_notes skip_screenshots:true`
+    # removed all 144 uploaded frames across the nine locales and uploaded nothing.
+    # With sync off, deliver takes the legacy path, which no-ops as intended.
+    sync = options[:sync].to_s != "false" && !skip_screenshots
     force = options[:force].to_s != "false"
     languages = resolve_screenshot_languages(options[:lang])
     # Which metadata fields to upload, named by filename without .txt. Omitted = all of
