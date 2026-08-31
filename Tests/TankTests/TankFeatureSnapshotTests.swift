@@ -179,6 +179,56 @@ struct TankFeatureSnapshotTests {
         }
     }
 
+    /// Active state with the day's water allowance spent - the same screen plus
+    /// the "today's water is in" notice directly under the water bar.
+    ///
+    /// Rendered as the whole screen rather than the row alone for the reason the
+    /// steps notice is: the notice sits inside the bars' glass panel, so a locale
+    /// whose copy takes an extra line grows that panel upward into the log button
+    /// and the creature. This is the widest string the panel carries, and it
+    /// interpolates a creature name on top, so it is the case most likely to
+    /// overflow in the long locales.
+    ///
+    /// The bar behind it reads 4 / 15, not 12 / 15: the notice and the capped
+    /// count are the same mechanism seen from two places, so a baseline showing
+    /// the notice over an uncapped bar would mean the bar had stopped reading the
+    /// credited count.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotActiveStateDailyWaterCapReached(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let height: CGFloat = device.width > 500 ? 1366 : 844
+                let tank = Self.activeTank(dailyWaterLogCap: 4)
+                // Eight logged today against a cap of four, so the allowance is
+                // spent and four of the eight credited.
+                let store = Self.store(currentTank: tank, waterLogCount: 0, waterLogsToday: 8)
+                let view = ActiveTankScreenContent(
+                    store: store,
+                    tank: tank,
+                    now: Self.fixedNow,
+                    minContentHeight: height
+                ) {
+                    ScenePlaceholder()
+                }
+                .frame(width: device.width)
+                .background(.background)
+                .snapshotLanguage(language)
+                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .fixed(width: device.width, height: height),
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "active-water-cap-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
     /// Completed state — matured creature, celebration header, glass stats grid,
     /// and the "Start a new tank" / share CTAs, full-bleed like the active
     /// screen. Rendered with `reduceMotion: true` so the header entrance is
@@ -260,13 +310,14 @@ extension TankFeatureSnapshotTests {
 
     static let tankID = UUID(uuidString: "11111111-0000-0000-0000-000000000001")!
 
-    static func activeTank(completedAt: Date? = nil) -> Tank {
+    static func activeTank(dailyWaterLogCap: Int? = nil, completedAt: Date? = nil) -> Tank {
         Tank(
             id: tankID,
             startedAt: fixedNow.addingTimeInterval(-86400),
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,
             companionSpecies: goldfish,
+            dailyWaterLogCap: dailyWaterLogCap,
             companionName: "Goldie",
             decorPlacements: [],
             completedAt: completedAt
@@ -302,6 +353,10 @@ extension TankFeatureSnapshotTests {
     static func store(
         currentTank: Tank?,
         waterLogCount: Int = 7,
+        /// Extra logs dated on `fixedNow`'s own day, on top of `waterLogCount`
+        /// (which lands on the tank's start day). The daily-cap notice keys off
+        /// TODAY's logs, so it can't be produced by the default seed at all.
+        waterLogsToday: Int = 0,
         galleryRecords: [GalleryRecord] = [],
         reduceMotion: Bool = false,
         canReadSteps: Bool = true
@@ -310,10 +365,18 @@ extension TankFeatureSnapshotTests {
         // `waterLogCount`/budget. Logs dated after the tank's start so they count
         // toward this tank via `computedWaterLogCount`.
         let start = currentTank?.startedAt ?? fixedNow
-        let logs = (0..<waterLogCount).map { i in
+        var logs = (0..<waterLogCount).map { i in
             HydrationEntry(
                 id: UUID(uuidString: "AA000000-0000-0000-0000-\(String(format: "%012d", i))")!,
                 loggedAt: start.addingTimeInterval(TimeInterval(i + 1) * 60)
+            )
+        }
+        logs += (0..<waterLogsToday).map { i in
+            HydrationEntry(
+                id: UUID(uuidString: "AB000000-0000-0000-0000-\(String(format: "%012d", i))")!,
+                // Minutes before `fixedNow`, so they land on its calendar day
+                // whatever region records the baseline.
+                loggedAt: fixedNow.addingTimeInterval(TimeInterval(-(i + 1)) * 60)
             )
         }
         var state = TankFeature.State(

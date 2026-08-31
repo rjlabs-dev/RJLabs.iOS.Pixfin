@@ -191,6 +191,26 @@ public struct TankFeature {
             phase == .active && !canReadSteps
         }
 
+        /// Whether to show the "today's water is in" notice under the water bar.
+        ///
+        /// True from the log that *reaches* the day's cap until midnight, so it
+        /// lands as an achievement rather than as a correction after a log that
+        /// went nowhere: the user is told where they stand before they tap a
+        /// fifth time, not after. Because it only ever appears once the cap is
+        /// met, it can never read as an unmet target - a user three logs in
+        /// sees nothing at all, and no daily goal is ever put on screen.
+        ///
+        /// False on an uncapped tank (one started before the cap shipped) and on
+        /// a completed one, which has no logging left to explain.
+        public func showsDailyWaterCapNotice(
+            now: Date,
+            calendar: Calendar = .current
+        ) -> Bool {
+            guard phase == .active else { return false }
+            return progression.todayWaterCapState(now: now, calendar: calendar)?
+                .isReached ?? false
+        }
+
         /// The creature's current growth stage paired with its index in the
         /// species's ladder - `nil` when no tank is mounted.
         ///
@@ -262,6 +282,9 @@ public struct TankFeature {
                 completedAt: completedAt,
                 daysToComplete: TankDayCounter.dayNumber(startedAt: tank.startedAt, now: completedAt),
                 totalSteps: max(0, lifetimeSteps),
+                // Raw, matching the archived record this stands in for: a
+                // gallery record reports what the user did, not what the tank
+                // credited.
                 totalWaterLogs: progression.computedWaterLogCount,
                 decorPlacements: tank.decorPlacements,
                 seed: UInt64(truncatingIfNeeded: tank.id.uuidString.hashValue)
@@ -676,9 +699,14 @@ extension TankFeature {
             // per-tank segment counts), so the card can't disagree with the
             // screen the user is looking at.
             guard let tank = state.currentTank, !tank.isCompleted else { return .none }
-            let waterLogCount = state.progression.computedWaterLogCount
+            // Credited, because the card reports the bar and the bar is capped.
+            // A raw count here would post a number the user cannot find on
+            // their own screen.
+            let waterLogCount = state.progression.computedCreditedWaterLogCount
             let waterSegment = state.progression.computedWaterSegment
-            let stepDelta = state.progression.stepDelta
+            // Credited on both metrics, for the same reason: the card reports
+            // the two bars, and neither bar can read past full.
+            let stepDelta = state.progression.creditedStepDelta
             let todayWaterLogs = state.todayWaterLogCount(now: now)
             let dayNumber = TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)
             let stageIndex = ProgressionBudgets.growthStageIndex(
@@ -918,6 +946,11 @@ extension TankFeature {
             completedAt: completionDate,
             daysToComplete: daysToComplete,
             totalSteps: max(0, state.lifetimeSteps),
+            // Raw, not the credited count the bar rendered. The frozen record
+            // is a report of the user's own behaviour over the tank's life, and
+            // capping it there would under-report a habit the app is trying to
+            // measure. The two numbers disagree for anyone who ever logged a
+            // fifth glass in a day, and that is intended.
             totalWaterLogs: state.progression.computedWaterLogCount,
             decorPlacements: archived.decorPlacements,
             seed: UInt64(truncatingIfNeeded: archived.id.uuidString.hashValue)
@@ -1157,6 +1190,9 @@ extension TankFeature {
                     .theme:          .string(tank.companionSpecies.theme.analyticsName),
                     .speciesId:      .string(tank.companionSpecies.id),
                     .journeyId:      .string(tank.journeyID),
+                    // Raw for the same reason the archived record is: this
+                    // says what the user did over the tank, not what the water
+                    // bar credited them for.
                     .waterLogCount:  .int(state.progression.computedWaterLogCount),
                     // Recomputed rather than read off the archived record: this
                     // closure runs BEFORE the reducer stamps `completedAt` and
@@ -1213,6 +1249,9 @@ extension TankFeature {
             properties[.theme] = .string(tank.companionSpecies.theme.analyticsName)
             properties[.tankOrdinal] = .int(tank.tankOrdinal)
             properties[.dayNumber] = .int(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now))
+            // Raw everywhere `water_log_count` appears, so the property means
+            // one thing across every event. The card itself draws the credited
+            // count; this reports the behaviour behind it.
             properties[.waterLogCount] = .int(state.progression.computedWaterLogCount)
             return [.track(.init(id: .tankProgressShareTapped, properties: properties))]
 
@@ -1248,6 +1287,13 @@ extension TankFeature {
                 // the shared hydration slice before dispatching the result this
                 // closure is observing.
                 .todayCount:  .int(state.todayWaterLogCount(now: now)),
+                // Whether this log moved the water bar, or landed past the
+                // day's cap. Reads off the same persisted slice as the count
+                // above, so it describes this log rather than the one before
+                // it. An uncapped tank credits everything, so it reports true.
+                .countedTowardTank: .bool(
+                    state.progression.todayWaterCapState(now: now)?.countedTowardTank ?? true
+                ),
             ]
         ))]
     }
@@ -1331,6 +1377,13 @@ extension TankFeature.State {
             journeyID: journeyID,
             waterSegmentsPerBar: waterSegmentsPerBar,
             stepsSegmentsPerBar: stepsSegmentsPerBar,
+            // Snapshotted, never read live. The credited count derives from the
+            // lifetime hydration log, so a cap applied at render time would
+            // recompute over water already banked and could walk an in-flight
+            // tank's creature backwards - the one thing the app promises never
+            // happens. Tanks started before the cap shipped carry `nil` and
+            // stay uncapped for the rest of their lives.
+            dailyWaterLogCap: ProgressionBudgets.defaultDailyWaterLogCap,
             companionName: name,
             decorPlacements: [],
             completedAt: nil
@@ -1797,13 +1850,26 @@ struct ActiveTankScreenContent<Scene: View>: View {
         let backdropIsBright = SceneOverlay.isBrightInLightMode(journeyID: tank.journeyID)
         return VStack(spacing: 14) {
             WaterBarView(
-                logCount: store.progression.computedWaterLogCount,
+                // Credited, not raw: the bar is a progression surface, so a
+                // day's fifth log leaves it exactly where it was. The notice
+                // below is what explains that.
+                logCount: store.progression.computedCreditedWaterLogCount,
                 logBudget: ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal),
                 segmentsPerBar: tank.waterSegmentsPerBar,
                 backdropIsBright: backdropIsBright
             )
+            // Directly under the bar it explains, on the steps notice's
+            // precedent below. Only ever on screen once the day's allowance is
+            // already met, so the bar never carries an unmet target.
+            if store.state.showsDailyWaterCapNotice(now: now) {
+                DailyWaterCapNoticeView(creatureName: tank.companionName)
+            }
             StepsBarView(
-                stepDelta: store.progression.stepDelta,
+                // Credited, matching the water bar above: at target pace the
+                // steps bar fills FIRST and the tank then waits on water, so
+                // without this the last stretch of most tanks reads
+                // "48,000 / 40,000" over a bar that is already full.
+                stepDelta: store.progression.creditedStepDelta,
                 stepBudget: ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal),
                 segmentsPerBar: tank.stepsSegmentsPerBar,
                 backdropIsBright: backdropIsBright
@@ -2061,6 +2127,8 @@ struct CompletedTankScreenContent<Scene: View>: View {
             // — no snapshot subtraction (the snapshot is vestigial / may carry a
             // stale baseline from an older build).
             max(0, store.lifetimeSteps),
+            // Raw, so the fallback reports the same number the archived record
+            // would have: the completion stats are a report, not a bar.
             store.progression.computedWaterLogCount
         )
     }

@@ -3480,6 +3480,66 @@
           }
         }
       }
+    },
+    "Tank.Water.DailyCapReached %@": {
+      "comment": "Shown under the water bar once the day's fourth water log lands, and until midnight. %@ is the creature's user-chosen name. Frames the daily progression cap as done rather than refused, and MUST keep the keep-drinking clause - this is a hydration app and the cap is about the tank, never about how much the user should drink.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's water is in - keep sipping, %@ grows again tomorrow."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Wasser für heute ist geschafft – trinke ruhig weiter, %@ wächst morgen weiter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El agua de hoy ya está completa. Sigue hidratándote: %@ seguirá creciendo mañana."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’eau du jour est complète. Continuez à vous hydrater : %@ grandira encore demain."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’acqua di oggi è completa. Continua a bere acqua: %@ crescerà ancora domani."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A água de hoje está completa. Continue se hidratando: %@ continua crescendo amanhã."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日の水分はここまで記録しました。引き続き水分をとってください。%@ は明日また成長します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天的饮水已经记满了。请继续喝水，%@ 明天会继续成长。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天的飲水已經記滿了。請繼續喝水，%@ 明天會繼續成長。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

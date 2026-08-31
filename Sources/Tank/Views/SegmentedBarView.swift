@@ -146,6 +146,53 @@ struct WaterBarView: View {
     }
 }
 
+/// Shown under the water bar once the day's four logs have landed.
+///
+/// The bar alone can't say this either: past the cap it simply stops moving,
+/// which is indistinguishable from a bug. The notice appears at the log that
+/// *reaches* the cap rather than after one that overshot it, so the user knows
+/// where they stand before tapping again and the message reads as "today's
+/// water is done" rather than as a refusal.
+///
+/// Two things it must never do. It must not tell the user to stop drinking -
+/// this is a hydration app, and the cap is about the tank, so the copy keeps
+/// the "keep sipping" clause in every locale. And it must not imply a daily
+/// goal: it exists only in the state where the allowance is already met, so
+/// there is never an unmet target on screen.
+///
+/// Non-interactive, unlike its steps-side neighbour below - there is nothing
+/// here to fix, only something to know.
+struct DailyWaterCapNoticeView: View {
+
+    /// The creature's name, so the sentence is about *this* tank's animal
+    /// rather than a generic one. User-chosen, so it carries no grammatical
+    /// gender for the translations to agree with.
+    let creatureName: String
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.blue)
+                .accessibilityHidden(true)
+            Text("Tank.Water.DailyCapReached \(creatureName)", bundle: .module)
+                .font(.footnote)
+                .multilineTextAlignment(.leading)
+                // Two lines in most locales, so it needs its natural multi-line
+                // height rather than one truncated one.
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+        }
+        // Same adaptive treatment as the bar labels above it: white over the
+        // live glass, `.primary` over the opaque Reduce-Transparency and
+        // snapshot fallback.
+        .sceneOverlayForegroundStyle()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(AccessibilityID.Tank.dailyWaterCapNotice)
+    }
+}
+
 /// Labelled steps bar — icon, delta, segmented bar.
 ///
 /// `segmentsPerBar` comes from the active tank's `stepsSegmentsPerBar`

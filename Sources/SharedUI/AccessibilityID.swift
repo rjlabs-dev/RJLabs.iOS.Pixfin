@@ -136,6 +136,10 @@ public enum AccessibilityID {
         /// The connect-Health prompt shown under the steps bar when steps are
         /// unreadable. Opens the Health app.
         public static let connectHealth = "tank.connect-health"
+        /// The "today's water is in" notice under the water bar, shown once the
+        /// day's progression cap is reached. Non-interactive - a test asserts
+        /// its existence, never taps it.
+        public static let dailyWaterCapNotice = "tank.daily-water-cap-notice"
         /// Top-right "Days active" quick-stat pill — opens the Stats sheet.
         public static let daysPill = "tank.pill.days"
         /// The SpriteKit creature scene (an `.isImage` a11y element). A test presses it to

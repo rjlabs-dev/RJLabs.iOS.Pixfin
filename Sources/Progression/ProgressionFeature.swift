@@ -345,24 +345,96 @@ extension ProgressionFeature.State {
         return max(0, lifetimeSteps - tank.tankStartStepsSnapshot)
     }
 
-    /// Per-tank cumulative water-log count — entries in the lifetime hydration
-    /// log logged at or after the active tank's `startedAt`. The lifetime log is
-    /// the single source of truth; the per-tank count (and thus the water bar +
-    /// creature stage) derives from it. Returns 0 when there's no active tank.
+    /// The per-tank step delta *credited toward progression* - `stepDelta`
+    /// bounded to the tank's steps budget.
+    ///
+    /// The steps counterpart of `computedCreditedWaterLogCount`, and the same
+    /// split for the same reason: this is what every display surface reads, so
+    /// the bar can never print a numerator past its own denominator, while
+    /// `stepDelta` above stays raw for the analytics that report how far the
+    /// user actually walked. `computedStepsSegment` is indifferent - it clamps
+    /// its own output either way.
+    public var creditedStepDelta: Int {
+        guard let tank else { return 0 }
+        return ProgressionBudgets.creditedStepDelta(
+            stepDelta: stepDelta,
+            tankOrdinal: tank.tankOrdinal
+        )
+    }
+
+    /// Per-tank cumulative water-log count - every entry in the lifetime
+    /// hydration log logged at or after the active tank's `startedAt`, with no
+    /// daily cap applied. The lifetime log is the single source of truth, and
+    /// this reducer never writes to it. Returns 0 when there's no active tank.
+    ///
+    /// This is what the user actually *did*, so it is the number the archived
+    /// `GalleryRecord.totalWaterLogs` freezes and the `water_log_count`
+    /// analytics property reports. It is deliberately **not** what the water bar
+    /// or the creature's stage read - see `computedCreditedWaterLogCount`.
     public var computedWaterLogCount: Int {
         guard let tank else { return 0 }
         let start = tank.startedAt
         return hydrationLog.filter { $0.loggedAt >= start }.count
     }
 
+    /// Per-tank water-log count *credited toward progression* - the same
+    /// entries as `computedWaterLogCount`, but at most `tank.dailyWaterLogCap`
+    /// per calendar day. Equal to the raw count on an uncapped tank (one
+    /// created before the cap shipped) and on any capped tank whose owner never
+    /// logs a fifth glass in a day.
+    ///
+    /// Also clamped to the tank's water budget, so the bar's printed ratio can
+    /// never run past its own denominator - see `creditedWaterLogCount`, which
+    /// owns both bounds.
+    ///
+    /// This is the number the water bar renders and the creature's growth stage
+    /// derives from. A companion to the raw count rather than a replacement for
+    /// it: the two answer different questions, and capping the one that reports
+    /// behaviour would under-report it.
+    public var computedCreditedWaterLogCount: Int {
+        guard let tank else { return 0 }
+        return ProgressionBudgets.creditedWaterLogCount(
+            hydrationLog: hydrationLog,
+            since: tank.startedAt,
+            dailyCap: tank.dailyWaterLogCap,
+            tankOrdinal: tank.tankOrdinal
+        )
+    }
+
     /// Number of water-bar thresholds crossed for the active tank,
     /// `0…tank.waterSegmentsPerBar`. Returns 0 when there's no active tank.
+    ///
+    /// Derives from the **credited** count, so a day's fifth log moves neither
+    /// the bar nor the creature. That is the whole mechanism: everything
+    /// downstream of this property (the stage, the AND-gated completion check,
+    /// the SpriteKit scene's targets) inherits the cap without knowing about it.
     public var computedWaterSegment: Int {
         guard let tank else { return 0 }
         return ProgressionBudgets.waterSegment(
-            logCount: computedWaterLogCount,
+            logCount: computedCreditedWaterLogCount,
             tankOrdinal: tank.tankOrdinal,
             segmentsPerBar: tank.waterSegmentsPerBar
+        )
+    }
+
+    /// Today's credited water logs for the active tank, the cap they are
+    /// measured against, and whether the day's allowance is spent.
+    ///
+    /// `nil` when there is no tank or the tank is uncapped: both are "there is
+    /// nothing to say here", which is what the notice under the water bar keys
+    /// off. `now` is a parameter rather than a dependency read so the pill, the
+    /// notice and the tests all see one clock.
+    public func todayWaterCapState(
+        now: Date,
+        calendar: Calendar = .current
+    ) -> ProgressionBudgets.DailyWaterCapState? {
+        guard let tank else { return nil }
+        return ProgressionBudgets.todayWaterCapState(
+            hydrationLog: hydrationLog,
+            since: tank.startedAt,
+            dailyCap: tank.dailyWaterLogCap,
+            now: now,
+            calendar: calendar
         )
     }
 

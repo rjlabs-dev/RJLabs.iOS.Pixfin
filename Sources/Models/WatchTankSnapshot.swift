@@ -22,16 +22,25 @@ public struct WatchTankSnapshot: Equatable, Codable, Sendable {
     /// mirroring `TankFeature`.
     public var currentLifetimeSteps: Int
 
-    /// Per-tank cumulative water-log count — logs recorded at or after the
-    /// active tank's `startedAt`. Computed phone-side from the lifetime
-    /// hydration log (which doesn't cross the device boundary), so the watch
-    /// and widget derive the water bar + creature stage from it via
+    /// Per-tank water-log count *credited toward progression* - logs recorded
+    /// at or after the active tank's `startedAt`, capped at the tank's
+    /// `dailyWaterLogCap` per calendar day. Computed phone-side from the
+    /// lifetime hydration log (which doesn't cross the device boundary), so the
+    /// watch and widget derive the water bar + creature stage from it via
     /// `ProgressionBudgets`, exactly as the phone does. The steps side rides
     /// along the same way via `currentLifetimeSteps`.
+    ///
+    /// Credited rather than raw because every consumer of it is a progression
+    /// surface: the wrist's water ring, the widget's bar, and the growth stage
+    /// both of them resolve. `todayWaterCount` below is the uncapped one - it
+    /// reports what the user logged today, which is a different question.
     public var tankWaterLogCount: Int
 
-    /// Count of water logs recorded today — drives the watch's water page
-    /// "today" readout (the bar comes from `tankWaterLogCount`).
+    /// Count of water logs recorded today, uncapped - drives the watch's water
+    /// page "today" readout (the bar comes from `tankWaterLogCount`). Counts
+    /// every log, including any past the day's progression cap: the readout is
+    /// a report of what the user did, and the wrist's optimistic bump on a tap
+    /// is correct against it for the same reason.
     public var todayWaterCount: Int
 
     /// 1-based day counter for the active tank (`0` when there's no tank),

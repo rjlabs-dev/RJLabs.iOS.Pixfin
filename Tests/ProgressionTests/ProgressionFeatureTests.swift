@@ -392,6 +392,294 @@ struct ProgressionFeatureTests {
         #expect(recorded == [])
     }
 
+    // MARK: - Daily water cap
+
+    /// The cap's happy path: a day's fourth log still advances the creature, so
+    /// the allowance sits comfortably above the ramp's implied three-a-day pace.
+    @Test("waterLogged: the day's fourth log still crosses a segment on a capped tank")
+    func cappedFourthLogStillAdvances() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: Self.tank1(dailyWaterLogCap: 4),
+                waterLogsPerDay: [4]
+            )
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // 4 credited of a 15-log budget on a 4-segment bar → segment 1.
+        await store.send(.waterLogged(Self.entry3)) {
+            $0.lastStageIndex = 1
+            $0.lastWaterSegment = 1
+        }
+        await store.receive(
+            \.delegate.creatureAdvanced,
+            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[1], index: 1)
+        )
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .progressionCreatureAdvanced,
+                properties: [
+                    .tankId:             .string(Self.tankId1.uuidString),
+                    .speciesId:          .string("goldfish"),
+                    .creatureStage:      .string("fry"),
+                    .creatureStageIndex: .int(1),
+                    .tankOrdinal:        .int(1),
+                ]
+            )),
+        ])
+    }
+
+    /// The fifth log of a day persists like any other - the repository has
+    /// already appended it before this action is dispatched - but it moves
+    /// neither the bar nor the creature, so the reducer has nothing to say.
+    @Test("waterLogged: the day's fifth log advances nothing on a capped tank")
+    func cappedFifthLogAdvancesNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        var state = Self.makeState(
+            tank: Self.tank1(dailyWaterLogCap: 4),
+            waterLogsPerDay: [5]
+        )
+        // The fourth log already fired its advance.
+        state.lastWaterSegment = 1
+        state.lastStageIndex = 1
+
+        let store = TestStore(initialState: state) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.waterLogged(Self.entry15))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// The steps half of the raw/credited split. The bar reads the credited
+    /// delta so it can't print past its denominator; the analytics beat reads
+    /// the raw one so it can still say how far the user actually walked.
+    @Test("stepDelta stays raw while creditedStepDelta is bounded by the budget")
+    func stepDeltaSplit() {
+        // A pure state derivation - no action is sent, so it needs no store.
+        let state = Self.makeState(tank: Self.tank1(), lifetimeSteps: 48_000)
+
+        #expect(state.stepDelta == 48_000)
+        #expect(state.creditedStepDelta == 40_000)
+        // And the clamp moves nothing: the segment is terminal either way.
+        #expect(state.computedStepsSegment == Self.tank1().stepsSegmentsPerBar)
+    }
+
+    /// `step_delta` reports behaviour, so a user who walked half again what the
+    /// tank asked for is reported as having done exactly that - the same rule
+    /// that keeps `water_log_count` raw.
+    @Test("progression_steps_bar_filled reports the RAW delta, not the bounded one")
+    func stepsBarFilledReportsRawDelta() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: Self.makeState(tank: Self.tank1(), lifetimeSteps: 61_000)
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsChanged) {
+            $0.hasFiredStepsBarFilled = true
+        }
+        await store.receive(\.delegate.stepsBarFilled)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .progressionStepsBarFilled,
+                properties: [
+                    .tankId:      .string(Self.tankId1.uuidString),
+                    .speciesId:   .string("goldfish"),
+                    .journeyId:   .string("freshwater-drift"),
+                    .tankOrdinal: .int(1),
+                    // 61,000, not the 40,000 budget it was bounded to for display.
+                    .stepDelta:   .int(61_000),
+                ]
+            )),
+        ])
+    }
+
+    /// The behaviour the cap was written for. 22 logs in one sitting used to
+    /// spend a creature's entire growth arc in a single session and complete the
+    /// tank outright; credited at four a day it reaches segment 1 and stops.
+    @Test("waterLogged: a whole tank's water in one day can't complete a capped tank")
+    func cappedDayCannotCompleteTank() async {
+        let recorder = RecordingAnalyticsProvider()
+        var state = Self.makeState(
+            tank: Self.tank1(dailyWaterLogCap: 4),
+            waterLogsPerDay: [22],
+            lifetimeSteps: 40_000
+        )
+        // Steps are already at their terminal segment, so water is the only
+        // thing standing between this tank and archival.
+        state.lastWaterSegment = 1
+        state.lastStageIndex = 1
+        state.hasFiredStepsBarFilled = true
+
+        let store = TestStore(initialState: state) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.waterLogged(Self.entry16))
+
+        #expect(store.state.computedCreditedWaterLogCount == 4)
+        // The raw count still reports what the user did - it is only the
+        // credited one that the cap touches.
+        #expect(store.state.computedWaterLogCount == 22)
+        #expect(store.state.hasFiredTankCompleted == false)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// The guard against retroactive capping. An identical 22-log day on a tank
+    /// persisted before the cap shipped matures the creature and completes the
+    /// tank exactly as it always did - progress never goes backwards on update.
+    @Test("waterLogged: an uncapped tank is untouched by the cap")
+    func uncappedTankUnaffected() async {
+        let recorder = RecordingAnalyticsProvider()
+        var state = Self.makeState(
+            tank: Self.tank1(),              // dailyWaterLogCap == nil
+            waterLogsPerDay: [22],
+            lifetimeSteps: 40_000
+        )
+        state.lastWaterSegment = 3
+        state.lastStageIndex = 3
+        state.hasFiredStepsBarFilled = true
+
+        let store = TestStore(initialState: state) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.waterLogged(Self.entry16)) {
+            $0.lastStageIndex = 4
+            $0.lastWaterSegment = 4
+            $0.hasFiredTankCompleted = true
+        }
+        await store.receive(
+            \.delegate.creatureAdvanced,
+            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[4], index: 4)
+        )
+        await store.receive(\.delegate.tankCompleted)
+
+        // 15, not 22: the daily cap doesn't touch this tank, but the budget
+        // bound does - the bar cannot print a numerator past its own
+        // denominator. The delegates above are unaffected, because a count at
+        // or above the budget resolves to the terminal segment either way.
+        #expect(store.state.computedCreditedWaterLogCount == 15)
+        #expect(store.state.computedWaterLogCount == 22)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .progressionCreatureAdvanced,
+                properties: [
+                    .tankId:             .string(Self.tankId1.uuidString),
+                    .speciesId:          .string("goldfish"),
+                    .creatureStage:      .string("mature"),
+                    .creatureStageIndex: .int(4),
+                    .tankOrdinal:        .int(1),
+                ]
+            )),
+            .track(.init(
+                id: .progressionTankCompleted,
+                properties: [
+                    .tankId:        .string(Self.tankId1.uuidString),
+                    .speciesId:     .string("goldfish"),
+                    .tankOrdinal:   .int(1),
+                    // Raw: the completion beat reports the habit, not the bar.
+                    .waterLogCount: .int(22),
+                ]
+            )),
+        ])
+    }
+
+    /// A relaunch re-derives crossing memory from the shared state, so the cap
+    /// has to reach that path too - otherwise a capped tank would sync to the
+    /// uncapped segment and skip every stage between.
+    @Test("start: crossing memory syncs from the credited count, not the raw one")
+    func startSyncsFromCreditedCount() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: Self.tank1(dailyWaterLogCap: 4),
+                waterLogsPerDay: [22]
+            )
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // 4 credited → segment 1, not the raw count's terminal segment 4.
+        await store.send(.start) {
+            $0.lastWaterSegment = 1
+            $0.lastStageIndex = 1
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// Days accumulate independently, so a capped tank still finishes - it just
+    /// takes the days the ramp was tuned for. Four, four, four and a third day's
+    /// three reach the 15-log budget's terminal segment.
+    @Test("waterLogged: a capped tank still matures once the days add up")
+    func cappedTankStillCompletesAcrossDays() async {
+        let recorder = RecordingAnalyticsProvider()
+        var state = Self.makeState(
+            tank: Self.tank1(dailyWaterLogCap: 4),
+            waterLogsPerDay: [4, 4, 4, 3],
+            lifetimeSteps: 40_000
+        )
+        state.lastWaterSegment = 3
+        state.lastStageIndex = 3
+        state.hasFiredStepsBarFilled = true
+
+        let store = TestStore(initialState: state) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // 15 credited of a 15-log budget → the bar's terminal segment.
+        await store.send(.waterLogged(Self.entry16)) {
+            $0.lastStageIndex = 4
+            $0.lastWaterSegment = 4
+            $0.hasFiredTankCompleted = true
+        }
+        await store.receive(
+            \.delegate.creatureAdvanced,
+            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[4], index: 4)
+        )
+        await store.receive(\.delegate.tankCompleted)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded.count == 2)
+    }
+
     // MARK: - .waterLogRemoved
 
     @Test("waterLogRemoved drops the entry and re-derives segment/stage downward, no delegate")
@@ -702,7 +990,10 @@ extension ProgressionFeatureTests {
         symbolPlaceholder: "fish"
     )
 
-    fileprivate static func tank1() -> Tank {
+    /// `dailyWaterLogCap` defaults to `nil` - uncapped - so every existing
+    /// fixture behaves exactly as it did before the daily cap shipped, which is
+    /// also how a tank persisted by an older build behaves.
+    fileprivate static func tank1(dailyWaterLogCap: Int? = nil) -> Tank {
         Tank(
             id: tankId1,
             startedAt: fixedNow,
@@ -716,7 +1007,8 @@ extension ProgressionFeatureTests {
             // n stages → n-1 water segments (one per stage transition):
             // 5-stage goldfish → 4 segments. Mirrors what TankFeature.
             // beginNewTank snapshots in production.
-            waterSegmentsPerBar: goldfish.stageCount - 1
+            waterSegmentsPerBar: goldfish.stageCount - 1,
+            dailyWaterLogCap: dailyWaterLogCap
         )
     }
 
@@ -764,6 +1056,10 @@ extension ProgressionFeatureTests {
     fileprivate static func makeState(
         tank: Tank? = nil,
         waterLogCount: Int = 0,
+        /// Logs per consecutive calendar day from the tank's start, for the
+        /// daily-cap tests. Overrides `waterLogCount`, which seeds everything
+        /// on one day (an hour apart) and so can't express a cap crossing.
+        waterLogsPerDay: [Int]? = nil,
         lifetimeSteps: Int = 0,
         lastWaterSegment: Int = 0,
         lastStageIndex: Int = 0,
@@ -775,11 +1071,27 @@ extension ProgressionFeatureTests {
         // `computedWaterLogCount` (which filters `>= startedAt`) returns exactly
         // `waterLogCount` — the same count the old fixture put on `tank.waterLogs`.
         let start = tank?.startedAt ?? fixedNow
-        let logs = (0..<waterLogCount).map { i in
-            HydrationEntry(
-                id: UUID(uuidString: "10000000-0000-0000-0000-\(String(format: "%012d", i))")!,
-                loggedAt: start.addingTimeInterval(TimeInterval(i * 3600))
-            )
+        var logs: [HydrationEntry] = []
+        if let waterLogsPerDay {
+            // A MINUTE apart, not an hour: the case the cap exists for is a
+            // couple of dozen logs in one sitting, and hourly spacing would
+            // spill those across midnight and silently make the test's "one
+            // day" two.
+            for (dayIndex, count) in waterLogsPerDay.enumerated() {
+                for i in 0..<count {
+                    logs.append(HydrationEntry(
+                        id: UUID(uuidString: "20000000-0000-0000-\(String(format: "%04d", dayIndex))-\(String(format: "%012d", i))")!,
+                        loggedAt: start.addingTimeInterval(TimeInterval(dayIndex * 86_400 + i * 60))
+                    ))
+                }
+            }
+        } else {
+            logs = (0..<waterLogCount).map { i in
+                HydrationEntry(
+                    id: UUID(uuidString: "10000000-0000-0000-0000-\(String(format: "%012d", i))")!,
+                    loggedAt: start.addingTimeInterval(TimeInterval(i * 3600))
+                )
+            }
         }
         return ProgressionFeature.State(
             tank: Shared(value: tank),

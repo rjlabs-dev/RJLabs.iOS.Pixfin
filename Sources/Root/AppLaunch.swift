@@ -245,6 +245,11 @@ public enum AppLaunch {
             }
             return entries
         }
+        /// Deliberately built with NO `dailyWaterLogCap` - a marketing seed is
+        /// a picture of an idealized tank, and it puts a whole tank's water on
+        /// one seeded day. A capped tank would render that as `4 / 30`, so the
+        /// screenshot and video seeds stay uncapped on purpose. Don't "fix" them
+        /// to match `beginNewTank`.
         func makeTank(_ speciesID: String, _ theme: SpeciesTheme, ordinal: Int, startedDaysAgo: Int,
                       completed: Bool, name: String) -> Tank? {
             guard let species = BundledSpeciesRepository().species(id: speciesID) else { return nil }
@@ -744,6 +749,10 @@ public enum AppLaunch {
     /// bar sits at segment 3, so one more quick-add reaches the terminal segment. Paired with
     /// seeded 50k steps (terminal steps segment), that final log trips the AND-gate and completes
     /// the tank. Returns nil only if the betta species isn't bundled (never in practice).
+    ///
+    /// Left uncapped (`dailyWaterLogCap` unset) on purpose: all 14 logs are
+    /// dated today, so a capped tank would credit four of them and the e2e
+    /// completion test could never reach the terminal segment in one tap.
     private static func seededNearCompleteTank() -> (tank: Tank, logs: [HydrationEntry])? {
         guard let species = BundledSpeciesRepository().species(id: "betta") else { return nil }
         let journey = BundledJourneyRepository().defaultJourney(for: .freshwater)

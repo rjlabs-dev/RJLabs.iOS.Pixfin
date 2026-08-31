@@ -451,7 +451,12 @@ struct TankWidgetView: View {
             tankOrdinal: tank.tankOrdinal,
             segmentsPerBar: tank.waterSegmentsPerBar
         )
-        let stepDelta = max(0, entry.snapshot.currentLifetimeSteps - tank.tankStartStepsSnapshot)
+        // Credited: bounded to the tank's steps budget so the trailing label
+        // can't read past its own denominator, exactly as the phone's bar does.
+        let stepDelta = ProgressionBudgets.creditedStepDelta(
+            stepDelta: entry.snapshot.currentLifetimeSteps - tank.tankStartStepsSnapshot,
+            tankOrdinal: tank.tankOrdinal
+        )
         let stage = tank.companionSpecies.growthStage(forWaterSegment: waterSegment)
         let waterBudget = ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal)
         let stepsBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)

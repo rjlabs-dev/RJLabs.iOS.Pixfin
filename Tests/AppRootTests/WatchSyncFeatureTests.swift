@@ -64,6 +64,23 @@ struct WatchSyncFeatureTests {
         completedAt: nil
     )
 
+    /// The same tank with the shipped daily water cap on it, for the credited /
+    /// raw split below. Same id and species, so the sprite transfer behaves
+    /// identically.
+    private static let cappedTank = Tank(
+        id: activeTank.id,
+        startedAt: activeTank.startedAt,
+        tankStartStepsSnapshot: 0,
+        tankOrdinal: 1,
+        companionSpecies: goldfish,
+        journeyID: "freshwater-drift",
+        waterSegmentsPerBar: 4,
+        stepsSegmentsPerBar: 5,
+        dailyWaterLogCap: 4,
+        companionName: "Goldie",
+        completedAt: nil
+    )
+
     private static let hatchlingKey = "goldfish-hatchling"
 
     /// Every snapshot push the service received, in order.
@@ -95,6 +112,56 @@ struct WatchSyncFeatureTests {
         // transferred when there is no creature.
         #expect(sync.calls.count == 1)
         #expect(Self.snapshotPushes(sync).first?.generatedAt == now)
+    }
+
+    /// The wrist's ring, the widget's bar and both surfaces' growth stage all
+    /// resolve from `tankWaterLogCount`, so it has to be the credited count the
+    /// phone's own bar renders. Pushing the raw one would leave the three
+    /// surfaces disagreeing about how grown the creature is.
+    @Test("the pushed snapshot carries the credited water count, not the raw one")
+    func snapshotCarriesCreditedWaterCount() async {
+        let now = Date(timeIntervalSince1970: 1000)
+        let sync = RecordingWatchSyncService()
+        // Twelve logs inside the tank's first hour: one day, so four count.
+        let log = (0..<12).map { i in
+            HydrationEntry(loggedAt: Self.activeTank.startedAt.addingTimeInterval(TimeInterval(i * 60)))
+        }
+        let store = Self.makeStore(
+            currentTank: Self.cappedTank,
+            hydrationLog: log,
+            now: now,
+            sync: sync
+        )
+
+        await store.send(.watchEvent(.reachabilityChanged(isReachable: true)))
+        await store.finish()
+
+        #expect(Self.snapshotPushes(sync).first?.tankWaterLogCount == 4)
+        // Today's readout stays uncapped - it reports what the user logged, and
+        // the wrist's optimistic bump on a tap is correct against it.
+        #expect(Self.snapshotPushes(sync).first?.todayWaterCount == 12)
+    }
+
+    /// A tank persisted before the cap shipped keeps crediting every log, on the
+    /// wrist exactly as on the phone.
+    @Test("an uncapped tank's snapshot still carries every log")
+    func uncappedTankSnapshotIsUnchanged() async {
+        let now = Date(timeIntervalSince1970: 1000)
+        let sync = RecordingWatchSyncService()
+        let log = (0..<12).map { i in
+            HydrationEntry(loggedAt: Self.activeTank.startedAt.addingTimeInterval(TimeInterval(i * 60)))
+        }
+        let store = Self.makeStore(
+            currentTank: Self.activeTank,   // dailyWaterLogCap == nil
+            hydrationLog: log,
+            now: now,
+            sync: sync
+        )
+
+        await store.send(.watchEvent(.reachabilityChanged(isReachable: true)))
+        await store.finish()
+
+        #expect(Self.snapshotPushes(sync).first?.tankWaterLogCount == 12)
     }
 
     /// The phone sends snapshots but never consumes them, so an inbound snapshot

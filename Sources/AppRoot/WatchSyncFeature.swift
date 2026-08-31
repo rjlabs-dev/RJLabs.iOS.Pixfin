@@ -270,9 +270,19 @@ extension WatchSyncFeature.State {
     /// two surfaces never drift.
     func makeSnapshot(now: Date) -> WatchTankSnapshot {
         let calendar = Calendar.current
-        // Per-tank cumulative count: lifetime logs at/after this tank's start.
+        // Per-tank cumulative count: lifetime logs at/after this tank's start,
+        // CREDITED - at most the tank's `dailyWaterLogCap` per calendar day.
+        // The watch's ring, the widget's bar and both surfaces' growth stage all
+        // derive from this one number, so it has to be the same one the phone's
+        // bar renders or the three disagree about how grown the creature is.
         let tankWaterLogCount = currentTank.map { tank in
-            hydrationLog.filter { $0.loggedAt >= tank.startedAt }.count
+            ProgressionBudgets.creditedWaterLogCount(
+                hydrationLog: hydrationLog,
+                since: tank.startedAt,
+                dailyCap: tank.dailyWaterLogCap,
+                tankOrdinal: tank.tankOrdinal,
+                calendar: calendar
+            )
         } ?? 0
         // Today's logs all belong to the active tank (logging is gated on one),
         // so today's lifetime entries == this tank's today logs; 0 with no tank.

@@ -90,6 +90,15 @@ public struct CreatureDetailFeature {
 
         /// Per-tank water-log count — entries in the lifetime hydration log
         /// logged at or after this tank's `startedAt`.
+        ///
+        /// Uncapped on purpose, and deliberately not the credited count the
+        /// water bar renders. This is a stats readout beside "Days" and
+        /// "Steps" - a report of what the user did on this tank, the same
+        /// number the archived gallery record freezes - where the bar is a
+        /// progression surface. Don't "fix" the divergence by reaching for the
+        /// daily cap here; that would under-report the habit and would drag a
+        /// dependency on the progression rules into a leaf that has no other
+        /// use for them.
         public var waterLogsSoFar: Int {
             hydrationLog.filter { $0.loggedAt >= tank.startedAt }.count
         }

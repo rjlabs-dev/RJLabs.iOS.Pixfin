@@ -78,6 +78,12 @@ struct TankFeatureTests {
                 // the bundled catalog rebalances either count later.
                 waterSegmentsPerBar: 4,
                 stepsSegmentsPerBar: 5,
+                // Snapshotted at creation for the same reason the two segment
+                // counts are, and one sharper one: the credited water count is
+                // derived from the lifetime log, so a cap read live would
+                // recompute over water already banked and could walk an
+                // in-flight creature backwards.
+                dailyWaterLogCap: ProgressionBudgets.defaultDailyWaterLogCap,
                 companionName: "Goldie",
                 decorPlacements: [],
                 completedAt: nil
@@ -237,6 +243,8 @@ struct TankFeatureTests {
                 .speciesId:   .string("goldfish"),
                 .dayNumber:   .int(2),
                 .todayCount:  .int(1),
+                // `activeTank()` is uncapped, so every log it takes counts.
+                .countedTowardTank: .bool(true),
             ]
         ))
     }
@@ -321,6 +329,184 @@ struct TankFeatureTests {
         await store.finish()
 
         #expect(await recorder.commands == [])
+    }
+
+    // MARK: - Daily water cap
+
+    /// The cap is invisible in the data without this property: nothing else in
+    /// the payload says how often it binds. The log still fires `water_logged`
+    /// - it persisted, it rippled, it reached HealthKit - it just reports that
+    /// it went nowhere.
+    @Test("a log past the day's cap still tracks water_logged, marked as not counted")
+    func overCapLogTracksAsNotCounted() async {
+        let capped = Self.activeTank(dailyWaterLogCap: 4)
+        // Four already logged today, so the tap under test is the fifth.
+        let log = Shared<[HydrationEntry]>(
+            value: Self.waterEntries(4, after: Self.fixedNow.addingTimeInterval(-3600))
+        )
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "BB000000-0000-0000-0000-000000000005")!,
+            loggedAt: Self.fixedNow
+        )
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: capped,
+            hydrationLog: log,
+            now: Self.fixedNow,
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log),
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(.tankFab))
+        await store.finish()
+
+        // Filtered rather than compared whole: the fourth log of the day
+        // crossed a segment, so a `progression_creature_advanced` rides along
+        // and is not what this test is about.
+        #expect(await Self.waterLoggedEvents(recorder) == [
+            .init(
+                id: .waterLogged,
+                properties: [
+                    .source:      .string(WaterLogSource.tankFab.rawValue),
+                    .tankId:      .string(Self.tankID.uuidString),
+                    .tankOrdinal: .int(1),
+                    .speciesId:   .string("goldfish"),
+                    .dayNumber:   .int(2),
+                    // The raw today count, which the cap never touches: the
+                    // pill reports what the user did.
+                    .todayCount:  .int(5),
+                    .countedTowardTank: .bool(false),
+                ]
+            ),
+        ])
+    }
+
+    @Test("the log that reaches the day's cap still counts")
+    func capReachingLogCounts() async {
+        let capped = Self.activeTank(dailyWaterLogCap: 4)
+        let log = Shared<[HydrationEntry]>(
+            value: Self.waterEntries(3, after: Self.fixedNow.addingTimeInterval(-3600))
+        )
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "BB000000-0000-0000-0000-000000000004")!,
+            loggedAt: Self.fixedNow
+        )
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: capped,
+            hydrationLog: log,
+            now: Self.fixedNow,
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log),
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(.tankFab))
+        await store.finish()
+
+        #expect(await Self.waterLoggedEvents(recorder) == [
+            .init(
+                id: .waterLogged,
+                properties: [
+                    .source:      .string(WaterLogSource.tankFab.rawValue),
+                    .tankId:      .string(Self.tankID.uuidString),
+                    .tankOrdinal: .int(1),
+                    .speciesId:   .string("goldfish"),
+                    .dayNumber:   .int(2),
+                    .todayCount:  .int(4),
+                    .countedTowardTank: .bool(true),
+                ]
+            ),
+        ])
+    }
+
+    /// Every `water_logged` the recorder saw, in order. The cap tests seed a
+    /// day's worth of logs, so a segment crossing often fires alongside the
+    /// event under test - filtering keeps the assertion about the one payload
+    /// that matters instead of restating the whole progression cascade.
+    private static func waterLoggedEvents(
+        _ recorder: RecordingAnalyticsProvider
+    ) async -> [AnalyticsEvent] {
+        let commands = await recorder.commands
+        return commands.compactMap { command in
+            guard case let .track(event) = command, event.id == .waterLogged else { return nil }
+            return event
+        }
+    }
+
+    /// The bar renders the credited count while the archived record and the
+    /// analytics report the raw one. Two numbers, deliberately, and the split
+    /// is what stops the cap under-reporting a habit the app is measuring.
+    @Test("the water bar's count is capped while the reported one is not")
+    func creditedAndRawCountsDiverge() {
+        let capped = Self.activeTank(dailyWaterLogCap: 4)
+        let state = Self.state(
+            tank: capped,
+            hydrationLog: Self.waterEntries(22, after: capped.startedAt)
+        )
+
+        #expect(state.progression.computedCreditedWaterLogCount == 4)
+        #expect(state.progression.computedWaterLogCount == 22)
+    }
+
+    // MARK: - Daily water cap notice
+
+    /// Appears at the log that *reaches* the cap and stays until midnight, so
+    /// the user knows where they stand before tapping a fifth time rather than
+    /// after. Because it only ever exists once the allowance is met, it can
+    /// never read as an unmet daily target.
+    @Test(
+        "the notice appears from the fourth log of the day, not before",
+        arguments: [(0, false), (1, false), (3, false), (4, true), (9, true)]
+    )
+    func noticeAppearsAtTheCap(loggedToday: Int, expected: Bool) {
+        let state = Self.state(
+            tank: Self.activeTank(dailyWaterLogCap: 4),
+            hydrationLog: Self.waterEntries(
+                loggedToday,
+                after: Self.fixedNow.addingTimeInterval(-3600)
+            )
+        )
+
+        #expect(state.showsDailyWaterCapNotice(now: Self.fixedNow) == expected)
+    }
+
+    @Test("an uncapped tank never shows the notice, however much is logged")
+    func uncappedTankNeverShowsNotice() {
+        let state = Self.state(
+            tank: Self.activeTank(),
+            hydrationLog: Self.waterEntries(22, after: Self.fixedNow.addingTimeInterval(-3600))
+        )
+
+        #expect(state.showsDailyWaterCapNotice(now: Self.fixedNow) == false)
+    }
+
+    /// A finished tank has no logging left to explain, and no tank at all has
+    /// no creature to name in the sentence.
+    @Test("the notice is suppressed on a completed tank and with no tank at all")
+    func noticeSuppressedOffTheActiveTank() {
+        let completed = Self.state(
+            tank: Self.activeTank(dailyWaterLogCap: 4, completedAt: Self.fixedNow),
+            hydrationLog: Self.waterEntries(9, after: Self.fixedNow.addingTimeInterval(-3600))
+        )
+        #expect(completed.showsDailyWaterCapNotice(now: Self.fixedNow) == false)
+
+        let empty = Self.state(tank: nil, hydrationLog: [])
+        #expect(empty.showsDailyWaterCapNotice(now: Self.fixedNow) == false)
+    }
+
+    /// Yesterday's spent allowance does not follow the user into today - the cap
+    /// is a per-day rule, so the notice clears at midnight.
+    @Test("the notice clears once the calendar day rolls over")
+    func noticeClearsNextDay() {
+        let capped = Self.activeTank(dailyWaterLogCap: 4)
+        let state = Self.state(
+            tank: capped,
+            hydrationLog: Self.waterEntries(6, after: Self.fixedNow.addingTimeInterval(-86_400))
+        )
+
+        #expect(state.showsDailyWaterCapNotice(now: Self.fixedNow) == false)
     }
 
     // MARK: - Sheet presentations
@@ -1411,8 +1597,12 @@ extension TankFeatureTests {
     /// decodes to (render paths fall back to the theme default) - the tests
     /// that only need *a* tank keep it, and the ones that assert on the journey
     /// pass a real catalog id.
+    /// `dailyWaterLogCap` defaults to `nil` - uncapped - so every existing
+    /// fixture keeps crediting each log, which is also how a tank persisted
+    /// before the cap shipped behaves.
     fileprivate static func activeTank(
         journeyID: String = "",
+        dailyWaterLogCap: Int? = nil,
         completedAt: Date? = nil
     ) -> Tank {
         Tank(
@@ -1422,9 +1612,26 @@ extension TankFeatureTests {
             tankOrdinal: 1,
             companionSpecies: goldfish,
             journeyID: journeyID,
+            dailyWaterLogCap: dailyWaterLogCap,
             companionName: "Goldie",
             decorPlacements: [],
             completedAt: completedAt
+        )
+    }
+
+    /// A bare `State` for the pure state-derivation tests - no TestStore, no
+    /// dependencies, because nothing here sends an action.
+    fileprivate static func state(
+        tank: Tank?,
+        hydrationLog: [HydrationEntry]
+    ) -> TankFeature.State {
+        TankFeature.State(
+            currentTank: Shared(value: tank),
+            lifetimeSteps: Shared(value: 0),
+            hydrationLog: Shared(value: hydrationLog),
+            lifetimeTanksStarted: Shared(value: 1),
+            galleryRecords: Shared(value: []),
+            daysActive: Shared(value: [])
         )
     }
 

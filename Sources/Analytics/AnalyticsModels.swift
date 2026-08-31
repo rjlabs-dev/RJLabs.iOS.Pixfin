@@ -231,6 +231,11 @@ public enum AnalyticsParameterId: String, Sendable {
     case creatureCount         = "creature_count"
     case plan                  = "plan"
     case todayCount            = "today_count"
+    /// Whether a `water_logged` log advanced the tank, or fell past the day's
+    /// 4-log progression cap. Without it the cap is invisible in the data:
+    /// nothing else in the payload says how often it binds, or whether the
+    /// people it binds on keep logging afterward.
+    case countedTowardTank     = "counted_toward_tank"
     case tankOrdinal           = "tank_ordinal"
     case creatureStage         = "creature_stage"
     case creatureStageIndex    = "creature_stage_index"

@@ -45,6 +45,15 @@ import Foundation
 ///    Titanic descent renders 10. Snapshotted (rather than re-read from
 ///    the bundled journey catalog) so an in-flight tank's bar density is
 ///    locked even if the catalog ships a v1.x revision changing the count.
+///  - `dailyWaterLogCap` is how many water logs per calendar day count toward
+///    this tank's progression, snapshotted at creation. `nil` means uncapped.
+///    Snapshotted for the same reason the two segment counts are, but the
+///    consequence is sharper here: the credited count is *derived* from the
+///    lifetime hydration log, so a cap read live would recompute over water
+///    already logged and could drop an in-flight tank from 22 credited logs to
+///    4 - un-maturing a creature that had already grown. Tanks created before
+///    the cap shipped decode `nil` and stay uncapped for their whole life;
+///    progress never goes backwards.
 ///
 /// Per-tank water is **not** stored on `Tank`. The water bar, creature stage,
 /// and `GalleryRecord.totalWaterLogs` derive from the lifetime hydration log
@@ -75,6 +84,7 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
     public let journeyID: String
     public let waterSegmentsPerBar: Int
     public let stepsSegmentsPerBar: Int
+    public let dailyWaterLogCap: Int?
     public var companionName: String
     public var decorPlacements: [DecorPlacement]
     public var completedAt: Date?
@@ -88,6 +98,7 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         journeyID: String = "",
         waterSegmentsPerBar: Int = 5,
         stepsSegmentsPerBar: Int = 5,
+        dailyWaterLogCap: Int? = nil,
         companionName: String = "",
         decorPlacements: [DecorPlacement] = [],
         completedAt: Date? = nil
@@ -100,6 +111,10 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.journeyID = journeyID
         self.waterSegmentsPerBar = max(1, waterSegmentsPerBar)
         self.stepsSegmentsPerBar = max(1, stepsSegmentsPerBar)
+        // A zero or negative cap would credit nothing and freeze the creature
+        // forever, so it floors at 1 rather than being taken literally. `nil`
+        // stays `nil` - that is "uncapped", not "a cap of zero".
+        self.dailyWaterLogCap = dailyWaterLogCap.map { max(1, $0) }
         self.companionName = companionName
         self.decorPlacements = decorPlacements
         self.completedAt = completedAt
@@ -116,12 +131,13 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
 
     /// Custom decoder so a persisted tank from a build that pre-dates any
     /// of the additive fields (`journeyID`, `waterSegmentsPerBar`,
-    /// `stepsSegmentsPerBar`) still decodes — each defaults sensibly. Keep
-    /// this decoder additive — any future field added below should use
-    /// `decodeIfPresent` with a sensible default for the same reason.
-    /// Pre-`journeyID` tanks fall back to the theme's default journey at
-    /// render time; pre-segments tanks fall back to the v1 default count
-    /// of 5, matching the global constant they were created under.
+    /// `stepsSegmentsPerBar`, `dailyWaterLogCap`) still decodes - each defaults
+    /// sensibly. Keep this decoder additive - any future field added below
+    /// should use `decodeIfPresent` with a sensible default for the same
+    /// reason. Pre-`journeyID` tanks fall back to the theme's default journey
+    /// at render time; pre-segments tanks fall back to the v1 default count
+    /// of 5, matching the global constant they were created under; pre-cap
+    /// tanks stay uncapped, which is what keeps their creature where it is.
     private enum CodingKeys: String, CodingKey {
         case id
         case startedAt
@@ -131,6 +147,7 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         case journeyID
         case waterSegmentsPerBar
         case stepsSegmentsPerBar
+        case dailyWaterLogCap
         case companionName
         case decorPlacements
         case completedAt
@@ -146,6 +163,10 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.journeyID = try c.decodeIfPresent(String.self, forKey: .journeyID) ?? ""
         self.waterSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .waterSegmentsPerBar) ?? 5)
         self.stepsSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .stepsSegmentsPerBar) ?? 5)
+        // Absent means uncapped, and that default is load-bearing rather than
+        // merely tolerant: it is what leaves a tank started before the cap
+        // shipped counting every log it has already credited.
+        self.dailyWaterLogCap = (try c.decodeIfPresent(Int.self, forKey: .dailyWaterLogCap)).map { max(1, $0) }
         self.companionName = try c.decode(String.self, forKey: .companionName)
         self.decorPlacements = try c.decode([DecorPlacement].self, forKey: .decorPlacements)
         self.completedAt = try c.decodeIfPresent(Date.self, forKey: .completedAt)
