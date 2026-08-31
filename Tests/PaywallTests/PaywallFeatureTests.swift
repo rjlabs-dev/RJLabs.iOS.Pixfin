@@ -564,6 +564,40 @@ struct PaywallFeatureTests {
         ])
     }
 
+    @Test("restoreTapped → cancelled: says nothing and tracks cancelled, not failed")
+    func restoreCancelledSaysNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+            PaywallFeature()
+        } withDependencies: {
+            // What a dismissed App Store sign-in sheet actually produces:
+            // `AppStore.sync()` throws `StoreKitError.userCancelled`, which the
+            // live service maps to `.cancelled`.
+            $0.subscriptionService = StubSubscriptionService(
+                restore: .failure(SubscriptionError.cancelled)
+            )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.restoreTapped) {
+            $0.isRestoring = true
+        }
+        // `errorMessage` stays nil, and exhaustive matching is what asserts it:
+        // this used to set `.purchaseCancelled`, telling the user a purchase they
+        // never started had been cancelled.
+        await store.receive(\.restoreComplete.failure) {
+            $0.isRestoring = false
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallRestoreTapped)),
+            // No `error_code`: on a cancel it could only repeat the event id.
+            .track(.init(id: .paywallRestoreCancelled)),
+        ])
+    }
+
     // MARK: - Close
 
     @Test("closeTapped emits delegate(.dismissed)")

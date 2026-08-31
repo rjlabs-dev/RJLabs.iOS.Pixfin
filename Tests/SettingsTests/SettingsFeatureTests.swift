@@ -388,6 +388,37 @@ struct SettingsFeatureTests {
         ])
     }
 
+    @Test("restoreTapped → cancelled leaves no message; tracks cancelled, not failed")
+    func restoreTappedCancelled() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: SettingsFeature.State()) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = ThrowingRestoreSubscriptionService(error: SubscriptionError.cancelled)
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.restoreTapped) {
+            $0.isRestoring = true
+        }
+        // `restoreMessage` stays nil, and exhaustive matching asserts it. It used
+        // to be `.failed` - "Couldn't reach the App Store. Please try again." -
+        // which names a cause that didn't happen and asks the user to retry the
+        // thing they just declined.
+        await store.receive(\.restoreComplete) {
+            $0.isRestoring = false
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .settingsRestoreTapped)),
+            .track(.init(id: .settingsRestoreCancelled)),
+        ])
+    }
+
     @Test("restoreTapped while already restoring is a no-op; does not re-track")
     func restoreTappedWhileBusyIsNoop() async {
         let recorder = RecordingAnalyticsProvider()
@@ -837,6 +868,11 @@ private struct StubSubscriptionService: SubscriptionService {
 
 private struct ThrowingRestoreSubscriptionService: SubscriptionService {
 
+    /// Defaulted to a generic error so the failure-path call sites read as they
+    /// did; a cancellation is a `SubscriptionError.cancelled`, which is what the
+    /// live service maps `StoreKitError.userCancelled` to.
+    var error: any Error & Sendable = StubError()
+
     func currentEntitlement() async -> Entitlement { .notSubscribed }
 
     func refreshEntitlements() async throws -> Entitlement { .notSubscribed }
@@ -844,7 +880,7 @@ private struct ThrowingRestoreSubscriptionService: SubscriptionService {
     func purchase(plan: SubscriptionPlan) async throws -> Entitlement { .notSubscribed }
 
     func restorePurchases() async throws -> Entitlement {
-        throw StubError()
+        throw error
     }
 }
 
@@ -873,4 +909,4 @@ private struct StubNotificationsService: NotificationsService {
     func scheduleMilestone(title: String, body: String, after delay: TimeInterval) async throws {}
 }
 
-private struct StubError: Error {}
+private struct StubError: Error, Sendable {}

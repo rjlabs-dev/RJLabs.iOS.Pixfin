@@ -306,6 +306,9 @@ public struct PaywallFeature {
 
             case .restoreComplete(.failure(let error)):
                 state.isRestoring = false
+                // `nil` on a cancel: the user dismissed the App Store sign-in
+                // sheet themselves and needs no line telling them so, least of
+                // all in the error slot.
                 state.errorMessage = Self.errorMessage(for: error, isRestore: true)
                 return .none
 
@@ -412,6 +415,15 @@ public struct PaywallFeature {
                 ))]
 
             case let .restoreComplete(.failure(error)):
+                // Same split as `purchaseComplete` above, for the same reason: a
+                // user who backs out of the App Store sign-in sheet has not hit a
+                // failure, and folding the two together made `restore_failed`
+                // read 100% failure when every one of them was a cancellation.
+                // `error_code` rides only the genuine failures - on a cancel it
+                // could only ever repeat what the event id already says.
+                guard (error as? SubscriptionError) != .cancelled else {
+                    return [.track(.init(id: .paywallRestoreCancelled))]
+                }
                 return [.track(.init(
                     id: .paywallRestoreFailed,
                     properties: [.errorCode: .string(SubscriptionError.analyticsCode(for: error))]
@@ -440,9 +452,18 @@ public struct PaywallFeature {
 
 extension PaywallFeature {
 
-    static func errorMessage(for error: Error, isRestore: Bool) -> ErrorMessage {
-        if let subscriptionError = error as? SubscriptionError, subscriptionError == .cancelled {
-            return .purchaseCancelled
+    /// `nil` means "say nothing", which is the right answer for a restore the
+    /// user cancelled: they dismissed the App Store sign-in sheet on purpose and
+    /// already know it. A cancelled *purchase* keeps its acknowledgement, which
+    /// is an existing deliberate choice and a different moment - the user was
+    /// mid-transaction rather than mid-recovery.
+    ///
+    /// The cancel check used to come before the `isRestore` one and returned
+    /// `.purchaseCancelled` either way, so a cancelled restore reported
+    /// "Purchase canceled." about a purchase that never happened.
+    static func errorMessage(for error: Error, isRestore: Bool) -> ErrorMessage? {
+        if (error as? SubscriptionError) == .cancelled {
+            return isRestore ? nil : .purchaseCancelled
         }
         return isRestore ? .restoreFailed : .purchaseFailed
     }

@@ -260,10 +260,19 @@ public struct SettingsFeature {
                 state.restoreMessage = entitlement.isPremium ? .restored : .nothingToRestore
                 return .none
 
-            case .restoreComplete(.failure):
+            case let .restoreComplete(.failure(error)):
                 state.isRestoring = false
+                // A cancel is not a failure. `.failed` reads "Couldn't reach the
+                // App Store. Please try again." - a cause that didn't happen,
+                // told to someone who dismissed the sign-in sheet themselves and
+                // asked to retry the thing they just declined. Say nothing
+                // instead; they know what they did.
+                guard (error as? SubscriptionError) != .cancelled else {
+                    state.restoreMessage = nil
+                    return .none
+                }
                 // User-facing copy stays generic; the underlying error is tracked
-                // in analytics (settings_restore_failed.error_message) instead.
+                // in analytics (settings_restore_failed.error_code) instead.
                 state.restoreMessage = .failed
                 return .none
 
@@ -405,6 +414,13 @@ public struct SettingsFeature {
                 ))]
 
             case let .restoreComplete(.failure(error)):
+                // Mirrors the paywall's restore split: a dismissed App Store
+                // sign-in sheet is a cancellation, and counting it as a failure
+                // is what made this metric read 100% failure on six events that
+                // were all cancels. `error_code` rides only the real failures.
+                guard (error as? SubscriptionError) != .cancelled else {
+                    return [.track(.init(id: .settingsRestoreCancelled))]
+                }
                 return [.track(.init(
                     id: .settingsRestoreFailed,
                     properties: [.errorCode: .string(SubscriptionError.analyticsCode(for: error))]
