@@ -1,3 +1,11 @@
-Every species in the gallery now opens the same way.
+Most of this update is about the two bars on your tank.
 
-Tapping a species you had raised once went straight to that creature, while tapping one you had raised more often opened the list of them first. Now every species in your collection opens that list, however few creatures are in it, so the gallery behaves the same everywhere and always tells you how many times you have raised that species.
+Up to four water logs a day now grow your creature. That spreads its growth across the whole life of the tank instead of letting one afternoon of tapping mature it at once, so every day has its own bit of progress again. Once the day's four have landed, a line under the water bar tells you. Nothing else about logging changed: every glass still counts on today's total, still reaches the Health app, and still shows in Stats.
+
+If Pixfin isn't getting your steps, the tank now says so. A tank only finishes with both bars full, so without step access it could sit at zero indefinitely with nothing on screen to explain why. There is a note under the steps bar now, with wording of its own on iPad, where steps arrive from an iPhone or Apple Watch through the Health app.
+
+Neither bar counts past its target any more. A well-walked tank waiting on water could read 48,000 / 40,000; it now stops at the number it was walking toward.
+
+Every species in the gallery opens the same way. Tapping a species you had raised once went straight to that creature, while tapping one you had raised more often opened the list of them first. Now every species opens that list, however few creatures are in it, so it always tells you how many times you have raised that species.
+
+Canceling a restore no longer looks like a failure. Closing the App Store sign-in sheet used to leave an error message about a problem that had not happened.

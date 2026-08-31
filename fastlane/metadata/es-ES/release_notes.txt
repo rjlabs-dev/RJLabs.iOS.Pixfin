@@ -1,3 +1,11 @@
-Todas las especies de la galería se abren ahora igual.
+Esta actualización trata sobre todo de las dos barras de tu acuario.
 
-Una especie criada una sola vez te llevaba directamente a esa criatura; una criada más veces abría primero la lista. Ahora cada especie de tu colección abre esa lista, por pocas criaturas que haya en ella. Así la galería se comporta igual en todas partes y siempre te dice cuántas veces has criado esa especie.
+Ahora, hasta cuatro vasos de agua al día hacen crecer a tu criatura. Así su crecimiento se reparte a lo largo de toda la vida del acuario, en vez de que una tarde de registros la haga adulta de golpe, y cada día vuelve a tener su propio avance. Cuando los cuatro de hoy ya están registrados, una línea bajo la barra de agua te lo dice. En lo demás, registrar agua no cambia: cada vaso sigue contando en el total de hoy, sigue llegando a la app Salud y sigue apareciendo en las estadísticas.
+
+Si Pixfin no recibe tus pasos, ahora el acuario lo dice. Un acuario solo se completa con las dos barras llenas, así que sin acceso a los pasos podía quedarse en cero indefinidamente sin nada que explicara por qué. Ahora hay un aviso bajo la barra de pasos, con un texto propio en el iPad, donde los pasos llegan desde un iPhone o un Apple Watch a través de la app Salud.
+
+Ninguna barra pasa ya de su objetivo. Si habías caminado mucho y solo faltaba el agua, el acuario podía mostrar 48.000 / 40.000; ahora se detiene en la cifra a la que iba.
+
+Todas las especies de la galería se abren igual. Una especie criada una sola vez te llevaba directamente a esa criatura; una criada más veces abría primero la lista. Ahora cada especie abre esa lista, por pocas criaturas que haya en ella, y así siempre te dice cuántas veces has criado esa especie.
+
+Cancelar una restauración ya no parece un error. Al cerrar la ventana de inicio de sesión de App Store aparecía un mensaje de error sobre un problema que no había ocurrido.
