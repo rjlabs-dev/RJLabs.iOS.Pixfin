@@ -191,24 +191,39 @@ public struct TankFeature {
             phase == .active && !canReadSteps
         }
 
+        /// Whether the day's water allowance is spent, for a tank that has one.
+        ///
+        /// Three-valued on purpose. `nil` is "there is no allowance to speak
+        /// of" - no tank, a completed one, or a tank started before the cap
+        /// shipped - and is what keeps the analytics denominator honest: a
+        /// `false` there would count opens that never had a cap toward the share
+        /// of opens where it went unspent, and pre-cap tanks would drag that
+        /// share down for as long as they stay in flight.
+        ///
+        /// `true` from the log that *reaches* the cap until midnight, so the
+        /// notice lands as an achievement rather than as a correction after a
+        /// log that went nowhere: the user is told where they stand before they
+        /// tap a fifth time, not after. Because it only ever turns true once the
+        /// cap is met, no unmet daily target is ever put on screen.
+        public func dailyWaterCapReached(
+            now: Date,
+            calendar: Calendar = .current
+        ) -> Bool? {
+            guard phase == .active else { return nil }
+            return progression.todayWaterCapState(now: now, calendar: calendar)?.isReached
+        }
+
         /// Whether to show the "today's water is in" notice under the water bar.
         ///
-        /// True from the log that *reaches* the day's cap until midnight, so it
-        /// lands as an achievement rather than as a correction after a log that
-        /// went nowhere: the user is told where they stand before they tap a
-        /// fifth time, not after. Because it only ever appears once the cap is
-        /// met, it can never read as an unmet target - a user three logs in
-        /// sees nothing at all, and no daily goal is ever put on screen.
-        ///
-        /// False on an uncapped tank (one started before the cap shipped) and on
-        /// a completed one, which has no logging left to explain.
+        /// Reads the one derivation above rather than repeating its guards, so
+        /// `dailyWaterCapReached == true` and "the notice is on screen" are the
+        /// same statement by construction - which is what lets the analytics
+        /// property double as the notice's impression count.
         public func showsDailyWaterCapNotice(
             now: Date,
             calendar: Calendar = .current
         ) -> Bool {
-            guard phase == .active else { return false }
-            return progression.todayWaterCapState(now: now, calendar: calendar)?
-                .isReached ?? false
+            dailyWaterCapReached(now: now, calendar: calendar) == true
         }
 
         /// The creature's current growth stage paired with its index in the
@@ -1112,8 +1127,25 @@ extension TankFeature {
             // carried even with no tank: unlike the creature properties it
             // always has a value, and a property that is sometimes absent is
             // harder to aggregate than one that is always there.
+            //
+            // The cap rides along for the same reason and answers the same
+            // shape of question: `counted_toward_tank` counts logs that fell
+            // PAST the allowance, so a user who logs exactly four - the intended
+            // case, and the one the notice is written for - emits nothing at all
+            // and is invisible. This counts the standing state, which is both
+            // the reach rate and the notice's impression count (the two are the
+            // same statement, per `dailyWaterCapReached`).
+            //
+            // Unlike sound it is absent rather than `false` when there is no
+            // allowance: a preference always has a value, an allowance does not,
+            // and a `false` from a tankless or pre-cap open would land in the
+            // denominator of a rate it was never part of.
+            @Dependency(\.date.now) var now
             var properties = state.creatureContext
             properties[.soundEnabled] = .bool(state.soundEnabled)
+            if let capReached = state.dailyWaterCapReached(now: now) {
+                properties[.waterCapReached] = .bool(capReached)
+            }
             return [
                 .screen(.tank),
                 .track(.init(id: .tankViewed, properties: properties)),

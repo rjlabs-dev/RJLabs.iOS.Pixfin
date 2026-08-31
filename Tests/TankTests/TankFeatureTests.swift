@@ -187,6 +187,103 @@ struct TankFeatureTests {
         ])
     }
 
+    /// The gap `counted_toward_tank` leaves. That property fires only on logs
+    /// that fall PAST the allowance, so a user who logs exactly four - the
+    /// intended case, and the one the notice is written for - emits nothing and
+    /// is invisible. This is the standing state, so it is both the reach rate
+    /// and the notice's impression count.
+    @Test(
+        "onLoad reports whether the day's water allowance is already spent",
+        arguments: [(3, false), (4, true), (11, true)]
+    )
+    func onLoadTracksWaterCapReached(loggedToday: Int, expected: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(dailyWaterLogCap: 4),
+            hydrationLog: Shared(
+                value: Self.waterEntries(loggedToday, after: Self.fixedNow.addingTimeInterval(-3600))
+            ),
+            now: Self.fixedNow,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.finish()
+
+        guard let event = await Self.tankViewedEvent(recorder) else {
+            Issue.record("expected a tracked view event")
+            return
+        }
+        #expect(event.properties[.waterCapReached] == .bool(expected))
+    }
+
+    /// The `tank_viewed` beat, found by id rather than by position: `onLoad`
+    /// dispatches effects that can emit further events behind it.
+    private static func tankViewedEvent(
+        _ recorder: RecordingAnalyticsProvider
+    ) async -> AnalyticsEvent? {
+        let commands = await recorder.commands
+        return commands.compactMap { command -> AnalyticsEvent? in
+            guard case let .track(event) = command, event.id == .tankViewed else { return nil }
+            return event
+        }.first
+    }
+
+    /// `true` and "the notice is on screen" are meant to be the same statement,
+    /// so the property doubles as the impression count. Asserted against the
+    /// view-layer predicate rather than restated, since a drift between the two
+    /// would silently turn the impression number into something else.
+    @Test("the reported state and the notice's visibility are one statement")
+    func capReachedMatchesNoticeVisibility() {
+        for loggedToday in [0, 3, 4, 9] {
+            let state = Self.state(
+                tank: Self.activeTank(dailyWaterLogCap: 4),
+                hydrationLog: Self.waterEntries(
+                    loggedToday,
+                    after: Self.fixedNow.addingTimeInterval(-3600)
+                )
+            )
+            #expect(
+                (state.dailyWaterCapReached(now: Self.fixedNow) == true)
+                == state.showsDailyWaterCapNotice(now: Self.fixedNow)
+            )
+        }
+    }
+
+    /// Absent, not `false`, wherever there is no allowance - otherwise opens
+    /// that never had a cap land in the denominator of a rate they were never
+    /// part of, and pre-cap tanks drag it down for as long as they run.
+    @Test("no allowance means the property is absent, not false")
+    func capReachedAbsentWithoutAnAllowance() async {
+        let cases: [(String, Tank?)] = [
+            ("no tank", nil),
+            ("pre-cap tank", Self.activeTank()),
+            ("completed tank", Self.activeTank(dailyWaterLogCap: 4, completedAt: Self.fixedNow)),
+        ]
+        for (label, tank) in cases {
+            let recorder = RecordingAnalyticsProvider()
+            let store = Self.makeStore(
+                currentTank: tank,
+                hydrationLog: Shared(
+                    value: Self.waterEntries(9, after: Self.fixedNow.addingTimeInterval(-3600))
+                ),
+                now: Self.fixedNow,
+                recorder: recorder
+            )
+            store.exhaustivity = .off(showSkippedAssertions: false)
+
+            await store.send(.onLoad)
+            await store.finish()
+
+            guard let event = await Self.tankViewedEvent(recorder) else {
+                Issue.record("expected a tracked view event for \(label)")
+                return
+            }
+            #expect(event.properties[.waterCapReached] == nil, "\(label) should carry no cap state")
+        }
+    }
+
     // MARK: - Quick add water
 
     @Test("quickAddWaterTapped on completed tank is a no-op")

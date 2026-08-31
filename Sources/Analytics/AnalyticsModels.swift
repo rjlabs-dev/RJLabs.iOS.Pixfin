@@ -236,6 +236,13 @@ public enum AnalyticsParameterId: String, Sendable {
     /// nothing else in the payload says how often it binds, or whether the
     /// people it binds on keep logging afterward.
     case countedTowardTank     = "counted_toward_tank"
+    /// Standing state on `tank_viewed`: whether the day's water allowance was
+    /// already spent when the tank tab was opened. `counted_toward_tank` counts
+    /// logs that fell *past* the cap, so someone who logs exactly four emits
+    /// nothing - this is what makes the reach rate, and the cap notice's
+    /// impressions, countable at all. Absent when there is no allowance (no
+    /// tank, a completed one, or one started before the cap shipped).
+    case waterCapReached       = "water_cap_reached"
     case tankOrdinal           = "tank_ordinal"
     case creatureStage         = "creature_stage"
     case creatureStageIndex    = "creature_stage_index"
