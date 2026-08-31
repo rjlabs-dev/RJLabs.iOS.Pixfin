@@ -3368,7 +3368,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin erhält keine Schritte, daher kann dieses Becken nicht abgeschlossen werden. Prüfe die Schritte in Health."
+            "value": "Pixfin erhält keine Schritte, daher kann dieses Becken nicht abgeschlossen werden. Prüfe die Schritte in der Health-App."
           }
         },
         "en": {
@@ -3386,7 +3386,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pixfin ne reçoit pas vos pas, donc cet aquarium ne peut pas se terminer. Vérifiez les pas dans Santé."
+            "value": "Pixfin ne reçoit pas vos pas, donc cet aquarium ne peut pas être terminé. Vérifiez les pas dans Santé."
           }
         },
         "it": {
@@ -3417,6 +3417,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pixfin 未取得你的步數，此魚缸無法完成。請在「健康」中檢查步數。"
+          }
+        }
+      }
+    },
+    "Tank.Steps.NoAccess.Pad": {
+      "comment": "iPad variant of the steps-access notice. An iPad has no pedometer, so unlike the iPhone case there is no permission on THIS device to grant - the steps have to arrive from a companion iPhone or Watch. Two things to preserve. The second sentence's subject must stay the STEPS, never the app: an earlier draft read \"Pixfin needs an iPhone or Apple Watch\", which parses as the app requiring one, i.e. \"you are on the wrong device\" - the opposite of the message. And it names the Health app rather than iCloud sync, which is the real mechanism but not a phrase most people can act on; the row's own tap opens Health, so the copy and the destination agree. Says \"yet\" rather than a flat can't, because the tank recovers the moment a step source appears.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das iPad hat keinen Schrittzähler, daher kann dieses Becken noch nicht abgeschlossen werden. Die Schritte kommen von einem iPhone oder einer Apple Watch, synchronisiert über die Health-App."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPad has no step counter, so this tank can't finish yet. Steps come from a companion iPhone or Apple Watch, synced through the Health app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El iPad no tiene contador de pasos, así que este acuario todavía no puede completarse. Los pasos llegan desde un iPhone o un Apple Watch, sincronizados a través de la app Salud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’iPad n’a pas de compteur de pas, donc cet aquarium ne peut pas encore être terminé. Les pas proviennent d’un iPhone ou d’une Apple Watch, synchronisés via l’app Santé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’iPad non ha un contapassi, quindi questo acquario non può ancora essere completato. I passi arrivano da un iPhone o da un Apple Watch, sincronizzati tramite l’app Salute."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPad には歩数計がないため、この水槽はまだ完成できません。歩数は iPhone または Apple Watch から「ヘルスケア」App 経由で同期されます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O iPad não tem contador de passos, então este aquário ainda não pode ser concluído. Os passos vêm de um iPhone ou Apple Watch, sincronizados pelo app Saúde."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPad 没有计步器，此鱼缸暂时无法完成。步数来自 iPhone 或 Apple Watch，通过「健康」App 同步。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPad 沒有計步器，此魚缸暫時無法完成。步數來自 iPhone 或 Apple Watch，透過「健康」App 同步。"
           }
         }
       }

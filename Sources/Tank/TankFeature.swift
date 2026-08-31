@@ -1590,6 +1590,11 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// the layout fills its container and the scene bleeds past the safe area;
     /// snapshot tests pass the device height so the unbounded ZStack renders.
     let minContentHeight: CGFloat
+    /// Pins the steps-notice copy variant for snapshots. `nil` ships, reading the
+    /// real device. Without it a baseline recorded on an iPad simulator captures
+    /// the iPad copy and one recorded on an iPhone captures the other, so the
+    /// images would flip depending on which simulator happened to run them.
+    let forcedIsPad: Bool?
     let scene: Scene
 
     /// Opens the Health app from the steps-access notice. iOS exposes no deep
@@ -1609,12 +1614,14 @@ struct ActiveTankScreenContent<Scene: View>: View {
         tank: Tank,
         now: Date,
         minContentHeight: CGFloat = 0,
+        forcedIsPad: Bool? = nil,
         @ViewBuilder scene: () -> Scene
     ) {
         self.store = store
         self.tank = tank
         self.now = now
         self.minContentHeight = minContentHeight
+        self.forcedIsPad = forcedIsPad
         self.scene = scene()
     }
 
@@ -1805,7 +1812,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // the pinned `0 / N` is the thing that needs the sentence, so the
             // sentence belongs against it rather than somewhere else on screen.
             if store.showsStepsConnectPrompt {
-                StepsAccessNoticeView {
+                StepsAccessNoticeView(forcedIsPad: forcedIsPad) {
                     store.send(.connectAppleHealthTapped)
                     if let url = URL(string: "x-apple-health://") {
                         openURL(url)

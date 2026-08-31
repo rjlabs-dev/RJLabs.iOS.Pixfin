@@ -1,5 +1,8 @@
 import SharedUI
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 /// Variable-width segmented progress bar shared by both the water and steps
 /// bars.
@@ -198,15 +201,36 @@ struct StepsBarView: View {
 /// the user should be told off for.
 struct StepsAccessNoticeView: View {
 
+    /// Forces a copy variant in snapshots. `nil` reads the real device, which is
+    /// what ships - the host running the test must not decide which string is
+    /// under test. Declared BEFORE `onConnect` so the trailing closure at the
+    /// call site still binds to the handler.
+    var forcedIsPad: Bool? = nil
+
     let onConnect: () -> Void
 
     var body: some View {
-        Button(action: onConnect) {
+        // An iPad has no pedometer, so its steps can only arrive from a paired
+        // iPhone or Watch - there is no permission on this device to grant, and
+        // the iPhone copy's "check Steps in Health" would send the user somewhere
+        // that cannot help. Read here rather than threaded through state because
+        // it is a device constant, not an input that changes.
+        let isPad: Bool
+        if let forcedIsPad {
+            isPad = forcedIsPad
+        } else {
+            #if os(iOS)
+            isPad = UIDevice.current.userInterfaceIdiom == .pad
+            #else
+            isPad = false
+            #endif
+        }
+        return Button(action: onConnect) {
             HStack(spacing: 10) {
                 Image(systemName: "heart.text.square")
                     .font(.footnote.weight(.semibold))
                     .accessibilityHidden(true)
-                Text("Tank.Steps.NoAccess", bundle: .module)
+                Text(isPad ? "Tank.Steps.NoAccess.Pad" : "Tank.Steps.NoAccess", bundle: .module)
                     .font(.footnote)
                     .multilineTextAlignment(.leading)
                     // The row wraps to two lines in most locales, so it needs the

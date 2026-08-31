@@ -96,10 +96,11 @@ struct TankFeatureSnapshotTests {
     /// Active state with no readable steps - the same screen plus the connect
     /// prompt under the steps bar.
     ///
-    /// Worth its own baseline because the prompt is the one full-sentence string
-    /// in the bars' fixed-width glass panel: it wraps to two lines in most
-    /// locales and German's is half again as long as English's, so this is
-    /// exactly the fixed-canvas case the language axis exists to catch.
+    /// Covers the prompt's PLACEMENT in the bars panel. The copy variant is taken
+    /// from this test's own device axis, so an iPhone baseline shows the iPhone
+    /// copy and an iPad baseline the iPad one - what each device really renders.
+    /// It must not be read from `UIDevice`: that would make every baseline depend
+    /// on which simulator happened to record it.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotActiveStateNoStepAccess(language: SnapshotLanguage) {
         for theme in language.themes {
@@ -111,7 +112,8 @@ struct TankFeatureSnapshotTests {
                     store: store,
                     tank: tank,
                     now: Self.fixedNow,
-                    minContentHeight: height
+                    minContentHeight: height,
+                    forcedIsPad: device == .iPad
                 ) {
                     ScenePlaceholder()
                 }
@@ -131,6 +133,49 @@ struct TankFeatureSnapshotTests {
                     language: language
                 )
             }
+        }
+    }
+
+    /// The iPad copy at iPhone width - the one pairing the test above cannot
+    /// reach, since it renders each copy only at its own device's width.
+    ///
+    /// It is reachable in the app: `UIRequiresFullScreen` is unset and all four
+    /// iPad orientations are declared, so Slide Over and Split View put a `.pad`
+    /// device at roughly iPhone width. That pairs the longest string in the
+    /// catalog with the narrowest canvas it can land on, and the risk is not just
+    /// ugly wrapping - the notice sits inside the bars' glass panel, so enough
+    /// extra lines grow the panel into the creature and the log button above it.
+    /// Rendering the whole screen rather than the row alone is what catches that.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotActiveStateNoStepAccessNarrowPad(language: SnapshotLanguage) {
+        for theme in language.themes {
+            let width = DeviceConfig.iPhone.width
+            let tank = Self.activeTank()
+            let store = Self.store(currentTank: tank, canReadSteps: false)
+            let view = ActiveTankScreenContent(
+                store: store,
+                tank: tank,
+                now: Self.fixedNow,
+                minContentHeight: 844,
+                forcedIsPad: true
+            ) {
+                ScenePlaceholder()
+            }
+            .frame(width: width)
+            .background(.background)
+            .snapshotLanguage(language)
+            .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+            .environment(\.colorScheme, theme.colorScheme)
+
+            assertSnapshot(
+                of: view,
+                as: .image(
+                    layout: .fixed(width: width, height: 844),
+                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                ),
+                named: "active-no-steps-narrow-pad-\(theme.label)",
+                language: language
+            )
         }
     }
 
