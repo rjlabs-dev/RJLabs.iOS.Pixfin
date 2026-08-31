@@ -126,6 +126,11 @@ public enum AnalyticsEventId: String, Sendable {
     case tankCreatureDoubleTapped          = "tank_creature_double_tapped"
     case tankCreatureLongPressed           = "tank_creature_long_pressed"
     case tankPillDaysTapped                = "tank_pill_days_tapped"
+    /// The connect-Health prompt under the steps bar was tapped. Its
+    /// impressions are not a separate event: the prompt shows exactly when
+    /// steps are unreadable on an active tank, which `tank_viewed` already
+    /// implies, so the tap is the only thing that adds information.
+    case tankConnectHealthTapped           = "tank_connect_health_tapped"
     // Paired with `settingsSoundToggled` rather than named after the pill it
     // sits in: the same preference is flipped from two places, and the useful
     // read is on/off rate across both, with the id naming which surface did it.

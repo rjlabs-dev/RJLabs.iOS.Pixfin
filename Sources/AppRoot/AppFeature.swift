@@ -220,6 +220,19 @@ public struct AppFeature {
             case .healthSync(.delegate(.stepsUpdated)):
                 return .send(.tank(.tank(.progression(.stepsChanged))))
 
+            // HealthSync owns the steps-read probe; the two surfaces that have
+            // something to say about it are fed from here rather than probing
+            // again, so they cannot disagree with the observer or each other.
+            //
+            // The tank one is load-bearing rather than cosmetic: completion is
+            // AND-gated on the steps bar, so with no access a tank can never
+            // finish, and a bar pinned at 0 looks exactly like a tank whose owner
+            // hasn't walked yet. Without the prompt that is silent and permanent.
+            case let .healthSync(.delegate(.healthAccessChanged(canReadSteps))):
+                state.tank.tank.reduce(canReadSteps: canReadSteps)
+                state.settings.reduce(stepsAccessible: canReadSteps)
+                return .none
+
             default:
                 return .none
             }

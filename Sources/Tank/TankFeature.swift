@@ -96,6 +96,17 @@ public struct TankFeature {
         /// scene clamps to ambient drift when the user has Reduce Motion on.
         public var reduceMotion: Bool
 
+        /// Whether Pixfin can read steps from Health, pushed down from
+        /// `HealthSyncFeature` via the parent. Drives the connect prompt under
+        /// the steps bar, and nothing else - the bar itself renders from the
+        /// step delta, which is simply 0 when there is no access.
+        ///
+        /// Defaults **true** so the prompt never flashes during the launch probe.
+        /// Being wrong for a moment in the optimistic direction costs nothing; the
+        /// pessimistic default would show every user a warning before the answer
+        /// is known.
+        public var canReadSteps: Bool
+
         /// Whether the Home tab is the on-screen tab (set from the view's
         /// `onAppear` / `onDisappear`). Combined with `isForeground` and the
         /// active journey to gate ambient-audio playback — the loops sound
@@ -155,6 +166,7 @@ public struct TankFeature {
             self._entitlement = entitlement
             self.errorAlert = ErrorAlert.State()
             self.reduceMotion = false
+            self.canReadSteps = true
             self.isSceneVisible = false
             self.isForeground = true
             self.audioJourneyID = nil
@@ -164,6 +176,19 @@ public struct TankFeature {
         public var phase: Phase {
             guard let tank = currentTank else { return .empty }
             return tank.isCompleted ? .completed : .active
+        }
+
+        /// Whether to show the "steps aren't reaching Pixfin" prompt under the
+        /// steps bar.
+        ///
+        /// Shown for the whole life of a running tank rather than only once the
+        /// water bar fills, because the tank is unfinishable from the moment it
+        /// starts: completion is AND-gated on both bars, and with no step access
+        /// the steps bar is pinned at 0. Waiting for the stuck state would tell
+        /// the user only after they had spent a tank's worth of water logs on it.
+        /// Suppressed on a completed tank, which has nothing left to gate.
+        public var showsStepsConnectPrompt: Bool {
+            phase == .active && !canReadSteps
         }
 
         /// The creature's current growth stage paired with its index in the
@@ -272,6 +297,10 @@ public struct TankFeature {
         case quickAddWaterTapped(WaterLogSource)
         case viewWaterLogsTapped
         case daysPillTapped
+        /// The connect prompt under the steps bar was tapped. The reducer only
+        /// records the event; opening the Health app is the view's job via
+        /// `@Environment(\.openURL)`, matching how Stats and Settings do it.
+        case connectAppleHealthTapped
         case shareCompletionTapped
         /// Share the ACTIVE tank as a day-N progress report (the Share pill on
         /// the in-progress screen). Distinct from `shareCompletionTapped`,
@@ -603,6 +632,13 @@ extension TankFeature {
 
         case .daysPillTapped:
             state.stats = StatsFeature.State()
+            return .none
+
+        case .connectAppleHealthTapped:
+            // State-free: the view opens the Health app via `openURL` and the
+            // analytics closure records the tap. Nothing here can grant access -
+            // iOS offers no in-app route once it is decided, which is the whole
+            // reason the prompt sends the user to Health.
             return .none
 
         // MARK: Completion celebration
@@ -1072,6 +1108,9 @@ extension TankFeature {
         case .daysPillTapped:
             return [.track(.init(id: .tankPillDaysTapped))]
 
+        case .connectAppleHealthTapped:
+            return [.track(.init(id: .tankConnectHealthTapped))]
+
         case .soundToggled:
             // `enabled` is the state the tap RESULTS in, so it's the negation of
             // what's read here: this closure runs ahead of the reducer that
@@ -1249,6 +1288,14 @@ extension TankFeature.State {
     /// stays a sheet `@Presents`-style on this feature.
     public mutating func presentPaywall(entryPoint: PaywallEntryPoint) {
         self.paywall = PaywallFeature.State(entryPoint: entryPoint)
+    }
+
+    /// Public entry point for the parent to push HealthKit steps-read access
+    /// down from `HealthSyncFeature`, which owns the probe. Tank never resolves
+    /// it itself - two probes could disagree, and the one the step observer
+    /// actually armed on is the one that matters here.
+    public mutating func reduce(canReadSteps: Bool) {
+        self.canReadSteps = canReadSteps
     }
 
     /// Builds and seats a fresh `Tank` into `@Shared(.currentTank)`.
@@ -1545,6 +1592,11 @@ struct ActiveTankScreenContent<Scene: View>: View {
     let minContentHeight: CGFloat
     let scene: Scene
 
+    /// Opens the Health app from the steps-access notice. iOS exposes no deep
+    /// link to the per-app Health pane, so this lands on Health's root and the
+    /// notice's copy names the path from there.
+    @Environment(\.openURL) private var openURL
+
     // Measured band geometry (global points): the pills' bottom edge, the bars'
     // top edge, and the full-bleed scene's vertical center. `pushCreatureOffset()`
     // turns these into the offset that centers the creature between them.
@@ -1749,6 +1801,17 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 segmentsPerBar: tank.stepsSegmentsPerBar,
                 backdropIsBright: backdropIsBright
             )
+            // Directly under the bar it explains, inside the same glass panel -
+            // the pinned `0 / N` is the thing that needs the sentence, so the
+            // sentence belongs against it rather than somewhere else on screen.
+            if store.showsStepsConnectPrompt {
+                StepsAccessNoticeView {
+                    store.send(.connectAppleHealthTapped)
+                    if let url = URL(string: "x-apple-health://") {
+                        openURL(url)
+                    }
+                }
+            }
         }
         .padding(16)
         // Clear Liquid Glass panel (iOS 26, high transparency) — a translucent

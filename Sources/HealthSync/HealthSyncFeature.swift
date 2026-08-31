@@ -44,19 +44,27 @@ public struct HealthSyncFeature {
         /// Gates the water mirror only — never the step observer.
         public var canWriteWater: Bool
         public var isObserving: Bool
+        /// Whether `.authorizationResult` has landed at least once this process.
+        /// Distinguishes "not probed yet" from "probed, and the answer is false",
+        /// which `canReadSteps` alone cannot - they are both `false`. Without it
+        /// the access delegate can only fire on a change, and so never fires for
+        /// a user who has had no access since launch.
+        public var hasResolvedAccess: Bool
 
         public init(
             lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
             currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
             canReadSteps: Bool = false,
             canWriteWater: Bool = false,
-            isObserving: Bool = false
+            isObserving: Bool = false,
+            hasResolvedAccess: Bool = false
         ) {
             self._lifetimeSteps = lifetimeSteps
             self._currentTank = currentTank
             self.canReadSteps = canReadSteps
             self.canWriteWater = canWriteWater
             self.isObserving = isObserving
+            self.hasResolvedAccess = hasResolvedAccess
         }
     }
 
@@ -127,15 +135,23 @@ public struct HealthSyncFeature {
                 return observeEffect(since: state.observationStartDate)
 
             case let .authorizationResult(canReadSteps, canWriteWater):
-                let stepsAccessChanged = state.canReadSteps != canReadSteps
+                // Emit on the FIRST resolve as well as on a change, and that is
+                // the whole point rather than a detail. `canReadSteps` starts
+                // false, so a change-only rule stays silent for exactly the users
+                // who have no step access - their launch resolves false to false
+                // - and the surfaces that need telling would only ever hear from
+                // the users who are fine. A tank cannot complete without steps,
+                // so "still no access" is the message, not the absence of one.
+                let shouldEmit = !state.hasResolvedAccess || state.canReadSteps != canReadSteps
+                state.hasResolvedAccess = true
                 state.canReadSteps = canReadSteps
                 state.canWriteWater = canWriteWater
 
-                // The "reconnect Health" signal tracks steps-read access — the
-                // load-bearing permission for the core loop. (No parent consumes
-                // it today; Settings reads status directly. Kept for the planned
-                // banner and emitted only on a real change.)
-                let accessDelegate: Effect<Action> = stepsAccessChanged
+                // Tracks steps-read access - the load-bearing permission for the
+                // core loop. The tank shows a connect prompt from it and Settings
+                // refreshes its status line; deduped so a launch that changes
+                // nothing stays quiet.
+                let accessDelegate: Effect<Action> = shouldEmit
                     ? .send(.delegate(.healthAccessChanged(canReadSteps)))
                     : .none
 

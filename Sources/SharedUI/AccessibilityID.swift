@@ -133,6 +133,9 @@ public enum AccessibilityID {
         public static let stepsBar = "tank.bar.steps"
         /// In-scene speaker toggle (ambient sound on/off).
         public static let soundToggle = "tank.sound-toggle"
+        /// The connect-Health prompt shown under the steps bar when steps are
+        /// unreadable. Opens the Health app.
+        public static let connectHealth = "tank.connect-health"
         /// Top-right "Days active" quick-stat pill — opens the Stats sheet.
         public static let daysPill = "tank.pill.days"
         /// The SpriteKit creature scene (an `.isImage` a11y element). A test presses it to

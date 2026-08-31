@@ -421,6 +421,66 @@ struct TankFeatureTests {
         #expect(recorded == [.track(.init(id: .tankPillDaysTapped))])
     }
 
+    // MARK: - Steps-access connect prompt
+
+    // `reduce(canReadSteps:)` is the parent's entry point, not an action - the
+    // steps probe belongs to HealthSync and AppFeature pushes the answer down -
+    // so these drive `State` directly. `store.state` is used only to build one
+    // safely (the Shared slices are already bound by `makeStore`).
+
+    @Test("the steps connect prompt shows only on a running tank with no step access")
+    func stepsConnectPromptVisibility() {
+        var state = Self.makeStore(currentTank: Self.activeTank()).state
+
+        // Optimistic default: nothing is shown before HealthSync's probe lands,
+        // so the prompt can't flash on every launch.
+        #expect(state.canReadSteps == true)
+        #expect(state.showsStepsConnectPrompt == false)
+
+        state.reduce(canReadSteps: false)
+        #expect(state.showsStepsConnectPrompt == true)
+
+        // Back again, so the prompt can't be satisfied by a one-way latch: the
+        // user grants access in Health and returns.
+        state.reduce(canReadSteps: true)
+        #expect(state.showsStepsConnectPrompt == false)
+    }
+
+    @Test("a completed tank hides the prompt even with no step access - there is nothing left to gate")
+    func stepsConnectPromptHiddenWhenCompleted() {
+        var state = Self.makeStore(currentTank: Self.activeTank(completedAt: Self.fixedNow)).state
+
+        state.reduce(canReadSteps: false)
+        // The AND-gate already closed, so no steps are owed and a warning here
+        // would only contradict the celebration on screen.
+        #expect(state.showsStepsConnectPrompt == false)
+    }
+
+    @Test("no tank hides the prompt - the empty state has no bar to explain")
+    func stepsConnectPromptHiddenWhenEmpty() {
+        var state = Self.makeStore(currentTank: nil).state
+
+        state.reduce(canReadSteps: false)
+        #expect(state.showsStepsConnectPrompt == false)
+    }
+
+    @Test("connectAppleHealthTapped tracks tankConnectHealthTapped and mutates nothing")
+    func connectAppleHealthTapTracks() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: Self.activeTank(), recorder: recorder)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // No state change on purpose: iOS offers no in-app route to grant access
+        // once it is decided, so the view opens the Health app and the reducer
+        // only records the tap.
+        await store.send(.connectAppleHealthTapped)
+        #expect(store.state.canReadSteps == true)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .tankConnectHealthTapped))])
+    }
+
     // MARK: - Completed-tank "Start a new tank"
 
     @Test("startNewTankTapped emits .delegate(.openNewTankFlow); tracks tankStartNewTapped")

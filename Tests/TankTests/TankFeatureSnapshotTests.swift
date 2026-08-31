@@ -93,6 +93,47 @@ struct TankFeatureSnapshotTests {
         }
     }
 
+    /// Active state with no readable steps - the same screen plus the connect
+    /// prompt under the steps bar.
+    ///
+    /// Worth its own baseline because the prompt is the one full-sentence string
+    /// in the bars' fixed-width glass panel: it wraps to two lines in most
+    /// locales and German's is half again as long as English's, so this is
+    /// exactly the fixed-canvas case the language axis exists to catch.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotActiveStateNoStepAccess(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let height: CGFloat = device.width > 500 ? 1366 : 844
+                let tank = Self.activeTank()
+                let store = Self.store(currentTank: tank, canReadSteps: false)
+                let view = ActiveTankScreenContent(
+                    store: store,
+                    tank: tank,
+                    now: Self.fixedNow,
+                    minContentHeight: height
+                ) {
+                    ScenePlaceholder()
+                }
+                .frame(width: device.width)
+                .background(.background)
+                .snapshotLanguage(language)
+                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .fixed(width: device.width, height: height),
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "active-no-steps-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
     /// Completed state — matured creature, celebration header, glass stats grid,
     /// and the "Start a new tank" / share CTAs, full-bleed like the active
     /// screen. Rendered with `reduceMotion: true` so the header entrance is
@@ -217,7 +258,8 @@ extension TankFeatureSnapshotTests {
         currentTank: Tank?,
         waterLogCount: Int = 7,
         galleryRecords: [GalleryRecord] = [],
-        reduceMotion: Bool = false
+        reduceMotion: Bool = false,
+        canReadSteps: Bool = true
     ) -> StoreOf<TankFeature> {
         // Water lives in the lifetime log; seed it so the water bar renders at
         // `waterLogCount`/budget. Logs dated after the tank's start so they count
@@ -243,6 +285,7 @@ extension TankFeatureSnapshotTests {
             soundEnabled: Shared(value: false)
         )
         state.reduceMotion = reduceMotion
+        state.reduce(canReadSteps: canReadSteps)
         return withDependencies {
             $0.date.now = fixedNow
             $0.continuousClock = ImmediateClock()

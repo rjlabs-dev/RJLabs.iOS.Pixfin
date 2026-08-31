@@ -186,3 +186,48 @@ struct StepsBarView: View {
         .accessibilityIdentifier(AccessibilityID.Tank.stepsBar)
     }
 }
+
+/// Shown under the steps bar when Pixfin cannot read steps from Health.
+///
+/// The bar alone can't say this. A pinned `0 / 40,000` looks identical to a
+/// tank whose owner simply hasn't walked yet, so without a word here the one
+/// state the user must act on is the one that looks most like normal progress -
+/// and tank completion is AND-gated on that bar, so the tank silently can never
+/// finish. Deliberately calm and non-blocking: it explains and offers the fix
+/// rather than scolding or interrupting - a missed permission is not a failure
+/// the user should be told off for.
+struct StepsAccessNoticeView: View {
+
+    let onConnect: () -> Void
+
+    var body: some View {
+        Button(action: onConnect) {
+            HStack(spacing: 10) {
+                Image(systemName: "heart.text.square")
+                    .font(.footnote.weight(.semibold))
+                    .accessibilityHidden(true)
+                Text("Tank.Steps.NoAccess", bundle: .module)
+                    .font(.footnote)
+                    .multilineTextAlignment(.leading)
+                    // The row wraps to two lines in most locales, so it needs the
+                    // natural multi-line height rather than a single truncated one.
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.forward")
+                    .font(.caption.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            // Same adaptive treatment as the bar labels above it: white over the
+            // live glass, `.primary` over the opaque Reduce-Transparency and
+            // snapshot fallback.
+            .sceneOverlayForegroundStyle()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // A glass fill contributes no hit region, and this row sits inside
+            // the bars' glass panel - without an explicit shape only the glyphs
+            // and text would be tappable.
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(AccessibilityID.Tank.connectHealth)
+    }
+}

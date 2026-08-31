@@ -3360,6 +3360,66 @@
           }
         }
       }
+    },
+    "Tank.Steps.NoAccess": {
+      "comment": "Shown under the steps bar when Pixfin can't read steps from Health. Deliberately neutral about the cause - the app cannot tell a denied permission from a device with no step data (an iPad), and both block tank completion the same way.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin erhält keine Schritte, daher kann dieses Becken nicht abgeschlossen werden. Prüfe die Schritte in Health."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin isn't getting your steps, so this tank can't finish. Check Steps in Health."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin no recibe tus pasos, así que este acuario no puede completarse. Revisa los pasos en Salud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin ne reçoit pas vos pas, donc cet aquarium ne peut pas se terminer. Vérifiez les pas dans Santé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin non riceve i tuoi passi, quindi questo acquario non può essere completato. Controlla i passi in Salute."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歩数が Pixfin に届いていないため、この水槽は完成できません。「ヘルスケア」で歩数を確認してください。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Pixfin não está recebendo seus passos, então este aquário não pode ser concluído. Verifique os passos no app Saúde."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin 未获取到你的步数，此鱼缸无法完成。请在「健康」中检查步数。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin 未取得你的步數，此魚缸無法完成。請在「健康」中檢查步數。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

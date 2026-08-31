@@ -8,7 +8,10 @@ import Testing
 
 @testable import AppRoot
 // The cross-tab raise-next cases assert on `pendingPreferredSpecies` and the
-// seeded theme step, both internal to their own targets.
+// seeded theme step; the HealthKit-access case asserts the tank's prompt flag
+// and the Settings status row. All are internal to their own targets, so
+// without these the tests would pass even if AppFeature stopped forwarding.
+@testable import Settings
 @testable import Tank
 @testable import ThemePicker
 
@@ -261,6 +264,37 @@ struct AppFeatureTests {
         await store.send(.healthSync(.delegate(.stepsUpdated(12_345))))
         await store.receive(\.tank.tank.progression.stepsChanged)
         await store.finish()
+    }
+
+    @Test("healthSync healthAccessChanged pushes steps access into both the tank prompt and the Settings row")
+    func healthSyncAccessChangeReachesTankAndSettings() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder)
+
+        // Tank starts optimistic so the prompt can't flash during the launch
+        // probe; Settings starts pessimistic because its row says "Not allowed"
+        // until something proves otherwise. Different defaults, one source.
+        #expect(store.state.tank.tank.canReadSteps == true)
+        #expect(store.state.settings.stepsAccessible == false)
+
+        await store.send(.healthSync(.delegate(.healthAccessChanged(false))))
+        #expect(store.state.tank.tank.canReadSteps == false)
+        #expect(store.state.settings.stepsAccessible == false)
+
+        // Both directions, so neither side can be satisfied by a constant: the
+        // user grants access in the Health app and comes back.
+        await store.send(.healthSync(.delegate(.healthAccessChanged(true))))
+        #expect(store.state.tank.tank.canReadSteps == true)
+        #expect(store.state.settings.stepsAccessible == true)
+
+        await store.finish()
+        // AppFeature itself tracks nothing here, but the delegate passes through
+        // HealthSync's own analytics modifier on the way, so the existing
+        // authorization telemetry is part of this edge's contract.
+        #expect(await recorder.commands == [
+            .track(.init(id: .healthSyncAuthorizationChanged, properties: [.granted: .bool(false)])),
+            .track(.init(id: .healthSyncAuthorizationChanged, properties: [.granted: .bool(true)])),
+        ])
     }
 
     // MARK: - CloudSync → Tank progression (reinstall stage-restore)

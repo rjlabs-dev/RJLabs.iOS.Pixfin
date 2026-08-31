@@ -34,6 +34,7 @@ struct HealthSyncFeatureTests {
 
         await store.send(.start)
         await store.receive(\.authorizationResult) {
+            $0.hasResolvedAccess = true
             $0.canReadSteps = true
             $0.canWriteWater = true
             $0.isObserving = true
@@ -142,6 +143,7 @@ struct HealthSyncFeatureTests {
 
         await store.send(.start)
         await store.receive(\.authorizationResult) {
+            $0.hasResolvedAccess = true
             $0.canReadSteps = true
             $0.canWriteWater = true
             // No `isObserving = true` — tankless, the observer stays unarmed.
@@ -161,7 +163,7 @@ struct HealthSyncFeatureTests {
         ])
     }
 
-    @Test("start: steps not readable + water denied -> flags stay false, no observation")
+    @Test("start: steps not readable -> emits healthAccessChanged(false) on the first resolve, no observation")
     func startDeniedNoObservation() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: nil))) {
@@ -176,12 +178,28 @@ struct HealthSyncFeatureTests {
         }
 
         await store.send(.start)
-        await store.receive(\.authorizationResult)
-        // No delegate emit because state didn't change (default is false)
+        await store.receive(\.authorizationResult) {
+            $0.hasResolvedAccess = true
+        }
+        // The delegate DOES fire, even though `canReadSteps` stayed false. This
+        // is the case the whole first-resolve rule exists for: a user with no
+        // step access resolves false-to-false on every launch, so a change-only
+        // emit would leave the tank's connect prompt silent for exactly the
+        // people whose tank can never complete.
+        await store.receive(\.delegate.healthAccessChanged, false)
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [])
+        // The delegate carries its own analytics, so emitting it on a
+        // false-to-false resolve necessarily reports the denial too. That is
+        // wanted rather than incidental: it is the only event that says how many
+        // users are running with no step access at all.
+        #expect(recorded == [
+            .track(.init(
+                id: .healthSyncAuthorizationChanged,
+                properties: [.granted: .bool(false)]
+            )),
+        ])
     }
 
     @Test("start when already authorized: only emits delegate if access changed")
@@ -191,6 +209,9 @@ struct HealthSyncFeatureTests {
         var initialState = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: Self.tank))
         initialState.canReadSteps = true
         initialState.canWriteWater = true
+        // Represents a process that has already probed once - otherwise this is
+        // a first resolve and the delegate fires by design, not as a duplicate.
+        initialState.hasResolvedAccess = true
         let store = TestStore(initialState: initialState) {
             HealthSyncFeature()
         } withDependencies: {

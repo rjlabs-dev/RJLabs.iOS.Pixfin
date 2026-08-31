@@ -95,6 +95,20 @@ public struct SettingsFeature {
             self.isPresentingManageSubscriptions = false
             self.legalDocument = nil
         }
+
+        /// Public entry point for the parent to push steps-read access down from
+        /// `HealthSyncFeature`.
+        ///
+        /// Settings still resolves both permissions itself on load - that is what
+        /// populates the row on a cold open, and it covers water-write, which
+        /// HealthSync's signal says nothing about. This keeps the Steps line
+        /// honest *between* those loads: HealthSync re-probes every launch and on
+        /// a return from the Health app, so a user who fixes the permission and
+        /// comes back sees the row change without having to leave Settings and
+        /// re-enter it.
+        public mutating func reduce(stepsAccessible: Bool) {
+            self.stepsAccessible = stepsAccessible
+        }
     }
 
     /// Outcome of a restore-purchases attempt, as a case rather than resolved
