@@ -290,8 +290,15 @@ public struct OnboardingFeature {
                     properties: [.granted: .bool(granted)]
                 ))]
 
-            case .healthAuthResponse(.failure):
-                return [.track(.init(id: .onboardingHealthKitFailed))]
+            case let .healthAuthResponse(.failure(error)):
+                // A throw, not a decline - a decline resolves with `granted: false`
+                // above. The code is the only thing that says which, so carry it.
+                return [.track(.init(
+                    id: .onboardingHealthKitFailed,
+                    properties: [
+                        .errorCode: .string(HealthAuthorizationFailure.analyticsCode(for: error)),
+                    ]
+                ))]
 
             case .allowNotificationsTapped:
                 return [.track(.init(id: .onboardingNotificationsPrompted))]

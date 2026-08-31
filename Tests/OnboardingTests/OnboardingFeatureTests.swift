@@ -135,7 +135,47 @@ struct OnboardingFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .onboardingHealthKitPrompted)),
-            .track(.init(id: .onboardingHealthKitFailed)),
+            .track(.init(
+                id: .onboardingHealthKitFailed,
+                properties: [.errorCode: .string("unknown")]
+            )),
+        ])
+    }
+
+    @Test("connectHealthTapped → HealthKit-domain failure: the tracked error_code names the actual cause, not `unknown`")
+    func connectHealthFailureCarriesHealthKitErrorCode() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
+            OnboardingFeature()
+        } withDependencies: {
+            // errorHealthDataRestricted - Health disabled by MDM / Screen Time,
+            // the likeliest cause on a managed device. The point of the code is
+            // that this arrives distinguishable from every other throw; before
+            // it, both App Review sessions recorded a bare "it failed".
+            $0.healthKitService = StubHealthKitService(
+                authorizationError: HealthKitDomainError(errorCode: 2)
+            )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.connectHealthTapped) {
+            $0.isRequestingPermission = true
+        }
+        await store.receive(\.healthAuthResponse.failure) {
+            $0.isRequestingPermission = false
+        }
+        await store.receive(\.errorAlert.show) {
+            $0.errorAlert.alert = expectedErrorAlert(title: OnboardingFeature.errorTitle, message: OnboardingFeature.healthKitErrorMessage)
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingHealthKitPrompted)),
+            .track(.init(
+                id: .onboardingHealthKitFailed,
+                properties: [.errorCode: .string("health_data_restricted")]
+            )),
         ])
     }
 
@@ -185,7 +225,10 @@ struct OnboardingFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .onboardingHealthKitPrompted)),
-            .track(.init(id: .onboardingHealthKitFailed)),
+            .track(.init(
+                id: .onboardingHealthKitFailed,
+                properties: [.errorCode: .string("unknown")]
+            )),
         ])
     }
 
@@ -687,8 +730,21 @@ struct OnboardingFeatureTests {
 
 // MARK: - Stub services
 
+/// Stands in for an `HKError`. Onboarding doesn't link HealthKit and `Models`
+/// can't (see `HealthAuthorizationFailure`), so the classifier is driven here
+/// through the NSError domain and code it actually matches on. `CustomNSError`
+/// is what makes the bridge carry them: a plain Swift error would bridge to its
+/// own module-derived domain and code 0. The codes are pinned against the real
+/// `HKError.Code` in `AppDependenciesTests`, which may import HealthKit.
+private struct HealthKitDomainError: Error, CustomNSError, Sendable {
+    static var errorDomain: String { "com.apple.healthkit" }
+    let errorCode: Int
+}
+
 private struct StubHealthKitService: HealthKitService {
-    let result: Result<Bool, StubError>
+    /// Defaulted so a test that only cares about `authorizationError` doesn't
+    /// have to name a success value it will never reach.
+    var result: Result<Bool, StubError> = .success(false)
     /// Drives `hasReadableSteps()` — the onboarding "connected" signal post-fix.
     /// `requestAuthorization()`'s return is no longer the connection signal (it
     /// only presents the sheet / may throw), so a positive value here is what
@@ -698,7 +754,15 @@ private struct StubHealthKitService: HealthKitService {
     /// is what trips the onboarding "blocked → Open Health" path. Defaults `.shouldRequest`
     /// so existing call sites keep the fresh-prompt behavior.
     var requestStatus: HealthAuthorizationRequestStatus = .shouldRequest
+    /// Takes precedence over `result` when set, so a test can throw an error of
+    /// its own choosing - specifically one in HealthKit's NSError domain, which
+    /// is what `HealthAuthorizationFailure` classifies on. It's a second channel
+    /// rather than a widened `Result` because `Result.Failure` can't be
+    /// `any Error & Sendable` (that composition doesn't self-conform), and the
+    /// stub has to stay `Sendable` to satisfy `HealthKitService`.
+    var authorizationError: (any Error & Sendable)?
     func requestAuthorization() async throws -> Bool {
+        if let authorizationError { throw authorizationError }
         switch result {
         case .success(let granted): return granted
         case .failure(let error):   throw error
