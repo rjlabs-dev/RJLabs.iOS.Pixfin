@@ -117,7 +117,7 @@ struct OnboardingFeatureTests {
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
-            $0.healthKitService = StubHealthKitService(result: .failure(StubError.boom))
+            $0.healthKitService = StubHealthKitService(authorizationError: ForeignDomainError())
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -137,7 +137,7 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingHealthKitPrompted)),
             .track(.init(
                 id: .onboardingHealthKitFailed,
-                properties: [.errorCode: .string("unknown")]
+                properties: [.errorCode: .string("nscocoaerrordomain_4097")]
             )),
         ])
     }
@@ -204,7 +204,7 @@ struct OnboardingFeatureTests {
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
-            $0.healthKitService = StubHealthKitService(result: .failure(StubError.boom))
+            $0.healthKitService = StubHealthKitService(authorizationError: ForeignDomainError())
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -227,7 +227,7 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingHealthKitPrompted)),
             .track(.init(
                 id: .onboardingHealthKitFailed,
-                properties: [.errorCode: .string("unknown")]
+                properties: [.errorCode: .string("nscocoaerrordomain_4097")]
             )),
         ])
     }
@@ -739,6 +739,17 @@ struct OnboardingFeatureTests {
 private struct HealthKitDomainError: Error, CustomNSError, Sendable {
     static var errorDomain: String { "com.apple.healthkit" }
     let errorCode: Int
+}
+
+/// A throw from outside HealthKit's domain - the shape the only production
+/// failure recorded so far actually took, and the one an XPC drop-out from the
+/// Health daemon takes. `CustomNSError` for the same reason as above: an
+/// un-annotated Swift error bridges to a domain derived from its own type name,
+/// which would make the expected analytics string a fact about this test file
+/// rather than about the classifier.
+private struct ForeignDomainError: Error, CustomNSError, Sendable {
+    static var errorDomain: String { "NSCocoaErrorDomain" }
+    var errorCode: Int { 4097 }
 }
 
 private struct StubHealthKitService: HealthKitService {

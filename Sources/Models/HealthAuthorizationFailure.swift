@@ -60,8 +60,23 @@ public enum HealthAuthorizationFailure: Hashable, Sendable {
     /// `HKError.Code` is a closed set; promote a case here once one shows up.
     case otherHealthKit(code: Int)
 
-    /// Not a HealthKit error at all.
-    case unknown
+    /// Not a HealthKit error at all - something else reached the authorization
+    /// path.
+    ///
+    /// Carries the domain and code for the same reason `otherHealthKit` carries
+    /// its number, and the bucket this replaces is why: the one production
+    /// failure recorded after this type shipped (2.0.1 build 2, 2026-08-31)
+    /// landed here, so the code said only "not HealthKit" and the type fell one
+    /// layer short of the job it was written for.
+    ///
+    /// This does not reopen the cardinality the type guards against. That guard
+    /// is about the error's *message*, which is localized and unbounded; a
+    /// domain is a compile-time constant in whatever framework threw, and a code
+    /// is an integer. The pair is as bounded as `HKError.Code` is - and it is
+    /// what separates HealthKit's own neighbouring domains from each other,
+    /// which is where an authorization throw most plausibly comes from when it
+    /// isn't `com.apple.healthkit` itself.
+    case unknown(domain: String, code: Int)
 }
 
 extension HealthAuthorizationFailure {
@@ -78,17 +93,19 @@ extension HealthAuthorizationFailure {
         case .userCanceled:                return "user_canceled"
         case .requiredAuthorizationDenied: return "required_authorization_denied"
         case let .otherHealthKit(code):    return "healthkit_\(code)"
-        case .unknown:                     return "unknown"
+        case let .unknown(domain, code):   return "\(Self.domainToken(for: domain))_\(code)"
         }
     }
 
     /// Classifies any error reaching a HealthKit authorization path. Anything
-    /// outside HealthKit's domain is `unknown` - deliberately one bucket rather
-    /// than the error's own text, which is the unbounded cardinality this type
-    /// exists to prevent.
+    /// outside HealthKit's domain keeps its own domain and code as `unknown`,
+    /// never its text - the text is what carries the unbounded cardinality this
+    /// type exists to prevent, not the identifiers.
     public static func classify(_ error: any Error) -> Self {
         let nsError = error as NSError
-        guard nsError.domain == healthKitErrorDomain else { return .unknown }
+        guard nsError.domain == healthKitErrorDomain else {
+            return .unknown(domain: nsError.domain, code: nsError.code)
+        }
 
         switch nsError.code {
         case HealthKitCode.healthDataUnavailable:       return .healthDataUnavailable
@@ -106,6 +123,34 @@ extension HealthAuthorizationFailure {
     /// Convenience for the call sites, mirroring `SubscriptionError.analyticsCode(for:)`.
     public static func analyticsCode(for error: any Error) -> String {
         classify(error).analyticsCode
+    }
+
+    /// Folds an error domain into the lowercase snake_case shape the named codes
+    /// already use, so `NSCocoaErrorDomain` groups as `nscocoaerrordomain`
+    /// rather than arriving with capitals and dots that read as a different
+    /// vocabulary in the same property.
+    ///
+    /// Runs of anything that isn't an ASCII letter or digit collapse to a single
+    /// `_`, and the result never leads or trails with one. Restricting to ASCII
+    /// is deliberate: a Swift error that isn't a `CustomNSError` bridges to a
+    /// domain derived from its type name, so the input isn't guaranteed to be a
+    /// tidy reverse-DNS string.
+    static func domainToken(for domain: String) -> String {
+        var token = ""
+        var pendingSeparator = false
+        for character in domain.lowercased() {
+            guard character.isASCII, character.isLetter || character.isNumber else {
+                pendingSeparator = true
+                continue
+            }
+            if pendingSeparator, !token.isEmpty { token.append("_") }
+            pendingSeparator = false
+            token.append(character)
+        }
+        // An `NSError` always has a domain, but `classify` takes `any Error` and
+        // the bridge is the caller's, not ours - so an empty one degrades to the
+        // old bucket name rather than to a leading underscore.
+        return token.isEmpty ? "unknown" : token
     }
 
     /// `HKError.errorDomain`.
