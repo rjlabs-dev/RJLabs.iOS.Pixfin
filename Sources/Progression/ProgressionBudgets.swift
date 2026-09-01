@@ -220,9 +220,13 @@ public enum ProgressionBudgets {
     /// credited delta resolve to the same segment and the same fill. This is
     /// purely what makes the *printed* numbers agree with them.
     ///
-    /// The raw delta stays raw where it reports behaviour - the `step_delta`
-    /// analytics property on `progression_steps_bar_filled`, which should be
-    /// able to say the user walked half again what the tank asked for.
+    /// The raw delta never leaves the device. It used to ride
+    /// `progression_steps_bar_filled` as `step_delta`, which put a HealthKit-
+    /// derived measurement in front of a third-party processor: forbidden by
+    /// Apple's HealthKit terms, special category under GDPR Article 9, and
+    /// against this app's own stated position. Analytics reports steps only as
+    /// a bucketed segment index (`steps_segment` on `tank_viewed`), which is
+    /// app state rather than a measurement of the user.
     public static func creditedStepDelta(stepDelta: Int, tankOrdinal: Int) -> Int {
         min(max(0, stepDelta), stepsBudget(forTankOrdinal: tankOrdinal))
     }

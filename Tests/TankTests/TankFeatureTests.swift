@@ -129,9 +129,65 @@ struct TankFeatureTests {
                     .creatureStage:      .string("juvenile"),
                     .creatureStageIndex: .int(2),
                     .soundEnabled:       .bool(false),
+                    .stepsSegment:       .int(0),
                 ]
             )),
         ])
+    }
+
+    /// Nothing anywhere else reports steps progress: `progression_steps_bar_filled`
+    /// fires only at a full bar and `tank_archived_to_gallery` only on completion,
+    /// so a tank whose owner has access but isn't walking - unfinishable, because
+    /// completion is AND-gated - emitted no signal at all.
+    @Test(
+        "onLoad reports how far the steps bar has filled, as a segment index",
+        arguments: [(0, 0), (8_000, 1), (20_000, 2), (40_000, 5), (61_000, 5)]
+    )
+    func onLoadTracksStepsSegment(lifetimeSteps: Int, expected: Int) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeSteps: lifetimeSteps,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.finish()
+
+        guard let event = await Self.tankViewedEvent(recorder) else {
+            Issue.record("expected a tracked view event")
+            return
+        }
+        // A segment index, never the delta: 61,000 steps against a 40,000 budget
+        // reports 5, the same as 40,000 does. The overshoot is exactly the part
+        // that would be a HealthKit-derived measurement of the user rather than
+        // a fact about which segments the bar is drawing.
+        #expect(event.properties[.stepsSegment] == .int(expected))
+    }
+
+    @Test("onLoad on a completed tank omits the steps segment - a terminal bar is not a stuck one")
+    func onLoadOnCompletedTankOmitsStepsSegment() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            lifetimeSteps: 40_000,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.finish()
+
+        guard let event = await Self.tankViewedEvent(recorder) else {
+            Issue.record("expected a tracked view event")
+            return
+        }
+        // Completion is AND-gated, so a completed tank's steps bar is full by
+        // construction. Emitting the 5 would put it in the same column as a tank
+        // stuck at 5 waiting on water, which is the opposite state.
+        #expect(event.properties[.stepsSegment] == nil)
+        #expect(event.properties[.creatureStageIndex] != nil)
     }
 
     @Test("onLoad reports the standing sound preference, which the toggle events can't - they count flips")

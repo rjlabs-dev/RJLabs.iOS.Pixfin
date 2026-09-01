@@ -1140,9 +1140,39 @@ extension TankFeature {
             // allowance: a preference always has a value, an allowance does not,
             // and a `false` from a tankless or pre-cap open would land in the
             // denominator of a rate it was never part of.
+            //
+            // The steps segment rides along because nothing else on any event
+            // reports steps progress at all, and its absence made one whole
+            // failure mode invisible: completion is AND-gated, so a tank whose
+            // owner has step access but isn't walking is unfinishable and looks
+            // identical to a healthy one. `progression_steps_bar_filled` reports
+            // only success and `tank_archived_to_gallery` only completion, so
+            // being stuck emitted nothing. Paired with `creature_stage_index` -
+            // which IS the water segment, the two being 1:1 - this locates the
+            // tank on both bars, so "water full, steps partial" becomes a query
+            // rather than an inference.
+            //
+            // A segment index rather than a delta or a fraction, deliberately: a
+            // count of the user's steps is HealthKit-derived data and must not
+            // reach a third party, while which of five segments the bar is
+            // drawing is a fact about the screen.
+            //
+            // Active-only, like `water_cap_reached` and for the same reason: a
+            // completed tank's steps bar is full by the AND-gate, so a terminal
+            // 5 would be indistinguishable from a stuck one in the same column.
+            //
+            // Note what is deliberately NOT here: whether steps are readable at
+            // all. That answer comes from an async HealthKit probe that resolves
+            // after this event fires - in production, every single time, by 4ms
+            // to 706ms - so the property could only ever report the optimistic
+            // pre-probe default. `health_sync_authorization_changed { granted }`
+            // is where the access question is answered.
             @Dependency(\.date.now) var now
             var properties = state.creatureContext
             properties[.soundEnabled] = .bool(state.soundEnabled)
+            if state.phase == .active {
+                properties[.stepsSegment] = .int(state.progression.computedStepsSegment)
+            }
             if let capReached = state.dailyWaterCapReached(now: now) {
                 properties[.waterCapReached] = .bool(capReached)
             }

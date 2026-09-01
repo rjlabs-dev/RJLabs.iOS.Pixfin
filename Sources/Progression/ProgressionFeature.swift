@@ -313,6 +313,19 @@ public struct ProgressionFeature {
             // leave it off - stage advances are water-driven, and the journey
             // has no bearing on the water budget - and completion reports it
             // already, on the canonical `tank_archived_to_gallery`.
+            //
+            // It deliberately carries NO step count. It used to send the raw
+            // per-tank delta, which was HealthKit-derived data reaching a third
+            // party - forbidden by Apple's HealthKit terms outright, special
+            // category under GDPR Article 9, and contradicting this app's own
+            // stated position that Health data never leaves for analytics. It
+            // was also nearly information-free: the event only fires at a full
+            // bar, so the delta is always at or above the budget and the only
+            // thing it added was the overshoot - which for the imported-history
+            // user is their entire lifetime step count in one property.
+            // `tank_ordinal` gives the budget and the event itself says the bar
+            // filled. Do not add a step count back; a bucket is the only shape
+            // that could ever return here.
             case .delegate(.stepsBarFilled):
                 return [.track(.init(
                     id: .progressionStepsBarFilled,
@@ -321,7 +334,6 @@ public struct ProgressionFeature {
                         .speciesId:   speciesID,
                         .journeyId:   .string(state.tank?.journeyID ?? ""),
                         .tankOrdinal: .int(state.tank?.tankOrdinal ?? 0),
-                        .stepDelta:   .int(state.stepDelta),
                     ]
                 ))]
 

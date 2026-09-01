@@ -506,8 +506,11 @@ struct ProgressionFeatureTests {
                     .speciesId:   .string("goldfish"),
                     .journeyId:   .string("freshwater-drift"),
                     .tankOrdinal: .int(1),
-                    // 61,000, not the 40,000 budget it was bounded to for display.
-                    .stepDelta:   .int(61_000),
+                    // No step count, and this is the case that shows why: the
+                    // delta here is 61,000 against a 40,000 budget, so the only
+                    // thing it ever added was the overshoot - and for a user who
+                    // filled the bar by importing HealthKit history, that
+                    // overshoot IS their lifetime step total.
                 ]
             )),
         ])
@@ -837,7 +840,6 @@ struct ProgressionFeatureTests {
                     // as you walk is what filling this bar looks like.
                     .journeyId:   .string("freshwater-drift"),
                     .tankOrdinal: .int(1),
-                    .stepDelta:   .int(40_000),
                 ]
             )),
         ])
@@ -875,7 +877,6 @@ struct ProgressionFeatureTests {
                     .speciesId:   .string("goldfish"),
                     .journeyId:   .string("freshwater-drift"),
                     .tankOrdinal: .int(1),
-                    .stepDelta:   .int(40_000),
                 ]
             )),
             .track(.init(

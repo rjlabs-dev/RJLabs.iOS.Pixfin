@@ -128,10 +128,17 @@ public enum AnalyticsEventId: String, Sendable {
     case tankCreatureDoubleTapped          = "tank_creature_double_tapped"
     case tankCreatureLongPressed           = "tank_creature_long_pressed"
     case tankPillDaysTapped                = "tank_pill_days_tapped"
-    /// The connect-Health prompt under the steps bar was tapped. Its
-    /// impressions are not a separate event: the prompt shows exactly when
-    /// steps are unreadable on an active tank, which `tank_viewed` already
-    /// implies, so the tap is the only thing that adds information.
+    /// The connect-Health prompt under the steps bar was tapped.
+    ///
+    /// Its denominator is `health_sync_authorization_changed { granted: false }`,
+    /// NOT `tank_viewed`. An earlier note here claimed `tank_viewed` implied the
+    /// prompt's visibility; it does not, and could not. The prompt shows when
+    /// steps are unreadable on an active tank, and that answer arrives from an
+    /// async HealthKit probe that resolves *after* the tank view loads -
+    /// measured across every session in production, `tank_viewed` led the probe
+    /// by 4ms to 706ms, every time. A steps-access property on `tank_viewed`
+    /// would therefore report the optimistic pre-probe default in every case,
+    /// which is worse than absent because it looks like an answer.
     case tankConnectHealthTapped           = "tank_connect_health_tapped"
     // Paired with `settingsSoundToggled` rather than named after the pill it
     // sits in: the same preference is flipped from two places, and the useful
@@ -249,10 +256,20 @@ public enum AnalyticsParameterId: String, Sendable {
     case creatureStage         = "creature_stage"
     case creatureStageIndex    = "creature_stage_index"
     case waterSegment          = "water_segment"
+    /// Standing state on `tank_viewed`: how many steps-bar segments are lit,
+    /// `0...journey.segmentsPerBar` (5 for every v1 journey). A bucketed index,
+    /// never a step count or a fraction - it describes which of the bar's
+    /// segments the UI is drawing, which is app state, where a count would be a
+    /// HealthKit-derived measurement of the user. Same category as
+    /// `creature_stage_index`, which is the water bar's equivalent (segments and
+    /// growth stages are 1:1), so the two together locate a tank on both axes
+    /// and make the held-back state - water full, steps partial, tank
+    /// unfinishable - countable. Absent unless a tank is active: a completed
+    /// tank's steps bar is full by the AND-gate, so including it would make a
+    /// terminal 5 indistinguishable from a stuck one.
     case stepsSegment          = "steps_segment"
     case waterLogCount         = "water_log_count"
     case dayNumber             = "day_number"
-    case stepDelta             = "step_delta"
     case recordsCount          = "records_count"
     /// How many of the bundled catalog's species the user has raised at least
     /// once - the collection grid's headline number, and the one that says
