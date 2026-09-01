@@ -111,7 +111,7 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    @Test("connectHealthTapped → failure: surfaces error alert, does NOT advance; tracks prompted then failed (no resolved)")
+    @Test("connectHealthTapped → failure: stays on the Health step behind the alert; tracks prompted then failed (no resolved)")
     func connectHealthFailureSurfacesError() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
@@ -126,6 +126,7 @@ struct OnboardingFeatureTests {
         }
         await store.receive(\.healthAuthResponse.failure) {
             $0.isRequestingPermission = false
+            $0.advancesAfterErrorAlert = true
         }
         await store.receive(\.errorAlert.show) {
             $0.errorAlert.alert = expectedErrorAlert(title: OnboardingFeature.errorTitle, message: OnboardingFeature.healthKitErrorMessage)
@@ -163,6 +164,7 @@ struct OnboardingFeatureTests {
         }
         await store.receive(\.healthAuthResponse.failure) {
             $0.isRequestingPermission = false
+            $0.advancesAfterErrorAlert = true
         }
         await store.receive(\.errorAlert.show) {
             $0.errorAlert.alert = expectedErrorAlert(title: OnboardingFeature.errorTitle, message: OnboardingFeature.healthKitErrorMessage)
@@ -175,6 +177,55 @@ struct OnboardingFeatureTests {
             .track(.init(
                 id: .onboardingHealthKitFailed,
                 properties: [.errorCode: .string("health_data_restricted")]
+            )),
+        ])
+    }
+
+    @Test("a sheet that never presents does not trap the user on the Health step")
+    func presentationFailureAdvancesRatherThanTrapping() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(authorizationError: ViewServiceHostSessionError())
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.connectHealthTapped) {
+            $0.isRequestingPermission = true
+        }
+        // The failure holds the user here so the alert is read against the screen the
+        // tap happened on - it must NOT advance yet.
+        await store.receive(\.healthAuthResponse.failure) {
+            $0.isRequestingPermission = false
+            $0.advancesAfterErrorAlert = true
+        }
+        await store.receive(\.errorAlert.show) {
+            $0.errorAlert.alert = expectedErrorAlert(title: OnboardingFeature.errorTitle, message: OnboardingFeature.healthKitErrorMessage)
+        }
+        #expect(store.state.step == .healthKit)
+
+        // ...and the whole point of the regression: acknowledging the alert is what
+        // moves them on. `.healthKit` is the one step with no skip affordance, so a
+        // dismissal that left `step` alone would be a dead end.
+        await store.send(.errorAlert(.alert(.presented(.ok)))) {
+            $0.errorAlert.alert = nil
+            $0.advancesAfterErrorAlert = false
+            $0.step = .notifications
+        }
+        // Health is reported ungranted rather than quietly assumed - advancing is
+        // about not stranding the user, never about pretending the grant happened.
+        #expect(store.state.healthKitConnected == false)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingHealthKitPrompted)),
+            .track(.init(
+                id: .onboardingHealthKitFailed,
+                // Pinned to the string App Review's sessions actually produced, so
+                // this test stays tied to the failure it was written for.
+                properties: [.errorCode: .string("uiviewservicehostsessionerrordomain_0")]
             )),
         ])
     }
@@ -198,7 +249,7 @@ struct OnboardingFeatureTests {
         #expect(recorded == [.track(.init(id: .onboardingHealthKitSkipped))])
     }
 
-    @Test("OK on the error alert dismisses it; alert dismissal itself emits no extra analytics")
+    @Test("OK on the Health error alert dismisses it and advances; dismissal itself emits no extra analytics")
     func errorAlertOKDismisses() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
@@ -213,12 +264,15 @@ struct OnboardingFeatureTests {
         }
         await store.receive(\.healthAuthResponse.failure) {
             $0.isRequestingPermission = false
+            $0.advancesAfterErrorAlert = true
         }
         await store.receive(\.errorAlert.show) {
             $0.errorAlert.alert = expectedErrorAlert(title: OnboardingFeature.errorTitle, message: OnboardingFeature.healthKitErrorMessage)
         }
         await store.send(.errorAlert(.alert(.presented(.ok)))) {
             $0.errorAlert.alert = nil
+            $0.advancesAfterErrorAlert = false
+            $0.step = .notifications
         }
 
         await store.finish()
@@ -750,6 +804,19 @@ private struct HealthKitDomainError: Error, CustomNSError, Sendable {
 private struct ForeignDomainError: Error, CustomNSError, Sendable {
     static var errorDomain: String { "NSCocoaErrorDomain" }
     var errorCode: Int { 4097 }
+}
+
+/// The throw App Review actually hit on 2.1.0, twice, in Cupertino: Apple's
+/// Health sheet is hosted out of process, and this domain is that host session
+/// failing rather than anything HealthKit itself reported. It means the sheet
+/// never appeared, so there was nothing on screen to decline and every retry
+/// returned it again - one reviewer tapped Continue six times and never got into
+/// the app. `CustomNSError` for the same reason as the stubs above: the domain
+/// has to be the real one, because the analytics string under test is derived
+/// from it.
+private struct ViewServiceHostSessionError: Error, CustomNSError, Sendable {
+    static var errorDomain: String { "_UIViewServiceHostSessionErrorDomain" }
+    var errorCode: Int { 0 }
 }
 
 private struct StubHealthKitService: HealthKitService {

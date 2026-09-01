@@ -86,6 +86,17 @@ public enum UITestLaunchArgument: String {
     /// `UserDefaults.standard` by `MockNotificationsService` (which can't import this enum).
     case notificationsNotDetermined = "uitest-notifications-not-determined"
 
+    /// Make the DEBUG HealthKit mock's `requestAuthorization()` **throw**, reproducing a sheet
+    /// that never presents rather than one the user declines.
+    ///
+    /// Distinct from `denyPermissions`, and the difference is the whole point: a decline returns
+    /// normally and is a perfectly ordinary outcome, while a throw means the request never
+    /// happened at all. The onboarding Health screen is the one step with no skip affordance, so
+    /// that second case is the one that can strand a user, and it is exactly what App Review hit.
+    /// Read via its raw key from `UserDefaults.standard` by `MockHealthKitService` (which can't
+    /// import this enum), so keep the string in sync.
+    case healthRequestFails = "uitest-health-request-fails"
+
     // MARK: - Screenshot capture (fastlane snapshot)
 
     /// Seed the App Store hero state: a mature tank-#3+ **clownfish on the Tropical Reef**

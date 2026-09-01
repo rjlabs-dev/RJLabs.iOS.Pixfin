@@ -45,6 +45,12 @@ public struct OnboardingFeature {
         var notificationsStatus: NotificationAuthorization
         var isRequestingPermission: Bool
         var errorAlert: ErrorAlert.State
+        /// Set when a Health request threw, so dismissing the resulting alert advances to
+        /// notifications. The advance is deferred rather than immediate because the alert has
+        /// to be read against the screen the tap happened on: advancing first put it over the
+        /// *notifications* screen, so the backdrop and page dots changed behind the modal and
+        /// the user never saw the transition they were being told about.
+        var advancesAfterErrorAlert: Bool
         /// Shows a close button so the user can dismiss the tour without completing it. True only
         /// in the Settings → Replay context; false on first launch, where onboarding gates app
         /// entry and must be run through (there's deliberately no escape hatch).
@@ -57,6 +63,7 @@ public struct OnboardingFeature {
             self.notificationsStatus = .notDetermined
             self.isRequestingPermission = false
             self.errorAlert = ErrorAlert.State()
+            self.advancesAfterErrorAlert = false
             self.showsCloseButton = showsCloseButton
         }
     }
@@ -215,11 +222,57 @@ public struct OnboardingFeature {
                 return .none
 
             case .healthAuthResponse(.failure):
+                // Hold the user here, show the alert, and advance when they dismiss it.
+                //
+                // A decline is not a failure - it returns normally and arrives as
+                // `.success(false)`. So everything reaching this branch is a request that
+                // could not be completed at all, and the common shape is that Apple's sheet
+                // never presented: Health restricted by MDM or Screen Time on a managed
+                // device, or the out-of-process sheet dying. There is then nothing on screen
+                // to decline, and tapping again returns the same failure.
+                //
+                // So the flow must not stop here. This is the one step with no skip
+                // affordance, which made it a dead end rather than a prompt: App Review hit
+                // exactly that, tapping Continue six times against a
+                // `_UIViewServiceHostSessionErrorDomain` failure and never reaching the app.
+                //
+                // The advance is deferred to the alert's dismissal rather than done now.
+                // Doing both at once is what shipped first and it read wrong: the alert
+                // explaining the failure appeared over the *notifications* screen, so the
+                // backdrop and page dots changed behind the modal and the transition the
+                // alert was announcing happened where nobody could see it. Acknowledging the
+                // message is also the more honest trigger - the user moves on when they have
+                // read why, not while they are still reading it.
+                //
+                // This does not weaken the review rule the missing skip exists to satisfy.
+                // That rule governs the *pre-request* message - the app must put the user in
+                // front of Apple's own sheet instead of gating access behind its own copy -
+                // and by the time this branch runs the request has already been made. It is
+                // the same post-request reasoning the access-blocked recovery state below
+                // uses to justify its "Not now".
+                //
+                // Health stays reachable afterwards: `healthKitConnected` is left false so
+                // the result reports it ungranted, Settings surfaces the Apple Health row,
+                // and HealthSync's launch probe picks up a grant made later in the Health app
+                // without ever re-prompting. The alert says so rather than offering a retry
+                // that would fail identically.
                 state.isRequestingPermission = false
+                state.advancesAfterErrorAlert = true
                 return .send(.errorAlert(.show(
                     title: OnboardingFeature.errorTitle,
                     message: OnboardingFeature.healthKitErrorMessage
                 )))
+
+            case .errorAlert(.alert(.presented(.ok))), .errorAlert(.alert(.dismiss)):
+                // The deferred half of the branch above. Guarded on the flag rather than on
+                // the current step, so an error alert raised anywhere else in the flow - the
+                // notifications failure, or anything added later - dismisses without moving
+                // the user. `ErrorAlert` has already cleared its own alert state by the time
+                // this runs; all that is left is the step the dismissal owes.
+                guard state.advancesAfterErrorAlert else { return .none }
+                state.advancesAfterErrorAlert = false
+                state.step = .notifications
+                return .none
 
             case .openHealthSettingsTapped:
                 // Access is already decided, so the sheet won't reappear — send the user to the
@@ -716,9 +769,18 @@ private struct OnboardingHealthKitScreen: View {
                     // skip/exit affordance on this pre-request message, so the user always
                     // reaches the system request (App Store Review Guideline 5.1.1(iv)).
                     // Declining still happens — in Apple's own sheet ("Don't Allow") — and
-                    // healthAuthResponse advances the flow to notifications either way, so
-                    // Health stays optional without an in-app skip. Do NOT re-add a "Not now"
-                    // button here: it was the exact thing App Review rejected.
+                    // the flow reaches notifications on every outcome, so Health stays
+                    // optional without an in-app skip. Do NOT re-add a "Not now" button
+                    // here: it was the exact thing App Review rejected.
+                    //
+                    // "Every outcome" includes a throw, and that half is load-bearing
+                    // rather than incidental: this is the one screen with no skip, so a
+                    // failure that left the user here would leave them with no way forward
+                    // at all. It used to, and App Review was the one that found it. A throw
+                    // advances on the error alert's dismissal rather than immediately, so
+                    // the alert is read against this screen; the tap is still what moves
+                    // them on, just via OK instead of the sheet. If that path is ever
+                    // narrowed, this button needs a fallback affordance in the same change.
                     Button {
                         store.send(.connectHealthTapped)
                     } label: {

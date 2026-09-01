@@ -68,6 +68,49 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The Connect CTA must not show when access was denied (it would silently no-op)")
     }
 
+    /// A Health request that **throws** must not strand the user: the flow moves on to
+    /// notifications and onboarding stays completable.
+    ///
+    /// This is the regression for the trap App Review found. It belongs at this layer rather
+    /// than in `TestStore` because the defect was navigational, not logical - the reducer test
+    /// that covered this branch asserted the step did *not* change and looked entirely correct
+    /// while doing it. Only driving the real screen shows that the user has nowhere to go: the
+    /// Health step deliberately has no skip affordance, so a failure that left the step alone
+    /// meant tapping Continue forever. A reviewer did exactly that, six times, and never
+    /// reached the app.
+    ///
+    /// Distinct from `testHealthDeniedShowsOpenHealth`: that covers a decision already made
+    /// (the sheet won't reappear, so the screen offers Open Health + Not now). Here the request
+    /// itself fails, so there is no sheet and no decision - only the forward path matters.
+    func testHealthRequestFailureDoesNotTrapTheUser() {
+        launch(onboardingSeen: false, notificationsNotDetermined: true, healthRequestFails: true)
+        walkPitchScreens()
+
+        // The pre-request screen looks exactly as it always does - the failure is only
+        // observable after the tap, which is why nothing here is conditional on the flag.
+        XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
+        healthKitConnect.tap()
+
+        // The alert explains the failure while the user is still on the screen they tapped.
+        // Asserting the Health CTA is *still* there is the half that matters: an earlier cut
+        // advanced immediately, so this alert rendered over the notifications screen and the
+        // backdrop and page dots changed behind the modal.
+        let alertOK = app.alerts.buttons.firstMatch
+        XCTAssertTrue(alertOK.waitForExistence(timeout: 5), "A failed Health request should explain itself in an alert")
+        XCTAssertTrue(healthKitConnect.exists, "The alert must be read against the Health screen, not a screen the flow already moved to")
+
+        // Dismissing is what moves them on - and it has to, because this step has no skip.
+        alertOK.tap()
+        XCTAssertTrue(notificationsAllow.waitForExistence(timeout: 5),
+                      "Acknowledging the failure must advance to notifications - leaving the user on the Health step is a dead end, since it has no skip")
+        XCTAssertFalse(healthKitConnect.exists, "The Health step must not still be on screen after the alert was dismissed")
+
+        // And the run completes: not being trapped is only worth anything if the user
+        // actually reaches the app.
+        notificationsAllow.tap()
+        assertOnboardingDismissed()
+    }
+
     /// When notifications were previously denied, iOS won't re-show the prompt — so the
     /// notifications screen replaces "Allow" with "Open Settings" (the only place to re-enable).
     /// `denyPermissions` makes the mock report `.denied`. Health is also denied under this flag, so

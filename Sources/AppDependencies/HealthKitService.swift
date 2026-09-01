@@ -395,7 +395,19 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         waterWriteCount.withLock { $0 }
     }
 
-    public func requestAuthorization() async throws -> Bool { true }
+    /// Throws when the UI-test `healthRequestFails` flag is set, reproducing the failure App
+    /// Review hit twice on 2.1.0: Apple's Health sheet is hosted out of process, and this domain
+    /// is that host session dying rather than HealthKit reporting anything of its own. The sheet
+    /// never appears, so there is nothing on screen to decline and every retry throws again -
+    /// which is what made the no-skip Health screen a dead end until the failure branch started
+    /// advancing. Raw key mirrors `UITestLaunchArgument.healthRequestFails` (this target can't
+    /// import `SharedUI`, so keep the string in sync).
+    public func requestAuthorization() async throws -> Bool {
+        guard !UserDefaults.standard.bool(forKey: "uitest-health-request-fails") else {
+            throw NSError(domain: "_UIViewServiceHostSessionErrorDomain", code: 0)
+        }
+        return true
+    }
 
     /// `.unnecessary` when the UI-test `denyPermissions` flag is set — simulates "already
     /// decided", so onboarding's Connect tap reaches the blocked → Open Health route rather

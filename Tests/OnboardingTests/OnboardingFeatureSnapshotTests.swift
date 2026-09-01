@@ -3,6 +3,7 @@ import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
+import SharedUI
 import SnapshotTesting
 import SwiftUI
 import Testing
@@ -50,10 +51,11 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
-    /// The non-default permission states: HealthKit already connected, notifications already
-    /// on (both show a confirmation + Continue/Done), and notifications denied (the "Open
-    /// Settings" route). Inert services keep `.onLoad`'s probe suspended, so the seeded
-    /// `healthKitConnected` / `notificationsStatus` drive the view.
+    /// The non-default permission states: HealthKit already connected or blocked, notifications
+    /// already on (both show a confirmation + Continue/Done), notifications denied (the "Open
+    /// Settings" route), and a Health request that threw - still on the Health step, with the
+    /// failure alert over it. Inert services keep `.onLoad`'s
+    /// probe suspended, so the seeded `healthKitConnected` / `notificationsStatus` drive the view.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotPermissionStates(language: SnapshotLanguage) {
         for theme in language.themes {
@@ -71,6 +73,11 @@ struct OnboardingFeatureSnapshotTests {
                     }
                     let host = UIHostingController(
                         rootView: OnboardingView(store: store)
+                            .modifier(SnapshotAlertOverlay(
+                                showing: variant.showsErrorAlert,
+                                title: OnboardingFeature.errorTitle,
+                                message: OnboardingFeature.healthKitErrorMessage
+                            ))
                             .snapshotLanguage(language)
                             .preferredColorScheme(theme.colorScheme)
                         .snapshotGlassDisabled()
@@ -96,11 +103,21 @@ struct OnboardingFeatureSnapshotTests {
 
 private enum PermissionVariant: CaseIterable, Sendable {
     case healthKitConnected, healthKitBlocked, notificationsEnabled, notificationsDenied
+    /// A Health request that threw: still on the **Health** step, with the failure alert
+    /// over it. Worth a baseline because the alert is the only thing telling the user
+    /// Health didn't connect, and because this pairing is the fix for a real defect - an
+    /// earlier cut advanced first, which put this alert over the notifications screen and
+    /// changed the backdrop and page dots behind the modal. The copy has to keep pointing
+    /// at the Health app, since dismissing moves the user on rather than retrying.
+    case healthFailedAlert
 
     var step: OnboardingFeature.Step {
         switch self {
         case .healthKitConnected, .healthKitBlocked:      return .healthKit
         case .notificationsEnabled, .notificationsDenied: return .notifications
+        // The alert is raised while the user is still on the Health step; the advance
+        // only happens once they dismiss it.
+        case .healthFailedAlert:                          return .healthKit
         }
     }
 
@@ -110,8 +127,22 @@ private enum PermissionVariant: CaseIterable, Sendable {
         case .healthKitBlocked:     state.healthKitAccessBlocked = true
         case .notificationsEnabled: state.notificationsStatus = .authorized
         case .notificationsDenied:  state.notificationsStatus = .denied
+        case .healthFailedAlert:
+            // `healthKitConnected` stays false: the point of moving on is that the user
+            // isn't stranded, never that the grant is assumed. The flag is seeded too, so
+            // the state is the real one the reducer produces rather than a look-alike.
+            state.advancesAfterErrorAlert = true
+            state.errorAlert.alert = expectedErrorAlert(
+                title: OnboardingFeature.errorTitle,
+                message: OnboardingFeature.healthKitErrorMessage
+            )
         }
     }
+
+    /// Drives `SnapshotAlertOverlay`. A real `.alert(_:)` presents through a separate
+    /// window that `snapshotView` doesn't capture, so the seeded state above keeps the
+    /// runtime path honest while the overlay is what actually appears in the image.
+    var showsErrorAlert: Bool { self == .healthFailedAlert }
 
     var label: String {
         switch self {
@@ -119,6 +150,7 @@ private enum PermissionVariant: CaseIterable, Sendable {
         case .healthKitBlocked:     return "healthKit-blocked"
         case .notificationsEnabled: return "notifications-enabled"
         case .notificationsDenied:  return "notifications-denied"
+        case .healthFailedAlert:    return "health-failed-alert"
         }
     }
 }
