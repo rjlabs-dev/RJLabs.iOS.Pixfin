@@ -276,6 +276,54 @@ struct SettingsFeatureTests {
         await store.finish()
     }
 
+    /// FAILING ON PURPOSE - this documents a live bug and is expected to stay red until the
+    /// screen attribution is fixed. Do not delete it or weaken the assertion to get green.
+    ///
+    /// PostHog derives `$screen_name` from the most recent `$screen` event and stamps it onto
+    /// every event that follows. Settings emits `.screen(.settings)` from `.onLoad` only, so
+    /// once a presented sheet has announced itself nothing re-announces Settings when that
+    /// sheet closes, and every later Settings tap is attributed to the sheet.
+    ///
+    /// This is not hypothetical. In the App Review session on 2026-08-30,
+    /// `settings_restore_tapped`, `settings_appearance_changed` and `settings_language_tapped`
+    /// all arrived carrying `screen: paywall`, recorded after the paywall had been dismissed.
+    /// Any funnel that groups or filters on screen misattributes them.
+    ///
+    /// All three sheets Settings presents are covered, and every route each one closes by:
+    /// they arrive as different actions, and a fix that handles only some of them leaves the
+    /// bug in place. A close button reaches the parent as a child delegate, an interactive
+    /// swipe-down nils the presentation without the child emitting anything at all, and the
+    /// replay tour can also close by completing.
+    @Test("dismissing any sheet re-announces the Settings screen, so later events stop reading the sheet's",
+          arguments: SettingsSheetDismissal.allCases)
+    func sheetDismissalRestoresScreenAttribution(dismissal: SettingsSheetDismissal) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        dismissal.present(on: &initial)
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(dismissal.action) {
+            dismissal.clear(on: &$0)
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        // `contains` rather than an exact list: the point is that Settings announces itself
+        // again, not that nothing else may be recorded alongside it.
+        #expect(
+            recorded.contains(.screen(.settings)),
+            "Settings must re-announce its screen when the sheet closes (\(dismissal)); without it every later Settings event is stamped with the sheet's screen"
+        )
+    }
+
     @Test("paywall delegate(.dismissed) clears the sheet")
     func paywallDismissedClearsSheet() async {
         var initial = SettingsFeature.State()
@@ -907,6 +955,71 @@ private struct StubNotificationsService: NotificationsService {
     func scheduleReminders(_ reminders: [HydrationReminder], title: String, body: String) async throws {}
     func cancelAllReminders() async {}
     func scheduleMilestone(title: String, body: String, after delay: TimeInterval) async throws {}
+}
+
+/// Every way a sheet presented over Settings can close, as the actions they reach the parent
+/// as. Settings presents three, and all three leave the same gap.
+///
+/// Internal rather than `private` because it is a parameter of an `@Test` method, and Swift
+/// requires the method to be no more visible than its parameter types. Marking the test
+/// `fileprivate` instead would also satisfy the compiler, but a test that fails to register
+/// is worse than a slightly wider helper: it would stop running silently, which is exactly
+/// the failure mode a bug-catching test must not have. Scope is still just this test target.
+enum SettingsSheetDismissal: CaseIterable, Sendable {
+    case paywallCloseButton
+    /// An interactive swipe-down. `ifLet` nils the presentation and the child never emits a
+    /// delegate, so a fix hung off the delegate alone would silently miss this route - and it
+    /// is the commoner gesture.
+    case paywallSwipeDown
+    /// Subscribing closes the sheet too, so it owes the same re-announcement.
+    case paywallSubscribed
+    case onboardingCloseButton
+    /// The replay tour run to the end. It closes the sheet exactly as the close button does,
+    /// so it owes the same re-announcement.
+    case onboardingCompleted
+    case onboardingSwipeDown
+    case feedbackCloseButton
+    case feedbackSwipeDown
+
+    var action: SettingsFeature.Action {
+        switch self {
+        case .paywallCloseButton:    return .paywall(.presented(.delegate(.dismissed)))
+        case .paywallSwipeDown:      return .paywall(.dismiss)
+        case .paywallSubscribed:     return .paywall(.presented(.delegate(.subscribed(.lifetime))))
+        case .onboardingCloseButton: return .onboarding(.presented(.delegate(.dismissed)))
+        case .onboardingCompleted:
+            return .onboarding(.presented(.delegate(.completed(
+                OnboardingFeature.OnboardingResult(healthKitGranted: true, notificationsGranted: true)
+            ))))
+        case .onboardingSwipeDown:   return .onboarding(.dismiss)
+        case .feedbackCloseButton:   return .feedback(.presented(.delegate(.dismissed)))
+        case .feedbackSwipeDown:     return .feedback(.dismiss)
+        }
+    }
+
+    /// Seeds the sheet this case dismisses, so the store starts in the state the dismissal
+    /// is meant to leave.
+    func present(on state: inout SettingsFeature.State) {
+        switch self {
+        case .paywallCloseButton, .paywallSwipeDown, .paywallSubscribed:
+            state.paywall = PaywallFeature.State(entryPoint: .settingsSubscription)
+        case .onboardingCloseButton, .onboardingCompleted, .onboardingSwipeDown:
+            state.onboarding = OnboardingFeature.State(showsCloseButton: true)
+        case .feedbackCloseButton, .feedbackSwipeDown:
+            state.feedback = FeedbackFeature.State()
+        }
+    }
+
+    func clear(on state: inout SettingsFeature.State) {
+        switch self {
+        case .paywallCloseButton, .paywallSwipeDown, .paywallSubscribed:
+            state.paywall = nil
+        case .onboardingCloseButton, .onboardingCompleted, .onboardingSwipeDown:
+            state.onboarding = nil
+        case .feedbackCloseButton, .feedbackSwipeDown:
+            state.feedback = nil
+        }
+    }
 }
 
 private struct StubError: Error, Sendable {}

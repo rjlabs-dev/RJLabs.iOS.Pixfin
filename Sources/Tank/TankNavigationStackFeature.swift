@@ -1,3 +1,4 @@
+import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Models
@@ -200,8 +201,79 @@ public struct TankNavigationStackFeature {
             }
         }
         .forEach(\.path, action: \.path)
+        .analytics { state, action in
+            switch action {
+
+            // Tapping back reveals whatever is under the popped screen. Pushes need no
+            // equivalent: a freshly pushed destination announces itself on its own load.
+            case let .path(.popFrom(id)):
+                let surviving = Self.idsSurviving(popFrom: id, in: state.path)
+                return Self.revealedScreen(surviving: surviving, in: state.path)
+                    .map { [.screen($0)] } ?? []
+
+            // Confirming a name collapses the whole flow and reveals the tank underneath.
+            case .path(.element(_, action: .creatureNaming(.delegate(.confirmed)))):
+                return [.screen(.tank)]
+
+            // The paywall is this feature's to announce rather than Tank's. Both places
+            // that open it do so *without popping*, so it always sits over a pushed
+            // picker and dismissing it returns the user there - which only the stack can
+            // see. Tank still owns its own two sheets, which are reachable only when
+            // nothing is pushed.
+            case .tank(.paywall(.presented(.delegate(.dismissed)))),
+                 .tank(.paywall(.presented(.delegate(.subscribed)))),
+                 .tank(.paywall(.dismiss)):
+                return Self.revealedScreen(surviving: state.path.ids, in: state.path)
+                    .map { [.screen($0)] } ?? []
+
+            default:
+                return []
+            }
+        }
     }
 }
+
+extension TankNavigationStackFeature {
+
+    /// The screen revealed once the stack settles, given the ids that survive - the top
+    /// pushed element's own screen, or the root's when nothing is left.
+    ///
+    /// `nil` means "announce nothing": the surviving top is a destination that has no
+    /// screen identity of its own, so there is no honest value to report and leaving the
+    /// previous one standing is the least wrong option.
+    static func revealedScreen(surviving ids: some Sequence<StackElementID>,
+                               in path: StackState<Path.State>) -> AnalyticsScreen? {
+        guard let top = Array(ids).last else { return .tank }
+        return path[id: top]?.analyticsScreen
+    }
+
+    /// The ids left after `id` and everything pushed on top of it are popped.
+    ///
+    /// Reads the *pre-base* path on purpose: `forEach` pops after the base reducer runs,
+    /// so at the moment this is computed the element being popped is still in the stack.
+    /// That is the only reason the surviving prefix is knowable at all.
+    static func idsSurviving(popFrom id: StackElementID,
+                             in path: StackState<Path.State>) -> [StackElementID] {
+        let ids = Array(path.ids)
+        guard let index = ids.firstIndex(of: id) else { return ids }
+        return Array(ids[..<index])
+    }
+}
+
+extension TankNavigationStackFeature.Path.State {
+
+    /// The screen this destination announces for itself when pushed, so a pop back to it
+    /// can announce the same one. `nil` for a destination that announces none.
+    var analyticsScreen: AnalyticsScreen? {
+        switch self {
+        case .themePicker:    return .themePicker
+        case .journeyPicker:  return .themePickerJourney
+        case .speciesPicker:  return .themePickerSpecies
+        case .creatureNaming: return .themePickerNaming
+        }
+    }
+}
+
 
 extension TankNavigationStackFeature.Path.State: Hashable {}
 

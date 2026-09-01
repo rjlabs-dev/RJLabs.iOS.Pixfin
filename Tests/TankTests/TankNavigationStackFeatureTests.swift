@@ -28,7 +28,8 @@ struct TankNavigationStackFeatureTests {
         .species(in: .freshwater)[0]
 
     private static func makeStore(
-        _ initialState: TankNavigationStackFeature.State = .init()
+        _ initialState: TankNavigationStackFeature.State = .init(),
+        recorder: RecordingAnalyticsProvider? = nil
     ) -> TestStoreOf<TankNavigationStackFeature> {
         let store = TestStore(initialState: initialState) {
             TankNavigationStackFeature()
@@ -44,7 +45,9 @@ struct TankNavigationStackFeatureTests {
             // Empty-provider impl so the composed features' `.analytics`
             // `.run` completes immediately (InertAnalyticsService suspends
             // forever and would leave effects in-flight).
-            $0.analyticsService     = AnalyticsServiceImpl(providers: [])
+            $0.analyticsService     = AnalyticsServiceImpl(
+                providers: [recorder].compactMap { $0 }
+            )
             $0.continuousClock      = ImmediateClock()
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -208,6 +211,95 @@ struct TankNavigationStackFeatureTests {
     }
 
     // MARK: - Naming step → collapse + commit
+
+    // MARK: - Screen attribution across the stack
+
+    /// PostHog derives `$screen_name` from the most recent `$screen` event and stamps it onto
+    /// everything that follows, so whenever the top of the stack changes the newly revealed
+    /// screen has to announce itself again. A push needs no help - the pushed destination
+    /// announces itself on its own load - but nothing else does.
+    ///
+    /// This is the same defect the sheet fix addressed, on the navigation axis: tapping back
+    /// from a pushed picker used to leave every later tank event stamped `theme_picker`.
+    @Test("popping announces the screen it reveals",
+          arguments: [PopDepth.toPushedPicker, .toRoot])
+    func popAnnouncesTheRevealedScreen(depth: PopDepth) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = TankNavigationStackFeature.State()
+        initial.path.append(.themePicker(ThemePickerFeature.State()))
+        if depth == .toPushedPicker {
+            initial.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .freshwater)))
+        }
+        let store = Self.makeStore(initial, recorder: recorder)
+        let popped = store.state.path.ids[depth == .toPushedPicker ? 1 : 0]
+
+        await store.send(.path(.popFrom(id: popped)))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(
+            recorded.contains(.screen(depth.revealed)),
+            "popping should announce \(depth.revealed), the screen now on top - otherwise every later event keeps the popped screen's name"
+        )
+    }
+
+    /// The paywall is the one sheet whose revealed screen the Tank feature cannot work out
+    /// for itself: both call sites open it *without popping*, so it always sits over a pushed
+    /// picker. Announcing `.tank` here - the obvious thing, and what an earlier cut of the
+    /// sheet fix did - would be wrong every single time.
+    @Test("dismissing the paywall announces the picker underneath it, not the tank",
+          arguments: PaywallDismissal.allCases)
+    func paywallDismissalAnnouncesTheScreenUnderneath(dismissal: PaywallDismissal) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = TankNavigationStackFeature.State()
+        initial.path.append(.themePicker(ThemePickerFeature.State()))
+        initial.tank.presentPaywall(entryPoint: .themeLocked)
+        let store = Self.makeStore(initial, recorder: recorder)
+
+        await store.send(dismissal.action)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(
+            recorded.contains(.screen(.themePicker)),
+            "the paywall overlays the pushed picker, so dismissing it reveals the picker (\(dismissal))"
+        )
+        #expect(
+            !recorded.contains(.screen(.tank)),
+            "announcing the tank would be wrong: it is still underneath the picker, not on top"
+        )
+    }
+
+    /// Confirming a name collapses the whole flow at once, which reveals the tank. The only
+    /// route that empties the stack without a pop.
+    @Test("confirming the new tank announces the tank screen")
+    func confirmingAnnouncesTheTank() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = TankNavigationStackFeature.State()
+        initial.path.append(.creatureNaming(CreatureNamingFeature.State(
+            theme: .freshwater,
+            journey: Self.freshwaterDrift,
+            species: Self.goldfish
+        )))
+        let store = Self.makeStore(initial, recorder: recorder)
+        let id = store.state.path.ids[0]
+
+        await store.send(.path(.element(
+            id: id,
+            action: .creatureNaming(.delegate(.confirmed(
+                theme: .freshwater,
+                journey: Self.freshwaterDrift,
+                species: Self.goldfish,
+                name: "Goldie"
+            )))
+        ))) {
+            $0.path = StackState()
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded.contains(.screen(.tank)))
+    }
 
     @Test("creatureNaming .confirmed → collapses the entire flow off the path")
     func creatureNamingConfirmedCollapsesPath() async {
@@ -444,5 +536,40 @@ struct TankNavigationStackFeatureTests {
         // Stepping back one screen is not abandoning the flow.
         #expect(store.state.pendingPreferredSpecies == Self.octopus)
         await store.finish()
+    }
+}
+
+/// How far a pop unwinds the stack, and what that leaves on top.
+///
+/// Internal rather than `private` because it is a parameter of an `@Test` method, and Swift
+/// requires the method to be no more visible than its parameter types.
+enum PopDepth: Sendable {
+    /// Two pushed, pop the upper one - the picker below is revealed.
+    case toPushedPicker
+    /// One pushed, pop it - the tank itself is revealed.
+    case toRoot
+
+    var revealed: AnalyticsScreen {
+        switch self {
+        case .toPushedPicker: return .themePicker
+        case .toRoot:         return .tank
+        }
+    }
+}
+
+/// The three ways the paywall closes, which reach the stack as different actions.
+enum PaywallDismissal: CaseIterable, Sendable {
+    case closeButton
+    /// An interactive swipe-down, which the child never reports as a delegate.
+    case swipeDown
+    /// Subscribing closes it too, so it owes the same re-announcement.
+    case subscribed
+
+    var action: TankNavigationStackFeature.Action {
+        switch self {
+        case .closeButton: return .tank(.paywall(.presented(.delegate(.dismissed))))
+        case .swipeDown:   return .tank(.paywall(.dismiss))
+        case .subscribed:  return .tank(.paywall(.presented(.delegate(.subscribed(.lifetime)))))
+        }
     }
 }

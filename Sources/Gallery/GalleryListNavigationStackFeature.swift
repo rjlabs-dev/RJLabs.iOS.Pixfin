@@ -1,3 +1,4 @@
+import Analytics
 import ComposableArchitecture
 import Encyclopedia
 import Foundation
@@ -141,6 +142,85 @@ public struct GalleryListNavigationStackFeature {
         }
         .forEach(\.path, action: \.path)
         .ifLet(\.$paywall, action: \.paywall) { PaywallFeature() }
+        .analytics { state, action in
+            switch action {
+
+            // A sheet closing reveals the gallery again, so announce it again.
+            //
+            // PostHog derives `$screen_name` from the most recent `$screen` event and stamps
+            // it onto everything that follows, so without this every event recorded after the
+            // paywall closes is attributed to the paywall. That is not theoretical: three
+            // `settings_*` events from the App Review session on 2026-08-30 arrived carrying
+            // `screen: paywall`, minutes after the paywall had gone.
+            //
+            // This is the one presenter that needed a closure of its own. `.screen(.gallery)`
+            // is announced by `GalleryListFeature`, but the paywall is presented here, so
+            // there was nothing on this feature to extend - which is exactly why the gap was
+            // easy to miss. The cases mirror the ones the reducer nils the presentation on,
+            // plus `.dismiss` for the interactive swipe; keep the two lists in step.
+            case .paywall(.presented(.delegate(.dismissed))),
+                 .paywall(.presented(.delegate(.subscribed))),
+                 .paywall(.dismiss):
+                // Not necessarily the grid: the free-cap banner opens this from the root,
+                // but a capped row opens it from a pushed species roster, and dismissing
+                // returns to whichever was underneath.
+                return Self.revealedScreen(surviving: state.path.ids, in: state.path)
+                    .map { [.screen($0)] } ?? []
+
+            // Tapping back reveals whatever is under the popped screen. Pushes need no
+            // equivalent: a freshly pushed destination announces itself on its own load.
+            case let .path(.popFrom(id)):
+                let surviving = Self.idsSurviving(popFrom: id, in: state.path)
+                return Self.revealedScreen(surviving: surviving, in: state.path)
+                    .map { [.screen($0)] } ?? []
+
+            default:
+                return []
+            }
+        }
+    }
+}
+
+extension GalleryListNavigationStackFeature {
+
+    /// The screen revealed once the stack settles, given the ids that survive - the top
+    /// pushed element's own screen, or the root's when nothing is left.
+    ///
+    /// `nil` means "announce nothing": the surviving top is a destination that has no
+    /// screen identity of its own, so there is no honest value to report and leaving the
+    /// previous one standing is the least wrong option.
+    static func revealedScreen(surviving ids: some Sequence<StackElementID>,
+                               in path: StackState<Path.State>) -> AnalyticsScreen? {
+        guard let top = Array(ids).last else { return .gallery }
+        return path[id: top]?.analyticsScreen
+    }
+
+    /// The ids left after `id` and everything pushed on top of it are popped.
+    ///
+    /// Reads the *pre-base* path on purpose: `forEach` pops after the base reducer runs,
+    /// so at the moment this is computed the element being popped is still in the stack.
+    /// That is the only reason the surviving prefix is knowable at all.
+    static func idsSurviving(popFrom id: StackElementID,
+                             in path: StackState<Path.State>) -> [StackElementID] {
+        let ids = Array(path.ids)
+        guard let index = ids.firstIndex(of: id) else { return ids }
+        return Array(ids[..<index])
+    }
+}
+
+extension GalleryListNavigationStackFeature.Path.State {
+
+    /// The screen this destination announces for itself when pushed, so a pop back to it
+    /// can announce the same one. `nil` for a destination that announces none.
+    var analyticsScreen: AnalyticsScreen? {
+        switch self {
+        case .entryDetails:  return .galleryEntry
+        case .speciesRoster: return .gallerySpeciesRoster
+        case .encyclopedia:  return .encyclopedia
+        // Species detail announces no screen of its own today, so there is nothing to
+        // restore when it is revealed. Give it one and this starts working for free.
+        case .speciesDetail: return nil
+        }
     }
 }
 

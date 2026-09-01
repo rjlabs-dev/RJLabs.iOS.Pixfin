@@ -721,6 +721,7 @@ let package = Package(
                 "ThemePicker",
                 "WaterLog",
                 "Paywall",
+                "Stats",
                 "CreatureSimulation",
                 "CreatureDetail",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),

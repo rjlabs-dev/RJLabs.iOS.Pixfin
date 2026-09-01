@@ -6,10 +6,13 @@ import ComposableArchitecture
 import CreatureSimulation
 import Foundation
 import Models
+import Paywall
 import Progression
 import SharedUI
 import Sharing
+import Stats
 import Testing
+import WaterLog
 
 @testable import Tank
 
@@ -1828,6 +1831,55 @@ extension TankFeatureTests {
         )
     }
 
+    /// FAILING ON PURPOSE - this documents a live bug and is expected to stay red until the
+    /// screen attribution is fixed. Do not delete it or weaken the assertion to get green.
+    ///
+    /// PostHog derives `$screen_name` from the most recent `$screen` event and stamps it onto
+    /// every event that follows. Tank announces `.screen(.tank)` from `.onLoad` only, so once
+    /// a presented sheet has announced its own screen nothing re-announces Tank when that
+    /// sheet closes, and every later Tank event is attributed to the sheet.
+    ///
+    /// Observed in production on the Settings → paywall pair during the App Review session on
+    /// 2026-08-30, where three `settings_*` events arrived carrying `screen: paywall` minutes
+    /// after the paywall had gone. This is the same defect, and Tank is where it costs most:
+    /// it is the Home tab and every water log opens a sheet, so in ordinary use the majority
+    /// of Tank events are recorded after a sheet has closed over them.
+    ///
+    /// Both of Tank's own sheets are covered, and both routes each closes by: they arrive as
+    /// different actions, and a fix that handles only some leaves the bug in place. A close
+    /// button reaches the parent as a child delegate, while an interactive swipe-down nils the
+    /// presentation without the child emitting anything at all - the commoner gesture, and the
+    /// easier one to miss.
+    ///
+    /// The paywall is not here. It is the one sheet Tank never presents from the tank screen:
+    /// both call sites are in the navigation stack and neither pops first, so it always sits
+    /// over a pushed picker and dismissing it reveals that picker. Covered where the stack is
+    /// visible, in `TankNavigationStackFeatureTests`.
+    @Test("dismissing any sheet re-announces the Tank screen, so later events stop reading the sheet's",
+          arguments: TankSheetDismissal.allCases)
+    func sheetDismissalRestoresScreenAttribution(dismissal: TankSheetDismissal) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            recorder: recorder,
+            configureState: { dismissal.present(on: &$0) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(dismissal.action) {
+            dismissal.clear(on: &$0)
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        // `contains` rather than an exact list: the point is that Tank announces itself
+        // again, not that nothing else may be recorded alongside it.
+        #expect(
+            recorded.contains(.screen(.tank)),
+            "Tank must re-announce its screen when the sheet closes (\(dismissal)); without it every later Tank event is misattributed to the sheet"
+        )
+    }
+
     fileprivate static func makeStore(
         currentTank: Tank? = nil,
         lifetimeSteps: Int = 0,
@@ -1854,9 +1906,12 @@ extension TankFeatureTests {
         // Tests that assert which effects fire pass their own recorder.
         soundEffectService: any SoundEffectService & Sendable = RecordingSoundEffectService(),
         continuousClock: any Clock<Duration> = ImmediateClock(),
-        recorder: RecordingAnalyticsProvider? = nil
+        recorder: RecordingAnalyticsProvider? = nil,
+        // Applied after the shared slices are built, for the handful of tests that need a
+        // state the factory's parameters don't reach - a presented sheet, for instance.
+        configureState: (inout TankFeature.State) -> Void = { _ in }
     ) -> TestStoreOf<TankFeature> {
-        let initialState = TankFeature.State(
+        var initialState = TankFeature.State(
             currentTank: Shared(value: currentTank),
             lifetimeSteps: Shared(value: lifetimeSteps),
             hydrationLog: hydrationLog ?? Shared(value: []),
@@ -1865,6 +1920,7 @@ extension TankFeatureTests {
             daysActive: Shared(value: daysActive),
             soundEnabled: Shared(value: soundEnabled)
         )
+        configureState(&initialState)
         return TestStore(initialState: initialState) {
             TankFeature()
         } withDependencies: {
@@ -2016,4 +2072,48 @@ private actor SpyHapticsService: HapticsService {
     private(set) var stageAdvancedCount = 0
     func celebrate() async { celebrateCount += 1 }
     func stageAdvanced() async { stageAdvancedCount += 1 }
+}
+
+/// Every way a sheet presented over the Tank can close, as the actions they reach the parent
+/// as. Tank presents three, and all three leave the same gap.
+///
+/// Internal rather than `private` because it is a parameter of an `@Test` method, and Swift
+/// requires the method to be no more visible than its parameter types.
+enum TankSheetDismissal: CaseIterable, Sendable {
+    case waterLogCloseButton
+    /// An interactive swipe-down. `ifLet` nils the presentation and the child never emits a
+    /// delegate, so a fix hung off the delegate alone would silently miss this route.
+    case waterLogSwipeDown
+    case statsCloseButton
+    case statsSwipeDown
+    // The paywall is deliberately absent. It is only ever presented over a pushed picker,
+    // so dismissing it reveals that picker rather than the tank, and only the navigation
+    // stack can see which - `TankNavigationStackFeatureTests` covers it there.
+
+    var action: TankFeature.Action {
+        switch self {
+        case .waterLogCloseButton: return .waterLog(.presented(.delegate(.dismissed)))
+        case .waterLogSwipeDown:   return .waterLog(.dismiss)
+        case .statsCloseButton:    return .stats(.presented(.delegate(.dismissed)))
+        case .statsSwipeDown:      return .stats(.dismiss)
+        }
+    }
+
+    /// Seeds the sheet this case dismisses, so the store starts in the state the dismissal
+    /// is meant to leave.
+    func present(on state: inout TankFeature.State) {
+        switch self {
+        case .waterLogCloseButton, .waterLogSwipeDown:
+            state.waterLog = WaterLogFeature.State()
+        case .statsCloseButton, .statsSwipeDown:
+            state.stats = StatsFeature.State()
+        }
+    }
+
+    func clear(on state: inout TankFeature.State) {
+        switch self {
+        case .waterLogCloseButton, .waterLogSwipeDown: state.waterLog = nil
+        case .statsCloseButton, .statsSwipeDown:       state.stats = nil
+        }
+    }
 }

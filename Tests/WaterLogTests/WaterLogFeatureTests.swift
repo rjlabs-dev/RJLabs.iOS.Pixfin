@@ -5,6 +5,7 @@ import ComposableArchitecture
 import Foundation
 import Models
 import SharedUI
+import Sharing
 import Testing
 
 @testable import WaterLog
@@ -15,6 +16,54 @@ struct WaterLogFeatureTests {
     init() { uncheckedUseMainSerialExecutor = true }
 
     // MARK: - Load
+
+    /// FAILING ON PURPOSE - this documents a live bug and is expected to stay red until the
+    /// screen attribution is fixed. Do not delete it or weaken the assertion to get green.
+    ///
+    /// PostHog derives `$screen_name` from the most recent `$screen` event and stamps it onto
+    /// every event that follows. WaterLog announces itself from `.onLoad` only, so once the
+    /// reminders sheet has announced its own screen, nothing re-announces WaterLog when that
+    /// sheet closes and every later WaterLog event is attributed to the sheet.
+    ///
+    /// Observed in production on the Settings → paywall pair during the App Review session on
+    /// 2026-08-30, where `settings_restore_tapped`, `settings_appearance_changed` and
+    /// `settings_language_tapped` all arrived carrying `screen: paywall` minutes after the
+    /// paywall had gone. The same gap exists here; it is the same defect, not a similar one.
+    ///
+    /// Both dismissal routes are covered because they arrive as different actions and a fix
+    /// that handles only one leaves the bug in place: the sheet's close button reaches the
+    /// parent as a child delegate, while an interactive swipe-down nils the presentation
+    /// without the child emitting anything at all. Swipe-down is the commoner gesture and the
+    /// easier one to miss.
+    @Test("dismissing the reminders sheet re-announces the WaterLog screen, so later events stop reading `screen: water_reminders`",
+          arguments: RemindersDismissal.allCases)
+    func remindersDismissalRestoresScreenAttribution(dismissal: RemindersDismissal) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = WaterLogFeature.State()
+        // Explicit `Shared(value:)` rather than the default, which is backed by real file
+        // storage - the reminders tests avoid touching it for the same reason.
+        initial.reminders = WaterRemindersFeature.State(reminders: Shared(value: []))
+        let store = TestStore(initialState: initial) {
+            WaterLogFeature()
+        } withDependencies: {
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(dismissal.action) {
+            $0.reminders = nil
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        // `contains` rather than an exact list: the point is that the screen is announced
+        // again, not that nothing else may be recorded alongside it.
+        #expect(
+            recorded.contains(.screen(.waterLog)),
+            "WaterLog must re-announce its screen when the sheet closes (\(dismissal)); without it every later WaterLog event is misattributed to the sheet"
+        )
+    }
 
     @Test("onLoad success populates entries and clears isLoading")
     func onLoadSuccessPopulatesEntries() async {
@@ -340,4 +389,23 @@ private struct StubHydrationRepository: HydrationRepository {
     }
 
     func dailyCounts(from: Date, to: Date) async throws -> [DayCount] { [] }
+}
+
+/// The two ways the reminders sheet can close, which reach the parent as different actions.
+///
+/// Internal rather than `private` because it is a parameter of an `@Test` method, and Swift
+/// requires the method to be no more visible than its parameter types.
+enum RemindersDismissal: CaseIterable, Sendable {
+    /// The sheet's close button, which the child reports as a delegate.
+    case closeButton
+    /// An interactive swipe-down. `ifLet` nils the presentation and the child never emits a
+    /// delegate, so a fix hung off the delegate alone would silently miss this route.
+    case swipeDown
+
+    var action: WaterLogFeature.Action {
+        switch self {
+        case .closeButton: return .reminders(.presented(.delegate(.dismissed)))
+        case .swipeDown:   return .reminders(.dismiss)
+        }
+    }
 }

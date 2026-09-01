@@ -21,7 +21,8 @@ struct GalleryListNavigationStackFeatureTests {
     private static let octopus = BundledSpeciesRepository().species(id: "octopus")!
 
     private static func makeStore(
-        _ initial: GalleryListNavigationStackFeature.State = .init()
+        _ initial: GalleryListNavigationStackFeature.State = .init(),
+        recorder: RecordingAnalyticsProvider? = nil
     ) -> TestStoreOf<GalleryListNavigationStackFeature> {
         let store = TestStore(initialState: initial) {
             GalleryListNavigationStackFeature()
@@ -31,7 +32,11 @@ struct GalleryListNavigationStackFeatureTests {
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.speciesRepository = UnimplementedSpeciesRepository()
             $0.journeyRepository = UnimplementedJourneyRepository()
-            $0.analyticsService = InertAnalyticsService()
+            // Empty-provider impl rather than Inert so the `.analytics` `.run` completes
+            // immediately; Inert suspends forever and would leave effects in flight.
+            $0.analyticsService = AnalyticsServiceImpl(
+                providers: [recorder].compactMap { $0 }
+            )
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
         return store
@@ -133,6 +138,114 @@ struct GalleryListNavigationStackFeatureTests {
     }
 
     // MARK: - Paywall entry points
+
+    /// FAILING ON PURPOSE - this documents a live bug and is expected to stay red until the
+    /// screen attribution is fixed. Do not delete it or weaken the assertion to get green.
+    ///
+    /// PostHog derives `$screen_name` from the most recent `$screen` event and stamps it onto
+    /// every event that follows. Gallery announces itself from `.onLoad` only, so once the
+    /// paywall sheet has announced its own screen, nothing re-announces Gallery when that
+    /// sheet closes and every later Gallery event is attributed to the sheet.
+    ///
+    /// Observed in production on the Settings → paywall pair during the App Review session on
+    /// 2026-08-30, where `settings_restore_tapped`, `settings_appearance_changed` and
+    /// `settings_language_tapped` all arrived carrying `screen: paywall` minutes after the
+    /// paywall had gone. The same gap exists here; it is the same defect, not a similar one.
+    ///
+    /// Both dismissal routes are covered because they arrive as different actions and a fix
+    /// that handles only one leaves the bug in place: the sheet's close button reaches the
+    /// parent as a child delegate, while an interactive swipe-down nils the presentation
+    /// without the child emitting anything at all. Swipe-down is the commoner gesture and the
+    /// easier one to miss.
+    ///
+    /// Note this feature announces nothing today: `.screen(.gallery)` is emitted by
+    /// `GalleryListFeature` while the paywall is presented by this navigation-stack feature,
+    /// so the fix has to add an analytics closure here rather than extend an existing one.
+    @Test("dismissing the paywall re-announces the Gallery screen, so later events stop reading `screen: paywall`",
+          arguments: GalleryPaywallDismissal.allCases)
+    func paywallDismissalRestoresScreenAttribution(dismissal: GalleryPaywallDismissal) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
+        let store = TestStore(initialState: initial) {
+            GalleryListNavigationStackFeature()
+        } withDependencies: {
+            $0.galleryRepository = UnimplementedGalleryRepository()
+            $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.speciesRepository = UnimplementedSpeciesRepository()
+            $0.journeyRepository = UnimplementedJourneyRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(dismissal.action) {
+            $0.paywall = nil
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        // `contains` rather than an exact list: the point is that the screen is announced
+        // again, not that nothing else may be recorded alongside it.
+        #expect(
+            recorded.contains(.screen(.gallery)),
+            "Gallery must re-announce its screen when the sheet closes (\(dismissal)); without it every later Gallery event is misattributed to the sheet"
+        )
+    }
+
+    /// The revealed screen is not always the grid, which is why the fix computes it rather
+    /// than naming it. A capped row opens the paywall from *inside* a pushed species roster,
+    /// so dismissing it returns the user to the roster - announcing `.gallery` there would be
+    /// wrong in exactly the way the original bug was.
+    @Test("dismissing the paywall over a pushed roster announces the roster, not the grid",
+          arguments: GalleryPaywallDismissal.allCases)
+    func paywallOverPushedRosterAnnouncesTheRoster(dismissal: GalleryPaywallDismissal) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.speciesRoster(SpeciesRosterFeature.State(
+            species: Self.goldfish,
+            records: [],
+            lockedRecordIDs: []
+        )))
+        initial.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
+        let store = Self.makeStore(initial, recorder: recorder)
+
+        await store.send(dismissal.action) {
+            $0.paywall = nil
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(
+            recorded.contains(.screen(.gallerySpeciesRoster)),
+            "the paywall overlays the pushed roster, so dismissing it reveals the roster (\(dismissal))"
+        )
+        #expect(
+            !recorded.contains(.screen(.gallery)),
+            "announcing the grid would be wrong: it is still underneath the roster"
+        )
+    }
+
+    /// Tapping back is the navigation-axis half of the same defect: without this, every
+    /// later grid event stayed stamped `gallery_species_roster`.
+    @Test("popping the roster announces the gallery grid it reveals")
+    func popAnnouncesTheRevealedScreen() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.speciesRoster(SpeciesRosterFeature.State(
+            species: Self.goldfish,
+            records: [],
+            lockedRecordIDs: []
+        )))
+        let store = Self.makeStore(initial, recorder: recorder)
+        let id = store.state.path.ids[0]
+
+        await store.send(.path(.popFrom(id: id)))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded.contains(.screen(.gallery)))
+    }
 
     @Test("gallery .requestPaywall carries its own entry point: the free cap")
     func requestPaywallFreeCap() async {
@@ -255,6 +368,28 @@ struct GalleryListNavigationStackFeatureTests {
 
         await store.send(.paywall(.presented(.delegate(.dismissed)))) {
             $0.paywall = nil
+        }
+    }
+}
+
+/// The two ways the paywall sheet can close, which reach the parent as different actions.
+///
+/// Internal rather than `private` because it is a parameter of an `@Test` method, and Swift
+/// requires the method to be no more visible than its parameter types.
+enum GalleryPaywallDismissal: CaseIterable, Sendable {
+    /// The sheet's close button, which the child reports as a delegate.
+    case closeButton
+    /// An interactive swipe-down. `ifLet` nils the presentation and the child never emits a
+    /// delegate, so a fix hung off the delegate alone would silently miss this route.
+    case swipeDown
+    /// Subscribing closes the sheet too, so it owes the same re-announcement.
+    case subscribed
+
+    var action: GalleryListNavigationStackFeature.Action {
+        switch self {
+        case .closeButton: return .paywall(.presented(.delegate(.dismissed)))
+        case .swipeDown:   return .paywall(.dismiss)
+        case .subscribed:  return .paywall(.presented(.delegate(.subscribed(.lifetime))))
         }
     }
 }

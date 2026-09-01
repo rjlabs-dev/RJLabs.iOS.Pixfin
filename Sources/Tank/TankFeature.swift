@@ -1200,6 +1200,34 @@ extension TankFeature {
         case .viewWaterLogsTapped:
             return [.track(.init(id: .tankViewLogsTapped))]
 
+        // A sheet closing reveals this screen again, so announce it again.
+        //
+        // PostHog derives `$screen_name` from the most recent `$screen` event and stamps
+        // it onto everything that follows, so without this every event recorded after a
+        // sheet closes is attributed to the sheet. That is not theoretical: three
+        // `settings_*` events from the App Review session on 2026-08-30 arrived carrying
+        // `screen: paywall`, minutes after the paywall had gone.
+        //
+        // The cases below mirror, exactly, the ones the reducer nils the presentation on,
+        // plus `.dismiss` for the interactive swipe that `ifLet` handles on its behalf.
+        // Keep the two lists in step: a route that closes a sheet without appearing here
+        // silently resumes the bug, which is why each is covered by a test case.
+        case .waterLog(.presented(.delegate(.dismissed))), .waterLog(.dismiss),
+             .stats(.presented(.delegate(.dismissed))), .stats(.dismiss):
+            // Two absences here are deliberate.
+            //
+            // `.waterLog(...(.logged))` leaves the sheet open, so the screen has not
+            // changed and announcing one would report a transition that never happened.
+            //
+            // The paywall is missing for a different reason: it is not this feature's to
+            // announce. Both of its presentation sites live in the navigation stack and
+            // neither pops first, so it is only ever shown *over a pushed picker* -
+            // dismissing it reveals that picker, not the tank. Only the stack can see
+            // which, so it owns that case. Both sheets above are reachable only from the
+            // tank screen itself, which exists only when nothing is pushed, so `.tank` is
+            // unambiguous for them.
+            return [.screen(.tank)]
+
         case .daysPillTapped:
             return [.track(.init(id: .tankPillDaysTapped))]
 

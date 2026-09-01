@@ -441,6 +441,28 @@ public struct SettingsFeature {
                     properties: [.granted: .bool(state.notificationsAuthorized)]
                 ))]
 
+            // A sheet closing reveals this screen again, so announce it again.
+            //
+            // PostHog derives `$screen_name` from the most recent `$screen` event and stamps
+            // it onto everything that follows, so without this every event recorded after a
+            // sheet closes is attributed to the sheet. That is not theoretical: three
+            // `settings_*` events from the App Review session on 2026-08-30 arrived carrying
+            // `screen: paywall`, minutes after the paywall had gone.
+            //
+            // The cases below mirror, exactly, the ones the reducer nils the presentation on,
+            // plus `.dismiss` for the interactive swipe that `ifLet` handles on its behalf.
+            // Keep the two lists in step: a route that closes a sheet without appearing here
+            // silently resumes the bug, which is why each is covered by a test case.
+            case .paywall(.presented(.delegate(.dismissed))),
+                 .paywall(.presented(.delegate(.subscribed))),
+                 .paywall(.dismiss),
+                 .onboarding(.presented(.delegate(.dismissed))),
+                 .onboarding(.presented(.delegate(.completed))),
+                 .onboarding(.dismiss),
+                 .feedback(.presented(.delegate(.dismissed))),
+                 .feedback(.dismiss):
+                return [.screen(.settings)]
+
             case .widgetGuideRowTapped:
                 return [.track(.init(id: .settingsWidgetGuideTapped))]
 
