@@ -1,11 +1,3 @@
-Questo aggiornamento riguarda soprattutto le due barre del tuo acquario.
+Alla prima configurazione Pixfin poteva bloccarti sul passaggio di Salute, prima ancora che tu avessi visto il tuo primo acquario. Questo aggiornamento lo risolve.
 
-Da ora, fino a quattro bicchieri d’acqua al giorno fanno crescere la tua creatura. Così la sua crescita si distribuisce su tutta la vita dell’acquario, anziché concentrarsi in un solo pomeriggio di registrazioni, e ogni giorno torna ad avere il suo progresso. Quando i quattro di oggi sono registrati, una riga sotto la barra dell’acqua te lo dice. Per il resto non cambia nulla: ogni bicchiere conta ancora nel totale di oggi, arriva ancora nell’app Salute e compare ancora nelle statistiche.
-
-Se Pixfin non riceve i tuoi passi, ora l’acquario lo dice. Un acquario si completa solo con entrambe le barre piene: senza accesso ai passi poteva restare a zero a tempo indeterminato, senza che nulla ne spiegasse il motivo. Sotto la barra dei passi c’è ora un avviso, con un testo tutto suo su iPad, dove i passi arrivano da un iPhone o da un Apple Watch tramite l’app Salute.
-
-Nessuna barra supera più il proprio obiettivo. Se avevi camminato molto e mancava solo l’acqua, l’acquario poteva mostrare 48.000 / 40.000; ora si ferma sulla cifra a cui puntava.
-
-Ogni specie della galleria si apre sempre nello stesso modo. Una specie allevata una volta sola portava dritto a quella creatura; una allevata più volte apriva prima l’elenco. Ora ogni specie apre quell’elenco, per quanto poche siano le creature che contiene, e ti dice così sempre quante volte hai allevato quella specie.
-
-Annullare un ripristino non sembra più un errore. Chiudendo la finestra di accesso all’App Store compariva un messaggio d’errore su un problema che non si era verificato.
+Pixfin chiede l’accesso all’app Salute mostrandoti la finestra di sistema, ed è lì che dici di no se non vuoi concederlo. Quando però quella finestra non si apriva affatto, non c’era nulla da rifiutare né nulla che ti facesse andare avanti: toccare di nuovo «Continua» falliva allo stesso modo. Ora Pixfin ti dice che non è stato possibile collegarsi e prosegue con il passaggio successivo appena chiudi il messaggio. L’accesso a Salute resta facoltativo, come sempre, e puoi autorizzarlo più tardi nell’app Salute.

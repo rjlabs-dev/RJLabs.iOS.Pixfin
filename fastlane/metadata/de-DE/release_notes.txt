@@ -1,11 +1,3 @@
-In diesem Update geht es vor allem um die beiden Balken an deinem Becken.
+Beim Einrichten von Pixfin konntest du beim Schritt zu Apple Health hängen bleiben, bevor du überhaupt dein erstes Becken gesehen hattest. Dieses Update behebt das.
 
-Bis zu vier Wassereinträge am Tag lassen dein Tier jetzt wachsen. So verteilt sich sein Wachstum über die ganze Laufzeit des Beckens, statt dass es nach einem Nachmittag voller Einträge auf einmal ausgewachsen ist – und jeder Tag hat wieder seinen eigenen Fortschritt. Sobald die vier für heute eingetragen sind, sagt dir eine Zeile unter dem Wasserbalken Bescheid. Am Eintragen selbst ändert sich nichts: Jedes Glas zählt weiter für den heutigen Stand, landet weiter in der Health-App und erscheint weiter in den Statistiken.
-
-Wenn Pixfin keine Schritte bekommt, sagt das Becken es dir jetzt. Ein Becken ist erst fertig, wenn beide Balken voll sind – ohne Schrittzugriff konnte es also endlos bei null stehen, ohne dass irgendetwas den Grund nannte. Unter dem Schrittbalken steht jetzt ein Hinweis, auf dem iPad mit eigenem Wortlaut: Dort kommen die Schritte von einem iPhone oder einer Apple Watch über die Health-App.
-
-Kein Balken zählt mehr über sein Ziel hinaus. Wer viel gelaufen war und nur noch auf Wasser wartete, sah schon mal 48.000 / 40.000; jetzt bleibt der Balken bei seinem Ziel stehen.
-
-Jede Art in der Galerie öffnet sich auf dieselbe Weise. Hattest du eine Art nur einmal großgezogen, ging es direkt zu diesem einen Tier; hattest du sie öfter großgezogen, kam zuerst die Liste. Jetzt öffnet jede Art diese Liste, so wenige Tiere auch darin stehen, und sagt dir damit immer, wie oft du diese Art großgezogen hast.
-
-Brichst du das Wiederherstellen ab, sieht das nicht mehr nach einem Fehler aus. Wer das Anmeldefenster des App Store schloss, bekam bisher eine Fehlermeldung über ein Problem, das gar nicht aufgetreten war.
+Pixfin fordert den Zugriff auf Apple Health über Apples eigenes Systemfenster an, und dort sagst du auch Nein, wenn du ihn nicht erlauben möchtest. Ließ sich dieses Fenster aber gar nicht erst öffnen, gab es nichts abzulehnen und nichts, was dich weitergebracht hätte: Erneut auf „Weiter“ zu tippen, scheiterte genau wie zuvor. Jetzt sagt dir Pixfin, dass die Verbindung fehlgeschlagen ist, und geht zum nächsten Schritt weiter, sobald du die Meldung schließt. Der Zugriff auf Health bleibt dabei so optional wie zuvor – du kannst ihn jederzeit später in der Health-App erlauben.

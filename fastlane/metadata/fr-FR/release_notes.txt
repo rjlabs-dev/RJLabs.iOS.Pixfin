@@ -1,11 +1,3 @@
-Cette mise à jour concerne surtout les deux barres de votre aquarium.
+Lors de la première configuration, Pixfin pouvait vous bloquer à l’étape Apple Santé, avant même que vous n’ayez vu votre premier aquarium. Cette mise à jour corrige ce problème.
 
-Jusqu’à quatre verres d’eau par jour font désormais grandir votre créature. Sa croissance se répartit ainsi sur toute la vie de l’aquarium, au lieu qu’un après-midi d’enregistrements la fasse arriver à maturité d’un coup, et chaque jour retrouve sa part de progrès. Une fois les quatre du jour enregistrés, une ligne sous la barre d’eau vous le signale. Pour le reste, rien ne change : chaque verre compte toujours dans le total du jour, arrive toujours dans l’app Santé et apparaît toujours dans les statistiques.
-
-Si Pixfin ne reçoit pas vos pas, l’aquarium le dit maintenant. Un aquarium n’est terminé que lorsque les deux barres sont pleines : sans accès aux pas, il pouvait rester à zéro indéfiniment sans que rien n’en explique la raison. Une note figure désormais sous la barre de pas, avec un texte qui lui est propre sur iPad, où les pas proviennent d’un iPhone ou d’une Apple Watch via l’app Santé.
-
-Aucune barre ne dépasse plus son objectif. Si vous aviez beaucoup marché et qu’il ne manquait plus que l’eau, l’aquarium pouvait afficher 48 000 / 40 000 ; il s’arrête maintenant sur le chiffre visé.
-
-Toutes les espèces de la galerie s’ouvrent de la même façon. Une espèce élevée une seule fois vous menait directement à cette créature ; une espèce élevée plusieurs fois ouvrait d’abord la liste. Désormais, chaque espèce ouvre cette liste, aussi peu de créatures qu’elle contienne, et vous indique donc toujours combien de fois vous avez élevé cette espèce.
-
-Annuler une restauration ne ressemble plus à un échec. En fermant la fenêtre de connexion à l’App Store, vous receviez un message d’erreur au sujet d’un problème qui n’avait pas eu lieu.
+Pixfin demande l’accès à l’app Santé en vous présentant la fenêtre du système, et c’est là que vous dites non si vous ne voulez pas l’accorder. Mais lorsque cette fenêtre ne s’ouvrait pas du tout, il n’y avait rien à refuser ni rien pour vous faire avancer : toucher de nouveau « Continuer » échouait de la même façon. Pixfin vous indique désormais qu’il n’a pas pu se connecter, puis passe à l’étape suivante dès que vous fermez le message. L’accès à Santé reste facultatif, comme avant, et vous pourrez l’autoriser plus tard dans l’app Santé.
