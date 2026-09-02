@@ -154,8 +154,12 @@ struct AppFeatureTests {
         // The payload is the same one `tank_viewed` reports, so the two join.
         var expected = Self.expectedCreatureContext
         expected[.family] = .string("system_small")
+        // The screen event rides along because the tap switched tabs: the tank view is
+        // already loaded and will not re-announce itself, so without this every event
+        // after the tap would keep reading `gallery`.
         #expect(await recorder.commands == [
             .track(.init(id: .widgetOpened, properties: expected)),
+            .screen(.tank),
         ])
     }
 
@@ -173,12 +177,70 @@ struct AppFeatureTests {
 
         // Absent rather than blank: a "" species would show up as its own
         // species in a breakdown and a 0 index would read as a hatchling.
+        //
+        // And no screen event: this store starts on the tank already, so the tap reveals
+        // nothing. The guard that produces that is worth pinning - an unguarded announce
+        // would double-count every cold launch from a widget tap, where the freshly
+        // loaded tank view announces itself anyway.
         #expect(await recorder.commands == [
             .track(.init(
                 id: .widgetOpened,
                 properties: [.family: .string("system_small")]
             )),
         ])
+    }
+
+    // MARK: - Tab switching
+
+    /// The third axis of the screen-attribution defect, and the one production caught last.
+    ///
+    /// A tab's root announces itself from `.onLoad`, which is `@State`-backed and fires once
+    /// per view identity - and `TabView` keeps every tab alive. So only the *first* visit to
+    /// a tab ever announced it, and every later visit left `$screen_name` reading the tab the
+    /// user came from. On 2.1.1 that showed up as `settings_*` events arriving stamped
+    /// `gallery` and `tank`, which is what this closes.
+    @Test("switching tabs announces the destination",
+          arguments: [AppFeature.Tab.gallery, .settings, .tank])
+    func switchingTabsAnnouncesTheDestination(tab: AppFeature.Tab) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            // Start somewhere else whenever the destination is not the default, so every
+            // case is a real switch.
+            state.selectedTab = tab == .tank ? .settings : .tank
+            Self.seedActiveTank(&state)
+        }
+
+        await store.send(.binding(.set(\.selectedTab, tab))) {
+            $0.selectedTab = tab
+        }
+        await store.finish()
+
+        let expected: AnalyticsScreen = switch tab {
+        case .tank:     .tank
+        case .gallery:  .gallery
+        case .settings: .settings
+        }
+        #expect(await recorder.commands == [.screen(expected)])
+    }
+
+    /// A tab keeps its navigation stack while it is away, so returning to one mid-flow
+    /// reveals the pushed screen rather than the tab's root. Announcing the root here would
+    /// be wrong in exactly the case where the user was in the middle of something.
+    @Test("returning to a tab mid-flow announces the pushed screen, not the tab root")
+    func switchingBackMidFlowAnnouncesThePushedScreen() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .settings
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.tank.path.append(.themePicker(ThemePickerFeature.State()))
+        }
+
+        await store.send(.binding(.set(\.selectedTab, .tank))) {
+            $0.selectedTab = .tank
+        }
+        await store.finish()
+
+        #expect(await recorder.commands == [.screen(.themePicker)])
     }
 
     // MARK: - Notification tap-through
@@ -206,8 +268,11 @@ struct AppFeatureTests {
         // re-entry paths are comparable.
         var expected = Self.expectedCreatureContext
         expected[.pushKind] = .string(kind.rawValue)
+        // As with the widget tap: the switch away from Settings reveals the tank, and
+        // nothing else announces it.
         #expect(await recorder.commands == [
             .track(.init(id: .pushOpened, properties: expected)),
+            .screen(.tank),
         ])
     }
 

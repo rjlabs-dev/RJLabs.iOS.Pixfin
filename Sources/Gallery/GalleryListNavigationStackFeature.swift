@@ -208,6 +208,21 @@ extension GalleryListNavigationStackFeature {
     }
 }
 
+extension GalleryListNavigationStackFeature.State {
+
+    /// The screen this tab is currently showing: the top of its navigation stack, or the
+    /// root when nothing is pushed.
+    ///
+    /// Exposed for the tab bar. Switching tabs reveals a screen exactly as a pop does, and
+    /// a tab keeps its stack while it is away - so coming back to a tab mid-flow reveals
+    /// the pushed screen, not the root. `AppFeature` cannot work that out for itself, and
+    /// guessing the root is wrong in precisely the case the user was in the middle of
+    /// something.
+    public var currentScreen: AnalyticsScreen? {
+        GalleryListNavigationStackFeature.revealedScreen(surviving: path.ids, in: path)
+    }
+}
+
 extension GalleryListNavigationStackFeature.Path.State {
 
     /// The screen this destination announces for itself when pushed, so a pop back to it

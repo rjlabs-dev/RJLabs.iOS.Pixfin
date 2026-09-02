@@ -46,6 +46,13 @@ public struct AppFeature {
     public enum Action: BindableAction {
         case binding(BindingAction<State>)
         case onLoad
+        /// A tab became the visible one, so the screen it shows must announce itself again.
+        ///
+        /// Sent rather than derived, because the analytics closure runs *before* the base
+        /// reducer: on the raw binding action `selectedTab` still holds the tab being left.
+        /// Re-entering as its own action means the switch has already been applied by the
+        /// time anything reads it, which is also what lets the payload be trusted.
+        case tabAppeared(Tab)
         case tank(TankNavigationStackFeature.Action)
         case gallery(GalleryListNavigationStackFeature.Action)
         case settings(SettingsFeature.Action)
@@ -116,6 +123,22 @@ public struct AppFeature {
                     }
                 )
 
+            // Switching tabs reveals a screen, and nothing else announces it.
+            //
+            // A tab's root announces itself from `.onLoad`, which is `@State`-backed and so
+            // fires once per view identity - and `TabView` keeps every tab alive, so only
+            // the *first* visit to a tab ever announced it. Every later visit left
+            // `$screen_name` reading whichever tab the user came from, which is how Settings
+            // events came to arrive stamped `gallery` and `tank`.
+            //
+            // `BindingReducer()` is composed ahead of this, so `selectedTab` is already the
+            // new tab here and the payload is the destination rather than the origin.
+            case .binding(\.selectedTab):
+                return .send(.tabAppeared(state.selectedTab))
+
+            case .tabAppeared:
+                return .none
+
             // Widget adoption: families fetched once on launch; the `.analytics`
             // modifier records `widget_active` from the result.
             case .widgetConfigsLoaded:
@@ -133,12 +156,16 @@ public struct AppFeature {
             // both live on the Home tab. Surfacing it mirrors the widget
             // tap-through; `.analytics` records `push_opened`.
             case .notificationOpened:
+                let switched = state.selectedTab != .tank
                 state.selectedTab = .tank
-                return .none
+                // Guarded: a cold launch from the tap already starts on Tank and the freshly
+                // loaded view announces itself, so an unguarded send would double-count it.
+                return switched ? .send(.tabAppeared(.tank)) : .none
 
             case .widgetOpened:
+                let switched = state.selectedTab != .tank
                 state.selectedTab = .tank
-                return .none
+                return switched ? .send(.tabAppeared(.tank)) : .none
 
             // Gallery → Tank: "Raise this one next" on a browsed species.
             // Cross-tab routing is AppFeature's job - the Gallery only
@@ -153,9 +180,16 @@ public struct AppFeature {
             // lands on the tank they already have - which is the honest answer
             // to "raise this next" in that state.
             case let .gallery(.delegate(.raiseSpeciesRequested(species))):
+                let switched = state.selectedTab != .tank
+                let depthBefore = state.tank.path.count
                 state.selectedTab = .tank
                 state.tank.openNewTankFlow(preferredSpecies: species)
-                return .none
+                // Only announce when the flow did *not* open. A freshly pushed picker
+                // announces itself on its own load, so sending here as well would double
+                // count it - but when the helper no-ops (a tank is already in flight) the
+                // user lands on the tank they have, and nothing else would say so.
+                let pushed = state.tank.path.count != depthBefore
+                return switched && !pushed ? .send(.tabAppeared(.tank)) : .none
 
             // Tank → HealthSync: every water log mirrors to Apple Health via
             // the count-based write (HealthSync owns the canonical sample
@@ -284,6 +318,18 @@ public struct AppFeature {
                 var properties = state.tank.tank.creatureContext
                 properties[.pushKind] = .string(kind.rawValue)
                 return [.track(.init(id: .pushOpened, properties: properties))]
+
+            // The revealed screen is the tab's own current one, not its root: a tab keeps
+            // its navigation stack while it is away, so returning to one mid-flow reveals
+            // the pushed picker or roster. Settings has no screen-bearing destinations - it
+            // pushes legal documents, which announce nothing - so it is always itself.
+            case let .tabAppeared(tab):
+                let screen: AnalyticsScreen? = switch tab {
+                case .tank:     state.tank.currentScreen
+                case .gallery:  state.gallery.currentScreen
+                case .settings: .settings
+                }
+                return screen.map { [.screen($0)] } ?? []
 
             default:
                 return []
