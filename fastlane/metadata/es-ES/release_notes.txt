@@ -1,3 +1,1 @@
-Al configurar Pixfin por primera vez podías quedarte sin salida en el paso de la app Salud, antes incluso de llegar a tu primer acuario. Esta actualización lo corrige.
-
-Pixfin pide el acceso a la app Salud mostrándote la ventana del propio sistema, y ahí es donde dices que no si prefieres no darlo. Pero cuando esa ventana no llegaba a abrirse, no había nada que rechazar ni nada que te hiciera avanzar: volver a tocar «Continuar» fallaba igual. Ahora Pixfin te dice que no se pudo conectar y pasa al siguiente paso en cuanto cierras el mensaje. El acceso a Salud sigue siendo opcional, como siempre, y puedes autorizarlo más tarde en la app Salud.
+Corrección de errores y mejoras de rendimiento.

@@ -1,3 +1,1 @@
-Beim Einrichten von Pixfin konntest du beim Schritt zu Apple Health hängen bleiben, bevor du überhaupt dein erstes Becken gesehen hattest. Dieses Update behebt das.
-
-Pixfin fordert den Zugriff auf Apple Health über Apples eigenes Systemfenster an, und dort sagst du auch Nein, wenn du ihn nicht erlauben möchtest. Ließ sich dieses Fenster aber gar nicht erst öffnen, gab es nichts abzulehnen und nichts, was dich weitergebracht hätte: Erneut auf „Weiter“ zu tippen, scheiterte genau wie zuvor. Jetzt sagt dir Pixfin, dass die Verbindung fehlgeschlagen ist, und geht zum nächsten Schritt weiter, sobald du die Meldung schließt. Der Zugriff auf Health bleibt dabei so optional wie zuvor – du kannst ihn jederzeit später in der Health-App erlauben.
+Fehlerbehebungen und Leistungsverbesserungen.

@@ -1,3 +1,1 @@
-Alla prima configurazione Pixfin poteva bloccarti sul passaggio di Salute, prima ancora che tu avessi visto il tuo primo acquario. Questo aggiornamento lo risolve.
-
-Pixfin chiede l’accesso all’app Salute mostrandoti la finestra di sistema, ed è lì che dici di no se non vuoi concederlo. Quando però quella finestra non si apriva affatto, non c’era nulla da rifiutare né nulla che ti facesse andare avanti: toccare di nuovo «Continua» falliva allo stesso modo. Ora Pixfin ti dice che non è stato possibile collegarsi e prosegue con il passaggio successivo appena chiudi il messaggio. L’accesso a Salute resta facoltativo, come sempre, e puoi autorizzarlo più tardi nell’app Salute.
+Correzione di bug e miglioramenti delle prestazioni.

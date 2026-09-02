@@ -1,3 +1,1 @@
-Setting Pixfin up could leave you stranded on the Apple Health step, before you ever reached your first tank. This update fixes that.
-
-Pixfin asks for Health access by putting Apple's own permission window in front of you, and that window is where you say no if you want to. When it could not open at all, though, there was nothing there to decline and nothing to move you on: tapping Continue again simply failed the same way. Pixfin now tells you it couldn't connect, and goes on to the next step as soon as you close that message. Health is still optional, exactly as before, and you can allow access later in the Health app whenever you like.
+Bug fixes and performance improvements.

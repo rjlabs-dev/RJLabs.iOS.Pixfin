@@ -1,3 +1,1 @@
-Lors de la première configuration, Pixfin pouvait vous bloquer à l’étape Apple Santé, avant même que vous n’ayez vu votre premier aquarium. Cette mise à jour corrige ce problème.
-
-Pixfin demande l’accès à l’app Santé en vous présentant la fenêtre du système, et c’est là que vous dites non si vous ne voulez pas l’accorder. Mais lorsque cette fenêtre ne s’ouvrait pas du tout, il n’y avait rien à refuser ni rien pour vous faire avancer : toucher de nouveau « Continuer » échouait de la même façon. Pixfin vous indique désormais qu’il n’a pas pu se connecter, puis passe à l’étape suivante dès que vous fermez le message. L’accès à Santé reste facultatif, comme avant, et vous pourrez l’autoriser plus tard dans l’app Santé.
+Corrections de bugs et améliorations des performances.
