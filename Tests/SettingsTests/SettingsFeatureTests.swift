@@ -254,6 +254,56 @@ struct SettingsFeatureTests {
         #expect(recorded == [])
     }
 
+    /// Order matters here, and it is the whole assertion.
+    ///
+    /// `AnalyticsReducer` runs its map before its base, so a parent announcing directly on a
+    /// child's delegate emits *ahead* of the child's own event for that same delegate. The
+    /// replay tour is the one place that bites: `OnboardingFeature` tracks
+    /// `onboarding_completed` on `.delegate(.completed)` (deliberately - it is the single
+    /// point both the grant and skip paths funnel through), so Settings announcing there put
+    /// `screen(settings)` first and PostHog stamped the completion with `settings` instead of
+    /// `onboarding`. Seen in a DEBUG trace exactly that way round.
+    ///
+    /// Every other child tracks on its own actions rather than on a delegate, so this is the
+    /// only pairing that can currently produce it - which is precisely why it needs a test
+    /// rather than a comment. `screenReappeared` is what puts the announcement last.
+    @Test("completing the replay tour tracks the completion before announcing Settings again")
+    func onboardingCompletionIsTrackedBeforeSettingsReappears() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        initial.onboarding = OnboardingFeature.State(showsCloseButton: true)
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onboarding(.presented(.delegate(.completed(
+            OnboardingFeature.OnboardingResult(healthKitGranted: false, notificationsGranted: true)
+        ))))) {
+            $0.onboarding = nil
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        // Exact list, not `contains`: the ordering is the contract. Reversed, the completion
+        // is attributed to the screen the user landed on rather than the one they finished.
+        #expect(recorded == [
+            .track(.init(
+                id: .onboardingCompleted,
+                properties: [
+                    .healthKitGranted: .bool(false),
+                    .notificationsGranted: .bool(true),
+                ]
+            )),
+            .screen(.settings),
+        ])
+    }
+
     @Test("paywall delegate(.subscribed) dismisses the sheet (entitlement arrives via the shared slice, not this reducer)")
     func paywallSubscribedDismissesSheet() async {
         let recorder = RecordingAnalyticsProvider()

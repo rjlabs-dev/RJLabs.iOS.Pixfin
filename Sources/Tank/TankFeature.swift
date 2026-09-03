@@ -333,6 +333,14 @@ public struct TankFeature {
         case createFirstTankTapped
         case startNewTankTapped
         case quickAddWaterTapped(WaterLogSource)
+        /// The screen behind a sheet is showing again, so it announces itself.
+        ///
+        /// Deferred to its own action rather than emitted on the dismissal directly. The
+        /// analytics closure runs before the base reducer, so a parent announcing on a
+        /// child's delegate emits *ahead* of the child's own event for that same delegate -
+        /// which stamped `onboarding_completed` with `settings` instead of `onboarding`. A
+        /// follow-up action always lands after the child is finished.
+        case screenReappeared
         case viewWaterLogsTapped
         case daysPillTapped
         /// The connect prompt under the steps bar was tapped. The reducer only
@@ -615,6 +623,14 @@ extension TankFeature {
 
         case .waterLog(.presented(.delegate(.dismissed))):
             state.waterLog = nil
+            return .send(.screenReappeared)
+
+        // The interactive swipe: `ifLet` has already nil'd the presentation, so there is
+        // nothing to clear - only the announcement is owed.
+        case .waterLog(.dismiss), .stats(.dismiss):
+            return .send(.screenReappeared)
+
+        case .screenReappeared:
             return .none
 
         case let .waterLog(.presented(.delegate(.deletedEntry(id)))):
@@ -627,7 +643,7 @@ extension TankFeature {
 
         case .stats(.presented(.delegate(.dismissed))):
             state.stats = nil
-            return .none
+            return .send(.screenReappeared)
 
         case .stats:
             return .none
@@ -1212,8 +1228,7 @@ extension TankFeature {
         // plus `.dismiss` for the interactive swipe that `ifLet` handles on its behalf.
         // Keep the two lists in step: a route that closes a sheet without appearing here
         // silently resumes the bug, which is why each is covered by a test case.
-        case .waterLog(.presented(.delegate(.dismissed))), .waterLog(.dismiss),
-             .stats(.presented(.delegate(.dismissed))), .stats(.dismiss):
+        case .screenReappeared:
             // Two absences here are deliberate.
             //
             // `.waterLog(...(.logged))` leaves the sheet open, so the screen has not

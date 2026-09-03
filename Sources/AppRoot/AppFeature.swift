@@ -34,6 +34,16 @@ public struct AppFeature {
         var watchSync: WatchSyncFeature.State = .init()
         var cloudSync: CloudSyncFeature.State = .init()
         var selectedTab: Tab = .tank
+        /// Tabs whose root view has already loaded and announced its own screen.
+        ///
+        /// A tab root announces itself from `.onLoad`, which fires on its first appearance.
+        /// A switch to a tab for the *first* time therefore has two announcers - that
+        /// `.onLoad` and `tabAppeared` - and shipped as a duplicate `$screen` pair 1ms apart
+        /// on 2.1.2. Every later switch has only one, because `.onLoad` never fires again.
+        ///
+        /// Seeded with `.tank` because that is the tab on screen at launch, so its root has
+        /// already announced by the time any switch can happen.
+        var loadedTabs: Set<Tab> = [.tank]
         /// Guards `onLoad` to a single run per process. Both the app delegate's
         /// `.launch` (arms coordination on a UI-less background relaunch) and the
         /// view's `.onLoad` (foreground / post-onboarding) funnel through
@@ -136,7 +146,10 @@ public struct AppFeature {
             case .binding(\.selectedTab):
                 return .send(.tabAppeared(state.selectedTab))
 
-            case .tabAppeared:
+            case let .tabAppeared(tab):
+                // Recorded *after* the analytics closure has read it, which is what makes
+                // the first-visit suppression below work without any ordering of its own.
+                state.loadedTabs.insert(tab)
                 return .none
 
             // Widget adoption: families fetched once on launch; the `.analytics`
@@ -324,12 +337,17 @@ public struct AppFeature {
             // the pushed picker or roster. Settings has no screen-bearing destinations - it
             // pushes legal documents, which announce nothing - so it is always itself.
             case let .tabAppeared(tab):
-                let screen: AnalyticsScreen? = switch tab {
+                // Silent on a tab's first appearance: its root is loading right now and
+                // announces itself, so announcing here too would double count it. The set is
+                // still pre-base at this point - the reducer inserts after this runs - so a
+                // first visit reads as absent and every later one as present.
+                guard state.loadedTabs.contains(tab) else { return [] }
+                let screen: AnalyticsScreen = switch tab {
                 case .tank:     state.tank.currentScreen
                 case .gallery:  state.gallery.currentScreen
                 case .settings: .settings
                 }
-                return screen.map { [.screen($0)] } ?? []
+                return [.screen(screen)]
 
             default:
                 return []

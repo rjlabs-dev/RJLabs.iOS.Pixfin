@@ -207,9 +207,14 @@ public struct TankNavigationStackFeature {
             // Tapping back reveals whatever is under the popped screen. Pushes need no
             // equivalent: a freshly pushed destination announces itself on its own load.
             case let .path(.popFrom(id)):
+                // Announce only when the pop actually changes the screen. Popping a
+                // destination that never announced one displaces nothing, so re-announcing
+                // the screen already showing just double counts it - which is what browsing
+                // the encyclopedia did, once per species opened.
                 let surviving = Self.idsSurviving(popFrom: id, in: state.path)
-                return Self.revealedScreen(surviving: surviving, in: state.path)
-                    .map { [.screen($0)] } ?? []
+                let before = Self.revealedScreen(surviving: state.path.ids, in: state.path)
+                let after = Self.revealedScreen(surviving: surviving, in: state.path)
+                return before == after ? [] : [.screen(after)]
 
             // Confirming a name collapses the whole flow and reveals the tank underneath.
             case .path(.element(_, action: .creatureNaming(.delegate(.confirmed)))):
@@ -223,8 +228,7 @@ public struct TankNavigationStackFeature {
             case .tank(.paywall(.presented(.delegate(.dismissed)))),
                  .tank(.paywall(.presented(.delegate(.subscribed)))),
                  .tank(.paywall(.dismiss)):
-                return Self.revealedScreen(surviving: state.path.ids, in: state.path)
-                    .map { [.screen($0)] } ?? []
+                return [.screen(Self.revealedScreen(surviving: state.path.ids, in: state.path))]
 
             default:
                 return []
@@ -235,16 +239,23 @@ public struct TankNavigationStackFeature {
 
 extension TankNavigationStackFeature {
 
-    /// The screen revealed once the stack settles, given the ids that survive - the top
-    /// pushed element's own screen, or the root's when nothing is left.
+    /// The screen a user is looking at once the stack settles to `ids`.
     ///
-    /// `nil` means "announce nothing": the surviving top is a destination that has no
-    /// screen identity of its own, so there is no honest value to report and leaving the
-    /// previous one standing is the least wrong option.
+    /// Walks *down* from the top rather than reading it, because not every destination
+    /// announces a screen. One that does not never displaced `$screen_name`, so the screen
+    /// on show is the nearest one below it that did - and the root if none did.
+    ///
+    /// The walk is what makes `nil` unnecessary: the root always has a screen, so there is
+    /// always an answer. An earlier cut returned the top's own screen and `nil` when it had
+    /// none, which was wrong in both directions - it announced nothing when a paywall
+    /// dismissed over a screenless destination (leaving `$screen_name` reading `paywall`),
+    /// and it made every caller handle an optional that could not usefully be handled.
     static func revealedScreen(surviving ids: some Sequence<StackElementID>,
-                               in path: StackState<Path.State>) -> AnalyticsScreen? {
-        guard let top = Array(ids).last else { return .tank }
-        return path[id: top]?.analyticsScreen
+                               in path: StackState<Path.State>) -> AnalyticsScreen {
+        for id in Array(ids).reversed() {
+            if let screen = path[id: id]?.analyticsScreen { return screen }
+        }
+        return .tank
     }
 
     /// The ids left after `id` and everything pushed on top of it are popped.
@@ -270,7 +281,7 @@ extension TankNavigationStackFeature.State {
     /// the pushed screen, not the root. `AppFeature` cannot work that out for itself, and
     /// guessing the root is wrong in precisely the case the user was in the middle of
     /// something.
-    public var currentScreen: AnalyticsScreen? {
+    public var currentScreen: AnalyticsScreen {
         TankNavigationStackFeature.revealedScreen(surviving: path.ids, in: path)
     }
 }

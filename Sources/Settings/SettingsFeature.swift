@@ -143,6 +143,14 @@ public struct SettingsFeature {
         case healthKitRowTapped
         case notificationsRowTapped
 
+        /// The screen behind a sheet is showing again, so it announces itself.
+        ///
+        /// Deferred to its own action rather than emitted on the dismissal directly. The
+        /// analytics closure runs before the base reducer, so a parent announcing on a
+        /// child's delegate emits *ahead* of the child's own event for that same delegate -
+        /// which stamped `onboarding_completed` with `settings` instead of `onboarding`. A
+        /// follow-up action always lands after the child is finished.
+        case screenReappeared
         case widgetGuideRowTapped
         case replayOnboardingRowTapped
         case feedbackRowTapped
@@ -355,10 +363,18 @@ public struct SettingsFeature {
                 // Entitlement already published to the shared slice by the
                 // service — just dismiss the sheet.
                 state.paywall = nil
-                return .none
+                return .send(.screenReappeared)
 
             case .paywall(.presented(.delegate(.dismissed))):
                 state.paywall = nil
+                return .send(.screenReappeared)
+
+            // The interactive swipe: `ifLet` has already nil'd the presentation, so there is
+            // nothing to clear - only the announcement is owed.
+            case .paywall(.dismiss), .onboarding(.dismiss), .feedback(.dismiss):
+                return .send(.screenReappeared)
+
+            case .screenReappeared:
                 return .none
 
             case .paywall:
@@ -369,14 +385,14 @@ public struct SettingsFeature {
                 // Completed or closed early — either way the replay sheet is done. (Replay never
                 // flips `hasSeenOnboarding`; that's RootFeature's first-launch concern.)
                 state.onboarding = nil
-                return .none
+                return .send(.screenReappeared)
 
             case .onboarding:
                 return .none
 
             case .feedback(.presented(.delegate(.dismissed))):
                 state.feedback = nil
-                return .none
+                return .send(.screenReappeared)
 
             case .feedback:
                 return .none
@@ -453,14 +469,7 @@ public struct SettingsFeature {
             // plus `.dismiss` for the interactive swipe that `ifLet` handles on its behalf.
             // Keep the two lists in step: a route that closes a sheet without appearing here
             // silently resumes the bug, which is why each is covered by a test case.
-            case .paywall(.presented(.delegate(.dismissed))),
-                 .paywall(.presented(.delegate(.subscribed))),
-                 .paywall(.dismiss),
-                 .onboarding(.presented(.delegate(.dismissed))),
-                 .onboarding(.presented(.delegate(.completed))),
-                 .onboarding(.dismiss),
-                 .feedback(.presented(.delegate(.dismissed))),
-                 .feedback(.dismiss):
+            case .screenReappeared:
                 return [.screen(.settings)]
 
             case .widgetGuideRowTapped:

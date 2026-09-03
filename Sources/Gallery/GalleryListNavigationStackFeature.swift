@@ -40,6 +40,14 @@ public struct GalleryListNavigationStackFeature {
         case gallery(GalleryListFeature.Action)
         case paywall(PresentationAction<PaywallFeature.Action>)
         case delegate(Delegate)
+        /// The screen behind a sheet is showing again, so it announces itself.
+        ///
+        /// Deferred to its own action rather than emitted on the dismissal directly. The
+        /// analytics closure runs before the base reducer, so a parent announcing on a
+        /// child's delegate emits *ahead* of the child's own event for that same delegate -
+        /// which stamped `onboarding_completed` with `settings` instead of `onboarding`. A
+        /// follow-up action always lands after the child is finished.
+        case screenReappeared
     }
 
     @CasePathable
@@ -127,10 +135,13 @@ public struct GalleryListNavigationStackFeature {
             // which every gate on this tab reads, so the grid unlocks in place.
             case .paywall(.presented(.delegate(.subscribed))):
                 state.paywall = nil
-                return .none
+                return .send(.screenReappeared)
 
             case .paywall(.presented(.delegate(.dismissed))), .paywall(.dismiss):
                 state.paywall = nil
+                return .send(.screenReappeared)
+
+            case .screenReappeared:
                 return .none
 
             case .paywall:
@@ -158,21 +169,23 @@ public struct GalleryListNavigationStackFeature {
             // there was nothing on this feature to extend - which is exactly why the gap was
             // easy to miss. The cases mirror the ones the reducer nils the presentation on,
             // plus `.dismiss` for the interactive swipe; keep the two lists in step.
-            case .paywall(.presented(.delegate(.dismissed))),
-                 .paywall(.presented(.delegate(.subscribed))),
-                 .paywall(.dismiss):
+            case .screenReappeared:
                 // Not necessarily the grid: the free-cap banner opens this from the root,
                 // but a capped row opens it from a pushed species roster, and dismissing
                 // returns to whichever was underneath.
-                return Self.revealedScreen(surviving: state.path.ids, in: state.path)
-                    .map { [.screen($0)] } ?? []
+                return [.screen(Self.revealedScreen(surviving: state.path.ids, in: state.path))]
 
             // Tapping back reveals whatever is under the popped screen. Pushes need no
             // equivalent: a freshly pushed destination announces itself on its own load.
             case let .path(.popFrom(id)):
+                // Announce only when the pop actually changes the screen. Popping a
+                // destination that never announced one displaces nothing, so re-announcing
+                // the screen already showing just double counts it - which is what browsing
+                // the encyclopedia did, once per species opened.
                 let surviving = Self.idsSurviving(popFrom: id, in: state.path)
-                return Self.revealedScreen(surviving: surviving, in: state.path)
-                    .map { [.screen($0)] } ?? []
+                let before = Self.revealedScreen(surviving: state.path.ids, in: state.path)
+                let after = Self.revealedScreen(surviving: surviving, in: state.path)
+                return before == after ? [] : [.screen(after)]
 
             default:
                 return []
@@ -183,16 +196,23 @@ public struct GalleryListNavigationStackFeature {
 
 extension GalleryListNavigationStackFeature {
 
-    /// The screen revealed once the stack settles, given the ids that survive - the top
-    /// pushed element's own screen, or the root's when nothing is left.
+    /// The screen a user is looking at once the stack settles to `ids`.
     ///
-    /// `nil` means "announce nothing": the surviving top is a destination that has no
-    /// screen identity of its own, so there is no honest value to report and leaving the
-    /// previous one standing is the least wrong option.
+    /// Walks *down* from the top rather than reading it, because not every destination
+    /// announces a screen. One that does not never displaced `$screen_name`, so the screen
+    /// on show is the nearest one below it that did - and the root if none did.
+    ///
+    /// The walk is what makes `nil` unnecessary: the root always has a screen, so there is
+    /// always an answer. An earlier cut returned the top's own screen and `nil` when it had
+    /// none, which was wrong in both directions - it announced nothing when a paywall
+    /// dismissed over a screenless destination (leaving `$screen_name` reading `paywall`),
+    /// and it made every caller handle an optional that could not usefully be handled.
     static func revealedScreen(surviving ids: some Sequence<StackElementID>,
-                               in path: StackState<Path.State>) -> AnalyticsScreen? {
-        guard let top = Array(ids).last else { return .gallery }
-        return path[id: top]?.analyticsScreen
+                               in path: StackState<Path.State>) -> AnalyticsScreen {
+        for id in Array(ids).reversed() {
+            if let screen = path[id: id]?.analyticsScreen { return screen }
+        }
+        return .gallery
     }
 
     /// The ids left after `id` and everything pushed on top of it are popped.
@@ -218,7 +238,7 @@ extension GalleryListNavigationStackFeature.State {
     /// the pushed screen, not the root. `AppFeature` cannot work that out for itself, and
     /// guessing the root is wrong in precisely the case the user was in the middle of
     /// something.
-    public var currentScreen: AnalyticsScreen? {
+    public var currentScreen: AnalyticsScreen {
         GalleryListNavigationStackFeature.revealedScreen(surviving: path.ids, in: path)
     }
 }

@@ -207,6 +207,10 @@ struct AppFeatureTests {
             // Start somewhere else whenever the destination is not the default, so every
             // case is a real switch.
             state.selectedTab = tab == .tank ? .settings : .tank
+            // A *return* to a tab, which is the case this covers: the destination's root has
+            // loaded before, so it will not announce itself again and this is the only
+            // announcement. The first visit is the opposite case and has its own test.
+            state.loadedTabs = [.tank, .gallery, .settings]
             Self.seedActiveTank(&state)
         }
 
@@ -223,6 +227,41 @@ struct AppFeatureTests {
         #expect(await recorder.commands == [.screen(expected)])
     }
 
+    /// The first visit to a tab is the one case with two announcers: the tab's root is
+    /// loading right now and announces itself from `.onLoad`, so announcing the switch as
+    /// well double counts it. That shipped in 2.1.2 as a pair of `$screen` events 1ms apart.
+    ///
+    /// Asserting silence rather than a value, because the root's own announcement is what
+    /// covers this case and it happens in a feature this store does not drive.
+    @Test("the first visit to a tab stays silent, because its root announces itself",
+          arguments: [AppFeature.Tab.gallery, .settings])
+    func firstVisitToATabDoesNotDoubleAnnounce(tab: AppFeature.Tab) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .tank
+            // Launch state: only the tank has been shown, so this really is a first visit.
+            state.loadedTabs = [.tank]
+            Self.seedActiveTank(&state)
+        }
+
+        await store.send(.binding(.set(\.selectedTab, tab))) {
+            $0.selectedTab = tab
+            $0.loadedTabs.insert(tab)
+        }
+        await store.finish()
+
+        #expect(await recorder.commands == [])
+
+        // ...and the *second* visit announces, which is what makes the suppression a
+        // first-visit rule rather than a permanent mute.
+        await store.send(.binding(.set(\.selectedTab, .tank))) { $0.selectedTab = .tank }
+        await store.send(.binding(.set(\.selectedTab, tab))) { $0.selectedTab = tab }
+        await store.finish()
+
+        let expected: AnalyticsScreen = tab == .gallery ? .gallery : .settings
+        #expect(await recorder.commands == [.screen(.tank), .screen(expected)])
+    }
+
     /// A tab keeps its navigation stack while it is away, so returning to one mid-flow
     /// reveals the pushed screen rather than the tab's root. Announcing the root here would
     /// be wrong in exactly the case where the user was in the middle of something.
@@ -231,6 +270,8 @@ struct AppFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder) { state in
             state.selectedTab = .settings
+            // The tank was on screen at launch, so returning to it is not a first visit.
+            state.loadedTabs = [.tank, .settings]
             state.tank.tank.$currentTank.withLock { $0 = nil }
             state.tank.path.append(.themePicker(ThemePickerFeature.State()))
         }

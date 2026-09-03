@@ -148,6 +148,14 @@ public struct StatsFeature {
         case unlockTapped(StatsCard)
         case calendarPreviousMonthTapped
         case calendarNextMonthTapped
+        /// The screen behind a sheet is showing again, so it announces itself.
+        ///
+        /// Deferred to its own action rather than emitted on the dismissal directly. The
+        /// analytics closure runs before the base reducer, so a parent announcing on the
+        /// child's delegate emits *ahead* of the child's own event for that same delegate -
+        /// which stamped `onboarding_completed` with `settings` instead of `onboarding`. A
+        /// follow-up action always lands after the child is finished.
+        case screenReappeared
         case reduceMotionChanged(Bool)
 
         case paywall(PresentationAction<PaywallFeature.Action>)
@@ -448,11 +456,20 @@ public struct StatsFeature {
                         loadPersonalBestStepsEffect(),
                         loadPersonalBestWaterEffect(),
                         loadStepsWaterEffect(),
+                        .send(.screenReappeared),
                     ] + calendarEffects(monthStart: monthStart)
                 )
 
             case .paywall(.presented(.delegate(.dismissed))):
                 state.paywall = nil
+                return .send(.screenReappeared)
+
+            // The interactive swipe: `ifLet` has already nil'd the presentation, so there is
+            // nothing to clear - only the announcement is owed.
+            case .paywall(.dismiss):
+                return .send(.screenReappeared)
+
+            case .screenReappeared:
                 return .none
 
             case .paywall:
@@ -492,9 +509,7 @@ public struct StatsFeature {
             // plus `.dismiss` for the interactive swipe that `ifLet` handles on its behalf.
             // Keep the two lists in step: a route that closes a sheet without appearing here
             // silently resumes the bug, which is why each is covered by a test case.
-            case .paywall(.presented(.delegate(.dismissed))),
-                 .paywall(.presented(.delegate(.subscribed))),
-                 .paywall(.dismiss):
+            case .screenReappeared:
                 return [.screen(.stats)]
 
             case let .unlockTapped(card):

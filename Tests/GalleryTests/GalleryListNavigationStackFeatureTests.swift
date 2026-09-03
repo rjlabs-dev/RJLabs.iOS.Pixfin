@@ -226,6 +226,46 @@ struct GalleryListNavigationStackFeatureTests {
         )
     }
 
+    /// Popping a destination that never announced a screen must stay silent.
+    ///
+    /// `speciesDetail` has no screen of its own, so `$screen_name` still read `encyclopedia`
+    /// the whole time it was open - nothing was displaced, and re-announcing on the way back
+    /// only double counts. The DEBUG log for one browsing session showed exactly that: three
+    /// species opened, three redundant `screen(encyclopedia)` events, on a surface whose
+    /// whole purpose is browsing.
+    @Test("popping a screenless destination announces nothing")
+    func poppingAScreenlessDestinationIsSilent() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.encyclopedia(EncyclopediaFeature.State()))
+        initial.path.append(.speciesDetail(SpeciesDetailFeature.State(species: Self.goldfish)))
+        let store = Self.makeStore(initial, recorder: recorder)
+        let detailID = store.state.path.ids[1]
+
+        await store.send(.path(.popFrom(id: detailID)))
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// The other half of the same rule: a pop that *does* change the screen still announces.
+    /// Without this the test above would pass just as well if pops went silent entirely.
+    @Test("popping the encyclopedia itself still announces the gallery underneath")
+    func poppingAScreenBearingDestinationStillAnnounces() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.encyclopedia(EncyclopediaFeature.State()))
+        initial.path.append(.speciesDetail(SpeciesDetailFeature.State(species: Self.goldfish)))
+        let store = Self.makeStore(initial, recorder: recorder)
+        // Popping the encyclopedia takes the species detail above it with it.
+        let encyclopediaID = store.state.path.ids[0]
+
+        await store.send(.path(.popFrom(id: encyclopediaID)))
+
+        await store.finish()
+        #expect(await recorder.commands == [.screen(.gallery)])
+    }
+
     /// Tapping back is the navigation-axis half of the same defect: without this, every
     /// later grid event stayed stamped `gallery_species_roster`.
     @Test("popping the roster announces the gallery grid it reveals")
