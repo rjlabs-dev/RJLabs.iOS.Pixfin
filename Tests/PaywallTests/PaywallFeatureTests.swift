@@ -76,7 +76,7 @@ struct PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.onLoad)
+        await store.send(.onLoad) { $0.didLoad = true }
         await store.receive(\.productsResponse.success) {
             $0.productInfos = SubscriptionProductInfo.mocksByPlan
             $0.priceLoadState = .loaded
@@ -91,6 +91,45 @@ struct PaywallFeatureTests {
         ])
     }
 
+    /// The locked-theme route builds the paywall sheet twice, so `.onLoad` arrives twice.
+    /// Measured on 2.1.1 and 2.1.2 and in a real user's session: `paywall_viewed` and
+    /// `$screen paywall` both land in pairs ~5ms apart on that route, while entering from
+    /// Settings fires exactly once.
+    ///
+    /// Both halves of the cost are asserted, because they are different problems.
+    /// `paywall_viewed` is the top of the only conversion funnel there is, and inflating it
+    /// on *one* entry point skews the comparison between entry points rather than merely
+    /// doubling a total. The second StoreKit fetch is just waste, but it is waste on the
+    /// path a user takes while deciding to pay.
+    @Test("a duplicated view delivers onLoad twice; the second is a no-op")
+    func repeatedOnLoadDoesNotDoubleCountOrRefetch() async {
+        let recorder = RecordingAnalyticsProvider()
+        let service = StubSubscriptionService(current: .notSubscribed)
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .themeLocked)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = service
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) { $0.didLoad = true }
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = SubscriptionProductInfo.mocksByPlan
+            $0.priceLoadState = .loaded
+        }
+        await store.receive(\.entitlementResolved, .notSubscribed)
+
+        // The duplicate: no state change, no effect, nothing recorded.
+        await store.send(.onLoad)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .screen(.paywall),
+            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("theme_locked")])),
+        ])
+    }
+
     @Test("onLoad keys each plan's StoreKit-localized price into state (non-USD currency threads through verbatim)")
     func onLoadThreadsLocalizedCurrency() async {
         let euroPrices = Self.euroProducts
@@ -102,7 +141,7 @@ struct PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.onLoad)
+        await store.send(.onLoad) { $0.didLoad = true }
         await store.receive(\.productsResponse.success) {
             $0.productInfos = [
                 .monthly:  euroPrices[0],
@@ -131,7 +170,7 @@ struct PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.onLoad)
+        await store.send(.onLoad) { $0.didLoad = true }
         await store.receive(\.productsResponse.failure) {
             $0.priceLoadState = .failed   // productInfos stays empty → skeleton + retry
         }
@@ -156,7 +195,7 @@ struct PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.onLoad)
+        await store.send(.onLoad) { $0.didLoad = true }
         await store.receive(\.productsResponse.success) {
             $0.priceLoadState = .failed   // empty success → failed, productInfos stays empty
         }

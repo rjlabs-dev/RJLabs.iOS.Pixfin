@@ -58,6 +58,22 @@ public struct PaywallFeature {
         /// never mutated; every conversion event reads it.
         public let entryPoint: PaywallEntryPoint
         var selectedPlan: SubscriptionPlan
+        /// Whether `.onLoad` has already run for this presentation.
+        ///
+        /// The view's `.onLoad` is `@State`-guarded, so one `PaywallView` sends the action
+        /// once - but two of them send it twice, and in production two of them exist. On the
+        /// locked-theme route the sheet is attached to the navigation stack's root while a
+        /// picker is pushed above it, and its content is built twice: `paywall_viewed` and
+        /// `$screen paywall` both arrive in pairs ~5ms apart, on every version measured, in
+        /// every session that entered this way. Entering from Settings - no pushed
+        /// destination - fires exactly once.
+        ///
+        /// Why guarded here rather than in the view: the view-layer cause is unconfirmed (it
+        /// needs a running app to pin down), the reducer is where the cost actually lands -
+        /// duplicate analytics *and* a second StoreKit product fetch - and a guard here is
+        /// correct whatever rebuilds the view. `.onLoad` is genuinely once-per-presentation;
+        /// re-fetching prices is `retryProductsTapped`'s job and is unaffected.
+        var didLoad: Bool = false
         var isLoading: Bool
         var isRestoring: Bool
         var errorMessage: ErrorMessage?
@@ -191,6 +207,10 @@ public struct PaywallFeature {
                 return .none
 
             case .onLoad:
+                // Once per presentation. A second delivery is a duplicated view, never a
+                // reason to fetch StoreKit again.
+                guard !state.didLoad else { return .none }
+                state.didLoad = true
                 // Load the localized prices first (the visible thing), then the
                 // entitlement. One sequential effect keeps the action order
                 // deterministic; neither value gates the paywall from showing.
@@ -330,6 +350,12 @@ public struct PaywallFeature {
             // default), so recording them here would only ever log the
             // defaults.
             case .onLoad:
+                // Pre-base, so the flag still reads false on the delivery that counts and
+                // true on any duplicate - the same read `retryProductsTapped` below uses.
+                // Without it `paywall_viewed` double-counts the top of the only conversion
+                // funnel there is, and only on one of its entry points, which skews the
+                // comparison between them rather than merely inflating a total.
+                guard !state.didLoad else { return [] }
                 return [
                     .screen(.paywall),
                     .track(.init(
