@@ -450,6 +450,72 @@ struct OnboardingFeatureTests {
 
     // MARK: - View lifecycle
 
+    /// The reason the funnel is built on arrivals rather than on the buttons that cause them.
+    ///
+    /// The tour is a paged `TabView` bound to `store.step`, so a swipe moves the user forward
+    /// while touching no reducer case at all - `onboarding_next_tapped` never fires. A real
+    /// session showed exactly that: taps recorded for `surface` and `depth`, nothing for
+    /// `concept`, because the first page was swiped past. Two other advances are also
+    /// buttonless: the Health sheet resolving auto-advances, and its error alert advances on
+    /// dismissal.
+    ///
+    /// `stepAppeared` is what the view sends for every one of those, so counting unique users
+    /// per `step` gives drop-off that does not depend on how the user moved.
+    @Test("a step arrival is tracked however the user got there",
+          arguments: [OnboardingFeature.Step.surface, .depth, .healthKit, .notifications])
+    func stepArrivalIsTracked(step: OnboardingFeature.Step) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // No state change: the step has already moved by the time the view reports it, which
+        // is what lets one `onChange` stand in for every route into the step.
+        await store.send(.stepAppeared(step))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .onboardingStepViewed,
+                properties: [.step: .string(step.analyticsName)]
+            )),
+        ])
+    }
+
+    /// The first arrival rides `.onLoad`, and it reads the live step rather than assuming
+    /// `concept` - a tour replayed from Settings can open further in. It also has to land
+    /// *after* the screen event, or the replay's first stage is attributed to `settings`.
+    @Test("onLoad reports the step it actually opened on, after the screen")
+    func onLoadReportsTheOpeningStep() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(result: .success(true), cumulativeStepsValue: 0)
+            $0.notificationsService = StubNotificationsService(result: .success(true))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad)
+        await store.receive(\.permissionStatusResolved)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        // Exact and ordered: the pairing is the contract on both counts.
+        #expect(recorded == [
+            .screen(.onboarding),
+            .track(.init(
+                id: .onboardingStepViewed,
+                properties: [.step: .string("health_kit")]
+            )),
+        ])
+    }
+
     @Test("onLoad probes permission status and emits screen(.onboarding); both ungranted leaves state untouched")
     func onLoadTracksScreen() async {
         let recorder = RecordingAnalyticsProvider()
@@ -468,7 +534,12 @@ struct OnboardingFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.screen(.onboarding)])
+        // `.onLoad` reports the screen *and* the step it opened on - the funnel's first
+        // stage, which nothing else emits.
+        #expect(recorded == [
+            .screen(.onboarding),
+            .track(.init(id: .onboardingStepViewed, properties: [.step: .string("concept")])),
+        ])
     }
 
     // MARK: - Already-granted (replayed tour)
@@ -492,7 +563,12 @@ struct OnboardingFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.screen(.onboarding)])
+        // `.onLoad` reports the screen *and* the step it opened on - the funnel's first
+        // stage, which nothing else emits.
+        #expect(recorded == [
+            .screen(.onboarding),
+            .track(.init(id: .onboardingStepViewed, properties: [.step: .string("concept")])),
+        ])
     }
 
     @Test("onLoad with notifications denied seeds .denied (drives the Open Settings CTA); tracks only screen(.onboarding)")
@@ -513,7 +589,12 @@ struct OnboardingFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.screen(.onboarding)])
+        // `.onLoad` reports the screen *and* the step it opened on - the funnel's first
+        // stage, which nothing else emits.
+        #expect(recorded == [
+            .screen(.onboarding),
+            .track(.init(id: .onboardingStepViewed, properties: [.step: .string("concept")])),
+        ])
     }
 
     @Test("permissionStatusResolved keeps an in-session HealthKit grant (only upgrades false→true)")
@@ -556,7 +637,12 @@ struct OnboardingFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.screen(.onboarding)])
+        // `.onLoad` reports the screen *and* the step it opened on - the funnel's first
+        // stage, which nothing else emits.
+        #expect(recorded == [
+            .screen(.onboarding),
+            .track(.init(id: .onboardingStepViewed, properties: [.step: .string("concept")])),
+        ])
     }
 
     @Test("refreshPermissionStatus clears healthKitAccessBlocked once steps become readable (granted in Health, returned)")
@@ -631,7 +717,7 @@ struct OnboardingFeatureTests {
         #expect(recorded == []) // refresh, unlike onLoad, does not emit screen(.onboarding)
     }
 
-    @Test("continueTapped on healthKit (already connected) advances to notifications; not tracked")
+    @Test("continueTapped on healthKit (already connected) advances to notifications; tracks the already-granted advance")
     func continueFromHealthKitAdvances() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
@@ -646,10 +732,12 @@ struct OnboardingFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [])
+        // Not silent any more: this is the third way to leave a permission step, and the one
+        // a returning user takes. Without it they pass both screens leaving no trace.
+        #expect(recorded == [.track(.init(id: .onboardingHealthKitContinued))])
     }
 
-    @Test("continueTapped on notifications (already on) completes with the seeded grants; tracks only onboarding_completed")
+    @Test("continueTapped on notifications (already on) completes; tracks the already-granted advance then the completion")
     func continueFromNotificationsCompletes() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = OnboardingFeature.State(startingOn: .notifications)
@@ -672,6 +760,7 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
+            .track(.init(id: .onboardingNotificationsContinued)),
             .track(.init(
                 id: .onboardingCompleted,
                 properties: [

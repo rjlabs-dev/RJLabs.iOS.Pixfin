@@ -9,6 +9,19 @@ public enum AnalyticsValue: Hashable, Sendable {
 
 public enum AnalyticsEventId: String, Sendable {
     // MARK: Onboarding
+    /// Arrival at an onboarding step - the funnel's backbone.
+    ///
+    /// Emitted on every step change rather than on the button that caused one, because the
+    /// tour is a paged `TabView`: a swipe advances it and taps no button, so
+    /// `onboarding_next_tapped` silently undercounts. It also covers the advances no button
+    /// makes at all - the Health sheet resolving auto-advances, and its error alert advances
+    /// on dismissal. Count unique users per `step` for drop-off between stages.
+    case onboardingStepViewed = "onboarding_step_viewed"
+    /// Advanced past a permission screen that was *already* granted, so no system sheet was
+    /// shown. The third way to leave a permission step, alongside prompted/resolved and
+    /// skipped - without it a returning user passes both screens invisibly.
+    case onboardingHealthKitContinued = "onboarding_health_kit_continued"
+    case onboardingNotificationsContinued = "onboarding_notifications_continued"
     case onboardingNextTapped              = "onboarding_next_tapped"
     case onboardingHealthKitPrompted       = "onboarding_health_kit_prompted"
     case onboardingHealthKitResolved       = "onboarding_health_kit_resolved"

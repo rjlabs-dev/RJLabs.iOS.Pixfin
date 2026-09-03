@@ -81,6 +81,14 @@ public struct OnboardingFeature {
             healthBlocked: Bool,
             notifications: NotificationAuthorization
         )
+        /// The visible step changed, reported by the view.
+        ///
+        /// Reported from the view rather than derived in the reducer because the step moves
+        /// five different ways - three buttons, an auto-advance when the Health sheet
+        /// resolves, and a plain swipe on the pager, which touches no reducer case at all.
+        /// One `onChange` catches every one of them; enumerating them would miss the swipe,
+        /// which is exactly what the old tap-based tracking missed.
+        case stepAppeared(Step)
         case nextTapped
         /// Forward from a permission screen whose access is already granted —
         /// advances (HealthKit → Notifications) or completes (Notifications), with
@@ -158,6 +166,9 @@ public struct OnboardingFeature {
                 state.healthKitConnected = state.healthKitConnected || healthKitConnected
                 state.healthKitAccessBlocked = state.healthKitConnected ? false : healthBlocked
                 state.notificationsStatus = notifications
+                return .none
+
+            case .stepAppeared:
                 return .none
 
             case .nextTapped:
@@ -326,7 +337,37 @@ public struct OnboardingFeature {
         .analytics { state, action in
             switch action {
             case .onLoad:
-                return [.screen(.onboarding)]
+                // The screen first, then the step it opened on: the pair is what makes the
+                // funnel's first stage countable, and every later stage arrives via
+                // `stepAppeared`. A replayed tour can open past `concept`, so this reads the
+                // live step rather than assuming the first one.
+                return [
+                    .screen(.onboarding),
+                    .track(.init(
+                        id: .onboardingStepViewed,
+                        properties: [.step: .string(state.step.analyticsName)]
+                    )),
+                ]
+
+            case let .stepAppeared(step):
+                // The step is on the action rather than read from state: this closure runs
+                // ahead of the base reducer, and the change has already been applied by the
+                // binding, so `state.step` is reliable here - but passing it makes the event
+                // independent of that ordering rather than quietly dependent on it.
+                return [.track(.init(
+                    id: .onboardingStepViewed,
+                    properties: [.step: .string(step.analyticsName)]
+                ))]
+
+            case .continueTapped:
+                // Advancing past a permission screen that was already granted. Mirrors the
+                // skip cases below; between the three, every exit from a permission step is
+                // now accounted for.
+                switch state.step {
+                case .healthKit:     return [.track(.init(id: .onboardingHealthKitContinued))]
+                case .notifications: return [.track(.init(id: .onboardingNotificationsContinued))]
+                case .concept, .surface, .depth: return []
+                }
 
             case .nextTapped:
                 return [.track(.init(
@@ -622,6 +663,15 @@ public struct OnboardingView: View {
         .onChange(of: store.step) { _, newStep in
             // Move VoiceOver focus to the newly shown screen's title on page change.
             focusedStep = newStep
+        }
+        // Deliberately a second `onChange` rather than a line in the one above: that one is
+        // an accessibility side effect, this one is the funnel's step-arrival signal, and
+        // they should be readable (and removable) apart. No `initial: true` - the first
+        // arrival rides `.onLoad`, so it lands *after* the screen event rather than before
+        // it, which for the Settings replay is the difference between the first step being
+        // attributed to `onboarding` or to `settings`.
+        .onChange(of: store.step) { _, newStep in
+            store.send(.stepAppeared(newStep))
         }
         .onChange(of: scenePhase) { _, newPhase in
             // Returning from iOS Settings (e.g. the user enabled notifications) re-reads
