@@ -341,6 +341,11 @@ public struct TankFeature {
         /// which stamped `onboarding_completed` with `settings` instead of `onboarding`. A
         /// follow-up action always lands after the child is finished.
         case screenReappeared
+        /// A CloudKit restore finished seating a tank that was absent at launch.
+        ///
+        /// Sent by the app root, which is where the restore lands, so the tank tab can
+        /// re-report itself with the creature it now has.
+        case cloudRestoreCompleted
         case viewWaterLogsTapped
         case daysPillTapped
         /// The connect prompt under the steps bar was tapped. The reducer only
@@ -630,7 +635,7 @@ extension TankFeature {
         case .waterLog(.dismiss), .stats(.dismiss):
             return .send(.screenReappeared)
 
-        case .screenReappeared:
+        case .screenReappeared, .cloudRestoreCompleted:
             return .none
 
         case let .waterLog(.presented(.delegate(.deletedEntry(id)))):
@@ -1121,6 +1126,21 @@ extension TankFeature.State {
 
 extension TankFeature {
 
+    /// `tank_viewed`'s payload, shared by the launch report and the post-restore one so the
+    /// two can never describe the same screen differently.
+    static func tankViewedProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
+        @Dependency(\.date.now) var now
+        var properties = state.creatureContext
+        properties[.soundEnabled] = .bool(state.soundEnabled)
+        if state.phase == .active {
+            properties[.stepsSegment] = .int(state.progression.computedStepsSegment)
+        }
+        if let capReached = state.dailyWaterCapReached(now: now) {
+            properties[.waterCapReached] = .bool(capReached)
+        }
+        return properties
+    }
+
     static func mapAnalytics(state: State, action: Action) -> [AnalyticsCommand] {
         switch action {
 
@@ -1183,19 +1203,26 @@ extension TankFeature {
             // to 706ms - so the property could only ever report the optimistic
             // pre-probe default. `health_sync_authorization_changed { granted }`
             // is where the access question is answered.
-            @Dependency(\.date.now) var now
-            var properties = state.creatureContext
-            properties[.soundEnabled] = .bool(state.soundEnabled)
-            if state.phase == .active {
-                properties[.stepsSegment] = .int(state.progression.computedStepsSegment)
-            }
-            if let capReached = state.dailyWaterCapReached(now: now) {
-                properties[.waterCapReached] = .bool(capReached)
-            }
+            let properties = Self.tankViewedProperties(state: state)
             return [
                 .screen(.tank),
                 .track(.init(id: .tankViewed, properties: properties)),
             ]
+
+        case .cloudRestoreCompleted:
+            // A CloudKit restore seated a tank that did not exist when the tab loaded, so
+            // the launch `tank_viewed` reported no creature at all. Re-report it now that
+            // the tank and its hydration log are both in place.
+            //
+            // The track without the screen: the tab never changed, only what is on it, and
+            // `screen(.tank)` was already emitted at launch. Same reasoning as the
+            // `progression(.start)` forwarding this rides alongside.
+            //
+            // A restore launch therefore contributes two `tank_viewed` rows. The first is
+            // not wrong - the app genuinely had no tank at that instant - but it is the one
+            // that would otherwise put a returning user in the never-created-a-tank cohort,
+            // which is the whole reason this exists.
+            return [.track(.init(id: .tankViewed, properties: Self.tankViewedProperties(state: state)))]
 
         case .createFirstTankTapped:
             return [.track(.init(id: .tankCreateFirstTapped))]

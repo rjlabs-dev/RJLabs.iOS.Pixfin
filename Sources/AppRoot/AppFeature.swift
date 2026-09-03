@@ -44,6 +44,17 @@ public struct AppFeature {
         /// Seeded with `.tank` because that is the tab on screen at launch, so its root has
         /// already announced by the time any switch can happen.
         var loadedTabs: Set<Tab> = [.tank]
+        /// A CloudKit restore seated a tank this launch, so the tab's own `tank_viewed`
+        /// reported no creature and owes a correction once the hydration log lands.
+        ///
+        /// Needed because neither restore action can trigger that correction alone.
+        /// `restoredCurrentTank` is guarded on the tank being locally nil - which is exactly
+        /// the condition that makes the launch report contextless - but it arrives before the
+        /// hydration log, so the creature's stage would still read as newly hatched.
+        /// `reconciledHydrationLog` has the right timing but fires on *every* launch, being a
+        /// union rather than a restore, so keying off it alone would double-report for
+        /// everyone. The flag is what pairs the right guard with the right moment.
+        var restoredTankThisLaunch = false
         /// Guards `onLoad` to a single run per process. Both the app delegate's
         /// `.launch` (arms coordination on a UI-less background relaunch) and the
         /// view's `.onLoad` (foreground / post-onboarding) funnel through
@@ -229,6 +240,7 @@ public struct AppFeature {
             // restored tank's startedAt so steps count per-tank instead of
             // leaking the whole device-lifetime total.
             case .cloudSync(.restoredCurrentTank):
+                state.restoredTankThisLaunch = true
                 return .send(.healthSync(.reanchor))
 
             // CloudKit restored the hydration log. This is a *collection* fetch,
@@ -248,7 +260,18 @@ public struct AppFeature {
             // `.reconciledHydrationLog` is dispatched solely from CloudSync's launch
             // restore, never from a normal in-app water log.
             case .cloudSync(.reconciledHydrationLog):
-                return .send(.tank(.tank(.progression(.start))))
+                guard state.restoredTankThisLaunch else {
+                    return .send(.tank(.tank(.progression(.start))))
+                }
+                // Restore launch: the tank and its log are both in place now, so let the tab
+                // re-report itself. Cleared as it is consumed - the correction is owed once.
+                // Concatenated rather than merged so the re-report cannot land before the
+                // progression re-sync it describes.
+                state.restoredTankThisLaunch = false
+                return .concatenate(
+                    .send(.tank(.tank(.progression(.start)))),
+                    .send(.tank(.tank(.cloudRestoreCompleted)))
+                )
 
             // Watch → phone: a wrist water-log request runs the canonical
             // quick-add path (persist → progression → stage / completion →

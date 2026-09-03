@@ -70,6 +70,19 @@ struct AppFeatureTests {
     /// Both slices are file-backed, so seeding them explicitly is what keeps
     /// these cases hermetic; the tests that want the tankless payload nil the
     /// tank for the same reason.
+    /// The tank CloudKit hands back, matching what `seedActiveTank` seats locally.
+    private static func restoredTank() -> Tank {
+        Tank(
+            id: seededTankID,
+            startedAt: tankStart,
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: BundledSpeciesRepository().species(id: "goldfish")!,
+            journeyID: "quiet-pond",
+            companionName: "Goldie"
+        )
+    }
+
     private static func seedActiveTank(_ state: inout AppFeature.State) {
         let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
         state.tank.tank.$currentTank.withLock {
@@ -404,6 +417,70 @@ struct AppFeatureTests {
     }
 
     // MARK: - CloudSync → Tank progression (reinstall stage-restore)
+
+    /// A restore launch reported the user as having no creature at all.
+    ///
+    /// CloudKit seats `currentTank` asynchronously, well after the tab has loaded and sent
+    /// its `tank_viewed`, so on the first launch after a reinstall or on a new device that
+    /// event carries no species, no stage, no journey. Seen on a real device: a contextless
+    /// `tank_viewed`, then `progression_steps_bar_filled` moments later reporting a full
+    /// guppy tank that no `tank_created` had ever announced.
+    ///
+    /// `tank_viewed` is the denominator every other tank-tab number divides by, so the cost
+    /// is not a missing row - it is a returning user landing in the never-created-a-tank
+    /// cohort. The correction re-reports once the log has landed too, so the stage is right
+    /// rather than reading as newly hatched.
+    @Test("a restored tank re-reports tank_viewed with the creature it now has")
+    func restoredTankReReportsTankViewed() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            // The launch state a restore lands into: no tank, so the tab's own report was
+            // necessarily contextless. That is also the condition CloudSync guards on.
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+        }
+
+        await store.send(.cloudSync(.restoredCurrentTank(Self.restoredTank()))) {
+            $0.restoredTankThisLaunch = true
+            // CloudSync seats the slice itself; mirrored here so the re-report below has a
+            // creature to describe. The assertion is that it describes it, not that it fires.
+            $0.tank.tank.$currentTank.withLock { $0 = Self.restoredTank() }
+        }
+        await store.receive(\.healthSync.reanchor)
+
+        await store.send(.cloudSync(.reconciledHydrationLog([]))) {
+            $0.restoredTankThisLaunch = false
+        }
+        await store.receive(\.tank.tank.progression.start)
+        await store.receive(\.tank.tank.cloudRestoreCompleted)
+        await store.finish()
+
+        let recorded = await recorder.commands
+        // The track without a screen: the tab never changed, only what is on it.
+        #expect(recorded.contains { command in
+            if case let .track(event) = command, event.id == .tankViewed {
+                return event.properties[.speciesId] != nil
+            }
+            return false
+        })
+        #expect(!recorded.contains(.screen(.tank)))
+    }
+
+    /// The other half: a launch with nothing restored must not re-report. `.reconciledHydrationLog`
+    /// is a union that fires on *every* launch, so keying the correction off it alone would
+    /// double-report `tank_viewed` for every user on every open.
+    @Test("a launch that restored no tank forwards progression only, and reports nothing")
+    func nonRestoreLaunchDoesNotReReport() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            Self.seedActiveTank(&state)
+        }
+
+        await store.send(.cloudSync(.reconciledHydrationLog([])))
+        await store.receive(\.tank.tank.progression.start)
+        await store.finish()
+
+        #expect(await recorder.commands == [])
+    }
 
     @Test("cloudSync reconciledHydrationLog re-runs progression.start so the restored creature stage re-derives")
     func cloudSyncHydrationRestoreForwardsToProgressionStart() async {
