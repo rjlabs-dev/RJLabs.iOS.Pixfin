@@ -1,12 +1,32 @@
 import Dependencies
 import Foundation
 import Models
+import Synchronization
 
 public protocol AnalyticsService: Sendable {
     func track(_ event: AnalyticsEvent) async
     func screen(_ screen: AnalyticsScreen) async
     func identify(userId: String, traits: [String: AnalyticsValue]) async
     func reset() async
+
+    /// Records `commands` for delivery, fixing their place in the caller's order.
+    ///
+    /// Synchronous, and that is the entire point of this pair rather than an incidental
+    /// detail. `AnalyticsReducer` calls it from a reducer body, which processes one action at
+    /// a time, so the order commands are recorded in IS the order the actions ran in. An
+    /// `async` entry point would hand that ordering back to the scheduler, which is the bug
+    /// this replaced: two actions' events used to race because each dispatched its own
+    /// detached task.
+    func enqueue(_ commands: [AnalyticsCommand])
+
+    /// Delivers everything recorded so far, in the order it was recorded.
+    ///
+    /// Every action that emits returns one of these, and exactly one caller does the
+    /// delivering while the rest return at once, because the queue they added to is already
+    /// spoken for. That is not a dropped batch: appending and claiming happen under one lock,
+    /// so a caller that finds the queue claimed has necessarily added its commands *before*
+    /// the delivering caller's final look at it.
+    func flush() async
 }
 
 extension AnalyticsService {
@@ -38,13 +58,70 @@ public protocol AnalyticsProvider: Sendable {
     func handle(_ command: AnalyticsCommand) async
 }
 
+/// The ordered queue behind `AnalyticsServiceImpl`.
+///
+/// A class rather than a value so every copy of the service shares one queue, and so the
+/// `Mutex` has somewhere to live that does not make the service itself non-copyable. Two
+/// operations, each one lock acquisition, which is what keeps the ordering argument in
+/// `AnalyticsService.flush` a single sentence rather than a proof.
+private final class AnalyticsMailbox: Sendable {
+
+    private struct Queue {
+        var pending: [[AnalyticsCommand]] = []
+        var isDelivering = false
+    }
+
+    private let state = Mutex(Queue())
+
+    func append(_ commands: [AnalyticsCommand]) {
+        state.withLock { $0.pending.append(commands) }
+    }
+
+    /// True when the caller becomes the delivering one. False when someone else already is,
+    /// in which case the caller's batch is that one's to deliver.
+    func claimDelivery() -> Bool {
+        state.withLock { queue in
+            guard !queue.isDelivering else { return false }
+            queue.isDelivering = true
+            return true
+        }
+    }
+
+    /// The next batch, or `nil` once the queue is empty - which also releases delivery, in
+    /// the same lock acquisition that finds it empty. Splitting those two would open the
+    /// window where a batch is appended to a queue nobody is delivering.
+    func next() -> [AnalyticsCommand]? {
+        state.withLock { queue in
+            guard !queue.pending.isEmpty else {
+                queue.isDelivering = false
+                return nil
+            }
+            return queue.pending.removeFirst()
+        }
+    }
+}
+
 /// Live `AnalyticsService`. Fans every command out to each registered
 /// `AnalyticsProvider` in the order given at init.
 public struct AnalyticsServiceImpl: AnalyticsService {
     public let providers: [any AnalyticsProvider]
+    /// Per instance, so two stores never share a queue. In tests that is what keeps one
+    /// suite's events out of another's recorder.
+    private let mailbox = AnalyticsMailbox()
 
     public init(providers: [any AnalyticsProvider]) {
         self.providers = providers
+    }
+
+    public func enqueue(_ commands: [AnalyticsCommand]) {
+        mailbox.append(commands)
+    }
+
+    public func flush() async {
+        guard mailbox.claimDelivery() else { return }
+        while let batch = mailbox.next() {
+            await send(batch)
+        }
     }
 
     public func track(_ event: AnalyticsEvent) async {

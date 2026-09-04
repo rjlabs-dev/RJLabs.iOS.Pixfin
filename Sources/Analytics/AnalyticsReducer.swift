@@ -18,24 +18,24 @@ public struct AnalyticsReducer<Base: Reducer>: Reducer {
             }
 
             let analyticsService = self.analyticsService
-            // ORDERING: guaranteed *within* one action, not across two.
+            // ORDERING: guaranteed, and this line is where it is established.
             //
-            // Every command an action maps to travels in this single list and is delivered
-            // in order, which is what lets a `[.screen(x), .track(y)]` pair rely on the
-            // screen landing first. But each action dispatches its own detached effect, so
-            // two actions a moment apart race: a device log recorded
+            // The commands are handed over SYNCHRONOUSLY, from a reducer body that runs one
+            // action at a time, so the queue's order is the action order. The effect below
+            // only drains that queue; nothing past this point can reorder anything, and the
+            // guarantee now covers events from different actions as well as within one.
+            //
+            // It used to dispatch the whole send into the detached effect, which put two
+            // actions' events in a race. Not theoretical: a device log on 2026-09-04 recorded
             // `onboarding_step_viewed(health_kit)` ahead of the `onboarding_next_tapped(depth)`
-            // that caused it, while the same tour replayed in the right order.
-            //
-            // So do not build anything on the relative order of events from *different*
-            // actions. Step funnels are safe - consecutive arrivals are a user gesture
-            // apart and monotonic in `step` - but a check of the form "tapped, then
-            // arrived" is not. Fixing it properly means enqueuing synchronously at map time
-            // and draining, which changes the `AnalyticsService` protocol and every stub
-            // that conforms to it; deliberately not done for an inversion between two
-            // events that carry their own timestamps.
+            // that caused it, three of seven causal pairs inverted in one tour - while
+            // sixteen consecutive swipe arrivals, a human gesture apart and so never
+            // contending, came out in order. It also cost a test the ability to assert an
+            // ordering the product depends on, since PostHog stamps `$screen_name` from the
+            // most recent screen onto everything after it.
+            analyticsService.enqueue(commands)
             return .run { _ in
-                await analyticsService.send(commands)
+                await analyticsService.flush()
             }
         }
         base

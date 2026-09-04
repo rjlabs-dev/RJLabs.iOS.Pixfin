@@ -220,6 +220,14 @@ public struct UnimplementedHydrationRepository: HydrationRepository {
 
 public struct UnimplementedAnalyticsService: AnalyticsService {
     public init() {}
+    /// The one that actually fires when a tracked action slips through: `AnalyticsReducer`
+    /// records synchronously and only then returns the flush, so this is what fails first.
+    public func enqueue(_ commands: [AnalyticsCommand]) {
+        Issue.record("AnalyticsService.enqueue should not be called in this test (\(commands.count) command(s))")
+    }
+    public func flush() async {
+        Issue.record("AnalyticsService.flush should not be called in this test")
+    }
     public func track(_ event: AnalyticsEvent) async {
         Issue.record("AnalyticsService.track should not be called in this test")
     }

@@ -264,30 +264,14 @@ struct SettingsFeatureTests {
     ///
     /// Every other child tracks on its own actions rather than on a delegate, so this is the
     /// only pairing that can currently produce it, which is why it needs a test rather than a
-    /// comment. Deferring the announcement to `screenReappeared` is the fix; note that this
-    /// moves it onto a separate ACTION rather than putting it last, which is the distinction
-    /// the assertions below turn on.
+    /// comment. Deferring the announcement to `screenReappeared` is the fix.
     ///
-    /// What this asserts, and what it deliberately no longer does.
-    ///
-    /// The concern is real: the completion has to be attributable to `onboarding` rather than
-    /// to the screen the user lands back on, which is why Settings defers its announcement to
-    /// `screenReappeared` instead of emitting it inline on the completion action.
-    ///
-    /// But the earlier version pinned an exact three-command order, and that order is not the
-    /// code's to give. `AnalyticsReducer` guarantees ordering WITHIN one action's command list
-    /// and explicitly not across two, and these are two: the completion is the child's, the
-    /// announcement is a follow-up action of the parent's. Under the suite's serial executor
-    /// the two `.run` effects resolve announcement-first, so the assertion was reporting the
-    /// scheduler rather than the reducer - and it had never passed.
-    ///
-    /// So it asserts what the pipeline does promise: all three commands present, and the
-    /// screen adjacent to the view event that rides in its list. Production is unaffected and
-    /// currently orders it the other way round; device logs on 2026-09-04 and 09-05 both show
-    /// the completion landing first. Making that an actual guarantee means enqueuing
-    /// synchronously at map time, which changes the `AnalyticsService` protocol and every stub
-    /// conforming to it.
-    @Test("completing the replay tour tracks the completion and re-announces Settings")
+    /// This asserts across two ACTIONS, which is only meaningful because the pipeline
+    /// guarantees it: `AnalyticsReducer` records commands synchronously from the reducer body,
+    /// so the queue's order is the action order. It could not be asserted while the whole send
+    /// was dispatched into a detached effect - a version of this test that tried was reporting
+    /// which of two racing tasks the executor happened to run first, and failed.
+    @Test("completing the replay tour tracks the completion before announcing Settings again")
     func onboardingCompletionIsTrackedBeforeSettingsReappears() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = SettingsFeature.State()
@@ -310,28 +294,20 @@ struct SettingsFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded.count == 3)
-        #expect(recorded.contains(.track(.init(
-            id: .onboardingCompleted,
-            properties: [
-                .isReplay: .bool(true),
-                .healthKitGranted: .bool(false),
-                .notificationsGranted: .bool(true),
-            ]
-        ))))
-        // The one ordering that IS guaranteed, and worth pinning for it: both of these come
-        // from `screenReappeared`'s single command list, so a view event that stopped riding
-        // with its screen would separate them here.
-        guard let screenIndex = recorded.firstIndex(of: .screen(.settings)),
-              screenIndex + 1 < recorded.count
-        else {
-            Issue.record("expected screen(.settings) with the view event after it, got \(recorded)")
-            return
-        }
-        #expect(recorded[screenIndex + 1] == .track(.init(
-            id: .settingsViewed,
-            properties: [.isPremium: .bool(false)]
-        )))
+        // Exact list, not `contains`: the ordering is the contract. Reversed, the completion
+        // is attributed to the screen the user landed on rather than the one they finished.
+        #expect(recorded == [
+            .track(.init(
+                id: .onboardingCompleted,
+                properties: [
+                    .isReplay: .bool(true),
+                    .healthKitGranted: .bool(false),
+                    .notificationsGranted: .bool(true),
+                ]
+            )),
+            .screen(.settings),
+            .track(.init(id: .settingsViewed, properties: [.isPremium: .bool(false)])),
+        ])
     }
 
     @Test("paywall delegate(.subscribed) dismisses the sheet (entitlement arrives via the shared slice, not this reducer)")

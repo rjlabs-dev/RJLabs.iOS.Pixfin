@@ -21,14 +21,22 @@ public enum AnalyticsEventId: String, Sendable {
     /// shown. The third way to leave a permission step, alongside prompted/resolved and
     /// skipped - without it a returning user passes both screens invisibly.
     ///
-    /// **In practice these fire only on a replayed tour, so neither is a funnel step on its
-    /// own.** Both screens branch on the status the launch probe resolved, and on a first
-    /// install that is never `granted`: the probe runs before anything has been asked for.
-    /// So a first run leaves the Health step through `prompted`/`resolved` and the
-    /// notifications step through those or `skipped`, and only a run reached from
-    /// Settings -> Replay can arrive with the permission already in hand. A step that means
-    /// "left this screen forwards" is the union of `continued` and `resolved`; `continued`
-    /// counted alone measures replays.
+    /// These fire whenever the launch probe finds the permission already held. That is the
+    /// replayed tour, and it is also any first run whose permission outlived the app's own
+    /// state.
+    ///
+    /// An earlier version of this note claimed the second case could not happen, reasoning
+    /// that a first install is never `granted` because the probe runs before anything has
+    /// been asked for. A device log on 2026-09-05 disproves it: a first run - `is_replay`
+    /// false, no prompt, no resolve - emitted `onboarding_notifications_continued` and
+    /// completed `notifications_granted: true`. iOS keeps notification authorization across a
+    /// delete-and-reinstall inside its grace window, and a restored backup does the same, so
+    /// a returning user arrives with `hasSeenOnboarding` false and the permission in hand.
+    /// Those are exactly the people the old reading would have filed as replays.
+    ///
+    /// A step meaning "left this screen forwards" is still the union of `continued` and
+    /// `resolved`. But do not read `continued` alone as a replay count: `is_replay` is what
+    /// separates the two populations, and it rides on every onboarding event.
     case onboardingHealthKitContinued = "onboarding_health_kit_continued"
     case onboardingNotificationsContinued = "onboarding_notifications_continued"
     case onboardingNextTapped              = "onboarding_next_tapped"

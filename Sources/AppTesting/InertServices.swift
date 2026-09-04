@@ -143,6 +143,12 @@ public struct InertHydrationRepository: HydrationRepository {
 
 public struct InertAnalyticsService: AnalyticsService {
     public init() {}
+    /// Recording is synchronous everywhere, so this one cannot suspend the way the rest do.
+    /// Dropping is the right inert behaviour anyway: nothing here delivers.
+    public func enqueue(_ commands: [AnalyticsCommand]) {}
+    public func flush() async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
     public func track(_ event: AnalyticsEvent) async {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }

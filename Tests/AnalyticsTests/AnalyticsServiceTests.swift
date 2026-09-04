@@ -51,6 +51,40 @@ struct AnalyticsServiceTests {
         #expect(recorded == commands)
     }
 
+    /// The ordering guarantee, tested at the level that provides it.
+    ///
+    /// `AnalyticsReducer` records synchronously from the reducer body and then returns one
+    /// flush per action, so several flushes are in flight over a single queue. Delivery has to
+    /// follow the order the batches were RECORDED in rather than the order the flushes
+    /// happened to start, which is exactly what the older detached-send version got wrong: it
+    /// put two actions' events in a race and inverted causally linked pairs on device.
+    ///
+    /// Started as a group so no one flush is privileged, and asserted flattened so a dropped
+    /// batch fails as loudly as a reordered one - the two failure modes this design has to
+    /// avoid together, since claiming delivery and appending share a lock precisely so that a
+    /// caller who finds the queue claimed can be sure someone else will carry its batch.
+    @Test("batches are delivered in the order they were recorded, whatever order flushes run in")
+    func enqueuedBatchesDeliverInRecordedOrder() async {
+        let provider = RecordingAnalyticsProvider()
+        let service = AnalyticsServiceImpl(providers: [provider])
+
+        let batches: [[AnalyticsCommand]] = (0..<8).map { index in
+            [.identify(userId: "u-\(index)", traits: [:]), .reset]
+        }
+        for batch in batches {
+            service.enqueue(batch)
+        }
+
+        await withTaskGroup(of: Void.self) { group in
+            for _ in batches {
+                group.addTask { await service.flush() }
+            }
+        }
+
+        let recorded = await provider.commands
+        #expect(recorded == batches.flatMap { $0 })
+    }
+
     @Test("multiple providers receive commands in registration order")
     func multipleProvidersReceiveInRegistrationOrder() async {
         let tracker = OrderTracker()
