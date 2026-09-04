@@ -346,6 +346,12 @@ public struct TankFeature {
         /// Sent by the app root, which is where the restore lands, so the tank tab can
         /// re-report itself with the creature it now has.
         case cloudRestoreCompleted
+        /// The tab became visible again, so its view event re-fires alongside the screen.
+        ///
+        /// Without it `$screen` counts tab visits while this feature's `*_viewed` counts app
+        /// launches, because `.onLoad` is `@State`-backed and a tab view is never destroyed.
+        /// Two denominators for one tab is a trap; this makes them the same number.
+        case tabReappeared
         case viewWaterLogsTapped
         case daysPillTapped
         /// The connect prompt under the steps bar was tapped. The reducer only
@@ -635,7 +641,7 @@ extension TankFeature {
         case .waterLog(.dismiss), .stats(.dismiss):
             return .send(.screenReappeared)
 
-        case .screenReappeared, .cloudRestoreCompleted:
+        case .screenReappeared, .cloudRestoreCompleted, .tabReappeared:
             return .none
 
         case let .waterLog(.presented(.delegate(.deletedEntry(id)))):
@@ -1209,7 +1215,7 @@ extension TankFeature {
                 .track(.init(id: .tankViewed, properties: properties)),
             ]
 
-        case .cloudRestoreCompleted:
+        case .cloudRestoreCompleted, .tabReappeared:
             // A CloudKit restore seated a tank that did not exist when the tab loaded, so
             // the launch `tank_viewed` reported no creature at all. Re-report it now that
             // the tank and its hydration log are both in place.
@@ -1222,6 +1228,10 @@ extension TankFeature {
             // not wrong - the app genuinely had no tank at that instant - but it is the one
             // that would otherwise put a returning user in the never-created-a-tank cohort,
             // which is the whole reason this exists.
+            //
+            // `tabReappeared` shares this branch because it wants the same thing: the tab is
+            // on screen again and owes a current report of what is on it. Only the trigger
+            // differs, so only the trigger is documented apart.
             return [.track(.init(id: .tankViewed, properties: Self.tankViewedProperties(state: state)))]
 
         case .createFirstTankTapped:
@@ -1239,6 +1249,18 @@ extension TankFeature {
 
         case .waterLog(.presented(.delegate(.logged))):
             return waterLoggedCommands(state: state, source: .sheet)
+
+        // The other half of the ledger, and it belongs here for the same reason the two
+        // above do: this is the only place that knows which tank the entry came from. The
+        // sheet can only report the swipe and its failures, so before this a tank showing
+        // fifteen `water_logged` rows might have been sitting at fifteen credited logs or at
+        // nine, and the budgets those rows are used to tune were read from additions alone.
+        //
+        // The counts line up by construction: the repository removes the entry before this
+        // delegate is dispatched, so the pre-base read in the helper is post-delete, exactly
+        // as the logged event's is post-persist.
+        case .waterLog(.presented(.delegate(.deletedEntry))):
+            return waterLogDeletedCommands(state: state)
 
         case .viewWaterLogsTapped:
             return [.track(.init(id: .tankViewLogsTapped))]
@@ -1261,14 +1283,53 @@ extension TankFeature {
             // `.waterLog(...(.logged))` leaves the sheet open, so the screen has not
             // changed and announcing one would report a transition that never happened.
             //
-            // The paywall is missing for a different reason: it is not this feature's to
-            // announce. Both of its presentation sites live in the navigation stack and
+            // The paywall's SCREEN is missing for a different reason: it is not this
+            // feature's to announce. Both of its presentation sites live in the navigation stack and
             // neither pops first, so it is only ever shown *over a pushed picker* -
             // dismissing it reveals that picker, not the tank. Only the stack can see
             // which, so it owns that case. Both sheets above are reachable only from the
             // tank screen itself, which exists only when nothing is pushed, so `.tank` is
             // unambiguous for them.
-            return [.screen(.tank)]
+            //
+            // The view event rides with the screen. `tank_viewed` has to mean the same
+            // thing however the tank came back - a tab switch, a sheet closing, a pop - or
+            // its count can't be read against `$screen`, which fires on every one of them.
+            // Pre-base state is the right state to read here: closing a sheet changes what
+            // is on screen, never what the tank is.
+            return [
+                .screen(.tank),
+                .track(.init(id: .tankViewed, properties: Self.tankViewedProperties(state: state))),
+            ]
+
+        // The paywall's dismissal event, as opposed to its screen. The screen belongs to
+        // the navigation stack, which is the only thing that can see which pushed picker a
+        // dismissal reveals - but the *event* needs none of that, only the entry point, and
+        // this is the one map that can still read it.
+        //
+        // It has to be here rather than up there. This feature is scoped into the stack as
+        // an earlier builder element, so by the time the stack's own map runs, this
+        // reducer - including the `.ifLet` that nils the presentation on a swipe - has
+        // already finished. A read of `state.tank.paywall` from the stack is always nil,
+        // which is exactly how the first attempt at this shipped as dead code.
+        //
+        // `.closeTapped` covers the ✕ from inside `PaywallFeature`; a swipe-down never
+        // reaches the paywall at all, so this is the only place that route is counted.
+        case .paywall(.dismiss):
+            guard let paywall = state.paywall else { return [] }
+            return [PaywallFeature.dismissedCommand(state: paywall)]
+
+        // The water-log sheet's outcome on the gesture path, for the same reason and by
+        // the same route as the paywall above: `WaterLogFeature.closeTapped` covers its
+        // close button, but a swipe-down is absorbed by the `.ifLet` in this body and
+        // never reaches that child's reducer, so this is the only place it can be counted.
+        // `.analytics` is the outermost element here, so the sheet is still seated in
+        // pre-base state and its count reads as the one the user left on.
+        //
+        // The stats sheet's twin is deliberately absent: it has no dismissal event, only
+        // the `stats_viewed` impression that `screenReappeared` re-reports.
+        case .waterLog(.dismiss):
+            guard let waterLog = state.waterLog else { return [] }
+            return [WaterLogFeature.dismissedCommand(state: waterLog)]
 
         case .daysPillTapped:
             return [.track(.init(id: .tankPillDaysTapped))]
@@ -1293,18 +1354,28 @@ extension TankFeature {
         // delegate is emitted immediately after creation and re-enters the
         // reducer chain, so by the time it is observed the tank is real and
         // every property reads off it.
+        //
+        // The same delegate carries the view event, for the same reason and to the same
+        // schedule: the new-tank flow collapses onto the tank, so `$screen` announces
+        // `tank` - which the navigation stack does on the confirm, since a screen event
+        // has no payload and cannot read the wrong tank. The `tank_viewed` that pairs with
+        // it can't be emitted there, because at that moment the new tank does not exist
+        // and it would describe the previous creature or none at all.
         case .delegate(.tankStarted):
             guard let tank = state.currentTank else { return [] }
-            return [.track(.init(
-                id: .tankCreated,
-                properties: [
-                    .tankId:      .string(tank.id.uuidString),
-                    .theme:       .string(tank.companionSpecies.theme.analyticsName),
-                    .speciesId:   .string(tank.companionSpecies.id),
-                    .journeyId:   .string(tank.journeyID),
-                    .tankOrdinal: .int(tank.tankOrdinal),
-                ]
-            ))]
+            return [
+                .track(.init(
+                    id: .tankCreated,
+                    properties: [
+                        .tankId:      .string(tank.id.uuidString),
+                        .theme:       .string(tank.companionSpecies.theme.analyticsName),
+                        .speciesId:   .string(tank.companionSpecies.id),
+                        .journeyId:   .string(tank.journeyID),
+                        .tankOrdinal: .int(tank.tankOrdinal),
+                    ]
+                )),
+                .track(.init(id: .tankViewed, properties: Self.tankViewedProperties(state: state))),
+            ]
 
         // THE canonical completion step. `progression_tank_completed` fires at
         // the same instant from the child reducer, so a funnel that used both
@@ -1426,6 +1497,36 @@ extension TankFeature {
                 .countedTowardTank: .bool(
                     state.progression.todayWaterCapState(now: now)?.countedTowardTank ?? true
                 ),
+            ]
+        ))]
+    }
+
+    /// The deletion counterpart to `waterLoggedCommands`, carrying the same identity so the
+    /// two sides of a tank's water ledger join on `tank_id` and subtract.
+    ///
+    /// Two omissions, both deliberate. There is no `source`: deletion is reachable only from
+    /// the log sheet, since the quick-add FAB and the wrist both only add, so a constant
+    /// would say nothing. And there is no `counted_toward_tank`: on a log that reports
+    /// whether the entry advanced the bar, which is a fact about the entry, while the
+    /// analogue here is whether removing it retracted the bar - a question about a row that
+    /// no longer exists and one that needs the day's cap to answer.
+    ///
+    /// The sharper question deletions raise is not on this event either: whether the creature
+    /// went BACKWARDS is a stage transition rather than a property of one entry, so it wants
+    /// its own event beside `progression_creature_advanced` rather than a boolean here. That
+    /// is a separate decision and deliberately not made by adding this one.
+    private static func waterLogDeletedCommands(state: State) -> [AnalyticsCommand] {
+        guard let tank = state.currentTank else { return [] }
+        @Dependency(\.date.now) var now
+        return [.track(.init(
+            id: .waterLogDeleted,
+            properties: [
+                .tankId:      .string(tank.id.uuidString),
+                .tankOrdinal: .int(tank.tankOrdinal),
+                .speciesId:   .string(tank.companionSpecies.id),
+                .dayNumber:   .int(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)),
+                // Already excludes the removed entry, for the reason the call site records.
+                .todayCount:  .int(state.todayWaterLogCount(now: now)),
             ]
         ))]
     }

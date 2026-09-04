@@ -186,6 +186,12 @@ public struct GalleryListFeature {
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
+        /// The tab became visible again, so its view event re-fires alongside the screen.
+        ///
+        /// Without it `$screen` counts tab visits while this feature's `*_viewed` counts app
+        /// launches, because `.onLoad` is `@State`-backed and a tab view is never destroyed.
+        /// Two denominators for one tab is a trap; this makes them the same number.
+        case tabReappeared
         case loadResolved(records: [GalleryRecord], stats: GalleryStats)
         /// One cell tap. The reducer resolves where it goes - paywall, species
         /// preview, a single creature, or that species' roster - so the routing
@@ -220,6 +226,17 @@ public struct GalleryListFeature {
     @Dependency(\.speciesRepository)      var speciesRepository
     @Dependency(\.sharingService)         var sharingService
 
+    /// `gallery_viewed`'s payload, shared by the launch report and the tab-return one so
+    /// the two can never describe the same screen differently.
+    static func viewedProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
+        [
+            .recordsCount:     .int(state.sortedRecords.count),
+            .speciesCollected: .int(state.collection.speciesCollected),
+            .freeCapApplies:   .bool(state.freeCapApplies),
+            .isPremium:        .bool(state.entitlement.isPremium),
+        ]
+    }
+
     public var body: some ReducerOf<Self> {
         BindingReducer()
 
@@ -227,6 +244,9 @@ public struct GalleryListFeature {
             switch action {
 
             case .binding:
+                return .none
+
+            case .tabReappeared:
                 return .none
 
             case .onLoad:
@@ -288,16 +308,15 @@ public struct GalleryListFeature {
                 // established shape for this screen's view event.
                 return [
                     .screen(.gallery),
-                    .track(.init(
-                        id: .galleryViewed,
-                        properties: [
-                            .recordsCount:     .int(state.sortedRecords.count),
-                            .speciesCollected: .int(state.collection.speciesCollected),
-                            .freeCapApplies:   .bool(state.freeCapApplies),
-                            .isPremium:        .bool(state.entitlement.isPremium),
-                        ]
-                    )),
+                    .track(.init(id: .galleryViewed, properties: Self.viewedProperties(state: state))),
                 ]
+
+            case .tabReappeared:
+                // The track without the screen: the tab announces that itself, and this only
+                // re-reports what is on it. Note these counts are the *settled* ones rather
+                // than the pre-load zeros the cold-open case above records, which makes a
+                // returning report strictly better data than the first one.
+                return [.track(.init(id: .galleryViewed, properties: Self.viewedProperties(state: state)))]
 
             case let .speciesTapped(species):
                 // A locked-biome tap reports itself as one: folding it into

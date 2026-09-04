@@ -73,6 +73,48 @@ struct SpeciesDetailFeatureTests {
         }
     }
 
+    // MARK: - Screen attribution
+
+    /// The entry is the Gallery's most-visited destination and announced no screen of its
+    /// own until this shipped, so PostHog - which derives `$screen_name` from the most
+    /// recent `$screen` event and stamps it onto everything after - read `gallery` (or
+    /// `encyclopedia`) for the whole time someone spent reading one, and every event fired
+    /// here was attributed to the list that pushed it.
+    ///
+    /// `can_raise_next` is asserted in both states because it is what makes
+    /// `encyclopedia_raise_next_tapped` divisible. The CTA is REMOVED mid-tank rather than
+    /// disabled, so a view without it could never have converted, and pooling those into the
+    /// denominator would understate the conversion rate by however many people browse
+    /// between tanks - which is most of them, since a tank runs 5 to 10 days.
+    @Test("onLoad announces the screen and reports the view, carrying whether the CTA was offered",
+          arguments: [true, false])
+    func onLoadAnnouncesScreenAndView(betweenTanks: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: betweenTanks ? nil : Self.tank(completedAt: nil),
+            records: [Self.record(index: 0), Self.record(index: 1)],
+            recorder: recorder
+        )
+
+        await store.send(.onLoad)
+
+        await store.finish()
+        // Screen first: reversed, PostHog stamps the view event with the list that pushed
+        // this screen rather than with the screen itself.
+        #expect(await recorder.commands == [
+            .screen(.speciesDetail),
+            .track(.init(
+                id: .speciesDetailViewed,
+                properties: [
+                    .speciesId:    .string("goldfish"),
+                    .theme:        .string("freshwater"),
+                    .raisedCount:  .int(2),
+                    .canRaiseNext: .bool(betweenTanks),
+                ]
+            )),
+        ])
+    }
+
     // MARK: - The CTA
 
     @Test("raiseNextTapped with no tank at all delegates the species upward and tracks it")

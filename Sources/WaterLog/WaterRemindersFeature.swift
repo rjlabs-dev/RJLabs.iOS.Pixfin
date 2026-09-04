@@ -71,6 +71,26 @@ public struct WaterRemindersFeature {
     @Dependency(\.uuid) var uuid
     @Dependency(\.date.now) var now
 
+    /// The schedule as it stands. Both halves are needed: on their own, a falling
+    /// `reminder_count` cannot tell a user who deleted a reminder from one who kept it and
+    /// switched it off, and those are opposite signals about whether reminders are working.
+    static func scheduleProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
+        [
+            .reminderCount: .int(state.reminders.count),
+            .enabledCount:  .int(state.enabledCount),
+        ]
+    }
+
+    /// The screen's outcome, shared by the close button and the swipe-down so the two
+    /// paths can never describe a visit differently. Both read it from pre-base state,
+    /// where the sheet is still seated.
+    static func dismissedCommand(state: State) -> AnalyticsCommand {
+        .track(.init(
+            id: .waterRemindersDismissed,
+            properties: scheduleProperties(state: state)
+        ))
+    }
+
     public var body: some ReducerOf<Self> {
         BindingReducer()
         Scope(\.errorAlert, action: \.errorAlert) { ErrorAlert() }
@@ -173,8 +193,24 @@ public struct WaterRemindersFeature {
         }
         .analytics { state, action in
             switch action {
+            // The impression, carrying the schedule the user arrived with, so this screen
+            // stops being one of the few with a bare `$screen` and nothing to segment it by.
+            // Paired with the dismissal it makes a visit's effect a subtraction; without it
+            // the only way to tell a visit that changed something from one that looked and
+            // left was to walk the change events in between, and only when there were any.
+            //
+            // Deliberately no authorization property: `onLoad` is what STARTS the status
+            // probe, so anything read here would be the pre-probe default rather than the
+            // answer. `water_reminders_auth_resolved { granted }` is where that lives, on
+            // the same reasoning that keeps steps access off `tank_viewed`.
             case .onLoad:
-                return [.screen(.waterReminders)]
+                return [
+                    .screen(.waterReminders),
+                    .track(.init(
+                        id: .waterRemindersViewed,
+                        properties: Self.scheduleProperties(state: state)
+                    )),
+                ]
 
             case .requestAuthTapped:
                 guard !state.isRequestingAuth else { return [] }
@@ -189,24 +225,74 @@ public struct WaterRemindersFeature {
             case .authResponse(.failure):
                 return [.track(.init(id: .waterRemindersAuthFailed))]
 
+            // Counts read BEFORE the add, so this reports what the user already had. That is
+            // the shape of the question: whether people settle on one or two reminders or
+            // accumulate a schedule, and whether the ones they keep are switched on.
             case .addReminderTapped:
                 guard state.isAuthorized else { return [] }
-                return [.track(.init(id: .waterRemindersAdded))]
+                return [.track(.init(
+                    id: .waterRemindersAdded,
+                    properties: Self.scheduleProperties(state: state)
+                ))]
 
-            case .timeChanged:
-                return [.track(.init(id: .waterRemindersTimeChanged))]
+            // The hour the reminder is being moved TO. What people actually pick is the only
+            // evidence there is for what a new reminder should default to, and a bare count
+            // of edits cannot carry it. Minute is deliberately left off: it is almost always
+            // a rounding of the picker rather than a preference, and it would split one
+            // readable distribution into sixty.
+            case let .timeChanged(_, hour, _):
+                return [.track(.init(
+                    id: .waterRemindersTimeChanged,
+                    properties: [.hour: .int(hour)]
+                ))]
 
-            case .toggleTapped:
-                return [.track(.init(id: .waterRemindersToggled))]
+            // `enabled` is the state the tap RESULTS in, so it is the negation of what is
+            // read here: this closure runs ahead of the reducer that flips the flag. Same
+            // convention as `tank_sound_toggled`, and for the same reason - without it a
+            // mute and an unmute are one undifferentiated count, which is exactly the
+            // number you would want when asking whether reminders are being abandoned.
+            case let .toggleTapped(id):
+                guard let reminder = state.reminders.first(where: { $0.id == id }) else { return [] }
+                // The schedule counts ride along here for the reason `scheduleProperties`
+                // exists at all: they are there to tell a user who DELETED a reminder from one
+                // who kept it and switched it off, and this is the event that does the
+                // switching off. Carrying them on the other three and not on this one left the
+                // pair unable to answer the question it was added for.
+                //
+                // Both are pre-base, like every other schedule event: `enabled_count` is the
+                // count the flip was made against, and `enabled` is the state it lands on, so
+                // the two disagree by one by construction rather than by accident.
+                var properties = Self.scheduleProperties(state: state)
+                properties[.enabled] = .bool(!reminder.isEnabled)
+                return [.track(.init(id: .waterRemindersToggled, properties: properties))]
 
             case .deleteSwiped:
-                return [.track(.init(id: .waterRemindersDeleted))]
+                return [.track(.init(
+                    id: .waterRemindersDeleted,
+                    properties: Self.scheduleProperties(state: state)
+                ))]
 
+            // The count is the diagnosis. iOS caps pending notification requests, and this
+            // screen warns about it from 30 reminders up - so a failure that arrives with a
+            // large schedule behind it is a different bug from one that arrives with three.
             case .scheduleFailed:
-                return [.track(.init(id: .waterRemindersScheduleFailed))]
+                return [.track(.init(
+                    id: .waterRemindersScheduleFailed,
+                    properties: Self.scheduleProperties(state: state)
+                ))]
 
+            // The screen's outcome: what schedule the user leaves with. Read it against
+            // `water_reminders_viewed`, which reports the one they arrived with - the visit's
+            // effect is the subtraction of the two.
+            //
+            // It cannot do that job alone, which an earlier version of this comment claimed
+            // it could. A returning user dismisses a non-empty schedule whether or not they
+            // touched anything, so on this event by itself only the very first visit of an
+            // install was ever separable. A device log on 2026-09-05 has three visits in a
+            // row leaving 4, 3 and 5 reminders, none of which reads differently from a visit
+            // that changed nothing.
             case .closeTapped:
-                return [.track(.init(id: .waterRemindersDismissed))]
+                return [Self.dismissedCommand(state: state)]
 
             default:
                 return []

@@ -101,6 +101,19 @@ public struct WatchSyncFeature {
             }
             await Self.pushSpriteIfChanged(snapshot, using: watchSyncService)
         }
+        // Deliberately NOT `.cancellable(cancelInFlight:)`, though latest-wins is the right
+        // semantics here and would collapse the overlapping distributions around launch.
+        // A `.run` body only stops at a cancellation-aware suspension point, and neither
+        // the service calls nor the PNG encodes are one - so whether an overtaken
+        // distribution is actually cut short comes down to scheduling. That makes it a
+        // best-effort saving that also makes "both distributions push the snapshot"
+        // nondeterministic, which is a poor trade for a test suite to carry.
+        //
+        // What the duplication costs, now that the sprite transfer itself is claimed:
+        // `cacheSpriteForWidget` re-encodes the same PNG to the same bytes under the same
+        // key. Wasted work bounded by how many distributions overlap, with an idempotent
+        // result - worth fixing with a claim of its own if it ever shows up in a trace,
+        // not worth trading determinism for.
     }
 
     /// Cache the creature's current sprite for the home-screen widget, which
@@ -143,9 +156,15 @@ public struct WatchSyncFeature {
     /// of the snapshot JSON.
     ///
     /// The key is recorded only once the queue accepts the transfer, and
-    /// `WatchSyncServiceImpl` clears it again if the transfer later fails, so a
-    /// dropped send is retried on the next gameplay change rather than leaving
-    /// the wrist on a placeholder until the next stage.
+    /// `WatchSyncServiceImpl` clears it again if the transfer later fails *for a reason
+    /// that could go the other way next time*, so a dropped send is retried on the next
+    /// gameplay change rather than leaving the wrist on a placeholder until the next stage.
+    ///
+    /// The claim is taken before the encode and released in a `defer`, because reading the
+    /// marker and writing it sit either side of a suspension point and this method runs
+    /// concurrently with itself: several distributions land within a moment of each other
+    /// around launch, and without the claim each read `nil` and each queued the same
+    /// sprite. `CreatureSpriteOutbox.beginSend` carries the measurement.
     ///
     /// The bytes are produced by `CreatureSpriteTransfer`, which downscales to
     /// ~200 px before encoding. That is a transport decision, not an art one:
@@ -158,14 +177,18 @@ public struct WatchSyncFeature {
     ) async {
         guard let creature = snapshot.creature else { return }
         let key = CreatureSpriteKey.make(species: creature.species, stage: creature.stage)
-        guard CreatureSpriteOutbox.sentKey() != key else { return }
+        guard CreatureSpriteOutbox.beginSend(key: key) else { return }
+
+        // Released whichever way this returns, including an unwind from cancellation -
+        // a leaked claim would silence that key until the creature's next stage.
+        var sent = false
+        defer { CreatureSpriteOutbox.endSend(key: key, sent: sent) }
+
         guard
             let art = creature.species.uiImage(.stage(creature.stage)),
             let png = CreatureSpriteTransfer.encode(art, maxDimension: CreatureSpriteTransfer.watchMaxDimension)
         else { return }
-        if await service.pushSprite(png, key: key) {
-            CreatureSpriteOutbox.markSent(key: key)
-        }
+        sent = await service.pushSprite(png, key: key)
     }
 
     public var body: some ReducerOf<Self> {

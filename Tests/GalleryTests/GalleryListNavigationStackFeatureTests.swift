@@ -158,9 +158,12 @@ struct GalleryListNavigationStackFeatureTests {
     /// without the child emitting anything at all. Swipe-down is the commoner gesture and the
     /// easier one to miss.
     ///
-    /// Note this feature announces nothing today: `.screen(.gallery)` is emitted by
-    /// `GalleryListFeature` while the paywall is presented by this navigation-stack feature,
-    /// so the fix has to add an analytics closure here rather than extend an existing one.
+    /// The announcement lives here rather than on `GalleryListFeature`, which emits
+    /// `.screen(.gallery)` from its own load: the paywall is presented by this
+    /// navigation-stack feature, so it is the only one that can see what dismissing it
+    /// reveals. The view event is asserted alongside the screen because the two have to stay
+    /// a pair - `gallery_viewed` is only comparable against `$screen: gallery` if it fires
+    /// wherever the screen does.
     @Test("dismissing the paywall re-announces the Gallery screen, so later events stop reading `screen: paywall`",
           arguments: GalleryPaywallDismissal.allCases)
     func paywallDismissalRestoresScreenAttribution(dismissal: GalleryPaywallDismissal) async {
@@ -190,6 +193,28 @@ struct GalleryListNavigationStackFeatureTests {
         #expect(
             recorded.contains(.screen(.gallery)),
             "Gallery must re-announce its screen when the sheet closes (\(dismissal)); without it every later Gallery event is misattributed to the sheet"
+        )
+        #expect(
+            recorded.contains { command in
+                if case let .track(event) = command { return event.id == .galleryViewed }
+                return false
+            },
+            "the view event must travel with the screen (\(dismissal)); without it `gallery_viewed` counts fewer appearances than `$screen: gallery` reports"
+        )
+
+        // The gesture half of the dismissal event. `.closeTapped` is the child's to report
+        // and is covered in `PaywallFeatureTests`; these routes never run it - a swipe does
+        // not reach the paywall at all - so without the parent emitting it, every swipe was
+        // an impression with no dismissal and per-surface abandonment read low.
+        //
+        // Both directions, because the rule is conditional: subscribing closes the sheet
+        // too and is a conversion rather than an abandonment, so it must NOT be counted.
+        let recordedDismissal = recorded.contains(
+            .track(.init(id: .paywallDismissed, properties: [.entryPoint: .string("gallery_free_cap")]))
+        )
+        #expect(
+            recordedDismissal == (dismissal == .swipeDown),
+            "only the swipe owes a dismissal event from here (\(dismissal)): the ✕ is reported by the paywall itself, and subscribing is a conversion"
         )
     }
 
@@ -224,17 +249,35 @@ struct GalleryListNavigationStackFeatureTests {
             !recorded.contains(.screen(.gallery)),
             "announcing the grid would be wrong: it is still underneath the roster"
         )
+        // The revealed destination re-reports itself, exactly as the tab root does when the
+        // root is what was revealed. Matched on the id alone: the payload is the roster's
+        // own and is asserted where it is built, in `SpeciesRosterFeatureTests`.
+        #expect(
+            recorded.contains { command in
+                if case let .track(event) = command { return event.id == .gallerySpeciesRosterViewed }
+                return false
+            },
+            "the roster was revealed, so its view event must follow the screen (\(dismissal))"
+        )
+        #expect(
+            !recorded.contains { command in
+                if case let .track(event) = command { return event.id == .galleryViewed }
+                return false
+            },
+            "and no view event either: the grid was never revealed, so reporting one would inflate `gallery_viewed` past the screens that justify it"
+        )
     }
 
-    /// Popping a destination that never announced a screen must stay silent.
+    /// The species entry announces a screen of its own, so popping it has to restore the one
+    /// it displaced.
     ///
-    /// `speciesDetail` has no screen of its own, so `$screen_name` still read `encyclopedia`
-    /// the whole time it was open - nothing was displaced, and re-announcing on the way back
-    /// only double counts. The DEBUG log for one browsing session showed exactly that: three
-    /// species opened, three redundant `screen(encyclopedia)` events, on a surface whose
-    /// whole purpose is browsing.
-    @Test("popping a screenless destination announces nothing")
-    func poppingAScreenlessDestinationIsSilent() async {
+    /// It did not always. While the entry was screenless `$screen_name` read `encyclopedia`
+    /// for the whole time one was open - which was the bug, since the entry is the Gallery's
+    /// most-visited destination and every event fired there was attributed to the list that
+    /// pushed it. The silent-pop rule this used to exercise still holds and is asserted
+    /// directly below; what changed is that no destination is screenless any more.
+    @Test("popping the species entry announces the list underneath it")
+    func poppingTheSpeciesDetailAnnouncesWhatItReveals() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = GalleryListNavigationStackFeature.State()
         initial.path.append(.encyclopedia(EncyclopediaFeature.State()))
@@ -245,7 +288,83 @@ struct GalleryListNavigationStackFeatureTests {
         await store.send(.path(.popFrom(id: detailID)))
 
         await store.finish()
-        #expect(await recorder.commands == [])
+        // Screen from the stack, view event from the destination. The stack is the only
+        // thing that can see what the pop revealed, and the payload belongs to the
+        // encyclopedia - so it is told to re-report rather than having its event rebuilt
+        // here. Without the second command the two stop counting the same thing: a device
+        // log browsing three entries recorded four `screen: encyclopedia` against one view
+        // event, because only the fresh push reported one.
+        #expect(await recorder.commands == [
+            .screen(.encyclopedia),
+            .track(.init(
+                id: .encyclopediaCatalogViewed,
+                properties: [.isPremium: .bool(false)]
+            )),
+        ])
+    }
+
+    /// The other destination that can be revealed rather than freshly pushed: an archived
+    /// entry sits above a species roster, so tapping back uncovers the roster.
+    ///
+    /// Two destinations is the whole set. Nothing is pushed above an entry, and the paywall
+    /// is never opened from a species entry, so those two only ever arrive by a push that
+    /// announces itself - which is why `reappearedEffect` forwards to exactly these two and
+    /// returns nothing for the others.
+    @Test("popping an archived entry re-reports the roster it reveals")
+    func poppingAnEntryReReportsTheRoster() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.speciesRoster(SpeciesRosterFeature.State(
+            species: Self.goldfish,
+            records: [],
+            lockedRecordIDs: []
+        )))
+        initial.path.append(.entryDetails(GalleryEntryFeature.State(record: Self.record)))
+        let store = Self.makeStore(initial, recorder: recorder)
+        let entryID = store.state.path.ids[1]
+
+        await store.send(.path(.popFrom(id: entryID)))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded.contains(.screen(.gallerySpeciesRoster)))
+        #expect(
+            recorded.contains { command in
+                if case let .track(event) = command { return event.id == .gallerySpeciesRosterViewed }
+                return false
+            },
+            "the roster was revealed, so its view event must follow the screen"
+        )
+    }
+
+    /// Why the pop path still compares the screen before against the screen after, when no
+    /// destination is screenless any more.
+    ///
+    /// `analyticsScreen` returns an Optional and `revealedScreen` walks down past a `nil`
+    /// rather than reading the top - machinery that is currently unexercised, because all
+    /// four destinations announce one. It stays because the cost of a future destination
+    /// forgetting is a silent misattribution rather than a failure, and because the guard is
+    /// what kept browsing the encyclopedia from double-counting when the species entry was
+    /// the one that did forget. This test pins the premise: the moment a case returns `nil`
+    /// it fails, which is the prompt to check the pop behaviour rather than a bug in itself.
+    @Test("every pushed destination announces a screen, so the silent-pop branch is unreachable today")
+    func everyDestinationAnnouncesAScreen() {
+        let destinations: [GalleryListNavigationStackFeature.Path.State] = [
+            .entryDetails(GalleryEntryFeature.State(record: Self.record)),
+            .speciesRoster(SpeciesRosterFeature.State(
+                species: Self.goldfish,
+                records: [],
+                lockedRecordIDs: []
+            )),
+            .encyclopedia(EncyclopediaFeature.State()),
+            .speciesDetail(SpeciesDetailFeature.State(species: Self.goldfish)),
+        ]
+        for destination in destinations {
+            #expect(
+                destination.analyticsScreen != nil,
+                "a destination with no screen leaves `$screen_name` reading whatever pushed it"
+            )
+        }
     }
 
     /// The other half of the same rule: a pop that *does* change the screen still announces.
@@ -263,7 +382,16 @@ struct GalleryListNavigationStackFeatureTests {
         await store.send(.path(.popFrom(id: encyclopediaID)))
 
         await store.finish()
-        #expect(await recorder.commands == [.screen(.gallery)])
+        // The grid IS the tab root, so unlike the pop above this one owes its view event
+        // too. Built from the helper rather than restated: what is asserted here is that the
+        // pair travels together, and the payload's contents are the `.onLoad` test's to own.
+        #expect(await recorder.commands == [
+            .screen(.gallery),
+            .track(.init(
+                id: .galleryViewed,
+                properties: GalleryListFeature.viewedProperties(state: store.state.gallery)
+            )),
+        ])
     }
 
     /// Tapping back is the navigation-axis half of the same defect: without this, every
@@ -285,6 +413,13 @@ struct GalleryListNavigationStackFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded.contains(.screen(.gallery)))
+        #expect(
+            recorded.contains { command in
+                if case let .track(event) = command { return event.id == .galleryViewed }
+                return false
+            },
+            "the grid is the tab root, so revealing it owes a view event as well as a screen"
+        )
     }
 
     @Test("gallery .requestPaywall carries its own entry point: the free cap")

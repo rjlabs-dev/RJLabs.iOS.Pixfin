@@ -386,7 +386,10 @@ struct PaywallFeatureTests {
                 id: .paywallSubscribeTapped,
                 properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
             )),
-            .track(.init(id: .paywallPurchaseCancelled, properties: [.plan: .string("yearly")])),
+            .track(.init(
+                id: .paywallPurchaseCancelled,
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+            )),
         ])
     }
 
@@ -417,7 +420,55 @@ struct PaywallFeatureTests {
                 id: .paywallSubscribeTapped,
                 properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
             )),
-            .track(.init(id: .paywallPurchaseFailed, properties: [.plan: .string("yearly")])),
+            .track(.init(
+                id: .paywallPurchaseFailed,
+                properties: [
+                    .plan:       .string("yearly"),
+                    .entryPoint: .string("settings_subscription"),
+                    // A throw from outside our own error type, which is the bucket the code
+                    // exists to keep finite: anything at all can reach a purchase path, and
+                    // one unbounded column is what a `localizedDescription` would give.
+                    .errorCode:  .string("unknown"),
+                ]
+            )),
+        ])
+    }
+
+    /// The companion to the test above, and the one that proves `error_code` is DERIVED from
+    /// the failure rather than pinned to a constant: an unrecognised throw and one of our own
+    /// cases have to come out differently, or the property says nothing about which failure
+    /// happened. The restore branch's own suite has the same shape.
+    @Test("subscribeTapped → a known failure carries its own error_code, not the unknown bucket")
+    func subscribeKnownFailureCarriesItsCode() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(
+                purchase: .failure(SubscriptionError.productNotFound)
+            )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.subscribeTapped)
+        await store.receive(\.purchaseComplete.failure)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .paywallSubscribeTapped,
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+            )),
+            .track(.init(
+                id: .paywallPurchaseFailed,
+                properties: [
+                    .plan:       .string("yearly"),
+                    .entryPoint: .string("settings_subscription"),
+                    .errorCode:  .string("product_not_found"),
+                ]
+            )),
         ])
     }
 
@@ -452,7 +503,10 @@ struct PaywallFeatureTests {
                 id: .paywallSubscribeTapped,
                 properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
             )),
-            .track(.init(id: .paywallPurchasePending, properties: [.plan: .string("yearly")])),
+            .track(.init(
+                id: .paywallPurchasePending,
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+            )),
         ])
     }
 
@@ -539,8 +593,8 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallRestoreTapped)),
-            .track(.init(id: .paywallRestoreSucceeded)),
+            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription")])),
+            .track(.init(id: .paywallRestoreSucceeded, properties: [.entryPoint: .string("settings_subscription")])),
         ])
     }
 
@@ -567,8 +621,8 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallRestoreTapped)),
-            .track(.init(id: .paywallRestoreEmpty)),
+            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription")])),
+            .track(.init(id: .paywallRestoreEmpty, properties: [.entryPoint: .string("settings_subscription")])),
         ])
     }
 
@@ -595,10 +649,13 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallRestoreTapped)),
+            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription")])),
             .track(.init(
                 id: .paywallRestoreFailed,
-                properties: [.errorCode: .string("unknown")]
+                properties: [
+                    .entryPoint: .string("settings_subscription"),
+                    .errorCode:  .string("unknown"),
+                ]
             )),
         ])
     }
@@ -631,9 +688,9 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallRestoreTapped)),
+            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription")])),
             // No `error_code`: on a cancel it could only repeat the event id.
-            .track(.init(id: .paywallRestoreCancelled)),
+            .track(.init(id: .paywallRestoreCancelled, properties: [.entryPoint: .string("settings_subscription")])),
         ])
     }
 

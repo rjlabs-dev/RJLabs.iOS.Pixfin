@@ -17,9 +17,6 @@ struct WaterLogFeatureTests {
 
     // MARK: - Load
 
-    /// FAILING ON PURPOSE - this documents a live bug and is expected to stay red until the
-    /// screen attribution is fixed. Do not delete it or weaken the assertion to get green.
-    ///
     /// PostHog derives `$screen_name` from the most recent `$screen` event and stamps it onto
     /// every event that follows. WaterLog announces itself from `.onLoad` only, so once the
     /// reminders sheet has announced its own screen, nothing re-announces WaterLog when that
@@ -42,7 +39,15 @@ struct WaterLogFeatureTests {
         var initial = WaterLogFeature.State()
         // Explicit `Shared(value:)` rather than the default, which is backed by real file
         // storage - the reminders tests avoid touching it for the same reason.
-        initial.reminders = WaterRemindersFeature.State(reminders: Shared(value: []))
+        //
+        // Three reminders, two of them on, so the dismissal payload asserted at the end has
+        // two DIFFERENT numbers in it: an equal pair would pass even if the two properties
+        // were wired to the same source.
+        initial.reminders = WaterRemindersFeature.State(reminders: Shared(value: [
+            HydrationReminder(hour: 8, minute: 0, isEnabled: true),
+            HydrationReminder(hour: 12, minute: 30, isEnabled: true),
+            HydrationReminder(hour: 18, minute: 0, isEnabled: false),
+        ]))
         let store = TestStore(initialState: initial) {
             WaterLogFeature()
         } withDependencies: {
@@ -62,6 +67,24 @@ struct WaterLogFeatureTests {
         #expect(
             recorded.contains(.screen(.waterLog)),
             "WaterLog must re-announce its screen when the sheet closes (\(dismissal)); without it every later WaterLog event is misattributed to the sheet"
+        )
+
+        // The gesture half of the reminders sheet's dismissal EVENT, a separate question
+        // from the screen above and missing until this. Its close button reaches
+        // `WaterRemindersFeature.closeTapped` and is reported from inside that sheet, but a
+        // swipe-down is absorbed by the `.ifLet` in the parent's body and never reaches it,
+        // so the commoner gesture left a visit with no recorded outcome - which is the one
+        // thing this event exists to say.
+        //
+        // Conditional in both directions: the close-button route must NOT record one here,
+        // or every ✕ would be counted twice.
+        let recordedDismissal = recorded.contains(.track(.init(
+            id: .waterRemindersDismissed,
+            properties: [.reminderCount: .int(3), .enabledCount: .int(2)]
+        )))
+        #expect(
+            recordedDismissal == (dismissal == .swipeDown),
+            "only the swipe owes a dismissal event from the parent (\(dismissal)): the ✕ is reported by the reminders sheet itself"
         )
     }
 
@@ -146,7 +169,7 @@ struct WaterLogFeatureTests {
         // `water_logged`, emitted by the parent where they converge — the only
         // place that knows which tank the log belongs to. Asserting the tap
         // alone is what locks that division in place.
-        #expect(recorded == [.track(.init(id: .waterLogLogTapped))])
+        #expect(recorded == [.track(.init(id: .waterLogLogTapped, properties: [.todayCount: .int(0)]))])
     }
 
     @Test("logTapped while isLoading: no-op, repository not called")
@@ -191,7 +214,7 @@ struct WaterLogFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .waterLogLogTapped)),
+            .track(.init(id: .waterLogLogTapped, properties: [.todayCount: .int(0)])),
             .track(.init(id: .waterLogLogFailed)),
         ])
     }
@@ -220,9 +243,13 @@ struct WaterLogFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
+        // The swipe alone. The deletion itself is the parent's to record, by
+        // `water_log_deleted`, which is the only event that can name the tank the entry
+        // belonged to - so a success event here would have fired on the same act, one for
+        // one, carrying nothing. Exact list, not `contains`: that duplicate is exactly what
+        // this must keep out.
         #expect(recorded == [
-            .track(.init(id: .waterLogDeleteSwiped)),
-            .track(.init(id: .waterLogDeleteSucceeded)),
+            .track(.init(id: .waterLogDeleteSwiped, properties: [.todayCount: .int(2)])),
         ])
     }
 
@@ -263,7 +290,7 @@ struct WaterLogFeatureTests {
         // The failure path re-dispatches `.onLoad` to revert the optimistic remove,
         // which re-fires `.screen(.waterLog)` through the analytics modifier.
         #expect(recorded == [
-            .track(.init(id: .waterLogDeleteSwiped)),
+            .track(.init(id: .waterLogDeleteSwiped, properties: [.todayCount: .int(2)])),
             .track(.init(id: .waterLogDeleteFailed)),
             .screen(.waterLog),
         ])
@@ -286,7 +313,7 @@ struct WaterLogFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .waterLogDismissed))])
+        #expect(recorded == [.track(.init(id: .waterLogDismissed, properties: [.todayCount: .int(0)]))])
     }
 
     // MARK: - Error alert OK
@@ -317,7 +344,7 @@ struct WaterLogFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .waterLogLogTapped)),
+            .track(.init(id: .waterLogLogTapped, properties: [.todayCount: .int(0)])),
             .track(.init(id: .waterLogLogFailed)),
         ])
     }

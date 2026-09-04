@@ -206,6 +206,16 @@ public struct TankNavigationStackFeature {
 
             // Tapping back reveals whatever is under the popped screen. Pushes need no
             // equivalent: a freshly pushed destination announces itself on its own load.
+            //
+            // The revealed picker is NOT told to re-report its view event, which the
+            // Gallery stack does do for the two browse destinations it can reveal. The
+            // difference is what the events mean. `theme_picker_viewed` and its three
+            // siblings are the steps of a linear funnel, so re-reporting on a
+            // back-navigation would count a step the user is retreating through as another
+            // entry into it and inflate every conversion rate measured against it. A
+            // browse surface has no such reading - the catalog appearing again really is
+            // the catalog appearing again. Revisit only alongside a decision about what
+            // those four funnel steps should count.
             case let .path(.popFrom(id)):
                 // Announce only when the pop actually changes the screen. Popping a
                 // destination that never announced one displaces nothing, so re-announcing
@@ -214,9 +224,16 @@ public struct TankNavigationStackFeature {
                 let surviving = Self.idsSurviving(popFrom: id, in: state.path)
                 let before = Self.revealedScreen(surviving: state.path.ids, in: state.path)
                 let after = Self.revealedScreen(surviving: surviving, in: state.path)
-                return before == after ? [] : [.screen(after)]
+                return before == after ? [] : Self.revealCommands(after, tank: state.tank)
 
             // Confirming a name collapses the whole flow and reveals the tank underneath.
+            //
+            // The screen only, and deliberately not `revealCommands`: this closure runs
+            // before the base reducer, so the tank being revealed has not been created
+            // yet and a `tank_viewed` built here would describe the previous creature or
+            // none at all. A screen event carries no payload, so it is safe this early.
+            // `TankFeature` emits the matching view event from its `tankStarted` delegate,
+            // which re-enters the chain once the tank is real.
             case .path(.element(_, action: .creatureNaming(.delegate(.confirmed)))):
                 return [.screen(.tank)]
 
@@ -225,10 +242,19 @@ public struct TankNavigationStackFeature {
             // picker and dismissing it returns the user there - which only the stack can
             // see. Tank still owns its own two sheets, which are reachable only when
             // nothing is pushed.
+            // The reveal only. The dismissal EVENT cannot be emitted here, unlike at the
+            // other three presentation sites: this stack's paywall lives on `TankFeature`,
+            // which is scoped in as an earlier builder element, so it has already run - and
+            // its own `.ifLet` has already nil'd `state.tank.paywall` - before this map
+            // sees the action. A read here is always nil. `TankFeature` emits it instead,
+            // from inside that `.ifLet`.
             case .tank(.paywall(.presented(.delegate(.dismissed)))),
                  .tank(.paywall(.presented(.delegate(.subscribed)))),
                  .tank(.paywall(.dismiss)):
-                return [.screen(Self.revealedScreen(surviving: state.path.ids, in: state.path))]
+                return Self.revealCommands(
+                    Self.revealedScreen(surviving: state.path.ids, in: state.path),
+                    tank: state.tank
+                )
 
             default:
                 return []
@@ -256,6 +282,25 @@ extension TankNavigationStackFeature {
             if let screen = path[id: id]?.analyticsScreen { return screen }
         }
         return .tank
+    }
+
+    /// The commands for revealing `screen`: the screen always, plus the tab root's own
+    /// view event when the screen revealed IS the root.
+    ///
+    /// `tank_viewed` has to mean the same thing however the tank came back - a tab switch,
+    /// a sheet closing, a pop - or its count can't be read against `$screen`, which fires
+    /// on every one of them. A pushed picker is left to announce itself; re-reporting one
+    /// from here would mean rebuilding its payload in a feature that doesn't own it.
+    static func revealCommands(_ screen: AnalyticsScreen,
+                               tank: TankFeature.State) -> [AnalyticsCommand] {
+        guard screen == .tank else { return [.screen(screen)] }
+        return [
+            .screen(screen),
+            .track(.init(
+                id: .tankViewed,
+                properties: TankFeature.tankViewedProperties(state: tank)
+            )),
+        ]
     }
 
     /// The ids left after `id` and everything pushed on top of it are popped.

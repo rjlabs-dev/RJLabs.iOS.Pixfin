@@ -20,6 +20,15 @@ public enum AnalyticsEventId: String, Sendable {
     /// Advanced past a permission screen that was *already* granted, so no system sheet was
     /// shown. The third way to leave a permission step, alongside prompted/resolved and
     /// skipped - without it a returning user passes both screens invisibly.
+    ///
+    /// **In practice these fire only on a replayed tour, so neither is a funnel step on its
+    /// own.** Both screens branch on the status the launch probe resolved, and on a first
+    /// install that is never `granted`: the probe runs before anything has been asked for.
+    /// So a first run leaves the Health step through `prompted`/`resolved` and the
+    /// notifications step through those or `skipped`, and only a run reached from
+    /// Settings -> Replay can arrive with the permission already in hand. A step that means
+    /// "left this screen forwards" is the union of `continued` and `resolved`; `continued`
+    /// counted alone measures replays.
     case onboardingHealthKitContinued = "onboarding_health_kit_continued"
     case onboardingNotificationsContinued = "onboarding_notifications_continued"
     case onboardingNextTapped              = "onboarding_next_tapped"
@@ -82,10 +91,18 @@ public enum AnalyticsEventId: String, Sendable {
     /// counts a log: they measure intent (`water_log_log_tapped`), errors
     /// (`water_log_log_failed`) and watch→phone transport (`watch_log_delivered`).
     case waterLogged                       = "water_logged"
+    /// The other half of the water ledger, and the counterpart to `water_logged`:
+    /// additions and removals carry the same tank identity, so the two join and
+    /// subtract. Without a removal side a tank's credited count could not be
+    /// reconstructed from the stream at all, and the difficulty ramp those budgets
+    /// are tuned against was being read from additions alone.
+    ///
+    /// It replaced a sheet-side success event that fired on the identical act, one
+    /// for one, and carried nothing.
+    case waterLogDeleted                   = "water_log_deleted"
     case waterLogLogTapped                 = "water_log_log_tapped"
     case waterLogLogFailed                 = "water_log_log_failed"
     case waterLogDeleteSwiped              = "water_log_delete_swiped"
-    case waterLogDeleteSucceeded           = "water_log_delete_succeeded"
     case waterLogDeleteFailed              = "water_log_delete_failed"
     case waterLogRemindersOpened           = "water_log_reminders_opened"
     case waterLogDismissed                 = "water_log_dismissed"
@@ -166,6 +183,13 @@ public enum AnalyticsEventId: String, Sendable {
     case tankProgressShareTapped           = "tank_progress_share_tapped"
 
     // MARK: WaterReminders
+    /// The reminders screen's impression, carrying the schedule the user ARRIVED
+    /// with. `water_reminders_dismissed` reports what they leave with, and on its
+    /// own that cannot separate a visit that changed something from one that
+    /// looked and left: a returning user dismisses a non-empty schedule either
+    /// way. The pair makes the visit's effect a subtraction rather than a walk
+    /// back through the add / delete / toggle events between them.
+    case waterRemindersViewed              = "water_reminders_viewed"
     case waterRemindersAuthRequested       = "water_reminders_auth_requested"
     case waterRemindersAuthResolved        = "water_reminders_auth_resolved"
     case waterRemindersAuthFailed          = "water_reminders_auth_failed"
@@ -194,14 +218,31 @@ public enum AnalyticsEventId: String, Sendable {
     /// The per-species roster, opened when one species has several creatures.
     case gallerySpeciesRosterViewed        = "gallery_species_roster_viewed"
     case galleryEntryViewed                = "gallery_entry_viewed"
-    case galleryEntryDismissed             = "gallery_entry_dismissed"
 
+    /// A species entry was opened - from the encyclopedia catalog, or from a
+    /// Gallery cell for a species not yet raised.
+    ///
+    /// The denominator `encyclopedia_raise_next_tapped` never had. That event
+    /// exists to answer whether surfacing un-raised species makes anyone raise
+    /// one, and a conversion count alone cannot: without the views it is only
+    /// half the ratio. The screen this carries matters as much as the event -
+    /// the entry is the Gallery's most-visited destination, and until it
+    /// announced one, `$screen_name` read `gallery` for the whole time someone
+    /// spent reading it, misattributing every event fired there to the grid.
+    case speciesDetailViewed               = "species_detail_viewed"
     /// "Raise this one next" on a species detail - the browse-to-create
     /// conversion, and the only measure of whether surfacing un-raised species
     /// makes anyone go and raise one.
     case encyclopediaRaiseNextTapped       = "encyclopedia_raise_next_tapped"
 
     // MARK: Stats
+    /// The Stats screen appeared, with the tier that decides what it looks like.
+    ///
+    /// The screen is one free card above five locked ones for a non-subscriber and six
+    /// live ones for a subscriber, so `stats_unlock_tapped` had no denominator that could
+    /// tell the two audiences apart: a raw tap count cannot become a conversion rate
+    /// without knowing how many of the viewers could even see a lock.
+    case statsViewed                       = "stats_viewed"
     case statsShareTapped                  = "stats_share_tapped"
     case statsUnlockTapped                 = "stats_unlock_tapped"
 
@@ -226,6 +267,17 @@ public enum AnalyticsEventId: String, Sendable {
 
 public enum AnalyticsParameterId: String, Sendable {
     case step                  = "step"
+    /// Whether an onboarding event came from the Settings replay rather than the
+    /// first-launch run. Both emit the identical event stream, so without this
+    /// `onboarding_completed` can exceed installs, a replaying user is counted
+    /// twice at every funnel stage, and the completion's permission booleans read
+    /// as onboarding's own outcome when a replay only reports whatever the app
+    /// holds by then. Every onboarding event carries it.
+    case isReplay              = "is_replay"
+    /// Which way the onboarding pager moved to reach a step. It swipes both ways,
+    /// and an arrival from behind is not a funnel stage. Absent on the arrival
+    /// that opens the tour, which has no previous step to have come from.
+    case direction             = "direction"
     case granted               = "granted"
     case enabled               = "enabled"
     /// The standing state of the ambient-soundscape preference, as reported by
@@ -292,6 +344,23 @@ public enum AnalyticsParameterId: String, Sendable {
     case isCollected           = "is_collected"
     /// How many creatures of one species the user has raised.
     case raisedCount           = "raised_count"
+    /// Whether the species entry offered its "raise this one next" CTA.
+    ///
+    /// The CTA is removed mid-tank rather than disabled, so a view without it
+    /// could never have converted. Pooling those into the denominator would
+    /// understate the conversion rate by however many people browse between
+    /// tanks - which is most of them, since a tank runs 5 to 10 days.
+    case canRaiseNext          = "can_raise_next"
+    /// How many hydration reminders exist. Read *before* the action that changes it, so an
+    /// add reports what the user already had and a delete reports what they are cutting
+    /// from - which is what says whether people accumulate a schedule or keep one or two.
+    case reminderCount         = "reminder_count"
+    /// How many of those reminders are switched on. Paired with `reminder_count` it
+    /// separates a user who deleted a reminder from one who merely muted it.
+    case enabledCount          = "enabled_count"
+    /// The hour of day a reminder was set to, 0-23. What people actually pick, which is
+    /// the only evidence there is for what the defaults should be.
+    case hour                  = "hour"
     case freeCapApplies        = "free_cap_applies"
     case daysToComplete        = "days_to_complete"
     case family                = "family"
@@ -330,6 +399,7 @@ public enum AnalyticsScreen: String, Sendable {
     case gallery             = "gallery"
     case galleryEntry        = "gallery_entry"
     case gallerySpeciesRoster = "gallery_species_roster"
+    case speciesDetail       = "species_detail"
     case tank                = "tank"
     case stats               = "stats"
     case watch               = "watch"

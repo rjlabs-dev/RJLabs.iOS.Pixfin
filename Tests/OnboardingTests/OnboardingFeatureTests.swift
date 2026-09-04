@@ -46,10 +46,10 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept")])),
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface")])),
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("depth")])),
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("health_kit")])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("depth"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("health_kit"), .isReplay: .bool(false)])),
         ])
     }
 
@@ -80,8 +80,8 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingHealthKitPrompted)),
-            .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true)])),
+            .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
         ])
     }
 
@@ -106,8 +106,8 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingHealthKitPrompted)),
-            .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(false)])),
+            .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(false), .isReplay: .bool(false)])),
         ])
     }
 
@@ -135,10 +135,10 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingHealthKitPrompted)),
+            .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(
                 id: .onboardingHealthKitFailed,
-                properties: [.errorCode: .string("nscocoaerrordomain_4097")]
+                properties: [.errorCode: .string("nscocoaerrordomain_4097"), .isReplay: .bool(false)]
             )),
         ])
     }
@@ -173,10 +173,10 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingHealthKitPrompted)),
+            .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(
                 id: .onboardingHealthKitFailed,
-                properties: [.errorCode: .string("health_data_restricted")]
+                properties: [.errorCode: .string("health_data_restricted"), .isReplay: .bool(false)]
             )),
         ])
     }
@@ -220,12 +220,15 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingHealthKitPrompted)),
+            .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(
                 id: .onboardingHealthKitFailed,
                 // Pinned to the string App Review's sessions actually produced, so
                 // this test stays tied to the failure it was written for.
-                properties: [.errorCode: .string("uiviewservicehostsessionerrordomain_0")]
+                properties: [
+                    .errorCode: .string("uiviewservicehostsessionerrordomain_0"),
+                    .isReplay: .bool(false),
+                ]
             )),
         ])
     }
@@ -246,7 +249,7 @@ struct OnboardingFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .onboardingHealthKitSkipped))])
+        #expect(recorded == [.track(.init(id: .onboardingHealthKitSkipped, properties: [.isReplay: .bool(false)]))])
     }
 
     @Test("OK on the Health error alert dismisses it and advances; dismissal itself emits no extra analytics")
@@ -278,10 +281,10 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingHealthKitPrompted)),
+            .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(
                 id: .onboardingHealthKitFailed,
-                properties: [.errorCode: .string("nscocoaerrordomain_4097")]
+                properties: [.errorCode: .string("nscocoaerrordomain_4097"), .isReplay: .bool(false)]
             )),
         ])
     }
@@ -315,11 +318,12 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingNotificationsPrompted)),
-            .track(.init(id: .onboardingNotificationsResolved, properties: [.granted: .bool(true)])),
+            .track(.init(id: .onboardingNotificationsPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNotificationsResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
             .track(.init(
                 id: .onboardingCompleted,
                 properties: [
+                    .isReplay: .bool(false),
                     .healthKitGranted:     .bool(false),
                     .notificationsGranted: .bool(true),
                 ]
@@ -354,11 +358,12 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingNotificationsPrompted)),
-            .track(.init(id: .onboardingNotificationsResolved, properties: [.granted: .bool(false)])),
+            .track(.init(id: .onboardingNotificationsPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNotificationsResolved, properties: [.granted: .bool(false), .isReplay: .bool(false)])),
             .track(.init(
                 id: .onboardingCompleted,
                 properties: [
+                    .isReplay: .bool(false),
                     .healthKitGranted:     .bool(false),
                     .notificationsGranted: .bool(false),
                 ]
@@ -385,7 +390,7 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(captured.value == [URL(string: OnboardingFeature.systemSettingsURLString)!])
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .onboardingNotificationsSettingsOpened))])
+        #expect(recorded == [.track(.init(id: .onboardingNotificationsSettingsOpened, properties: [.isReplay: .bool(false)]))])
     }
 
     @Test("skipTapped on notifications: emits delegate(.completed) with both grants false; tracks notifications_skipped then completed")
@@ -409,10 +414,11 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingNotificationsSkipped)),
+            .track(.init(id: .onboardingNotificationsSkipped, properties: [.isReplay: .bool(false)])),
             .track(.init(
                 id: .onboardingCompleted,
                 properties: [
+                    .isReplay: .bool(false),
                     .healthKitGranted:     .bool(false),
                     .notificationsGranted: .bool(false),
                 ]
@@ -443,8 +449,8 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingNotificationsPrompted)),
-            .track(.init(id: .onboardingNotificationsFailed)),
+            .track(.init(id: .onboardingNotificationsPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNotificationsFailed, properties: [.isReplay: .bool(false)])),
         ])
     }
 
@@ -461,9 +467,10 @@ struct OnboardingFeatureTests {
     ///
     /// `stepAppeared` is what the view sends for every one of those, so counting unique users
     /// per `step` gives drop-off that does not depend on how the user moved.
-    @Test("a step arrival is tracked however the user got there",
+    @Test("a forward step arrival is tracked however the user got there",
           arguments: [OnboardingFeature.Step.surface, .depth, .healthKit, .notifications])
-    func stepArrivalIsTracked(step: OnboardingFeature.Step) async {
+    func stepArrivalIsTracked(step: OnboardingFeature.Step) async throws {
+        let from = try #require(OnboardingFeature.Step(rawValue: step.rawValue - 1))
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
             OnboardingFeature()
@@ -475,14 +482,87 @@ struct OnboardingFeatureTests {
 
         // No state change: the step has already moved by the time the view reports it, which
         // is what lets one `onChange` stand in for every route into the step.
-        await store.send(.stepAppeared(step))
+        await store.send(.stepAppeared(from: from, to: step))
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(
                 id: .onboardingStepViewed,
-                properties: [.step: .string(step.analyticsName)]
+                properties: [
+                    .step:      .string(step.analyticsName),
+                    .direction: .string("forward"),
+                    .isReplay:  .bool(false),
+                ]
+            )),
+        ])
+    }
+
+    /// The pager swipes backwards too, and an arrival from behind is not a funnel stage. A
+    /// replay in the 2026-09-04 device log ran notifications, health_kit, depth, surface,
+    /// depth, health_kit, notifications - so `depth` reported three arrivals and `surface`
+    /// two, from someone who had already seen every screen and was only browsing.
+    ///
+    /// One `onChange` still stands in for every route, which is the whole point of reporting
+    /// arrival rather than taps; the direction is what stops that generality from turning a
+    /// back-swipe into a stage.
+    @Test("a backward arrival says so, so a back-swipe is not read as a funnel stage",
+          arguments: [OnboardingFeature.Step.concept, .surface, .depth, .healthKit])
+    func backwardStepArrivalIsMarked(step: OnboardingFeature.Step) async throws {
+        let from = try #require(OnboardingFeature.Step(rawValue: step.rawValue + 1))
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepAppeared(from: from, to: step))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .onboardingStepViewed,
+                properties: [
+                    .step:      .string(step.analyticsName),
+                    .direction: .string("back"),
+                    .isReplay:  .bool(false),
+                ]
+            )),
+        ])
+    }
+
+    /// The tour runs twice from one install: on first launch, and again from Settings then
+    /// Replay. Both emit the identical stream, so before this flag `onboarding_completed`
+    /// could exceed installs, a replaying user was counted twice at every funnel stage, and
+    /// the completion's permission booleans read as onboarding's own outcome when a replay
+    /// only reports whatever the app holds by then.
+    ///
+    /// Conditional in both directions, because a flag that is always true is the same bug
+    /// wearing a property. `.nextTapped` stands in for the whole family: every onboarding
+    /// event is built by one helper, so if the stamp is wrong it is wrong everywhere - and
+    /// `SettingsFeatureTests` covers the real replay path end to end on the completion.
+    @Test("every onboarding event says whether it came from the Settings replay",
+          arguments: [false, true])
+    func eventsCarryTheReplayFlag(isReplay: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State(showsCloseButton: isReplay)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped) { $0.step = .surface }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .onboardingNextTapped,
+                properties: [.step: .string("concept"), .isReplay: .bool(isReplay)]
             )),
         ])
     }
@@ -511,7 +591,7 @@ struct OnboardingFeatureTests {
             .screen(.onboarding),
             .track(.init(
                 id: .onboardingStepViewed,
-                properties: [.step: .string("health_kit")]
+                properties: [.step: .string("health_kit"), .isReplay: .bool(false)]
             )),
         ])
     }
@@ -538,7 +618,7 @@ struct OnboardingFeatureTests {
         // stage, which nothing else emits.
         #expect(recorded == [
             .screen(.onboarding),
-            .track(.init(id: .onboardingStepViewed, properties: [.step: .string("concept")])),
+            .track(.init(id: .onboardingStepViewed, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
         ])
     }
 
@@ -567,7 +647,7 @@ struct OnboardingFeatureTests {
         // stage, which nothing else emits.
         #expect(recorded == [
             .screen(.onboarding),
-            .track(.init(id: .onboardingStepViewed, properties: [.step: .string("concept")])),
+            .track(.init(id: .onboardingStepViewed, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
         ])
     }
 
@@ -593,7 +673,7 @@ struct OnboardingFeatureTests {
         // stage, which nothing else emits.
         #expect(recorded == [
             .screen(.onboarding),
-            .track(.init(id: .onboardingStepViewed, properties: [.step: .string("concept")])),
+            .track(.init(id: .onboardingStepViewed, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
         ])
     }
 
@@ -641,7 +721,7 @@ struct OnboardingFeatureTests {
         // stage, which nothing else emits.
         #expect(recorded == [
             .screen(.onboarding),
-            .track(.init(id: .onboardingStepViewed, properties: [.step: .string("concept")])),
+            .track(.init(id: .onboardingStepViewed, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
         ])
     }
 
@@ -691,7 +771,7 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(captured.value == [URL(string: "x-apple-health://")!])
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .onboardingHealthKitSettingsOpened))])
+        #expect(recorded == [.track(.init(id: .onboardingHealthKitSettingsOpened, properties: [.isReplay: .bool(false)]))])
     }
 
     @Test("refreshPermissionStatus re-probes and updates the notification status (denied → authorized after enabling in Settings); not tracked")
@@ -734,7 +814,7 @@ struct OnboardingFeatureTests {
         let recorded = await recorder.commands
         // Not silent any more: this is the third way to leave a permission step, and the one
         // a returning user takes. Without it they pass both screens leaving no trace.
-        #expect(recorded == [.track(.init(id: .onboardingHealthKitContinued))])
+        #expect(recorded == [.track(.init(id: .onboardingHealthKitContinued, properties: [.isReplay: .bool(false)]))])
     }
 
     @Test("continueTapped on notifications (already on) completes; tracks the already-granted advance then the completion")
@@ -760,10 +840,11 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingNotificationsContinued)),
+            .track(.init(id: .onboardingNotificationsContinued, properties: [.isReplay: .bool(false)])),
             .track(.init(
                 id: .onboardingCompleted,
                 properties: [
+                    .isReplay: .bool(false),
                     .healthKitGranted:     .bool(true),
                     .notificationsGranted: .bool(true),
                 ]
@@ -828,16 +909,17 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept")])),
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface")])),
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("depth")])),
-            .track(.init(id: .onboardingHealthKitPrompted)),
-            .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true)])),
-            .track(.init(id: .onboardingNotificationsPrompted)),
-            .track(.init(id: .onboardingNotificationsResolved, properties: [.granted: .bool(true)])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("depth"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNotificationsPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNotificationsResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
             .track(.init(
                 id: .onboardingCompleted,
                 properties: [
+                    .isReplay: .bool(false),
                     .healthKitGranted:     .bool(true),
                     .notificationsGranted: .bool(true),
                 ]

@@ -75,6 +75,38 @@ struct EncyclopediaFeatureTests {
         ])
     }
 
+    /// A pop above the catalog, or a sheet closing over it, reveals it again - and the view
+    /// event has to follow, or it stops counting the same thing the screen does.
+    ///
+    /// It did not, until this shipped. Giving the species entry a screen of its own meant
+    /// popping back re-announced the catalog, while `encyclopedia_catalog_viewed` still
+    /// fired on load alone: a device log browsing three entries recorded four
+    /// `screen: encyclopedia` against one view event.
+    ///
+    /// The track WITHOUT a screen is the assertion. The hosting stack announces that, being
+    /// the only thing that can see what a pop revealed; announcing it here too would double
+    /// every reveal.
+    @Test("screenReappeared re-reports the catalog view, and leaves the screen to the stack")
+    func screenReappearedReportsTheViewNotTheScreen() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: EncyclopediaFeature.State()) {
+            EncyclopediaFeature()
+        } withDependencies: {
+            $0.speciesRepository = UnimplementedSpeciesRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.screenReappeared)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .encyclopediaCatalogViewed,
+                properties: [.isPremium: .bool(false)]
+            )),
+        ])
+    }
+
     @Test("onLoad → premium user (seeded shared slice): catalog populated; catalog_viewed records isPremium=true")
     func onLoadPremiumUser() async {
         let recorder = RecordingAnalyticsProvider()

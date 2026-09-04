@@ -241,6 +241,20 @@ struct TankNavigationStackFeatureTests {
             recorded.contains(.screen(depth.revealed)),
             "popping should announce \(depth.revealed), the screen now on top - otherwise every later event keeps the popped screen's name"
         )
+
+        // Both directions, because the rule is conditional. A reveal of the tab ROOT owes
+        // its view event too - `tank_viewed` is only comparable against `$screen: tank` if
+        // it fires wherever the screen does - while a reveal of a pushed picker owes
+        // nothing: the picker announces itself, and the stack has no business rebuilding a
+        // payload it does not own.
+        let announcedTankView = recorded.contains { command in
+            if case let .track(event) = command { return event.id == .tankViewed }
+            return false
+        }
+        #expect(
+            announcedTankView == (depth.revealed == .tank),
+            "revealing \(depth.revealed) should \(depth.revealed == .tank ? "carry" : "withhold") the tank's view event"
+        )
     }
 
     /// The paywall is the one sheet whose revealed screen the Tank feature cannot work out
@@ -267,6 +281,28 @@ struct TankNavigationStackFeatureTests {
         #expect(
             !recorded.contains(.screen(.tank)),
             "announcing the tank would be wrong: it is still underneath the picker, not on top"
+        )
+        #expect(
+            !recorded.contains { command in
+                if case let .track(event) = command { return event.id == .tankViewed }
+                return false
+            },
+            "and no view event either: the tank was never revealed, so reporting one would inflate `tank_viewed` past the screens that justify it"
+        )
+
+        // The gesture half of the dismissal event. `.closeTapped` is the child's to report
+        // and is covered in `PaywallFeatureTests`; these routes never run it - a swipe does
+        // not reach the paywall at all - so without the parent emitting it, every swipe was
+        // an impression with no dismissal and per-surface abandonment read low.
+        //
+        // Both directions, because the rule is conditional: subscribing closes the sheet
+        // too and is a conversion rather than an abandonment, so it must NOT be counted.
+        let recordedDismissal = recorded.contains(
+            .track(.init(id: .paywallDismissed, properties: [.entryPoint: .string("theme_locked")]))
+        )
+        #expect(
+            recordedDismissal == (dismissal == .swipeDown),
+            "only the swipe owes a dismissal event from here (\(dismissal)): the ✕ is reported by the paywall itself, and subscribing is a conversion"
         )
     }
 
@@ -299,6 +335,21 @@ struct TankNavigationStackFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded.contains(.screen(.tank)))
+
+        // The order is the assertion. This closure runs before the base reducer, so at the
+        // moment the screen is announced the new tank does not exist - which is exactly why
+        // the confirm case stays screen-only and `TankFeature` emits the paired view event
+        // from its `tankStarted` delegate, once the tank is real. Reversed, or moved onto
+        // the confirm, the view event would describe the previous creature or none at all.
+        let screenIndex = recorded.firstIndex(of: .screen(.tank))
+        let viewIndex = recorded.firstIndex { command in
+            if case let .track(event) = command { return event.id == .tankViewed }
+            return false
+        }
+        #expect(viewIndex != nil, "the collapse reveals the tank, so it owes a view event as well as a screen")
+        if let screenIndex, let viewIndex {
+            #expect(screenIndex < viewIndex, "the screen has to land first or PostHog stamps the view event with the picker")
+        }
     }
 
     @Test("creatureNaming .confirmed → collapses the entire flow off the path")

@@ -426,18 +426,50 @@ public struct PaywallFeature {
                 case .pending:   id = .paywallPurchasePending
                 default:         id = .paywallPurchaseFailed
                 }
-                return [.track(.init(
-                    id: id,
-                    properties: [.plan: .string(state.selectedPlan.rawValue)]
-                ))]
+                // The entry point belongs on all three, and its absence was the one place
+                // this map broke the rule stated at the top of it. Every other step carried
+                // it, so a surface's drop between `paywall_subscribe_tapped` and
+                // `paywall_purchase_succeeded` was visible and unattributable - and that gap
+                // is made up ENTIRELY of these three events, so "which surface loses people
+                // at the StoreKit sheet" was the one funnel question the property could not
+                // answer. Seen on a 2026-09-04 device log as a bare
+                // `paywall_purchase_cancelled { plan: lifetime }` between a subscribe tap
+                // and a dismissal that both named `encyclopedia_locked`.
+                var properties: [AnalyticsParameterId: AnalyticsValue] = [
+                    .plan:       .string(state.selectedPlan.rawValue),
+                    .entryPoint: entryPoint,
+                ]
+                // `error_code` rides only the genuine failure, exactly as it does on the
+                // restore branch below and for the same reason: on a cancel or a deferral it
+                // could only repeat what the event id already says. Without it a purchase
+                // failure was a bare count, while the restore path two branches down had
+                // carried the code all along.
+                if id == .paywallPurchaseFailed {
+                    properties[.errorCode] = .string(SubscriptionError.analyticsCode(for: error))
+                }
+                return [.track(.init(id: id, properties: properties))]
 
+            // Restoring carries the entry point too, which completes the rule at the top of
+            // this map rather than extending it. It is not a step in the purchase funnel, but
+            // it IS the other way a session on this sheet resolves, and `restore_succeeded`
+            // leaves the user premium exactly as a purchase does - so without it a returning
+            // subscriber reads, per surface, as an impression followed by a dismissal, which
+            // is indistinguishable from an abandonment.
+            //
+            // Note this family is the paywall's alone: Settings' own Restore Purchases row
+            // fires `settings_restore_*`, so these rows never mix two surfaces and the entry
+            // point is separating paywall presentations from each other.
             case .restoreTapped:
                 guard !state.isLoading, !state.isRestoring else { return [] }
-                return [.track(.init(id: .paywallRestoreTapped))]
+                return [.track(.init(
+                    id: .paywallRestoreTapped,
+                    properties: [.entryPoint: entryPoint]
+                ))]
 
             case let .restoreComplete(.success(entitlement)):
                 return [.track(.init(
-                    id: entitlement.isPremium ? .paywallRestoreSucceeded : .paywallRestoreEmpty
+                    id: entitlement.isPremium ? .paywallRestoreSucceeded : .paywallRestoreEmpty,
+                    properties: [.entryPoint: entryPoint]
                 ))]
 
             case let .restoreComplete(.failure(error)):
@@ -448,11 +480,17 @@ public struct PaywallFeature {
                 // `error_code` rides only the genuine failures - on a cancel it
                 // could only ever repeat what the event id already says.
                 guard (error as? SubscriptionError) != .cancelled else {
-                    return [.track(.init(id: .paywallRestoreCancelled))]
+                    return [.track(.init(
+                        id: .paywallRestoreCancelled,
+                        properties: [.entryPoint: entryPoint]
+                    ))]
                 }
                 return [.track(.init(
                     id: .paywallRestoreFailed,
-                    properties: [.errorCode: .string(SubscriptionError.analyticsCode(for: error))]
+                    properties: [
+                        .entryPoint: entryPoint,
+                        .errorCode:  .string(SubscriptionError.analyticsCode(for: error)),
+                    ]
                 ))]
 
             case .termsTapped:
@@ -462,12 +500,7 @@ public struct PaywallFeature {
                 return [.track(.init(id: .paywallPrivacyTapped))]
 
             case .closeTapped:
-                // Entry point on the dismissal too, so a surface's conversion
-                // rate has a denominator that isn't just impressions.
-                return [.track(.init(
-                    id: .paywallDismissed,
-                    properties: [.entryPoint: entryPoint]
-                ))]
+                return [Self.dismissedCommand(state: state)]
 
             default:
                 return []
@@ -492,6 +525,31 @@ extension PaywallFeature {
             return isRestore ? nil : .purchaseCancelled
         }
         return isRestore ? .restoreFailed : .purchaseFailed
+    }
+}
+
+extension PaywallFeature {
+
+    /// The dismissal event. Entry point rides on it, so a surface's conversion rate has a
+    /// denominator that isn't just impressions.
+    ///
+    /// Exposed rather than kept to the `.closeTapped` case because this feature cannot see
+    /// every way it is closed. An interactive swipe-down arrives as
+    /// `PresentationAction.dismiss`, which `ifLet` handles on the **parent** - so for as
+    /// long as only the ✕ reported, every swipe was an impression with no dismissal. A
+    /// device log showed six `paywall_viewed` against four `paywall_dismissed`, the two
+    /// gaps landing exactly where a swipe restored the screen underneath. That undercounts
+    /// per-surface abandonment and leaves "viewed, neither dismissed nor purchased" as a
+    /// phantom bucket which is really just the people who swiped.
+    ///
+    /// The payload lives here rather than being rebuilt at each of the four presentation
+    /// sites, so the button and the gesture can never disagree about what they report.
+    /// Presenters read it from their own pre-base state, where the sheet is still present.
+    public static func dismissedCommand(state: State) -> AnalyticsCommand {
+        .track(.init(
+            id: .paywallDismissed,
+            properties: [.entryPoint: .string(state.entryPoint.rawValue)]
+        ))
     }
 }
 

@@ -160,8 +160,36 @@ public struct AppFeature {
             case let .tabAppeared(tab):
                 // Recorded *after* the analytics closure has read it, which is what makes
                 // the first-visit suppression below work without any ordering of its own.
-                state.loadedTabs.insert(tab)
-                return .none
+                let firstVisit = state.loadedTabs.insert(tab).inserted
+                // The tab's own view event re-fires alongside the screen, so the two count
+                // the same thing. Left to itself, `$screen` counts tab visits while
+                // `tank_viewed` and friends count app launches - `.onLoad` is `@State`-backed
+                // and a tab view is never destroyed - and two denominators for one tab is a
+                // trap, especially for `tank_viewed`, which every tank-tab rate divides by.
+                //
+                // Suppressed on a first visit for the same reason the screen is: the root's
+                // own `.onLoad` is reporting it at this very moment.
+                guard !firstVisit else { return .none }
+                // And only when the tab is actually showing its root. Returned to mid-flow,
+                // a tab reveals a pushed picker or roster, and reporting the root there would
+                // claim a screen the user is not looking at - the same reason `revealedScreen`
+                // walks the stack instead of assuming the root. `currentScreen` is that walk,
+                // so comparing against the root screen is the cheapest honest test.
+                //
+                // The pushed screen does not re-report itself. Making every pushed
+                // destination do so would be consistent, but it is a re-report action on
+                // every one of them for a case nobody has asked about; the asymmetry is
+                // deliberate rather than overlooked.
+                switch tab {
+                case .tank:
+                    guard state.tank.currentScreen == .tank else { return .none }
+                    return .send(.tank(.tank(.tabReappeared)))
+                case .gallery:
+                    guard state.gallery.currentScreen == .gallery else { return .none }
+                    return .send(.gallery(.gallery(.tabReappeared)))
+                case .settings:
+                    return .send(.settings(.tabReappeared))
+                }
 
             // Widget adoption: families fetched once on launch; the `.analytics`
             // modifier records `widget_active` from the result.

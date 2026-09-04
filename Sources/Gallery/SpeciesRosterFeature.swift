@@ -64,6 +64,14 @@ public struct SpeciesRosterFeature {
 
     public enum Action: Sendable {
         case onLoad
+
+        /// The screen this destination was revealed to again, by a pop above it or a sheet
+        /// closing over it, so it re-reports what is on it.
+        ///
+        /// The hosting stack owns the `$screen` - it is the only thing that can see what a
+        /// pop revealed - but not the payload, so the view event comes from here. Without
+        /// it the two stop counting the same thing for a pushed destination.
+        case screenReappeared
         case recordTapped(GalleryRecord)
         case lockedRowTapped
         case shareTapped(GalleryRecord)
@@ -79,6 +87,17 @@ public struct SpeciesRosterFeature {
     @Dependency(\.journeyRepository) var journeyRepository
     @Dependency(\.sharingService)    var sharingService
 
+    static func viewedCommand(state: State) -> AnalyticsCommand {
+        .track(.init(
+            id: .gallerySpeciesRosterViewed,
+            properties: [
+                .speciesId:   .string(state.species.id),
+                .theme:       .string(state.species.theme.analyticsName),
+                .raisedCount: .int(state.records.count),
+            ]
+        ))
+    }
+
     public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
@@ -93,6 +112,9 @@ public struct SpeciesRosterFeature {
                     }
                 }
                 state.journeysByID = resolved
+                return .none
+
+            case .screenReappeared:
                 return .none
 
             case let .recordTapped(record):
@@ -129,17 +151,12 @@ public struct SpeciesRosterFeature {
         .analytics { state, action in
             switch action {
             case .onLoad:
-                return [
-                    .screen(.gallerySpeciesRoster),
-                    .track(.init(
-                        id: .gallerySpeciesRosterViewed,
-                        properties: [
-                            .speciesId:   .string(state.species.id),
-                            .theme:       .string(state.species.theme.analyticsName),
-                            .raisedCount: .int(state.records.count),
-                        ]
-                    )),
-                ]
+                return [.screen(.gallerySpeciesRoster), Self.viewedCommand(state: state)]
+
+            // The track without the screen: the stack announces that itself, having worked
+            // out which destination the pop or the dismissal revealed.
+            case .screenReappeared:
+                return [Self.viewedCommand(state: state)]
 
             case let .recordTapped(record):
                 guard !state.isLocked(record) else { return [] }

@@ -133,6 +133,12 @@ public struct SettingsFeature {
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
+        /// The tab became visible again, so its view event re-fires alongside the screen.
+        ///
+        /// Without it `$screen` counts tab visits while this feature's `*_viewed` counts app
+        /// launches, because `.onLoad` is `@State`-backed and a tab view is never destroyed.
+        /// Two denominators for one tab is a trap; this makes them the same number.
+        case tabReappeared
         case statusResolved(stepsAccessible: Bool, waterWriteAuthorized: Bool, notifications: Bool)
 
         case subscriptionRowTapped
@@ -374,7 +380,7 @@ public struct SettingsFeature {
             case .paywall(.dismiss), .onboarding(.dismiss), .feedback(.dismiss):
                 return .send(.screenReappeared)
 
-            case .screenReappeared:
+            case .screenReappeared, .tabReappeared:
                 return .none
 
             case .paywall:
@@ -411,6 +417,17 @@ public struct SettingsFeature {
                         properties: [.isPremium: .bool(state.entitlement.isPremium)]
                     )),
                 ]
+
+            case .tabReappeared:
+                // The track without the screen: the tab announces that itself, and this only
+                // re-reports what is on it. Unguarded by anything, unlike the other two tabs:
+                // Settings pushes only legal documents, which announce no screen of their
+                // own, so `$screen_name` reads `settings` the whole time one is open and
+                // reporting Settings agrees with it.
+                return [.track(.init(
+                    id: .settingsViewed,
+                    properties: [.isPremium: .bool(state.entitlement.isPremium)]
+                ))]
 
             case .subscriptionRowTapped:
                 // Mirror the reducer's lifetime guard — the row is
@@ -457,6 +474,21 @@ public struct SettingsFeature {
                     properties: [.granted: .bool(state.notificationsAuthorized)]
                 ))]
 
+            // The gesture path for the paywall. `.closeTapped` covers the ✕; a swipe-down
+            // never reaches the paywall at all, so without this every swipe was an
+            // impression with no dismissal. Read from pre-base state, where the sheet is
+            // still present, and emitted on this action rather than on the follow-up so it
+            // lands while `$screen_name` still reads `paywall`.
+            case .paywall(.dismiss):
+                guard let paywall = state.paywall else { return [] }
+                return [PaywallFeature.dismissedCommand(state: paywall)]
+
+            // The feedback sheet's outcome on the gesture path, for the same reason. The
+            // third sheet this body presents, the onboarding replay, needs no twin: it has
+            // no dismissal event at all.
+            case .feedback(.dismiss):
+                return [FeedbackFeature.dismissedCommand()]
+
             // A sheet closing reveals this screen again, so announce it again.
             //
             // PostHog derives `$screen_name` from the most recent `$screen` event and stamps
@@ -470,7 +502,19 @@ public struct SettingsFeature {
             // Keep the two lists in step: a route that closes a sheet without appearing here
             // silently resumes the bug, which is why each is covered by a test case.
             case .screenReappeared:
-                return [.screen(.settings)]
+                // The view event rides with the screen. `settings_viewed` has to mean the
+                // same thing however Settings came back - a tab switch or a sheet closing -
+                // or its count can't be read against `$screen`, which fires on both. It
+                // could not before: a single session that dismissed the onboarding replay
+                // and the paywall logged four `screen: settings` against two
+                // `settings_viewed`.
+                return [
+                    .screen(.settings),
+                    .track(.init(
+                        id: .settingsViewed,
+                        properties: [.isPremium: .bool(state.entitlement.isPremium)]
+                    )),
+                ]
 
             case .widgetGuideRowTapped:
                 return [.track(.init(id: .settingsWidgetGuideTapped))]

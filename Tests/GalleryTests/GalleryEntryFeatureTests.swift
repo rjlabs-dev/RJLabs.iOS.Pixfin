@@ -78,31 +78,6 @@ struct GalleryEntryFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("dismissTapped → emits delegate(.dismissed); tracks galleryEntryDismissed")
-    func dismissTappedEmitsDelegate() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: GalleryEntryFeature.State(record: Self.record)) {
-            GalleryEntryFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.dismissTapped)
-        await store.receive(\.delegate.dismissed)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .galleryEntryDismissed,
-                properties: [
-                    .tankId:    .string(Self.record.tankID.uuidString),
-                    .speciesId: .string(Self.record.species.id),
-                ]
-            )),
-        ])
-    }
-
     @Test("shareTapped → shares the scrubber's current stage; tracks galleryShareTapped with species + theme + ordinal + journey")
     func shareTappedSharesSelectedStageAndTracks() async {
         let recorder = RecordingAnalyticsProvider()

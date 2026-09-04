@@ -125,12 +125,60 @@ public enum CreatureSpriteOutbox {
 
     static var keyURL: URL { AppGroup.containerURL.appending(path: "creature-sprite-sent.key") }
 
+    /// Keys currently being encoded or handed to the transport.
+    ///
+    /// The persisted marker cannot serialise a send on its own, because reading it and
+    /// writing it sit either side of a suspension point: the sender reads the marker,
+    /// awaits the encode and the queueing, and only then records the key.
+    /// `WatchSyncFeature.distribute` returns one effect per shared-state change and
+    /// several run at once around launch - the launch push, the reachability re-push, a
+    /// CloudKit restore and the hydration reconcile all land within a moment of each
+    /// other - so every one of them read `nil` and every one queued the same sprite. A
+    /// device log showed one creature's first stage transferred three times, its next
+    /// once, and the one after twice, tracking how many distributions happened to
+    /// overlap rather than anything about the creature.
+    ///
+    /// In-process is the whole scope of the problem. The phone is the only writer; the
+    /// watch and the widget only read the cache this marker guards.
+    private static let inFlight = Mutex<Set<String>>([])
+
     /// The last key handed to `WatchSyncService.pushSprite`, or `nil` if none.
     public static func sentKey() -> String? {
         guard let data = try? Data(contentsOf: keyURL) else { return nil }
         return String(data: data, encoding: .utf8)
     }
 
+    /// Atomically reserve `key` for sending, returning `false` when it has already been
+    /// sent or another distribution is sending it right now.
+    ///
+    /// Pair every `true` with `endSend`, and do it from a `defer` rather than the success
+    /// path: an effect cancelled mid-send unwinds through the defer, where a claim left
+    /// behind would block that key until the creature's next stage - days away on a
+    /// steady-state tank.
+    public static func beginSend(key: String) -> Bool {
+        inFlight.withLock { keys in
+            guard sentKey() != key else { return false }
+            return keys.insert(key).inserted
+        }
+    }
+
+    /// Release a claim, recording the key as sent only if it reached the transport.
+    ///
+    /// A send that never got that far leaves the marker untouched, so the next
+    /// distribution retries - the same behaviour the pre-claim code had, which recorded
+    /// the key only once `pushSprite` accepted it.
+    public static func endSend(key: String, sent: Bool) {
+        inFlight.withLock { keys in
+            keys.remove(key)
+            guard sent else { return }
+            markSent(key: key)
+        }
+    }
+
+    /// Records `key` as sent outright, without going through a claim.
+    ///
+    /// The direct setter, kept for seeding a known state; the send path uses
+    /// `beginSend`/`endSend` so that concurrent distributions cannot both claim one key.
     public static func markSent(key: String) {
         try? Data(key.utf8).write(to: keyURL, options: [.atomic])
     }

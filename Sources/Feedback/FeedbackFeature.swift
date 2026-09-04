@@ -134,7 +134,7 @@ public struct FeedbackFeature {
                 return [.track(.init(id: .feedbackFailed))]
 
             case .closeTapped:
-                return [.track(.init(id: .feedbackDismissed))]
+                return [Self.dismissedCommand()]
 
             default:
                 return []
@@ -144,6 +144,13 @@ public struct FeedbackFeature {
 }
 
 extension FeedbackFeature {
+
+    /// The sheet's outcome, shared by the close button and the swipe-down that Settings
+    /// intercepts on this feature's behalf. It carries no properties today; the helper
+    /// exists so that stays true of BOTH paths the day one is added.
+    public static func dismissedCommand() -> AnalyticsCommand {
+        .track(.init(id: .feedbackDismissed))
+    }
 
     /// Support inbox — feedback's destination. There is no backend; delivery
     /// rides the user's own mail account via the system composer (or a

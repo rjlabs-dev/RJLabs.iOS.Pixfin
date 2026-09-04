@@ -196,6 +196,17 @@ public struct StatsFeature {
 
     // MARK: Body
 
+    /// Tier decides what this screen *is*: one free card over five locked ones, or six live
+    /// ones. Without it on the impression, `stats_unlock_tapped` is a count with no
+    /// denominator that can distinguish the audience that could tap from the one that
+    /// could not.
+    static func viewedCommand(state: State) -> AnalyticsCommand {
+        .track(.init(
+            id: .statsViewed,
+            properties: [.isPremium: .bool(state.entitlement.isPremium)]
+        ))
+    }
+
     public var body: some ReducerOf<Self> {
         BindingReducer()
         Scope(\.errorAlert, action: \.errorAlert) { ErrorAlert() }
@@ -482,10 +493,16 @@ public struct StatsFeature {
                 return .none
             }
         }
+        .ifLet(\.$paywall, action: \.paywall) { PaywallFeature() }
+        // `.analytics` last, so its map runs before every reducer under it - including the
+        // presentation reducer above. On `.paywall(.dismiss)` that is what leaves the sheet
+        // still in state for the dismissal event to read its entry point from; with the two
+        // the other way round the swipe would report nothing. The other three presenters
+        // compose in this order already.
         .analytics { state, action in
             switch action {
             case .onLoad:
-                return [.screen(.stats)]
+                return [.screen(.stats), Self.viewedCommand(state: state)]
             // Tier, because the card is tier-adaptive: a free share is the
             // weekly chart alone, a subscriber's also carries the all-time
             // records section. Without it the two are one undifferentiated
@@ -509,8 +526,20 @@ public struct StatsFeature {
             // plus `.dismiss` for the interactive swipe that `ifLet` handles on its behalf.
             // Keep the two lists in step: a route that closes a sheet without appearing here
             // silently resumes the bug, which is why each is covered by a test case.
+                // The gesture path. `.closeTapped` covers the ✕; a swipe-down never reaches
+                // the paywall at all, so without this every swipe was an impression with no
+                // dismissal. Read from pre-base state, where the sheet is still present, and
+                // emitted on this action rather than on the follow-up so it lands while
+                // `$screen_name` still reads `paywall`.
+            case .paywall(.dismiss):
+                guard let paywall = state.paywall else { return [] }
+                return [PaywallFeature.dismissedCommand(state: paywall)]
+
+            // The track without the screen on the reveal path, and with it on load: the view
+            // event has to fire wherever the screen does, or the two stop counting the same
+            // thing. Every other screen with a view event already pairs this way.
             case .screenReappeared:
-                return [.screen(.stats)]
+                return [.screen(.stats), Self.viewedCommand(state: state)]
 
             case let .unlockTapped(card):
                 return [.track(.init(
@@ -521,7 +550,6 @@ public struct StatsFeature {
                 return []
             }
         }
-        .ifLet(\.$paywall, action: \.paywall) { PaywallFeature() }
     }
 
     /// Premium "Monthly average" steps fetch for the trailing 12 months — an

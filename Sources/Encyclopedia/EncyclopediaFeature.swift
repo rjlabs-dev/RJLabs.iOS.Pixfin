@@ -37,6 +37,16 @@ public struct EncyclopediaFeature {
 
     public enum Action: Sendable {
         case onLoad
+
+        /// The screen this destination was revealed to again, by a pop above it or a sheet
+        /// closing over it, so it re-reports what is on it.
+        ///
+        /// The hosting stack owns the `$screen` - it is the only thing that can see what a
+        /// pop revealed - but not the payload, so the view event comes from here. Without
+        /// it the two stop counting the same thing: a device log showed four
+        /// `screen: encyclopedia` against a single `encyclopedia_catalog_viewed`, because
+        /// opening three species entries revealed the catalog three more times.
+        case screenReappeared
         case speciesTapped(Species)
         case lockedSectionTapped(SpeciesTheme)
         case closeTapped
@@ -55,6 +65,13 @@ public struct EncyclopediaFeature {
 
     @Dependency(\.speciesRepository) var speciesRepository
 
+    static func viewedCommand(state: State) -> AnalyticsCommand {
+        .track(.init(
+            id: .encyclopediaCatalogViewed,
+            properties: [.isPremium: .bool(state.entitlement.isPremium)]
+        ))
+    }
+
     public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
@@ -67,6 +84,9 @@ public struct EncyclopediaFeature {
                     grouping: speciesRepository.allSpecies(),
                     by: \.theme
                 )
+                return .none
+
+            case .screenReappeared:
                 return .none
 
             case let .speciesTapped(species):
@@ -89,13 +109,12 @@ public struct EncyclopediaFeature {
         .analytics { state, action in
             switch action {
             case .onLoad:
-                return [
-                    .screen(.encyclopedia),
-                    .track(.init(
-                        id: .encyclopediaCatalogViewed,
-                        properties: [.isPremium: .bool(state.entitlement.isPremium)]
-                    )),
-                ]
+                return [.screen(.encyclopedia), Self.viewedCommand(state: state)]
+
+            // The track without the screen: the stack announces that itself, having worked
+            // out which destination the pop or the dismissal revealed.
+            case .screenReappeared:
+                return [Self.viewedCommand(state: state)]
 
             case let .speciesTapped(species):
                 return [.track(.init(
@@ -534,6 +553,7 @@ public struct SpeciesDetailFeature {
     /// there is no close action and no `dismissed` delegate, per the
     /// pushed-screen convention.
     public enum Action: Sendable {
+        case onLoad
         case raiseNextTapped
         case delegate(Delegate)
     }
@@ -550,6 +570,9 @@ public struct SpeciesDetailFeature {
         Reduce { state, action in
             switch action {
 
+            case .onLoad:
+                return .none
+
             case .raiseNextTapped:
                 // The CTA is replaced while a tank is in flight, but the tank
                 // can be seated between render and tap (a wrist log finishing
@@ -564,6 +587,32 @@ public struct SpeciesDetailFeature {
         }
         .analytics { state, action in
             switch action {
+            // The entry announces a screen of its own, so `$screen_name` stops
+            // reading `gallery` (or `encyclopedia`) for the whole time someone
+            // is reading one - every event fired here used to be attributed to
+            // whichever list pushed it. The pop back is handled for free: the
+            // hosting stack compares the screen before and after and announces
+            // the one this displaced.
+            //
+            // `can_raise_next` rides along because it is what makes
+            // `encyclopedia_raise_next_tapped` divisible. The CTA is removed
+            // mid-tank rather than disabled, so a view without it could never
+            // have converted, and pooling those in would understate the rate by
+            // however many people browse between tanks.
+            case .onLoad:
+                return [
+                    .screen(.speciesDetail),
+                    .track(.init(
+                        id: .speciesDetailViewed,
+                        properties: [
+                            .speciesId:    .string(state.species.id),
+                            .theme:        .string(state.species.theme.analyticsName),
+                            .raisedCount:  .int(state.raisedCount),
+                            .canRaiseNext: .bool(state.canRaiseNext),
+                        ]
+                    )),
+                ]
+
             case .raiseNextTapped:
                 guard state.canRaiseNext else { return [] }
                 // The browse-to-create conversion. Without it there is no way
@@ -638,6 +687,7 @@ public struct SpeciesDetailView: View {
             }
             .containerRelativeFrame(.horizontal)
         }
+        .onLoad { store.send(.onLoad) }
         .background(.background)
         .accessibilityIdentifier(AccessibilityID.Encyclopedia.speciesDetail)
         .navigationTitle(speciesText("Encyclopedia.Species.\(store.species.id).Name"))
@@ -823,7 +873,40 @@ struct SpeciesDetailContent: View {
     private func photoAtOwnResolution(_ photo: UIImage) -> some View {
         Image(uiImage: photo)
             .resizable()
-            .scaledToFit()
+            // A named ratio rather than a bare `scaledToFit`, which is the same
+            // modifier with the ratio left for the child's ideal size to supply.
+            // Stating it means the height resolves from the width without the
+            // parent having to propose one. Read off the image rather than
+            // hardcoded: every encyclopedia photo is 4:3 today, and one that
+            // isn't still resolves.
+            //
+            // This is NOT the fix for the `Failed to create 1290x0 image slot`
+            // CoreAnimation warning seen around this screen - it was tried as
+            // one and changed neither the count nor the geometry.
+            //
+            // What is known, and deliberately no more than that. It is
+            // INTERMITTENT: one device log fired it three times across five
+            // pushes of this entry, the next five times across six. And it does
+            // not follow the route - the second log warned on an entry pushed
+            // from the encyclopedia catalog and stayed silent on another pushed
+            // the same way, which is what disproved the tidy rule the first log
+            // suggested. One further datum survives both: the warning reports
+            // `alpha=1` and every encyclopedia photo is an alpha-less JPEG, so
+            // the zero-height layer is unlikely to be the hero itself.
+            //
+            // Two mechanisms have now been asserted here from a single log's
+            // correlation and both were broken by the next one. Do not write a
+            // third down until something reproduces on demand.
+            //
+            // Where to start if it ever matters: 1290 px is 430 pt at scale 3,
+            // the full screen width, which only the negative inset below and
+            // the `containerRelativeFrame` above reach. Dropping that inset for
+            // one run discriminates - `1170x0` would mean it is in here after
+            // all - but it has to be run enough times to beat the intermittency.
+            .aspectRatio(
+                photo.size.height > 0 ? photo.size.width / photo.size.height : 4.0 / 3.0,
+                contentMode: .fit
+            )
             .frame(
                 maxWidth: CreatureArtSizing.naturalWidth(
                     of: photo,

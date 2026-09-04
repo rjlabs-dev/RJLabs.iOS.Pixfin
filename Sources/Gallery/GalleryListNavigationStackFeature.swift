@@ -96,9 +96,9 @@ public struct GalleryListNavigationStackFeature {
 
             // MARK: Pushed screens
 
-            case let .path(.element(id, action: .entryDetails(.delegate(.dismissed)))):
-                state.path.pop(from: id)
-                return .none
+            // No `entryDetails` dismissal case, deliberately: that screen carries no
+            // close affordance, so the system back chevron pops it and `.forEach`
+            // tears the element down with no reducer round trip.
 
             case let .path(.element(_, action: .speciesRoster(.delegate(.openEntry(record))))):
                 state.path.append(.entryDetails(GalleryEntryFeature.State(record: record)))
@@ -125,6 +125,18 @@ public struct GalleryListNavigationStackFeature {
                 state.path.pop(from: id)
                 return .send(.delegate(.raiseSpeciesRequested(species)))
 
+            // Tapping back reveals whatever is under the popped screen, and a pushed
+            // destination has to re-report itself: the stack announces the screen (only it
+            // can see what was revealed) while the payload belongs to the destination.
+            //
+            // Reads the *pre-base* path deliberately - `forEach` pops afterwards, so the
+            // element being popped is still here and the surviving prefix is knowable.
+            case let .path(.popFrom(id)):
+                return Self.reappearedEffect(
+                    surviving: Self.idsSurviving(popFrom: id, in: state.path),
+                    in: state.path
+                )
+
             case .path:
                 return .none
 
@@ -142,7 +154,7 @@ public struct GalleryListNavigationStackFeature {
                 return .send(.screenReappeared)
 
             case .screenReappeared:
-                return .none
+                return Self.reappearedEffect(surviving: Array(state.path.ids), in: state.path)
 
             case .paywall:
                 return .none
@@ -169,11 +181,23 @@ public struct GalleryListNavigationStackFeature {
             // there was nothing on this feature to extend - which is exactly why the gap was
             // easy to miss. The cases mirror the ones the reducer nils the presentation on,
             // plus `.dismiss` for the interactive swipe; keep the two lists in step.
+            // The gesture path for the paywall. `.closeTapped` covers the ✕; a swipe-down
+            // never reaches the paywall at all, so without this every swipe was an
+            // impression with no dismissal. Read from pre-base state, where the sheet is
+            // still present, and emitted ahead of the reveal so it lands while
+            // `$screen_name` still reads `paywall`.
+            case .paywall(.dismiss):
+                guard let paywall = state.paywall else { return [] }
+                return [PaywallFeature.dismissedCommand(state: paywall)]
+
             case .screenReappeared:
                 // Not necessarily the grid: the free-cap banner opens this from the root,
                 // but a capped row opens it from a pushed species roster, and dismissing
                 // returns to whichever was underneath.
-                return [.screen(Self.revealedScreen(surviving: state.path.ids, in: state.path))]
+                return Self.revealCommands(
+                    Self.revealedScreen(surviving: state.path.ids, in: state.path),
+                    gallery: state.gallery
+                )
 
             // Tapping back reveals whatever is under the popped screen. Pushes need no
             // equivalent: a freshly pushed destination announces itself on its own load.
@@ -185,7 +209,7 @@ public struct GalleryListNavigationStackFeature {
                 let surviving = Self.idsSurviving(popFrom: id, in: state.path)
                 let before = Self.revealedScreen(surviving: state.path.ids, in: state.path)
                 let after = Self.revealedScreen(surviving: surviving, in: state.path)
-                return before == after ? [] : [.screen(after)]
+                return before == after ? [] : Self.revealCommands(after, gallery: state.gallery)
 
             default:
                 return []
@@ -213,6 +237,50 @@ extension GalleryListNavigationStackFeature {
             if let screen = path[id: id]?.analyticsScreen { return screen }
         }
         return .gallery
+    }
+
+    /// The commands for revealing `screen`: the screen always, plus the tab root's own
+    /// view event when the screen revealed IS the root.
+    ///
+    /// `gallery_viewed` has to mean the same thing however the grid came back - a tab
+    /// switch, a sheet closing, a pop - or its count can't be read against `$screen`,
+    /// which fires on every one of them. A pushed destination is left to announce itself;
+    /// re-reporting one from here would mean rebuilding its payload in a feature that
+    /// doesn't own it.
+    static func revealCommands(_ screen: AnalyticsScreen,
+                               gallery: GalleryListFeature.State) -> [AnalyticsCommand] {
+        guard screen == .gallery else { return [.screen(screen)] }
+        return [
+            .screen(screen),
+            .track(.init(
+                id: .galleryViewed,
+                properties: GalleryListFeature.viewedProperties(state: gallery)
+            )),
+        ]
+    }
+
+    /// Tell the destination a pop or a dismissal just revealed to re-report its view event.
+    ///
+    /// Without it the screen and the view event stop counting the same thing for a pushed
+    /// destination: a device log showed four `screen: encyclopedia` against one
+    /// `encyclopedia_catalog_viewed`, because opening three species entries revealed the
+    /// catalog three more times on the way back.
+    ///
+    /// Two destinations, which is the whole set that can be revealed rather than freshly
+    /// pushed. Nothing is pushed above a gallery entry, and the paywall is never opened
+    /// from a species entry, so those two only ever arrive by a push that announces itself.
+    /// Give either of them a route that reveals it and it needs the same treatment.
+    static func reappearedEffect(surviving ids: [StackElementID],
+                                 in path: StackState<Path.State>) -> Effect<Action> {
+        guard let id = ids.last, let destination = path[id: id] else { return .none }
+        switch destination {
+        case .encyclopedia:
+            return .send(.path(.element(id: id, action: .encyclopedia(.screenReappeared))))
+        case .speciesRoster:
+            return .send(.path(.element(id: id, action: .speciesRoster(.screenReappeared))))
+        case .entryDetails, .speciesDetail:
+            return .none
+        }
     }
 
     /// The ids left after `id` and everything pushed on top of it are popped.
@@ -252,9 +320,7 @@ extension GalleryListNavigationStackFeature.Path.State {
         case .entryDetails:  return .galleryEntry
         case .speciesRoster: return .gallerySpeciesRoster
         case .encyclopedia:  return .encyclopedia
-        // Species detail announces no screen of its own today, so there is nothing to
-        // restore when it is revealed. Give it one and this starts working for free.
-        case .speciesDetail: return nil
+        case .speciesDetail: return .speciesDetail
         }
     }
 }

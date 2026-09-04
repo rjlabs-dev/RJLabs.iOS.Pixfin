@@ -328,11 +328,40 @@ extension WatchSyncServiceImpl: WCSessionDelegate {
         didFinish fileTransfer: WCSessionFileTransfer,
         error: Error?
     ) {
-        // Clean up the staging copy either way; on failure also drop the sent
-        // marker so the next snapshot change retries rather than assuming the
-        // watch has a sprite it never received.
+        // Clean up the staging copy either way; on a *retryable* failure also drop
+        // the sent marker so the next snapshot change tries again rather than
+        // assuming the watch has a sprite it never received.
         try? FileManager.default.removeItem(at: fileTransfer.file.fileURL)
-        if error != nil { CreatureSpriteOutbox.clear() }
+        if let error, Self.isRetryable(error) { CreatureSpriteOutbox.clear() }
+    }
+
+    /// Whether a failed file transfer is worth attempting again.
+    ///
+    /// The four codes below describe the standing state of the device rather than a
+    /// hiccup: no watch paired, no watch app, no counterpart, no session support. They
+    /// will answer the same way on the next attempt and on every attempt after it, which
+    /// for most users is *every* attempt there will ever be - the watch app is an
+    /// optional companion, and nothing about logging water on the phone changes that.
+    ///
+    /// Clearing the marker for them turns each later gameplay change into another full
+    /// round of work for a transfer that cannot land: decode the stage sprite, downscale
+    /// it, write it to `tmp/`, hand it to `WCSession`, watch it refuse. A single dev
+    /// session shows three attempts at one creature's first stage.
+    ///
+    /// Leaving the marker set costs nothing, because the phone is not the only party that
+    /// can start a transfer. The watch asks for a sprite whenever the key its snapshot
+    /// calls for is not in its cache - which is exactly the state a watch installed later
+    /// wakes up in - so pairing or installing the app recovers the art without the phone
+    /// having to guess when that happened.
+    static func isRetryable(_ error: Error) -> Bool {
+        // A non-`WCError` is something unrecognised, so assume it can pass.
+        guard let code = (error as? WCError)?.code else { return true }
+        switch code {
+        case .deviceNotPaired, .watchAppNotInstalled, .companionAppNotInstalled, .sessionNotSupported:
+            return false
+        default:
+            return true
+        }
     }
 
     #if os(iOS)

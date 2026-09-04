@@ -69,7 +69,10 @@ struct StatsFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.screen(.stats)])
+        #expect(recorded == [
+            .screen(.stats),
+            .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
+        ])
     }
 
     // MARK: - onLoad — water-write off but steps readable (connected)
@@ -122,7 +125,10 @@ struct StatsFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.screen(.stats)])
+        #expect(recorded == [
+            .screen(.stats),
+            .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
+        ])
     }
 
     // MARK: - onLoad — steps denied, water still loads
@@ -176,7 +182,10 @@ struct StatsFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.screen(.stats)])
+        #expect(recorded == [
+            .screen(.stats),
+            .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
+        ])
     }
 
     // MARK: - onLoad — steps read fails (silent fallback to denied)
@@ -226,7 +235,10 @@ struct StatsFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.screen(.stats)])
+        #expect(recorded == [
+            .screen(.stats),
+            .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
+        ])
     }
 
     // MARK: - onLoad — water read fails (error alert)
@@ -279,7 +291,10 @@ struct StatsFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.screen(.stats)])
+        #expect(recorded == [
+            .screen(.stats),
+            .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
+        ])
     }
 
     // MARK: - Toolbar actions
@@ -580,6 +595,21 @@ struct StatsFeatureTests {
         #expect(
             recorded.contains(.screen(.stats)),
             "Stats must re-announce its screen when the sheet closes (\(dismissal)); without it every later Stats event is misattributed to the sheet"
+        )
+
+        // The gesture half of the dismissal event. `.closeTapped` is the child's to report
+        // and is covered in `PaywallFeatureTests`; these routes never run it - a swipe does
+        // not reach the paywall at all - so without the parent emitting it, every swipe was
+        // an impression with no dismissal and per-surface abandonment read low.
+        //
+        // Both directions, because the rule is conditional: subscribing closes the sheet
+        // too and is a conversion rather than an abandonment, so it must NOT be counted.
+        let recordedDismissal = recorded.contains(
+            .track(.init(id: .paywallDismissed, properties: [.entryPoint: .string("stats_card")]))
+        )
+        #expect(
+            recordedDismissal == (dismissal == .swipeDown),
+            "only the swipe owes a dismissal event from here (\(dismissal)): the ✕ is reported by the paywall itself, and subscribing is a conversion"
         )
     }
 

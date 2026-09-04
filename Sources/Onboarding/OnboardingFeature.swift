@@ -88,7 +88,11 @@ public struct OnboardingFeature {
         /// resolves, and a plain swipe on the pager, which touches no reducer case at all.
         /// One `onChange` catches every one of them; enumerating them would miss the swipe,
         /// which is exactly what the old tap-based tracking missed.
-        case stepAppeared(Step)
+        ///
+        /// It carries the step it came FROM as well as the one it arrived at, because the
+        /// pager swipes backwards too and an arrival from behind is not a funnel stage. The
+        /// view's `onChange` is handed both and used to discard the old one.
+        case stepAppeared(from: Step, to: Step)
         case nextTapped
         /// Forward from a permission screen whose access is already granted —
         /// advances (HealthKit → Notifications) or completes (Notifications), with
@@ -122,6 +126,38 @@ public struct OnboardingFeature {
     @Dependency(\.healthKitService)     var healthKitService
     @Dependency(\.notificationsService) var notificationsService
     @Dependency(\.openURL)              var openURL
+
+    /// Which way the pager moved to reach a step. Raw values are the analytics strings.
+    private enum StepDirection: String {
+        case forward, back
+    }
+
+    /// Builds every onboarding event, so `is_replay` is stamped in ONE place rather than at
+    /// each of the fifteen call sites below - and so an event added later gets it by writing
+    /// the same line as its neighbours rather than by remembering.
+    ///
+    /// The tour runs twice from one install: on first launch, and again whenever the user
+    /// taps Settings then Replay. Both emitted an identical stream, so `onboarding_completed`
+    /// could exceed installs, a replaying user was counted twice at every funnel stage, and
+    /// the completion's permission booleans read as onboarding's own outcome when a replay
+    /// only reports whatever the app holds by then. A device log from 2026-09-04 has the
+    /// whole failure in one session: the first run completed with
+    /// `notifications_granted: false`, the user then granted notifications from the water
+    /// REMINDERS sheet, and the replay completed with `true` - crediting onboarding with a
+    /// permission it never asked for.
+    ///
+    /// `showsCloseButton` is the marker rather than a second flag because it already IS this
+    /// distinction: the close button exists only in the replay context, since first-launch
+    /// onboarding gates app entry and deliberately has no escape hatch.
+    private static func event(
+        _ id: AnalyticsEventId,
+        state: State,
+        _ properties: [AnalyticsParameterId: AnalyticsValue] = [:]
+    ) -> AnalyticsCommand {
+        var properties = properties
+        properties[.isReplay] = .bool(state.showsCloseButton)
+        return .track(.init(id: id, properties: properties))
+    }
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -341,92 +377,121 @@ public struct OnboardingFeature {
                 // funnel's first stage countable, and every later stage arrives via
                 // `stepAppeared`. A replayed tour can open past `concept`, so this reads the
                 // live step rather than assuming the first one.
+                //
+                // No `direction`: this is the arrival that opens the tour, so there is no
+                // previous step for it to have come from. Absent rather than a third value,
+                // the way a property whose question does not apply is absent everywhere else
+                // - and its count is the `$screen: onboarding` count regardless.
+                //
+                // The screen cannot carry `is_replay` (a screen command has no payload), so
+                // the step view beside it is what makes the funnel's first stage filterable.
                 return [
                     .screen(.onboarding),
-                    .track(.init(
-                        id: .onboardingStepViewed,
-                        properties: [.step: .string(state.step.analyticsName)]
-                    )),
+                    Self.event(.onboardingStepViewed, state: state, [
+                        .step: .string(state.step.analyticsName),
+                    ]),
                 ]
 
-            case let .stepAppeared(step):
-                // The step is on the action rather than read from state: this closure runs
-                // ahead of the base reducer, and the change has already been applied by the
-                // binding, so `state.step` is reliable here - but passing it makes the event
-                // independent of that ordering rather than quietly dependent on it.
-                return [.track(.init(
-                    id: .onboardingStepViewed,
-                    properties: [.step: .string(step.analyticsName)]
-                ))]
+            case let .stepAppeared(from, to):
+                // Both steps ride on the action rather than being read from state: this
+                // closure runs ahead of the base reducer, and while the binding has already
+                // applied the change, passing them makes the event independent of that
+                // ordering rather than quietly dependent on it.
+                //
+                // `direction` is here because the pager swipes backwards as well, and an
+                // arrival from behind is not a funnel stage. One replay in the 2026-09-04
+                // device log ran notifications, health_kit, depth, surface, depth,
+                // health_kit, notifications - so `depth` reported three arrivals and
+                // `surface` two, from someone who had already seen every screen. The old
+                // step was bound by the view's `onChange` and thrown away, so the answer had
+                // always been available.
+                //
+                // What it does NOT give is a first-arrival count: a user who goes back and
+                // comes forward again arrives forward twice, as that same replay did at
+                // `depth`. Unique-user funnels are unaffected either way; filtering on
+                // `forward` narrows an event-count funnel without making it exact.
+                let direction: StepDirection = to.rawValue > from.rawValue ? .forward : .back
+                return [Self.event(.onboardingStepViewed, state: state, [
+                    .step:      .string(to.analyticsName),
+                    .direction: .string(direction.rawValue),
+                ])]
 
             case .continueTapped:
                 // Advancing past a permission screen that was already granted. Mirrors the
-                // skip cases below; between the three, every exit from a permission step is
-                // now accounted for.
+                // skip cases below.
+                //
+                // These three cover every DELIBERATE exit from a permission step - connect,
+                // skip, continue - but not every exit. A swipe on the pager leaves the screen
+                // too and emits nothing but the arrival at the next one, which an earlier
+                // version of this comment claimed was accounted for and is not. A 2026-09-05
+                // replay crossed `health_kit` twice that way.
+                //
+                // It is tempting to recover the swipe as "an arrival at `notifications` with
+                // no `health_kit_*` event before it", and that inference is NOT safe: the
+                // ordering guarantee in `AnalyticsReducer` holds within one action and not
+                // across two, so a genuine skip can land after the arrival it caused - which
+                // is exactly what a device log recorded the day before. The two are
+                // indistinguishable in the stream.
+                //
+                // Distinguishing them properly needs state, not a property: `skipTapped` sets
+                // `step` itself, so the `stepAppeared` it triggers is byte-identical to the
+                // one a swipe produces, and the map cannot tell which action moved the step.
+                // Worth a flag on `State` only if the swipe-past rate turns out to matter.
                 switch state.step {
-                case .healthKit:     return [.track(.init(id: .onboardingHealthKitContinued))]
-                case .notifications: return [.track(.init(id: .onboardingNotificationsContinued))]
+                case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
+                case .notifications: return [Self.event(.onboardingNotificationsContinued, state: state)]
                 case .concept, .surface, .depth: return []
                 }
 
             case .nextTapped:
-                return [.track(.init(
-                    id: .onboardingNextTapped,
-                    properties: [.step: .string(state.step.analyticsName)]
-                ))]
+                return [Self.event(.onboardingNextTapped, state: state, [
+                    .step: .string(state.step.analyticsName),
+                ])]
 
             case .connectHealthTapped:
-                return [.track(.init(id: .onboardingHealthKitPrompted))]
+                return [Self.event(.onboardingHealthKitPrompted, state: state)]
 
             case let .healthAuthResponse(.success(granted)):
-                return [.track(.init(
-                    id: .onboardingHealthKitResolved,
-                    properties: [.granted: .bool(granted)]
-                ))]
+                return [Self.event(.onboardingHealthKitResolved, state: state, [
+                    .granted: .bool(granted),
+                ])]
 
             case let .healthAuthResponse(.failure(error)):
                 // A throw, not a decline - a decline resolves with `granted: false`
                 // above. The code is the only thing that says which, so carry it.
-                return [.track(.init(
-                    id: .onboardingHealthKitFailed,
-                    properties: [
-                        .errorCode: .string(HealthAuthorizationFailure.analyticsCode(for: error)),
-                    ]
-                ))]
+                return [Self.event(.onboardingHealthKitFailed, state: state, [
+                    .errorCode: .string(HealthAuthorizationFailure.analyticsCode(for: error)),
+                ])]
 
             case .allowNotificationsTapped:
-                return [.track(.init(id: .onboardingNotificationsPrompted))]
+                return [Self.event(.onboardingNotificationsPrompted, state: state)]
 
             case let .notificationsAuthResponse(.success(granted)):
-                return [.track(.init(
-                    id: .onboardingNotificationsResolved,
-                    properties: [.granted: .bool(granted)]
-                ))]
+                return [Self.event(.onboardingNotificationsResolved, state: state, [
+                    .granted: .bool(granted),
+                ])]
 
             case .notificationsAuthResponse(.failure):
-                return [.track(.init(id: .onboardingNotificationsFailed))]
+                return [Self.event(.onboardingNotificationsFailed, state: state)]
 
             case .skipTapped:
                 switch state.step {
-                case .healthKit:     return [.track(.init(id: .onboardingHealthKitSkipped))]
-                case .notifications: return [.track(.init(id: .onboardingNotificationsSkipped))]
+                case .healthKit:     return [Self.event(.onboardingHealthKitSkipped, state: state)]
+                case .notifications: return [Self.event(.onboardingNotificationsSkipped, state: state)]
                 default:             return []
                 }
 
             case .openHealthSettingsTapped:
-                return [.track(.init(id: .onboardingHealthKitSettingsOpened))]
+                return [Self.event(.onboardingHealthKitSettingsOpened, state: state)]
 
             case .openNotificationSettingsTapped:
-                return [.track(.init(id: .onboardingNotificationsSettingsOpened))]
+                return [Self.event(.onboardingNotificationsSettingsOpened, state: state)]
 
             case let .delegate(.completed(result)):
-                return [.track(.init(
-                    id: .onboardingCompleted,
-                    properties: [
-                        .healthKitGranted:     .bool(result.healthKitGranted),
-                        .notificationsGranted: .bool(result.notificationsGranted),
-                    ]
-                ))]
+                return [Self.event(.onboardingCompleted, state: state, [
+                    .healthKitGranted:     .bool(result.healthKitGranted),
+                    .notificationsGranted: .bool(result.notificationsGranted),
+                ])]
 
             default:
                 return []
@@ -670,8 +735,8 @@ public struct OnboardingView: View {
         // arrival rides `.onLoad`, so it lands *after* the screen event rather than before
         // it, which for the Settings replay is the difference between the first step being
         // attributed to `onboarding` or to `settings`.
-        .onChange(of: store.step) { _, newStep in
-            store.send(.stepAppeared(newStep))
+        .onChange(of: store.step) { oldStep, newStep in
+            store.send(.stepAppeared(from: oldStep, to: newStep))
         }
         .onChange(of: scenePhase) { _, newPhase in
             // Returning from iOS Settings (e.g. the user enabled notifications) re-reads

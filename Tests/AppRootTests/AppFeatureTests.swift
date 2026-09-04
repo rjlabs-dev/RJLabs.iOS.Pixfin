@@ -46,6 +46,15 @@ struct AppFeatureTests {
                 AppFeature()
             } withDependencies: {
                 $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+                // `tank_viewed` reads the clock, for `water_cap_reached`. Every re-entry
+                // path in this suite now reports that event - a tab switch, a widget tap, a
+                // notification tap, a CloudKit restore - so without a date these all trip
+                // the unimplemented-dependency guard rather than testing anything.
+                //
+                // Pinned an hour into the seeded tank's own day, so the daily-cap read is
+                // made against the water this suite actually seeds rather than against
+                // whatever day the test happens to run on.
+                $0.date = .constant(tankStart.addingTimeInterval(3600))
                 // The widget query only runs from `.onLoad`, which these tests
                 // don't exercise — flag it loudly if a path reaches it.
                 $0.widgetInfoService = UnimplementedWidgetInfoService()
@@ -71,6 +80,17 @@ struct AppFeatureTests {
     /// these cases hermetic; the tests that want the tankless payload nil the
     /// tank for the same reason.
     /// The tank CloudKit hands back, matching what `seedActiveTank` seats locally.
+    /// The `*_viewed` id each tab re-reports when it becomes visible again. Payload content
+    /// is each feature's own contract and is pinned in that feature's tests; here the point
+    /// is only that the event fires, once, after the screen.
+    private static func viewedID(for tab: AppFeature.Tab) -> AnalyticsEventId {
+        switch tab {
+        case .tank:     return .tankViewed
+        case .gallery:  return .galleryViewed
+        case .settings: return .settingsViewed
+        }
+    }
+
     private static func restoredTank() -> Tank {
         Tank(
             id: seededTankID,
@@ -149,7 +169,7 @@ struct AppFeatureTests {
     // MARK: - Tap-through (#2)
 
     @Test("widgetOpened surfaces the tank tab and tracks widget_opened with the family AND what was tapped")
-    func widgetOpenedSelectsTankAndTracks() async {
+    func widgetOpenedSelectsTankAndTracks() async throws {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder) { state in
             state.selectedTab = .gallery   // start elsewhere to prove the switch
@@ -167,13 +187,18 @@ struct AppFeatureTests {
         // The payload is the same one `tank_viewed` reports, so the two join.
         var expected = Self.expectedCreatureContext
         expected[.family] = .string("system_small")
-        // The screen event rides along because the tap switched tabs: the tank view is
-        // already loaded and will not re-announce itself, so without this every event
-        // after the tap would keep reading `gallery`.
-        #expect(await recorder.commands == [
-            .track(.init(id: .widgetOpened, properties: expected)),
-            .screen(.tank),
-        ])
+        // The screen and the tab's view event both ride along, because the tap switched
+        // tabs: the tank view is already loaded and will not re-announce itself, so without
+        // these every event after the tap would keep reading `gallery`.
+        let recorded = await recorder.commands
+        // `try #require` rather than `#expect`: the latter is non-fatal, so a missing
+        // `tank_viewed` would fall through to `recorded[2]` and trap, killing the whole
+        // serialized suite instead of reporting the one assertion that failed.
+        try #require(recorded.count == 3)
+        #expect(recorded.first == .track(.init(id: .widgetOpened, properties: expected)))
+        #expect(recorded[1] == .screen(.tank))
+        if case let .track(event) = recorded[2] { #expect(event.id == .tankViewed) }
+        else { Issue.record("expected tank_viewed after the screen") }
     }
 
     @Test("widgetOpened with no tank mounted reports the family alone, not a blank creature")
@@ -237,7 +262,13 @@ struct AppFeatureTests {
         case .gallery:  .gallery
         case .settings: .settings
         }
-        #expect(await recorder.commands == [.screen(expected)])
+        // Screen first, then the tab's own view event - so `$screen` and `*_viewed` count
+        // the same thing instead of one counting tab visits and the other app launches.
+        let recorded = await recorder.commands
+        #expect(recorded.count == 2)
+        #expect(recorded.first == .screen(expected))
+        if case let .track(event) = recorded.last { #expect(event.id == Self.viewedID(for: tab)) }
+        else { Issue.record("expected a view event after the screen, got \(String(describing: recorded.last))") }
     }
 
     /// The first visit to a tab is the one case with two announcers: the tab's root is
@@ -257,10 +288,15 @@ struct AppFeatureTests {
             Self.seedActiveTank(&state)
         }
 
-        await store.send(.binding(.set(\.selectedTab, tab))) {
-            $0.selectedTab = tab
-            $0.loadedTabs.insert(tab)
-        }
+        await store.send(.binding(.set(\.selectedTab, tab))) { $0.selectedTab = tab }
+        // The insert happens on the `.tabAppeared` this binding sends, not on the binding
+        // itself, so it is asserted on that action. Two shapes that look equivalent are not:
+        // declaring it in the closure above asserts it against a state the follow-up has not
+        // reached yet, and reading `store.state` after `finish()` fails for a related reason
+        // - a non-exhaustive store leaves a received action out of the state it reports until
+        // something receives or skips it, and `finish()` waits on effects rather than
+        // draining that queue. Receiving the action is what makes the assertion real.
+        await store.receive(\.tabAppeared) { $0.loadedTabs.insert(tab) }
         await store.finish()
 
         #expect(await recorder.commands == [])
@@ -272,7 +308,12 @@ struct AppFeatureTests {
         await store.finish()
 
         let expected: AnalyticsScreen = tab == .gallery ? .gallery : .settings
-        #expect(await recorder.commands == [.screen(.tank), .screen(expected)])
+        // Each return contributes a screen and a view event; the first visit contributed
+        // neither, which is what makes the suppression a first-visit rule.
+        let recorded = await recorder.commands
+        #expect(recorded.filter { $0 == .screen(.tank) }.count == 1)
+        #expect(recorded.filter { $0 == .screen(expected) }.count == 1)
+        #expect(recorded.count == 4)
     }
 
     /// A tab keeps its navigation stack while it is away, so returning to one mid-flow
@@ -294,6 +335,9 @@ struct AppFeatureTests {
         }
         await store.finish()
 
+        // Only the screen: the tab is showing a pushed picker, so reporting `tank_viewed`
+        // would claim a screen the user is not looking at. The pushed screen does not
+        // re-report itself either, which is the deliberate asymmetry.
         #expect(await recorder.commands == [.screen(.themePicker)])
     }
 
@@ -303,7 +347,7 @@ struct AppFeatureTests {
         "a notification tap surfaces the tank tab and tracks push_opened with its kind",
         arguments: [PushNotificationKind.milestone, .waterReminder, .other]
     )
-    func notificationOpenedSelectsTankAndTracks(_ kind: PushNotificationKind) async {
+    func notificationOpenedSelectsTankAndTracks(_ kind: PushNotificationKind) async throws {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder) { state in
             state.selectedTab = .settings   // start elsewhere to prove the switch
@@ -322,12 +366,17 @@ struct AppFeatureTests {
         // re-entry paths are comparable.
         var expected = Self.expectedCreatureContext
         expected[.pushKind] = .string(kind.rawValue)
-        // As with the widget tap: the switch away from Settings reveals the tank, and
-        // nothing else announces it.
-        #expect(await recorder.commands == [
-            .track(.init(id: .pushOpened, properties: expected)),
-            .screen(.tank),
-        ])
+        // As with the widget tap: the switch away from Settings reveals the tank, and both
+        // the screen and the tab's view event follow it.
+        let recorded = await recorder.commands
+        // `try #require` rather than `#expect`: the latter is non-fatal, so a missing
+        // `tank_viewed` would fall through to `recorded[2]` and trap, killing the whole
+        // serialized suite instead of reporting the one assertion that failed.
+        try #require(recorded.count == 3)
+        #expect(recorded.first == .track(.init(id: .pushOpened, properties: expected)))
+        #expect(recorded[1] == .screen(.tank))
+        if case let .track(event) = recorded[2] { #expect(event.id == .tankViewed) }
+        else { Issue.record("expected tank_viewed after the screen") }
     }
 
     @Test("a tapped notification is classified by the prefix its scheduler stamped on it")

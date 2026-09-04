@@ -470,6 +470,75 @@ struct TankFeatureTests {
         ])
     }
 
+    /// The ledger's other side. `water_logged` counts additions with the tank they belong
+    /// to, and before this a removal produced nothing the tank could be read from, so a
+    /// tank's credited count could not be reconstructed from the stream at all.
+    ///
+    /// The hydration slice is seeded with the SURVIVORS rather than written through, because
+    /// that is what the live path presents: the sheet's repository removes the entry before
+    /// it delegates up, so `today_count` here is already post-delete. Seeding the pre-delete
+    /// state instead would still produce a passing-looking number that is off by one.
+    ///
+    /// The three asserted numbers are deliberately all different - ordinal 1, day 2, count 3
+    /// - so none of them can be reading another's source.
+    @Test("deleting a log emits the canonical water_log_deleted with the tank it belonged to")
+    func sheetDeleteTracksCanonicalWaterLogDeleted() async {
+        let removed = UUID(uuidString: "BB000000-0000-0000-0000-000000000004")!
+        let survivors = (5...7).map { suffix in
+            HydrationEntry(
+                id: UUID(uuidString: "BB000000-0000-0000-0000-00000000000\(suffix)")!,
+                loggedAt: Self.fixedNow
+            )
+        }
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            hydrationLog: Shared(value: survivors),
+            now: Self.fixedNow,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.viewWaterLogsTapped)
+        await store.send(.waterLog(.presented(.delegate(.deletedEntry(removed)))))
+        await store.finish()
+
+        #expect(await recorder.commands == [
+            .track(.init(id: .tankViewLogsTapped)),
+            .track(.init(
+                id: .waterLogDeleted,
+                properties: [
+                    .tankId:      .string(Self.tankID.uuidString),
+                    .tankOrdinal: .int(1),
+                    .speciesId:   .string("goldfish"),
+                    .dayNumber:   .int(2),
+                    .todayCount:  .int(3),
+                ]
+            )),
+        ])
+    }
+
+    /// The guard, and the reason it is not theoretical: the deletion payload is built from
+    /// `currentTank`, so without it a removal made with no tank would report a creature and
+    /// a day that do not exist. Mirrors `waterLoggedCommands`, which guards the same way.
+    @Test("a deletion with no active tank reports nothing")
+    func deleteWithoutTankIsNotTracked() async {
+        let recorder = RecordingAnalyticsProvider()
+        // The sheet is seated directly rather than through `viewWaterLogsTapped`, so the
+        // presented action lands on a mounted child while `currentTank` stays nil.
+        let store = Self.makeStore(
+            now: Self.fixedNow,
+            recorder: recorder,
+            configureState: { $0.waterLog = WaterLogFeature.State(entryDate: Self.fixedNow) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.waterLog(.presented(.delegate(.deletedEntry(Self.tankID)))))
+        await store.finish()
+
+        #expect(await recorder.commands == [])
+    }
+
     @Test("a quick-add that fails to persist is not counted as a water log")
     func quickAddFailureIsNotALoggedWater() async {
         let recorder = RecordingAnalyticsProvider()
@@ -1079,8 +1148,8 @@ struct TankFeatureTests {
         ))))
     }
 
-    @Test("tank_created fires once the tank exists, carrying the id it was actually given")
-    func tankCreatedFiresAfterCreationWithRealID() async {
+    @Test("tank_created fires once the tank exists, carrying the id it was actually given, and brings the view event with it")
+    func tankCreatedFiresAfterCreationWithRealID() async throws {
         let newTankID = UUID(uuidString: "AAAAAAAA-0000-0000-0000-000000000002")!
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
@@ -1107,18 +1176,33 @@ struct TankFeatureTests {
         // from the `uuid` dependency either, since drawing one there would
         // consume the value the tank itself is about to take. Asserting the
         // REAL id here is what would catch that regression.
-        #expect(await recorder.commands == [
-            .track(.init(
-                id: .tankCreated,
-                properties: [
-                    .tankId:      .string(newTankID.uuidString),
-                    .theme:       .string(SpeciesTheme.freshwater.analyticsName),
-                    .speciesId:   .string("goldfish"),
-                    .journeyId:   .string(freshwaterDrift.id),
-                    .tankOrdinal: .int(1),
-                ]
-            )),
-        ])
+        let recorded = await recorder.commands
+        try #require(recorded.count == 2)
+        #expect(recorded[0] == .track(.init(
+            id: .tankCreated,
+            properties: [
+                .tankId:      .string(newTankID.uuidString),
+                .theme:       .string(SpeciesTheme.freshwater.analyticsName),
+                .speciesId:   .string("goldfish"),
+                .journeyId:   .string(freshwaterDrift.id),
+                .tankOrdinal: .int(1),
+            ]
+        )))
+
+        // The view event pairing with the `screen(.tank)` the navigation stack announces on
+        // the confirm, and it is on this delegate for the same reason `tank_created` is: on
+        // `.newTankConfirmed` the tank does not exist, so a payload built there would
+        // describe the previous creature or none at all. Asserting the NEW id is what would
+        // catch a move back to the earlier action - the payload would still be well-formed,
+        // just about the wrong tank.
+        if case let .track(event) = recorded[1] {
+            #expect(event.id == .tankViewed)
+            #expect(event.properties[.tankId] == .string(newTankID.uuidString))
+            #expect(event.properties[.speciesId] == .string("goldfish"))
+            #expect(event.properties[.creatureStageIndex] == .int(0))
+        } else {
+            Issue.record("expected tank_viewed after tank_created, got \(recorded[1])")
+        }
     }
 
     @Test("progression.tankCompleted archives the tank and fires the celebratory haptic + in-scene bloom")
@@ -1831,13 +1915,14 @@ extension TankFeatureTests {
         )
     }
 
-    /// FAILING ON PURPOSE - this documents a live bug and is expected to stay red until the
-    /// screen attribution is fixed. Do not delete it or weaken the assertion to get green.
-    ///
     /// PostHog derives `$screen_name` from the most recent `$screen` event and stamps it onto
-    /// every event that follows. Tank announces `.screen(.tank)` from `.onLoad` only, so once
-    /// a presented sheet has announced its own screen nothing re-announces Tank when that
-    /// sheet closes, and every later Tank event is attributed to the sheet.
+    /// every event that follows. Tank once announced `.screen(.tank)` from `.onLoad` only, so
+    /// after a presented sheet announced its own screen nothing re-announced Tank when that
+    /// sheet closed, and every later Tank event was attributed to the sheet.
+    ///
+    /// The view event is asserted alongside the screen because the two have to stay a pair:
+    /// `tank_viewed` is only comparable against `$screen: tank` if it fires wherever the
+    /// screen does.
     ///
     /// Observed in production on the Settings → paywall pair during the App Review session on
     /// 2026-08-30, where three `settings_*` events arrived carrying `screen: paywall` minutes
@@ -1873,11 +1958,76 @@ extension TankFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         // `contains` rather than an exact list: the point is that Tank announces itself
-        // again, not that nothing else may be recorded alongside it.
+        // again, not that nothing else may be recorded alongside it. The view event is
+        // matched on its id alone for the same reason - its payload is the whole creature
+        // context, and restating it here would make this suite a second copy of the
+        // `.onLoad` test that already owns that assertion.
         #expect(
             recorded.contains(.screen(.tank)),
             "Tank must re-announce its screen when the sheet closes (\(dismissal)); without it every later Tank event is misattributed to the sheet"
         )
+        #expect(
+            recorded.contains { command in
+                if case let .track(event) = command { return event.id == .tankViewed }
+                return false
+            },
+            "the view event must travel with the screen (\(dismissal)); without it `tank_viewed` counts fewer appearances than `$screen: tank` reports"
+        )
+
+        // The gesture half of the water-log sheet's dismissal EVENT, which is a separate
+        // question from the screen above and was missing until this. Its close button
+        // reaches `WaterLogFeature.closeTapped` and is reported from inside the sheet, but
+        // a swipe-down is absorbed by this body's `.ifLet` and never reaches that reducer
+        // at all - so without the parent emitting it, the commoner gesture left a visit
+        // with no recorded outcome. Same hole the paywall carried.
+        //
+        // `today_count` reads 0 because `WaterLogFeature.State`'s entries are internal to
+        // that target and cannot be seeded from here. What the count MEANS is pinned where
+        // it is produced, in `WaterLogFeatureTests`; what this owns is that the event fires
+        // on this route and carries the count rather than nothing.
+        //
+        // Conditional in both directions: the stats sheet has no dismissal event, so
+        // neither of its routes may record one either.
+        let recordedDismissal = recorded.contains(
+            .track(.init(id: .waterLogDismissed, properties: [.todayCount: .int(0)]))
+        )
+        #expect(
+            recordedDismissal == (dismissal == .waterLogSwipeDown),
+            "only the water-log swipe owes a dismissal event from here (\(dismissal)): its close button is reported by the sheet itself, and the stats sheet has no such event"
+        )
+    }
+
+    /// The paywall's dismissal EVENT is this feature's, even though its screen is not.
+    ///
+    /// The split is not a preference. `TankFeature` is scoped into the navigation stack as
+    /// an earlier builder element, so by the time the stack's analytics map runs this
+    /// reducer has finished and its `.ifLet` has already nil'd the presentation - a read of
+    /// `state.tank.paywall` from up there is always nil, which is how the first attempt at
+    /// this shipped as unreachable code. This map runs before that `.ifLet`, so it is the
+    /// only place a swipe can still be told what it dismissed.
+    ///
+    /// Only the swipe. The ✕ reaches `PaywallFeature.closeTapped`, which reports it from
+    /// inside the sheet, and this test drives the parent action directly - so a second
+    /// event here would be a double count rather than a fix.
+    @Test("swiping the paywall away reports the dismissal with the entry point that opened it")
+    func paywallSwipeReportsDismissal() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            recorder: recorder,
+            configureState: { $0.presentPaywall(entryPoint: .themeLocked) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.paywall(.dismiss))
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .paywallDismissed,
+                properties: [.entryPoint: .string("theme_locked")]
+            )),
+        ])
     }
 
     fileprivate static func makeStore(
@@ -2086,9 +2236,14 @@ enum TankSheetDismissal: CaseIterable, Sendable {
     case waterLogSwipeDown
     case statsCloseButton
     case statsSwipeDown
-    // The paywall is deliberately absent. It is only ever presented over a pushed picker,
-    // so dismissing it reveals that picker rather than the tank, and only the navigation
-    // stack can see which - `TankNavigationStackFeatureTests` covers it there.
+    // The paywall is deliberately absent from this suite, which is about the SCREEN being
+    // re-announced. It is only ever presented over a pushed picker, so dismissing it
+    // reveals that picker rather than the tank, and only the navigation stack can see
+    // which - `TankNavigationStackFeatureTests` covers that half.
+    //
+    // Its dismissal EVENT is the other way round and is covered above, in
+    // `paywallSwipeReportsDismissal`: the stack cannot read the sheet by the time its map
+    // runs, so `TankFeature` is the only place that route can be counted.
 
     var action: TankFeature.Action {
         switch self {

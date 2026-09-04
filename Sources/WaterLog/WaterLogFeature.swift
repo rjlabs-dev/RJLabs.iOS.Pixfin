@@ -176,24 +176,59 @@ public struct WaterLogFeature {
             // point they converge on in the parent — which is also the only
             // place that knows which tank the log belongs to. Pairing this tap
             // with that event still gives the sheet's own success rate.
+            // `today_count` is the count the tap was made ON - this closure runs before the
+            // reducer, so it is the day's total the user was looking at, not the one their
+            // tap produces. That is the value the daily cap is read against: taps that keep
+            // coming at four and above are the ones the cap is silently discarding, and
+            // pairing them with `water_logged`'s own `today_count` shows where in a day the
+            // sheet is used at all.
             case .logTapped:
                 guard !state.isLoading else { return [] }
-                return [.track(.init(id: .waterLogLogTapped))]
+                return [.track(.init(
+                    id: .waterLogLogTapped,
+                    properties: [.todayCount: .int(state.todaysCount)]
+                ))]
 
             case .logComplete(.failure):
                 return [.track(.init(id: .waterLogLogFailed))]
 
+            // Deleting the only log of the day and deleting the fifth are different acts -
+            // one is a correction, the other is trimming a day that ran long - and without
+            // the count they are one number.
+            //
+            // This is the INTENT. The deletion itself is counted once, by
+            // `water_log_deleted`, from the same convergence point in the parent that owns
+            // `water_logged` - which is also the only place that knows which tank the entry
+            // belonged to. A sheet-side success event lived here until that one shipped and
+            // was dropped as a duplicate: it fired on the identical act, one for one, and
+            // carried nothing at all.
+            //
+            // The failure below stays, for the reason the success could go: a failure never
+            // reaches the parent, so nothing else would record it.
             case .deleteSwiped:
-                return [.track(.init(id: .waterLogDeleteSwiped))]
-
-            case .deleteComplete(.success):
-                return [.track(.init(id: .waterLogDeleteSucceeded))]
+                return [.track(.init(
+                    id: .waterLogDeleteSwiped,
+                    properties: [.todayCount: .int(state.todaysCount)]
+                ))]
 
             case .deleteComplete(.failure):
                 return [.track(.init(id: .waterLogDeleteFailed))]
 
             case .remindersTapped:
                 return [.track(.init(id: .waterLogRemindersOpened))]
+
+            // The reminders sheet's outcome on the gesture path. Its own `.closeTapped`
+            // covers the close button, but a swipe-down is absorbed by the `.ifLet` above
+            // and never reaches that reducer at all, so without this a swiped visit had no
+            // outcome. Same hole the paywall carried, and the same fix.
+            //
+            // Emitted on this action rather than on the `screenReappeared` it triggers, so
+            // it lands while `$screen_name` still reads `water_reminders`. Reading the
+            // child is safe here because `.analytics` is the outermost element of this
+            // body: it runs before the `.ifLet` nils the presentation.
+            case .reminders(.dismiss):
+                guard let reminders = state.reminders else { return [] }
+                return [WaterRemindersFeature.dismissedCommand(state: reminders)]
 
             // A sheet closing reveals this screen again, so announce it again.
             //
@@ -210,13 +245,34 @@ public struct WaterLogFeature {
             case .screenReappeared:
                 return [.screen(.waterLog)]
 
+            // The sheet's outcome: what the user leaves with, which is the only way to
+            // tell a sheet opened to log from one opened to check.
+            //
+            // Read it against `tank_view_logs_tapped`, NOT against this screen's own
+            // `$screen` event - which is what an earlier version of this comment claimed.
+            // `screen(.waterLog)` is re-announced every time the reminders sheet closes
+            // back onto this one, so it counts appearances rather than visits: a single
+            // visit in the 2026-09-04 device log emitted three of them against one
+            // dismissal. The tap that opened the sheet is the only event that fires once
+            // per visit, so it is the denominator this pairs with.
             case .closeTapped:
-                return [.track(.init(id: .waterLogDismissed))]
+                return [Self.dismissedCommand(state: state)]
 
             default:
                 return []
             }
         }
+    }
+
+    /// The sheet's outcome, shared by the close button here and the swipe-down that
+    /// `TankFeature` intercepts on this feature's behalf, so the two can never describe a
+    /// visit differently. Both read it from pre-base state, where the sheet is still
+    /// seated and the count is the one the user was looking at as they left.
+    public static func dismissedCommand(state: State) -> AnalyticsCommand {
+        .track(.init(
+            id: .waterLogDismissed,
+            properties: [.todayCount: .int(state.todaysCount)]
+        ))
     }
 }
 

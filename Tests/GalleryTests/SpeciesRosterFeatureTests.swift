@@ -105,6 +105,37 @@ struct SpeciesRosterFeatureTests {
         ])
     }
 
+    /// Popping an archived entry above the roster, or dismissing a paywall opened from a
+    /// capped row, reveals the roster again - and the view event has to follow the screen,
+    /// or the two stop counting the same thing for this destination.
+    ///
+    /// The track WITHOUT a screen is the assertion. The hosting stack announces that, being
+    /// the only thing that can see what a pop revealed; announcing it here too would double
+    /// every reveal.
+    @Test("screenReappeared re-reports the roster view, and leaves the screen to the stack")
+    func screenReappearedReportsTheViewNotTheScreen() async {
+        let recorder = RecordingAnalyticsProvider()
+        let goldfish = Self.species("goldfish")
+        let store = Self.makeStore(
+            records: (0..<3).map { Self.record(species: goldfish, index: $0) },
+            recorder: recorder
+        )
+
+        await store.send(.screenReappeared)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .gallerySpeciesRosterViewed,
+                properties: [
+                    .speciesId:   .string("goldfish"),
+                    .theme:       .string("freshwater"),
+                    .raisedCount: .int(3),
+                ]
+            )),
+        ])
+    }
+
     @Test("a journey id the catalog no longer resolves drops its caption rather than blocking the row")
     func onLoadToleratesUnknownJourney() async {
         let goldfish = Self.species("goldfish")

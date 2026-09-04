@@ -37,17 +37,16 @@ public struct GalleryEntryFeature {
         }
     }
 
+    /// No `Delegate`, and no dismissal action. This screen is only ever pushed onto
+    /// the gallery's navigation stack, so the system back chevron is its exit and
+    /// nothing about leaving it reaches the reducer. A `dismissTapped` lived here
+    /// once, wired to a close button that was never built, which left it and the
+    /// `gallery_entry_dismissed` event it fired permanently unreachable. Re-add the
+    /// pair together with a real close affordance, or not at all.
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
         case shareTapped
-        case dismissTapped
-        case delegate(Delegate)
-    }
-
-    @CasePathable
-    public enum Delegate: Equatable, Sendable {
-        case dismissed
     }
 
     @Dependency(\.journeyRepository) var journeyRepository
@@ -82,12 +81,6 @@ public struct GalleryEntryFeature {
                         .creaturePortrait(record, stageIndex: stageIndex, scene: scene)
                     )
                 }
-
-            case .dismissTapped:
-                return .send(.delegate(.dismissed))
-
-            case .delegate:
-                return .none
             }
         }
         .analytics { state, action in
@@ -122,17 +115,6 @@ public struct GalleryEntryFeature {
                         .theme:       .string(state.record.theme.analyticsName),
                         .tankOrdinal: .int(state.record.tankOrdinal),
                         .journeyId:   .string(state.record.journeyID),
-                    ]
-                ))]
-
-            case .dismissTapped:
-                // Same record as the `viewed` event above, so per-species dwell
-                // and bounce are a subtraction rather than a join.
-                return [.track(.init(
-                    id: .galleryEntryDismissed,
-                    properties: [
-                        .tankId:    .string(state.record.tankID.uuidString),
-                        .speciesId: .string(state.record.species.id),
                     ]
                 ))]
 

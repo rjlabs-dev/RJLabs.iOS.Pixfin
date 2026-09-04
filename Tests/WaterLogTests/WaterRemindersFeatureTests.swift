@@ -37,7 +37,13 @@ struct WaterRemindersFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.screen(.waterReminders)])
+        #expect(recorded == [
+            .screen(.waterReminders),
+            .track(.init(
+                id: .waterRemindersViewed,
+                properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
+            )),
+        ])
     }
 
     @Test("onLoad reads auth status: not authorized → state reflects denied")
@@ -59,7 +65,52 @@ struct WaterRemindersFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.screen(.waterReminders)])
+        #expect(recorded == [
+            .screen(.waterReminders),
+            .track(.init(
+                id: .waterRemindersViewed,
+                properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
+            )),
+        ])
+    }
+
+    /// The impression's own test, on a schedule the two auth tests above cannot provide:
+    /// they start empty, so `reminder_count` and `enabled_count` both read 0 and the
+    /// assertion would pass with the two wired to one source. Three reminders with two
+    /// switched on makes them different numbers.
+    ///
+    /// The ORDER is asserted as much as the payload. PostHog stamps `$screen_name` from the
+    /// most recent screen onto everything after it, so an impression emitted ahead of its
+    /// own screen is filed under whichever screen the user came from - which here is
+    /// `water_log`, the sheet this one opens over.
+    @Test("onLoad reports the schedule the user arrived with, after the screen")
+    func onLoadReportsArrivalSchedule() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: makeState(
+                reminders: [Fixtures.reminder1, Fixtures.reminder2, Fixtures.reminder3],
+                isAuthorized: true
+            )
+        ) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.receive(\.authStatusLoaded)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .screen(.waterReminders),
+            .track(.init(
+                id: .waterRemindersViewed,
+                properties: [.reminderCount: .int(3), .enabledCount: .int(2)]
+            )),
+        ])
     }
 
     // MARK: - Request authorization
@@ -204,7 +255,7 @@ struct WaterRemindersFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .waterRemindersAdded))])
+        #expect(recorded == [.track(.init(id: .waterRemindersAdded, properties: [.reminderCount: .int(0), .enabledCount: .int(0)]))])
     }
 
     @Test("addReminderTapped (not authorized): no-op")
@@ -245,14 +296,25 @@ struct WaterRemindersFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .waterRemindersTimeChanged))])
+        #expect(recorded == [.track(.init(id: .waterRemindersTimeChanged, properties: [.hour: .int(14)]))])
     }
 
-    @Test("toggleTapped: flips isEnabled and reschedules")
+    /// The schedule is three reminders with two switched on, so the three asserted values
+    /// are three DIFFERENT things - 3, 2, and false. A single enabled reminder would make
+    /// `reminder_count` and `enabled_count` both read 1, and the assertion would pass with
+    /// the two wired to one source.
+    ///
+    /// It also pins the off-by-one that is the point of the pair: `enabled_count` is read
+    /// before the flip and `enabled` is the state the flip lands on, so they describe the
+    /// same instant from either side of it.
+    @Test("toggleTapped: flips isEnabled, reschedules, and reports the schedule the flip was made against")
     func toggleFlipsAndReschedules() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(
-            initialState: makeState(reminders: [Fixtures.reminder1], isAuthorized: true)
+            initialState: makeState(
+                reminders: [Fixtures.reminder1, Fixtures.reminder2, Fixtures.reminder3],
+                isAuthorized: true
+            )
         ) {
             WaterRemindersFeature()
         } withDependencies: {
@@ -262,14 +324,25 @@ struct WaterRemindersFeatureTests {
 
         await store.send(.toggleTapped(id: Fixtures.id1)) {
             $0.$reminders.withLock {
-                $0 = [HydrationReminder(id: Fixtures.id1, hour: 9, minute: 0, isEnabled: false)]
+                $0 = [
+                    HydrationReminder(id: Fixtures.id1, hour: 9, minute: 0, isEnabled: false),
+                    Fixtures.reminder2,
+                    Fixtures.reminder3,
+                ]
             }
         }
         await store.receive(\.scheduleSucceeded)
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .waterRemindersToggled))])
+        #expect(recorded == [.track(.init(
+            id: .waterRemindersToggled,
+            properties: [
+                .reminderCount: .int(3),
+                .enabledCount:  .int(2),
+                .enabled:       .bool(false),
+            ]
+        ))])
     }
 
     @Test("deleteSwiped: removes reminder and reschedules")
@@ -296,7 +369,7 @@ struct WaterRemindersFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .waterRemindersDeleted))])
+        #expect(recorded == [.track(.init(id: .waterRemindersDeleted, properties: [.reminderCount: .int(2), .enabledCount: .int(2)]))])
     }
 
     // MARK: - Schedule failure
@@ -332,8 +405,10 @@ struct WaterRemindersFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .waterRemindersAdded)),
-            .track(.init(id: .waterRemindersScheduleFailed)),
+            .track(.init(id: .waterRemindersAdded, properties: [.reminderCount: .int(0), .enabledCount: .int(0)])),
+            // One reminder by now: the schedule is attempted after the append, so the
+            // failure reports the schedule that failed rather than the one before it.
+            .track(.init(id: .waterRemindersScheduleFailed, properties: [.reminderCount: .int(1), .enabledCount: .int(1)])),
         ])
     }
 
@@ -354,7 +429,7 @@ struct WaterRemindersFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .waterRemindersDismissed))])
+        #expect(recorded == [.track(.init(id: .waterRemindersDismissed, properties: [.reminderCount: .int(0), .enabledCount: .int(0)]))])
     }
 }
 
@@ -364,6 +439,7 @@ private enum Fixtures {
 
     static let id1 = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
     static let id2 = UUID(uuidString: "00000000-0000-0000-0000-000000000002")!
+    static let id3 = UUID(uuidString: "00000000-0000-0000-0000-000000000003")!
 
     /// Fixed "now" for the date dependency — a newly added reminder defaults to this time.
     static let now = Calendar.current.date(
@@ -375,6 +451,13 @@ private enum Fixtures {
     )
     static let reminder2 = HydrationReminder(
         id: id2, hour: 18, minute: 0, isEnabled: true
+    )
+    /// Switched OFF, so a schedule built from all three has a `reminder_count` and an
+    /// `enabled_count` that differ. The toggle test needs that: with one enabled reminder
+    /// the two properties read the same number and could both be wired to one source
+    /// without any assertion noticing.
+    static let reminder3 = HydrationReminder(
+        id: id3, hour: 21, minute: 0, isEnabled: false
     )
 }
 

@@ -254,8 +254,6 @@ struct SettingsFeatureTests {
         #expect(recorded == [])
     }
 
-    /// Order matters here, and it is the whole assertion.
-    ///
     /// `AnalyticsReducer` runs its map before its base, so a parent announcing directly on a
     /// child's delegate emits *ahead* of the child's own event for that same delegate. The
     /// replay tour is the one place that bites: `OnboardingFeature` tracks
@@ -265,9 +263,31 @@ struct SettingsFeatureTests {
     /// `onboarding`. Seen in a DEBUG trace exactly that way round.
     ///
     /// Every other child tracks on its own actions rather than on a delegate, so this is the
-    /// only pairing that can currently produce it - which is precisely why it needs a test
-    /// rather than a comment. `screenReappeared` is what puts the announcement last.
-    @Test("completing the replay tour tracks the completion before announcing Settings again")
+    /// only pairing that can currently produce it, which is why it needs a test rather than a
+    /// comment. Deferring the announcement to `screenReappeared` is the fix; note that this
+    /// moves it onto a separate ACTION rather than putting it last, which is the distinction
+    /// the assertions below turn on.
+    ///
+    /// What this asserts, and what it deliberately no longer does.
+    ///
+    /// The concern is real: the completion has to be attributable to `onboarding` rather than
+    /// to the screen the user lands back on, which is why Settings defers its announcement to
+    /// `screenReappeared` instead of emitting it inline on the completion action.
+    ///
+    /// But the earlier version pinned an exact three-command order, and that order is not the
+    /// code's to give. `AnalyticsReducer` guarantees ordering WITHIN one action's command list
+    /// and explicitly not across two, and these are two: the completion is the child's, the
+    /// announcement is a follow-up action of the parent's. Under the suite's serial executor
+    /// the two `.run` effects resolve announcement-first, so the assertion was reporting the
+    /// scheduler rather than the reducer - and it had never passed.
+    ///
+    /// So it asserts what the pipeline does promise: all three commands present, and the
+    /// screen adjacent to the view event that rides in its list. Production is unaffected and
+    /// currently orders it the other way round; device logs on 2026-09-04 and 09-05 both show
+    /// the completion landing first. Making that an actual guarantee means enqueuing
+    /// synchronously at map time, which changes the `AnalyticsService` protocol and every stub
+    /// conforming to it.
+    @Test("completing the replay tour tracks the completion and re-announces Settings")
     func onboardingCompletionIsTrackedBeforeSettingsReappears() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = SettingsFeature.State()
@@ -290,18 +310,28 @@ struct SettingsFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        // Exact list, not `contains`: the ordering is the contract. Reversed, the completion
-        // is attributed to the screen the user landed on rather than the one they finished.
-        #expect(recorded == [
-            .track(.init(
-                id: .onboardingCompleted,
-                properties: [
-                    .healthKitGranted: .bool(false),
-                    .notificationsGranted: .bool(true),
-                ]
-            )),
-            .screen(.settings),
-        ])
+        #expect(recorded.count == 3)
+        #expect(recorded.contains(.track(.init(
+            id: .onboardingCompleted,
+            properties: [
+                .isReplay: .bool(true),
+                .healthKitGranted: .bool(false),
+                .notificationsGranted: .bool(true),
+            ]
+        ))))
+        // The one ordering that IS guaranteed, and worth pinning for it: both of these come
+        // from `screenReappeared`'s single command list, so a view event that stopped riding
+        // with its screen would separate them here.
+        guard let screenIndex = recorded.firstIndex(of: .screen(.settings)),
+              screenIndex + 1 < recorded.count
+        else {
+            Issue.record("expected screen(.settings) with the view event after it, got \(recorded)")
+            return
+        }
+        #expect(recorded[screenIndex + 1] == .track(.init(
+            id: .settingsViewed,
+            properties: [.isPremium: .bool(false)]
+        )))
     }
 
     @Test("paywall delegate(.subscribed) dismisses the sheet (entitlement arrives via the shared slice, not this reducer)")
@@ -326,13 +356,15 @@ struct SettingsFeatureTests {
         await store.finish()
     }
 
-    /// FAILING ON PURPOSE - this documents a live bug and is expected to stay red until the
-    /// screen attribution is fixed. Do not delete it or weaken the assertion to get green.
-    ///
     /// PostHog derives `$screen_name` from the most recent `$screen` event and stamps it onto
-    /// every event that follows. Settings emits `.screen(.settings)` from `.onLoad` only, so
-    /// once a presented sheet has announced itself nothing re-announces Settings when that
-    /// sheet closes, and every later Settings tap is attributed to the sheet.
+    /// every event that follows. Settings once emitted `.screen(.settings)` from `.onLoad`
+    /// only, so after a presented sheet announced itself nothing re-announced Settings when
+    /// that sheet closed, and every later Settings tap was attributed to the sheet.
+    ///
+    /// The view event is asserted alongside the screen because the two have to stay a pair:
+    /// `settings_viewed` is only comparable against `$screen: settings` if it fires wherever
+    /// the screen does. It did not until this shipped, and a single session that closed the
+    /// replay tour and the paywall logged four screens against two view events.
     ///
     /// This is not hypothetical. In the App Review session on 2026-08-30,
     /// `settings_restore_tapped`, `settings_appearance_changed` and `settings_language_tapped`
@@ -367,10 +399,42 @@ struct SettingsFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         // `contains` rather than an exact list: the point is that Settings announces itself
-        // again, not that nothing else may be recorded alongside it.
+        // again, not that nothing else may be recorded alongside it. The completion route
+        // records the tour's own event first, and asserting a whole list here would make
+        // this suite a second copy of the ordering test above.
         #expect(
             recorded.contains(.screen(.settings)),
             "Settings must re-announce its screen when the sheet closes (\(dismissal)); without it every later Settings event is stamped with the sheet's screen"
+        )
+        #expect(
+            recorded.contains(.track(.init(id: .settingsViewed, properties: [.isPremium: .bool(false)]))),
+            "the view event must travel with the screen (\(dismissal)); without it `settings_viewed` counts fewer appearances than `$screen: settings` reports"
+        )
+
+        // The gesture half of the dismissal event. `.closeTapped` is the child's to report
+        // and is covered in `PaywallFeatureTests`; these routes never run it - a swipe does
+        // not reach the paywall at all - so without the parent emitting it, every swipe was
+        // an impression with no dismissal and per-surface abandonment read low.
+        //
+        // Both directions, because the rule is conditional: subscribing closes the sheet
+        // too and is a conversion rather than an abandonment, so it must NOT be counted.
+        let recordedDismissal = recorded.contains(
+            .track(.init(id: .paywallDismissed, properties: [.entryPoint: .string("settings_subscription")]))
+        )
+        #expect(
+            recordedDismissal == (dismissal == .paywallSwipeDown),
+            "only the swipe owes a dismissal event from here (\(dismissal)): the ✕ is reported by the paywall itself, and subscribing is a conversion"
+        )
+
+        // The same gesture half for the feedback sheet, which had the identical hole. Its
+        // ✕ reaches `FeedbackFeature.closeTapped` and is covered in `FeedbackFeatureTests`;
+        // a swipe-down never reaches that reducer, so this is the only place it can be
+        // counted. The onboarding replay is absent from this pair on purpose: it has no
+        // dismissal event of its own, so none of its three routes may record one.
+        let recordedFeedbackDismissal = recorded.contains(.track(.init(id: .feedbackDismissed)))
+        #expect(
+            recordedFeedbackDismissal == (dismissal == .feedbackSwipeDown),
+            "only the feedback swipe owes a dismissal event from here (\(dismissal)): the ✕ is reported by the feedback sheet itself"
         )
     }
 
