@@ -132,6 +132,7 @@ struct TankFeatureTests {
                     .creatureStage:      .string("juvenile"),
                     .creatureStageIndex: .int(2),
                     .soundEnabled:       .bool(false),
+                    .waterSegment:       .int(2),
                     .stepsSegment:       .int(0),
                 ]
             )),
@@ -190,7 +191,43 @@ struct TankFeatureTests {
         // construction. Emitting the 5 would put it in the same column as a tank
         // stuck at 5 waiting on water, which is the opposite state.
         #expect(event.properties[.stepsSegment] == nil)
+        // Same rule, same reason: a completed tank's water bar is terminal too.
+        #expect(event.properties[.waterSegment] == nil)
         #expect(event.properties[.creatureStageIndex] != nil)
+    }
+
+    /// The reason `water_segment` is carried at all rather than read off
+    /// `creature_stage_index`. The two were the same number until the creature's stage became
+    /// monotonic, and a deletion is where they part: the bar follows the log down and the
+    /// creature holds.
+    ///
+    /// Asserted as a pair with different values, because equal ones would pass whichever of
+    /// the two the payload was actually reading. A device log on 2026-09-05 is the case this
+    /// pins: eight deletions took the water bar to zero and `tank_viewed` still reported stage
+    /// index 1, which without this reads as four credited logs.
+    @Test("after a deletion the reported water bar and creature stage differ")
+    func waterSegmentAndStageDivergeAfterADeletion() async {
+        var tank = Self.activeTank()
+        tank.raiseStageFloor(to: 2)
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: tank,
+            // One log left of the six that got the creature to stage 2, so the bar is back at
+            // segment 0 while the floor holds the creature where the user last saw it.
+            hydrationLog: Shared(value: Self.waterEntries(1, after: tank.startedAt)),
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.finish()
+
+        guard let event = await Self.tankViewedEvent(recorder) else {
+            Issue.record("expected a tracked view event")
+            return
+        }
+        #expect(event.properties[.waterSegment] == .int(0))
+        #expect(event.properties[.creatureStageIndex] == .int(2))
     }
 
     @Test("onLoad reports the standing sound preference, which the toggle events can't - they count flips")

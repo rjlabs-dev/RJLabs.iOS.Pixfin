@@ -188,6 +188,10 @@ struct ProgressionFeatureTests {
         await store.send(.waterLogged(Self.entry3)) {
             $0.lastStageIndex = 1
             $0.lastWaterSegment = 1
+            // Reaching a stage records it on the tank, so a later deletion cannot draw the
+            // creature back below it. Persisted, hence the shared write rather than a plain
+            // crossing-memory field.
+            $0.$tank.withLock { $0?.highestStageIndexReached = 1 }
         }
         await store.receive(
             \.delegate.creatureAdvanced,
@@ -235,6 +239,7 @@ struct ProgressionFeatureTests {
             $0.lastStageIndex = 4
             $0.hasFiredTankCompleted = true
             $0.lastWaterSegment = 4
+            $0.$tank.withLock { $0?.highestStageIndexReached = 4 }
         }
         await store.receive(
             \.delegate.creatureAdvanced,
@@ -286,6 +291,7 @@ struct ProgressionFeatureTests {
         await store.send(.waterLogged(Self.entry15)) {
             $0.lastStageIndex = 4
             $0.lastWaterSegment = 4
+            $0.$tank.withLock { $0?.highestStageIndexReached = 4 }
             // hasFiredTankCompleted stays false — steps aren't at their
             // terminal segment yet.
         }
@@ -329,6 +335,7 @@ struct ProgressionFeatureTests {
         await store.send(.waterLogged(Self.entry12)) {
             $0.lastStageIndex = 3
             $0.lastWaterSegment = 3
+            $0.$tank.withLock { $0?.highestStageIndexReached = 3 }
         }
         await store.receive(
             \.delegate.creatureAdvanced,
@@ -414,6 +421,10 @@ struct ProgressionFeatureTests {
         await store.send(.waterLogged(Self.entry3)) {
             $0.lastStageIndex = 1
             $0.lastWaterSegment = 1
+            // Reaching a stage records it on the tank, so a later deletion cannot draw the
+            // creature back below it. Persisted, hence the shared write rather than a plain
+            // crossing-memory field.
+            $0.$tank.withLock { $0?.highestStageIndexReached = 1 }
         }
         await store.receive(
             \.delegate.creatureAdvanced,
@@ -442,11 +453,15 @@ struct ProgressionFeatureTests {
     @Test("waterLogged: the day's fifth log advances nothing on a capped tank")
     func cappedFifthLogAdvancesNothing() async {
         let recorder = RecordingAnalyticsProvider()
+        // The fourth log already fired its advance - and recorded the stage it reached, so
+        // the floor is seeded with it. Without that this log would still write one, and the
+        // test would be asserting a gap in its own seed rather than the fifth log's no-op.
+        var tank = Self.tank1(dailyWaterLogCap: 4)
+        tank.raiseStageFloor(to: 1)
         var state = Self.makeState(
-            tank: Self.tank1(dailyWaterLogCap: 4),
+            tank: tank,
             waterLogsPerDay: [5]
         )
-        // The fourth log already fired its advance.
         state.lastWaterSegment = 1
         state.lastStageIndex = 1
 
@@ -522,8 +537,12 @@ struct ProgressionFeatureTests {
     @Test("waterLogged: a whole tank's water in one day can't complete a capped tank")
     func cappedDayCannotCompleteTank() async {
         let recorder = RecordingAnalyticsProvider()
+        // The creature is already at stage 1, so in production its floor is recorded too.
+        // Seeding it keeps this test about the cap rather than about a gap in its own seed.
+        var tank = Self.tank1(dailyWaterLogCap: 4)
+        tank.raiseStageFloor(to: 1)
         var state = Self.makeState(
-            tank: Self.tank1(dailyWaterLogCap: 4),
+            tank: tank,
             waterLogsPerDay: [22],
             lifetimeSteps: 40_000
         )
@@ -577,6 +596,7 @@ struct ProgressionFeatureTests {
             $0.lastStageIndex = 4
             $0.lastWaterSegment = 4
             $0.hasFiredTankCompleted = true
+            $0.$tank.withLock { $0?.highestStageIndexReached = 4 }
         }
         await store.receive(
             \.delegate.creatureAdvanced,
@@ -671,6 +691,7 @@ struct ProgressionFeatureTests {
             $0.lastStageIndex = 4
             $0.lastWaterSegment = 4
             $0.hasFiredTankCompleted = true
+            $0.$tank.withLock { $0?.highestStageIndexReached = 4 }
         }
         await store.receive(
             \.delegate.creatureAdvanced,
@@ -685,15 +706,26 @@ struct ProgressionFeatureTests {
 
     // MARK: - .waterLogRemoved
 
-    @Test("waterLogRemoved drops the entry and re-derives segment/stage downward, no delegate")
-    func waterLogRemovedReDerivesDownward() async {
+    /// The bar follows a deletion down and the creature does not, which is the whole point of
+    /// the split: water is derived from the lifetime log, so a correction has to move the bar
+    /// the user just edited, while taking a creature's growth back over a fixed typo is the
+    /// punishment this app is defined against.
+    ///
+    /// `lastStageIndex` staying at 1 is the half that stops the double-count. Baselined off
+    /// the raw segment it dropped to 0, so re-logging fired `creatureAdvanced` for a
+    /// transition the creature had already made - one device session emitted three advances to
+    /// `sub-adult` on a tank whose ladder allows four in total.
+    @Test("waterLogRemoved drops the bar but not the creature, and re-arms no advance")
+    func waterLogRemovedDropsTheBarNotTheCreature() async {
         let recorder = RecordingAnalyticsProvider()
-        // 4 logs → water segment 1, creature at stage 1 (fry).
-        // The repo already removed one log → 3 remain, back below the first
-        // threshold (the 4th log). Crossing memory was at segment 1.
+        // 4 logs → water segment 1, creature at stage 1 (fry). The repo already removed one →
+        // 3 remain, back below the first threshold. The floor was recorded when the creature
+        // reached stage 1.
+        var tank = Self.tank1()
+        tank.raiseStageFloor(to: 1)
         let store = TestStore(
             initialState: Self.makeState(
-                tank: Self.tank1(),
+                tank: tank,
                 waterLogCount: 3,
                 lastWaterSegment: 1,
                 lastStageIndex: 1
@@ -704,14 +736,43 @@ struct ProgressionFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        // Removing one log → 3 logs → back below the first threshold
-        // (4 logs): segment 1 → 0, stage 1 → 0. Growth events are
-        // forward-only, so
-        // no `creatureAdvanced` (or regress) delegate fires; the bar/stage
-        // just re-derive via `syncFromCurrent()`.
         await store.send(.waterLogRemoved(Self.entry1.id)) {
             $0.lastWaterSegment = 0
-            $0.lastStageIndex = 0
+        }
+
+        // Asserted after the send rather than in its closure, because the point is what did
+        // NOT move: an unchanged property cannot be declared there.
+        #expect(store.state.lastStageIndex == 1)
+        #expect(store.state.computedWaterSegment == 0)
+        #expect(store.state.computedStageIndex == 1)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// The other half, and the one the floor exists for: re-logging past a threshold a
+    /// deletion uncrossed advances nothing, because the creature never left.
+    @Test("re-logging after a deletion fires no second advance for the same transition")
+    func reLoggingAfterDeletionDoesNotReAdvance() async {
+        let recorder = RecordingAnalyticsProvider()
+        var tank = Self.tank1()
+        tank.raiseStageFloor(to: 1)
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: tank,
+                waterLogCount: 4,
+                lastWaterSegment: 0,
+                lastStageIndex: 1
+            )
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.waterLogged(Self.entry1)) {
+            $0.lastWaterSegment = 1
         }
 
         await store.finish()
@@ -766,10 +827,14 @@ struct ProgressionFeatureTests {
     func waterLogRemovedUnknownIdNoChange() async {
         let recorder = RecordingAnalyticsProvider()
         // 5 logs → segment 1, stage 1. Seed crossing memory consistently so
-        // `syncFromCurrent()` recomputes identical values (no diff).
+        // `syncFromCurrent()` recomputes identical values (no diff) - and the floor with it,
+        // since a creature at stage 1 has necessarily recorded reaching it. Left unseeded,
+        // the deletion's own floor write would be the only thing this test caught.
+        var tank = Self.tank1()
+        tank.raiseStageFloor(to: 1)
         let store = TestStore(
             initialState: Self.makeState(
-                tank: Self.tank1(),
+                tank: tank,
                 waterLogCount: 5,
                 lastWaterSegment: 1,
                 lastStageIndex: 1

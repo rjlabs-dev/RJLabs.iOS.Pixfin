@@ -241,10 +241,13 @@ public struct TankFeature {
         /// `ProgressionBudgets` itself.
         public var creatureStage: (stage: GrowthStage, index: Int)? {
             guard let species = currentTank?.companionSpecies else { return nil }
-            let segment = progression.computedWaterSegment
+            // The floored stage, not the raw segment: this is what every event carrying a
+            // creature reports, and it has to be the stage on screen rather than the one the
+            // bar would imply after a deletion.
+            let index = progression.computedStageIndex
             return (
-                ProgressionBudgets.growthStage(forWaterSegment: segment, species: species),
-                ProgressionBudgets.growthStageIndex(forWaterSegment: segment, species: species)
+                ProgressionBudgets.growthStage(forWaterSegment: index, species: species),
+                index
             )
         }
 
@@ -745,16 +748,12 @@ extension TankFeature {
             // A raw count here would post a number the user cannot find on
             // their own screen.
             let waterLogCount = state.progression.computedCreditedWaterLogCount
-            let waterSegment = state.progression.computedWaterSegment
             // Credited on both metrics, for the same reason: the card reports
             // the two bars, and neither bar can read past full.
             let stepDelta = state.progression.creditedStepDelta
             let todayWaterLogs = state.todayWaterLogCount(now: now)
             let dayNumber = TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)
-            let stageIndex = ProgressionBudgets.growthStageIndex(
-                forWaterSegment: waterSegment,
-                species: tank.companionSpecies
-            )
+            let stageIndex = state.progression.computedStageIndex
             // The water the card is drawn on: this tank's journey at the steps
             // fraction its own bar is showing, so the card and the screen carry
             // the same keyframe — the same palette, the same particles, the same
@@ -1139,6 +1138,7 @@ extension TankFeature {
         var properties = state.creatureContext
         properties[.soundEnabled] = .bool(state.soundEnabled)
         if state.phase == .active {
+            properties[.waterSegment] = .int(state.progression.computedWaterSegment)
             properties[.stepsSegment] = .int(state.progression.computedStepsSegment)
         }
         if let capReached = state.dailyWaterCapReached(now: now) {
@@ -1183,16 +1183,24 @@ extension TankFeature {
             // and a `false` from a tankless or pre-cap open would land in the
             // denominator of a rate it was never part of.
             //
-            // The steps segment rides along because nothing else on any event
-            // reports steps progress at all, and its absence made one whole
+            // Both bar segments ride along because nothing else on any event
+            // reports either bar's position, and their absence made one whole
             // failure mode invisible: completion is AND-gated, so a tank whose
             // owner has step access but isn't walking is unfinishable and looks
             // identical to a healthy one. `progression_steps_bar_filled` reports
             // only success and `tank_archived_to_gallery` only completion, so
-            // being stuck emitted nothing. Paired with `creature_stage_index` -
-            // which IS the water segment, the two being 1:1 - this locates the
-            // tank on both bars, so "water full, steps partial" becomes a query
-            // rather than an inference.
+            // being stuck emitted nothing. Together they locate the tank on both
+            // bars, so "water full, steps partial" is a query rather than an
+            // inference.
+            //
+            // `water_segment` is carried explicitly rather than read off
+            // `creature_stage_index`, which is what an earlier version of this
+            // did. The two were 1:1 until the creature's stage became monotonic;
+            // now a deletion moves the bar and leaves the creature, so the stage
+            // index answers where the CREATURE is and nothing else answered
+            // where the bar is. A device log on 2026-09-05 has the gap: eight
+            // deletions took the water bar to zero and `tank_viewed` still read
+            // stage index 1, which anyone would take as four credited logs.
             //
             // A segment index rather than a delta or a fraction, deliberately: a
             // count of the user's steps is HealthKit-derived data and must not
@@ -2043,7 +2051,9 @@ struct ActiveTankScreenContent<Scene: View>: View {
         MoodLabelView(
             dayNumber: TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now),
             species: tank.companionSpecies,
-            waterSegment: store.progression.computedWaterSegment
+            // The drawn stage, so the caption and the creature beneath it never disagree -
+            // this line shares a row with the bar that CAN recede past it.
+            stageIndex: store.progression.computedStageIndex
         )
         // The mood label doubles as the active screen's XCUITest root anchor:
         // it's a single Text leaf, so the id lands on it alone and can't leak

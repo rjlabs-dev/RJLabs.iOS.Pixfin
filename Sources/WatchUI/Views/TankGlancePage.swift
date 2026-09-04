@@ -33,7 +33,9 @@ struct TankGlancePage: View {
             tankOrdinal: tank.tankOrdinal,
             segmentsPerBar: tank.waterSegmentsPerBar
         )
-        let stage = species.growthStage(forWaterSegment: waterSegment)
+        let stage = species.growthStage(
+            forWaterSegment: tank.displayedStageIndex(forWaterSegment: waterSegment)
+        )
         // Rings fill continuously rather than in whole-segment jumps, so a
         // single log or a short walk still moves them. The segment value above
         // remains the milestone (it picks the growth stage).

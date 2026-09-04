@@ -209,8 +209,11 @@ public struct CreatureSimulationFeature {
             self.waterFraction = max(0, min(1, Double(waterSegment) / Double(waterTotal)))
             self.stepsFraction = max(0, min(1, Double(stepsSegment) / Double(stepsTotal)))
 
-            let stageCount = currentTank?.companionSpecies.stageCount ?? 1
-            self.stageIndex = max(0, min(max(0, stageCount - 1), waterSegment))
+            // Floored by the stage the tank has reached, which is why the scene reads
+            // `stageIndex` for the sprite rather than `waterSegment`: the two are the same
+            // going up and differ after a deletion, where the bar recedes and the creature
+            // must not.
+            self.stageIndex = currentTank?.displayedStageIndex(forWaterSegment: waterSegment) ?? 0
 
             self.activeKeyframe = journey?.keyframe(atProgress: stepsFraction)
 

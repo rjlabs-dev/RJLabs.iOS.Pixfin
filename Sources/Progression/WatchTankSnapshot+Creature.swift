@@ -20,6 +20,10 @@ extension WatchTankSnapshot {
             tankOrdinal: tank.tankOrdinal,
             segmentsPerBar: tank.waterSegmentsPerBar
         )
-        return (species, species.growthStage(forWaterSegment: segment))
+        // Floored by the stage the tank has reached, exactly as the phone draws it. The floor
+        // rides along inside the embedded `Tank`, so the wrist and the widget need no extra
+        // field on the snapshot to agree with the screen the sprite was chosen for.
+        let index = tank.displayedStageIndex(forWaterSegment: segment)
+        return (species, species.growthStage(forWaterSegment: index))
     }
 }

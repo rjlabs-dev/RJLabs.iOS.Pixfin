@@ -328,18 +328,24 @@ public enum AnalyticsParameterId: String, Sendable {
     case tankOrdinal           = "tank_ordinal"
     case creatureStage         = "creature_stage"
     case creatureStageIndex    = "creature_stage_index"
+    /// Standing state on `tank_viewed`: how many water-bar segments are lit,
+    /// `0...(species.stageCount - 1)`.
+    ///
+    /// Deliberately NOT the same number as `creature_stage_index`, though it was read as one
+    /// until the creature's stage became monotonic. The stage is floored by the furthest the
+    /// creature has reached, so deleting a water log moves this and leaves that where it was,
+    /// and only this one says where the water bar is. Absent unless a tank is active, for the
+    /// same reason `steps_segment` is.
     case waterSegment          = "water_segment"
     /// Standing state on `tank_viewed`: how many steps-bar segments are lit,
     /// `0...journey.segmentsPerBar` (5 for every v1 journey). A bucketed index,
     /// never a step count or a fraction - it describes which of the bar's
     /// segments the UI is drawing, which is app state, where a count would be a
-    /// HealthKit-derived measurement of the user. Same category as
-    /// `creature_stage_index`, which is the water bar's equivalent (segments and
-    /// growth stages are 1:1), so the two together locate a tank on both axes
-    /// and make the held-back state - water full, steps partial, tank
-    /// unfinishable - countable. Absent unless a tank is active: a completed
-    /// tank's steps bar is full by the AND-gate, so including it would make a
-    /// terminal 5 indistinguishable from a stuck one.
+    /// HealthKit-derived measurement of the user. Paired with `water_segment` it
+    /// locates a tank on both axes and makes the held-back state - water full,
+    /// steps partial, tank unfinishable - countable. Absent unless a tank is
+    /// active: a completed tank's steps bar is full by the AND-gate, so including
+    /// it would make a terminal 5 indistinguishable from a stuck one.
     case stepsSegment          = "steps_segment"
     case waterLogCount         = "water_log_count"
     case dayNumber             = "day_number"

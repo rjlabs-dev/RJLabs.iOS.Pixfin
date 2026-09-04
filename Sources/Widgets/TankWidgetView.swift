@@ -457,7 +457,9 @@ struct TankWidgetView: View {
             stepDelta: entry.snapshot.currentLifetimeSteps - tank.tankStartStepsSnapshot,
             tankOrdinal: tank.tankOrdinal
         )
-        let stage = tank.companionSpecies.growthStage(forWaterSegment: waterSegment)
+        let stage = tank.companionSpecies.growthStage(
+            forWaterSegment: tank.displayedStageIndex(forWaterSegment: waterSegment)
+        )
         let waterBudget = ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal)
         let stepsBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)
         return Metrics(

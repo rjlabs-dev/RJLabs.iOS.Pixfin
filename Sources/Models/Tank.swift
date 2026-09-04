@@ -88,6 +88,24 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
     public var companionName: String
     public var decorPlacements: [DecorPlacement]
     public var completedAt: Date?
+    /// The furthest growth stage this tank's creature has ever reached, as a floor under the
+    /// stage it is drawn at. Never decreases for the life of the tank.
+    ///
+    /// The water bar is DERIVED from the lifetime hydration log, so deleting a log lowers it -
+    /// and without this the creature went backwards with it, from sub-adult to juvenile on a
+    /// 2026-09-05 device log. Deletion is the correction affordance for a mis-tap, and taking
+    /// a creature's growth back because someone fixed a typo is the self-inflicted progress
+    /// wipe this app rules out everywhere else: no reset controls, no mid-tank abandonment, a
+    /// collected species that never un-collects itself.
+    ///
+    /// It floors the STAGE and not the credited count, and that split is the decision rather
+    /// than an implementation detail. Flooring the count would leave an ordinary one-log
+    /// correction moving nothing on screen, which reads as a delete button that does not work
+    /// - by far the commoner event. So the bar and the printed count still answer to the edit
+    /// and only the creature holds. The cost is that the bar can sit a segment behind the
+    /// stage caption in that window, which contradicts the usual reading that a segment
+    /// crossing IS a stage transition; that reading holds going up and no longer going down.
+    public var highestStageIndexReached: Int
 
     public init(
         id: UUID = UUID(),
@@ -101,7 +119,8 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         dailyWaterLogCap: Int? = nil,
         companionName: String = "",
         decorPlacements: [DecorPlacement] = [],
-        completedAt: Date? = nil
+        completedAt: Date? = nil,
+        highestStageIndexReached: Int = 0
     ) {
         self.id = id
         self.startedAt = startedAt
@@ -118,6 +137,29 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.companionName = companionName
         self.decorPlacements = decorPlacements
         self.completedAt = completedAt
+        self.highestStageIndexReached = max(0, highestStageIndexReached)
+    }
+
+    /// The stage index the creature is DRAWN at for a given water segment: the derived stage,
+    /// floored by `highestStageIndexReached` and clamped to the species's own ladder.
+    ///
+    /// Every surface that turns a water segment into a creature goes through here - the tank
+    /// scene, the day-counter caption, the widget, the wrist, and the stage carried on
+    /// analytics - so none of them can disagree about which stage is showing. Passing a raw
+    /// segment to `Species.growthStage(forWaterSegment:)` instead is what regressed.
+    public func displayedStageIndex(forWaterSegment segment: Int) -> Int {
+        let lastIndex = max(0, companionSpecies.growthStages.count - 1)
+        let derived = max(0, min(lastIndex, segment))
+        return max(derived, min(lastIndex, highestStageIndexReached))
+    }
+
+    /// The stage this tank has reached, raised to `index` when that is further along. Returns
+    /// whether it moved, so callers can persist only on a real change.
+    @discardableResult
+    public mutating func raiseStageFloor(to index: Int) -> Bool {
+        guard index > highestStageIndexReached else { return false }
+        highestStageIndexReached = index
+        return true
     }
 
     /// Whether the tank has reached its terminal segment on both bars and
@@ -151,6 +193,7 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         case companionName
         case decorPlacements
         case completedAt
+        case highestStageIndexReached
     }
 
     public init(from decoder: Decoder) throws {
@@ -170,6 +213,11 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.companionName = try c.decode(String.self, forKey: .companionName)
         self.decorPlacements = try c.decode([DecorPlacement].self, forKey: .decorPlacements)
         self.completedAt = try c.decodeIfPresent(Date.self, forKey: .completedAt)
+        // Absent means no floor recorded, which is the correct reading for a tank started
+        // before this shipped: it adopts its current stage as the floor the first time
+        // progression evaluates, so an in-flight creature is protected from the next launch on
+        // rather than needing a migration.
+        self.highestStageIndexReached = max(0, try c.decodeIfPresent(Int.self, forKey: .highestStageIndexReached) ?? 0)
     }
 }
 

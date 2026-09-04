@@ -335,7 +335,7 @@ extension WatchAppFeature.State {
             tankOrdinal: tank.tankOrdinal,
             segmentsPerBar: tank.waterSegmentsPerBar
         )
-        return ProgressionBudgets.growthStageIndex(forWaterSegment: waterSegment, species: tank.companionSpecies)
+        return tank.displayedStageIndex(forWaterSegment: waterSegment)
     }
 }
 

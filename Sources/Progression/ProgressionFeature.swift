@@ -167,10 +167,13 @@ public struct ProgressionFeature {
                 let species = tank.companionSpecies
 
                 let newSegment = state.computedWaterSegment
-                let newStageIdx = ProgressionBudgets.growthStageIndex(
-                    forWaterSegment: newSegment,
-                    species: species
-                )
+                // The floored stage, so a log that only re-crosses a threshold a deletion
+                // uncrossed advances nothing: the creature never left. Without it a
+                // delete-and-relog re-fired `creature_advanced`, and one device session
+                // emitted three advances to `sub-adult` on a tank whose whole ladder allows
+                // four.
+                let newStageIdx = state.computedStageIndex
+                state.raiseStageFloor(to: newStageIdx)
 
                 var effects: [Effect<Action>] = []
 
@@ -204,16 +207,27 @@ public struct ProgressionFeature {
                 return effects.isEmpty ? .none : .concatenate(effects)
 
             case .waterLogRemoved:
-                // Symmetric inverse of `.waterLogged`. The repository already
-                // removed the entry from `hydrationLog`, so the derived count is
-                // lower; `syncFromCurrent()` re-baselines crossing memory off it
-                // so a later re-log fires `creatureAdvanced` from the correct
-                // (lower) stage index. Growth events are forward-only by design
-                // — no regress delegate. Guarded on `!hasFiredTankCompleted`
-                // (mirrors `.waterLogged`) so a completed/terminal tank is never
-                // re-baselined by a late delete.
+                // The repository already removed the entry from `hydrationLog`, so the derived
+                // count is lower and the BAR follows it down. The creature does not:
+                // `syncFromCurrent()` re-baselines crossing memory off the floored stage, so
+                // the stage index it lands on is the one the creature is still drawn at.
+                //
+                // That is what makes this no longer a symmetric inverse of `.waterLogged`, and
+                // deliberately so. Re-baselining off the raw segment re-armed an advance the
+                // creature had already made, so a delete-and-relog fired `creatureAdvanced` a
+                // second time for one transition. Growth events stay forward-only and there is
+                // still no regress delegate - there is now nothing to regress.
+                //
+                // Guarded on `!hasFiredTankCompleted` (mirrors `.waterLogged`) so a
+                // completed/terminal tank is never re-baselined by a late delete.
                 guard state.tank != nil else { return .none }
                 guard !state.hasFiredTankCompleted else { return .none }
+                // The stage the creature held before this deletion, recorded as its floor.
+                // Crossing memory still carries it at this point, which is what covers a tank
+                // that was already in flight when the floor shipped: such a tank has no
+                // recorded floor and will never get one from an advance it already made, so
+                // the deletion itself is the last moment the old stage is still knowable.
+                state.raiseStageFloor(to: state.lastStageIndex)
                 state.syncFromCurrent()
                 return .none
 
@@ -429,6 +443,42 @@ extension ProgressionFeature.State {
         )
     }
 
+    /// The stage index the creature is DRAWN at: `computedWaterSegment` floored by the
+    /// furthest stage this tank has reached.
+    ///
+    /// Deliberately diverges from the segment on the way DOWN and only there. Water is derived
+    /// from the lifetime hydration log, so a deletion lowers the bar - and the bar should move,
+    /// since the user just edited that log and a correction that changes nothing on screen
+    /// reads as a broken button. The creature is the other way round: it is the thing the user
+    /// is attached to, and taking its growth back over a fixed typo is the punishment this app
+    /// is defined against.
+    ///
+    /// Everything stage-shaped reads this and everything bar-shaped reads
+    /// `computedWaterSegment`, which is what keeps the two from being confused for one another.
+    public var computedStageIndex: Int {
+        guard let tank else { return 0 }
+        return tank.displayedStageIndex(forWaterSegment: computedWaterSegment)
+    }
+
+    /// Records `index` as the furthest stage this tank has reached, so it floors the drawn
+    /// stage from here on.
+    ///
+    /// Written on a water log, where the creature reaches a stage, and again on a deletion,
+    /// where crossing memory still carries the stage it is about to lose. That second call is
+    /// what covers a tank already in flight when the floor shipped: it has no recorded floor
+    /// and will never get one from an advance it already made, so the deletion is the last
+    /// moment the old stage is still knowable.
+    ///
+    /// Deliberately NOT written from `syncFromCurrent`, which also runs on `.start`. Arming
+    /// crossing memory at launch should not write persisted state, and having it do so would
+    /// make every launch a tank mutation for no gain.
+    fileprivate mutating func raiseStageFloor(to index: Int) {
+        guard let tank, index > tank.highestStageIndexReached else { return }
+        $tank.withLock { tank in
+            _ = tank?.raiseStageFloor(to: index)
+        }
+    }
+
     /// Today's credited water logs for the active tank, the cap they are
     /// measured against, and whether the day's allowance is spent.
     ///
@@ -468,11 +518,12 @@ extension ProgressionFeature.State {
         let waterSeg = computedWaterSegment
         let stepsSeg = computedStepsSegment
         self.lastWaterSegment = waterSeg
-        if let tank {
-            self.lastStageIndex = ProgressionBudgets.growthStageIndex(
-                forWaterSegment: waterSeg,
-                species: tank.companionSpecies
-            )
+        if tank != nil {
+            // Floored. Baselining off the raw segment is what let a delete re-arm an advance
+            // the creature had already made, since `.waterLogRemoved` re-baselines through
+            // here. Reads the floor and deliberately does not write one: this also runs from
+            // `.start`, which should arm crossing memory and not touch persisted state.
+            self.lastStageIndex = computedStageIndex
         } else {
             self.lastStageIndex = 0
         }

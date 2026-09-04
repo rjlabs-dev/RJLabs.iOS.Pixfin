@@ -422,7 +422,7 @@ final class TankScene: SKScene {
         // crossing advances the stage and swaps to the new sprite. When the
         // reducer has a matching active stage transition the swap is animated
         // (3-beat glow + cross-fade); otherwise it is instant.
-        let stage = species.growthStage(forWaterSegment: state.waterSegment)
+        let stage = species.growthStage(forWaterSegment: state.stageIndex)
         let spriteChanged = (lastSpeciesId != species.id || lastStageId != stage.id)
         let isInitialOrSpeciesChange = (lastStageId == nil || lastSpeciesId != species.id)
         let key = Self.stageTransitionRunKey(for: stage.id)
@@ -921,7 +921,7 @@ final class TankScene: SKScene {
         guard let species = state.currentTank?.companionSpecies else { return .rear }
         return Self.fartVent(
             species: species,
-            stage: species.growthStage(forWaterSegment: state.waterSegment)
+            stage: species.growthStage(forWaterSegment: state.stageIndex)
         )
     }
 
