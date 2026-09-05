@@ -661,6 +661,66 @@
         }
       }
     },
+    "Tank.CreatureName.Hint": {
+      "comment": "VoiceOver hint on the creature's name in the tank's top row, which is a button opening the creature detail sheet. The label is the name itself, so VoiceOver already reads \"Goldie, button\" - this says what the button does. Apple's hint register: third person, starts with a verb, ends with a period. Uses the app's established word for the creature in each locale (de Tier, es criatura, fr créature, it creatura, pt criatura, ja 生き物, zh-Hans 伙伴, zh-Hant 夥伴).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt Details zu deinem Tier an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows details about your creature."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra los detalles de tu criatura."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche les détails de votre créature."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra i dettagli della tua creatura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生き物の詳細を表示します。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra os detalhes da sua criatura."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示伙伴的详细信息。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示夥伴的詳細資訊。"
+          }
+        }
+      }
+    },
     "Tank.EmptyState.CTA": {
       "comment": "Primary CTA on the empty state - opens the new-tank flow",
       "extractionState": "manual",

@@ -181,6 +181,13 @@ struct DailyWaterCapNoticeView: View {
                 // Two lines in most locales, so it needs its natural multi-line
                 // height rather than one truncated one.
                 .fixedSize(horizontal: false, vertical: true)
+                // But not unbounded: `creatureName` is user input interpolated
+                // mid-sentence, and this notice sits inside the bars card above
+                // the tab bar, so a long name grows the card upward into the
+                // water. Three lines covers every locale's own wrapping (the
+                // longest is two) plus a name at the 32-Character limit; past
+                // that it truncates rather than eating the scene.
+                .lineLimit(3)
             Spacer(minLength: 4)
         }
         // Same adaptive treatment as the bar labels above it: white over the

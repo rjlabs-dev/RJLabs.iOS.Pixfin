@@ -83,6 +83,27 @@ final class TankUITests: PixfinUITestCase {
                       "Close did not dismiss the creature detail")
     }
 
+    /// Tapping the creature's NAME on the top row opens the same detail sheet the long-press
+    /// does. This is the door that matters: over 90 days of production the long-press was
+    /// never once used by a real user, while the creature itself was tapped constantly.
+    ///
+    /// Note what this test does NOT need - `longPressAnywhere`. The gesture test above only
+    /// passes because a DEBUG flag relaxes the scene's hit-test onto the drifting creature
+    /// node. A labelled control needs no such help, which is most of the argument for it.
+    func testTapCreatureNameOpensDetailAndCloses() {
+        launchActiveTank()
+
+        tapAny(AccessibilityID.Tank.creatureName)
+
+        let detail = element(AccessibilityID.CreatureDetail.root)
+        XCTAssertTrue(detail.waitForExistence(timeout: 5),
+                      "Tapping the creature name did not present the creature detail")
+
+        app.buttons[AccessibilityID.CreatureDetail.close].tap()
+        XCTAssertTrue(detail.waitForNonExistence(timeout: 5),
+                      "Close did not dismiss the creature detail")
+    }
+
     /// Renaming the creature in the detail sheet persists. The seeded creature is "Goldie";
     /// renaming it and tapping the X (which commits the edit to `currentTank.companionName` —
     /// swipe-down would discard it) then reopening shows the new name in the field.

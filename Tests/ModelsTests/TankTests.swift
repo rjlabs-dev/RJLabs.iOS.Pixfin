@@ -207,4 +207,55 @@ struct TankTests {
 
         #expect(tank.dailyWaterLogCap == expected)
     }
+
+    // MARK: - sanitizedCompanionName
+
+    @Test(
+        "sanitizedCompanionName strips newlines, then clamps to the cap",
+        arguments: [
+            // Untouched.
+            ("Goldie", "Goldie"),
+            // A return in a wrapping field. Removed, not spaced: the user typed
+            // "Goldie" and pressed Return, so Return reads as a no-op.
+            ("Gol\ndie", "Goldie"),
+            ("Gol\r\ndie", "Goldie"),
+            // Several, including leading and trailing - trimming is the caller's
+            // job at commit time, not this function's.
+            ("\na\n\nb\n", "ab"),
+            // Length, in Characters.
+            (String(repeating: "a", count: 40), String(repeating: "a", count: 32)),
+            // Newlines first, THEN the clamp - otherwise a name padded with
+            // returns loses real characters to invisible ones.
+            (String(repeating: "\n", count: 20) + String(repeating: "b", count: 32),
+             String(repeating: "b", count: 32)),
+        ] as [(String, String)]
+    )
+    func sanitizesNames(input: String, expected: String) {
+        #expect(Tank.sanitizedCompanionName(input) == expected)
+    }
+
+    /// The cap counts what the user sees, not what the encoder emits. A family
+    /// emoji is 11 UTF-16 units and 25 UTF-8 bytes but one Character, so 32 of
+    /// them must survive intact - a limit written against `utf8.count` cuts this
+    /// to pieces and this is where it fails.
+    @Test("the cap counts Characters, so 32 emoji survive")
+    func capCountsGraphemeClusters() {
+        let emoji = String(
+            repeating: "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}",
+            count: Tank.companionNameMaxLength
+        )
+        #expect(emoji.count == Tank.companionNameMaxLength)
+        #expect(Tank.sanitizedCompanionName(emoji) == emoji)
+    }
+
+    /// Idempotent, which is what lets the reducers use it as their own
+    /// "is this already valid?" test. If sanitizing a sanitized name changed it,
+    /// the binding case would dispatch forever.
+    @Test("sanitizing is idempotent")
+    func sanitizingIsIdempotent() {
+        for raw in ["Goldie", "a\nb", String(repeating: "x", count: 40), ""] {
+            let once = Tank.sanitizedCompanionName(raw)
+            #expect(Tank.sanitizedCompanionName(once) == once)
+        }
+    }
 }

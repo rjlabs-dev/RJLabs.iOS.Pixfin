@@ -74,6 +74,100 @@ struct CreatureDetailFeatureTests {
         #expect(shared.wrappedValue?.companionName == "Goldie")
     }
 
+    @Test("a rename longer than the limit is clamped as it is typed (or pasted)")
+    func draftBindingClampsOverlongName() async {
+        let tank = Self.makeTank()
+        let shared = Self.isolatedSharedTank(tank)
+        let store = TestStore(
+            initialState: CreatureDetailFeature.State(tank: tank, sharedTank: shared)
+        ) {
+            CreatureDetailFeature()
+        }
+        let tooLong = String(repeating: "b", count: Tank.companionNameMaxLength + 20)
+
+        // Two transactions, and the test is written to prove it. The over-long
+        // value lands in state first; the shortening arrives as a separate
+        // action a turn later. Collapsing these into one inline clamp is what
+        // shipped broken - it mutates the value underneath the `TextField`'s own
+        // setter, leaving the field holding text the state had already dropped.
+        // If someone "simplifies" this back, `receive` here stops matching.
+        await store.send(.binding(.set(\.draftName, tooLong))) {
+            $0.draftName = tooLong
+        }
+        await store.receive(\.enforceNameLimit) {
+            $0.draftName = String(repeating: "b", count: Tank.companionNameMaxLength)
+        }
+        #expect(store.state.draftName.count == Tank.companionNameMaxLength)
+    }
+
+    @Test("a newline is stripped, because the wrapping field's return key inserts one")
+    func draftBindingStripsNewlines() async {
+        let tank = Self.makeTank()
+        let shared = Self.isolatedSharedTank(tank)
+        let store = TestStore(
+            initialState: CreatureDetailFeature.State(tank: tank, sharedTank: shared)
+        ) {
+            CreatureDetailFeature()
+        }
+
+        await store.send(.binding(.set(\.draftName, "Bub\nbles"))) {
+            $0.draftName = "Bub\nbles"
+        }
+        await store.receive(\.enforceNameLimit) {
+            $0.draftName = "Bubbles"
+        }
+    }
+
+    @Test("closeTapped clamps too, so a paste committed before the shortening lands is bounded")
+    func closeCommitsClampedRename() async {
+        let tank = Self.makeTank()
+        let shared = Self.isolatedSharedTank(tank)
+        let clamped = String(repeating: "b", count: Tank.companionNameMaxLength)
+
+        // Seeded over-long rather than typed, which is the point: the binding
+        // path's shortening lands a turn later, so a paste followed straight
+        // away by the X commits with the draft still over the cap. Seeding it
+        // reproduces that window exactly, and without an in-flight effect racing
+        // the delegate for receive order.
+        var initial = CreatureDetailFeature.State(tank: tank, sharedTank: shared)
+        initial.draftName = clamped + "overflow"
+        let store = TestStore(initialState: initial) {
+            CreatureDetailFeature()
+        }
+
+        await store.send(.closeTapped) {
+            $0.$sharedTank.withLock { $0?.companionName = clamped }
+        }
+        await store.receive(\.delegate.dismissed)
+
+        #expect(shared.wrappedValue?.companionName == clamped)
+    }
+
+    @Test("the limit counts Characters, so an emoji costs one - not its UTF-8 bytes")
+    func draftLimitCountsGraphemeClusters() async {
+        let tank = Self.makeTank()
+        let shared = Self.isolatedSharedTank(tank)
+        let store = TestStore(
+            initialState: CreatureDetailFeature.State(tank: tank, sharedTank: shared)
+        ) {
+            CreatureDetailFeature()
+        }
+        // A family emoji is 11 UTF-16 units and 25 UTF-8 bytes, but one Character
+        // on screen. 32 of them are 32 Characters and must survive intact - a
+        // limit written against `utf8.count` or `utf16.count` fails right here.
+        let emoji = String(
+            repeating: "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}",
+            count: Tank.companionNameMaxLength
+        )
+        #expect(emoji.count == Tank.companionNameMaxLength)
+
+        // Exactly at the cap in Characters, so nothing is dispatched - a limit
+        // written against `utf8.count` would dispatch here and cut it to pieces.
+        await store.send(.binding(.set(\.draftName, emoji))) {
+            $0.draftName = emoji
+        }
+    }
+
     @Test("closeTapped with renamed draft → commits trimmed name to sharedTank, then dismisses")
     func closeCommitsRename() async {
         let tank = Self.makeTank()

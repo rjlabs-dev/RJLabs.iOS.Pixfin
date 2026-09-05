@@ -13,6 +13,15 @@ import Models
 /// Apply them in views via `.accessibilityIdentifier(_:)` on the target control.
 public enum AccessibilityID {
 
+    /// Shared controls that belong to no one feature, because they are rendered by a
+    /// `SharedUI` component several features mount.
+    public enum Common {
+        /// The "12/32" counter under a length-bounded text field (`CharacterCountLabel`).
+        /// Both creature-name fields show one, so a suite asserting on it must scope to the
+        /// screen it is on rather than assuming a single match app-wide.
+        public static let characterCount = "common.character-count"
+    }
+
     /// The root `TabView` tab items (`AppFeature`). Tagged on each `.tabItem` label so a suite
     /// can switch tabs type-safely instead of matching the localized tab title. Queried with a
     /// type-agnostic descendants lookup (`tapAny`) since SwiftUI surfaces a `.tabItem`'s id on
@@ -155,6 +164,12 @@ public enum AccessibilityID {
         /// The SpriteKit creature scene (an `.isImage` a11y element). A test presses it to
         /// long-press the creature (hit-test relaxed under the `creatureLongPressAnywhere` flag).
         public static let creatureScene = "tank.creature-scene"
+        /// The creature's name on the active tank's top row - a Button opening the same detail
+        /// sheet the long-press does. Distinct from `creatureScene` so a test (and the
+        /// analytics) can tell the two entry points apart, and because this one is the only
+        /// route VoiceOver has: the scene above is an `.isImage` element with no action, so
+        /// before this button existed the detail sheet was unreachable with VoiceOver on.
+        public static let creatureName = "tank.creature-name"
 
         /// The completed-tank celebration scene (root anchor), its "Start a new tank" CTA, and the
         /// Share button (presents the system share sheet) — all shown once both bars fill and the

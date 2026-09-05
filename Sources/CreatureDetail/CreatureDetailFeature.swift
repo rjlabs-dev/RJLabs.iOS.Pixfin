@@ -20,8 +20,8 @@ import SwiftUI
 /// already needs `Sharing` + `AppDependencies` for the lifetime-steps stat,
 /// so taking the shared `currentTank` writer here cuts ~30 lines of plumbing
 /// off two other features. Trade-off: rename is *not* committed if the user
-/// dismisses with a swipe-down — only `closeTapped` (the X button or
-/// `onSubmit` on the field) writes through. That matches "tap X to keep,
+/// dismisses with a swipe-down — only `closeTapped` (the X button) writes
+/// through; there is no `onSubmit` on the field and never was. That matches "tap X to keep,
 /// swipe away to discard" intuition and avoids per-keystroke writes to the
 /// file-backed tank slice.
 @Reducer
@@ -124,6 +124,12 @@ public struct CreatureDetailFeature {
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case closeTapped
+
+        /// Internal - shortens `draftName` to the cap. Dispatched by the binding
+        /// case as an *effect* rather than clamping inline, and that indirection
+        /// is the whole fix: see the note there.
+        case enforceNameLimit
+
         case delegate(Delegate)
     }
 
@@ -138,6 +144,34 @@ public struct CreatureDetailFeature {
         Reduce { state, action in
             switch action {
 
+            // Over-long input is let INTO state and shortened one turn later,
+            // rather than clamped inline here - the long way round, and the only
+            // thing that works.
+            //
+            // Clamping inline runs re-entrantly inside the `TextField`'s own
+            // setter: `BindingReducer()` is applying the write the field just
+            // made, so shortening the value there mutates it underneath a field
+            // that has not finished committing its text and will overwrite it
+            // when the call returns. The state ends up correct and the field does
+            // not. The net change is also 32 -> 33 -> 32 inside one transaction,
+            // so observation sees nothing move and no re-render corrects it.
+            //
+            // Hopping through `.run` puts the shortening in a later transaction,
+            // after the setter's stack has unwound, so the field is between edits
+            // and takes the value.
+            case .binding(\.draftName):
+                guard state.draftName != Tank.sanitizedCompanionName(state.draftName) else {
+                    return .none
+                }
+                return .run { send in await send(.enforceNameLimit) }
+
+            // Length is counted in Characters (grapheme clusters), so an emoji
+            // costs the user one - the same one they see on screen. Newlines go
+            // too: the field wraps, so its return key inserts one.
+            case .enforceNameLimit:
+                state.draftName = Tank.sanitizedCompanionName(state.draftName)
+                return .none
+
             case .binding:
                 return .none
 
@@ -148,7 +182,12 @@ public struct CreatureDetailFeature {
                 // and an unchanged draft is a no-op write we'd rather not
                 // do (each write to a file-backed shared key hits disk in
                 // Release builds).
-                let trimmed = state.draftName.trimmingCharacters(in: .whitespacesAndNewlines)
+                // Clamped again here rather than trusted from the binding path:
+                // the shortening above lands a turn later, so a paste followed
+                // straight away by the X can commit before it runs. Prefix first,
+                // then trim, so what is written is what the field was showing.
+                let trimmed = Tank.sanitizedCompanionName(state.draftName)
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
                 if !trimmed.isEmpty, trimmed != state.tank.companionName {
                     // `id`-equality guards against a race where the user
                     // started a new tank from a different surface while
@@ -199,6 +238,10 @@ public struct CreatureDetailView: View {
                 .containerRelativeFrame(.horizontal)
             }
             .background(.background)
+            // Takes over from the return key, which the wrapping name field no
+            // longer submits with - and is the better affordance anyway on a
+            // sheet this tall.
+            .scrollDismissesKeyboard(.interactively)
             .accessibilityIdentifier(AccessibilityID.CreatureDetail.root)
             .navigationTitle(Text("CreatureDetail.Title", bundle: .module))
             .navigationBarTitleDisplayMode(.inline)
@@ -222,6 +265,10 @@ public struct CreatureDetailView: View {
 /// pattern Gallery's `GalleryEntryContent` uses.
 struct CreatureDetailContent: View {
 
+    /// Only so the name field's "Done" key can resign it. The sheet does not
+    /// auto-focus - the user taps into the field themselves.
+    @FocusState private var isNameFocused: Bool
+
     let tank: Tank
     let stageIndex: Int
     @Binding var draftName: String
@@ -235,7 +282,10 @@ struct CreatureDetailContent: View {
     var body: some View {
         VStack(spacing: 24) {
             hero
-            nameField
+            VStack(spacing: 6) {
+                nameField
+                characterCount
+            }
             speciesCaption
             statsGrid
             SpeciesInfoSections(species: tank.companionSpecies)
@@ -330,19 +380,51 @@ struct CreatureDetailContent: View {
     private var nameField: some View {
         TextField(
             text: $draftName,
-            prompt: tank.companionSpecies.displayNameText
+            prompt: tank.companionSpecies.displayNameText,
+            // Vertical, so the field WRAPS instead of scrolling. A single-line
+            // field shows a long name as "Goldfishyyyyyy…" and hides the rest
+            // behind a cursor the user has to drag - on the one screen whose
+            // whole subject is the name they chose. At `.title` bold a
+            // 32-character name is ~490 pt against ~318 of field, so it needs
+            // two lines; three is headroom for the largest type sizes.
+            axis: .vertical
         ) {
             Text("CreatureDetail.NamePlaceholder", bundle: .module)
         }
+        .lineLimit(1...3)
         .font(.title.bold())
         .multilineTextAlignment(.center)
         .textInputAutocapitalization(.words)
         .autocorrectionDisabled(true)
+        // The key reads "Done" rather than the bare return arrow a wrapping field
+        // gets by default. It does not submit - see `dismissesOnReturn` for what
+        // actually happens when it is pressed. (The sheet's scroll view also
+        // dismisses the keyboard on a drag, which is the other way out.)
         .submitLabel(.done)
+        .focused($isNameFocused)
+        .dismissesOnReturn(text: draftName, focus: $isNameFocused)
         .padding(.vertical, 14)
         .padding(.horizontal, 16)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityIdentifier(AccessibilityID.CreatureDetail.nameField)
+    }
+
+    /// Says why the keyboard stops responding at 32 characters. The reducer
+    /// clamps the binding, so typing past the cap is already a no-op - which is
+    /// correct and, without this, indistinguishable from a stuck field.
+    ///
+    /// Reads `draftName` rather than the tank's committed name: the rename only
+    /// writes through on close, so the counter has to follow what is in the
+    /// field, not what is saved.
+    private var characterCount: some View {
+        CharacterCountLabel(
+            count: draftName.count,
+            limit: Tank.companionNameMaxLength
+        )
+        // Plain `.secondary` here, unlike the naming step's: this sheet has an
+        // ordinary `.background` behind it rather than the water scene.
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     private var statsGrid: some View {

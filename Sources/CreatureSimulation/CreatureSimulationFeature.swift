@@ -9,7 +9,7 @@ import Models
 /// to the backdrop + particles, which motion archetype the swim cycle uses,
 /// the swim-parameter targets the per-frame motion math interpolates against,
 /// the active reaction the scene plays in response to a tap, and the
-/// presentation slot for the long-press detail sheet.
+/// presentation slot for the creature detail sheet.
 ///
 /// Per-frame transforms (sine/cos position math, per-tick rotation) live in
 /// the `TankScene` SKScene subclass; this reducer owns *targets only*. Targets
@@ -22,6 +22,12 @@ import Models
 /// reference. Tap fires a reaction effect that holds the flag for the
 /// reaction's duration and then clears it; long-press presents
 /// `CreatureDetailFeature` as a sheet directly from this feature.
+///
+/// That sheet has a second door the scene knows nothing about: the Tank view
+/// sends `.creatureNameTapped` when the creature's name on the top row is
+/// tapped, which presents exactly the same sheet. Two actions rather than one
+/// so analytics can separate a visible, labelled control from a gesture with
+/// no affordance.
 @Reducer
 public struct CreatureSimulationFeature {
 
@@ -126,7 +132,8 @@ public struct CreatureSimulationFeature {
 
         // MARK: Detail sheet presentation
 
-        /// Long-press on the creature presents this. Owned here (not on Tank)
+        /// Presented by either door onto the creature - the scene's long-press
+        /// or the name button on the tank's top row. Owned here (not on Tank)
         /// so the simulation feature is self-contained — a SwiftUI `.sheet`
         /// modifier on the simulation view scopes through this presentation
         /// state directly.
@@ -255,6 +262,18 @@ public struct CreatureSimulationFeature {
         /// the user long-presses the creature. Presents `CreatureDetailFeature`.
         case creatureLongPressed
 
+        /// Sent by the Tank view when the creature's NAME on the top row is
+        /// tapped. Presents the same `CreatureDetailFeature` the long-press
+        /// does - a second, visible door to one sheet, kept as its own action
+        /// only so the two can be told apart in analytics.
+        ///
+        /// It exists because the gesture had no affordance: over 90 days the
+        /// long-press fired 8 times from 4 people and all four were developer
+        /// devices, while 9 real users tapped the creature ~70 times between
+        /// them and got a leap animation. The creature was never hard to find;
+        /// the door on it was.
+        case creatureNameTapped
+
         /// Internal — dispatched after `reaction.duration` has elapsed to
         /// clear `activeReaction` so the next tap can fire.
         case reactionFinished
@@ -303,7 +322,7 @@ public struct CreatureSimulationFeature {
         /// center. Payload is the vertical offset in points (up-positive).
         case setCreatureVerticalOffset(CGFloat)
 
-        /// Sheet plumbing for the long-press detail.
+        /// Sheet plumbing for the creature detail (long-press or name tap).
         case creatureDetail(PresentationAction<CreatureDetailFeature.Action>)
     }
 
@@ -502,11 +521,12 @@ public struct CreatureSimulationFeature {
                 state.creatureVerticalOffset = offset
                 return .none
 
-            case .creatureLongPressed:
-                // Defensive: long-press without an active tank shouldn't be
-                // possible (the scene only attaches the recognizer after
-                // `currentTank` is non-nil), but guard anyway so a stray
-                // gesture during state transitions can't crash.
+            case .creatureLongPressed, .creatureNameTapped:
+                // Defensive: neither door should be reachable without an active
+                // tank (the scene only attaches the recognizer after
+                // `currentTank` is non-nil, and the name button only renders on
+                // the active screen), but guard anyway so a stray action during
+                // a state transition can't crash.
                 guard let tank = state.currentTank else { return .none }
                 // Pass the canonical stage index down so the detail sheet's
                 // hero sprite matches the scene's. `stageIndex` is recomputed
@@ -558,6 +578,12 @@ public struct CreatureSimulationFeature {
                 return [.track(.init(id: .tankCreatureDoubleTapped, properties: creatureProperties))]
             case .creatureLongPressed:
                 return [.track(.init(id: .tankCreatureLongPressed, properties: creatureProperties))]
+            case .creatureNameTapped:
+                // A separate id, not a `source` on the long-press event: the whole
+                // question this door was added to answer is how many visits it
+                // produces that the gesture never did, and one merged count cannot
+                // report that. Same split as the two Reminders entry points.
+                return [.track(.init(id: .tankCreatureNameTapped, properties: creatureProperties))]
             default:
                 return []
             }

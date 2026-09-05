@@ -70,11 +70,57 @@ import Foundation
 ///    are dropped.
 ///  - `companionName` — the user's chosen name for the central creature.
 ///    Set at tank creation, editable via the active-tank rename window
-///    (long-press creature → name edit) but frozen at archive time.
+///    (name button or long-press → name edit) but frozen at archive time.
+///    Bounded at `companionNameMaxLength` by both entry points; see that
+///    constant for why the bound is where it is.
 ///  - `decorPlacements` — cosmetic items placed in the tank. Always empty in
 ///    v1 (decor is deferred to a future release); the field is retained so the
 ///    persisted / CloudKit schema stays stable for when decor returns.
 public struct Tank: Identifiable, Hashable, Codable, Sendable {
+
+    /// Maximum length of `companionName`, in Characters, enforced at both entry
+    /// points (the new-tank naming step and the detail sheet's rename field).
+    ///
+    /// Grapheme clusters rather than UTF-8 bytes or UTF-16 units, because this
+    /// is a user-facing budget: an emoji, a flag or an accented letter costs the
+    /// user one character on screen, so it must cost one here.
+    ///
+    /// **32 is bounded from below, not chosen freely.** The naming field is
+    /// prefilled with the species' localized display name, and the longest of
+    /// those across the nine shipped locales is 25 Characters (German
+    /// "Pfauen-Fangschreckenkrebs", with Portuguese "Tubarão-de-pontas-negras"
+    /// and Spanish "Tiburón de puntas negras" at 24). A limit at or under that
+    /// would hand the user a prefill that had already been cut. 32 clears it
+    /// with room while staying short enough that the clamped canvases - the
+    /// tank's top row, the watch complication, the widget - show a real name
+    /// rather than an ellipsis.
+    ///
+    /// Enforced in the two reducers rather than on the `TextField`s, so a paste
+    /// is bounded as well as typing, and so the rule is unit-testable. It is
+    /// deliberately NOT enforced here in `init` or `decode`: a tank persisted
+    /// before the limit shipped keeps whatever name it has, because silently
+    /// shortening a name the user chose is exactly the kind of quiet revision
+    /// the gallery's name-freezing rule exists to prevent.
+    public static let companionNameMaxLength = 32
+
+    /// `raw` reduced to something a creature name is allowed to be: newlines removed,
+    /// then clamped to `companionNameMaxLength` Characters.
+    ///
+    /// **Newlines are stripped because the name fields wrap.** Both are vertical-axis
+    /// `TextField`s so a long name is shown whole rather than scrolling out of view -
+    /// and a vertical field's return key inserts a newline instead of submitting. The
+    /// name then travels far beyond the sheet it was typed in: the tank's top row, the
+    /// widget, the watch complication and both share cards all render it on a single
+    /// line, where an embedded newline truncates everything after it. Removing rather
+    /// than replacing with a space, so "ab\ncd" reads as the "abcd" the user meant to
+    /// type and Return stays a visible no-op.
+    ///
+    /// Callers compare against this rather than testing a separate predicate, so the
+    /// check and the fix cannot disagree about what "already valid" means.
+    public static func sanitizedCompanionName(_ raw: String) -> String {
+        let withoutNewlines = raw.split(whereSeparator: \.isNewline).joined()
+        return String(withoutNewlines.prefix(companionNameMaxLength))
+    }
 
     public let id: UUID
     public let startedAt: Date

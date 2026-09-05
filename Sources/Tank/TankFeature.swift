@@ -2133,52 +2133,187 @@ struct ActiveTankScreenContent<Scene: View>: View {
         store.state.todayWaterLogCount(now: now)
     }
 
-    // Mood line and quick-stat pills share one row when the mood line fits beside
-    // them *whole*; otherwise the mood line takes the line above and the pills
-    // keep the row to themselves.
+    // The creature's name, the day counter, and the quick-stat pills, in whichever
+    // of two arrangements the width can hold:
     //
-    // Only two things get a say here, and neither of them is the pill spacing:
-    // the pills are a fixed block (identical pills, a constant gap — see
-    // QuickStatPillsView), and the mood string is either on this line at its full
-    // width or on its own. Every attempt to make the two negotiate for the same
-    // line produced the same failure in the longer locales — the string was
-    // handed a column narrower than the words in it and came out chopped, first
-    // as "Día 3 · Subadu…", then hyphenated down a 55 pt column as "Ma-/duro".
-    // A column that narrow is not worth having, so the layout stops trying to
-    // find one.
+    //   A   Guppy >                 [W][R][S][*][^]      one pill row
+    //       Day 3 - Sub-adult
+    //
+    //   B   Clownfish >     [W][R]                       two-row pill grid
+    //       Day 3 - Sub-adult   [S][*][^]
+    //
+    // **The name is what forces the step down.** It is naturally sized rather than
+    // greedy, so it reports the width it actually needs and A genuinely fails when it
+    // cannot hold it. The first version gave it `maxWidth: .infinity` beside a fixed
+    // 258 pt pill row, which left it 67 pt on a 375 pt phone - and a layout that always
+    // "fits" by truncating can never fail, so there was nothing to step down to and
+    // "Guppy" came out as "Gupp...".
+    //
+    // **B is the floor, and that is the whole reason the text block ends up bounded at
+    // about half the screen without anyone hardcoding a half.** `ViewThatFits` renders
+    // its last branch even when that branch does not fit, so a 32-character name does
+    // not escape into a full-width line - it lands in B and truncates against the grid.
+    // On a 375 pt phone the grid takes 134 pt of the row's 335, leaving the text 191:
+    // 57% of the row, and 51% of the screen. On a 430 pt phone, 246 pt. The bound is
+    // derived from what the pills actually need rather than guessed at, so it needs no
+    // width measurement, no `@State`, and no first-frame flicker while a fraction is
+    // computed - and on an iPad, where A holds every name, no bound is applied at all.
+    //
+    // There WAS a third branch that stacked the pills under a full-width name. It is
+    // gone: it is what a long name used to reach, and it looked exactly as bad as it
+    // sounds - a 32-character name spanning the screen above a floating row of pills.
+    //
+    // **B earns its place on height, not width.** Wrapping the pills makes the block
+    // narrower (134 pt against 258) and taller (84 against 38), and the height is not a
+    // cost because the day counter moves up beside the grid and wraps inside space the
+    // pills had already claimed. Measured, the longest localized day line is Italian at
+    // ~203 pt, so it does wrap at 191; two lines is 40 pt against the 46 the grid leaves
+    // under a 38 pt name. Free. Put the day counter back on its own line below and B is
+    // 104 pt tall for no gain.
+    //
+    // Roughly where the step lands at default type: a 375 pt phone keeps A while the
+    // name is under ~67 pt (about 7 characters), a 430 pt phone to about 13, an iPad to
+    // everything.
     private var topRow: some View {
         ViewThatFits(in: .horizontal) {
-            // Centred against the capsules. It was `.top` while the pills carried
-            // captions beneath them - the pill's visual mass sat low, so pinning the
-            // string to the capsule tops read as a header row with the captions
-            // hanging below it. With the captions gone a pill IS its capsule, and a
-            // top-pinned line sits visibly high against one.
-            HStack(alignment: .center) {
-                // Held to one line at its natural width. That is what this branch
-                // is testing: if the whole string doesn't fit beside the pills,
-                // the branch doesn't fit and the stacked one takes over.
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 0) {
+                    creatureNameButton
+                    Spacer(minLength: 10)
+                    quickStatPills(.singleRow)
+                }
+                // Full width in this arrangement, on its own line under the row -
+                // which is why A stays 58 pt tall. Capping it here to match B would
+                // wrap it in the common case and cost every screen 20 pt for nothing.
                 moodLabel
-                    .fixedSize(horizontal: true, vertical: false)
-                Spacer(minLength: 12)
-                quickStatPills
             }
-            VStack(alignment: .leading, spacing: 10) {
-                // The full row width to itself — wraps only if a stage name is
-                // long enough to need it, and never mid-word.
-                moodLabel
-                    .fixedSize(horizontal: false, vertical: true)
-                // Pills stay anchored top-right, where they are on every other
-                // screen; the row keeps its natural width, so the gaps are the
-                // same here as in the shared-line branch.
-                quickStatPills
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+
+            HStack(alignment: .top, spacing: 10) {
+                textColumn
+                quickStatPills(.twoRows)
             }
         }
         // Only the TOP chrome adapts to the scene: the water gradient is bright
         // at the top (dark text needed over a bright scene in Light mode) but
         // dark at the bottom on EVERY journey, so the bottom bars stay white
-        // (their default) — a single scene-wide color can't serve both ends.
+        // (their default) - a single scene-wide color can't serve both ends.
         .sceneOverlayBackdrop(journeyID: tank.journeyID)
+    }
+
+    /// Name over day counter, for the grid arrangement - the one branch that puts both
+    /// beside the pills rather than only the name.
+    private var textColumn: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            creatureNameButton
+            moodLabel
+        }
+        // Greedy so the pills stay pinned to the trailing edge instead of packing
+        // against the text. Safe for the fit test: a `maxWidth: .infinity` frame
+        // reports its CHILD's ideal when asked with no proposal, which is the name's
+        // natural width - the number the branches are chosen on.
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The creature's name, and the second door onto its detail sheet.
+    ///
+    /// The sheet's only other entry is a long-press on the SpriteKit creature,
+    /// and over 90 days that gesture fired 8 times from 4 people - every one of
+    /// them a developer device - while 9 real users tapped the creature ~70
+    /// times between them and got a leap animation. The creature was never hard
+    /// to find; a long-press has no affordance, so nobody guessed it was a door.
+    ///
+    /// A name is the affordance that gesture lacked: it is a proper noun the
+    /// user typed, it sits directly above the animal, and the sheet it opens is
+    /// where that name is edited. It is also the only route VoiceOver has - the
+    /// scene beneath is an `.isImage` element with no custom action, so until
+    /// this button existed the sheet was unreachable with VoiceOver on.
+    ///
+    /// A sixth quick-stat pill was the other candidate and was rejected twice
+    /// over. It points away from where the intent demonstrably is - those 70
+    /// taps landed on the creature, not in the corner - and the row cannot
+    /// carry both: on the narrowest phone still in the field (375 pt) it has
+    /// 335 pt, the five pills take 258, and a sixth circle plus its gap would
+    /// take 48 of the 77 left, leaving the name and its chevron 29. The row can
+    /// hold five pills and a name, or six pills and no name.
+    private var creatureNameButton: some View {
+        Button {
+            store.send(.simulation(.creatureNameTapped))
+        } label: {
+            HStack(spacing: 4) {
+                Text(verbatim: tank.companionName)
+                    .font(.headline)
+                    // Primary over the water, against the day line's secondary -
+                    // that contrast is the whole hierarchy between the two lines.
+                    .sceneOverlayForegroundStyle()
+                    // Truncates rather than wraps or shrinks the row, and only ever
+                    // in the grid arrangement - which is the floor, so anything
+                    // shorter gets a wider column or the single-row layout first.
+                    // The budget there is ~191 pt on the narrowest phone still in
+                    // the field (375 pt - three people on a 12 mini, an SE 2 and an
+                    // 11 Pro), about 21 characters, so only the longest species
+                    // defaults ("Japanese giant salamander") are cut. Acceptable
+                    // here in a way it is not one line below, because the user chose
+                    // this string and the sheet this button opens shows it whole.
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    // A gentle backstop before the ellipsis, mirroring the pill
+                    // count's. Buys a couple of characters; never a second line.
+                    // Not lower than this: past ~0.85 the name renders visibly
+                    // smaller than the day line beneath it, which inverts the
+                    // hierarchy the two lines exist to establish.
+                    .minimumScaleFactor(0.85)
+                // The affordance, and the reason it is a glyph rather than a
+                // surface. Bold text over water reads as a heading, not a
+                // control - which is the same failure as the long-press, one
+                // step less severe. The obvious fix is the row's own vocabulary,
+                // a glass capsule matching the five pills beside it, and it does
+                // not fit: a capsule adds 16 pt of padding to a column that is
+                // 67 pt on a 375 pt iPhone, leaving ~5 characters. A trailing
+                // chevron is the standard iOS "there is more behind this", costs
+                // ~12 pt, and is already the affordance on this screen's own
+                // steps-access row.
+                //
+                // Dimmer than the label, as a disclosure chevron always is - it
+                // has to be noticed, not compete with the name.
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .sceneOverlayForegroundStyle(secondary: true)
+                    // Decorative: the Button's label is the name, and the hint
+                    // below says what tapping it does.
+                    .accessibilityHidden(true)
+            }
+            // NO `maxWidth: .infinity` here, and that absence is load-bearing.
+            // A greedy name accepts whatever width it is offered and truncates, so
+            // the branch holding it can never fail and `ViewThatFits` has nothing
+            // to step down to - which is exactly how "Guppy" came out as "Gupp..."
+            // on a phone. Naturally sized, the name reports the width it actually
+            // needs, and an arrangement that cannot hold it hands over to the next.
+            //
+            // It still truncates in the LAST arrangement, and that is deliberate: a
+            // pathological name has to stop somewhere, and stopping it against the
+            // pill grid at ~191 pt beats the full-width line it used to reach. See
+            // the note on `topRow`.
+            //
+            // Pads the tap target out vertically to the pills' own height: 22 pt of
+            // `.headline` plus 2x8 is the same 38 pt a capsule is, so the row's
+            // height is unchanged and the target is the name plus its chevron
+            // rather than the glyphs alone.
+            //
+            // NOT `maxHeight: .infinity`, which is what shipped first and
+            // broke the layout. A greedy child makes the HStack greedy, and
+            // this row lives in the chrome's flexible VStack alongside a
+            // Spacer - so instead of matching the 38 pt pills it expanded to
+            // fill the water and pushed the day-counter line halfway down the
+            // screen, with `contentShape` swallowing every tap in the band it
+            // had claimed. The height has to be bounded here, not inherited.
+            .padding(.vertical, 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // The label is the name, which VoiceOver reads as "Goldie, button" - true
+        // but silent on what it does, so the hint carries that.
+        .accessibilityHint(Text("Tank.CreatureName.Hint", bundle: .module))
+        .accessibilityIdentifier(AccessibilityID.Tank.creatureName)
     }
 
     private var moodLabel: some View {
@@ -2189,17 +2324,42 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // this line shares a row with the bar that CAN recede past it.
             stageIndex: store.progression.computedStageIndex
         )
+        // Wraps rather than truncates - a stage name chopped mid-word ("Ma-/duro")
+        // is the failure this line has always been protected from.
+        .fixedSize(horizontal: false, vertical: true)
+        // Greedy at layout, but reporting an ideal of zero, and the pair is the
+        // subtle half of this row.
+        //
+        // The day counter is LONGER than the name in every locale - measured, 182 pt
+        // in English up to ~203 in Italian, against ~52 for "Guppy". So a text column
+        // reporting its natural width reports the DAY COUNTER's, and every branch
+        // would then be chosen on how long a stage name happens to be rather than on
+        // whether the creature's name fits: the layout would break to a third line
+        // because of "Giorno 27 - Embrione in cozza". That is absurd - the day line is
+        // meant to wrap, and wrapping it is free inside the height the pills already
+        // take.
+        //
+        // `idealWidth: 0` takes it out of the no-proposal query, leaving the name as
+        // the only thing a branch is measured against; `maxWidth: .infinity` still
+        // hands it the whole column to wrap in once a branch has been chosen.
+        .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
         // The mood label doubles as the active screen's XCUITest root anchor:
         // it's a single Text leaf, so the id lands on it alone and can't leak
         // onto the pills / bars / CTA the way an id on the enclosing container
         // would. Replaces the old ScrollView anchor, gone now that the full-bleed
-        // layout has no scroll container. (Only one branch of the ViewThatFits is
-        // ever realized, so the id stays unique in the tree.)
+        // layout has no scroll container. `ViewThatFits` builds all three branches
+        // to measure them but renders only one, so the id stays unique in the tree
+        // even though this label appears in each.
         .accessibilityIdentifier(AccessibilityID.Tank.root)
     }
 
-    private var quickStatPills: some View {
+    /// The pills, in whichever arrangement the chosen branch asked for. A function
+    /// rather than a property because the three branches want two different blocks,
+    /// and `ViewThatFits` builds all of them to measure - so each has to be able to
+    /// name its own.
+    private func quickStatPills(_ layout: QuickStatPillsView.Layout) -> some View {
         QuickStatPillsView(
+            layout: layout,
             onStatsTap:     { store.send(.daysPillTapped) },
             hydrationCount: todayWaterCount,
             onHydrationTap: { store.send(.viewWaterLogsTapped) },
@@ -2213,9 +2373,10 @@ struct ActiveTankScreenContent<Scene: View>: View {
             onShareTap: { store.send(.shareProgressTapped) },
             shareAccessibilityID: AccessibilityID.Tank.shareProgress
         )
-        // The row reports one fixed width whatever it's offered, so this only
+        // The block reports one fixed width whatever it's offered, so this only
         // stops a parent stretching it — it can't be squeezed into changing its
-        // spacing.
+        // spacing. It is also what makes the fit test meaningful: the pills claim
+        // a known width, so the branch's ideal is the name's width plus a constant.
         .fixedSize(horizontal: true, vertical: false)
     }
 
@@ -2473,6 +2634,16 @@ struct CompletedTankScreenContent<Scene: View>: View {
                 .font(.title2.weight(.semibold))
                 // Was `.tint` (blue) — unreadable over blue water; white reads.
                 .sceneOverlayForegroundStyle()
+                // Two lines that shrink to fit, matching the gallery entry's
+                // hero. Names are bounded at 32 Characters now, but 32 of them
+                // at `.title2` still wraps to three lines on a narrow phone -
+                // and this header sits above a stats grid and a CTA on a screen
+                // that does not scroll, so an unbounded one pushes the celebration
+                // out from under itself. Shrinking rather than truncating,
+                // because this is the one screen whose entire subject is the
+                // creature the user named.
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
             Text("Tank.Completion.Subtitle \(speciesDisplayName)", bundle: .module)
                 .font(.subheadline)
                 .sceneOverlayForegroundStyle(secondary: true)

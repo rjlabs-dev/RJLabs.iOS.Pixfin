@@ -165,6 +165,16 @@ public enum AnalyticsEventId: String, Sendable {
     case tankCreatureTapped                = "tank_creature_tapped"
     case tankCreatureDoubleTapped          = "tank_creature_double_tapped"
     case tankCreatureLongPressed           = "tank_creature_long_pressed"
+    /// The creature's NAME, on the tank's top row, was tapped - the second door to the
+    /// same detail sheet the long-press opens.
+    ///
+    /// Its own id rather than a `source` on `tank_creature_long_pressed`, for the reason
+    /// the Reminders pill has one: across 90 days the long-press fired 8 times from 4
+    /// people and every one of them was a developer device, while 9 real users tapped the
+    /// creature ~70 times between them. So the number worth reading is how many visits a
+    /// labelled, visible door produces that a gesture with no affordance never did, and
+    /// one merged count cannot answer it.
+    case tankCreatureNameTapped            = "tank_creature_name_tapped"
     /// The Stats pill on the tank was tapped.
     ///
     /// Named for the days-active count it used to carry, which has since moved into the

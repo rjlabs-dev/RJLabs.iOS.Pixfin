@@ -784,6 +784,76 @@ struct CreatureSimulationFeatureTests {
         ))])
     }
 
+    // MARK: - .creatureNameTapped
+
+    @Test("creatureNameTapped presents the same detail sheet the long-press does")
+    func nameTapPresentsDetail() async {
+        let recorder = RecordingAnalyticsProvider()
+        let tank = Self.activeTank(species: Self.goldfish)
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: tank,
+            waterSegment: 2, stepsSegment: 0,
+            journey: Self.freshwaterDrift, reduceMotion: false
+        )
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = ImmediateClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.creatureNameTapped) {
+            // Same presentation as the long-press, including passing the
+            // canonical stage index through so the sheet's hero sprite matches
+            // the scene. Seeded at water segment 2 rather than 0 precisely so a
+            // hardcoded stage index would fail this.
+            $0.creatureDetail = CreatureDetailFeature.State(tank: tank, stageIndex: 2)
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        // Its OWN id, never `tank_creature_long_pressed` with a source: the
+        // question this door exists to answer is how many visits it produces
+        // that the gesture never did, and one merged count cannot report that.
+        #expect(recorded == [.track(.init(
+            id: .tankCreatureNameTapped,
+            properties: [
+                .tankId: .string(Self.tankID.uuidString),
+                .speciesId: .string("goldfish"),
+                .creatureStage: .string("juvenile"),
+                .creatureStageIndex: .int(2),
+            ]
+        ))])
+    }
+
+    @Test("creatureNameTapped without a tank is a guarded no-op")
+    func nameTapWithoutTankNoOps() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: CreatureSimulationFeature.State()) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = ImmediateClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.creatureNameTapped)
+        // No state change - the button only renders on the active screen, but
+        // the guard holds anyway so a stray action mid-transition can't crash.
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(
+            id: .tankCreatureNameTapped,
+            properties: [
+                .tankId: .string(""),
+                .speciesId: .string(""),
+                .creatureStage: .string(""),
+                .creatureStageIndex: .int(0),
+            ]
+        ))])
+    }
+
     @Test("CreatureDetail delegate .dismissed clears the presented sheet state")
     func detailDismissClearsSheet() async {
         let tank = Self.activeTank(species: Self.goldfish)

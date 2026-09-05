@@ -43,6 +43,38 @@ final class CreateTankUITests: PixfinUITestCase {
         assertTankCreated()
     }
 
+    /// The name field refuses input past the cap, and the counter says so.
+    ///
+    /// The reducer tests prove the clamp; this proves the *field* honours it end to end -
+    /// which is the thing a user actually experiences, and the thing a view-layer change
+    /// (a `formatter`, a stray second binding) could silently break without failing a
+    /// TestStore assertion.
+    func testNameFieldStopsAtTheCharacterLimit() {
+        launch(onboardingSeen: true)
+        walkToNaming(theme: .freshwater, journeyID: "quiet-pond", speciesID: "betta")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
+                      "Naming step did not auto-focus the field / raise the keyboard")
+
+        let limit = Tank.companionNameMaxLength
+        let field = app.textFields[AccessibilityID.CreateTank.nameField]
+        // Deliberately well past the cap, and one character per keystroke, so this
+        // exercises typing rather than a paste - the reducer bounds both, but only
+        // typing is what "you cannot type more than 32" is about.
+        clearAndType(field, String(repeating: "a", count: limit + 12))
+
+        let value = (field.value as? String) ?? ""
+        XCTAssertEqual(value.count, limit,
+                       "Field accepted \(value.count) characters, expected it to stop at \(limit)")
+
+        // And the counter is on screen saying why the keyboard went quiet. Its label is the
+        // spoken form ("32 of 32 characters"), so assert it carries both numbers rather than
+        // matching the visible "32/32" ratio, which is not what the a11y layer exposes.
+        let counter = element(AccessibilityID.Common.characterCount)
+        XCTAssertTrue(counter.waitForExistence(timeout: 5), "Character counter missing")
+        XCTAssertTrue(counter.label.contains("\(limit)"),
+                      "Counter label '\(counter.label)' does not mention the limit")
+    }
+
     /// On the free tier, tapping a premium theme opens the paywall instead of advancing.
     func testPremiumThemeOpensPaywallOnFreeTier() {
         launch(onboardingSeen: true)  // free tier — no entitlement seeded

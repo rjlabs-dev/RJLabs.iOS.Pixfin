@@ -43,7 +43,13 @@ public struct CreatureNamingFeature {
             // would mangle the other eight locales rather than help them.
             // The first letter is already capital in every catalog that
             // capitalizes at all, which is all the prefill needs.
-            self.creatureName = species.displayName
+            //
+            // Clamped for the same reason a typed name is. Today no localized
+            // species name comes close - the longest is 25 Characters against a
+            // 32 limit - so this never fires; it is here so a future species
+            // with a long name in some locale can't hand the user a prefill the
+            // field would then refuse to extend.
+            self.creatureName = String(species.displayName.prefix(Tank.companionNameMaxLength))
             #if DEBUG
             // App Store "meet your fish" capture (02_Meet): show a chosen name rather than the
             // species default, so the frame reads as a personalized creature. The naming
@@ -72,6 +78,11 @@ public struct CreatureNamingFeature {
         case binding(BindingAction<State>)
         case onLoad
         case confirmTapped
+
+        /// Internal - shortens `creatureName` to the cap. Dispatched by the
+        /// binding case as an *effect* rather than clamping inline, and that
+        /// indirection is the whole fix: see the note there.
+        case enforceNameLimit
         case delegate(Delegate)
     }
 
@@ -85,6 +96,39 @@ public struct CreatureNamingFeature {
 
         Reduce { state, action in
             switch action {
+            // Over-long input is let INTO state and shortened one turn later,
+            // rather than clamped inline here. That looks like the long way
+            // round and is the only thing that works.
+            //
+            // Clamping inline runs re-entrantly inside the `TextField`'s own
+            // setter: `BindingReducer()` is applying the write the field just
+            // made, so shortening the value there mutates it underneath a field
+            // that has not finished committing its text and will overwrite it
+            // when the call returns. The state ends up correct and the field
+            // does not, which is exactly what shipped - a counter reading 32/32
+            // above a field holding forty-odd characters. The net state change
+            // is also 32 -> 33 -> 32 within one transaction, so observation sees
+            // no change and nothing re-renders to correct it either.
+            //
+            // Hopping through `.run` puts the shortening in a later transaction,
+            // after the setter's stack has unwound, so the field is between
+            // edits and takes the new value. The over-long character exists for
+            // one turn - not a frame the user sees, but it is why the commit
+            // paths clamp defensively too: a paste followed immediately by
+            // Confirm can outrun this.
+            case .binding(\.creatureName):
+                guard state.creatureName != Tank.sanitizedCompanionName(state.creatureName) else {
+                    return .none
+                }
+                return .run { send in await send(.enforceNameLimit) }
+
+            // Length is counted in Characters (grapheme clusters), so an emoji or
+            // a flag costs the user one, which is what they see on screen.
+            // Newlines go too: the field wraps, so its return key inserts one.
+            case .enforceNameLimit:
+                state.creatureName = Tank.sanitizedCompanionName(state.creatureName)
+                return .none
+
             case .binding:
                 return .none
 
@@ -93,7 +137,13 @@ public struct CreatureNamingFeature {
 
             case .confirmTapped:
                 guard state.canConfirm else { return .none }
-                let trimmed = state.creatureName.trimmingCharacters(in: .whitespaces)
+                // Clamped again here, not just trusted from the binding path:
+                // the shortening above lands a turn later, so a paste followed
+                // straight away by Confirm can commit before it runs. Prefix
+                // first, then trim, so the committed name is what the field was
+                // showing rather than a longer string trimmed down to the cap.
+                let trimmed = Tank.sanitizedCompanionName(state.creatureName)
+                    .trimmingCharacters(in: .whitespaces)
                 return .send(.delegate(.confirmed(
                     theme: state.theme,
                     journey: state.journey,
@@ -190,7 +240,10 @@ struct CreatureNamingScreenContent: View {
         VStack(spacing: 28) {
             title
             header
-            nameField
+            VStack(spacing: 6) {
+                nameField
+                characterCount
+            }
             confirmButton
         }
         .padding(.horizontal, 20)
@@ -266,16 +319,52 @@ struct CreatureNamingScreenContent: View {
         // extracted into the catalog as a junk key.
         TextField(
             text: $store.creatureName,
-            prompt: Text("ThemePicker.Naming.Placeholder", bundle: .module)
+            prompt: Text("ThemePicker.Naming.Placeholder", bundle: .module),
+            // Vertical, so the field WRAPS instead of scrolling - the same fix
+            // the rename field needed, for the same reason. At `.title3` a
+            // 32-character name is ~350 pt against ~337 of field, so it only
+            // just overflows on one line; the point is that it never hides the
+            // tail behind a cursor.
+            axis: .vertical
         ) {
             Text("ThemePicker.Naming.Placeholder", bundle: .module)
         }
+        .lineLimit(1...3)
         .textFieldStyle(.roundedBorder)
         .font(.title3)
         .multilineTextAlignment(.center)
+        // Matching the rename field, which has always set both. A creature name
+        // is a proper noun, so autocorrect has nothing useful to offer and a lot
+        // to mangle - and with a hard cap in play it is worse than useless, since
+        // a correction can swap the text wholesale for something a different
+        // length while the field is mid-edit.
+        .textInputAutocapitalization(.words)
+        .autocorrectionDisabled(true)
+        // The key reads "Done" rather than the bare return arrow a wrapping field
+        // gets by default. It does not submit - see `dismissesOnReturn` below for
+        // what actually happens when it is pressed.
         .submitLabel(.done)
         .focused($isNameFocused)
+        .dismissesOnReturn(text: store.creatureName, focus: $isNameFocused)
         .accessibilityIdentifier(AccessibilityID.CreateTank.nameField)
+    }
+
+    /// Says why the keyboard stops responding at 32 characters. The reducer
+    /// clamps the binding, so typing past the cap is already a no-op - which is
+    /// correct and, without this, indistinguishable from a stuck field.
+    ///
+    /// Trailing-aligned under a centered field, which is the usual place for one
+    /// and keeps it out of the way of the name itself.
+    private var characterCount: some View {
+        CharacterCountLabel(
+            count: store.creatureName.count,
+            limit: Tank.companionNameMaxLength
+        )
+        // The naming step renders over the water scene, so the counter takes the
+        // same adaptive treatment as this screen's other supporting text rather
+        // than a plain `.secondary`, which is unreadable on the bright journeys.
+        .sceneOverlayForegroundStyle(secondary: true)
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     private var confirmButton: some View {

@@ -32,6 +32,12 @@ import SwiftUI
 /// pill; a count-less one (Stats, Sound, Share) is a circle - a `Capsule` at equal
 /// width and height.
 ///
+/// **The row is no longer alone on its line.** The active tank puts the creature's
+/// name beside it, which is why `pillWidth` and `pillSpacing` are tighter than the
+/// caption experiment above left them - each of those constants carries the
+/// arithmetic. The pills still report one fixed width whatever they are offered;
+/// what changed is the width, not the rule.
+///
 /// Letting a capsule size itself was a real defect once: the two-digit day count
 /// made one capsule wider than the rest, and once each is centred in an equal slot
 /// that difference reappears as slack in the gaps - one side of some, both sides of
@@ -39,6 +45,22 @@ import SwiftUI
 /// row is a plain `HStack` rather than the equal-slot custom `Layout` it used to be,
 /// so two capsules sit one gap apart whatever their widths.
 struct QuickStatPillsView: View {
+
+    /// How the pills are arranged. The tank's top row picks this through a
+    /// `ViewThatFits`: one row while the creature's name fits beside it, two when it
+    /// does not.
+    ///
+    /// Two rows is not a smaller version of one row - it is a taller, narrower block
+    /// (134 pt wide and 84 tall, against 258 and 38), which is the whole point. On the
+    /// narrowest phone that hands the text column 191 pt instead of 67, and the height
+    /// it costs is height the text column then gets for free: a day-counter line that
+    /// wraps at 191 pt still fits inside the 84 pt the pills already occupy.
+    enum Layout {
+        case singleRow
+        case twoRows
+    }
+
+    var layout: Layout = .singleRow
 
     /// Opens the Stats screen. Count-less: the "Days active" number it used to show
     /// moved into that screen, which leads with it - a figure printed twice, once
@@ -110,10 +132,23 @@ struct QuickStatPillsView: View {
     private var pillHeight: CGFloat { pillContentHeight + 2 * pillVerticalPadding }
 
     // BASE width of a capsule that carries a count (Water, Reminders) - a floor, not
-    // a cap. It holds the pinned icon width beside a two-digit count; anything longer
-    // widens the capsule rather than shrinking to fit, because these counts are
-    // open-ended and "132" rendered as "1…" is worse than a wider pill.
-    @ScaledMetric(relativeTo: .subheadline) private var pillWidth: CGFloat = 62
+    // a cap. Anything longer widens the capsule rather than shrinking to fit, because
+    // these counts are open-ended and "132" rendered as "1…" is worse than a wider pill.
+    //
+    // It was 62 - a two-digit count - until the creature's name joined this row, and
+    // that extra digit of headroom was the cheapest 20 pt on the screen. The pills are
+    // a fixed block, so every point they hold is a point the name cannot have: on the
+    // 375 pt reference iPhone the row has 335 pt after the chrome's insets, and at 62
+    // with a 16 pt gap the five pills took 302 of them, leaving the name 21 pt - about
+    // two characters. At 52 with a 10 pt gap they take 258 and the name gets ~67 pt,
+    // which is a readable name plus its disclosure chevron.
+    //
+    // The cost is that the Water pill now visibly widens by 10 pt when today's count
+    // crosses from 9 to 10, where before it did not move until 100. That is a rare,
+    // one-off jump on a number most users never reach (the day's progression cap is 4),
+    // and it buys the row's new primary element a usable width. `max(...)` below still
+    // does the widening, so nothing truncates.
+    @ScaledMetric(relativeTo: .subheadline) private var pillWidth: CGFloat = 52
 
     // Pinned width for the capsule's icon, so the count's share of the capsule
     // doesn't depend on which symbol sits beside it. Without it the pill's geometry
@@ -129,10 +164,22 @@ struct QuickStatPillsView: View {
     // instead of negotiating with the layout system at render time.
     @ScaledMetric(relativeTo: .subheadline) private var pillDigitWidth: CGFloat = 10
 
-    // Gap between neighbouring pills. Constant - the row never trades it away for
-    // width. Anything that doesn't fit is the caller's problem to solve by giving the
-    // row a line of its own, which is what the tank's top row does.
-    private let pillSpacing: CGFloat = 16
+    // Vertical gap between the two rows in `.twoRows`. Smaller than the horizontal
+    // gap on purpose: rows read as grouped when they sit closer than the items within
+    // them are spaced apart, and this block has to stay legible as one object in the
+    // corner rather than two stray rows.
+    private let pillRowSpacing: CGFloat = 8
+
+    // Gap between neighbouring pills. Constant - the row still never trades it away at
+    // layout time to squeeze something in; what fits beside the row is the caller's
+    // problem, which the tank's top row solves by giving the day-counter line its own
+    // full-width line beneath.
+    //
+    // The constant itself moved 16 -> 10 when the creature's name took the pill line,
+    // for the reason spelled out on `pillWidth`. That is a deliberate design value, not
+    // the row negotiating: it is the same on every screen, in every locale, at every
+    // count.
+    private let pillSpacing: CGFloat = 10
 
     var body: some View {
         // Group the pills' glass in one container so the system samples and renders
@@ -140,68 +187,100 @@ struct QuickStatPillsView: View {
         // shapes). No `spacing:` argument - that keeps the pills as distinct capsules
         // rather than letting them morph into one blob.
         GlassEffectContainer {
-            // A plain row is enough because each pill is exactly as wide as its own
-            // capsule, so the spacing between two pills *is* the spacing between two
-            // capsules. An earlier version equalized the widths here instead, in a
-            // custom Layout, which equalized the cells but not the capsules inside
-            // them - and it's the capsules a reader measures the gaps between.
-            HStack(spacing: pillSpacing) {
-                if let hydrationCount, let onHydrationTap {
-                    pill(
-                        count: hydrationCount.formatted(),
-                        accessibilityLabelKey: "Tank.Pill.WaterAccessibility",
-                        accessibilityID: AccessibilityID.Tank.todaysHydration,
-                        icon: "drop.fill",
-                        tint: .blue,
-                        onTap: onHydrationTap
-                    )
+            switch layout {
+            case .singleRow:
+                // A plain row is enough because each pill is exactly as wide as its own
+                // capsule, so the spacing between two pills *is* the spacing between two
+                // capsules. An earlier version equalized the widths here instead, in a
+                // custom Layout, which equalized the cells but not the capsules inside
+                // them - and it's the capsules a reader measures the gaps between.
+                HStack(spacing: pillSpacing) {
+                    countPills
+                    actionPills
                 }
-                if let reminderCount, let onRemindersTap {
-                    pill(
-                        count: reminderCount.formatted(),
-                        accessibilityLabelKey: "Tank.Pill.RemindersAccessibility",
-                        accessibilityID: AccessibilityID.Tank.remindersPill,
-                        icon: "bell.fill",
-                        tint: .teal,
-                        onTap: onRemindersTap
-                    )
-                }
-                // A chart rather than the calendar this pill used to carry. The
-                // calendar named the number it showed; with that number gone it named
-                // nothing, and sat next to a bell - the other schedule-shaped glyph in
-                // the row - while opening a screen of graphs. The chart names the
-                // destination, which is all a count-less pill can do.
-                pill(
-                    count: nil,
-                    accessibilityLabelKey: "Tank.Pill.Stats",
-                    accessibilityID: AccessibilityID.Tank.daysPill,
-                    icon: "chart.bar.fill",
-                    tint: .orange,
-                    onTap: onStatsTap
-                )
-                if let soundEnabled, let onSoundTap {
-                    pill(
-                        count: nil,
-                        accessibilityLabelKey: soundEnabled
-                            ? "Tank.Pill.SoundOn"
-                            : "Tank.Pill.SoundOff",
-                        accessibilityID: AccessibilityID.Tank.soundToggle,
-                        icon: soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill",
-                        tint: soundEnabled ? .indigo : .secondary,
-                        onTap: onSoundTap
-                    )
-                }
-                if let onShareTap {
-                    pill(
-                        count: nil,
-                        accessibilityLabelKey: "Tank.Completion.CTA.Share",
-                        accessibilityID: shareAccessibilityID,
-                        icon: "square.and.arrow.up",
-                        tint: .accentColor,
-                        onTap: onShareTap
-                    )
+            case .twoRows:
+                // Wrapped at the boundary the row already had. The flat row is two wide
+                // count pills followed by three circles, so breaking there turns an
+                // incidental grouping into the layout rather than inventing a new one -
+                // and it is also the split that makes the block narrowest, since the
+                // widest row governs: 2 counts is 114 pt against 3 circles' 134, where
+                // a 3/2 split would be 162.
+                //
+                // Trailing-aligned, because the block lives in the top-right corner and
+                // the ragged edge belongs on the inside. Leading-aligned would push the
+                // shorter row away from the corner it is anchored to.
+                VStack(alignment: .trailing, spacing: pillRowSpacing) {
+                    HStack(spacing: pillSpacing) { countPills }
+                    HStack(spacing: pillSpacing) { actionPills }
                 }
             }
+        }
+    }
+
+    /// The two count-bearing pills - Water and Reminders. Active screen only; both are
+    /// `nil` on the completed screen, where the group renders as nothing.
+    @ViewBuilder
+    private var countPills: some View {
+        if let hydrationCount, let onHydrationTap {
+            pill(
+                count: hydrationCount.formatted(),
+                accessibilityLabelKey: "Tank.Pill.WaterAccessibility",
+                accessibilityID: AccessibilityID.Tank.todaysHydration,
+                icon: "drop.fill",
+                tint: .blue,
+                onTap: onHydrationTap
+            )
+        }
+        if let reminderCount, let onRemindersTap {
+            pill(
+                count: reminderCount.formatted(),
+                accessibilityLabelKey: "Tank.Pill.RemindersAccessibility",
+                accessibilityID: AccessibilityID.Tank.remindersPill,
+                icon: "bell.fill",
+                tint: .teal,
+                onTap: onRemindersTap
+            )
+        }
+    }
+
+    /// The count-less circles - Stats, Sound, Share. Stats is unconditional; the other
+    /// two are optional so the completed screen can drop them.
+    @ViewBuilder
+    private var actionPills: some View {
+        // A chart rather than the calendar this pill used to carry. The
+        // calendar named the number it showed; with that number gone it named
+        // nothing, and sat next to a bell - the other schedule-shaped glyph in
+        // the row - while opening a screen of graphs. The chart names the
+        // destination, which is all a count-less pill can do.
+        pill(
+            count: nil,
+            accessibilityLabelKey: "Tank.Pill.Stats",
+            accessibilityID: AccessibilityID.Tank.daysPill,
+            icon: "chart.bar.fill",
+            tint: .orange,
+            onTap: onStatsTap
+        )
+        if let soundEnabled, let onSoundTap {
+            pill(
+                count: nil,
+                accessibilityLabelKey: soundEnabled
+                    ? "Tank.Pill.SoundOn"
+                    : "Tank.Pill.SoundOff",
+                accessibilityID: AccessibilityID.Tank.soundToggle,
+                icon: soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill",
+                tint: soundEnabled ? .indigo : .secondary,
+                onTap: onSoundTap
+            )
+        }
+        if let onShareTap {
+            pill(
+                count: nil,
+                accessibilityLabelKey: "Tank.Completion.CTA.Share",
+                accessibilityID: shareAccessibilityID,
+                icon: "square.and.arrow.up",
+                tint: .accentColor,
+                onTap: onShareTap
+            )
         }
     }
 

@@ -122,6 +122,156 @@ struct CreatureNamingFeatureTests {
         #expect(recorded == [])
     }
 
+    // MARK: - name length limit
+
+    @Test("a name longer than the limit is clamped as it is typed (or pasted)")
+    func bindingClampsOverlongName() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(Self.makeState(), recorder: recorder)
+        let tooLong = String(repeating: "a", count: Tank.companionNameMaxLength + 20)
+
+        // Two transactions, and the test is written to prove it. The over-long
+        // value lands in state first; the shortening arrives as a separate
+        // action a turn later. Collapsing these into one inline clamp is what
+        // shipped broken - it mutates the value underneath the `TextField`'s own
+        // setter, leaving the field holding text the state had already dropped.
+        // If someone "simplifies" this back, `receive` here stops matching.
+        await store.send(.binding(.set(\.creatureName, tooLong))) {
+            $0.creatureName = tooLong
+        }
+        await store.receive(\.enforceNameLimit) {
+            $0.creatureName = String(repeating: "a", count: Tank.companionNameMaxLength)
+        }
+        #expect(store.state.creatureName.count == Tank.companionNameMaxLength)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("a name exactly at the limit is left alone")
+    func bindingAtLimitIsUntouched() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(Self.makeState(), recorder: recorder)
+        let exact = String(repeating: "a", count: Tank.companionNameMaxLength)
+
+        // No follow-up action: at the cap there is nothing to shorten, so the
+        // binding case returns `.none` and the field is never disturbed.
+        await store.send(.binding(.set(\.creatureName, exact))) {
+            $0.creatureName = exact
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("the limit counts Characters, so an emoji costs one - not its UTF-8 bytes")
+    func limitCountsGraphemeClusters() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(Self.makeState(), recorder: recorder)
+        // A family emoji is 11 UTF-16 units and 25 UTF-8 bytes, but one Character
+        // on screen. 32 of them are 32 Characters and must survive intact - a
+        // limit written against `utf8.count` or `utf16.count` fails right here.
+        let emoji = String(repeating: "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}", count: Tank.companionNameMaxLength)
+        #expect(emoji.count == Tank.companionNameMaxLength)
+
+        // Exactly at the cap in Characters, so nothing is dispatched - a limit
+        // written against `utf8.count` would dispatch here and cut it to pieces.
+        await store.send(.binding(.set(\.creatureName, emoji))) {
+            $0.creatureName = emoji
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("a newline is stripped, because the wrapping field's return key inserts one")
+    func bindingStripsNewlines() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(Self.makeState(name: "Goldie"), recorder: recorder)
+
+        // The field is vertical-axis so it wraps rather than hiding a long name
+        // behind a cursor - and a vertical field's return key inserts a newline
+        // instead of submitting. Left in, that newline reaches the tank's top
+        // row, the widget, the watch and both share cards, every one of which
+        // renders the name on a single line and would drop everything after it.
+        await store.send(.binding(.set(\.creatureName, "Gol\ndie"))) {
+            $0.creatureName = "Gol\ndie"
+        }
+        await store.receive(\.enforceNameLimit) {
+            // Removed, not replaced with a space: "Gol\ndie" is someone typing
+            // "Goldie" and hitting Return, so Return reads as a no-op.
+            $0.creatureName = "Goldie"
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("confirmTapped clamps too, so a paste confirmed before the shortening lands is bounded")
+    func confirmClampsOverlongName() async {
+        let recorder = RecordingAnalyticsProvider()
+        let clamped = String(repeating: "a", count: Tank.companionNameMaxLength)
+        // Seeded over-long rather than typed, which is the point: the binding
+        // path's shortening lands a turn later, so a paste followed straight
+        // away by Confirm commits with the field still over the cap. Seeding it
+        // reproduces that window without an in-flight effect racing the delegate
+        // for receive order.
+        let store = Self.makeStore(
+            Self.makeState(name: clamped + "overflow"),
+            recorder: recorder
+        )
+
+        await store.send(.confirmTapped)
+        // The delegate carries the CLAMPED name, not the pasted one. Asserted at
+        // the `\.delegate` level with the whole expected value, since
+        // `.confirmed`'s case-path Value is a non-Equatable four-tuple.
+        await store.receive(\.delegate, .confirmed(
+            theme: .freshwater,
+            journey: Self.journey,
+            species: Self.goldfish,
+            name: clamped
+        ))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .themePickerConfirmed,
+                properties: [
+                    .theme:     .string("freshwater"),
+                    .speciesId: .string("goldfish"),
+                    .journeyId: .string(Self.journey.id),
+                ]
+            )),
+        ])
+    }
+
+    @Test("every species display name fits the limit, so no prefill arrives pre-cut")
+    func everySpeciesPrefillFitsTheLimit() {
+        // The bound that decides the constant. The naming field is seeded with
+        // the species' display name, so a limit at or under the longest of those
+        // would hand the user a name already truncated.
+        //
+        // This covers the PROCESS locale only - `displayName` resolves through
+        // `Bundle.module.localizedString`, which reads the preferred
+        // localization, and a test process runs English. The real bound is the
+        // cross-locale maximum, measured at 25 Characters when the limit was
+        // set: German "Pfauen-Fangschreckenkrebs", then Portuguese
+        // "Tubarão-de-pontas-negras" and Spanish "Tiburón de puntas negras" at
+        // 24. Re-measure across the catalogs when adding a species whose name is
+        // long in any locale; this test only catches the English half of that.
+        for species in BundledSpeciesRepository().allSpecies() {
+            #expect(
+                species.displayName.count <= Tank.companionNameMaxLength,
+                "\(species.id) prefills \(species.displayName.count) Characters, over the limit"
+            )
+        }
+    }
+
     // MARK: - confirmTapped
 
     @Test("confirmTapped emits delegate(.confirmed) carrying the selections; tracks confirmed")
