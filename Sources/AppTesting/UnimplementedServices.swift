@@ -267,10 +267,10 @@ public struct UnimplementedSharingService: SharingService {
 
 public struct UnimplementedAmbientAudioService: AmbientAudioService {
     public init() {}
-    public func play(journeyID: String) async {
+    public func play(journeyID: String, sequence: Int) async {
         Issue.record("AmbientAudioService.play should not be called in this test (journeyID: \(journeyID))")
     }
-    public func stop() async {
+    public func stop(sequence: Int) async {
         Issue.record("AmbientAudioService.stop should not be called in this test")
     }
 }

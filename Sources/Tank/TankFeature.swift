@@ -133,6 +133,25 @@ public struct TankFeature {
         /// is the source of truth for what is actually sounding.
         public var audioJourneyID: String?
 
+        /// How many ambient decisions have been made, stamped onto each command
+        /// so the audio service can tell a newer one from an older one.
+        ///
+        /// It exists because `audioJourneyID` above is *optimistic*: it records
+        /// what was asked for and is never reconciled against what is actually
+        /// sounding. Each command travels in its own unstructured task, and two
+        /// of them - stop the journey loop, start the celebration loop when a
+        /// tank completes while its bed is still starting - can reach the
+        /// service in either order. Landing them backwards left the journey loop
+        /// under the celebration screen with `audioJourneyID` already reading
+        /// the celebration loop, so no later lifecycle tick re-issued anything
+        /// and only a relaunch cleared it. The stamp is what lets the service
+        /// refuse the stale one.
+        ///
+        /// Counted up only when a decision actually CHANGES the desired loop, so
+        /// it moves in step with `audioJourneyID` and a repeated lifecycle tick
+        /// that changes nothing does not burn a number.
+        public var ambientAudioSequence: Int
+
         @Presents public var waterLog: WaterLogFeature.State?
         @Presents public var paywall: PaywallFeature.State?
         @Presents public var stats: StatsFeature.State?
@@ -170,6 +189,7 @@ public struct TankFeature {
             self.isSceneVisible = false
             self.isForeground = true
             self.audioJourneyID = nil
+            self.ambientAudioSequence = 0
         }
 
         // Computed view-phase. View switches on this; reducer never reads it.
@@ -955,11 +975,17 @@ extension TankFeature {
             : nil
         guard desired != state.audioJourneyID else { return .none }
         state.audioJourneyID = desired
+        // Stamp the command with the decision it came from. Two commands can be
+        // in flight at once and nothing orders the tasks that carry them, so
+        // this is what lets the service drop one that is already superseded
+        // rather than obey whichever happens to arrive last.
+        state.ambientAudioSequence += 1
+        let sequence = state.ambientAudioSequence
         return .run { [ambientAudioService] _ in
             if let journeyID = desired {
-                await ambientAudioService.play(journeyID: journeyID)
+                await ambientAudioService.play(journeyID: journeyID, sequence: sequence)
             } else {
-                await ambientAudioService.stop()
+                await ambientAudioService.stop(sequence: sequence)
             }
         }
     }

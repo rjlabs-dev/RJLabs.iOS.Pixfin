@@ -11,7 +11,11 @@ import Foundation
 //     let store = TestStore(...) { Feature() } withDependencies: {
 //         $0.ambientAudioService = audio
 //     }
-//     await store.send(.sceneVisibilityChanged(true)) { $0.isSceneVisible = true; $0.audioJourneyID = "freshwater-drift" }
+//     await store.send(.sceneVisibilityChanged(true)) {
+//         $0.isSceneVisible = true
+//         $0.audioJourneyID = "freshwater-drift"
+//         $0.ambientAudioSequence = 1
+//     }
 //     await store.finish()
 //     #expect(await audio.calls == [.play(journeyID: "freshwater-drift")])
 //
@@ -29,11 +33,18 @@ public actor RecordingAmbientAudioService: AmbientAudioService {
 
     public init() {}
 
-    public func play(journeyID: String) async {
+    /// The `sequence` stamp is deliberately NOT recorded. It orders commands at
+    /// the receiving end (see `AmbientAudioService`), and this double answers a
+    /// different question - which loops the reducer asked for, in issue order,
+    /// which `calls` already preserves. Recording it would put a bookkeeping
+    /// number in every expectation for no gain. A test about the ORDERING
+    /// contract wants a double that models the engine and can be handed the
+    /// commands out of order; `TankFeatureTests` has one.
+    public func play(journeyID: String, sequence: Int) async {
         calls.append(.play(journeyID: journeyID))
     }
 
-    public func stop() async {
+    public func stop(sequence: Int) async {
         calls.append(.stop)
     }
 }

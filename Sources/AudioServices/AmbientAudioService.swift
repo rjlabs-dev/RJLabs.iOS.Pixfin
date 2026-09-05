@@ -23,15 +23,31 @@ import Foundation
 /// is `.ambient` + `.mixWithOthers`: it layers over other apps' audio and obeys
 /// the hardware ring/silent switch, so a muted phone hears nothing even before
 /// an in-app mute toggle exists.
+///
+/// Every command carries a `sequence` - which decision it came from, counted up
+/// by the caller in decision order - and an implementation MUST ignore any
+/// command older than the newest it has applied.
+///
+/// That is a real requirement, not defensive tidiness. Each command is carried
+/// by its own unstructured task handing work to this service, and Swift
+/// guarantees no ordering between two such tasks: the one issued second can
+/// arrive first. Without the stamp the loop that wins is whichever happened to
+/// land last, and the caller cannot tell - its own bookkeeping already reads the
+/// newer loop, so it never re-issues and nothing corrects it. That is precisely
+/// what put the journey bed under the celebration screen when a tank completed
+/// while its journey loop was still starting: it stayed there until relaunch,
+/// where an already-archived tank issues one command and has nothing to race.
 public protocol AmbientAudioService: Sendable {
 
     /// Start (or switch to) the given journey's ambient loop. Stops any
     /// currently-playing journey first; a no-op when that journey is already
-    /// playing or ships no bundled audio.
-    func play(journeyID: String) async
+    /// playing, ships no bundled audio, or `sequence` is older than the newest
+    /// command already applied.
+    func play(journeyID: String, sequence: Int) async
 
-    /// Stop playback.
-    func stop() async
+    /// Stop playback. A no-op when `sequence` is older than the newest command
+    /// already applied.
+    func stop(sequence: Int) async
 }
 
 /// Bundled ambient-loop ids that are NOT journeys. The service plays any
@@ -58,11 +74,18 @@ public actor AmbientAudioServiceImpl: AmbientAudioService {
     private var currentJourneyID: String?
     private var sessionConfigured = false
 
+    /// The newest command applied, so an older one arriving later can be
+    /// dropped. `Int.min` until the first command lands, which is why the
+    /// comparison is strictly-greater rather than a count: the caller's
+    /// sequence only has to increase, never start anywhere in particular.
+    private var lastAppliedSequence = Int.min
+
     public init() {
         engine.attach(node)
     }
 
-    public func play(journeyID: String) async {
+    public func play(journeyID: String, sequence: Int) async {
+        guard claim(sequence) else { return }
         guard journeyID != currentJourneyID else { return }
         teardown()
         guard let buffer = Self.loop(journeyID: journeyID) else {
@@ -101,8 +124,21 @@ public actor AmbientAudioServiceImpl: AmbientAudioService {
         }
     }
 
-    public func stop() async {
+    public func stop(sequence: Int) async {
+        guard claim(sequence) else { return }
         teardown()
+    }
+
+    /// Whether `sequence` is the newest command seen, claiming it if so.
+    ///
+    /// Claimed BEFORE the work rather than after it, and before the
+    /// already-playing early return in `play`, so a superseded command is
+    /// refused on the strength of its age alone - whether or not the newer one
+    /// went on to change anything.
+    private func claim(_ sequence: Int) -> Bool {
+        guard sequence > lastAppliedSequence else { return false }
+        lastAppliedSequence = sequence
+        return true
     }
 
     /// Stops the player node and the engine and clears the journey marker. The
@@ -161,6 +197,6 @@ extension DependencyValues {
 /// AppTesting) so the dependency ships a safe test default without inverting
 /// the AppDependencies → AppTesting layering.
 private struct NoopAmbientAudioService: AmbientAudioService {
-    func play(journeyID: String) async {}
-    func stop() async {}
+    func play(journeyID: String, sequence: Int) async {}
+    func stop(sequence: Int) async {}
 }

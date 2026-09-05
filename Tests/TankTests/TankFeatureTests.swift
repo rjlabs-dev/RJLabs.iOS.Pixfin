@@ -1359,6 +1359,7 @@ struct TankFeatureTests {
         await store.send(.sceneVisibilityChanged(true)) {
             $0.isSceneVisible = true
             $0.audioJourneyID = active.journeyID
+            $0.ambientAudioSequence = 1
         }
 
         // Completion flips the loop to the celebration cue — the journey id is
@@ -1366,6 +1367,7 @@ struct TankFeatureTests {
         // tankCompleted handler is the only thing that does it.
         await store.send(.progression(.delegate(.tankCompleted))) {
             $0.audioJourneyID = AmbientAudioID.tankComplete
+            $0.ambientAudioSequence = 2
         }
 
         // Settle the completion bloom + celebration-beat loop (their own
@@ -1384,6 +1386,135 @@ struct TankFeatureTests {
             .play(journeyID: active.journeyID),
             .play(journeyID: AmbientAudioID.tankComplete),
         ])
+    }
+
+    /// The reported bug: open the app onto a tank whose bars are BOTH already full, watch it
+    /// complete on its own, and the celebration screen arrives over the journey loop - fixed only
+    /// by relaunching. This drives that exact path: the scene becomes visible on an unarchived
+    /// tank (journey loop starts), then `onLoad` runs Progression's launch reconcile, which
+    /// finds both bars terminal and archives it.
+    ///
+    /// It is the sibling of the test above through the OTHER completion door - `tankCompleted` is
+    /// the live one, `tankCompletedOnLaunch` the reconciled one - and it exists to say where the
+    /// fault is NOT. The reducer decides correctly here, and in every other ordering of the launch
+    /// events too (the reconcile before the scene appears, the app inactive on the first frame, a
+    /// step delivery landing later): whichever way they interleave, the last thing the reducer
+    /// asks for is the celebration loop. So a reducer that decides right is not sufficient, which
+    /// is what the next test is about.
+    @Test("a tank reconciled at launch also asks for the celebration loop")
+    func tankCompletedOnLaunchSwitchesAudioToCelebration() async {
+        let active = Self.activeTank(journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift)
+        let audio = RecordingAmbientAudioService()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: active,
+            // Both bars terminal on the first frame - 40,000 of the tank-#1 step budget, and 15
+            // of its 15-log water budget - on a tank that was never archived. The state a user
+            // opens the app into when the last bar filled while it was closed.
+            lifetimeSteps: 40_000,
+            hydrationLog: Shared(value: (0..<15).map { _ in HydrationEntry(loggedAt: Self.fixedNow) }),
+            lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
+            soundEnabled: true,
+            hydrationRepository: MockHydrationRepository(),
+            notificationsService: PassthroughNotificationsService(),
+            hapticsService: SpyHapticsService(),
+            ambientAudioService: audio,
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // The view appears first (`.onAppear` precedes the `.task`-backed `.onLoad`), so the
+        // journey loop is the one playing when the reconcile lands - which is what makes the
+        // switch, rather than a single fresh start, the thing under test.
+        await store.send(.sceneVisibilityChanged(true)) {
+            $0.isSceneVisible = true
+            $0.audioJourneyID = active.journeyID
+            $0.ambientAudioSequence = 1
+        }
+        await store.send(.onLoad)
+
+        await Self.settleCompletion(store: store, clock: clock)
+
+        #expect(store.state.currentTank?.isCompleted == true)
+        #expect(store.state.audioJourneyID == AmbientAudioID.tankComplete)
+        #expect(store.state.ambientAudioSequence == 2)
+        #expect(await audio.calls == [
+            .play(journeyID: active.journeyID),
+            .play(journeyID: AmbientAudioID.tankComplete),
+        ])
+    }
+
+    /// The regression for the reported bug, and the reason `ambientAudioSequence` exists.
+    ///
+    /// Completing a tank leaves TWO ambient commands in flight - play the journey loop, then play
+    /// the celebration loop over it - carried by two SEPARATE `Effect.run` tasks raised in two
+    /// separate reducer turns. Nothing outside the service's own contract decides which of them
+    /// reaches the engine first: they are unstructured tasks handing work to an actor, and Swift
+    /// guarantees no ordering between them. The real service makes the window wide, because `play`
+    /// decodes ~900 KB of AAC before it starts a loop.
+    ///
+    /// Landed in the other order, the engine used to end up looping the JOURNEY on the celebration
+    /// screen - and stay there, because `updateAmbientAudio` guards on `state.audioJourneyID`,
+    /// which already read `tank-complete`, so every later lifecycle tick decided there was nothing
+    /// to do. Only a relaunch cleared it, an already-archived tank issuing one command and having
+    /// nothing to race. That was the reported symptom exactly, restart included.
+    ///
+    /// So the invariant is not "the reducer asks for the right loop" - the test above shows it did
+    /// that even while the bug was live - it is **the engine ends up on the right loop, whichever
+    /// order the commands land in**. The assertion on `commands` is what keeps the failure
+    /// readable: it proves the reducer still issued both, so a red line below it can only mean the
+    /// ordering broke.
+    @Test("the celebration loop wins however the two commands land")
+    func celebrationLoopWinsWhicheverOrderTheCommandsLand() async {
+        let active = Self.activeTank(journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift)
+        let audio = QueuedAmbientAudioService()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: active,
+            lifetimeTanksStarted: 2,
+            soundEnabled: true,
+            hydrationRepository: MockHydrationRepository(),
+            notificationsService: PassthroughNotificationsService(),
+            hapticsService: SpyHapticsService(),
+            ambientAudioService: audio,
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        await store.send(.progression(.delegate(.tankCompleted)))
+
+        await Self.settleCompletion(store: store, clock: clock)
+
+        // The reducer's half of the contract, unchanged: it asked for the journey loop, then for
+        // the celebration loop. If this line ever fails, the diagnosis below it is the wrong one.
+        // Typed rather than inline, because `commands` is `[String?]` and a bare array literal of
+        // non-optionals is a different type to the comparison.
+        let issued = await audio.commands
+        let expectedIssue: [String?] = [active.journeyID, AmbientAudioID.tankComplete]
+        #expect(issued == expectedIssue)
+
+        // Both commands are in flight at once; let them reach the engine last-first - the order
+        // that used to leave the journey loop playing under the celebration screen.
+        await audio.landLastFirst()
+        let sounding = await audio.nowPlaying
+        #expect(sounding == AmbientAudioID.tankComplete,
+                "the celebration screen is up, but the engine is looping \(sounding ?? "nothing")")
+    }
+
+    /// Runs the completion tail - bloom, parent broadcast, stage transition, one celebration beat -
+    /// so `store.finish()` can drain. Its behaviour is asserted in `tankCompletedFiresHapticAndBloom`;
+    /// the audio tests only need it settled. `reduceMotionChanged(true)` is what stops the beat
+    /// from repeating forever.
+    fileprivate static func settleCompletion(store: TestStoreOf<TankFeature>, clock: TestClock<Duration>) async {
+        await store.receive(\.simulation.completionBloom)
+        await store.receive(\.delegate.tankCompleted)
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.simulation.stageTransitionFinished)
+        await store.send(.reduceMotionChanged(true))
+        await clock.advance(by: .seconds(CreatureSimulationFeature.celebrationBeatInterval))
+        await store.receive(\.simulation.celebrationBeat)
+        await store.finish()
     }
 
     // MARK: - Completion push gating
@@ -1567,6 +1698,7 @@ struct TankFeatureTests {
         await store.send(.sceneVisibilityChanged(true)) {
             $0.isSceneVisible = true
             $0.audioJourneyID = active.journeyID
+            $0.ambientAudioSequence = 1
         }
         await store.finish()
         #expect(await audio.calls == [.play(journeyID: active.journeyID)])
@@ -1605,10 +1737,12 @@ struct TankFeatureTests {
         await store.send(.sceneVisibilityChanged(true)) {
             $0.isSceneVisible = true
             $0.audioJourneyID = active.journeyID
+            $0.ambientAudioSequence = 1
         }
         await store.send(.foregroundChanged(false)) {
             $0.isForeground = false
             $0.audioJourneyID = nil
+            $0.ambientAudioSequence = 2
         }
         await store.finish()
         #expect(await audio.calls == [.play(journeyID: active.journeyID), .stop])
@@ -1624,10 +1758,12 @@ struct TankFeatureTests {
         await store.send(.sceneVisibilityChanged(true)) {
             $0.isSceneVisible = true
             $0.audioJourneyID = active.journeyID
+            $0.ambientAudioSequence = 1
         }
         await store.send(.sceneVisibilityChanged(false)) {
             $0.isSceneVisible = false
             $0.audioJourneyID = nil
+            $0.ambientAudioSequence = 2
         }
         await store.finish()
         #expect(await audio.calls == [.play(journeyID: active.journeyID), .stop])
@@ -1680,13 +1816,17 @@ struct TankFeatureTests {
         await store.send(.sceneVisibilityChanged(true)) {
             $0.isSceneVisible = true
         }
-        // Tap the speaker on → the journey loop starts.
+        // Tap the speaker on → the journey loop starts. The sequence counts up
+        // only where the desired loop actually changed, so the silent
+        // `sceneVisibilityChanged` above did not burn a number.
         await store.send(.soundToggled) {
             $0.audioJourneyID = active.journeyID
+            $0.ambientAudioSequence = 1
         }
         // Tap it off → stops.
         await store.send(.soundToggled) {
             $0.audioJourneyID = nil
+            $0.ambientAudioSequence = 2
         }
         await store.finish()
         #expect(await audio.calls == [.play(journeyID: active.journeyID), .stop])
@@ -2276,6 +2416,52 @@ private actor RecordingNotificationsService: NotificationsService {
         after delay: TimeInterval
     ) async throws {
         scheduleMilestoneCount += 1
+    }
+}
+
+/// An ambient service that models the ENGINE - what is actually sounding - rather than recording
+/// what it was asked for, and holds each command until the test decides it lands.
+///
+/// `RecordingAmbientAudioService` answers "what did the reducer ask for", which is the question
+/// the reducer tests need. It cannot answer "what is playing", and the two differ exactly when
+/// two commands are in flight at once: each ambient effect is its own unstructured `Effect.run`
+/// task handing work to an actor, so the order they REACH the engine is not the order they were
+/// issued in and nothing outside this protocol pins it down.
+///
+/// So `play` and `stop` only queue, and `landLastFirst()` applies the queue in reverse - a legal
+/// arrival order, not a contrived one. Landing applies the protocol's ordering rule (drop anything
+/// older than the newest applied), which is the ONE thing this double borrows from the real
+/// service: without it no engine could recover, and the test would only be restating that. What is
+/// left under test is the caller's half - that it stamps its commands in decision order - and a
+/// reducer that stamped them equal, or backwards, still fails here.
+private actor QueuedAmbientAudioService: AmbientAudioService {
+
+    /// Every command the reducer issued, in the order it issued them. `nil` is `stop`.
+    private(set) var commands: [String?] = []
+
+    /// What the engine is sounding once the queued commands have landed.
+    private(set) var nowPlaying: String?
+
+    private var pending: [(loop: String?, sequence: Int)] = []
+    private var lastAppliedSequence = Int.min
+
+    func play(journeyID: String, sequence: Int) async { enqueue(journeyID, sequence) }
+
+    func stop(sequence: Int) async { enqueue(nil, sequence) }
+
+    private func enqueue(_ loop: String?, _ sequence: Int) {
+        commands.append(loop)
+        pending.append((loop, sequence))
+    }
+
+    /// Lands the queued commands last-first - the newest reaches the engine before the one it
+    /// superseded, which is the arrival order that used to leave the wrong loop playing.
+    func landLastFirst() {
+        for command in pending.reversed() {
+            guard command.sequence > lastAppliedSequence else { continue }
+            lastAppliedSequence = command.sequence
+            nowPlaying = command.loop
+        }
     }
 }
 

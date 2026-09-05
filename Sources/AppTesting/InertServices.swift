@@ -186,10 +186,10 @@ public struct InertSharingService: SharingService {
 
 public struct InertAmbientAudioService: AmbientAudioService {
     public init() {}
-    public func play(journeyID: String) async {
+    public func play(journeyID: String, sequence: Int) async {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
-    public func stop() async {
+    public func stop(sequence: Int) async {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
 }
