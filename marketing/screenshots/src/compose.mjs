@@ -21,12 +21,20 @@
 //
 // Deliberately dependency-free (no npm install, no venv) — it shells out to the
 // Chrome already on the machine and uses nothing but the Node standard library.
+// (--web additionally needs cwebp; the store path above does not.)
+//
+// --web renders the same framed phone for the rjlabs.app landing pages instead:
+// no caption, transparent around the device, WebP, one flat directory per web
+// locale. See the WEB block below.
+//
+//   out  <--out>/<webLocale>/NN_name.webp
 //
 // Usage:
 //   node compose.mjs [--locales en-US,ja] [--devices iPhone] [--frames 01,05]
 //                    [--src DIR] [--out DIR] [--chrome PATH] [--jobs N] [--keep-html]
+//   node compose.mjs --web --out ../../../../RJLabs.Web.RJLabs/public/apps/pixfin/img
 
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, copyFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -66,6 +74,43 @@ const DEVICES = {
 // Copied through as-is — already at store size, and a watch screenshot is
 // conventionally bare rather than framed.
 const PASSTHROUGH_DEVICES = ["watch"];
+
+// --- Web mode (--web) ---------------------------------------------------------
+//
+// The landing pages at rjlabs.app/apps/pixfin/ want the same framed phone as the
+// store, minus everything specific to a store slot: no caption (the page writes
+// its own, in real translatable selectable text next to the image), no themed
+// background (the page supplies the section colour), and a canvas that is just
+// the device plus room for its shadow. iPhone only — the pages never draw the
+// iPad deck, and the watch already appears inside 07_WidgetAndWatch.
+const WEB = {
+  // 720px of device covers the widest the phone is ever drawn on the page
+  // (~360 CSS px) at 2x.
+  deviceW: 720,
+  // Room for the shadow, which is baked into the image rather than applied in
+  // CSS: the frame is a transparent PNG, so a CSS box-shadow would trace its
+  // rectangular bounding box instead of the phone's silhouette. drop-shadow()
+  // follows the alpha channel, so it has to happen here, at render time.
+  pad: 64,
+  shadow: "0 24px 48px rgba(12,74,110,0.30)",
+  quality: 78,
+};
+
+// App Store Connect locale -> the lowercase BCP-47 segment the site uses in its
+// URLs (/apps/pixfin/pt-br/, not /pt-BR/). A store locale missing from this map
+// is skipped in web mode rather than guessed at: the site ships exactly these
+// nine, and a tenth would silently produce an image set no page references.
+const WEB_LOCALES = {
+  "en-US": "en",
+  "de-DE": "de",
+  "es-ES": "es",
+  "fr-FR": "fr",
+  it: "it",
+  ja: "ja",
+  "pt-BR": "pt-br",
+  "zh-Hans": "zh-hans",
+  "zh-Hant": "zh-hant",
+};
 
 const FONT_STACK = `-apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif`;
 
@@ -154,6 +199,26 @@ function buildHTML(dev, caption, shot) {
   </body></html>`;
 }
 
+// The web canvas: one framed phone, centred, with `pad` of empty space on every
+// side for the baked shadow to fall into.
+function webCanvas() {
+  const deviceW = WEB.deviceW;
+  const deviceH = Math.round(deviceW / MK_RATIO);
+  return { w: deviceW + WEB.pad * 2, h: deviceH + WEB.pad * 2, deviceW, deviceH };
+}
+
+function buildWebHTML(shot) {
+  const c = webCanvas();
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:transparent}
+  body{width:${c.w}px;height:${c.h}px;overflow:hidden}
+  </style></head><body>
+  <div style="position:absolute;left:${WEB.pad}px;top:${WEB.pad}px;
+              width:${c.deviceW}px;height:${c.deviceH}px;
+              filter:drop-shadow(${WEB.shadow})">${deviceHTML(DEVICES.iPhone, shot)}</div>
+  </body></html>`;
+}
+
 // ---------- Chrome ----------
 
 const CHROME_CANDIDATES = [
@@ -174,7 +239,7 @@ function findChrome(override) {
 
 const SHOT_TIMEOUT_MS = 60_000;
 
-function shoot(chrome, html, out, w, h) {
+function shoot(chrome, html, out, w, h, transparent = false) {
   return new Promise((resolve, reject) => {
     const args = [
       "--headless",
@@ -183,6 +248,9 @@ function shoot(chrome, html, out, w, h) {
       "--hide-scrollbars",
       "--force-device-scale-factor=1",
       "--allow-file-access-from-files",
+      // Store frames paint their own opaque background; web frames must keep the
+      // alpha around the phone so the page's section colour shows through.
+      ...(transparent ? ["--default-background-color=00000000"] : []),
       // The page pulls two local PNGs; without a virtual-time budget Chrome can
       // capture before the larger one has decoded and bake an empty screen.
       "--virtual-time-budget=5000",
@@ -213,6 +281,32 @@ function pngSize(file) {
   return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
 }
 
+// ---------- WebP (web mode only) ----------
+//
+// Chrome only screenshots PNG, and a landing page should not ship 63 of those.
+// cwebp is the one extra binary this script needs, and only in web mode - the
+// store path stays PNG-only and dependency-free.
+function requireCwebp() {
+  const probe = spawnSync("cwebp", ["-version"], { stdio: "ignore" });
+  if (probe.error) {
+    throw new Error("cwebp not found — web mode needs it. Install with: brew install webp");
+  }
+}
+
+function toWebp(png, webp, quality) {
+  return new Promise((resolve, reject) => {
+    const p = spawn("cwebp", ["-quiet", "-q", String(quality), "-alpha_q", "100", png, "-o", webp], {
+      stdio: ["ignore", "ignore", "pipe"],
+    });
+    let err = "";
+    p.stderr.on("data", (d) => (err += d));
+    p.on("close", (code) => {
+      if (code !== 0 || !existsSync(webp)) reject(new Error(`cwebp exited ${code}: ${err.trim()}`));
+      else resolve();
+    });
+  });
+}
+
 // ---------- Main ----------
 
 function parseArgs(argv) {
@@ -228,8 +322,11 @@ function parseArgs(argv) {
 }
 
 const args = parseArgs(process.argv.slice(2));
+const webMode = Boolean(args.web);
 const srcRoot = path.resolve(args.src || path.join(REPO, "fastlane", "screenshots"));
-const outRoot = path.resolve(args.out || path.join(REPO, "marketing", "screenshots"));
+const outRoot = path.resolve(
+  args.out || path.join(REPO, "marketing", webMode ? "screenshots-web" : "screenshots"),
+);
 const captionsPath = path.join(SRC_DIR, "captions.json");
 const jobs = Math.max(1, parseInt(args.jobs || "6", 10));
 const only = (v) => (typeof v === "string" ? v.split(",").map((s) => s.trim()).filter(Boolean) : null);
@@ -243,31 +340,54 @@ if (!existsSync(srcRoot)) {
 }
 
 const chrome = findChrome(typeof args.chrome === "string" ? args.chrome : null);
+if (webMode) requireCwebp();
 const captions = JSON.parse(readFileSync(captionsPath, "utf8")).frames;
 const dirs = (p) => readdirSync(p, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
-
-let locales = dirs(srcRoot).sort();
-if (wantLocales) locales = locales.filter((l) => wantLocales.includes(l));
-if (!locales.length) { console.error("No matching locales."); process.exit(1); }
 
 const tmpHtml = mkdtempSync(path.join(tmpdir(), "pixfin-html-"));
 const tasks = [];
 const passthrough = [];
 const warnings = [];
+const webC = webCanvas();
+
+let locales = dirs(srcRoot).sort();
+if (wantLocales) locales = locales.filter((l) => wantLocales.includes(l));
+if (webMode) {
+  locales = locales.filter((l) => {
+    if (WEB_LOCALES[l]) return true;
+    warnings.push(`skipped ${l} — no web locale mapped for it (see WEB_LOCALES)`);
+    return false;
+  });
+}
+if (!locales.length) { console.error("No matching locales."); process.exit(1); }
 
 for (const locale of locales) {
   for (const device of dirs(path.join(srcRoot, locale)).sort()) {
     if (wantDevices && !wantDevices.includes(device)) continue;
+    // The pages only ever draw the phone: the iPad deck is never shown, and the
+    // watch appears inside 07_WidgetAndWatch rather than as its own image.
+    if (webMode && device !== "iPhone") continue;
     const inDir = path.join(srcRoot, locale, device);
-    const outDir = path.join(outRoot, locale, device);
+    const outDir = webMode
+      ? path.join(outRoot, WEB_LOCALES[locale])
+      : path.join(outRoot, locale, device);
     const shots = readdirSync(inDir).filter((f) => f.endsWith(".png")).sort();
 
     for (const file of shots) {
       const frameId = file.replace(/\.png$/, "");
       if (wantFrames && !wantFrames.some((f) => frameId.startsWith(f) || frameId === f)) continue;
       const src = path.join(inDir, file);
-      const dst = path.join(outDir, file);
 
+      if (webMode) {
+        // Lowercased on the way out: these become URL path segments.
+        const dst = path.join(outDir, `${frameId.toLowerCase()}.webp`);
+        const html = path.join(tmpHtml, `web-${locale}-${frameId}.html`);
+        writeFileSync(html, buildWebHTML(src));
+        tasks.push({ locale, device, frameId, html, dst, outDir, w: webC.w, h: webC.h, web: true });
+        continue;
+      }
+
+      const dst = path.join(outDir, file);
       if (PASSTHROUGH_DEVICES.includes(device)) { passthrough.push({ src, dst, outDir }); continue; }
 
       const dev = DEVICES[device];
@@ -288,7 +408,8 @@ for (const locale of locales) {
 for (const { outDir } of [...tasks, ...passthrough]) mkdirSync(outDir, { recursive: true });
 for (const { src, dst } of passthrough) copyFileSync(src, dst);
 
-console.log(`Composing ${tasks.length} screenshots across ${locales.length} locale(s) — ${jobs} at a time`);
+const what = webMode ? `web frames (${webC.w}x${webC.h})` : "screenshots";
+console.log(`Composing ${tasks.length} ${what} across ${locales.length} locale(s) — ${jobs} at a time`);
 if (passthrough.length) console.log(`Copied ${passthrough.length} watch frame(s) through unchanged`);
 
 let done = 0;
@@ -300,9 +421,20 @@ async function worker() {
     const t = queue.shift();
     if (!t) return;
     try {
-      await shoot(chrome, t.html, t.dst, t.w, t.h);
-      const { w, h } = pngSize(t.dst);
-      if (w !== t.w || h !== t.h) throw new Error(`wrote ${w}x${h}, expected ${t.w}x${t.h}`);
+      if (t.web) {
+        // Chrome only screenshots PNG, so the size assertion still runs against
+        // one; the WebP is derived from it and the intermediate is dropped.
+        const tmpPng = `${t.dst}.png`;
+        await shoot(chrome, t.html, tmpPng, t.w, t.h, true);
+        const { w, h } = pngSize(tmpPng);
+        if (w !== t.w || h !== t.h) throw new Error(`wrote ${w}x${h}, expected ${t.w}x${t.h}`);
+        await toWebp(tmpPng, t.dst, WEB.quality);
+        rmSync(tmpPng, { force: true });
+      } else {
+        await shoot(chrome, t.html, t.dst, t.w, t.h);
+        const { w, h } = pngSize(t.dst);
+        if (w !== t.w || h !== t.h) throw new Error(`wrote ${w}x${h}, expected ${t.w}x${t.h}`);
+      }
     } catch (e) {
       failures.push(`${t.locale}/${t.device}/${t.frameId}: ${e.message}`);
     }
@@ -322,4 +454,9 @@ if (failures.length) {
   for (const f of failures) console.error(`  x ${f}`);
   process.exit(1);
 }
-console.log(`\nOK — ${tasks.length} composed + ${passthrough.length} copied -> ${path.relative(REPO, outRoot)}/`);
+if (webMode) {
+  const bytes = tasks.reduce((n, t) => n + (existsSync(t.dst) ? statSync(t.dst).size : 0), 0);
+  console.log(`\nOK — ${tasks.length} web frames, ${(bytes / 1e6).toFixed(1)} MB -> ${outRoot}/`);
+} else {
+  console.log(`\nOK — ${tasks.length} composed + ${passthrough.length} copied -> ${path.relative(REPO, outRoot)}/`);
+}

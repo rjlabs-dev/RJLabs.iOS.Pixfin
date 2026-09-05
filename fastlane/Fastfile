@@ -460,6 +460,89 @@ platform :ios do
     UI.success("🖼  #{written} screenshots across #{locale_dirs.length} locale(s) in #{out_dir}")
   end
 
+  desc "Render framed landing-page screenshots into the rjlabs.app repo and commit them (push:true to publish)"
+  lane :web_screenshots do |options|
+    # Third consumer of the same captures. `store_screenshots` frames them for App
+    # Store Connect; this frames them for the nine localized landing pages at
+    # rjlabs.app/apps/pixfin/, which live in a separate repo.
+    #
+    #   in   fastlane/screenshots/<locale>/iPhone/NN_Name.png
+    #   out  <web repo>/public/apps/pixfin/img/<webLocale>/nn_name.webp
+    #
+    # Same bezel and the same pre-measured screen cut-out as the store deck, so the
+    # site and the listing show the same phone. What differs is everything a store
+    # slot needs and a web page does not: no baked caption (the page writes its own
+    # heading in real, translatable, selectable text beside the image), transparency
+    # around the device so the page's section colour shows through, and WebP at a
+    # web size rather than PNG at a store size.
+    #
+    #   fastlane web_screenshots                     # all nine locales, commit only
+    #   fastlane web_screenshots lang:en-US          # one locale
+    #   fastlane web_screenshots push:true           # commit AND push (deploys the site)
+    #   fastlane web_screenshots web:/path/to/repo   # web repo isn't a sibling checkout
+    #
+    # PUSH IS OFF BY DEFAULT, deliberately. The web repo's main branch is the Netlify
+    # deploy source, so a push here republishes rjlabs.app. Refreshing screenshots
+    # should not silently ship a website, so this stops at a commit and leaves the
+    # decision to a human - or to an explicit push:true.
+    root = project_root(BUILD_NUMBER_XCCONFIG)
+    script = File.join(root, "marketing", "screenshots", "src", "compose.mjs")
+    src_dir = options[:src] || File.join(root, "fastlane", "screenshots")
+    web_repo = File.expand_path(
+      options[:web] || ENV["PIXFIN_WEB_REPO"] || File.join(root, "..", "RJLabs.Web.RJLabs")
+    )
+    out_dir = File.join(web_repo, "public", "apps", "pixfin", "img")
+
+    UI.user_error!("Renderer missing at #{script}") unless File.exist?(script)
+    unless Dir.exist?(src_dir) && Dir[File.join(src_dir, "*", "*", "*.png")].any?
+      UI.user_error!("No captures under #{src_dir} - run `fastlane screenshots` first.")
+    end
+
+    # Rendering into a path nothing serves would look like success and ship nothing,
+    # so an absent checkout is an error - except when `listing` chains this lane on a
+    # machine that only builds the app, where it degrades to a warning instead of
+    # taking the App Store upload down with it.
+    unless Dir.exist?(File.join(web_repo, ".git"))
+      message = "No git checkout at #{web_repo} - pass web:/path/to/RJLabs.Web.RJLabs or set PIXFIN_WEB_REPO."
+      UI.user_error!(message) unless options[:skip_missing]
+      UI.important("Skipping landing-page screenshots. #{message}")
+      next
+    end
+
+    args = ["node", script, "--web", "--src", src_dir, "--out", out_dir]
+    { lang: "--locales", frame: "--frames" }.each do |key, flag|
+      args += [flag, options[key].to_s] if options[key]
+    end
+    args += ["--jobs", options[:jobs].to_s] if options[:jobs]
+    args += ["--chrome", options[:chrome].to_s] if options[:chrome]
+
+    # The renderer asserts every frame's pixel size before converting it, so a
+    # mis-sized deck fails here rather than silently landing on the site.
+    sh(*args)
+
+    rel = "public/apps/pixfin/img"
+    sh("git", "-C", web_repo, "add", "--all", rel)
+    staged = sh("git", "-C", web_repo, "diff", "--cached", "--name-only", "--", rel, log: false).strip
+
+    if staged.empty?
+      UI.success("🖼  Landing-page screenshots already current - nothing to commit")
+      next
+    end
+
+    # Pathspec-scoped commit: whatever else the web repo may have staged is left
+    # alone, so this can never sweep an unrelated work in progress into its commit.
+    version = marketing_version!(File.join(root, BUILD_NUMBER_XCCONFIG))
+    sh("git", "-C", web_repo, "commit", "-m", "Refresh the Pixfin landing-page screenshots for #{version}", "--", rel)
+    UI.success("🖼  Committed #{staged.lines.length} screenshot file(s) to #{web_repo}")
+
+    if options[:push]
+      sh("git", "-C", web_repo, "push")
+      UI.success("🚀 Pushed - Netlify will redeploy rjlabs.app")
+    else
+      UI.important("Not pushed. Review it, then `git -C #{web_repo} push` (or re-run with push:true).")
+    end
+  end
+
   desc "Upload App Store metadata + screenshots for the MARKETING_VERSION in Shared.xcconfig"
   lane :metadata do |options|
     # The version to edit is read from the same xcconfig every target builds
@@ -569,37 +652,52 @@ platform :ios do
     UI.success("📝 #{version} metadata uploaded for #{languages.length} locale(s)")
   end
 
-  desc "Capture, compose and upload the whole App Store listing (screenshots, then store_screenshots, then metadata)"
+  desc "Capture, compose and ship everything the captures feed: App Store frames, the landing pages, then the upload"
   lane :listing do |options|
-    # The three lanes this chains are each the slow part of a different loop and are
+    # The four lanes this chains are each the slow part of a different loop and are
     # each useful alone. This exists for the one case where you want all of it: a
-    # fresh capture, freshly composed, uploaded. Budget well over half an hour, nearly
-    # all of it in `screenshots` (18 xcodebuild passes for the full matrix).
+    # fresh capture, freshly composed, on the site and uploaded. Budget well over half
+    # an hour, nearly all of it in `screenshots` (18 xcodebuild passes for the full
+    # matrix).
     #
     #   fastlane listing                  # every locale, end to end
     #   fastlane listing lang:en-US       # one locale, end to end
+    #   fastlane listing push:true        # also push the landing-page screenshots
     #   fastlane listing force:false      # confirm deliver's HTML preview at the end
     #
-    # ONLY `lang:` IS FORWARDED, and that is deliberate. `device:`, `test:` and
-    # `frame:` narrow the capture and the compose but cannot narrow the upload, and
-    # `metadata` requires all three decks present for every locale it touches. A
-    # narrowed run would therefore either hard-error while staging or, worse, upload a
-    # freshly captured iPhone deck beside a stale iPad one that nothing in this chain
-    # regenerated. Narrow with the individual lanes when that is what you want.
+    # ONLY `lang:` IS FORWARDED to the capture and compose steps, and that is
+    # deliberate. `device:`, `test:` and `frame:` narrow the capture and the compose
+    # but cannot narrow the upload, and `metadata` requires all three decks present for
+    # every locale it touches. A narrowed run would therefore either hard-error while
+    # staging or, worse, upload a freshly captured iPhone deck beside a stale iPad one
+    # that nothing in this chain regenerated. Narrow with the individual lanes when
+    # that is what you want.
+    #
+    # `push:` is forwarded only to web_screenshots, which is the only step it means
+    # anything to, and stays false unless asked for: see that lane on why refreshing
+    # screenshots must not silently redeploy rjlabs.app.
     forwarded = options[:lang] ? { lang: options[:lang] } : {}
 
-    UI.message("[1/3] Capturing raw screenshots")
+    UI.message("[1/4] Capturing raw screenshots")
     screenshots(forwarded)
 
-    UI.message("[2/3] Composing App Store frames")
+    UI.message("[2/4] Composing App Store frames")
     store_screenshots(forwarded)
 
-    UI.message("[3/3] Uploading metadata and screenshots")
+    # skip_missing: this chain's job is the App Store listing, and it should not fail
+    # on a machine that has no web checkout. Run the lane on its own to make an absent
+    # web repo an error instead of a warning.
+    UI.message("[3/4] Framing landing-page screenshots")
+    web = forwarded.merge(skip_missing: true)
+    %i[push web].each { |key| web[key] = options[key] unless options[key].nil? }
+    web_screenshots(web)
+
+    UI.message("[4/4] Uploading metadata and screenshots")
     upload = forwarded.dup
     %i[force sync].each { |key| upload[key] = options[key] unless options[key].nil? }
     metadata(upload)
 
-    UI.success("🎬 App Store listing refreshed end to end")
+    UI.success("🎬 App Store listing and landing pages refreshed end to end")
   end
 end
 

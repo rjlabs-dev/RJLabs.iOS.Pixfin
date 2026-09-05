@@ -47,6 +47,14 @@ Render the marketing card carousel (day 1 → mature → roster, both aspects) i
 
 Compose App Store-ready screenshots from the raw captures (all locales, or a slice via lang:/device:/frame:)
 
+### ios web_screenshots
+
+```sh
+[bundle exec] fastlane ios web_screenshots
+```
+
+Render framed landing-page screenshots into the rjlabs.app repo and commit them (push:true to publish)
+
 ### ios metadata
 
 ```sh
@@ -61,7 +69,7 @@ Upload App Store metadata + screenshots for the MARKETING_VERSION in Shared.xcco
 [bundle exec] fastlane ios listing
 ```
 
-Capture, compose and upload the whole App Store listing (screenshots, then store_screenshots, then metadata)
+Capture, compose and ship everything the captures feed: App Store frames, the landing pages, then the upload
 
 ----
 
