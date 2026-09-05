@@ -40,8 +40,16 @@ struct GalleryHeaderView: View {
             progressCard
 
             HStack(spacing: 12) {
-                StatPill(value: creaturesRaised, labelKey: "Gallery.Stats.CreaturesRaised")
-                StatPill(value: daysActive, labelKey: "Gallery.Stats.DaysActive")
+                StatPill(
+                    value: creaturesRaised,
+                    singularKey: "Gallery.Stats.CreaturesRaised.One",
+                    pluralKey: "Gallery.Stats.CreaturesRaised.Other"
+                )
+                StatPill(
+                    value: daysActive,
+                    singularKey: "Gallery.Stats.DaysActive.One",
+                    pluralKey: "Gallery.Stats.DaysActive.Other"
+                )
             }
 
             if let capStatus {
@@ -163,10 +171,33 @@ private struct FractionStat: View {
 /// The two lifetime counts that stay on this header. Unchanged from the
 /// pre-collection layout, so the glass treatment still matches the rest of the
 /// over-water chrome.
+///
+/// **The caption agrees with the number above it**, which is why it arrives as two keys
+/// rather than one. A fixed caption sits directly under the number and is read *with*
+/// it, so a first-ever creature said "1 / Creatures raised".
+///
+/// Two top-level strings rather than a plural variation, because the caption never
+/// prints the count - the number is drawn above, at its own size - and Xcode rejects a
+/// plural variation whose value does not reference the number: *"use separate top-level
+/// strings for one and greater than one."* That is the opposite arrangement to the Stats
+/// screen's days-active header, which puts the count *inside* one legal plural string;
+/// the two differ because these pills are half-width and side by side, where a running
+/// phrase would wrap, while that card has a full line to itself.
+///
+/// The cost of choosing in Swift is that the rule below is English-shaped. `value == 1`
+/// is CLDR's `one` category for `en`, `de`, `es` and `it`, and the three CJK catalogs do
+/// not distinguish at all (both of their forms carry the same word). It diverges in
+/// exactly one place: **French and Portuguese put 0 in `one`**, so an empty gallery reads
+/// "0 Créatures élevées" where those languages would write the singular. Bounded to a
+/// single value in two locales, and the alternative is a locale-aware plural-category
+/// lookup Foundation does not expose.
 private struct StatPill: View {
 
     let value: Int
-    let labelKey: LocalizedStringKey
+    let singularKey: LocalizedStringKey
+    let pluralKey: LocalizedStringKey
+
+    private var labelKey: LocalizedStringKey { value == 1 ? singularKey : pluralKey }
 
     var body: some View {
         VStack(spacing: 4) {

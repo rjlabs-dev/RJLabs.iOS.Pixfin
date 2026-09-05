@@ -84,7 +84,11 @@ public struct WaterRemindersFeature {
     /// The screen's outcome, shared by the close button and the swipe-down so the two
     /// paths can never describe a visit differently. Both read it from pre-base state,
     /// where the sheet is still seated.
-    static func dismissedCommand(state: State) -> AnalyticsCommand {
+    ///
+    /// `public` because the swipe-down is absorbed by whichever `.ifLet` seats this
+    /// screen, and there are two of those in two different modules - the water-log
+    /// sheet's bell and the tank's Reminders pill both present it.
+    public static func dismissedCommand(state: State) -> AnalyticsCommand {
         .track(.init(
             id: .waterRemindersDismissed,
             properties: scheduleProperties(state: state)

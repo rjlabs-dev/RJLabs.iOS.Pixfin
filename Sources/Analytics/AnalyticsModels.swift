@@ -165,7 +165,26 @@ public enum AnalyticsEventId: String, Sendable {
     case tankCreatureTapped                = "tank_creature_tapped"
     case tankCreatureDoubleTapped          = "tank_creature_double_tapped"
     case tankCreatureLongPressed           = "tank_creature_long_pressed"
+    /// The Stats pill on the tank was tapped.
+    ///
+    /// Named for the days-active count it used to carry, which has since moved into the
+    /// screen it opens - the id stays because it identifies the same control and a
+    /// rename would split its history in two for a cosmetic gain.
     case tankPillDaysTapped                = "tank_pill_days_tapped"
+    /// The Reminders pill on the active tank was tapped.
+    ///
+    /// Its own id rather than a `source` on `water_log_reminders_opened`, matching how
+    /// the share action is split per surface: the two are the reason this pill exists.
+    /// Reminders were reachable only from inside the water-log sheet, and across the
+    /// whole install base that route opened the screen zero times - so the number worth
+    /// reading is how many visits the pill produces that the buried entry never did,
+    /// which one merged count cannot answer.
+    ///
+    /// Carries `enabled_count`, the number the pill was showing. Without it the event
+    /// says the door was opened and nothing about who opened it, and the question this
+    /// pill was built to answer is specifically whether it reaches the users with NO
+    /// reminders set.
+    case tankPillRemindersTapped           = "tank_pill_reminders_tapped"
     /// The connect-Health prompt under the steps bar was tapped.
     ///
     /// Its denominator is `health_sync_authorization_changed { granted: false }`,

@@ -124,8 +124,9 @@ public enum AccessibilityID {
         public static let root = "tank.active"
         /// Primary "Log water" CTA (quick-add, count-based).
         public static let quickAddWater = "tank.quick-add-water"
-        /// The "Today's hydration" quick-stat pill (leftmost in the top row) — opens the
-        /// WaterLog sheet. A combined a11y element, so query it with `tapAny`, not `tapButton`.
+        /// The water quick-stat pill (leftmost in the top row): a drop icon plus today's
+        /// log count, opening the WaterLog sheet. A combined a11y element, so query it
+        /// with `tapAny`, not `tapButton`.
         public static let todaysHydration = "tank.todays-hydration"
         /// The water / steps progress bars. Each is a combined element whose label
         /// carries the "N / M" count, so a test reads `.label` to assert progress moved.
@@ -140,8 +141,17 @@ public enum AccessibilityID {
         /// day's progression cap is reached. Non-interactive - a test asserts
         /// its existence, never taps it.
         public static let dailyWaterCapNotice = "tank.daily-water-cap-notice"
-        /// Top-right "Days active" quick-stat pill — opens the Stats sheet.
+        /// The Stats quick-stat pill - a chart icon, no count - which opens the Stats
+        /// sheet. Its name and value both still say "days" because it carried the
+        /// days-active count until that number moved into the screen it opens; the id is
+        /// a shipped test contract, and renaming it would buy nothing but churn.
         public static let daysPill = "tank.pill.days"
+        /// The reminders quick-stat pill: a bell icon plus the count of enabled
+        /// reminders, opening the water-reminders sheet straight from
+        /// the tank. A combined a11y element, so query it with `tapAny`, not `tapButton`.
+        /// Distinct from `WaterLog.reminders`, the bell inside the water-log sheet, so a
+        /// test (and the analytics) can tell the two entry points apart.
+        public static let remindersPill = "tank.pill.reminders"
         /// The SpriteKit creature scene (an `.isImage` a11y element). A test presses it to
         /// long-press the creature (hit-test relaxed under the `creatureLongPressAnywhere` flag).
         public static let creatureScene = "tank.creature-scene"
@@ -158,7 +168,7 @@ public enum AccessibilityID {
         public static let shareProgress = "tank.share-progress"
     }
 
-    /// `WaterLogFeature` — the hydration sheet opened from the Tank's "Today's hydration" button.
+    /// `WaterLogFeature` - the hydration sheet opened from the Tank's water quick-stat pill.
     public enum WaterLog {
         public static let root = "water-log"
         /// Primary "Log water" button.
@@ -189,6 +199,12 @@ public enum AccessibilityID {
     /// `StatsFeature` — root anchor + toolbar buttons, so a Tank test can drive the sheet.
     public enum Stats {
         public static let root = "stats"
+        /// The lifetime days-active figure heading the card stack. A combined a11y
+        /// element (number + caption), so query it with `tapAny`-style matching rather
+        /// than `app.staticTexts`. Worth an id despite being non-interactive: the count
+        /// moved here off a tank pill and shipped for one commit rendered nowhere at
+        /// all, so what a test needs to assert is that the screen states it.
+        public static let daysActive = "stats.days-active"
         /// Toolbar share button (presents the system share sheet).
         public static let share = "stats.share"
         /// Toolbar close button (dismisses the sheet).

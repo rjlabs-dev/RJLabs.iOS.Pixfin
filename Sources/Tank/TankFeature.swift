@@ -77,6 +77,17 @@ public struct TankFeature {
         @Shared public var galleryRecords: [GalleryRecord]
         @Shared public var daysActive: Set<DayKey>
 
+        /// The user's water-reminder schedule, read only to put a count on the
+        /// Reminders pill.
+        ///
+        /// The same App Group file `WaterRemindersFeature` writes, reached through a
+        /// second `Shared` on the same key rather than by lifting the value out of the
+        /// presented child - two `Shared`s on one file storage key resolve to one
+        /// underlying store, so an edit made in the sheet lands on the pill without a
+        /// delegate to carry it, and the count is still right when the sheet has never
+        /// been opened at all.
+        @Shared public var reminderSchedule: [HydrationReminder]
+
         /// Whether the in-scene ambient soundscape plays. Off by default; the
         /// speaker toggle on the tank scene flips it. Gates `updateAmbientAudio`
         /// alongside scene visibility + foreground.
@@ -153,6 +164,15 @@ public struct TankFeature {
         public var ambientAudioSequence: Int
 
         @Presents public var waterLog: WaterLogFeature.State?
+        /// The water-reminders schedule, presented straight from the tank's
+        /// Reminders pill.
+        ///
+        /// Seated here rather than reached through the water-log sheet, even though
+        /// that sheet keeps its own bell: this is a second, independent entry point
+        /// to the same screen, and routing it through the sheet would make it a
+        /// sheet-over-sheet with a water-log screen the user never asked for
+        /// underneath it.
+        @Presents public var waterReminders: WaterRemindersFeature.State?
         @Presents public var paywall: PaywallFeature.State?
         @Presents public var stats: StatsFeature.State?
 
@@ -163,6 +183,13 @@ public struct TankFeature {
             lifetimeTanksStarted: Shared<Int> = Shared(wrappedValue: 0, .lifetimeTanksStarted),
             galleryRecords: Shared<[GalleryRecord]> = Shared(wrappedValue: [], .galleryRecords),
             daysActive: Shared<Set<DayKey>> = Shared(wrappedValue: [], .daysActive),
+            // Not a named key in `SharedKeys.swift` like its neighbours - the schedule's
+            // storage is declared where it is written, as `URL.waterReminders`, and this
+            // is the second reader of it. Injectable so tests get an isolated schedule.
+            reminderSchedule: Shared<[HydrationReminder]> = Shared(
+                wrappedValue: [],
+                .fileStorage(URL.waterReminders)
+            ),
             soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled),
             entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements)
         ) {
@@ -171,6 +198,7 @@ public struct TankFeature {
             self._lifetimeTanksStarted = lifetimeTanksStarted
             self._galleryRecords = galleryRecords
             self._daysActive = daysActive
+            self._reminderSchedule = reminderSchedule
             self._soundEnabled = soundEnabled
             // `hydrationLog` is the single source of truth for water logs; thread
             // it into Progression so the water bar / creature stage derive the
@@ -292,7 +320,7 @@ public struct TankFeature {
         /// render-only, never persisted: `id`/`seed` key off the tank id and
         /// `dailyEffort` stays empty (the portrait card doesn't use it).
         /// Water logs recorded today (same calendar day as `now`) — the number
-        /// on the "Today's hydration" pill and the "Today" line of the
+        /// on the water quick-stat pill and the "Today" line of the
         /// in-progress share card. Derived from the lifetime hydration log
         /// threaded through Progression; `now` is passed in so both callers
         /// stay deterministic under test and snapshot.
@@ -300,6 +328,17 @@ public struct TankFeature {
             progression.hydrationLog
                 .filter { calendar.isDate($0.loggedAt, inSameDayAs: now) }
                 .count
+        }
+
+        /// Water reminders that will actually fire - the number on the Reminders pill.
+        ///
+        /// Enabled rather than total, because a switched-off reminder does not remind
+        /// you, and a pill reporting three while none of them fires is worse than no
+        /// pill. Zero is a real answer here rather than an empty state: "you have none"
+        /// is the thing this pill most needs to say, on a screen where the feature it
+        /// opens went unfound for the whole of v1.
+        public var enabledReminderCount: Int {
+            reminderSchedule.lazy.filter(\.isEnabled).count
         }
 
         public var shareableRecord: GalleryRecord? {
@@ -377,6 +416,12 @@ public struct TankFeature {
         case tabReappeared
         case viewWaterLogsTapped
         case daysPillTapped
+        /// The Reminders pill was tapped - presents the water-reminders schedule.
+        ///
+        /// The bell inside the water-log sheet stays where it is; this is an
+        /// additional door to the same screen, added because across the whole
+        /// install base the buried one was opened zero times.
+        case remindersPillTapped
         /// The connect prompt under the steps bar was tapped. The reducer only
         /// records the event; opening the Health app is the view's job via
         /// `@Environment(\.openURL)`, matching how Stats and Settings do it.
@@ -423,6 +468,7 @@ public struct TankFeature {
         case progression(ProgressionFeature.Action)
         case simulation(CreatureSimulationFeature.Action)
         case waterLog(PresentationAction<WaterLogFeature.Action>)
+        case waterReminders(PresentationAction<WaterRemindersFeature.Action>)
         case paywall(PresentationAction<PaywallFeature.Action>)
         case stats(PresentationAction<StatsFeature.Action>)
         case errorAlert(ErrorAlert.Action)
@@ -532,9 +578,10 @@ public struct TankFeature {
             self.pushSimulationInputs(state: &state)
             return effect
         }
-        .ifLet(\.$waterLog,   action: \.waterLog)   { WaterLogFeature() }
-        .ifLet(\.$paywall,    action: \.paywall)    { PaywallFeature() }
-        .ifLet(\.$stats,      action: \.stats)      { StatsFeature() }
+        .ifLet(\.$waterLog,       action: \.waterLog)       { WaterLogFeature() }
+        .ifLet(\.$waterReminders, action: \.waterReminders) { WaterRemindersFeature() }
+        .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
+        .ifLet(\.$stats,          action: \.stats)          { StatsFeature() }
         .analytics(Self.mapAnalytics)
     }
 }
@@ -664,7 +711,7 @@ extension TankFeature {
 
         // The interactive swipe: `ifLet` has already nil'd the presentation, so there is
         // nothing to clear - only the announcement is owed.
-        case .waterLog(.dismiss), .stats(.dismiss):
+        case .waterLog(.dismiss), .waterReminders(.dismiss), .stats(.dismiss):
             return .send(.screenReappeared)
 
         case .screenReappeared, .cloudRestoreCompleted, .tabReappeared:
@@ -674,6 +721,26 @@ extension TankFeature {
             return .send(.progression(.waterLogRemoved(id)))
 
         case .waterLog:
+            return .none
+
+        // MARK: WaterReminders sheet
+
+        case .remindersPillTapped:
+            // Handed this feature's own `Shared` rather than letting the child build one
+            // from the same file key. Both resolve to one store in production either
+            // way, so this changes no behaviour there - what it buys is that the link is
+            // stated instead of coincidental, and that it holds in a test, where an
+            // injected schedule would otherwise reach the pill and not the sheet.
+            state.waterReminders = WaterRemindersFeature.State(
+                reminders: state.$reminderSchedule
+            )
+            return .none
+
+        case .waterReminders(.presented(.delegate(.dismissed))):
+            state.waterReminders = nil
+            return .send(.screenReappeared)
+
+        case .waterReminders:
             return .none
 
         // MARK: Stats
@@ -1335,9 +1402,9 @@ extension TankFeature {
             // feature's to announce. Both of its presentation sites live in the navigation stack and
             // neither pops first, so it is only ever shown *over a pushed picker* -
             // dismissing it reveals that picker, not the tank. Only the stack can see
-            // which, so it owns that case. Both sheets above are reachable only from the
-            // tank screen itself, which exists only when nothing is pushed, so `.tank` is
-            // unambiguous for them.
+            // which, so it owns that case. The three sheets above - water log, water
+            // reminders, stats - are reachable only from the tank screen itself, which
+            // exists only when nothing is pushed, so `.tank` is unambiguous for them.
             //
             // The view event rides with the screen. `tank_viewed` has to mean the same
             // thing however the tank came back - a tab switch, a sheet closing, a pop - or
@@ -1381,6 +1448,27 @@ extension TankFeature {
 
         case .daysPillTapped:
             return [.track(.init(id: .tankPillDaysTapped))]
+
+        case .remindersPillTapped:
+            // The count the pill was showing when it was tapped. Without it the event
+            // says the door was opened and nothing about who opened it, and the whole
+            // question behind this pill is whether it reaches the users who have NO
+            // reminders set - the ones the buried entry never converted. `enabled_count`
+            // rather than the total, because that is the number on the pill.
+            return [.track(.init(
+                id: .tankPillRemindersTapped,
+                properties: [.enabledCount: .int(state.enabledReminderCount)]
+            ))]
+
+        // The reminders sheet's outcome on the gesture path, for the same reason and by
+        // the same route as the two above: the child's `.closeTapped` covers its close
+        // button, but a swipe-down is absorbed by the `.ifLet` in this body and never
+        // reaches that reducer, so this is the only place that route is counted. The
+        // sheet is still seated in pre-base state, so the schedule reads as the one the
+        // user left on.
+        case .waterReminders(.dismiss):
+            guard let reminders = state.waterReminders else { return [] }
+            return [WaterRemindersFeature.dismissedCommand(state: reminders)]
 
         case .connectAppleHealthTapped:
             return [.track(.init(id: .tankConnectHealthTapped))]
@@ -1765,6 +1853,9 @@ public struct TankView: View {
         .sheet(item: $store.scope(\.waterLog, action: \.waterLog)) { childStore in
             WaterLogView(store: childStore)
         }
+        .sheet(item: $store.scope(\.waterReminders, action: \.waterReminders)) { childStore in
+            WaterRemindersView(store: childStore)
+        }
         .sheet(item: $store.scope(\.paywall, action: \.paywall)) { childStore in
             PaywallView(store: childStore)
         }
@@ -2031,10 +2122,10 @@ struct ActiveTankScreenContent<Scene: View>: View {
         .padding(.bottom, 30)
     }
 
-    /// Water logs recorded today — the number on the leftmost "Today's
-    /// hydration" pill; tapping the pill opens the water-log sheet. Computed on
-    /// `State` so the pill and the share card's "Today" line read the same
-    /// value. Deterministic under snapshot because `now` is injected.
+    /// Water logs recorded today - the number on the leftmost water pill; tapping
+    /// the pill opens the water-log sheet. Computed on `State` so the pill and the
+    /// share card's "Today" line read the same value. Deterministic under snapshot
+    /// because `now` is injected.
     private var todayWaterCount: Int {
         // `.state` explicitly: the Store's dynamic member lookup forwards
         // properties, not methods, so this can't be called through the store
@@ -2057,9 +2148,12 @@ struct ActiveTankScreenContent<Scene: View>: View {
     // find one.
     private var topRow: some View {
         ViewThatFits(in: .horizontal) {
-            // `.top` alignment pins the mood string's top edge to the capsule
-            // tops, so it reads as a header row with the captions hanging below.
-            HStack(alignment: .top) {
+            // Centred against the capsules. It was `.top` while the pills carried
+            // captions beneath them - the pill's visual mass sat low, so pinning the
+            // string to the capsule tops read as a header row with the captions
+            // hanging below it. With the captions gone a pill IS its capsule, and a
+            // top-pinned line sits visibly high against one.
+            HStack(alignment: .center) {
                 // Held to one line at its natural width. That is what this branch
                 // is testing: if the whole string doesn't fit beside the pills,
                 // the branch doesn't fit and the stacked one takes over.
@@ -2106,10 +2200,11 @@ struct ActiveTankScreenContent<Scene: View>: View {
 
     private var quickStatPills: some View {
         QuickStatPillsView(
-            daysActive: store.daysActive.count,
-            onDaysTap:     { store.send(.daysPillTapped) },
+            onStatsTap:     { store.send(.daysPillTapped) },
             hydrationCount: todayWaterCount,
             onHydrationTap: { store.send(.viewWaterLogsTapped) },
+            reminderCount:  store.enabledReminderCount,
+            onRemindersTap: { store.send(.remindersPillTapped) },
             soundEnabled: store.soundEnabled,
             onSoundTap: { store.send(.soundToggled) },
             // The active screen shares a day-N progress report — postable
@@ -2346,12 +2441,13 @@ struct CompletedTankScreenContent<Scene: View>: View {
     private var topRow: some View {
         HStack {
             Spacer()
-            // Days active · Sound · Share, grouped and right-aligned. All render
-            // through QuickStatPillsView so the Sound + Share pills match the
-            // stat pill exactly (icon capsule + caption beneath).
+            // Stats · Sound · Share, grouped and right-aligned - three count-less
+            // circles, the active row minus its two water pills (a finished tank
+            // takes no more logs, so neither today's count nor a reminder to add to
+            // it has anything to act on). All render through QuickStatPillsView so
+            // the two screens' pills are the same object, not a matched pair.
             QuickStatPillsView(
-                daysActive: store.daysActive.count,
-                onDaysTap:  { store.send(.daysPillTapped) },
+                onStatsTap: { store.send(.daysPillTapped) },
                 soundEnabled: store.soundEnabled,
                 onSoundTap: { store.send(.soundToggled) },
                 onShareTap: { store.send(.shareCompletionTapped) }

@@ -77,6 +77,12 @@ struct StatsFeatureSnapshotTests {
             // Default every variant to free, so the Monthly average card shows
             // its locked placeholder; `monthlyUnlocked` overrides to premium.
             state.$entitlement.withLock { $0 = .notSubscribed }
+            // Seeded on every variant, including the ones this axis isn't about: the
+            // days-active figure heads the screen, so an unseeded 0 would be the first
+            // thing every baseline pins - and a single digit is the one width that
+            // cannot catch the header growing. `bothZero` overrides to ONE day below,
+            // which is what pins the singular half of the plural rule.
+            state.$daysActive.withLock { $0 = Self.sampleDaysActive }
             switch self {
             case .bothLoaded:
                 state.stepsAccess = .granted
@@ -91,6 +97,13 @@ struct StatsFeatureSnapshotTests {
                 state.dailySteps = Self.sampleCounts(values: [3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300])
                 state.dailyWater = Self.sampleCounts(values: [0, 0, 0, 0, 0, 0, 0])
             case .bothZero:
+                // The singular of the days-active header, carried by the variant that
+                // already depicts a barely-used install rather than by a variant of its
+                // own: a dedicated case would cost a full language x theme x device set
+                // of baselines to pin one word. It is worth pinning at all because the
+                // singular is what shipped wrong - "1" over a fixed "Days active" - and
+                // every other variant renders the plural.
+                state.$daysActive.withLock { $0 = [DayKey(year: 2026, month: 5, day: 19)] }
                 state.stepsAccess = .granted
                 state.dailySteps = Self.sampleCounts(values: [0, 0, 0, 0, 0, 0, 0])
                 state.dailyWater = Self.sampleCounts(values: [0, 0, 0, 0, 0, 0, 0])
@@ -230,6 +243,14 @@ struct StatsFeatureSnapshotTests {
             }
             return counts
         }
+
+        /// Lifetime days active, behind the figure the screen opens on. Two digits
+        /// rather than one or three: it is the width the header is authored around,
+        /// and a single digit would let a widened number go unnoticed in the baselines.
+        /// The days themselves are arbitrary - only the count is rendered.
+        static let sampleDaysActive: Set<DayKey> = Set(
+            (1...12).map { DayKey(year: 2026, month: 5, day: $0) }
+        )
 
         /// May 1…N, 2026 (N = `values.count`, here 19 so today = the 19th) for
         /// the premium `monthlyUnlocked` variant's activity calendar — one

@@ -44,12 +44,12 @@ final class TankUITests: PixfinUITestCase {
                        "Completion Share pill should not appear on an in-progress tank")
     }
 
-    /// The "Today's hydration" pill opens the WaterLog sheet.
+    /// The water quick-stat pill opens the WaterLog sheet.
     func testTodaysHydrationOpensWaterLogSheet() {
         launchActiveTank()
         tapAny(AccessibilityID.Tank.todaysHydration)
         XCTAssertTrue(element(AccessibilityID.WaterLog.root).waitForExistence(timeout: 5),
-                      "Today's hydration did not open the WaterLog sheet")
+                      "The water pill did not open the WaterLog sheet")
     }
 
     /// The in-scene speaker toggles ambient sound — its accessibility label flips

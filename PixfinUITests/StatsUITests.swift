@@ -1,14 +1,14 @@
 import SharedUI
 import XCTest
 
-/// End-to-end tests for the **Stats** sheet — the weekly stats screen reached from the Home tab's
-/// "days active" pill. Each test seeds an active tank (so the pill exists) and taps through to the
+/// End-to-end tests for the **Stats** sheet - the stats screen reached from the Home tab's
+/// Stats pill. Each test seeds an active tank (so the pill exists) and taps through to the
 /// sheet. The chart internals + SpriteKit scene are opaque to XCUITest, so assertions ride the
 /// SwiftUI chrome: the Stats root anchor, the share/close toolbar buttons, the locked premium
 /// cards' Unlock CTAs, and the Connect-Apple-Health prompt.
 final class StatsUITests: PixfinUITestCase {
 
-    /// The "days active" pill opens the weekly Stats sheet; its Share button is reachable and
+    /// The Stats pill opens the Stats sheet; its Share button is reachable and
     /// Close dismisses it. Share isn't tapped — it presents the system share sheet, which is
     /// fragile to assert/dismiss across iOS versions; its presentation is a reducer-test concern,
     /// so the e2e just confirms the button is present and hittable.
@@ -21,6 +21,22 @@ final class StatsUITests: PixfinUITestCase {
 
         tapButton(AccessibilityID.Stats.close)
         XCTAssertTrue(stats.waitForNonExistence(timeout: 5), "Close did not dismiss the Stats sheet")
+    }
+
+    /// The screen states how many days the user has been active.
+    ///
+    /// A count, not just a container: the figure moved here off the tank's quick-stat pill when
+    /// the pills lost their captions, and shipped for one commit rendered on neither surface -
+    /// the spec asserted the destination before the destination existed. Asserting the label
+    /// alone would have passed against an empty card, so this reads the element's text and
+    /// requires a digit in it.
+    func testStatsShowsDaysActiveCount() {
+        openStats()
+        let daysActive = element(AccessibilityID.Stats.daysActive)
+        XCTAssertTrue(daysActive.waitForExistence(timeout: 5),
+                      "Stats does not show a days-active figure")
+        XCTAssertTrue(daysActive.label.contains(where: \.isNumber),
+                      "Days-active element carries no number: \(daysActive.label)")
     }
 
     /// With HealthKit authorization denied, the Stats sheet's steps half shows the "Connect Apple
@@ -102,7 +118,7 @@ final class StatsUITests: PixfinUITestCase {
         tapAny(AccessibilityID.Tank.daysPill)
         let stats = element(AccessibilityID.Stats.root)
         XCTAssertTrue(stats.waitForExistence(timeout: 5),
-                      "Days pill did not open the Stats sheet", file: file, line: line)
+                      "The Stats pill did not open the Stats sheet", file: file, line: line)
         return stats
     }
 }

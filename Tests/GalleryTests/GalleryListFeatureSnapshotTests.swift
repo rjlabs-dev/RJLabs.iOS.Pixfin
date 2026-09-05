@@ -65,6 +65,14 @@ struct GalleryListFeatureSnapshotTests {
         /// the layout a brand-new user actually sees - and the one the old
         /// creature grid could only render as an empty-state placeholder.
         case emptyCollection
+        /// Exactly one creature, one day active: the gallery the moment a user's
+        /// first tank archives, which every user passes through and no other
+        /// variant depicts. It is also the only place either header pill renders
+        /// its SINGULAR caption - "1 Creature raised", "1 Day active" - and the
+        /// plural rule is what this variant was added to hold: the same defect
+        /// shipped on the Stats screen's copy of this count, where a fixed
+        /// caption under a "1" read "1 / Days active".
+        case firstCreature
         /// Three creatures on the free tier: Freshwater filled, four premium
         /// biomes locked, no cap banner yet.
         case partialFree
@@ -88,6 +96,16 @@ struct GalleryListFeatureSnapshotTests {
             case .emptyCollection:
                 state.$entitlement.withLock { $0 = .notSubscribed }
                 state.records = []
+            case .firstCreature:
+                state.$entitlement.withLock { $0 = .notSubscribed }
+                state.records = Self.freshwaterRecords(count: 1)
+                // Overrides the shared 38-day fixture: this variant is the singular
+                // of both header pills, and days-active has to be 1 to be one of them.
+                state.stats = GalleryStats(
+                    lifetimeSteps: 8_400,
+                    lifetimeWaterLogs: 3,
+                    daysActiveCount: 1
+                )
             case .partialFree:
                 state.$entitlement.withLock { $0 = .notSubscribed }
                 state.records = Self.freshwaterRecords(count: 3)

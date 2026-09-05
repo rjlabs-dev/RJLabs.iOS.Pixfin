@@ -390,6 +390,15 @@ extension TankFeatureSnapshotTests {
                 DayKey(year: 2026, month: 5, day: 9),
                 DayKey(year: 2026, month: 5, day: 10),
             ])),
+            // Injected rather than left to the production file-storage default, which
+            // would render the reminders pill at 0 in every baseline - a count-bearing
+            // pill drawn at its narrowest, which is the one width these images should
+            // not be pinning.
+            reminderSchedule: Shared(value: [
+                HydrationReminder(hour: 8, minute: 0, isEnabled: true),
+                HydrationReminder(hour: 12, minute: 30, isEnabled: true),
+                HydrationReminder(hour: 18, minute: 0, isEnabled: false),
+            ]),
             soundEnabled: Shared(value: false)
         )
         state.reduceMotion = reduceMotion

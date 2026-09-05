@@ -43,6 +43,13 @@ public struct StatsFeature {
         /// Archived-tank roster — drives the premium "Tank records" card. In
         /// memory already (no fetch); the card derives its records on the fly.
         @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
+        /// Lifetime calendar days with tracked activity - the figure the screen
+        /// opens on. It used to be printed on the tank's quick-stat pill that opens
+        /// this screen, and moved here when the pills lost their captions: an
+        /// uncaptioned number beside a day counter reading "Day 1" was two different
+        /// facts wearing the same digit. In memory already, like the roster above,
+        /// so the header needs no fetch.
+        @Shared(.daysActive) var daysActive: Set<DayKey>
         /// Premium "Monthly average" data — daily-average steps and water logs
         /// per month for the trailing 12 months. Only fetched for subscribers;
         /// empty otherwise.
@@ -1037,6 +1044,7 @@ struct StatsScreenContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
+            daysActiveHeader
             weeklySection
             monthlySection
             calendarSection
@@ -1055,6 +1063,38 @@ struct StatsScreenContent: View {
             .font(.title2.weight(.bold))
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Lifetime days active, opening the screen.
+    ///
+    /// No section title: the line is its own heading, and a "Days active" title over a
+    /// card reading "Days active" is the same word twice. It sits above the weekly card
+    /// rather than inside it because the scopes differ - this is every day since
+    /// install, that card is the last seven - and a lifetime figure inside a seven-day
+    /// panel would be read as part of the week.
+    ///
+    /// **One phrase, not a value over a caption.** The first cut split them, big number
+    /// above a fixed "Days active" label, on the reasoning that a running phrase needs
+    /// plural inflection everywhere while a category caption needs none. That is exactly
+    /// backwards: the caption sits directly under the number and is read with it, so on
+    /// a fresh install it read "1 / Days active". Inflection was never avoidable - only
+    /// hidden - and the fix is to put the number inside the string so the plural rule
+    /// has something to select on.
+    ///
+    /// Keeping it a single localized format string is also what makes the CJK catalogs
+    /// right: they do not pluralise and do not lead with the number, so `ja` and both
+    /// `zh` render the label first and the count after it. A split layout would have
+    /// pinned number-then-noun in all nine.
+    private var daysActiveHeader: some View {
+        Text("Stats.DaysActive \(store.daysActive.count)", bundle: .module)
+            .font(.title.weight(.bold).monospacedDigit())
+            // The longest phrase in the catalog is German's, and Dynamic Type can still
+            // outgrow the card - wrap before scaling, and only scale as a last resort.
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+            .statCardSurface()
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier(AccessibilityID.Stats.daysActive)
     }
 
     private var weeklySection: some View {

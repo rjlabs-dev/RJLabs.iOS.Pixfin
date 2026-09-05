@@ -1021,122 +1021,62 @@
         }
       }
     },
-    "Tank.Pill.DaysActive": {
-      "comment": "VoiceOver label for the days-active pill (icon + count visually); the value is read alongside the count.",
+    "Tank.Pill.RemindersAccessibility": {
+      "comment": "VoiceOver label for the reminders quick-stat pill, which carries a bell icon, the count of enabled reminders, and no visible text. Says which reminders these are - a bell alone could be any notification.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktive Tage"
+            "value": "Trinkerinnerungen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Days active"
+            "value": "Water reminders"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Días activos"
+            "value": "Recordatorios de agua"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jours actifs"
+            "value": "Rappels d’hydratation"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giorni attivi"
+            "value": "Promemoria acqua"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "活動日数"
+            "value": "水分リマインダー"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dias ativos"
+            "value": "Lembretes de água"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "活跃天数"
+            "value": "饮水提醒"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "活躍天數"
-          }
-        }
-      }
-    },
-    "Tank.Pill.Sound": {
-      "comment": "Caption under the sound pill. State-neutral: the speaker icon and its tint carry on/off visually, and Tank.Pill.SoundOn / Tank.Pill.SoundOff carry it for VoiceOver.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ton"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sound"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sonido"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Son"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suono"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "サウンド"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Som"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "声音"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "聲音"
+            "value": "飲水提醒"
           }
         }
       }
@@ -1261,68 +1201,68 @@
         }
       }
     },
-    "Tank.Pill.Water": {
-      "comment": "Caption of the water quick-stat pill on the home tab (also its VoiceOver label). Reads \"Today\" rather than \"Water\" because the pill shows TODAY's water-log count while the bar below it shows the tank-cumulative one, and both were labelled the same; the drop icon already says water, so the caption disambiguates which number this is. Tapping opens the water-log sheet",
+    "Tank.Pill.Stats": {
+      "comment": "VoiceOver label for the Stats quick-stat pill, which carries a chart icon and no visible text. Matches the title of the screen it opens.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heute"
+            "value": "Statistik"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Today"
+            "value": "Stats"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoy"
+            "value": "Estadísticas"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aujourd’hui"
+            "value": "Statistiques"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oggi"
+            "value": "Statistiche"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今日"
+            "value": "統計"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoje"
+            "value": "Estatísticas"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "今天"
+            "value": "统计"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "今天"
+            "value": "統計"
           }
         }
       }
     },
     "Tank.Pill.WaterAccessibility": {
-      "comment": "VoiceOver label for the water quick-stat pill. Spells out what the visible caption and the drop icon convey together on screen - the caption alone says only \"Today\", and an icon says nothing aloud",
+      "comment": "VoiceOver label for the water quick-stat pill, which carries a drop icon, today's log count, and no visible text. Says which water number this is - the bar below carries the tank's.",
       "extractionState": "manual",
       "localizations": {
         "de": {

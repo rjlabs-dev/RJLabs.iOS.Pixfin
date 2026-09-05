@@ -2491,8 +2491,68 @@
         }
       }
     },
-    "Gallery.Stats.CreaturesRaised": {
-      "comment": "Caption under the creatures-raised stat in the gallery header (lifetime count of matured creatures)",
+    "Gallery.Stats.CreaturesRaised.One": {
+      "comment": "Caption under the creatures-raised stat in the gallery header (lifetime count of matured creatures); singular form. Two top-level strings rather than a plural variation: the caption never prints the count (it is drawn above, at its own size), and Xcode rejects a plural variation whose value does not reference the number - \"use separate top-level strings for one and greater than one\". `GalleryHeaderView.StatPill` picks between them. The CJK catalogs do not pluralise, so both of their forms match.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Großgezogenes Tier"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creature raised"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criatura criada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créature élevée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creatura allevata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "育てた生き物"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criatura criada"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已养育伙伴"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已養育夥伴"
+          }
+        }
+      }
+    },
+    "Gallery.Stats.CreaturesRaised.Other": {
+      "comment": "Caption under the creatures-raised stat in the gallery header (lifetime count of matured creatures); plural form. Two top-level strings rather than a plural variation: the caption never prints the count (it is drawn above, at its own size), and Xcode rejects a plural variation whose value does not reference the number - \"use separate top-level strings for one and greater than one\". `GalleryHeaderView.StatPill` picks between them. The CJK catalogs do not pluralise, so both of their forms match.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2551,8 +2611,68 @@
         }
       }
     },
-    "Gallery.Stats.DaysActive": {
-      "comment": "Caption under the days-active stat in the gallery header (lifetime calendar days with tracked activity)",
+    "Gallery.Stats.DaysActive.One": {
+      "comment": "Caption under the days-active stat in the gallery header (lifetime calendar days with tracked activity); singular form. Two top-level strings rather than a plural variation: the caption never prints the count (it is drawn above, at its own size), and Xcode rejects a plural variation whose value does not reference the number - \"use separate top-level strings for one and greater than one\". `GalleryHeaderView.StatPill` picks between them. The CJK catalogs do not pluralise, so both of their forms match.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktiver Tag"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day active"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día activo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jour actif"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giorno attivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活動日数"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dia ativo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活跃天数"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "活躍天數"
+          }
+        }
+      }
+    },
+    "Gallery.Stats.DaysActive.Other": {
+      "comment": "Caption under the days-active stat in the gallery header (lifetime calendar days with tracked activity); plural form. Two top-level strings rather than a plural variation: the caption never prints the count (it is drawn above, at its own size), and Xcode rejects a plural variation whose value does not reference the number - \"use separate top-level strings for one and greater than one\". `GalleryHeaderView.StatPill` picks between them. The CJK catalogs do not pluralise, so both of their forms match.",
       "extractionState": "manual",
       "localizations": {
         "de": {

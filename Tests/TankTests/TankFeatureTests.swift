@@ -869,6 +869,66 @@ struct TankFeatureTests {
         #expect(recorded == [.track(.init(id: .tankPillDaysTapped))])
     }
 
+    /// The pill exists because the reminders screen was unreachable in practice: its only
+    /// door was a bell inside the water-log sheet, and across the whole install base
+    /// `water_log_reminders_opened` had never fired. So the two things asserted here are the
+    /// two the fix is made of - the tank presents the screen directly, and the new door is
+    /// counted under an id of its own so the visits it produces can be told from the buried
+    /// route's, which keeps its bell.
+    @Test("remindersPillTapped presents the water-reminders sheet; tracks tankPillRemindersTapped")
+    func remindersPillPresentsReminders() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        #expect(store.state.waterReminders == nil)
+        await store.send(.remindersPillTapped)
+        // Seated with this feature's own schedule, not one the child built for itself:
+        // the pill's count and the sheet's list are the same store, so they cannot
+        // disagree about what the user has set.
+        #expect(store.state.waterReminders?.reminders == store.state.reminderSchedule)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        // Two enabled of the three seeded, so the property can't be passing by
+        // coincidence against either the total or an empty schedule.
+        #expect(recorded == [.track(.init(
+            id: .tankPillRemindersTapped,
+            properties: [.enabledCount: .int(2)]
+        ))])
+    }
+
+    /// The pill counts what will actually fire, not what is on the list. A schedule of
+    /// three with all three switched off is a user who gets no reminders, and a pill
+    /// reporting "3" to them would be worse than no pill at all.
+    @Test("the reminders pill counts enabled reminders, not the whole schedule")
+    func reminderPillCountsOnlyEnabled() {
+        func count(_ schedule: [HydrationReminder]) -> Int {
+            TankFeature.State(
+                currentTank: Shared(value: Self.activeTank()),
+                lifetimeSteps: Shared(value: 0),
+                lifetimeTanksStarted: Shared(value: 1),
+                galleryRecords: Shared(value: []),
+                daysActive: Shared(value: []),
+                reminderSchedule: Shared(value: schedule)
+            ).enabledReminderCount
+        }
+
+        let three = [
+            HydrationReminder(hour: 8, minute: 0, isEnabled: true),
+            HydrationReminder(hour: 12, minute: 30, isEnabled: true),
+            HydrationReminder(hour: 18, minute: 0, isEnabled: false),
+        ]
+        #expect(count(three) == 2)
+        // Three on the list, none of them firing: the user gets no reminders, so the
+        // pill must not report three at them.
+        #expect(count(three.map { var r = $0; r.isEnabled = false; return r }) == 0)
+        #expect(count([]) == 0)
+    }
+
     /// The sheet's Connect prompt sends the user to the Health app and straight back to
     /// the sheet, which loaded once. The tank already carries the foreground signal and
     /// owns the presentation, so the return is forwarded from here.
@@ -2134,11 +2194,11 @@ extension TankFeatureTests {
     /// it is the Home tab and every water log opens a sheet, so in ordinary use the majority
     /// of Tank events are recorded after a sheet has closed over them.
     ///
-    /// Both of Tank's own sheets are covered, and both routes each closes by: they arrive as
-    /// different actions, and a fix that handles only some leaves the bug in place. A close
-    /// button reaches the parent as a child delegate, while an interactive swipe-down nils the
-    /// presentation without the child emitting anything at all - the commoner gesture, and the
-    /// easier one to miss.
+    /// All three of Tank's own sheets are covered - water log, water reminders, stats - and
+    /// both routes each closes by: they arrive as different actions, and a fix that handles
+    /// only some leaves the bug in place. A close button reaches the parent as a child
+    /// delegate, while an interactive swipe-down nils the presentation without the child
+    /// emitting anything at all - the commoner gesture, and the easier one to miss.
     ///
     /// The paywall is not here. It is the one sheet Tank never presents from the tank screen:
     /// both call sites are in the navigation stack and neither pops first, so it always sits
@@ -2178,26 +2238,27 @@ extension TankFeatureTests {
             "the view event must travel with the screen (\(dismissal)); without it `tank_viewed` counts fewer appearances than `$screen: tank` reports"
         )
 
-        // The gesture half of the water-log sheet's dismissal EVENT, which is a separate
-        // question from the screen above and was missing until this. Its close button
-        // reaches `WaterLogFeature.closeTapped` and is reported from inside the sheet, but
-        // a swipe-down is absorbed by this body's `.ifLet` and never reaches that reducer
-        // at all - so without the parent emitting it, the commoner gesture left a visit
-        // with no recorded outcome. Same hole the paywall carried.
+        // The gesture half of a sheet's dismissal EVENT, which is a separate question from
+        // the screen above and was missing until this. A close button reaches the child's
+        // own `.closeTapped` and is reported from inside the sheet, but a swipe-down is
+        // absorbed by this body's `.ifLet` and never reaches that reducer at all - so
+        // without the parent emitting it, the commoner gesture left a visit with no
+        // recorded outcome. Same hole the paywall carried.
         //
-        // `today_count` reads 0 because `WaterLogFeature.State`'s entries are internal to
-        // that target and cannot be seeded from here. What the count MEANS is pinned where
-        // it is produced, in `WaterLogFeatureTests`; what this owns is that the event fires
-        // on this route and carries the count rather than nothing.
-        //
-        // Conditional in both directions: the stats sheet has no dismissal event, so
-        // neither of its routes may record one either.
-        let recordedDismissal = recorded.contains(
-            .track(.init(id: .waterLogDismissed, properties: [.todayCount: .int(0)]))
-        )
+        // Filtered against every dismissal event this suite knows about rather than
+        // against the one route's, so the assertion holds in both directions: a route that
+        // owes an event records exactly it, and a route that owes none records none of
+        // them - which is what stops a close button double-counting alongside its child,
+        // and what keeps the stats sheet (which has no dismissal event at all) honest.
+        let dismissalEventIDs: Set<AnalyticsEventId> = [.waterLogDismissed, .waterRemindersDismissed]
+        let recordedDismissals: [AnalyticsCommand] = recorded.filter { command in
+            if case let .track(event) = command { return dismissalEventIDs.contains(event.id) }
+            return false
+        }
+        let expectedDismissals: [AnalyticsCommand] = dismissal.expectedDismissalEvent.map { [$0] } ?? []
         #expect(
-            recordedDismissal == (dismissal == .waterLogSwipeDown),
-            "only the water-log swipe owes a dismissal event from here (\(dismissal)): its close button is reported by the sheet itself, and the stats sheet has no such event"
+            recordedDismissals == expectedDismissals,
+            "wrong dismissal event(s) from \(dismissal): only a swipe-down owes one from here - a close button is reported by the sheet itself, and the stats sheet has none"
         )
     }
 
@@ -2241,6 +2302,15 @@ extension TankFeatureTests {
         lifetimeTanksStarted: Int = 0,
         galleryRecords: [GalleryRecord] = [],
         daysActive: Set<DayKey> = [],
+        // Injected rather than left to the production `.fileStorage(URL.waterReminders)`
+        // default, so every store gets its own schedule. Three reminders with two of them
+        // enabled: the pill's count and the schedule's length are DIFFERENT numbers, so a
+        // test asserting on either can't pass by reading the other.
+        reminderSchedule: [HydrationReminder] = [
+            HydrationReminder(hour: 8, minute: 0, isEnabled: true),
+            HydrationReminder(hour: 12, minute: 30, isEnabled: true),
+            HydrationReminder(hour: 18, minute: 0, isEnabled: false),
+        ],
         soundEnabled: Bool = false,
         now: Date = fixedNow,
         uuid: UUIDGenerator = .incrementing,
@@ -2272,6 +2342,7 @@ extension TankFeatureTests {
             lifetimeTanksStarted: Shared(value: lifetimeTanksStarted),
             galleryRecords: Shared(value: galleryRecords),
             daysActive: Shared(value: daysActive),
+            reminderSchedule: Shared(value: reminderSchedule),
             soundEnabled: Shared(value: soundEnabled)
         )
         configureState(&initialState)
@@ -2484,6 +2555,8 @@ enum TankSheetDismissal: CaseIterable, Sendable {
     /// An interactive swipe-down. `ifLet` nils the presentation and the child never emits a
     /// delegate, so a fix hung off the delegate alone would silently miss this route.
     case waterLogSwipeDown
+    case remindersCloseButton
+    case remindersSwipeDown
     case statsCloseButton
     case statsSwipeDown
     // The paywall is deliberately absent from this suite, which is about the SCREEN being
@@ -2497,10 +2570,40 @@ enum TankSheetDismissal: CaseIterable, Sendable {
 
     var action: TankFeature.Action {
         switch self {
-        case .waterLogCloseButton: return .waterLog(.presented(.delegate(.dismissed)))
-        case .waterLogSwipeDown:   return .waterLog(.dismiss)
-        case .statsCloseButton:    return .stats(.presented(.delegate(.dismissed)))
-        case .statsSwipeDown:      return .stats(.dismiss)
+        case .waterLogCloseButton:  return .waterLog(.presented(.delegate(.dismissed)))
+        case .waterLogSwipeDown:    return .waterLog(.dismiss)
+        case .remindersCloseButton: return .waterReminders(.presented(.delegate(.dismissed)))
+        case .remindersSwipeDown:   return .waterReminders(.dismiss)
+        case .statsCloseButton:     return .stats(.presented(.delegate(.dismissed)))
+        case .statsSwipeDown:       return .stats(.dismiss)
+        }
+    }
+
+    /// The dismissal EVENT this route owes from the parent, if any.
+    ///
+    /// Only the swipe-downs do. A close button reaches the child's own `.closeTapped` and
+    /// is reported from inside the sheet; a swipe-down is absorbed by this body's `.ifLet`
+    /// and never reaches that reducer at all, so the parent is the only place it can be
+    /// counted. The stats sheet owes nothing on either route - it has no dismissal event,
+    /// only the `stats_viewed` impression that `screenReappeared` re-reports.
+    ///
+    /// Both payloads read empty, for different reasons: `WaterLogFeature.State`'s entries
+    /// are internal to that target and cannot be seeded from here at all, while the
+    /// reminders schedule is seeded deliberately empty by `present(on:)`. Neither number is
+    /// the point - what those counts MEAN is pinned where they are produced, in
+    /// `WaterLogFeatureTests` / `WaterRemindersFeatureTests`. What this owns is that the
+    /// event fires on this route at all, carrying its payload rather than nothing.
+    var expectedDismissalEvent: AnalyticsCommand? {
+        switch self {
+        case .waterLogSwipeDown:
+            return .track(.init(id: .waterLogDismissed, properties: [.todayCount: .int(0)]))
+        case .remindersSwipeDown:
+            return .track(.init(
+                id: .waterRemindersDismissed,
+                properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
+            ))
+        case .waterLogCloseButton, .remindersCloseButton, .statsCloseButton, .statsSwipeDown:
+            return nil
         }
     }
 
@@ -2510,6 +2613,10 @@ enum TankSheetDismissal: CaseIterable, Sendable {
         switch self {
         case .waterLogCloseButton, .waterLogSwipeDown:
             state.waterLog = WaterLogFeature.State()
+        case .remindersCloseButton, .remindersSwipeDown:
+            // In-memory rather than the production fileStorage default, so this suite
+            // gets an isolated schedule instead of sharing one across cases.
+            state.waterReminders = WaterRemindersFeature.State(reminders: Shared(value: []))
         case .statsCloseButton, .statsSwipeDown:
             state.stats = StatsFeature.State()
         }
@@ -2517,8 +2624,9 @@ enum TankSheetDismissal: CaseIterable, Sendable {
 
     func clear(on state: inout TankFeature.State) {
         switch self {
-        case .waterLogCloseButton, .waterLogSwipeDown: state.waterLog = nil
-        case .statsCloseButton, .statsSwipeDown:       state.stats = nil
+        case .waterLogCloseButton, .waterLogSwipeDown:   state.waterLog = nil
+        case .remindersCloseButton, .remindersSwipeDown: state.waterReminders = nil
+        case .statsCloseButton, .statsSwipeDown:         state.stats = nil
         }
     }
 }

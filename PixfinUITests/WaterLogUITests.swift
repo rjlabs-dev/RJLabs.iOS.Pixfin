@@ -1,8 +1,10 @@
 import SharedUI
 import XCTest
 
-/// End-to-end tests for the WaterLog sheet (opened from the active tank's "Today's hydration"
-/// button) and the Reminders sheet it presents. Hydration entries are mocked via `seedWaterLog`
+/// End-to-end tests for the WaterLog sheet (opened from the active tank's water
+/// quick-stat pill) and the Reminders sheet, which is reachable two ways: the bell inside the WaterLog
+/// sheet, and the tank's own Reminders pill. Both routes are covered, because the pill exists
+/// precisely because the bell was never found. Hydration entries are mocked via `seedWaterLog`
 /// (3 entries dated today seeded into `@Shared(.hydrationLog)`), so the history is deterministic.
 final class WaterLogUITests: PixfinUITestCase {
 
@@ -89,6 +91,36 @@ final class WaterLogUITests: PixfinUITestCase {
                       "Dismissing Reminders should return to the WaterLog sheet")
     }
 
+    // MARK: - Reminders (opened from the Tank pill)
+
+    /// The tank's Reminders pill opens the same sheet directly.
+    ///
+    /// The second assertion is the one that matters: the pill must present Reminders over
+    /// the tank, not stack it on a WaterLog sheet the user never asked for. That is why it
+    /// is seated on `TankFeature` rather than routed through the sheet's existing bell.
+    func testTankRemindersPillOpensRemindersDirectly() {
+        launch(onboardingSeen: true, seedActiveTank: true, seedWaterLog: true)
+        tapAny(AccessibilityID.Tank.remindersPill)
+        XCTAssertTrue(element(AccessibilityID.WaterReminders.root).waitForExistence(timeout: 5),
+                      "Reminders sheet did not open from the Tank pill")
+        XCTAssertFalse(element(AccessibilityID.WaterLog.root).exists,
+                       "The pill must open Reminders over the tank, not over the WaterLog sheet")
+    }
+
+    /// Closing it returns to the tank, not to a WaterLog sheet that was never opened.
+    func testTankRemindersPillCloseReturnsToTank() {
+        launch(onboardingSeen: true, seedActiveTank: true, seedWaterLog: true)
+        tapAny(AccessibilityID.Tank.remindersPill)
+        let reminders = element(AccessibilityID.WaterReminders.root)
+        XCTAssertTrue(reminders.waitForExistence(timeout: 5), "Reminders sheet did not open")
+
+        tapButton(AccessibilityID.WaterReminders.close)
+        XCTAssertTrue(reminders.waitForNonExistence(timeout: 5),
+                      "Close did not dismiss the Reminders sheet")
+        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5),
+                      "Dismissing Reminders opened from the pill should return to the tank")
+    }
+
     // MARK: - Helpers
 
     /// History rows are combined a11y elements tagged with `WaterLog.entryRow` — matched
@@ -99,7 +131,7 @@ final class WaterLogUITests: PixfinUITestCase {
     }
 
     /// Launches into the seeded active tank with a mocked hydration log, then opens the WaterLog
-    /// sheet via the Tank's "Today's hydration" pill.
+    /// sheet via the Tank's water quick-stat pill.
     @discardableResult
     private func openWaterLog(file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         launch(onboardingSeen: true, seedActiveTank: true, seedWaterLog: true)
