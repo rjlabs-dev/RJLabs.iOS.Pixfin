@@ -48,12 +48,35 @@ public struct CreatureSimulationFeature {
 
         /// Vertical offset (points, up-positive) applied to the creature's
         /// resting/swim center so it sits centered in the visible water band
-        /// between the top pills and the bottom progress bars — not at the
-        /// full-bleed scene's center. Measured + pushed by the Tank view via
-        /// `setCreatureVerticalOffset`; 0 until the view reports the band
-        /// geometry, and reset to 0 on the completed screen (which frames the
-        /// scene as a centered card).
+        /// between the top row and the progress card - not at the full-bleed
+        /// scene's center.
+        ///
+        /// **Derived, never pushed**: `sceneMidY - bandCenterY`, and 0 while
+        /// either is unknown or on the completed screen (which frames the scene
+        /// as a centered card). The scene reads this; nothing writes it from
+        /// outside.
         public var creatureVerticalOffset: CGFloat
+
+        /// Global midY of the view actually hosting the `SKView`, reported by
+        /// `CreatureSimulationView` itself.
+        ///
+        /// It used to be reported by the Tank screen's invisible scene SLOT, which
+        /// is a different view in a different part of the hierarchy that merely
+        /// stands where the scene would be. Two views can disagree about their
+        /// rects - a slot nested inside safe-area-respecting phase content against
+        /// a scene mounted full-bleed one level up - and any disagreement lands
+        /// directly on the creature's resting position, silently and with no
+        /// symptom except that it sits slightly off centre. Measuring the scene
+        /// where the scene is removes the assumption rather than tuning it.
+        public var sceneMidY: CGFloat
+
+        /// Global midY of the water band the creature should rest in - between the
+        /// bottom of the tank's top row and the top of the progress card. `nil` on
+        /// the completed screen, which wants the creature at scene centre.
+        ///
+        /// The water FAB sits inside this band and is deliberately not subtracted
+        /// from it: it floats over the water rather than bounding it.
+        public var bandCenterY: CGFloat?
 
         // MARK: Derived targets (recomputed in `recomputeTargets()`)
 
@@ -146,6 +169,8 @@ public struct CreatureSimulationFeature {
             self.journey = nil
             self.reduceMotion = false
             self.creatureVerticalOffset = 0
+            self.sceneMidY = 0
+            self.bandCenterY = nil
             self.stepsFraction = 0
             self.waterFraction = 0
             self.stageIndex = 0
@@ -167,6 +192,22 @@ public struct CreatureSimulationFeature {
             self.activeStageTransition = nil
             self.isVisible = true
             self.stageTransitionAwaitingVisibility = false
+        }
+
+        /// Folds the two measured rects into the offset the scene applies.
+        ///
+        /// Guarded on both being known, because they arrive in separate layout
+        /// passes: acting on one alone would fling the creature to the top or
+        /// bottom of the scene for a frame before the other landed.
+        mutating func recomputeCreatureVerticalOffset() {
+            guard sceneMidY > 0, let bandCenterY, bandCenterY > 0 else {
+                creatureVerticalOffset = 0
+                return
+            }
+            // SpriteKit's y grows upward and SwiftUI's downward, so a band centre
+            // ABOVE the scene centre (a smaller global y) becomes a positive,
+            // upward offset.
+            creatureVerticalOffset = sceneMidY - bandCenterY
         }
 
         /// Whether a transformation is parked waiting for someone to watch it.
@@ -316,11 +357,21 @@ public struct CreatureSimulationFeature {
         /// Reduce Motion is enabled.
         case celebrationBeat
 
-        /// Pushed by the Tank view when the on-screen water band (the gap
-        /// between the top pills and the bottom progress bars) changes, so the
-        /// creature centers within it instead of at the full-bleed scene's
-        /// center. Payload is the vertical offset in points (up-positive).
-        case setCreatureVerticalOffset(CGFloat)
+        /// Pushed by `CreatureSimulationView` when the scene's own frame settles.
+        /// Global midY, in points.
+        case sceneMidYChanged(CGFloat)
+
+        /// Pushed by the Tank view when the on-screen water band (the gap between
+        /// the bottom of the top row and the top of the progress card) changes, so
+        /// the creature rests centred in it rather than at the full-bleed scene's
+        /// centre. Global midY of that band; `nil` means "sit at scene centre",
+        /// which is what the completed screen wants.
+        ///
+        /// The offset itself is no longer pushed. Both halves of the subtraction
+        /// are now reported by the view that owns each rect, and the reducer does
+        /// the arithmetic - so neither view has to know anything about the other's
+        /// geometry, and the one that used to guess is out of the loop.
+        case bandCenterChanged(CGFloat?)
 
         /// Sheet plumbing for the creature detail (long-press or name tap).
         case creatureDetail(PresentationAction<CreatureDetailFeature.Action>)
@@ -515,10 +566,16 @@ public struct CreatureSimulationFeature {
                     await send(.reactionFinished)
                 }
 
-            case let .setCreatureVerticalOffset(offset):
-                // View-measured layout value — just store it for the scene to
-                // read on its next tick. No effect.
-                state.creatureVerticalOffset = offset
+            case let .sceneMidYChanged(midY):
+                // View-measured layout values — stored, then folded into the
+                // offset the scene reads on its next tick. No effect.
+                state.sceneMidY = midY
+                state.recomputeCreatureVerticalOffset()
+                return .none
+
+            case let .bandCenterChanged(centerY):
+                state.bandCenterY = centerY
+                state.recomputeCreatureVerticalOffset()
                 return .none
 
             case .creatureLongPressed, .creatureNameTapped:

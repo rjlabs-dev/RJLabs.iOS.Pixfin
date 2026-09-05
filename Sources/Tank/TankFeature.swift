@@ -1931,11 +1931,16 @@ private struct TankSceneLayer: View {
 /// water and creature layer is mounted one level up so it can survive the
 /// active -> completed flip.
 ///
-/// It has to be both greedy and invisible. The active screen measures this
-/// slot's global midY to center the creature in the water band between the
-/// pills and the bars, so an `EmptyView` would collapse the measurement and
-/// misplace the creature - but anything that actually draws would cover the
-/// scene it is standing in for.
+/// It has to be both greedy and invisible: an `EmptyView` would collapse the
+/// phase content around it and let the chrome fall together, but anything that
+/// actually draws would cover the scene it is standing in for.
+///
+/// It no longer MEASURES anything. It used to report its global midY as the
+/// scene's centre, for centring the creature in the water band - but a slot is
+/// not the scene, only a placeholder where the scene would be, and the two can
+/// disagree about their rects for reasons that never surface (they sit at
+/// different depths, on different sides of the safe area). `CreatureSimulationView`
+/// reports its own midY now.
 ///
 /// `allowsHitTesting(false)` is the load-bearing part, and it is why this is a
 /// named type rather than a `Color.clear` literal at each call site.
@@ -2027,10 +2032,10 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// notice's copy names the path from there.
     @Environment(\.openURL) private var openURL
 
-    // Measured band geometry (global points): the pills' bottom edge, the bars'
-    // top edge, and the full-bleed scene's vertical center. `pushCreatureOffset()`
-    // turns these into the offset that centers the creature between them.
-    @State private var sceneMidY: CGFloat = 0
+    // The water band's two edges, in global points: the bottom of the top row and
+    // the top of the progress card. `pushCreatureBand()` reports their midpoint to
+    // the simulation, which subtracts it from the scene's own midY - measured by
+    // the scene itself, not from here.
     @State private var pillsBottomY: CGFloat = 0
     @State private var barsTopY: CGFloat = 0
 
@@ -2055,34 +2060,39 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // Full-bleed slot for the tank visual. In the running app the water
             // and the creature are mounted one level up, in `TankView`, so they
             // outlive this screen's identity; what sits here is an inert
-            // stand-in whose only job is to report the rect they occupy, which
-            // extends under the status bar and behind the floating tab bar.
-            // Snapshot tests fill the same slot with a static placeholder.
+            // stand-in that reserves the space and hit-tests through.
+            // It reports nothing - it used to report the scene's rect for the
+            // creature's centring, which is exactly the assumption that could be
+            // wrong, since a stand-in is not the thing it stands in for. The
+            // scene measures itself now. Snapshot tests fill the same slot with a
+            // static placeholder.
             scene
                 .ignoresSafeArea()
-                // Scene's vertical center (global) = the creature's default
-                // resting Y, i.e. where "screen center" is relative to the
-                // pills + bars.
-                .onGeometryChange(for: CGFloat.self) {
-                    $0.frame(in: .global).midY
-                } action: { sceneMidY = $0; pushCreatureOffset() }
             floatingChrome
         }
         .modifier(CanvasFill(fixedHeight: minContentHeight))
     }
 
-    /// Centers the creature in the visible water band. The scene is full-bleed,
-    /// so the creature rests at screen center — but the usable water is the gap
-    /// between the pills' bottom and the bars' top (the bottom cluster is taller
-    /// than the top pills, so that gap sits above screen center). Pushes the
-    /// offset (scene center − band center, global points) to the simulation,
-    /// which shifts the creature's swim center up by it. Guarded so a partial /
-    /// inverted measurement is ignored; `onGeometryChange` re-fires and corrects
-    /// as each edge settles.
-    private func pushCreatureOffset() {
-        guard sceneMidY > 0, pillsBottomY > 0, barsTopY > pillsBottomY else { return }
-        let bandCenter = (pillsBottomY + barsTopY) / 2
-        store.send(.simulation(.setCreatureVerticalOffset(sceneMidY - bandCenter)))
+    /// Reports the visible water band so the creature can rest centred in it.
+    ///
+    /// The band runs from the bottom of the top row (name, day counter, pills) to
+    /// the top of the progress card. The water FAB floats inside it and is
+    /// deliberately not subtracted: it sits over the water rather than bounding
+    /// it. The band is above screen centre because the bottom cluster is taller
+    /// than the top row, which is the whole reason an offset exists.
+    ///
+    /// This view reports the BAND only. It used to also report the scene's centre,
+    /// measured off the invisible slot standing where the scene would be, and
+    /// subtract the two itself - but the slot is not the scene, and two views can
+    /// disagree about their rects in ways nothing surfaces. `CreatureSimulationView`
+    /// now reports its own midY and the reducer subtracts, so each rect is measured
+    /// by the view that owns it.
+    ///
+    /// Guarded so a partial or inverted measurement is ignored; `onGeometryChange`
+    /// re-fires and corrects as each edge settles.
+    private func pushCreatureBand() {
+        guard pillsBottomY > 0, barsTopY > pillsBottomY else { return }
+        store.send(.simulation(.bandCenterChanged((pillsBottomY + barsTopY) / 2)))
     }
 
     /// The floating chrome respects the safe area so nothing collides with the
@@ -2095,7 +2105,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 // Pills' bottom edge (global) = the top of the creature's band.
                 .onGeometryChange(for: CGFloat.self) {
                     $0.frame(in: .global).maxY
-                } action: { pillsBottomY = $0; pushCreatureOffset() }
+                } action: { pillsBottomY = $0; pushCreatureBand() }
             Spacer(minLength: 8)
             // Primary Log-water action: a circular drop FAB floating
             // bottom-right in the water above the bars. A small floating circle
@@ -2115,7 +2125,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 // Bars' top edge (global) = the bottom of the creature's band.
                 .onGeometryChange(for: CGFloat.self) {
                     $0.frame(in: .global).minY
-                } action: { barsTopY = $0; pushCreatureOffset() }
+                } action: { barsTopY = $0; pushCreatureBand() }
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
@@ -2466,7 +2476,7 @@ struct CompletedTankContent: View {
             // The active screen offsets the creature up into its water band; the
             // completed screen keeps it at scene center (≈ the completed band's
             // center, since the top / bottom chrome are roughly balanced).
-            store.send(.simulation(.setCreatureVerticalOffset(0)))
+            store.send(.simulation(.bandCenterChanged(nil)))
         }
     }
 }

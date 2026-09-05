@@ -54,6 +54,17 @@ public struct CreatureSimulationView: View {
             // automatically (the store is still alive in the parent).
             scene.store = store
         }
+        // The scene reports its OWN rect for the creature's vertical centring.
+        // The Tank screen used to report this from an invisible slot standing
+        // where the scene would be - a different view, in a different part of the
+        // hierarchy, whose rect can differ from this one's for reasons nothing
+        // surfaces (safe-area handling, most obviously, since the slot sits inside
+        // safe-area-respecting phase content while this is mounted full-bleed a
+        // level up). Any difference landed straight on the creature's resting
+        // position with no symptom but a slightly off-centre fish.
+        .onGeometryChange(for: CGFloat.self) {
+            $0.frame(in: .global).midY
+        } action: { store.send(.sceneMidYChanged($0)) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(creatureAccessibilityLabel)
         .accessibilityAddTraits(.isImage)

@@ -880,10 +880,10 @@ struct CreatureSimulationFeatureTests {
         }
     }
 
-    // MARK: - .setCreatureVerticalOffset
+    // MARK: - creature vertical centring
 
-    @Test("setCreatureVerticalOffset stores the offset for the scene; not tracked")
-    func setCreatureVerticalOffsetStoresValue() async {
+    @Test("the offset is the scene's center minus the band's, once both are known")
+    func offsetIsDerivedFromBothRects() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: CreatureSimulationFeature.State()) {
             CreatureSimulationFeature()
@@ -892,13 +892,64 @@ struct CreatureSimulationFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.setCreatureVerticalOffset(42)) {
-            $0.creatureVerticalOffset = 42
+        // One rect alone is not enough. Acting on it would fling the creature to
+        // the top or bottom of the scene for a frame until the other landed.
+        await store.send(.sceneMidYChanged(426)) {
+            $0.sceneMidY = 426
+        }
+        await store.send(.bandCenterChanged(357)) {
+            $0.bandCenterY = 357
+            // A band ABOVE scene centre (a smaller global y, since SwiftUI's y
+            // grows downward) becomes a positive, upward SpriteKit offset.
+            $0.creatureVerticalOffset = 69
+        }
+
+        // Either edge moving re-derives it - the top row grows a line when a long
+        // name forces the pill grid, and the band's centre moves with it.
+        await store.send(.bandCenterChanged(370)) {
+            $0.bandCenterY = 370
+            $0.creatureVerticalOffset = 56
+        }
+        await store.send(.sceneMidYChanged(400)) {
+            $0.sceneMidY = 400
+            $0.creatureVerticalOffset = 30
         }
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [])
+    }
+
+    @Test("no band means scene centre - the completed screen's framing")
+    func nilBandCentresTheCreature() async {
+        var initial = CreatureSimulationFeature.State()
+        initial.sceneMidY = 426
+        initial.bandCenterY = 357
+        initial.creatureVerticalOffset = 69
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = ImmediateClock()
+        }
+
+        await store.send(.bandCenterChanged(nil)) {
+            $0.bandCenterY = nil
+            $0.creatureVerticalOffset = 0
+        }
+    }
+
+    @Test("a scene rect alone leaves the creature centred, not flung")
+    func sceneRectAloneIsInert() async {
+        let store = TestStore(initialState: CreatureSimulationFeature.State()) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = ImmediateClock()
+        }
+
+        await store.send(.sceneMidYChanged(426)) {
+            $0.sceneMidY = 426
+            // Still 0: without a band there is nothing to centre against.
+        }
     }
 
     // MARK: - A transformation raised while nobody can see it
