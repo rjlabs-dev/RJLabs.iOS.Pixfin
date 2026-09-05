@@ -33,9 +33,8 @@ public enum UITestLaunchArgument: String {
     /// the "tank exists" state directly, without walking the create flow first.
     case seedActiveTank = "uitest-seed-active-tank"
 
-    /// Seed an active tank one water log short of completion, with steps already at the tank-#1
-    /// terminal (50,000), so a single quick-add water trips the AND-gate and completes the tank —
-    /// for the tank-completion-flow e2e.
+    /// Seed an active tank one water log short of completion with terminal steps.
+    /// Defaults to tank #1 (40,000 steps); `nearCompleteTankOrdinal` selects another.
     case seedNearCompleteTank = "uitest-seed-near-complete-tank"
 
     /// DEBUG: make a long-press *anywhere* on the creature scene present the creature-detail
@@ -236,6 +235,10 @@ public enum UITestLaunchArgument: String {
 /// alone resolves the theme, the journey and the growth-stage count. The watch deck needs it
 /// because its two frames differ only in which page they mount.
 public enum UITestLaunchValue: String {
+
+    /// Ordinal for `seedNearCompleteTank`, so completion tests can exercise the
+    /// first and every-third paywall cadence with the real progression budgets.
+    case nearCompleteTankOrdinal = "uitest-near-complete-tank-ordinal"
 
     /// Which watch page the App Store **watch deck** frame renders - `glance` or `water`, the raw
     /// values of `WatchShowcaseView.Page`.

@@ -1069,7 +1069,7 @@ extension TankFeature {
     /// is false (launch reconcile) the push never fires: the user is opening the
     /// app to the completed scene, so the in-scene celebration is the payoff.
     private func archiveCompletedTank(state: inout State, notify: Bool) -> Effect<Action> {
-        guard let tank = state.currentTank else { return .none }
+        guard let tank = state.currentTank, !tank.isCompleted else { return .none }
         let completionDate = now
         let daysToComplete = TankDayCounter.dayNumber(
             startedAt: tank.startedAt,
@@ -1105,6 +1105,12 @@ extension TankFeature {
         )
         state.$galleryRecords.withLock { $0.insert(record, at: 0) }
 
+        // Present once at archival, including a completion reconciled at launch.
+        // Replaying the celebration on a tab return must not repeat the offer.
+        if Self.presentsTankCompletedPaywall(ordinal: archived.tankOrdinal, entitlement: state.entitlement) {
+            state.presentPaywall(entryPoint: .tankCompleted, presentation: .guided)
+        }
+
         let isFirstTank = state.lifetimeTanksStarted == 1
         let hasEnoughActiveDays = state.daysActive.count >= 3
 
@@ -1128,7 +1134,9 @@ extension TankFeature {
             }
             : .none
 
-        let reviewEffect: Effect<Action> = (isFirstTank && hasEnoughActiveDays)
+        // The guided modal takes this presentation slot for free users. Avoid
+        // asking for an App Store review on top of the purchase decision.
+        let reviewEffect: Effect<Action> = (isFirstTank && hasEnoughActiveDays && state.paywall == nil)
             ? .run { [reviewPromptService] _ in
                 await reviewPromptService.requestReview()
             }
@@ -1701,9 +1709,24 @@ extension TankFeature.State {
     /// Public entry point for the parent to open the paywall on this feature
     /// (e.g. when the pushed ThemePicker hits a locked theme). The paywall
     /// stays a sheet `@Presents`-style on this feature.
-    public mutating func presentPaywall(entryPoint: PaywallEntryPoint) {
-        self.paywall = PaywallFeature.State(entryPoint: entryPoint)
+    public mutating func presentPaywall(
+        entryPoint: PaywallEntryPoint,
+        presentation: PaywallFeature.Presentation = .standard
+    ) {
+        self.paywall = PaywallFeature.State(entryPoint: entryPoint, presentation: presentation)
     }
+}
+
+extension TankFeature {
+
+    /// Offer premium after completing tanks 1, 3, 6, 9... for free users.
+    static func presentsTankCompletedPaywall(ordinal: Int, entitlement: Entitlement) -> Bool {
+        guard !entitlement.isPremium else { return false }
+        return ordinal == 1 || (ordinal > 0 && ordinal % 3 == 0)
+    }
+}
+
+extension TankFeature.State {
 
     /// Public entry point for the parent to push HealthKit steps-read access
     /// down from `HealthSyncFeature`, which owns the probe. Tank never resolves

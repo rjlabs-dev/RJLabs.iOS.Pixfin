@@ -769,6 +769,7 @@ struct SettingsFeatureTests {
         await store.send(.onboarding(.presented(.delegate(.completed(result))))) {
             $0.onboarding = nil
         }
+        #expect(store.state.paywall == nil)
     }
 
     @Test("onboarding delegate(.dismissed) dismisses the replay sheet")

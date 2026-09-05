@@ -258,17 +258,39 @@ public final class SubscriptionServiceImpl: SubscriptionService {
         // loaded yet (e.g. not yet approved in App Store Connect): the paywall
         // just shows a placeholder for that one row rather than failing.
         let products = try await Product.products(for: SubscriptionPlan.allCases.map(\.productID))
-        return SubscriptionPlan.allCases.compactMap { plan in
-            guard let product = products.first(where: { $0.id == plan.productID }) else { return nil }
-            return SubscriptionProductInfo(
+        // A loop rather than `compactMap`: the eligibility read below is async,
+        // and a closure cannot await it.
+        var infos: [SubscriptionProductInfo] = []
+        for plan in SubscriptionPlan.allCases {
+            guard let product = products.first(where: { $0.id == plan.productID }) else { continue }
+            infos.append(SubscriptionProductInfo(
                 plan: plan,
                 displayPrice: product.displayPrice,
                 // The numeric pair, for analytics — see the field docs. Taken
                 // from StoreKit rather than parsed back out of `displayPrice`.
                 price: product.price,
-                currencyCode: product.priceFormatStyle.currencyCode
-            )
+                currencyCode: product.priceFormatStyle.currencyCode,
+                isTrialAvailable: await Self.isTrialAvailable(for: product)
+            ))
         }
+        return infos
+    }
+
+    /// A trial is available only when both halves hold: the product is
+    /// configured with a free-trial introductory offer, and StoreKit says this
+    /// Apple ID is still eligible for one. Eligibility is per subscription
+    /// group and consumed once, so a lapsed subscriber gets the same product
+    /// back with the same offer attached and `false` here - the case the
+    /// paywall's copy has to stop promising a trial for. The offer check comes
+    /// first because `isEligibleForIntroOffer` answers "could this account take
+    /// an intro offer", not "is one configured"; a product with no offer can
+    /// still report an eligible account.
+    private static func isTrialAvailable(for product: Product) async -> Bool {
+        guard
+            let subscription = product.subscription,
+            subscription.introductoryOffer?.paymentMode == .freeTrial
+        else { return false }
+        return await subscription.isEligibleForIntroOffer
     }
 
     /// Derives the current entitlement and publishes it to the app-wide

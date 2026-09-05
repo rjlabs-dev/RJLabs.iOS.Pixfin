@@ -66,10 +66,14 @@ struct PaywallFeatureTests {
 
     // MARK: - onLoad → products + entitlement resolution
 
-    @Test("onLoad loads localized prices, then resolves the current entitlement")
-    func onLoadLoadsPricesAndResolvesEntitlement() async {
+    @Test("onLoad loads prices and attributes the impression to its entry point",
+          arguments: [PaywallEntryPoint.settingsSubscription, .onboardingCompleted, .tankCompleted])
+    func onLoadLoadsPricesAndResolvesEntitlement(entryPoint: PaywallEntryPoint) async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(
+            entryPoint: entryPoint,
+            presentation: entryPoint == .settingsSubscription ? .standard : .guided
+        )) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
@@ -87,7 +91,7 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription")])),
+            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string(entryPoint.rawValue)])),
         ])
     }
 
@@ -359,10 +363,15 @@ struct PaywallFeatureTests {
         ])
     }
 
-    @Test("subscribeTapped → cancelled: shows cancellation message, no delegate")
+    /// From monthly: there is no cheaper recurring plan to fall back to, so a cancel gets
+    /// the plain message. (A cancel from yearly earns the recovery offer instead - see the
+    /// transaction-abandonment tests below.)
+    @Test("subscribeTapped → cancelled from monthly: plain cancellation message, no delegate")
     func subscribeCancelledShowsMessage() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        initial.selectedPlan = .monthly
+        let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -384,11 +393,11 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+                properties: [.plan: .string("monthly"), .entryPoint: .string("settings_subscription")]
             )),
             .track(.init(
                 id: .paywallPurchaseCancelled,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+                properties: [.plan: .string("monthly"), .entryPoint: .string("settings_subscription")]
             )),
         ])
     }
@@ -870,6 +879,369 @@ struct PaywallFeatureTests {
 
 // MARK: - Stub services
 
+// MARK: - Guided flow
+
+extension PaywallFeatureTests {
+
+    private static func guided(trialAvailable: Bool = true) -> PaywallFeature.State {
+        var state = PaywallFeature.State(entryPoint: .settingsSubscription, presentation: .guided)
+        state.productInfos = SubscriptionProductInfo.mocksByPlan
+        if !trialAvailable {
+            state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
+        }
+        state.priceLoadState = .loaded
+        return state
+    }
+
+    @Test("the standard presentation ignores the guided flow's actions")
+    func standardIgnoresGuidedActions() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        #expect(store.state.presentation == .standard)
+
+        await store.send(.nextTapped)
+        #expect(store.state.step == .value)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// Continue is untracked on purpose: the arrival it causes reports through
+    /// `stepAppeared`, the same as a swipe, so the two routes are one number.
+    @Test("guided: Continue walks value → trial → plans, then stops")
+    func guidedContinueWalksThePages() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.guided()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped) { $0.step = .trial }
+        await store.send(.nextTapped) { $0.step = .plans }
+        await store.send(.nextTapped)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// A page explaining a free week the account cannot have would be a lie with a
+    /// diagram, so an ineligible account goes straight from the pitch to the prices.
+    @Test("guided with the trial used up: Continue skips the trial page")
+    func guidedSkipsTrialWhenIneligible() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.guided(trialAvailable: false)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        #expect(store.state.guidedSteps == [.value, .plans])
+
+        await store.send(.nextTapped) { $0.step = .plans }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// The flow opens optimistic, so a user can be reading the trial page when StoreKit
+    /// answers that the trial is used up. The page then no longer exists, and a paged
+    /// TabView cannot recover a selection that points at nothing.
+    @Test("a fetch that withdraws the trial moves a user off the trial page")
+    func productsFetchCollapsesTrialPage() async {
+        let recorder = RecordingAnalyticsProvider()
+        let usedTrial = SubscriptionProductInfo.mocks.map { $0.withTrialAvailable(false) }
+        var initial = PaywallFeature.State(entryPoint: .settingsSubscription, presentation: .guided)
+        initial.step = .trial
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productInfos: usedTrial)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) { $0.didLoad = true }
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = Dictionary(usedTrial.map { ($0.plan, $0) }, uniquingKeysWith: { first, _ in first })
+            $0.priceLoadState = .loaded
+            $0.step = .plans
+        }
+        await store.receive(\.entitlementResolved, .notSubscribed)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .screen(.paywall),
+            .track(.init(id: .paywallViewed, properties: [.entryPoint: Self.entryPoint])),
+        ])
+    }
+
+    @Test("stepAppeared reports the page with the entry point and changes nothing")
+    func stepAppearedTracksArrival() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.guided()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepAppeared(.trial))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallStepViewed, properties: [.step: .string("trial"), .entryPoint: Self.entryPoint])),
+        ])
+    }
+}
+
+// MARK: - Transaction abandonment
+
+extension PaywallFeatureTests {
+
+    private static let entryPoint = AnalyticsValue.string(PaywallEntryPoint.settingsSubscription.rawValue)
+
+    /// The one conversion-shaped moment the live funnel has produced so far ended exactly
+    /// here: a tap on Subscribe, Apple's sheet, a cancel, and "Purchase canceled." with
+    /// nothing to do next. From the yearly plan that cancel now earns one offer of the
+    /// monthly plan, tracked beside the cancel rather than instead of it.
+    @Test("cancelling the yearly plan at Apple's sheet offers monthly once, instead of a dead end")
+    func yearlyCancelOffersRecovery() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(purchase: .failure(SubscriptionError.cancelled))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.subscribeTapped) { $0.isLoading = true }
+        await store.receive(\.purchaseComplete.failure) {
+            $0.isLoading = false
+            $0.showsRecovery = true
+            $0.hasOfferedRecovery = true
+            // No error line: the offer IS the response to the cancel.
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallSubscribeTapped,    properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint])),
+            .track(.init(id: .paywallPurchaseCancelled,  properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint])),
+            .track(.init(id: .paywallRecoveryShown,      properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint])),
+        ])
+    }
+
+    /// Retrying yearly with the offer up takes the offer down, and a second cancel gets
+    /// the plain message: one offer is a recovery, two is a pursuit.
+    @Test("a second cancel from yearly gets the plain message, never a second pitch")
+    func secondYearlyCancelDoesNotReoffer() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        initial.showsRecovery = true
+        initial.hasOfferedRecovery = true
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(purchase: .failure(SubscriptionError.cancelled))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.subscribeTapped) {
+            $0.isLoading = true
+            $0.showsRecovery = false
+        }
+        await store.receive(\.purchaseComplete.failure) {
+            $0.isLoading = false
+            $0.errorMessage = .purchaseCancelled
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallSubscribeTapped,   properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint])),
+            .track(.init(id: .paywallPurchaseCancelled, properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint])),
+        ])
+    }
+
+    /// Lifetime has no monthly to fall back to - a pitch for a subscription is the
+    /// opposite of what a lifetime buyer came for.
+    @Test("cancelling Lifetime is not answered with a monthly pitch")
+    func lifetimeCancelShowsMessage() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        initial.selectedPlan = .lifetime
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(purchase: .failure(SubscriptionError.cancelled))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.subscribeTapped) { $0.isLoading = true }
+        await store.receive(\.purchaseComplete.failure) {
+            $0.isLoading = false
+            $0.errorMessage = .purchaseCancelled
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallSubscribeTapped,   properties: [.plan: .string("lifetime"), .entryPoint: Self.entryPoint])),
+            .track(.init(id: .paywallPurchaseCancelled, properties: [.plan: .string("lifetime"), .entryPoint: Self.entryPoint])),
+        ])
+    }
+
+    /// Accepting is one tap: the plan flips to monthly and the same `subscribeTapped` every
+    /// other purchase goes through fires, so the guards, the loading state and the
+    /// subscribe analytics are shared rather than duplicated. The acceptance event carries
+    /// the plan being taken; the cancel a moment earlier already named the one left.
+    @Test("accepting the offer switches to monthly and goes straight to Apple's sheet")
+    func recoveryAcceptedPurchasesMonthly() async {
+        let recorder = RecordingAnalyticsProvider()
+        let monthly = Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_800_000_000)))
+        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        initial.showsRecovery = true
+        initial.hasOfferedRecovery = true
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(purchase: .success(monthly))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.recoveryAccepted) {
+            $0.showsRecovery = false
+            $0.selectedPlan = .monthly
+        }
+        await store.receive(\.subscribeTapped) { $0.isLoading = true }
+        await store.receive(\.purchaseComplete.success) {
+            $0.isLoading = false
+            $0.entitlement = monthly
+        }
+        await store.receive(\.delegate.subscribed, monthly)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallRecoveryAccepted,  properties: [.plan: .string("monthly"), .entryPoint: Self.entryPoint])),
+            .track(.init(id: .paywallSubscribeTapped,   properties: [.plan: .string("monthly"), .entryPoint: Self.entryPoint])),
+            .track(.init(id: .paywallPurchaseSucceeded, properties: [.plan: .string("monthly"), .isPremium: .bool(true), .entryPoint: Self.entryPoint])),
+        ])
+    }
+
+    @Test("picking any plan by hand dismisses the offer - the user has moved on")
+    func planSelectedClearsRecovery() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        initial.showsRecovery = true
+        initial.hasOfferedRecovery = true
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.planSelected(.lifetime)) {
+            $0.selectedPlan = .lifetime
+            $0.showsRecovery = false
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallPlanSelected, properties: [.plan: .string("lifetime"), .entryPoint: Self.entryPoint])),
+        ])
+    }
+
+    /// The button only exists while the offer is up; an action that arrives anyway (a
+    /// stale tap racing a plan change) must neither purchase nor count as an acceptance.
+    @Test("recoveryAccepted without an offer on screen is a no-op and tracks nothing")
+    func recoveryAcceptedWithoutOfferIsNoop() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.recoveryAccepted)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+}
+
+// MARK: - Trial eligibility
+
+extension PaywallFeatureTests {
+
+    /// StoreKit consumes an introductory offer once per subscription group, so a lapsed
+    /// subscriber gets the same product back - trial still configured on it - and is no
+    /// longer eligible. The copy has to follow that answer, and only that answer.
+    @Test("showsTrial: optimistic until StoreKit answers, then exactly what it said")
+    func showsTrialReadsEligibility() {
+        var state = PaywallFeature.State(entryPoint: .settingsSubscription)
+        // Nothing fetched yet. The trial is the shipped offer, and the eligible majority
+        // must not watch it blink in after the load.
+        #expect(state.showsTrial)
+
+        state.productInfos = SubscriptionProductInfo.mocksByPlan
+        #expect(state.showsTrial)
+
+        state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
+        #expect(!state.showsTrial)
+
+        // A load that came back without the yearly row at all (product not yet approved in
+        // App Store Connect) is no answer, not a no.
+        state.productInfos[.yearly] = nil
+        #expect(state.showsTrial)
+    }
+
+    /// The flag has to survive the real path in, not just direct assignment: a yearly row
+    /// that arrives with the trial withheld must land in state as-is, and the paywall's
+    /// impression analytics are unaffected by what it carries.
+    @Test("a used-up trial reaches state through the products fetch")
+    func usedTrialArrivesThroughProductsFetch() async {
+        let recorder = RecordingAnalyticsProvider()
+        let usedTrial = SubscriptionProductInfo.mocks.map { $0.withTrialAvailable(false) }
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productInfos: usedTrial)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) { $0.didLoad = true }
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = Dictionary(usedTrial.map { ($0.plan, $0) }, uniquingKeysWith: { first, _ in first })
+            $0.priceLoadState = .loaded
+        }
+        await store.receive(\.entitlementResolved, .notSubscribed)
+        #expect(!store.state.showsTrial)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .screen(.paywall),
+            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription")])),
+        ])
+    }
+}
+
 private struct StubSubscriptionService: SubscriptionService {
 
     var current: Entitlement = .notSubscribed
@@ -898,4 +1270,3 @@ private struct StubSubscriptionService: SubscriptionService {
         return productInfos
     }
 }
-

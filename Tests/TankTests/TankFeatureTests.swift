@@ -97,6 +97,128 @@ struct TankFeatureTests {
         await store.receive(\.progression.tankStarted)
     }
 
+    // MARK: - Completion paywall
+
+    @Test("the guided paywall cadence is completions 1, 3, 6, 9...")
+    func tankCompletedPaywallCadence() {
+        let fires = (0...12).filter {
+            TankFeature.presentsTankCompletedPaywall(ordinal: $0, entitlement: .notSubscribed)
+        }
+        #expect(fires == [1, 3, 6, 9, 12])
+    }
+
+    @Test("archival presents the guided paywall on the completion cadence, live or reconciled at launch",
+          arguments: Array(1...10), [false, true])
+    func completionPresentsGuidedPaywall(ordinal: Int, reconciledAtLaunch: Bool) async {
+        let clock = TestClock()
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(ordinal: ordinal),
+            lifetimeTanksStarted: ordinal,
+            daysActive: Set((0..<3).map { DayKey(Self.fixedNow.addingTimeInterval(Double(-86400 * $0))) }),
+            hydrationRepository: MockHydrationRepository(),
+            reviewPromptService: UnimplementedReviewPromptService(),
+            hapticsService: SpyHapticsService(),
+            continuousClock: clock,
+            recorder: recorder
+        ) { $0.reduceMotion = true }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        #expect(store.state.paywall == nil)
+
+        await store.send(.progression(.delegate(reconciledAtLaunch ? .tankCompletedOnLaunch : .tankCompleted)))
+        #expect(store.state.currentTank?.completedAt == Self.fixedNow)
+        #expect(store.state.galleryRecords.map(\.tankOrdinal) == [ordinal])
+        let expected: PaywallFeature.State? = [1, 3, 6, 9].contains(ordinal)
+            ? .init(entryPoint: .tankCompleted, presentation: .guided)
+            : nil
+        #expect(store.state.paywall == expected)
+
+        await store.receive(\.simulation.completionBloom)
+        await store.receive(\.delegate.tankCompleted)
+        await clock.advance(by: StageTransition.duration)
+        await store.finish()
+        #expect(await recorder.commands.contains(.track(.init(id: .tankArchivedToGallery, properties: [
+            .tankId: .string(Self.tankID.uuidString),
+            .tankOrdinal: .int(ordinal),
+            .theme: .string(SpeciesTheme.freshwater.analyticsName),
+            .speciesId: .string("goldfish"),
+            .journeyId: .string(""),
+            .waterLogCount: .int(0),
+            .daysToComplete: .int(2),
+        ]))))
+    }
+
+    @Test("premium users never receive the completion paywall", arguments: [1, 3, 6, 9], [
+        Entitlement.lifetime,
+        Entitlement(status: .subscribed(renewsOn: nil)),
+        Entitlement(status: .trialActive(until: .distantFuture)),
+    ])
+    func premiumCompletionSkipsPaywall(ordinal: Int, entitlement: Entitlement) async {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(ordinal: ordinal),
+            lifetimeTanksStarted: ordinal,
+            hydrationRepository: MockHydrationRepository(),
+            hapticsService: SpyHapticsService(),
+            continuousClock: clock
+        ) {
+            $0.$entitlement.withLock { $0 = entitlement }
+            $0.reduceMotion = true
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.progression(.delegate(.tankCompleted)))
+        #expect(store.state.currentTank?.isCompleted == true)
+        #expect(store.state.paywall == nil)
+        await store.receive(\.simulation.completionBloom)
+        await store.receive(\.delegate.tankCompleted)
+        await clock.advance(by: StageTransition.duration)
+        await store.finish()
+    }
+
+    @Test("dismissing the completion paywall keeps the archived tank and does not repeat the offer")
+    func dismissedCompletionPaywallDoesNotReopen() async {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            hydrationRepository: MockHydrationRepository(),
+            hapticsService: SpyHapticsService(),
+            continuousClock: clock
+        ) { $0.reduceMotion = true }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.progression(.delegate(.tankCompleted)))
+        #expect(store.state.paywall?.presentation == .guided)
+        await store.receive(\.simulation.completionBloom)
+        await store.receive(\.delegate.tankCompleted)
+        await clock.advance(by: StageTransition.duration)
+        await store.finish()
+
+        await store.send(.paywall(.presented(.delegate(.dismissed))))
+        #expect(store.state.paywall == nil)
+        // A duplicate completion cannot archive again or reopen the modal.
+        await store.send(.progression(.delegate(.tankCompleted)))
+        await store.send(.completedSceneAppeared)
+        await store.receive(\.simulation.completionBloom)
+        await clock.advance(by: StageTransition.duration)
+        await store.finish()
+        #expect(store.state.paywall == nil)
+        #expect(store.state.currentTank?.isCompleted == true)
+        #expect(store.state.galleryRecords.count == 1)
+    }
+
+    @Test("creating a tank never triggers the completion paywall", arguments: [1, 3, 6, 9])
+    func tankCreationPresentsNoPaywall(ordinal: Int) async {
+        let store = Self.makeStore(currentTank: nil, lifetimeTanksStarted: ordinal - 1)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        let journey = BundledJourneyRepository().defaultJourney(for: .freshwater)
+        await store.send(.newTankConfirmed(
+            theme: .freshwater, journey: journey, species: Self.goldfish, name: "Goldie"
+        ))
+        await store.receive(\.progression.tankStarted)
+        #expect(store.state.currentTank?.tankOrdinal == ordinal)
+        #expect(store.state.currentTank?.isCompleted == false)
+        #expect(store.state.paywall == nil)
+    }
+
     // MARK: - Tank viewed
 
     @Test("onLoad names the creature, its stage and its scene, so tank-tab engagement splits by all three")
@@ -2105,6 +2227,7 @@ extension TankFeatureTests {
     /// fixture keeps crediting each log, which is also how a tank persisted
     /// before the cap shipped behaves.
     fileprivate static func activeTank(
+        ordinal: Int = 1,
         journeyID: String = "",
         dailyWaterLogCap: Int? = nil,
         completedAt: Date? = nil
@@ -2113,7 +2236,7 @@ extension TankFeatureTests {
             id: tankID,
             startedAt: fixedNow.addingTimeInterval(-86400),
             tankStartStepsSnapshot: 0,
-            tankOrdinal: 1,
+            tankOrdinal: ordinal,
             companionSpecies: goldfish,
             journeyID: journeyID,
             dailyWaterLogCap: dailyWaterLogCap,
@@ -2319,6 +2442,7 @@ extension TankFeatureTests {
         // the in-memory mock returns a clean per-day series so completion tests
         // don't hang (Inert) or fail (Unimplemented) on it.
         healthKitService: any HealthKitService & Sendable = MockHealthKitService(),
+        reviewPromptService: any ReviewPromptService = InertReviewPromptService(),
         notificationsService: any NotificationsService = InertNotificationsService(),
         applicationStateService: any ApplicationStateService & Sendable = StubApplicationStateService(background: false),
         hapticsService: any HapticsService = InertHapticsService(),
@@ -2355,7 +2479,7 @@ extension TankFeatureTests {
             $0.healthKitService     = healthKitService
             $0.notificationsService = notificationsService
             $0.applicationStateService = applicationStateService
-            $0.reviewPromptService  = InertReviewPromptService()
+            $0.reviewPromptService  = reviewPromptService
             $0.hapticsService       = hapticsService
             $0.sharingService       = sharingService
             $0.ambientAudioService  = ambientAudioService

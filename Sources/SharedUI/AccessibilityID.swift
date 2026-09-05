@@ -101,6 +101,21 @@ public enum AccessibilityID {
         public static let root = "paywall"
         /// The primary purchase CTA (subscribes to the selected plan).
         public static let subscribe = "paywall.subscribe"
+        /// The commitment-relief line directly under the subscribe CTA ("No commitment ·
+        /// Cancel anytime", led by the trial when one is on offer).
+        public static let relief = "paywall.relief"
+        /// The transaction-abandonment offer card, shown once after a cancel at Apple's
+        /// sheet from the yearly plan. Assert visible to confirm the offer went up.
+        public static let recovery = "paywall.recovery"
+        /// The offer card's button - switches to monthly and opens the payment sheet.
+        public static let recoveryAccept = "paywall.recovery.accept"
+        /// Root anchor of the guided (three-page) presentation the day-zero placement
+        /// opens - the paged container, not the standard `root` scroll view.
+        public static let guided = "paywall.guided"
+        /// Continue on the guided flow's opening (value) page.
+        public static let guidedValueNext = "paywall.guided.value.next"
+        /// Continue on the guided flow's trial-timeline page.
+        public static let guidedTrialNext = "paywall.guided.trial.next"
         /// Toolbar close button — dismisses the sheet without purchasing.
         public static let close = "paywall.close"
         /// "Restore Purchases" button.

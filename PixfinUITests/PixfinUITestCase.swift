@@ -43,7 +43,8 @@ class PixfinUITestCase: XCTestCase {
                 failingProductLoad: Bool = false,
                 seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false,
                 seedWaterLog: Bool = false, emptyGallery: Bool = false,
-                seedNearCompleteTank: Bool = false, denyPermissions: Bool = false,
+                seedNearCompleteTank: Bool = false, nearCompleteTankOrdinal: Int = 1,
+                denyPermissions: Bool = false,
                 notificationsNotDetermined: Bool = false,
                 healthRequestFails: Bool = false) -> XCUIApplication {
         // Always on: marks the run so the app resets every persisted @Shared slice to its default
@@ -85,6 +86,7 @@ class PixfinUITestCase: XCTestCase {
         }
         if seedNearCompleteTank {
             arguments += UITestLaunchArgument.seedNearCompleteTank.launchArguments
+            arguments += UITestLaunchValue.nearCompleteTankOrdinal.launchArguments(String(nearCompleteTankOrdinal))
         }
         if denyPermissions {
             arguments += UITestLaunchArgument.denyPermissions.launchArguments

@@ -1,3 +1,4 @@
+import Models
 import SharedUI
 import XCTest
 
@@ -35,6 +36,11 @@ final class OnboardingUITests: PixfinUITestCase {
         launch(onboardingSeen: false, notificationsNotDetermined: true)
         completeBySkipping()
         assertOnboardingDismissed()
+        assertGuidedPaywallPresented()
+        tapButton(AccessibilityID.Paywall.close)
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.entry].waitForExistence(timeout: 5),
+                      "Closing the initial guided paywall must allow creating the first tank")
     }
 
     /// First-launch onboarding completed by granting both permissions (mocked in DEBUG).
@@ -51,6 +57,56 @@ final class OnboardingUITests: PixfinUITestCase {
         notificationsAllow.tap()
 
         assertOnboardingDismissed()
+        assertGuidedPaywallPresented()
+    }
+
+    func testGuidedPaywallPurchaseAfterOnboardingCloses() {
+        launch(onboardingSeen: false, freeTierSubscription: true, notificationsNotDetermined: true)
+        completeBySkipping()
+        assertGuidedPaywallPresented()
+
+        tapButton(AccessibilityID.Paywall.guidedValueNext)
+        tapButton(AccessibilityID.Paywall.guidedTrialNext)
+        tapButton(AccessibilityID.Paywall.subscribe)
+
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForNonExistence(timeout: 5),
+                      "A successful purchase must dismiss the initial guided paywall")
+        tapButton(AccessibilityID.CreateTank.entry)
+        tapButton(AccessibilityID.CreateTank.theme(.tropicalReef))
+        tapButton(AccessibilityID.CreateTank.themeContinue)
+        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.journeyContinue].waitForExistence(timeout: 5),
+                      "Purchasing after onboarding must unlock premium themes")
+    }
+
+    func testPremiumOnboardingSkipsPaywall() {
+        launch(onboardingSeen: false, premium: true, notificationsNotDetermined: true)
+        completeBySkipping()
+        assertOnboardingDismissed()
+        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.entry].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists,
+                       "Existing premium users must go straight to the app")
+    }
+
+    func testReturningLaunchDoesNotPresentGuidedPaywall() {
+        launch(onboardingSeen: true)
+        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.entry].waitForExistence(timeout: 5))
+        XCTAssertFalse(element(AccessibilityID.Onboarding.root).exists)
+        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists,
+                       "A returning launch must not repeat the initial guided paywall")
+    }
+
+    func testCompletingSettingsReplayDoesNotPresentPaywall() {
+        launch(onboardingSeen: true, notificationsNotDetermined: true)
+        openTab(AccessibilityID.Tab.settings, label: "Settings")
+        tapButton(AccessibilityID.Settings.replayOnboardingRow)
+        completeBySkipping()
+
+        XCTAssertTrue(element(AccessibilityID.Onboarding.root).waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists,
+                       "Completing the Settings replay must not repeat the fresh-install offer")
+        openTab(AccessibilityID.Tab.tank, label: "Tank")
+        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.entry].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists)
     }
 
     /// When Health access was previously denied, the system sheet won't reappear — so the
@@ -187,9 +243,17 @@ final class OnboardingUITests: PixfinUITestCase {
 
     // MARK: - Assertions
 
+    private func assertGuidedPaywallPresented(file: StaticString = #filePath, line: UInt = #line) {
+        assertOnboardingDismissed(file: file, line: line)
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 5),
+                      "Fresh-install onboarding must immediately present the guided paywall", file: file, line: line)
+        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.guidedValueNext].waitForExistence(timeout: 5),
+                      "The initial guided paywall must start on the value page", file: file, line: line)
+    }
+
     private func assertOnboardingDismissed(file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(
-            conceptNext.waitForNonExistence(timeout: 5),
+            element(AccessibilityID.Onboarding.root).waitForNonExistence(timeout: 5),
             "Onboarding did not dismiss after completion", file: file, line: line
         )
     }

@@ -12,6 +12,7 @@ import Foundation
 import GlanceShowcase
 import Models
 import Onboarding
+import Paywall
 import SharedUI
 import SwiftUI
 
@@ -69,7 +70,11 @@ public struct RootFeature {
 
             case .screen(.onboarding(.delegate(.completed))):
                 state.$hasSeenOnboarding.withLock { $0 = true }
-                state.screen = .app(.init())
+                var app = AppFeature.State()
+                // Onboarding is replaced by the app. Its Home tab presents the
+                // existing guided paywall as a separate modal, outside the pager.
+                app.presentGuidedPaywall(entryPoint: .onboardingCompleted)
+                state.screen = .app(app)
                 // No explicit onLoad dispatch: the app screen's view fires its
                 // own `.onLoad` when it appears (the idempotent guard makes that
                 // safe alongside the delegate's `.launch`).

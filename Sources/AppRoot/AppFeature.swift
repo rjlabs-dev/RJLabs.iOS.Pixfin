@@ -10,6 +10,7 @@ import AppDependencies
 import ComposableArchitecture
 import Gallery
 import HealthSync
+import Paywall
 import SharedUI
 import Settings
 import SwiftUI
@@ -67,6 +68,11 @@ public struct AppFeature {
         var isForeground = true
 
         public init() {}
+
+        /// Presents the existing guided paywall modal over the Home tab.
+        public mutating func presentGuidedPaywall(entryPoint: PaywallEntryPoint) {
+            tank.presentGuidedPaywall(entryPoint: entryPoint)
+        }
     }
 
     public enum Action: BindableAction {

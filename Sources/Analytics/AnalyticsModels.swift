@@ -85,6 +85,18 @@ public enum AnalyticsEventId: String, Sendable {
     case paywallPrivacyTapped              = "paywall_privacy_tapped"
     case paywallPricesLoadFailed           = "paywall_prices_load_failed"
     case paywallPricesRetryTapped          = "paywall_prices_retry_tapped"
+    /// The transaction-abandonment offer went up: a cancel at Apple's sheet
+    /// from the yearly plan was answered with the monthly plan. Fires beside
+    /// `paywall_purchase_cancelled`, never instead of it; `plan` is the plan
+    /// cancelled from.
+    case paywallRecoveryShown              = "paywall_recovery_shown"
+    /// The offer's button was tapped. `plan` is the plan taken (monthly); the
+    /// `paywall_subscribe_tapped` that follows carries the same plan.
+    case paywallRecoveryAccepted           = "paywall_recovery_accepted"
+    /// A page of the guided (three-page) paywall came on screen, by Continue
+    /// or by swipe. `paywall_viewed` covers the opening page; this reports
+    /// the arrivals after it, with `step` naming the page.
+    case paywallStepViewed                 = "paywall_step_viewed"
 
     // MARK: WaterLog
     /// THE canonical "a water log happened" event — the app's core habit, and
@@ -329,9 +341,11 @@ public enum AnalyticsParameterId: String, Sendable {
     case theme                 = "theme"
     case speciesId             = "species_id"
     case journeyId             = "journey_id"
-    /// Which surface presented the paywall. The paywall is reachable from seven
-    /// places, so without this the conversion funnel can't be attributed to
-    /// the trigger — the one thing that says where the CTAs should live.
+    /// Which surface presented the paywall. The paywall is reachable from eight
+    /// places - seven taps on something locked, and the one placement the app
+    /// opens itself when a creature is named - so without this the conversion
+    /// funnel can't be attributed to the trigger, the one thing that says where
+    /// the CTAs should live.
     case entryPoint            = "entry_point"
     /// Correlation key stitching one tank's whole life together — created →
     /// logged → advanced → completed → archived → shared. `tank_ordinal` is

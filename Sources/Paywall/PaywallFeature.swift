@@ -36,6 +36,10 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     case encyclopediaLocked   = "encyclopedia_locked"
     /// Stats → a premium card's `LockedStatCard` Unlock button.
     case statsCard            = "stats_card"
+    /// Fresh-install onboarding has finished, before the first tank is created.
+    case onboardingCompleted  = "onboarding_completed"
+    /// The tank has been completed and archived (ordinals 1, 3, 6, 9...).
+    case tankCompleted        = "tank_completed"
 }
 
 @Reducer
@@ -52,11 +56,34 @@ public struct PaywallFeature {
         case failed
     }
 
+    /// Which shape the sheet takes. `.standard` is the single scrollable
+    /// screen every browse-and-settings entry point opens; `.guided` is the
+    /// three-page flow used after onboarding and for recurring tank prompts,
+    /// explaining the creatures and trial before prices. Fixed at presentation,
+    /// like the entry point: a sheet never changes shape while it is up.
+    public enum Presentation: Hashable, Sendable {
+        case standard
+        case guided
+    }
+
+    /// The pages of the guided flow, in order. `.trial` exists only while a
+    /// trial is on offer - a page explaining a free week the account cannot
+    /// have would be a lie with a diagram - so an ineligible account goes
+    /// value -> plans. Raw values are the analytics `step` property.
+    public enum GuidedStep: String, Hashable, CaseIterable, Sendable {
+        case value, trial, plans
+    }
+
     @ObservableState
     public struct State: Hashable {
         /// Which surface opened this paywall. Set once at presentation and
         /// never mutated; every conversion event reads it.
         public let entryPoint: PaywallEntryPoint
+        /// See `Presentation`. Onboarding and recurring tank prompts use `.guided`.
+        public let presentation: Presentation
+        /// The guided flow's current page. Meaningless under `.standard`,
+        /// where it stays at `.value` and nothing reads it.
+        var step: GuidedStep = .value
         var selectedPlan: SubscriptionPlan
         /// Whether `.onLoad` has already run for this presentation.
         ///
@@ -74,6 +101,14 @@ public struct PaywallFeature {
         /// correct whatever rebuilds the view. `.onLoad` is genuinely once-per-presentation;
         /// re-fetching prices is `retryProductsTapped`'s job and is unaffected.
         var didLoad: Bool = false
+        /// The transaction-abandonment offer is on screen: the user reached
+        /// Apple's payment sheet from the yearly plan and backed out, and the
+        /// sheet is now offering the monthly plan instead of a dead end.
+        var showsRecovery: Bool = false
+        /// Latched the first time the offer is made, for the life of this
+        /// presentation. A second cancel gets the plain message, never a
+        /// second pitch - one offer is a recovery, two is a pursuit.
+        var hasOfferedRecovery: Bool = false
         var isLoading: Bool
         var isRestoring: Bool
         var errorMessage: ErrorMessage?
@@ -122,15 +157,51 @@ public struct PaywallFeature {
         var premiumThemeCount: Int { SpeciesTheme.allCases.filter(\.isPremium).count }
         var encyclopediaCount: Int { SpeciesTheme.allCases.count }
 
+        /// Whether the yearly plan's free-trial copy renders: the trial callout
+        /// on its comparison card, the "· 7-day free trial" tail on its plan
+        /// row, and the "Start free trial" CTA.
+        ///
+        /// Optimistic until the product fetch lands. The trial is the shipped
+        /// offer, so the only thing that can take it away is a positive answer
+        /// from StoreKit that this Apple ID has already used it. Flipping the
+        /// copy ON after the fetch would make the eligible majority watch the
+        /// trial appear out of nowhere; flipping it OFF for an ineligible user
+        /// is the one correction this exists to make. A failed fetch stays
+        /// optimistic for the same reason - purchase re-reads the product on
+        /// its own, and Apple's sheet states the real terms either way. A load
+        /// that came back without a yearly row at all is no answer, not a no.
+        var showsTrial: Bool {
+            guard let yearly = productInfos[.yearly] else { return true }
+            return yearly.isTrialAvailable
+        }
+
+        /// The guided pages this presentation can actually show. The trial
+        /// page rides `showsTrial`, so it is on the list exactly when the
+        /// plan row and the CTA are promising a trial too.
+        var guidedSteps: [GuidedStep] {
+            showsTrial ? GuidedStep.allCases : [.value, .plans]
+        }
+
+        /// The page after the current one, or `nil` on the last. A current
+        /// page that is no longer on the list (the trial page, withdrawn
+        /// under the user) resolves to the prices rather than nowhere.
+        var nextGuidedStep: GuidedStep? {
+            guard let index = guidedSteps.firstIndex(of: step) else { return .plans }
+            let next = guidedSteps.index(after: index)
+            return next < guidedSteps.endIndex ? guidedSteps[next] : nil
+        }
+
         /// `speciesCount` is defaulted rather than fixed so a test can still
         /// pin it to a known number and prove the feature list is not carrying
         /// a literal.
         public init(
             entryPoint: PaywallEntryPoint,
+            presentation: Presentation = .standard,
             speciesCount: Int = BundledSpeciesRepository.catalogCount
         ) {
             self.speciesCount = speciesCount
             self.entryPoint = entryPoint
+            self.presentation = presentation
             self.selectedPlan = .yearly
             self.isLoading = false
             self.isRestoring = false
@@ -180,10 +251,21 @@ public struct PaywallFeature {
         case retryProductsTapped
         case planSelected(SubscriptionPlan)
         case subscribeTapped
+        /// The offer's own button: switch to monthly and go straight to the
+        /// payment sheet, so accepting is one tap rather than pick-then-tap.
+        case recoveryAccepted
         case restoreTapped
         case termsTapped
         case privacyTapped
         case closeTapped
+        /// Guided flow only: the Continue button on a page. Swiping drives
+        /// `step` through the binding instead; both routes arrive as
+        /// `stepAppeared`.
+        case nextTapped
+        /// Guided flow only: a page came on screen, by button or by swipe.
+        /// Sent from the view's `onChange(of: step)` so both routes report,
+        /// the way onboarding's step arrival does. Analytics only.
+        case stepAppeared(GuidedStep)
         case purchaseComplete(Result<Entitlement, Error>)
         case restoreComplete(Result<Entitlement, Error>)
         case delegate(Delegate)
@@ -196,6 +278,18 @@ public struct PaywallFeature {
     }
 
     @Dependency(\.subscriptionService) var subscriptionService
+
+    /// Whether a purchase failure earns the transaction-abandonment offer.
+    /// Only a cancel, only from the yearly plan, and only once: Lifetime has
+    /// no monthly to fall back to, a cancel from monthly has already declined
+    /// the fallback, and a second cancel from yearly has answered the offer.
+    /// Shared by the reducer and the analytics map so the two can never
+    /// disagree about whether the offer went up.
+    static func offersRecovery(after error: Error, state: State) -> Bool {
+        (error as? SubscriptionError) == .cancelled
+            && state.selectedPlan == .yearly
+            && !state.hasOfferedRecovery
+    }
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -235,6 +329,14 @@ public struct PaywallFeature {
                 // An empty result is a soft failure (StoreKit returned nothing) —
                 // surface retry rather than stranding the cards on skeletons.
                 state.priceLoadState = infos.isEmpty ? .failed : .loaded
+                // The trial page can be withdrawn under the user: the flow
+                // opens optimistic, and this is the moment StoreKit can say
+                // the trial is used up. A selection pointing at a page that
+                // no longer exists is the one thing a paged TabView cannot
+                // recover from on its own.
+                if state.step == .trial, !state.showsTrial {
+                    state.step = .plans
+                }
                 return .none
 
             case .productsResponse(.failure):
@@ -255,6 +357,9 @@ public struct PaywallFeature {
 
             case .planSelected(let plan):
                 state.selectedPlan = plan
+                // Picking any plan by hand means the user has moved on from
+                // the offer, whether or not they took it.
+                state.showsRecovery = false
                 return .none
 
             case .subscribeTapped:
@@ -262,6 +367,7 @@ public struct PaywallFeature {
                 state.isLoading = true
                 state.errorMessage = nil
                 state.restoreMessage = nil
+                state.showsRecovery = false
                 let plan = state.selectedPlan
                 return .run { [subscriptionService] send in
                     await send(.purchaseComplete(Result {
@@ -288,6 +394,14 @@ public struct PaywallFeature {
                 state.legalDocument = .privacy
                 return .none
 
+            case .nextTapped:
+                guard state.presentation == .guided, let next = state.nextGuidedStep else { return .none }
+                state.step = next
+                return .none
+
+            case .stepAppeared:
+                return .none
+
             case .closeTapped:
                 return .send(.delegate(.dismissed))
 
@@ -312,8 +426,27 @@ public struct PaywallFeature {
                 if (error as? SubscriptionError) == .pending {
                     return .send(.delegate(.dismissed))
                 }
+                // A cancel at Apple's sheet is the one conversion-shaped moment
+                // this funnel has actually produced, and it used to end on
+                // "Purchase canceled." with nothing to do next. From the yearly
+                // plan it now gets one offer of the other recurring plan; every
+                // other cancel keeps the plain message.
+                if Self.offersRecovery(after: error, state: state) {
+                    state.hasOfferedRecovery = true
+                    state.showsRecovery = true
+                    return .none
+                }
                 state.errorMessage = Self.errorMessage(for: error, isRestore: false)
                 return .none
+
+            case .recoveryAccepted:
+                guard state.showsRecovery else { return .none }
+                state.showsRecovery = false
+                // Straight through `subscribeTapped` rather than a parallel
+                // purchase path, so the guards, the loading state and the
+                // subscribe analytics are the ones every other purchase gets.
+                state.selectedPlan = .monthly
+                return .send(.subscribeTapped)
 
             case .restoreComplete(.success(let entitlement)):
                 state.isRestoring = false
@@ -447,7 +580,48 @@ public struct PaywallFeature {
                 if id == .paywallPurchaseFailed {
                     properties[.errorCode] = .string(SubscriptionError.analyticsCode(for: error))
                 }
-                return [.track(.init(id: id, properties: properties))]
+                var commands: [AnalyticsCommand] = [.track(.init(id: id, properties: properties))]
+                // The impression of the offer, beside the cancel that earned it
+                // rather than instead of it: the cancel is the funnel step, the
+                // offer is what this presentation did about it. Pre-base state,
+                // so the same predicate the reducer is about to apply.
+                if Self.offersRecovery(after: error, state: state) {
+                    commands.append(.track(.init(
+                        id: .paywallRecoveryShown,
+                        properties: [
+                            .plan:       .string(state.selectedPlan.rawValue),
+                            .entryPoint: entryPoint,
+                        ]
+                    )))
+                }
+                return commands
+
+            // How far into the guided flow a presentation got. `paywall_viewed` already
+            // covers the opening page, so this fires for the arrivals after it; a swipe
+            // and a Continue land here the same way, through the view's step change.
+            case let .stepAppeared(step):
+                return [.track(.init(
+                    id: .paywallStepViewed,
+                    properties: [
+                        .step:       .string(step.rawValue),
+                        .entryPoint: entryPoint,
+                    ]
+                ))]
+
+            // The plan carried is the one being taken, not the one cancelled from - the
+            // `paywall_recovery_shown` a moment earlier already named that, and this is
+            // the event that pairs with the `paywall_subscribe_tapped` it triggers.
+            // Guarded on the pre-base flag the reducer guards on, so a tap that reaches
+            // the reducer as a no-op is not counted as an acceptance.
+            case .recoveryAccepted:
+                guard state.showsRecovery else { return [] }
+                return [.track(.init(
+                    id: .paywallRecoveryAccepted,
+                    properties: [
+                        .plan:       .string(SubscriptionPlan.monthly.rawValue),
+                        .entryPoint: entryPoint,
+                    ]
+                ))]
 
             // Restoring carries the entry point too, which completes the rule at the top of
             // this map rather than extending it. It is not a step in the purchase funnel, but
@@ -570,15 +744,22 @@ public struct PaywallView: View {
 
     public var body: some View {
         NavigationStack {
-            ScrollView {
-                PaywallScreenContent(store: store, reduceMotion: reduceMotion)
+            Group {
+                switch store.presentation {
+                case .standard:
+                    ScrollView {
+                        PaywallScreenContent(store: store, reduceMotion: reduceMotion)
+                    }
+                    .accessibilityIdentifier(AccessibilityID.Paywall.root)
+                case .guided:
+                    PaywallGuidedContent(store: store, reduceMotion: reduceMotion)
+                }
             }
             .background(PaywallBackdrop())
             // The reef scene is bright in Light mode, so declare it: the over-water
             // glass CTA's label flips to dark in Light mode (and stays white in Dark)
             // instead of washing out on the pale turquoise.
             .sceneOverlayBackdrop(brightInLightMode: true)
-            .accessibilityIdentifier(AccessibilityID.Paywall.root)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) {
@@ -625,15 +806,23 @@ struct PaywallScreenContent: View {
     // accessibilityReduceMotion environment value is read-only and can't be overridden.
     let reduceMotion: Bool
 
+    /// Whether the pitch sections (hero + gallery strip) render above the
+    /// comparison and plans. The standard sheet shows them; the guided flow's
+    /// last page omits them, because its first two pages already made the
+    /// pitch and repeating it under the prices is what value-before-price
+    /// exists to avoid.
+    var includesPitch: Bool = true
+
     var body: some View {
         VStack(spacing: 28) {
-            hero
+            if includesPitch { hero }
             comparisonCards
-            galleryStrip
+            if includesPitch { galleryStrip }
             subscriptionPlanCards
             oneTimePurchaseSection
             priceLoadRetry
             feedbackArea
+            recoveryCard
             primaryAction
             restoreButton
             disclosure
@@ -687,7 +876,7 @@ struct PaywallScreenContent: View {
                 titleKey: "Paywall.Comparison.Yearly.Title",
                 features: Text("Paywall.Comparison.Yearly.Features", bundle: .module),
                 badgeKey: "Paywall.Comparison.Yearly.Badge",
-                trialKey: "Paywall.Comparison.Yearly.TrialCallout",
+                trialKey: store.showsTrial ? "Paywall.Comparison.Yearly.TrialCallout" : nil,
                 isHighlighted: true
             )
         }
@@ -715,7 +904,7 @@ struct PaywallScreenContent: View {
         // journeys → unlimited gallery → stats. Each tile *shows* real content
         // (creature sprites, theme gradients, a chart motif) rather than a flat
         // SF Symbol — "show, don't tell".
-        let creatures = Self.showcaseSpecies
+        let creatures = PaywallShowcase.species
         return [
             .init(id: "species",
                   content: .creatures(Array(creatures.prefix(4)), columns: 2),
@@ -734,7 +923,7 @@ struct PaywallScreenContent: View {
             .init(id: "journeys",
                   content: .journeyScene(
                       colors: JourneyGradients.tropicalReefSwim,
-                      creature: Self.speciesRepo.species(id: "clownfish")
+                      creature: PaywallShowcase.speciesRepo.species(id: "clownfish")
                   ),
                   titleKey: "Paywall.Gallery.Journeys"),
             .init(id: "unlimited",
@@ -744,42 +933,6 @@ struct PaywallScreenContent: View {
         ]
     }
 
-    /// One bundled-catalog instance for resolving the strip's fixed showcase
-    /// content (not dynamic user data) — shared by the grids and the journey scene.
-    private static let speciesRepo = BundledSpeciesRepository()
-
-    /// Curated premium creatures for the preview grids, ordered + chosen for
-    /// square-cell fit (compact/round shapes first, measured by hero aspect ratio).
-    /// Viperfish (2.6:1) and the seahorse (tall & thin) are deliberately left out —
-    /// they shrink to nothing in a square cell. They still ship in-app; this is
-    /// only the paywall preview.
-    ///
-    /// **Satoyama's five remaining and Amazon's seven art-less species are
-    /// deliberately absent until their heroes land.** `PaywallCreatureGrid`
-    /// falls back to a species' SF Symbol when its hero imageset hasn't
-    /// shipped — correct
-    /// behaviour in-app, and the wrong thing on the single highest-value
-    /// conversion surface in the product, where a row of grey glyphs beside
-    /// finished sprites reads as an unfinished app rather than a bigger roster.
-    /// The theme bands above already sell both themes on colour with no art
-    /// dependency at all.
-    ///
-    /// The pond turtle joins as Satoyama's first showcase creature. Add koi and
-    /// the giant salamander once their heroes exist, plus the river stingray
-    /// and poison frog from Amazon. The boto and arapaima are long and will
-    /// shrink like the viperfish does.
-    ///
-    /// Amazon is **not** unrepresented in the meantime: the angelfish was
-    /// always here and its sprites shipped long ago; the biology correction
-    /// that moved it out of Tropical Reef quietly made this grid's premium
-    /// showcase span four themes instead of three.
-    private static let showcaseSpecies: [Species] = [
-        // The prominent 2×2 Species tile (prefix 4) — highest fill + most
-        // variety, and one species from each paid theme:
-        "octopus", "jellyfish", "angelfish", "japanese-pond-turtle",
-        // …rounded out for the 3×3 Unlimited-gallery tile (prefix 9):
-        "clownfish", "giant-squid", "gulper-eel", "snowflake-moray", "blue-tang",
-    ].compactMap { speciesRepo.species(id: $0) }
 
     private var subscriptionPlanCards: some View {
         VStack(spacing: 10) {
@@ -787,6 +940,7 @@ struct PaywallScreenContent: View {
                 PlanCard(
                     plan: plan,
                     displayPrice: store.productInfos[plan]?.displayPrice,
+                    showsTrial: store.showsTrial,
                     isSelected: store.selectedPlan == plan,
                     onTap: { store.send(.planSelected(plan)) }
                 )
@@ -803,6 +957,7 @@ struct PaywallScreenContent: View {
             PlanCard(
                 plan: .lifetime,
                 displayPrice: store.productInfos[.lifetime]?.displayPrice,
+                showsTrial: store.showsTrial,
                 isSelected: store.selectedPlan == .lifetime,
                 onTap: { store.send(.planSelected(.lifetime)) }
             )
@@ -849,24 +1004,103 @@ struct PaywallScreenContent: View {
         }
     }
 
-    private var primaryAction: some View {
-        Button {
-            store.send(.subscribeTapped)
-        } label: {
-            // Bare Text — glassButtonStyle owns the font / width / padding / label color.
-            Text(primaryCTAKey, bundle: .module)
+    /// The transaction-abandonment offer: shown once, after a cancel at
+    /// Apple's sheet from the yearly plan. It offers the other recurring plan
+    /// and nothing else - no discount (there is no discounted product to
+    /// offer), no countdown - and the close button above still works. It sits
+    /// directly above the CTA so the year just backed out of and the month
+    /// are one glance apart.
+    @ViewBuilder
+    private var recoveryCard: some View {
+        if store.showsRecovery {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Paywall.Recovery.Title", bundle: .module)
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Paywall.Recovery.Body", bundle: .module)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    store.send(.recoveryAccepted)
+                } label: {
+                    recoveryCTA
+                        .frame(maxWidth: .infinity)
+                }
+                .glassProminentButtonStyle()
+                .disabled(store.isLoading || store.isRestoring)
+                .accessibilityIdentifier(AccessibilityID.Paywall.recoveryAccept)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(Color.accentColor, lineWidth: 2)
+            }
+            .accessibilityIdentifier(AccessibilityID.Paywall.recovery)
         }
-        .glassButtonStyle()
-        .attentionPulse(reduceMotion: reduceMotion)
-        .disabled(store.isLoading || store.isRestoring)
-        .accessibilityIdentifier(AccessibilityID.Paywall.subscribe)
     }
 
+    /// Names the price on the button when StoreKit has supplied it, so the
+    /// offer is a complete sentence - "Switch to monthly · 4,99 € / month" -
+    /// and falls back to the plain switch when the fetch failed (purchase
+    /// re-reads the product on its own, and Apple's sheet states the price).
+    private var recoveryCTA: Text {
+        if let price = store.productInfos[.monthly]?.displayPrice {
+            return Text("Paywall.Recovery.CTA \(price)", bundle: .module)
+        }
+        return Text("Paywall.Recovery.CTA.NoPrice", bundle: .module)
+    }
+
+    private var primaryAction: some View {
+        VStack(spacing: 10) {
+            Button {
+                store.send(.subscribeTapped)
+            } label: {
+                // Bare Text — glassButtonStyle owns the font / width / padding / label color.
+                Text(primaryCTAKey, bundle: .module)
+            }
+            .glassButtonStyle()
+            .attentionPulse(reduceMotion: reduceMotion)
+            .disabled(store.isLoading || store.isRestoring)
+            .accessibilityIdentifier(AccessibilityID.Paywall.subscribe)
+
+            Text(reliefKey, bundle: .module)
+                .font(.caption)
+                // Match the Restore Purchases label (.secondary); .tertiary washes
+                // out over the reef backdrop.
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(AccessibilityID.Paywall.relief)
+        }
+    }
+
+    /// The button names what the tap buys, in the product's own noun, rather
+    /// than what the tap costs. "Start free trial" left the free week to do
+    /// the selling alone and said nothing about what was on the other side of
+    /// it. The trial now leads the relief line directly beneath, so the
+    /// benefit and its safety read as one unit - and the yearly row and the
+    /// comparison card still carry the trial on their own.
     private var primaryCTAKey: LocalizedStringKey {
+        store.selectedPlan.isRecurring
+            ? "Paywall.CTA.Subscribe.Recurring"
+            : "Paywall.CTA.Subscribe.Lifetime"
+    }
+
+    /// The line under the button answers the objection the tap is actually
+    /// about. On a recurring plan that objection is commitment, so the line
+    /// says there is none; when a trial is on offer the free week leads it.
+    /// Lifetime buyers are the anti-subscription cohort by definition, so
+    /// theirs says the one thing they came for. It tracks `showsTrial` the
+    /// same way the plan row does, so an ineligible Apple ID is never promised
+    /// a trial here that the row above has already withdrawn.
+    private var reliefKey: LocalizedStringKey {
         switch store.selectedPlan {
-        case .yearly:   return "Paywall.CTA.Subscribe.Yearly"
-        case .monthly:  return "Paywall.CTA.Subscribe.Monthly"
-        case .lifetime: return "Paywall.CTA.Subscribe.Lifetime"
+        case .yearly:   return store.showsTrial ? "Paywall.CTA.Relief.Trial" : "Paywall.CTA.Relief.Recurring"
+        case .monthly:  return "Paywall.CTA.Relief.Recurring"
+        case .lifetime: return "Paywall.CTA.Relief.Lifetime"
         }
     }
 
@@ -929,6 +1163,265 @@ struct PaywallScreenContent: View {
     }
 }
 
+/// The bundled-catalog showcase every preview grid on the sheet draws from -
+/// the strip's tiles and the guided flow's opening page alike. Fixed content,
+/// not user data, so one instance for the file.
+private enum PaywallShowcase {
+
+    /// One bundled-catalog instance for resolving the strip's fixed showcase
+    /// content (not dynamic user data) — shared by the grids and the journey scene.
+    static let speciesRepo = BundledSpeciesRepository()
+
+    /// Curated premium creatures for the preview grids, ordered + chosen for
+    /// square-cell fit (compact/round shapes first, measured by hero aspect ratio).
+    /// Viperfish (2.6:1) and the seahorse (tall & thin) are deliberately left out —
+    /// they shrink to nothing in a square cell. They still ship in-app; this is
+    /// only the paywall preview.
+    ///
+    /// **Satoyama's five remaining and Amazon's seven art-less species are
+    /// deliberately absent until their heroes land.** `PaywallCreatureGrid`
+    /// falls back to a species' SF Symbol when its hero imageset hasn't
+    /// shipped — correct
+    /// behaviour in-app, and the wrong thing on the single highest-value
+    /// conversion surface in the product, where a row of grey glyphs beside
+    /// finished sprites reads as an unfinished app rather than a bigger roster.
+    /// The theme bands above already sell both themes on colour with no art
+    /// dependency at all.
+    ///
+    /// The pond turtle joins as Satoyama's first showcase creature. Add koi and
+    /// the giant salamander once their heroes exist, plus the river stingray
+    /// and poison frog from Amazon. The boto and arapaima are long and will
+    /// shrink like the viperfish does.
+    ///
+    /// Amazon is **not** unrepresented in the meantime: the angelfish was
+    /// always here and its sprites shipped long ago; the biology correction
+    /// that moved it out of Tropical Reef quietly made this grid's premium
+    /// showcase span four themes instead of three.
+    static let species: [Species] = [
+        // The prominent 2×2 Species tile (prefix 4) — highest fill + most
+        // variety, and one species from each paid theme:
+        "octopus", "jellyfish", "angelfish", "japanese-pond-turtle",
+        // …rounded out for the 3×3 Unlimited-gallery tile (prefix 9):
+        "clownfish", "giant-squid", "gulper-eel", "snowflake-moray", "blue-tang",
+    ].compactMap { speciesRepo.species(id: $0) }
+}
+
+/// The three-page shape of the sheet: sell the creature, explain the trial,
+/// then show the prices. The paging mirrors onboarding - a `.page` TabView
+/// driven by `store.step`, VoiceOver focus moved to each page's title as it
+/// arrives - because it is the same kind of screen: a short linear pitch
+/// inside one presentation, not a navigation stack. The `.plans` page is the
+/// standard content with its pitch sections removed, so the two shapes share
+/// every card, every price line and the CTA. Marked `internal` so the
+/// snapshot suite can render it, as it does `PaywallScreenContent`.
+struct PaywallGuidedContent: View {
+
+    @Bindable var store: StoreOf<PaywallFeature>
+    let reduceMotion: Bool
+    @AccessibilityFocusState private var focusedStep: PaywallFeature.GuidedStep?
+
+    var body: some View {
+        TabView(selection: $store.step) {
+            PaywallGuidedValuePage(store: store, focusedStep: $focusedStep)
+                .tag(PaywallFeature.GuidedStep.value)
+
+            // Present exactly when the plan row and the CTA are promising a
+            // trial too; the reducer moves a selection off this page if the
+            // product fetch withdraws it.
+            if store.showsTrial {
+                PaywallGuidedTrialPage(store: store, focusedStep: $focusedStep)
+                    .tag(PaywallFeature.GuidedStep.trial)
+            }
+
+            ScrollView {
+                PaywallScreenContent(store: store, reduceMotion: reduceMotion, includesPitch: false)
+            }
+            .tag(PaywallFeature.GuidedStep.plans)
+        }
+        .tabViewStyle(.page(indexDisplayMode: .always))
+        .indexViewStyle(.page(backgroundDisplayMode: .always))
+        .accessibilityIdentifier(AccessibilityID.Paywall.guided)
+        .onChange(of: store.step) { _, newStep in
+            // Move VoiceOver focus to the newly shown page's title on page change.
+            focusedStep = newStep
+        }
+        // A second `onChange` rather than a line in the one above, as in onboarding:
+        // that one is an accessibility side effect, this one is the funnel's
+        // step-arrival signal, and they should be readable apart.
+        .onChange(of: store.step) { _, newStep in
+            store.send(.stepAppeared(newStep))
+        }
+    }
+}
+
+/// Page one: the roster is the pitch. Nine premium creatures in real art, the
+/// emotional reframe under them, and the first of the flow's several mentions
+/// of the trial - the flow's whole job is that a user reaches the prices
+/// already knowing there is nothing to lose.
+private struct PaywallGuidedValuePage: View {
+
+    @Bindable var store: StoreOf<PaywallFeature>
+    var focusedStep: AccessibilityFocusState<PaywallFeature.GuidedStep?>.Binding
+
+    var body: some View {
+        VStack(spacing: 24) {
+            Spacer()
+
+            PaywallCreatureGrid(species: Array(PaywallShowcase.species.prefix(9)), columns: 3)
+                .frame(maxWidth: 300)
+                .padding(.horizontal, 32)
+                .accessibilityHidden(true)
+
+            VStack(spacing: 12) {
+                Text("Paywall.Title", bundle: .module)
+                    .font(.largeTitle.bold())
+                    .sceneOverlayForegroundStyle()
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused(focusedStep, equals: .value)
+
+                Text("Paywall.Subtitle", bundle: .module)
+                    .font(.body)
+                    .sceneOverlayForegroundStyle(secondary: true)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+
+                // Withheld, like every other mention, when StoreKit says the
+                // trial is used up.
+                if store.showsTrial {
+                    Text("Paywall.Guided.Value.Trial", bundle: .module)
+                        .font(.subheadline.weight(.semibold))
+                        .sceneOverlayForegroundStyle()
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                }
+            }
+
+            Spacer()
+
+            Button {
+                store.send(.nextTapped)
+            } label: {
+                Text("Paywall.Guided.Continue", bundle: .module)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+            }
+            .glassButtonStyle()
+            .controlSize(.large)
+            .accessibilityIdentifier(AccessibilityID.Paywall.guidedValueNext)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 56)
+        }
+    }
+}
+
+/// Page two: how the trial works, as a timeline rather than a badge. Today
+/// everything unlocks; until day seven cancelling is two taps and costs
+/// nothing; on day seven the yearly plan starts at the real price. Every row
+/// is something the app can actually stand behind - there is no reminder
+/// promised here, because none is sent.
+private struct PaywallGuidedTrialPage: View {
+
+    @Bindable var store: StoreOf<PaywallFeature>
+    var focusedStep: AccessibilityFocusState<PaywallFeature.GuidedStep?>.Binding
+
+    var body: some View {
+        VStack(spacing: 24) {
+            Spacer()
+
+            Text("Paywall.Guided.Trial.Title", bundle: .module)
+                .font(.largeTitle.bold())
+                .sceneOverlayForegroundStyle()
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused(focusedStep, equals: .trial)
+                .padding(.horizontal, 32)
+
+            VStack(alignment: .leading, spacing: 0) {
+                timelineRow(
+                    titleKey: "Paywall.Guided.Trial.Today.Title",
+                    body: Text("Paywall.Guided.Trial.Today.Body \(store.speciesCount)", bundle: .module),
+                    isLast: false
+                )
+                timelineRow(
+                    titleKey: "Paywall.Guided.Trial.Middle.Title",
+                    body: Text("Paywall.Guided.Trial.Middle.Body", bundle: .module),
+                    isLast: false
+                )
+                timelineRow(
+                    titleKey: "Paywall.Guided.Trial.Day7.Title",
+                    body: day7Body,
+                    isLast: true
+                )
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Display only, so plain `.regular` glass like the comparison cards.
+            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(.horizontal, 24)
+
+            Text("Paywall.Guided.Trial.Footer", bundle: .module)
+                .font(.subheadline)
+                .sceneOverlayForegroundStyle(secondary: true)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+
+            Spacer()
+
+            Button {
+                store.send(.nextTapped)
+            } label: {
+                Text("Paywall.Guided.Continue", bundle: .module)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+            }
+            .glassButtonStyle()
+            .controlSize(.large)
+            .accessibilityIdentifier(AccessibilityID.Paywall.guidedTrialNext)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 56)
+        }
+    }
+
+    /// Names the real yearly price when StoreKit has supplied it, so the last
+    /// row is the exact sentence Apple's sheet will show; falls back to the
+    /// same row without a figure when the fetch failed.
+    private var day7Body: Text {
+        if let price = store.productInfos[.yearly]?.displayPrice {
+            return Text("Paywall.Guided.Trial.Day7.Body \(price)", bundle: .module)
+        }
+        return Text("Paywall.Guided.Trial.Day7.Body.NoPrice", bundle: .module)
+    }
+
+    private func timelineRow(titleKey: LocalizedStringKey, body: Text, isLast: Bool) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(spacing: 0) {
+                Circle()
+                    .fill(.tint)
+                    .frame(width: 10, height: 10)
+                    .padding(.top, 5)
+                if !isLast {
+                    Rectangle()
+                        .fill(.tint.opacity(0.35))
+                        .frame(width: 2)
+                        .frame(maxHeight: .infinity)
+                }
+            }
+            .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(titleKey, bundle: .module)
+                    .font(.headline)
+                body
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.bottom, isLast ? 0 : 16)
+        }
+    }
+}
+
 // MARK: - Subviews
 
 /// Soft depth wash behind the whole paywall. The paywall is the one screen
@@ -941,7 +1434,9 @@ struct PaywallScreenContent: View {
 /// panels over plain white. Applied at the `PaywallView` level (behind the
 /// `ScrollView`), so it's pinned to the viewport and the content scrolls over it,
 /// exactly like a system sheet's fixed backdrop.
-private struct PaywallBackdrop: View {
+/// Marked `internal` rather than `private` so the guided flow's snapshot suite
+/// can compose it behind `PaywallGuidedContent` the way `PaywallView` does.
+struct PaywallBackdrop: View {
 
     // Respect Reduce Motion: TankBackgroundView freezes its bubble drift + parallax
     // when this is set. View-only animation input, so read it here directly.
@@ -1282,6 +1777,9 @@ private struct PlanCard: View {
     let plan: SubscriptionPlan
     /// StoreKit's localized price for this plan, or `nil` while it loads.
     let displayPrice: String?
+    /// Whether the yearly row may promise its trial - `State.showsTrial`.
+    /// Read only by the yearly branch; the other plans never carry one.
+    let showsTrial: Bool
     let isSelected: Bool
     let onTap: () -> Void
 
@@ -1378,7 +1876,9 @@ private struct PlanCard: View {
         case .monthly:
             return Text("Paywall.Plan.Monthly.Subtitle \(price)", bundle: .module)
         case .yearly:
-            return Text("Paywall.Plan.Yearly.Subtitle \(price)", bundle: .module)
+            return showsTrial
+                ? Text("Paywall.Plan.Yearly.Subtitle \(price)", bundle: .module)
+                : Text("Paywall.Plan.Yearly.Subtitle.NoTrial \(price)", bundle: .module)
         case .lifetime:
             return Text("Paywall.Plan.Lifetime.Subtitle \(price)", bundle: .module)
         }

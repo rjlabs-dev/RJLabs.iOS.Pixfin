@@ -61,6 +61,186 @@
         }
       }
     },
+    "Paywall.CTA.Relief.Lifetime": {
+      "comment": "Line directly under the subscribe CTA when the Lifetime plan is selected - there is nothing to cancel, so it says the thing a lifetime buyer came for",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal zahlen · Kein Abo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay once · No subscription"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pago único · Sin suscripción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paiement unique · Sans abonnement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagamento unico · Nessun abbonamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "買い切り・サブスクリプションなし"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagamento único · Sem assinatura"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次付费 · 无需订阅"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一次付費 · 無需訂閱"
+          }
+        }
+      }
+    },
+    "Paywall.CTA.Relief.Recurring": {
+      "comment": "Line directly under the subscribe CTA for a recurring plan with no trial on offer (monthly, or yearly once the trial is used up)",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Bindung · Jederzeit kündbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No commitment · Cancel anytime"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin compromiso · Cancela cuando quieras"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans engagement · Résiliable à tout moment"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun vincolo · Annulla quando vuoi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "契約の縛りなし・いつでも解約可能"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem compromisso · Cancele quando quiser"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无需承诺 · 随时取消"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不綁約 · 隨時取消"
+          }
+        }
+      }
+    },
+    "Paywall.CTA.Relief.Trial": {
+      "comment": "Line directly under the subscribe CTA when the yearly plan is selected and this Apple ID is still eligible for its free trial",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 Tage gratis testen · Keine Bindung · Jederzeit kündbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-day free trial · No commitment · Cancel anytime"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 días de prueba gratis · Sin compromiso · Cancela cuando quieras"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 jours d’essai gratuit · Sans engagement · Résiliable à tout moment"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 giorni di prova gratuita · Nessun vincolo · Annulla quando vuoi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7日間無料トライアル・契約の縛りなし・いつでも解約可能"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 dias de teste grátis · Sem compromisso · Cancele quando quiser"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 天免费试用 · 无需承诺 · 随时取消"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 天免費試用 · 不綁約 · 隨時取消"
+          }
+        }
+      }
+    },
     "Paywall.CTA.Restore": {
       "comment": "Restore purchases button label",
       "extractionState": "manual",
@@ -122,181 +302,121 @@
       }
     },
     "Paywall.CTA.Subscribe.Lifetime": {
-      "comment": "Primary CTA when the lifetime one-time plan is selected",
+      "comment": "Primary CTA when the Lifetime plan is selected - the recurring CTA plus the one word a lifetime buyer is paying for",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lifetime kaufen"
+            "value": "Alle Tiere für immer freischalten"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buy Lifetime"
+            "value": "Unlock every creature forever"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comprar acceso de por vida"
+            "value": "Desbloquear todas las criaturas para siempre"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acheter à vie"
+            "value": "Débloquer toutes les créatures à vie"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acquista a vita"
+            "value": "Sblocca tutte le creature per sempre"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "買い切りで購入"
+            "value": "すべての生き物をずっとアンロック"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comprar vitalício"
+            "value": "Desbloquear todas as criaturas para sempre"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "购买终身版"
+            "value": "永久解锁所有伙伴"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "購買終身版"
+            "value": "永久解鎖所有夥伴"
           }
         }
       }
     },
-    "Paywall.CTA.Subscribe.Monthly": {
-      "comment": "Primary CTA when the monthly plan is selected",
+    "Paywall.CTA.Subscribe.Recurring": {
+      "comment": "Primary CTA when a recurring plan (yearly or monthly) is selected - names what the tap buys; the trial and commitment relief sit on the line beneath",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Monatlich abonnieren"
+            "value": "Alle Tiere freischalten"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Subscribe monthly"
+            "value": "Unlock every creature"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suscribirse al plan mensual"
+            "value": "Desbloquear todas las criaturas"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "S’abonner au mois"
+            "value": "Débloquer toutes les créatures"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abbonati al piano mensile"
+            "value": "Sblocca tutte le creature"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "月額プランに登録"
+            "value": "すべての生き物をアンロック"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Assinar mensal"
+            "value": "Desbloquear todas as criaturas"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按月订阅"
+            "value": "解锁所有伙伴"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "按月訂閱"
-          }
-        }
-      }
-    },
-    "Paywall.CTA.Subscribe.Yearly": {
-      "comment": "Primary CTA when the yearly plan is selected",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gratis testen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start free trial"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empezar prueba gratis"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Commencer l’essai gratuit"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inizia la prova gratuita"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無料トライアルを開始"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Iniciar teste grátis"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "开始免费试用"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "開始免費試用"
+            "value": "解鎖所有夥伴"
           }
         }
       }
@@ -1621,6 +1741,666 @@
         }
       }
     },
+    "Paywall.Guided.Continue": {
+      "comment": "Continue button on the guided flow's value and trial pages",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
+          }
+        }
+      }
+    },
+    "Paywall.Guided.Trial.Day7.Body %@": {
+      "comment": "Last row of the trial timeline, with StoreKit's localized yearly price interpolated",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Jahresabo startet und kostet %@. Kündige vorher – dann bleibt es gratis."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your yearly plan starts at %@. Cancel before then and it's free."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza tu plan anual por %@. Cancela antes y no pagas nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre abonnement annuel démarre à %@. Résiliez avant cette date et vous ne payez rien."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizia il piano annuale a %@. Annulla prima e resta gratis."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年額プラン（%@）が始まります。それまでに解約すれば無料です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu plano anual começa por %@. Cancele antes e é grátis."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年度订阅开始，费用为 %@。在此之前取消即完全免费。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年度訂閱開始，費用為 %@。在此之前取消即完全免費。"
+          }
+        }
+      }
+    },
+    "Paywall.Guided.Trial.Day7.Body.NoPrice": {
+      "comment": "Last row of the trial timeline when the StoreKit price fetch failed and no yearly price is available",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Jahresabo startet. Kündige vorher – dann bleibt es gratis."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your yearly plan starts. Cancel before then and it's free."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza tu plan anual. Cancela antes y no pagas nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre abonnement annuel démarre. Résiliez avant cette date et vous ne payez rien."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizia il piano annuale. Annulla prima e resta gratis."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年額プランが始まります。それまでに解約すれば無料です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu plano anual começa. Cancele antes e é grátis."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年度订阅开始。在此之前取消即完全免费。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年度訂閱開始。在此之前取消即完全免費。"
+          }
+        }
+      }
+    },
+    "Paywall.Guided.Trial.Day7.Title": {
+      "comment": "Last row of the trial timeline",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag 7"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day 7"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Día 7"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jour 7"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giorno 7"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7日目"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dia 7"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 7 天"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 7 天"
+          }
+        }
+      }
+    },
+    "Paywall.Guided.Trial.Footer": {
+      "comment": "Line under the trial timeline card - the whole offer in one sentence, and another mention of the trial",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 Tage gratis, dann jährlich. Keine Bindung – jederzeit kündbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 days free, then yearly. No commitment - cancel anytime."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 días gratis y después anual. Sin compromiso: cancela cuando quieras."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 jours gratuits, puis abonnement annuel. Sans engagement, résiliable à tout moment."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 giorni gratis, poi annuale. Nessun vincolo: annulla quando vuoi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7日間無料、その後は年額プラン。契約の縛りなし、いつでも解約できます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 dias grátis, depois anual. Sem compromisso - cancele quando quiser."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前 7 天免费，之后按年订阅。无需承诺，随时取消。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前 7 天免費，之後按年訂閱。不綁約，隨時取消。"
+          }
+        }
+      }
+    },
+    "Paywall.Guided.Trial.Middle.Body": {
+      "comment": "Middle row of the trial timeline - how to cancel, and that cancelling costs nothing; promises no reminder, because none is sent",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zieh groß, was du möchtest. Kündige jederzeit mit zwei Fingertipps in den Einstellungen im App Store – dann wird nichts abgebucht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raise whatever you like. Cancel in two taps from your App Store settings, any time, and you won't be charged."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cría lo que quieras. Cancela con dos toques en los ajustes del App Store, cuando quieras, y no se te cobrará nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Élevez ce que vous voulez. Résiliez à tout moment, en deux clics depuis les réglages de votre compte App Store, et rien ne vous sera facturé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleva quello che vuoi. Annulla con due tocchi dalle impostazioni dell’App Store, quando vuoi, e non ti verrà addebitato nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好きな生き物を育ててください。App Store のアカウント設定から2タップでいつでも解約でき、料金はかかりません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crie o que quiser. Cancele com dois toques nos ajustes da App Store, quando quiser, e nada será cobrado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "想养什么就养什么。随时在 App Store 设置中两步即可取消，不会产生任何费用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "想養什麼就養什麼。隨時在 App Store 設定中兩步即可取消，不會產生任何費用。"
+          }
+        }
+      }
+    },
+    "Paywall.Guided.Trial.Middle.Title": {
+      "comment": "Middle row of the trial timeline - the days between unlock and the first charge",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag 1–6"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Days 1-6"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días 1-6"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jours 1 à 6"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giorni 1-6"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1〜6日目"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dias 1-6"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 1-6 天"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 1-6 天"
+          }
+        }
+      }
+    },
+    "Paywall.Guided.Trial.Title": {
+      "comment": "Title of the guided flow's trial-timeline page",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So funktioniert deine Gratis-Testphase"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How your free trial works"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Así funciona tu prueba gratis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment fonctionne votre essai gratuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come funziona la prova gratuita"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料トライアルの仕組み"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como funciona o seu teste grátis"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免费试用是这样的"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免費試用是這樣的"
+          }
+        }
+      }
+    },
+    "Paywall.Guided.Trial.Today.Body %lld": {
+      "comment": "First row of the trial timeline - what unlocks on day one; %lld is the bundled species count",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles wird freigeschaltet. Jedes Thema, jede Reise, alle %lld Tiere – gratis."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything unlocks. Every theme, every journey, all %lld creatures - free."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se desbloquea todo. Todos los temas, todas las escenas, las %lld criaturas. Gratis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout se débloque. Chaque thème, chaque scène, toutes les %lld créatures. Gratuitement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si sblocca tutto. Ogni tema, ogni scena, tutte e %lld le creature. Gratis."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてがアンロックされます。すべてのテーマ、すべてのシーン、%lld種類すべての生き物を無料で。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo é desbloqueado. Todos os temas, todos os cenários, as %lld criaturas. Grátis."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部解锁。所有主题、所有场景、全部 %lld 位伙伴，统统免费。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部解鎖。所有主題、所有場景、全部 %lld 位夥伴，通通免費。"
+          }
+        }
+      }
+    },
+    "Paywall.Guided.Trial.Today.Title": {
+      "comment": "First row of the trial timeline",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd’hui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oggi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoje"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
+          }
+        }
+      }
+    },
+    "Paywall.Guided.Value.Trial": {
+      "comment": "Trial line on the guided flow's opening page, under the hero - the first of the flow's several mentions; hidden when the trial is used up",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 Tage alles gratis testen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try everything free for 7 days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pruébalo todo gratis durante 7 días"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essayez tout gratuitement pendant 7 jours"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova tutto gratis per 7 giorni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7日間、すべて無料でお試しいただけます"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimente tudo grátis por 7 dias"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部内容免费试用 7 天"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部內容免費試用 7 天"
+          }
+        }
+      }
+    },
     "Paywall.OneTime.Header": {
       "comment": "Section header above the lifetime / one-time purchase card",
       "extractionState": "manual",
@@ -2041,6 +2821,66 @@
         }
       }
     },
+    "Paywall.Plan.Yearly.Subtitle.NoTrial %@": {
+      "comment": "Yearly plan row when StoreKit reports this Apple ID has already used the introductory offer - the price line without the trial tail",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / Jahr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / year"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / año"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / an"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / anno"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / 年"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / ano"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / 年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / 年"
+          }
+        }
+      }
+    },
     "Paywall.Plan.Yearly.Title": {
       "comment": "Yearly plan card title",
       "extractionState": "manual",
@@ -2221,6 +3061,246 @@
         }
       }
     },
+    "Paywall.Recovery.Body": {
+      "comment": "Body of the transaction-abandonment offer card - offers the monthly plan with the same no-commitment framing as the CTA relief line",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dann lieber monatlich. Dieselben Tiere, keine Bindung, jederzeit kündbar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go month to month instead. Same creatures, no commitment, cancel anytime."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba mes a mes. Las mismas criaturas, sin compromiso, cancela cuando quieras."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passez plutôt à l’abonnement mensuel. Les mêmes créatures, sans engagement, résiliable à tout moment."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vai di mese in mese. Le stesse creature, nessun vincolo, annulla quando vuoi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月額プランもあります。同じ生き物たちを、契約の縛りなしで。いつでも解約できます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vá mês a mês. As mesmas criaturas, sem compromisso, cancele quando quiser."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以改为按月订阅。同样的伙伴，无需承诺，随时取消。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以改為按月訂閱。同樣的夥伴，不綁約，隨時取消。"
+          }
+        }
+      }
+    },
+    "Paywall.Recovery.CTA %@": {
+      "comment": "Button on the transaction-abandonment offer card, with StoreKit's localized monthly price interpolated - switches to monthly and opens the payment sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Monatsabo wechseln · %@ / Monat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to monthly · %@ / month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar a mensual · %@ / mes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passer au mensuel · %@ / mois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passa al mensile · %@ / mese"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月額プランに切り替える・%@ / 月"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mudar para mensal · %@ / mês"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改为按月订阅 · %@ / 月"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改為按月訂閱 · %@ / 月"
+          }
+        }
+      }
+    },
+    "Paywall.Recovery.CTA.NoPrice": {
+      "comment": "Button on the transaction-abandonment offer card when the StoreKit price fetch failed and no monthly price is available to show",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Monatsabo wechseln"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to monthly"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar a mensual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passer au mensuel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passa al mensile"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月額プランに切り替える"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mudar para mensal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改为按月订阅"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改為按月訂閱"
+          }
+        }
+      }
+    },
+    "Paywall.Recovery.Title": {
+      "comment": "Title of the transaction-abandonment offer card, shown once after the user cancels the yearly plan at Apple's payment sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht bereit für ein ganzes Jahr?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not ready for a whole year?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Todavía no te decides por un año entero?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une année entière, c’est trop pour le moment ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un anno intero ti sembra troppo?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1年まとめてはまだ早いですか？"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não quer se comprometer com um ano inteiro?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没准备好订阅一整年？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還沒準備好訂閱一整年？"
+          }
+        }
+      }
+    },
     "Paywall.Restore.NothingToRestore": {
       "comment": "Shown when restore completes but no active purchase was found to restore (covers subscriptions and the Lifetime non-consumable)",
       "extractionState": "manual",
@@ -2282,121 +3362,121 @@
       }
     },
     "Paywall.Subtitle": {
-      "comment": "Paywall hero subtitle",
+      "comment": "Hero subtitle under Paywall.Title - the mechanic in one line, ending on the collection",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oktopus, Qualle, Koi, Piranha – die ganze Sammlung aus Tropischem Riff, Tiefsee, Satoyama und Amazonas. Jedes Tier, das du großziehst, bleibt für immer deins."
+            "value": "Lass einen Fisch heranwachsen, während du spazieren gehst und Wasser trinkst – und sammle jedes Tier, das du großziehst."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Octopus, jellyfish, koi, piranha - the full roster across Tropical Reef, Deep Sea, Satoyama and Amazon. Every creature you raise is yours forever."
+            "value": "Grow a fish as you walk and hydrate - then collect every creature you raise."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulpo, medusa, koi, piraña: la colección completa en Arrecife tropical, Abismo, Satoyama y Amazonas. Cada criatura que críes es tuya para siempre."
+            "value": "Cría un pez mientras caminas y te hidratas, y colecciona cada criatura que críes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poulpe, méduse, koï, piranha : la collection complète dans Récif tropical, Abysses, Satoyama et Amazonie. Chaque créature élevée est à vous pour toujours."
+            "value": "Faites grandir un poisson en marchant et en vous hydratant, puis collectionnez chaque créature que vous élevez."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Polpo, medusa, koi, piranha: la collezione completa tra Barriera corallina, Abissi, Satoyama e Amazzonia. Ogni creatura che allevi è tua per sempre."
+            "value": "Fai crescere un pesce camminando e bevendo acqua, poi colleziona ogni creatura che allevi."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "タコ、クラゲ、錦鯉、ピラニア。サンゴ礁、深海、里山、アマゾン川のすべての生き物を育て、育てた生き物はずっとあなたのものです。"
+            "value": "歩いて、水を飲んで、魚を育てる。育てた生き物はすべてコレクションに。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Polvo, água-viva, carpa koi, piranha - a coleção completa em Recife Tropical, Mar Profundo, Satoyama e Amazônia. Cada criatura que você criar é sua para sempre."
+            "value": "Crie um peixe enquanto caminha e se hidrata - e colecione cada criatura que criar."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "章鱼、水母、锦鲤、食人鱼——热带珊瑚礁、深海、里山、亚马逊河的完整阵容，你养育的每一位伙伴都永远属于你。"
+            "value": "走走路、喝喝水，养大一条鱼，然后收集你养育的每一位伙伴。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "章魚、水母、錦鯉、食人魚——熱帶珊瑚礁、深海、里山、亞馬遜河的完整陣容，你養育的每一位夥伴都永遠屬於你。"
+            "value": "走走路、喝喝水，養大一條魚，然後收集你養育的每一位夥伴。"
           }
         }
       }
     },
     "Paywall.Title": {
-      "comment": "Paywall hero title",
+      "comment": "Hero title on the standard sheet and the guided flow's opening page - leads with the self-care reframe, never the mechanic or the catalogue",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zieh sie alle groß"
+            "value": "Selbstfürsorge, die sich endlich lohnt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Raise every creature"
+            "value": "Self-care that finally feels rewarding"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cría todas las criaturas"
+            "value": "Cuidarte por fin se siente gratificante"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Élevez chaque créature"
+            "value": "Prendre soin de soi, enfin gratifiant"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alleva ogni creatura"
+            "value": "Prendersi cura di sé, finalmente gratificante"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すべての生き物を育てよう"
+            "value": "自分を大切にすることが、ようやく報われる"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crie todas as criaturas"
+            "value": "Cuidar de você finalmente vale a pena"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "养育每一位伙伴"
+            "value": "照顾好自己，终于有了回报"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "養育每一位夥伴"
+            "value": "照顧好自己，終於有了回報"
           }
         }
       }

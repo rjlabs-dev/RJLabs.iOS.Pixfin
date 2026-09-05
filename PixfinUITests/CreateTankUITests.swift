@@ -115,6 +115,18 @@ final class CreateTankUITests: PixfinUITestCase {
                       "Premium theme not unlocked after purchase — did not reach the journey step")
     }
 
+    /// Naming starts the tank; the recurring guided modal waits for completion.
+    func testTankCreationDoesNotPresentGuidedPaywall() {
+        launch(onboardingSeen: true)
+        walkToNaming(theme: .freshwater, journeyID: "quiet-pond", speciesID: "betta")
+        tapButton(AccessibilityID.CreateTank.nameConfirm)
+
+        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists,
+                       "The guided paywall must wait for tank completion")
+        assertTankCreated()
+    }
+
     // MARK: - Helpers
 
     /// Walks entry → theme → journey → species (selecting `journeyID` + `speciesID`), leaving the

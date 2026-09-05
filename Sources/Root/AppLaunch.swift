@@ -2,6 +2,7 @@ import AppDependencies
 import Dependencies
 import Foundation
 import Models
+import Progression
 import SharedUI
 import Sharing
 import WaterLog
@@ -173,10 +174,11 @@ public enum AppLaunch {
             // per-tank water bar derives from entries logged at/after the tank's startedAt.
             Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog).withLock { $0 = seeded.logs }
             Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = seeded.tank.tankOrdinal }
-            // Steps at the tank-#1 terminal (5/5). Set the shared counter AND the mock so
+            // Steps at this tank's terminal (5/5). Set the shared counter AND the mock so
             // HealthSync's observer re-derives the same value rather than overwriting it toward 0.
-            Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 40_000 }
-            MockHealthKitService.setSteps(40_000)
+            let steps = ProgressionBudgets.stepsBudget(forTankOrdinal: seeded.tank.tankOrdinal)
+            Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = steps }
+            MockHealthKitService.setSteps(steps)
         }
         // Mock the WaterLog history with 3 entries dated now (reminders already start empty from
         // the reset above, so the Reminders list is deterministic).
@@ -745,26 +747,26 @@ public enum AppLaunch {
         )
     }
 
-    /// A tank-#1 freshwater betta with 14 of its 15-log water budget already logged — the water
-    /// bar sits at segment 3, so one more quick-add reaches the terminal segment. Paired with
-    /// seeded 50k steps (terminal steps segment), that final log trips the AND-gate and completes
-    /// the tank. Returns nil only if the betta species isn't bundled (never in practice).
+    /// A freshwater betta one water log short of its ordinal's budget, with
+    /// terminal steps. Defaults to tank #1; tests can select later completions.
     ///
-    /// Left uncapped (`dailyWaterLogCap` unset) on purpose: all 14 logs are
+    /// Left uncapped (`dailyWaterLogCap` unset) on purpose: all seeded logs are
     /// dated today, so a capped tank would credit four of them and the e2e
     /// completion test could never reach the terminal segment in one tap.
     private static func seededNearCompleteTank() -> (tank: Tank, logs: [HydrationEntry])? {
         guard let species = BundledSpeciesRepository().species(id: "betta") else { return nil }
         let journey = BundledJourneyRepository().defaultJourney(for: .freshwater)
         let now = Date()
-        // 14 of the 15-log budget already logged. Water logs live in the lifetime
+        let ordinal = max(1, UITestLaunchValue.nearCompleteTankOrdinal.stringValue.flatMap(Int.init) ?? 1)
+        let waterBudget = ProgressionBudgets.waterLogsBudget(forTankOrdinal: ordinal)
+        // All but the final log are already logged. Water logs live in the lifetime
         // hydration log; the per-tank bar derives from entries logged at/after the
         // tank's startedAt, so date them at `now` (== the tank's startedAt).
-        let logs = (0..<14).map { _ in HydrationEntry(loggedAt: now) }
+        let logs = (0..<(waterBudget - 1)).map { _ in HydrationEntry(loggedAt: now) }
         let tank = Tank(
             startedAt: now,
             tankStartStepsSnapshot: 0,
-            tankOrdinal: 1,
+            tankOrdinal: ordinal,
             companionSpecies: species,
             journeyID: journey.id,
             waterSegmentsPerBar: max(1, species.stageCount - 1),

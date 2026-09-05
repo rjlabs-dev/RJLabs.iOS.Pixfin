@@ -3,6 +3,7 @@ import AppDependencies
 import AppTesting
 import ComposableArchitecture
 import Models
+import SharedUI
 import SnapshotTesting
 import SwiftUI
 import Testing
@@ -32,7 +33,7 @@ struct PaywallFeatureSnapshotTests {
                 // offscreen frame, and .ping's rest state is invisible (restingOpacity 0,
                 // shrunk behind the button). Injected as a value because the
                 // accessibilityReduceMotion environment key is read-only. Mirrors the Tank suite.
-                let view = PaywallScreenContent(store: store, reduceMotion: true)
+                let view = PaywallScreenContent(store: store, reduceMotion: true, includesPitch: variant.includesPitch)
                     .frame(width: device.width)
                     .background(.background)
                     .snapshotLanguage(language)
@@ -60,9 +61,19 @@ struct PaywallFeatureSnapshotTests {
         case withRestoreMessage
         case pricesLoading
         case pricesFailed
+        case trialUnavailable
+        case withRecovery
+        case guidedPlans
+
+        /// The guided flow's last page drops the hero and the gallery strip - its
+        /// first two pages already made the pitch.
+        var includesPitch: Bool { self != .guidedPlans }
 
         var state: PaywallFeature.State {
-            var state = PaywallFeature.State(entryPoint: .settingsSubscription)
+            var state = PaywallFeature.State(
+                entryPoint: .settingsSubscription,
+                presentation: self == .guidedPlans ? .guided : .standard
+            )
             // Seed the StoreKit-localized prices the running app loads on
             // `.onLoad` (the content view under test doesn't fire effects), so
             // the plan cards render real price lines. The price-load variants
@@ -90,6 +101,86 @@ struct PaywallFeatureSnapshotTests {
                 // Fetch failed → skeleton plus the tap-to-retry control.
                 state.productInfos = [:]
                 state.priceLoadState = .failed
+            case .trialUnavailable:
+                // StoreKit reported this Apple ID has already used the yearly plan's
+                // introductory offer: no trial callout on the comparison card, no
+                // trial tail on the plan row, and the CTA drops "Start free trial".
+                state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
+            case .withRecovery:
+                // The user backed out of Apple's sheet from the yearly plan: the
+                // transaction-abandonment card sits above the CTA offering monthly.
+                state.showsRecovery = true
+                state.hasOfferedRecovery = true
+            case .guidedPlans:
+                // The guided flow's last page, arrived at from the trial page: the
+                // standard content with its pitch sections removed, at full height.
+                state.step = .plans
+            }
+            return state
+        }
+
+        var label: String { rawValue }
+    }
+
+    /// The guided flow's first two pages are viewport-sized (a `.page` TabView, as in
+    /// onboarding), so they render through a hosting controller at device size rather
+    /// than `.sizeThatFits`, composed behind the same backdrop `PaywallView` uses. The
+    /// third page is `PaywallScreenContent` without its pitch and is covered at full
+    /// height by the `guidedPlans` variant above. Inert services keep `.onLoad`'s fetch
+    /// suspended, so the seeded prices and eligibility drive the pages.
+    @Test(arguments: GuidedVariant.allCases, SnapshotLanguage.allCases)
+    func snapshotGuided(variant: GuidedVariant, language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let store = withDependencies {
+                    $0.subscriptionService = InertSubscriptionService()
+                    $0.analyticsService = InertAnalyticsService()
+                } operation: {
+                    Store(initialState: variant.state, reducer: { PaywallFeature() })
+                }
+                let host = UIHostingController(
+                    rootView: PaywallGuidedContent(store: store, reduceMotion: true)
+                        .background(PaywallBackdrop())
+                        .sceneOverlayBackdrop(brightInLightMode: true)
+                        .snapshotLanguage(language)
+                        .preferredColorScheme(theme.colorScheme)
+                        .snapshotGlassDisabled()
+                        .snapshotTankParticlesDisabled()
+                )
+                host.overrideUserInterfaceStyle = theme.uiStyle
+
+                assertSnapshot(
+                    of: host,
+                    as: .image(
+                        on: device.config,
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "guided-\(variant.label)-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
+    enum GuidedVariant: String, CaseIterable, Sendable {
+        case value
+        case trial
+        case valueTrialUsed
+
+        var state: PaywallFeature.State {
+            var state = PaywallFeature.State(entryPoint: .settingsSubscription, presentation: .guided)
+            state.productInfos = SubscriptionProductInfo.mocksByPlan
+            state.priceLoadState = .loaded
+            switch self {
+            case .value:
+                state.step = .value
+            case .trial:
+                state.step = .trial
+            case .valueTrialUsed:
+                // StoreKit reported the trial used up: the opening page drops its
+                // trial line, and the trial page no longer exists in the pager.
+                state.step = .value
+                state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
             }
             return state
         }

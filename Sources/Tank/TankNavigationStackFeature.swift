@@ -45,6 +45,12 @@ public struct TankNavigationStackFeature {
 
         public init() {}
 
+        /// Presents the existing paywall sheet, including before a tank exists.
+        public mutating func presentGuidedPaywall(entryPoint: PaywallEntryPoint) {
+            guard !tank.entitlement.isPremium else { return }
+            tank.presentPaywall(entryPoint: entryPoint, presentation: .guided)
+        }
+
         /// Opens - or restarts - the new-tank flow at its theme step.
         ///
         /// With no `preferredSpecies` the theme step opens on the first
