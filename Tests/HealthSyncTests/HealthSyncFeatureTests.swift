@@ -243,6 +243,84 @@ struct HealthSyncFeatureTests {
         ])
     }
 
+    // MARK: - Foreground re-probe
+
+    /// The reported bug: a user taps the tank's connect prompt, turns Steps on in the
+    /// Health app and comes back - and nothing changes, because `.start` is a launch
+    /// action and no launch happened. `.refreshAccess` is the same probe at the moment
+    /// they return, and this pins the whole recovery: the delegate flips the prompt,
+    /// and the observer arms so the steps bar starts moving.
+    @Test("refreshAccess after a denied launch: Steps granted in Health -> access flips, delegate fires, observation begins")
+    func refreshAccessPicksUpAGrantMadeInHealth() async {
+        let recorder = RecordingAnalyticsProvider()
+        let stream = AsyncStream<Int>.makeStream()
+        var initialState = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: Self.tank))
+        // What the launch probe left behind: resolved, and denied.
+        initialState.hasResolvedAccess = true
+        initialState.canReadSteps = false
+        let store = TestStore(initialState: initialState) {
+            HealthSyncFeature()
+        } withDependencies: {
+            // The Health app now answers with steps.
+            $0.healthKitService = StubHealthKitService(
+                cumulativeSteps: 5_000,
+                waterAuthorized: true,
+                stepUpdates: stream.stream
+            )
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshAccess)
+        await store.receive(\.authorizationResult) {
+            $0.canReadSteps = true
+            $0.canWriteWater = true
+            $0.isObserving = true
+        }
+        await store.receive(\.delegate.healthAccessChanged, true)
+        await store.receive(\.stepObservationStarted)
+
+        stream.continuation.finish()
+        await store.receive(\.observationFinished) {
+            $0.isObserving = false
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .healthSyncAuthorizationChanged,
+                properties: [.granted: .bool(true)]
+            )),
+            .track(.init(id: .healthSyncObservationStarted)),
+        ])
+    }
+
+    /// The property that makes it safe to send on every activation: an unchanged
+    /// answer moves nothing, re-arms nothing, and reports nothing.
+    @Test("refreshAccess with nothing changed: no delegate, no second observer, no analytics")
+    func refreshAccessUnchangedIsSilent() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initialState = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: Self.tank))
+        initialState.hasResolvedAccess = true
+        initialState.canReadSteps = true
+        initialState.canWriteWater = true
+        initialState.isObserving = true
+        let store = TestStore(initialState: initialState) {
+            HealthSyncFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(cumulativeSteps: 5_000, waterAuthorized: true)
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshAccess)
+        await store.receive(\.authorizationResult)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
     // MARK: - Step updates
 
     @Test("stepCountReceived: writes to shared lifetimeSteps, emits delegate")

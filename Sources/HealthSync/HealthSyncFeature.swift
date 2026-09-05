@@ -14,7 +14,9 @@ import WidgetKit
 ///     The permission *request* lives in onboarding (shown before the app is
 ///     reachable), so `.start` never presents the sheet — it reads the current
 ///     steps-read / water-write status and picks up changes the user made in
-///     the Health app.
+///     the Health app. `.refreshAccess` runs the same probe on every return to
+///     the foreground, which is the only way a grant made in the Health app
+///     reaches a process that is already running.
 ///  2. Subscribe to `HKObserverQuery` step updates → write the latest
 ///     cumulative count into `@Shared(.appStorage) currentLifetimeSteps` →
 ///     reload widget timelines so the home-screen widget reflects the walk.
@@ -70,6 +72,15 @@ public struct HealthSyncFeature {
 
     public enum Action: Sendable {
         case start
+        /// Re-probe access without the rest of a launch. Sent by the parent on
+        /// every return to the foreground: a user who grants Steps in the Health
+        /// app comes straight back to the app, and nothing else re-reads the
+        /// answer until the next process launch - so without this the tank's
+        /// connect prompt stays up, the step observer stays unarmed, and the tank
+        /// stays unfinishable until the app is killed. Same body as `.start`;
+        /// the result path dedupes the delegate and guards the observer, so it
+        /// is safe to send as often as the scene activates.
+        case refreshAccess
         case reanchor
         case authorizationResult(canReadSteps: Bool, canWriteWater: Bool)
         case stepObservationStarted
@@ -107,8 +118,9 @@ public struct HealthSyncFeature {
         Reduce { state, action in
             switch action {
 
-            case .start:
-                // Probe Health access on every launch, then arm the step observer.
+            case .start, .refreshAccess:
+                // Probe Health access on every launch (and again on every return to
+                // the foreground), then arm the step observer.
                 // The permission *request* is NOT made here — onboarding presents
                 // the Health sheet before the app is reachable, so access is always
                 // decided by the time this runs. Resolve the two signals
@@ -116,6 +128,11 @@ public struct HealthSyncFeature {
                 // status) and water-write via its own status — so denying water
                 // never zeroes steps. A user who declined re-enables in the Health
                 // app (surfaced via Settings → Apple Health), not a launch re-prompt.
+                //
+                // `.refreshAccess` is what turns a grant made during that trip into
+                // a live change: the process is still running, so no launch will
+                // re-read it, and the result path below dedupes the delegate and
+                // guards the observer, so re-running this is free.
                 return .run { [healthKitService] send in
                     let canReadSteps = await healthKitService.hasReadableSteps()
                     let canWriteWater = await healthKitService.isWaterWriteAuthorized()

@@ -139,6 +139,12 @@ public struct SettingsFeature {
         /// launches, because `.onLoad` is `@State`-backed and a tab view is never destroyed.
         /// Two denominators for one tab is a trap; this makes them the same number.
         case tabReappeared
+        /// Re-read the three permission rows. Sent by the parent on every return to
+        /// the foreground: the Health row sends the user to the Health app and the
+        /// Notifications row to iOS Settings, and both bring them straight back to
+        /// rows whose `.onLoad` fired long before the trip and would otherwise keep
+        /// the pre-trip answer. Untracked - nothing new is on screen.
+        case refreshStatus
         case statusResolved(stepsAccessible: Bool, waterWriteAuthorized: Bool, notifications: Bool)
 
         case subscriptionRowTapped
@@ -213,7 +219,7 @@ public struct SettingsFeature {
                     ))
                 }
 
-            case .onLoad:
+            case .onLoad, .refreshStatus:
                 return .run { [healthKitService, notificationsService] send in
                     async let steps = healthKitService.hasReadableSteps()
                     async let water = healthKitService.isWaterWriteAuthorized()

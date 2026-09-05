@@ -60,6 +60,11 @@ public struct AppFeature {
         /// view's `.onLoad` (foreground / post-onboarding) funnel through
         /// `onLoad`; this collapses the foreground double-call to one run.
         var didRunLaunch = false
+        /// Whether the scene is active. Only a *return* to the foreground re-probes
+        /// permission state (`.foregroundChanged`), so this remembers that the app was
+        /// away: the launch's own inactive → active hop arrives with it already true
+        /// and is deliberately not a return, since `.onLoad` has just run the probe.
+        var isForeground = true
 
         public init() {}
     }
@@ -67,6 +72,11 @@ public struct AppFeature {
     public enum Action: BindableAction {
         case binding(BindingAction<State>)
         case onLoad
+        /// The scene entered / left the foreground (`scenePhase == .active`), observed
+        /// by the root view. App-level rather than per tab because the readers of
+        /// permission state live on different tabs, and a tab that is not selected
+        /// cannot be relied on to observe the phase for itself.
+        case foregroundChanged(Bool)
         /// A tab became the visible one, so the screen it shows must announce itself again.
         ///
         /// Sent rather than derived, because the analytics closure runs *before* the base
@@ -142,6 +152,25 @@ public struct AppFeature {
                     .run { [subscriptionService] _ in
                         await subscriptionService.reconcileAtLaunch()
                     }
+                )
+
+            // Coming back from the Health app (or iOS Settings) is the only way a
+            // permission changes while the process is alive, and nothing in the
+            // system tells the app when it happens - so the return is the moment to
+            // ask again. HealthSync re-probes steps access, which re-arms the step
+            // observer and, through `healthAccessChanged`, takes down the tank's
+            // connect prompt; Settings re-reads its three status rows, which cover
+            // water-write and notifications as well. Edge-triggered on the
+            // transition rather than on every activation, so the launch's own
+            // inactive → active hop does not double the launch probe. A presented
+            // Stats sheet is the tank's to refresh, off its own foreground signal.
+            case let .foregroundChanged(isForeground):
+                let returned = isForeground && !state.isForeground
+                state.isForeground = isForeground
+                guard returned else { return .none }
+                return .merge(
+                    .send(.healthSync(.refreshAccess)),
+                    .send(.settings(.refreshStatus))
                 )
 
             // Switching tabs reveals a screen, and nothing else announces it.
@@ -411,6 +440,11 @@ public struct AppView: View {
 
     @Bindable var store: StoreOf<AppFeature>
 
+    /// Forwarded as `.foregroundChanged` so a return from the Health app (or iOS
+    /// Settings) re-probes permission state - the root is the one view that is
+    /// always on screen, whichever tab the user left from.
+    @Environment(\.scenePhase) private var scenePhase
+
     public init(store: StoreOf<AppFeature>) {
         self.store = store
     }
@@ -455,6 +489,9 @@ public struct AppView: View {
                 .accessibilityIdentifier(AccessibilityID.Tab.settings)
             }
             .tag(AppFeature.Tab.settings)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            store.send(.foregroundChanged(phase == .active))
         }
         .onLoad { store.send(.onLoad) }
     }

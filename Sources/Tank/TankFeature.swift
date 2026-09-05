@@ -374,7 +374,10 @@ public struct TankFeature {
         /// The Home tab became / stopped being the on-screen tab (view
         /// `onAppear` / `onDisappear`). Gated against `isForeground`.
         case sceneVisibilityChanged(Bool)
-        /// The app entered / left the foreground (`scenePhase == .active`).
+        /// The app entered / left the foreground (`scenePhase == .active`). Besides
+        /// the audio lifecycle, a return asks a presented stats sheet to re-probe
+        /// steps access: its connect prompt sends the user to the Health app and
+        /// they come straight back to a sheet that loaded once.
         case foregroundChanged(Bool)
         /// Re-evaluate playback because the active journey changed (a new tank
         /// was confirmed) without a visibility/foreground transition. Sent from
@@ -680,7 +683,18 @@ extension TankFeature {
         case let .foregroundChanged(foreground):
             state.isForeground = foreground
             let foregroundAudio = updateAmbientAudio(state: &state)
-            return .merge(foregroundAudio, resumeParkedTransformation(state: &state))
+            // Routed through here rather than observed by the sheet's own view:
+            // this reducer already carries the signal and owns the presentation,
+            // which keeps the edge where a test can see it. Guarded on presence,
+            // because a presented action sent to a nil child is a runtime warning.
+            let statsRefresh: Effect<Action> = foreground && state.stats != nil
+                ? .send(.stats(.presented(.refreshStepsAccess)))
+                : .none
+            return .merge(
+                foregroundAudio,
+                resumeParkedTransformation(state: &state),
+                statsRefresh
+            )
 
         case .ambientAudioReevaluate:
             return updateAmbientAudio(state: &state)

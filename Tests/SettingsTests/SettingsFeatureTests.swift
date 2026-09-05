@@ -112,6 +112,35 @@ struct SettingsFeatureTests {
         ])
     }
 
+    /// The rows send the user out of the app - Health for the Steps / Water toggles,
+    /// iOS Settings for notifications - and `.onLoad` fired long before that trip, so
+    /// without this they come back to the pre-trip answer.
+    @Test("refreshStatus re-reads all three permission rows on return; tracks nothing")
+    func refreshStatusReReadsAllThreeRows() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: SettingsFeature.State()) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            // Everything granted during the trip; the three rows start pessimistic.
+            $0.healthKitService = StubHealthKitService(authorized: true, lifetimeSteps: 5_000)
+            $0.notificationsService = StubNotificationsService(authorized: true)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshStatus)
+        await store.receive(\.statusResolved) {
+            $0.stepsAccessible = true
+            $0.waterWriteAuthorized = true
+            $0.notificationsAuthorized = true
+        }
+
+        await store.finish()
+        // No screen and no `settings_viewed`: nothing new is on screen, the rows just
+        // caught up - unlike `.onLoad`, which this otherwise mirrors.
+        #expect(await recorder.commands == [])
+    }
+
     // MARK: - Subscription row
 
     @Test("subscriptionRowTapped presents Paywall sheet; tracks tap")

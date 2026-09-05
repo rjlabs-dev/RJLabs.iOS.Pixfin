@@ -31,7 +31,10 @@ struct AppFeatureTests {
 
     private static func makeStore(
         recorder: RecordingAnalyticsProvider,
-        configure: (inout AppFeature.State) -> Void = { _ in }
+        configure: (inout AppFeature.State) -> Void = { _ in },
+        // For the cases whose fan-out reaches a child's effects: the permission
+        // re-probe runs HealthSync's and Settings' reads, which have no test default.
+        dependencies: (inout DependencyValues) -> Void = { _ in }
     ) -> TestStoreOf<AppFeature> {
         // `AppFeature.State` binds the persisted gameplay slices (currentTank,
         // currentLifetimeSteps, …). `.appStorage` isn't auto-isolated in tests
@@ -58,6 +61,7 @@ struct AppFeatureTests {
                 // The widget query only runs from `.onLoad`, which these tests
                 // don't exercise — flag it loudly if a path reaches it.
                 $0.widgetInfoService = UnimplementedWidgetInfoService()
+                dependencies(&$0)
             }
             store.exhaustivity = .off(showSkippedAssertions: false)
             return store
@@ -465,6 +469,74 @@ struct AppFeatureTests {
         ])
     }
 
+    // MARK: - Foreground return → permission re-probe
+
+    /// The reported bug: the user taps the tank's connect prompt, turns Steps on in
+    /// the Health app and comes back to a prompt that is still there. Access was only
+    /// ever probed at launch, and coming back is not a launch. The return is the one
+    /// moment a permission can have changed under a running process, so it is where
+    /// both readers of permission state ask again.
+    @Test("returning to the foreground re-probes Health access and refreshes the Settings rows")
+    func foregroundReturnReprobesAccess() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            // The state the prompt is shown in.
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.tank.tank.reduce(canReadSteps: false)
+            state.settings.reduce(stepsAccessible: false)
+        }, dependencies: {
+            // What the Health app answers once Steps is on.
+            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000, waterAuthorized: true)
+            $0.notificationsService = StubNotificationsService(authorized: true)
+        })
+
+        await store.send(.foregroundChanged(false)) {
+            $0.isForeground = false
+        }
+        await store.send(.foregroundChanged(true)) {
+            $0.isForeground = true
+        }
+        await store.receive(\.healthSync.refreshAccess)
+        await store.receive(\.settings.refreshStatus)
+        await store.finish()
+
+        #expect(store.state.tank.tank.canReadSteps == true)
+        #expect(store.state.settings.stepsAccessible == true)
+        #expect(store.state.settings.waterWriteAuthorized == true)
+        #expect(store.state.settings.notificationsAuthorized == true)
+        // The probe reports through HealthSync's own delegate telemetry; neither
+        // the return nor the Settings re-read adds an event of its own.
+        #expect(await recorder.commands == [
+            .track(.init(id: .healthSyncAuthorizationChanged, properties: [.granted: .bool(true)])),
+        ])
+    }
+
+    /// Edge-triggered, so the launch's own inactive → active hop is not a return: the
+    /// launch probe has just run, and a second one would only double it. Only a
+    /// transition out of and back into the foreground asks again, and the repeated
+    /// `false` a real trip produces (inactive, then background) is one departure.
+    @Test("an activation that is not a return re-probes nothing")
+    func activationWithoutDepartureIsQuiet() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder, dependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+        })
+        store.exhaustivity = .on
+
+        // The launch-time activation: already foregrounded, so not a return.
+        await store.send(.foregroundChanged(true))
+
+        // A trip away reports inactive and then background - one departure.
+        await store.send(.foregroundChanged(false)) {
+            $0.isForeground = false
+        }
+        await store.send(.foregroundChanged(false))
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
     // MARK: - CloudSync → Tank progression (reinstall stage-restore)
 
     /// A restore launch reported the user as having no creature at all.
@@ -610,4 +682,36 @@ struct AppFeatureTests {
 
         await store.finish()
     }
+}
+
+// MARK: - Stub services
+
+/// The Health app's answer once Steps is on: a recent step total (which is what
+/// `hasReadableSteps()` reads) plus water-write, and an observer that never yields.
+private struct StubHealthKitService: HealthKitService {
+
+    let stepsInWindow: Int
+    let waterAuthorized: Bool
+
+    func requestAuthorization() async throws -> Bool {
+        Issue.record("AppFeature must not request HealthKit authorization")
+        return false
+    }
+    func isWaterWriteAuthorized() async -> Bool { waterAuthorized }
+    func cumulativeSteps(since startDate: Date) async throws -> Int { stepsInWindow }
+    func writeWater(on date: Date) async throws {}
+    func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
+    func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
+    func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { _ in } }
+}
+
+private struct StubNotificationsService: NotificationsService {
+
+    let authorized: Bool
+
+    func requestAuthorization() async throws -> Bool { authorized }
+    func isAuthorized() async -> Bool { authorized }
+    func scheduleReminders(_ reminders: [HydrationReminder], title: String, body: String) async throws {}
+    func cancelAllReminders() async {}
+    func scheduleMilestone(title: String, body: String, after delay: TimeInterval) async throws {}
 }

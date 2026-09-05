@@ -188,6 +188,110 @@ struct StatsFeatureTests {
         ])
     }
 
+    // MARK: - refreshStepsAccess — returning from the Health app
+
+    /// The reported bug, on this surface: the Connect prompt sends the user to the
+    /// Health app, they turn Steps on and come back to the same sheet - still showing
+    /// the prompt, because it loaded once. The return re-probes, and a flip reloads
+    /// every card: the weekly steps chart, and (for a subscriber) the steps-backed
+    /// premium cards that loaded zeros over the denied read.
+    @Test("refreshStepsAccess while denied, steps now readable: reloads the screen without re-announcing it")
+    func refreshWhileDeniedReloadsOnceReadable() async {
+        let recorder = RecordingAnalyticsProvider()
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: Self.fixedNow)
+        let expectedWindowEnd   = calendar.date(byAdding: .day, value: 1,  to: todayStart) ?? todayStart
+        let expectedWindowStart = calendar.date(byAdding: .day, value: -6, to: todayStart) ?? todayStart
+        let stepsCounts = [DayCount(day: DayKey(todayStart, calendar: calendar), count: 5_800)]
+        let waterCounts = [DayCount(day: DayKey(todayStart, calendar: calendar), count: 3)]
+
+        var initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        // What the launch load left behind.
+        initial.stepsAccess = .denied
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = StubHealthKitService(
+                lifetimeSteps: 5_000,
+                dailyStepsResult: .success(stepsCounts)
+            )
+            $0.hydrationRepository = StubHydrationRepository(dailyCountsResult: .success(waterCounts))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshStepsAccess)
+        await store.receive(\.stepsAccessRefreshed, true)
+        await store.receive(\.reload) {
+            $0.windowStart = expectedWindowStart
+            $0.windowEnd = expectedWindowEnd
+            $0.isLoadingSteps = true
+            $0.isLoadingWater = true
+        }
+        await store.receive(\.stepsAuthChecked, true) {
+            $0.stepsAccess = .granted
+        }
+        await store.receive(\.loadWaterCompleted.success) {
+            $0.isLoadingWater = false
+            $0.dailyWater = waterCounts
+        }
+        await store.receive(\.loadStepsCompleted.success) {
+            $0.isLoadingSteps = false
+            $0.dailySteps = stepsCounts
+        }
+
+        await store.finish()
+        // No `screen(.stats)` and no `stats_viewed`: the sheet never left the screen.
+        #expect(await recorder.commands == [])
+    }
+
+    /// The common answer - the user opened Health and changed nothing - costs one
+    /// cheap read and no reload.
+    @Test("refreshStepsAccess while denied, steps still unreadable: stays denied, no reload")
+    func refreshWhileDeniedStillUnreadable() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = StatsFeature.State()
+        initial.stepsAccess = .denied
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(lifetimeSteps: 0)
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshStepsAccess)
+        await store.receive(\.stepsAccessRefreshed, false)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// Only the prompt has anything to gain: a granted screen is already right, and an
+    /// unknown one has its launch probe still in flight.
+    @Test(
+        "refreshStepsAccess while not denied probes nothing",
+        arguments: [StatsFeature.StepsAccess.unknown, .granted]
+    )
+    func refreshWhileNotDeniedIsANoOp(access: StatsFeature.StepsAccess) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = StatsFeature.State()
+        initial.stepsAccess = access
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshStepsAccess)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
     // MARK: - onLoad — steps read fails (silent fallback to denied)
 
     @Test("loadStepsCompleted.failure: silent fallback to .denied, no error alert")

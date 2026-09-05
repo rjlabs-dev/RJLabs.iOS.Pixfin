@@ -869,6 +869,33 @@ struct TankFeatureTests {
         #expect(recorded == [.track(.init(id: .tankPillDaysTapped))])
     }
 
+    /// The sheet's Connect prompt sends the user to the Health app and straight back to
+    /// the sheet, which loaded once. The tank already carries the foreground signal and
+    /// owns the presentation, so the return is forwarded from here.
+    @Test("returning to the foreground with the stats sheet up asks it to re-probe steps access")
+    func foregroundReturnRefreshesPresentedStats() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            configureState: { $0.stats = StatsFeature.State() }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.foregroundChanged(true))
+        await store.receive(\.stats.presented.refreshStepsAccess)
+        await store.finish()
+    }
+
+    /// Guarded on presence, because a presented action sent to a nil child is a
+    /// runtime warning - which the test store reports as a failure.
+    @Test("returning to the foreground with no stats sheet sends it nothing")
+    func foregroundReturnWithoutStatsIsQuiet() async {
+        let store = Self.makeStore(currentTank: Self.activeTank())
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.foregroundChanged(true))
+        await store.finish()
+    }
+
     // MARK: - Steps-access connect prompt
 
     // `reduce(canReadSteps:)` is the parent's entry point, not an action - the

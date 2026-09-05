@@ -131,6 +131,17 @@ public struct StatsFeature {
         case errorAlert(ErrorAlert.Action)
 
         case onLoad
+        /// Re-probe steps access after the app returns to the foreground: the sheet
+        /// loaded once, and its Connect prompt sends the user to the Health app and
+        /// straight back to it. Cheap by construction - it asks only while the prompt
+        /// is showing, and reloads only when the answer has changed.
+        case refreshStepsAccess
+        case stepsAccessRefreshed(Bool)
+        /// The `.onLoad` fetches again, without the screen announcement. Reached only
+        /// from a denied → readable flip: every steps-backed card loaded zeros over
+        /// the denied read, so re-fetching the weekly chart alone would leave the
+        /// premium cards showing them.
+        case reload
         case stepsAuthChecked(Bool)
         case loadStepsCompleted(Result<[DayCount], Error>)
         case loadWaterCompleted(Result<[DayCount], Error>)
@@ -217,7 +228,7 @@ public struct StatsFeature {
             case .binding:
                 return .none
 
-            case .onLoad:
+            case .onLoad, .reload:
                 let calendar = Calendar.current
                 let todayStart = calendar.startOfDay(for: now)
                 let windowEnd   = calendar.date(byAdding: .day, value: 1,  to: todayStart) ?? todayStart
@@ -271,6 +282,21 @@ public struct StatsFeature {
                     effects.append(loadStepsWaterEffect())
                 }
                 return .merge(effects)
+
+            case .refreshStepsAccess:
+                // Only while the prompt is up: a granted screen has nothing to gain,
+                // and an unknown one has its launch probe still in flight.
+                guard state.stepsAccess == .denied else { return .none }
+                return .run { [healthKitService] send in
+                    let stepsReadable = await healthKitService.hasReadableSteps()
+                    await send(.stepsAccessRefreshed(stepsReadable))
+                }
+
+            case let .stepsAccessRefreshed(stepsReadable):
+                // Still unreadable is the common answer - the user opened Health and
+                // changed nothing - and it costs one read rather than a reload.
+                guard stepsReadable, state.stepsAccess == .denied else { return .none }
+                return .send(.reload)
 
             case let .stepsAuthChecked(stepsReadable):
                 // `stepsReadable` is `HealthKitService.hasReadableSteps()` — a
