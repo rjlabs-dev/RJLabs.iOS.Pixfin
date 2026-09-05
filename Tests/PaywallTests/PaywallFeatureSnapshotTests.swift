@@ -63,16 +63,20 @@ struct PaywallFeatureSnapshotTests {
         case pricesFailed
         case trialUnavailable
         case withRecovery
+        case recoveryWithoutPrice
         case guidedPlans
+        case guidedRecovery
 
         /// The guided flow's last page drops the hero and the gallery strip - its
         /// first two pages already made the pitch.
-        var includesPitch: Bool { self != .guidedPlans }
+        var includesPitch: Bool { !isGuided }
+
+        private var isGuided: Bool { self == .guidedPlans || self == .guidedRecovery }
 
         var state: PaywallFeature.State {
             var state = PaywallFeature.State(
                 entryPoint: .settingsSubscription,
-                presentation: self == .guidedPlans ? .guided : .standard
+                presentation: isGuided ? .guided : .standard
             )
             // Seed the StoreKit-localized prices the running app loads on
             // `.onLoad` (the content view under test doesn't fire effects), so
@@ -111,10 +115,30 @@ struct PaywallFeatureSnapshotTests {
                 // transaction-abandonment card sits above the CTA offering monthly.
                 state.showsRecovery = true
                 state.hasOfferedRecovery = true
+            case .recoveryWithoutPrice:
+                // The same offer with monthly's price never resolved, so its button
+                // falls back to the plain "Switch to monthly" instead of naming the
+                // month's price. Reachable rather than contrived: a cancel needs no
+                // successful product fetch - Subscribe stays live through a failed one
+                // (the copy is optimistic), and purchase re-reads the product itself.
+                // The retry control alongside is that failure's own, truthfully shown.
+                state.productInfos = [:]
+                state.priceLoadState = .failed
+                state.showsRecovery = true
+                state.hasOfferedRecovery = true
             case .guidedPlans:
                 // The guided flow's last page, arrived at from the trial page: the
                 // standard content with its pitch sections removed, at full height.
                 state.step = .plans
+            case .guidedRecovery:
+                // The offer on that last page - the one layout it lands in that nothing
+                // else covers. With the hero and the gallery strip gone, the card sits
+                // directly under the plan rows instead of deep in a scrolling sheet, and
+                // the card is drawn outside both `includesPitch` gates so the guided
+                // flow really does show it.
+                state.step = .plans
+                state.showsRecovery = true
+                state.hasOfferedRecovery = true
             }
             return state
         }

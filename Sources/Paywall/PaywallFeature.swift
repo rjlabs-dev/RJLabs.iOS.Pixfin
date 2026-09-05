@@ -1014,9 +1014,14 @@ struct PaywallScreenContent: View {
     private var recoveryCard: some View {
         if store.showsRecovery {
             VStack(alignment: .leading, spacing: 10) {
+                // The card's visibility anchor sits on the title rather than on the
+                // VStack around it. An identifier on a bare container propagates down
+                // and overwrites every descendant's own - which took the accept
+                // button's away, leaving the card queryable and its one action not.
                 Text("Paywall.Recovery.Title", bundle: .module)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier(AccessibilityID.Paywall.recovery)
                 Text("Paywall.Recovery.Body", bundle: .module)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -1038,7 +1043,6 @@ struct PaywallScreenContent: View {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .strokeBorder(Color.accentColor, lineWidth: 2)
             }
-            .accessibilityIdentifier(AccessibilityID.Paywall.recovery)
         }
     }
 

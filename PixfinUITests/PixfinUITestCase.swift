@@ -28,7 +28,9 @@ class PixfinUITestCase: XCTestCase {
     /// worth passing where a test's point is the purchase path (it completes in-process, with no
     /// StoreKit sheet); `restorePremium` starts free but lets "Restore Purchases" recover premium
     /// in-process; `failingPurchase` starts free with a mock whose purchase always throws (the
-    /// paywall error path); `failingProductLoad` starts free with a mock whose price fetch fails
+    /// paywall error path); `cancelledPurchase` cancels every purchase; `recoveryPurchase`
+    /// cancels yearly purchases but completes monthly purchases (the recovery offer);
+    /// `failingProductLoad` starts free with a mock whose price fetch fails
     /// once then recovers (the paywall retry path); `seedActiveTank` seats a fresh active tank;
     /// `seedWaterLog` mocks the hydration history; `emptyGallery` skips the dev gallery seed
     /// so the roster opens empty (it's otherwise seeded with 14 creatures on every DEBUG launch);
@@ -40,6 +42,7 @@ class PixfinUITestCase: XCTestCase {
     func launch(onboardingSeen: Bool? = nil,
                 premium: Bool = false, freeTierSubscription: Bool = false,
                 restorePremium: Bool = false, failingPurchase: Bool = false,
+                cancelledPurchase: Bool = false, recoveryPurchase: Bool = false,
                 failingProductLoad: Bool = false,
                 seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false,
                 seedWaterLog: Bool = false, emptyGallery: Bool = false,
@@ -68,6 +71,12 @@ class PixfinUITestCase: XCTestCase {
         }
         if failingPurchase {
             arguments += UITestLaunchArgument.failingPurchaseSubscriptionMock.launchArguments
+        }
+        if cancelledPurchase {
+            arguments += UITestLaunchArgument.cancelledPurchaseSubscriptionMock.launchArguments
+        }
+        if recoveryPurchase {
+            arguments += UITestLaunchArgument.recoveryPurchaseSubscriptionMock.launchArguments
         }
         if failingProductLoad {
             arguments += UITestLaunchArgument.failingProductLoadSubscriptionMock.launchArguments

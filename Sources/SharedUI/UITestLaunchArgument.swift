@@ -67,6 +67,12 @@ public enum UITestLaunchArgument: String {
     /// paywall purchase-failure path (error message shown, sheet stays). No StoreKit sheet.
     case failingPurchaseSubscriptionMock = "uitest-failing-purchase-subscription-mock"
 
+    /// Cancel every purchase in-process, including the recovery offer's monthly purchase.
+    case cancelledPurchaseSubscriptionMock = "uitest-cancelled-purchase-subscription-mock"
+
+    /// Cancel yearly purchases, but complete monthly purchases to exercise recovery success.
+    case recoveryPurchaseSubscriptionMock = "uitest-recovery-purchase-subscription-mock"
+
     /// Start free with an in-process subscription mock whose price fetch fails on the first call
     /// then succeeds — for the paywall price-load failure → retry → recovery path (the retry
     /// control appears, the tap reloads the prices, the control disappears).

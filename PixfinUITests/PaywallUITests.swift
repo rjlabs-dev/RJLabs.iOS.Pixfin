@@ -2,171 +2,312 @@ import Models
 import SharedUI
 import XCTest
 
-/// End-to-end paywall flows (XCUITest). The paywall is a `@Presents` sheet on `TankFeature`,
-/// reached from the create-tank theme step: on the free tier, tapping a premium theme
-/// (Tropical Reef) opens the paywall instead of advancing. Each test starts from the empty Tank
-/// (DEBUG tank-state reset) and uses an in-process subscription mock so the purchase / restore
-/// outcome is deterministic (no system StoreKit sheet) — see the `*SubscriptionMock` launch flags.
+/// Runs each scenario against the regular paywall from a locked theme and the
+/// guided paywall from Settings. Every presentation gets a fresh app launch and
+/// an in-process subscription mock; no scenario depends on StoreKit dialogs.
 final class PaywallUITests: PixfinUITestCase {
 
-    /// Tapping Close dismisses the paywall, and because no purchase happened the premium theme
-    /// stays gated — re-tapping it re-opens the paywall.
-    func testCloseDismissesPaywallAndPremiumThemeStaysGated() {
-        let paywall = reachPaywall(freeTierSubscription: true)
-
-        tapButton(AccessibilityID.Paywall.close)
-        XCTAssertTrue(paywall.waitForNonExistence(timeout: 5),
-                      "Paywall did not dismiss when Close was tapped")
-
-        // Still free → the premium theme re-opens the paywall rather than advancing.
-        tapButton(AccessibilityID.CreateTank.theme(.tropicalReef))
-        XCTAssertTrue(paywallRoot().waitForExistence(timeout: 5),
-                      "Premium theme should stay gated after dismissing the paywall without purchasing")
+    func testCloseDismissesPaywallAndFreeAccessStaysGated() {
+        forEachPresentation { presentation in
+            let paywall = reachPaywall(presentation)
+            tapButton(AccessibilityID.Paywall.close)
+            XCTAssertTrue(paywall.waitForNonExistence(timeout: 5))
+            // Both entry points must still offer premium after closing without buying.
+            presentPaywall(presentation)
+        }
     }
 
-    /// Default selection is Yearly; selecting Monthly moves the selection trait off Yearly and
-    /// changes the Subscribe CTA label.
-    func testSelectingMonthlyPlanSelectsItAndChangesCTA() {
-        assertSelecting(.monthly)
+    /// Yearly and Monthly share the benefits CTA; only the trial/commitment line changes.
+    func testSelectingMonthlyPlanUpdatesSelectionAndRelief() {
+        forEachPresentation { assertSelecting(.monthly, presentation: $0) }
     }
 
-    /// Same as Monthly, for the one-time Lifetime card lower on the sheet.
     func testSelectingLifetimePlanSelectsItAndChangesCTA() {
-        assertSelecting(.lifetime)
+        forEachPresentation { assertSelecting(.lifetime, presentation: $0) }
     }
 
-    /// "Restore Purchases" recovers a premium entitlement (in-process mock) → the paywall
-    /// dismisses and the premium theme is unlocked (the flow now advances past the theme step).
     func testRestorePurchasesSuccessUnlocksPremiumTheme() {
-        let paywall = reachPaywall(restorePremium: true)
-
-        tapButton(AccessibilityID.Paywall.restore)
-        XCTAssertTrue(paywall.waitForNonExistence(timeout: 10),
-                      "Paywall did not dismiss after a successful restore")
-
-        // Premium unlocked: the theme selects and the flow advances to the journey step.
-        tapButton(AccessibilityID.CreateTank.theme(.tropicalReef))
-        tapButton(AccessibilityID.CreateTank.themeContinue)
-        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.journeyContinue].waitForExistence(timeout: 5),
-                      "Premium theme not unlocked after restore — did not reach the journey step")
+        forEachPresentation { presentation in
+            let paywall = reachPaywall(presentation, scenario: .restorePremium)
+            tapPaywallButton(AccessibilityID.Paywall.restore)
+            XCTAssertTrue(paywall.waitForNonExistence(timeout: 10),
+                          "Paywall did not dismiss after a successful restore")
+            assertPremiumThemeUnlocked(presentation)
+        }
     }
 
-    /// A failed purchase surfaces the error message and leaves the paywall presented (no dismiss).
     func testPurchaseFailureShowsErrorAndKeepsPaywall() {
-        let paywall = reachPaywall(failingPurchase: true)
-
-        tapButton(AccessibilityID.Paywall.subscribe)
-        XCTAssertTrue(app.staticTexts[AccessibilityID.Paywall.errorMessage].waitForExistence(timeout: 10),
-                      "A failed purchase did not surface its error message")
-        XCTAssertTrue(paywall.exists, "Paywall should stay presented after a failed purchase")
+        forEachPresentation { presentation in
+            let paywall = reachPaywall(presentation, scenario: .failingPurchase)
+            tapPaywallButton(AccessibilityID.Paywall.subscribe)
+            assertPurchaseError(paywall)
+            XCTAssertFalse(element(AccessibilityID.Paywall.recovery).exists,
+                           "A generic purchase failure must not offer monthly recovery")
+        }
     }
 
-    /// A failed StoreKit price fetch surfaces the tap-to-retry control; tapping it re-fetches and
-    /// — because the mock keeps failing — the control returns, with the paywall never dismissed by
-    /// a price-load error. (Recovery on a *succeeding* re-fetch is covered by the reducer test;
-    /// an XCUITest can't reliably script "fail the load, succeed the retry" because the paywall's
-    /// load effect may run more than once.) Queried type-agnostically via `element`/`tapAny`: the
-    /// control is an icon+text `Label` button that doesn't reliably surface under `app.buttons`.
     func testPriceLoadFailureSurfacesRetryControl() {
-        let paywall = reachPaywall(failingProductLoad: true)
-
-        let retry = element(AccessibilityID.Paywall.retryPrices)
-        XCTAssertTrue(retry.waitForExistence(timeout: 5),
-                      "A failed price fetch did not surface the retry control")
-
-        tapAny(AccessibilityID.Paywall.retryPrices)
-        XCTAssertTrue(retry.waitForExistence(timeout: 5),
-                      "Retry control should remain available after a still-failing retry")
-        XCTAssertTrue(paywall.exists, "Paywall should stay presented through a price-load failure")
+        forEachPresentation { presentation in
+            let paywall = reachPaywall(presentation, scenario: .failingProductLoad)
+            let retry = element(AccessibilityID.Paywall.retryPrices)
+            XCTAssertTrue(retry.waitForExistence(timeout: 5), "Price retry control missing")
+            tapAny(AccessibilityID.Paywall.retryPrices)
+            XCTAssertTrue(retry.waitForExistence(timeout: 5),
+                          "Retry should remain available when the price fetch keeps failing")
+            XCTAssertTrue(paywall.exists, "A price-load failure must not dismiss the paywall")
+        }
     }
 
-    /// The footer "Terms of Use" link pushes the native legal screen; the nav-bar back button pops
-    /// it and the paywall stays presented.
     func testTermsLinkOpensAndDismissesLegalScreen() {
-        assertLegalLinkOpensAndDismisses(AccessibilityID.Paywall.terms)
+        forEachPresentation {
+            assertLegalLinkOpensAndDismisses(AccessibilityID.Paywall.terms, presentation: $0)
+        }
     }
 
-    /// The footer "Privacy Policy" link pushes the native legal screen; the nav-bar back button pops
-    /// it and the paywall stays presented.
     func testPrivacyLinkOpensAndDismissesLegalScreen() {
-        assertLegalLinkOpensAndDismisses(AccessibilityID.Paywall.privacy)
+        forEachPresentation {
+            assertLegalLinkOpensAndDismisses(AccessibilityID.Paywall.privacy, presentation: $0)
+        }
     }
 
-    // MARK: - Helpers
+    /// Cancelling yearly shows "Not ready for a whole year?". Accepting must
+    /// actually buy Monthly: this mock succeeds only for a monthly purchase.
+    func testYearlyCancellationOffersMonthlyAndAcceptanceUnlocksPremium() {
+        forEachPresentation { presentation in
+            let paywall = reachPaywall(presentation, scenario: .recoveryPurchase)
+            assertYearlyCancellationShowsRecovery(paywall)
+            tapPaywallButton(AccessibilityID.Paywall.recoveryAccept)
+            XCTAssertTrue(paywall.waitForNonExistence(timeout: 10),
+                          "Accepting the offer should purchase Monthly and dismiss the paywall")
+            assertPremiumThemeUnlocked(presentation)
+        }
+    }
 
-    /// Asserts that tapping `plan`'s card selects it (the `.isSelected` trait moves off the
-    /// default Yearly) and changes the Subscribe CTA label. The full plan list lives in a plain
-    /// (non-lazy) `VStack`, so every card and the Subscribe button are in the accessibility tree
-    /// from the start — `.isSelected` and `.label` read without scrolling; `tapButton` scrolls
-    /// the target card into view to tap it.
-    private func assertSelecting(_ plan: SubscriptionPlan,
+    /// Cancelling the recovery purchase leaves Monthly selected and does not
+    /// repeat the pitch, even if the user switches back to Yearly and cancels again.
+    func testRecoveryPurchaseCancellationKeepsPaywallAndOfferAppearsOnlyOnce() {
+        forEachPresentation { presentation in
+            let paywall = reachPaywall(presentation, scenario: .cancelledPurchase)
+            assertYearlyCancellationShowsRecovery(paywall)
+            tapPaywallButton(AccessibilityID.Paywall.recoveryAccept)
+            assertPurchaseError(paywall)
+            assertSelected(.monthly)
+            XCTAssertFalse(app.buttons[AccessibilityID.Paywall.plan(.yearly)].isSelected)
+            XCTAssertFalse(element(AccessibilityID.Paywall.recovery).exists,
+                           "Cancelling Monthly must not repeat the recovery offer")
+
+            tapPaywallButton(AccessibilityID.Paywall.plan(.yearly))
+            assertSelected(.yearly)
+            tapPaywallButton(AccessibilityID.Paywall.subscribe)
+            assertPurchaseError(paywall)
+            XCTAssertFalse(element(AccessibilityID.Paywall.recovery).exists,
+                           "A second yearly cancellation must not repeat the offer")
+        }
+    }
+
+    func testRecoveryOfferCanBeClosedWithoutUnlockingPremium() {
+        forEachPresentation { presentation in
+            let paywall = reachPaywall(presentation, scenario: .cancelledPurchase)
+            assertYearlyCancellationShowsRecovery(paywall)
+            tapButton(AccessibilityID.Paywall.close)
+            XCTAssertTrue(paywall.waitForNonExistence(timeout: 5),
+                          "Close must remain available while the recovery offer is shown")
+            presentPaywall(presentation)
+        }
+    }
+
+    func testSelectingAnotherPlanDismissesRecoveryOffer() {
+        forEachPresentation { presentation in
+            let paywall = reachPaywall(presentation, scenario: .cancelledPurchase)
+            assertYearlyCancellationShowsRecovery(paywall)
+            tapPaywallButton(AccessibilityID.Paywall.plan(.lifetime))
+            assertSelected(.lifetime)
+            XCTAssertTrue(element(AccessibilityID.Paywall.recovery).waitForNonExistence(timeout: 5),
+                          "Selecting a plan manually should dismiss the recovery offer")
+            XCTAssertTrue(paywall.exists)
+        }
+    }
+
+    func testMonthlyAndLifetimeCancellationsDoNotOfferRecovery() {
+        forEachPresentation { presentation in
+            for plan in [SubscriptionPlan.monthly, .lifetime] {
+                XCTContext.runActivity(named: "Cancel \(plan)") { _ in
+                    let paywall = reachPaywall(presentation, scenario: .cancelledPurchase)
+                    tapPaywallButton(AccessibilityID.Paywall.plan(plan))
+                    tapPaywallButton(AccessibilityID.Paywall.subscribe)
+                    assertPurchaseError(paywall)
+                    XCTAssertFalse(element(AccessibilityID.Paywall.recovery).exists,
+                                   "Only a yearly cancellation should offer monthly recovery")
+                }
+            }
+        }
+    }
+
+    // MARK: - Assertions
+
+    private func assertSelecting(_ plan: SubscriptionPlan, presentation: Presentation,
                                  file: StaticString = #filePath, line: UInt = #line) {
-        reachPaywall(freeTierSubscription: true, file: file, line: line)
-
+        reachPaywall(presentation, file: file, line: line)
         let yearly = app.buttons[AccessibilityID.Paywall.plan(.yearly)]
-        let target = app.buttons[AccessibilityID.Paywall.plan(plan)]
         let subscribe = app.buttons[AccessibilityID.Paywall.subscribe]
-        XCTAssertTrue(subscribe.waitForExistence(timeout: 5), "Subscribe CTA not found", file: file, line: line)
-
-        // Default = Yearly.
+        let relief = element(AccessibilityID.Paywall.relief)
+        XCTAssertTrue(subscribe.waitForExistence(timeout: 5), file: file, line: line)
+        XCTAssertTrue(relief.waitForExistence(timeout: 5), file: file, line: line)
         XCTAssertTrue(yearly.isSelected, "Yearly should be selected by default", file: file, line: line)
-        XCTAssertFalse(target.isSelected, "\(plan) should not be selected by default", file: file, line: line)
+        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.plan(plan)].isSelected, file: file, line: line)
         let yearlyCTA = subscribe.label
-        XCTAssertFalse(yearlyCTA.isEmpty, "Subscribe CTA should be labeled", file: file, line: line)
+        let yearlyRelief = relief.label
+        XCTAssertFalse(yearlyCTA.isEmpty, file: file, line: line)
+        XCTAssertFalse(yearlyRelief.isEmpty, file: file, line: line)
 
-        // Selecting the target plan moves the selection trait and changes the CTA label.
-        tapButton(AccessibilityID.Paywall.plan(plan), file: file, line: line)
-        XCTAssertTrue(target.isSelected, "\(plan) should be selected after tapping it", file: file, line: line)
-        XCTAssertFalse(yearly.isSelected, "Yearly should deselect when \(plan) is chosen", file: file, line: line)
-        XCTAssertNotEqual(subscribe.label, yearlyCTA,
-                          "Subscribe CTA label should change with the selected plan", file: file, line: line)
+        tapPaywallButton(AccessibilityID.Paywall.plan(plan), file: file, line: line)
+        assertSelected(plan, file: file, line: line)
+        XCTAssertFalse(yearly.isSelected, file: file, line: line)
+        assertLabelChanges(relief, from: yearlyRelief, file: file, line: line)
+        XCTAssertFalse(relief.label.isEmpty, file: file, line: line)
+        if plan == .monthly {
+            XCTAssertEqual(subscribe.label, yearlyCTA,
+                           "Monthly and Yearly share the recurring-plan benefits CTA", file: file, line: line)
+        } else {
+            assertLabelChanges(subscribe, from: yearlyCTA, file: file, line: line)
+        }
     }
 
-    /// Reaches the paywall, scrolls the footer link `id` into view and taps it, asserts the shared
-    /// native legal screen (`Legal.root`) was pushed, then taps the nav-bar back button and asserts
-    /// the legal screen popped while the paywall stayed presented. The paywall is a modal sheet, so
-    /// the create-tank stack behind it is accessibility-hidden — the only navigation bar in the tree
-    /// is the pushed legal screen's, so `tapBackButton` resolves its back chevron unambiguously.
-    private func assertLegalLinkOpensAndDismisses(_ id: String,
+    private func assertYearlyCancellationShowsRecovery(_ paywall: XCUIElement,
+                                                        file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertFalse(element(AccessibilityID.Paywall.recovery).exists,
+                       "Recovery should not appear before a purchase cancellation", file: file, line: line)
+        assertSelected(.yearly, file: file, line: line)
+        let monthlyPriceLabel = app.buttons[AccessibilityID.Paywall.plan(.monthly)].label
+        XCTAssertFalse(monthlyPriceLabel.isEmpty, file: file, line: line)
+        tapPaywallButton(AccessibilityID.Paywall.subscribe, file: file, line: line)
+        XCTAssertTrue(element(AccessibilityID.Paywall.recovery).waitForExistence(timeout: 10),
+                      "Yearly cancellation should show the monthly recovery offer", file: file, line: line)
+        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.recoveryAccept].exists,
+                      "Recovery offer needs its Switch to monthly action", file: file, line: line)
+        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.recoveryAccept].label.isEmpty, file: file, line: line)
+        XCTAssertFalse(element(AccessibilityID.Paywall.errorMessage).exists,
+                       "The first yearly cancellation should show recovery instead of an error", file: file, line: line)
+        XCTAssertTrue(paywall.exists, file: file, line: line)
+    }
+
+    private func assertPurchaseError(_ paywall: XCUIElement,
+                                     file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element(AccessibilityID.Paywall.errorMessage).waitForExistence(timeout: 10),
+                      "The purchase outcome should be shown", file: file, line: line)
+        XCTAssertTrue(paywall.exists, "Paywall should remain presented", file: file, line: line)
+    }
+
+    private func assertSelected(_ plan: SubscriptionPlan,
+                                file: StaticString = #filePath, line: UInt = #line) {
+        let predicate = NSPredicate(format: "selected == true")
+        let expectation = XCTNSPredicateExpectation(
+            predicate: predicate, object: app.buttons[AccessibilityID.Paywall.plan(plan)]
+        )
+        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 5), .completed,
+                       "\(plan) should be selected", file: file, line: line)
+    }
+
+    private func assertPremiumThemeUnlocked(_ presentation: Presentation,
+                                            file: StaticString = #filePath, line: UInt = #line) {
+        if presentation == .guided {
+            openTab(AccessibilityID.Tab.tank, label: "Tank", fallbackIndex: 0, file: file, line: line)
+            tapButton(AccessibilityID.CreateTank.entry, file: file, line: line)
+        }
+        tapButton(AccessibilityID.CreateTank.theme(.tropicalReef), file: file, line: line)
+        tapButton(AccessibilityID.CreateTank.themeContinue, file: file, line: line)
+        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.journeyContinue].waitForExistence(timeout: 5),
+                      "Purchase or restore should unlock the premium theme", file: file, line: line)
+    }
+
+    private func assertLegalLinkOpensAndDismisses(_ id: String, presentation: Presentation,
                                                   file: StaticString = #filePath, line: UInt = #line) {
-        let paywall = reachPaywall(freeTierSubscription: true, file: file, line: line)
-        tapButton(id, file: file, line: line)
-
+        let paywall = reachPaywall(presentation, file: file, line: line)
+        tapPaywallButton(id, file: file, line: line)
         let legal = element(AccessibilityID.Legal.root)
-        XCTAssertTrue(legal.waitForExistence(timeout: 5),
-                      "Footer legal link did not push the legal screen", file: file, line: line)
-
+        XCTAssertTrue(legal.waitForExistence(timeout: 5), file: file, line: line)
         tapBackButton(file: file, line: line)
-        XCTAssertTrue(legal.waitForNonExistence(timeout: 5),
-                      "Back button did not dismiss the legal screen", file: file, line: line)
-        XCTAssertTrue(paywall.waitForExistence(timeout: 5),
-                      "Paywall should stay presented after the legal screen is dismissed", file: file, line: line)
+        XCTAssertTrue(legal.waitForNonExistence(timeout: 5), file: file, line: line)
+        XCTAssertTrue(paywall.waitForExistence(timeout: 5), file: file, line: line)
     }
 
-    /// Launches free (empty Tank) and walks entry → premium theme so the paywall is presented.
-    /// Pass exactly one subscription-mock flag to script the purchase / restore / price-load outcome.
+    // MARK: - Navigation
+
+    private enum Presentation: String, CaseIterable {
+        case regular, guided
+
+        var rootID: String {
+            self == .guided ? AccessibilityID.Paywall.guided : AccessibilityID.Paywall.root
+        }
+    }
+
+    private enum SubscriptionScenario {
+        case free, restorePremium, failingPurchase, failingProductLoad
+        case cancelledPurchase, recoveryPurchase
+    }
+
+    private func forEachPresentation(_ scenario: (Presentation) -> Void) {
+        for presentation in Presentation.allCases {
+            XCTContext.runActivity(named: "\(presentation.rawValue) paywall") { _ in
+                scenario(presentation)
+            }
+        }
+    }
+
+    /// Relaunch before each presentation so entitlement and recovery history never leak.
     @discardableResult
-    private func reachPaywall(freeTierSubscription: Bool = false,
-                              restorePremium: Bool = false,
-                              failingPurchase: Bool = false,
-                              failingProductLoad: Bool = false,
+    private func reachPaywall(_ presentation: Presentation, scenario: SubscriptionScenario = .free,
                               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         launch(onboardingSeen: true,
-               freeTierSubscription: freeTierSubscription,
-               restorePremium: restorePremium,
-               failingPurchase: failingPurchase,
-               failingProductLoad: failingProductLoad)
-        tapButton(AccessibilityID.CreateTank.entry, file: file, line: line)
-        tapButton(AccessibilityID.CreateTank.theme(.tropicalReef), file: file, line: line)  // free → paywall
-        let paywall = paywallRoot()
+               freeTierSubscription: scenario == .free,
+               restorePremium: scenario == .restorePremium,
+               failingPurchase: scenario == .failingPurchase,
+               cancelledPurchase: scenario == .cancelledPurchase,
+               recoveryPurchase: scenario == .recoveryPurchase,
+               failingProductLoad: scenario == .failingProductLoad)
+        if presentation == .regular {
+            tapButton(AccessibilityID.CreateTank.entry, file: file, line: line)
+        } else {
+            openTab(AccessibilityID.Tab.settings, label: "Settings", fallbackIndex: 2, file: file, line: line)
+        }
+        return presentPaywall(presentation, file: file, line: line)
+    }
+
+    /// Use the real entry points and walk the guided value/trial pages before
+    /// querying plans; those controls are not on the guided flow's first page.
+    @discardableResult
+    private func presentPaywall(_ presentation: Presentation,
+                                file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        if presentation == .regular {
+            tapButton(AccessibilityID.CreateTank.theme(.tropicalReef), file: file, line: line)
+        } else {
+            tapButton(AccessibilityID.Settings.subscriptionRow, file: file, line: line)
+        }
+        let paywall = element(presentation.rootID)
         XCTAssertTrue(paywall.waitForExistence(timeout: 5), "Paywall did not open", file: file, line: line)
+        if presentation == .guided {
+            tapButton(AccessibilityID.Paywall.guidedValueNext, file: file, line: line)
+            // These mocks all offer the yearly trial (including the optimistic
+            // price-failure state), so skipping this page would be a regression.
+            tapButton(AccessibilityID.Paywall.guidedTrialNext, file: file, line: line)
+        }
+        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.subscribe].waitForExistence(timeout: 5),
+                      "Paywall did not reach the plans", file: file, line: line)
         return paywall
     }
 
-    /// The paywall root anchor is on the `ScrollView` (not a button), so match it across any
-    /// element type — mirrors the gate check in `CreateTankUITests`.
-    private func paywallRoot() -> XCUIElement {
-        app.descendants(matching: .any)
-            .matching(identifier: AccessibilityID.Paywall.root).firstMatch
+    /// Recovery sits below the plans. Allow returning to a plan above the
+    /// current viewport as well as scrolling down to the purchase/footer actions.
+    private func tapPaywallButton(_ id: String,
+                                   file: StaticString = #filePath, line: UInt = #line) {
+        let button = app.buttons[id]
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "\(id) missing", file: file, line: line)
+        scrollIntoView(button)
+        for _ in 0..<6 {
+            if button.isHittable { break }
+            app.swipeDown()
+        }
+        XCTAssertTrue(button.isHittable, "\(id) could not be scrolled into view", file: file, line: line)
+        button.tap()
     }
 }

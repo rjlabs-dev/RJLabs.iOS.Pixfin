@@ -106,6 +106,8 @@ public enum AccessibilityID {
         public static let relief = "paywall.relief"
         /// The transaction-abandonment offer card, shown once after a cancel at Apple's
         /// sheet from the yearly plan. Assert visible to confirm the offer went up.
+        /// Anchored on the card's title, never on the container around it: a container
+        /// identifier overwrites its descendants', `recoveryAccept` below included.
         public static let recovery = "paywall.recovery"
         /// The offer card's button - switches to monthly and opens the payment sheet.
         public static let recoveryAccept = "paywall.recovery.accept"

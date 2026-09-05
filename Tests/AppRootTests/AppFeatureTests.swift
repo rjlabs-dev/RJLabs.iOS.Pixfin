@@ -499,6 +499,14 @@ struct AppFeatureTests {
         await store.receive(\.healthSync.refreshAccess)
         await store.receive(\.settings.refreshStatus)
         await store.finish()
+        // The two re-probes above are the edge under test; their answers arrive
+        // behind them, as `authorizationResult` / `healthAccessChanged` /
+        // `statusResolved`. This suite is non-exhaustive, and a received action the
+        // test never asserts still runs through the reducer but leaves `store.state`
+        // on the pre-probe snapshot - which is why the analytics below sees the
+        // grant while the reads would not. `finish()` waits for the effects; only
+        // draining the queue advances the state past them.
+        await store.skipReceivedActions()
 
         #expect(store.state.tank.tank.canReadSteps == true)
         #expect(store.state.settings.stepsAccessible == true)

@@ -573,6 +573,34 @@ public struct MockSubscriptionServiceFailingPurchase: SubscriptionService {
     }
 }
 
+/// Cancels purchases without a StoreKit dialog. Optionally completes the monthly
+/// purchase, so UI tests can prove that accepting the yearly recovery offer buys
+/// the monthly plan and unlocks premium. Other plans always cancel.
+public struct MockSubscriptionServiceCancelledPurchase: SubscriptionService {
+
+    private let monthlyPurchaseSucceeds: Bool
+
+    public init(monthlyPurchaseSucceeds: Bool = false) {
+        self.monthlyPurchaseSucceeds = monthlyPurchaseSucceeds
+    }
+
+    public func currentEntitlement() async -> Entitlement { published(.notSubscribed) }
+
+    public func refreshEntitlements() async throws -> Entitlement { published(.notSubscribed) }
+
+    public func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
+        try await Task.sleep(for: .seconds(1))
+        guard monthlyPurchaseSucceeds, plan == .monthly else {
+            throw SubscriptionError.cancelled
+        }
+        return published(Entitlement(status: .subscribed(
+            renewsOn: Date().addingTimeInterval(30 * 24 * 60 * 60)
+        )))
+    }
+
+    public func restorePurchases() async throws -> Entitlement { published(.notSubscribed) }
+}
+
 /// Free-tier entitlement, but the StoreKit price fetch ALWAYS fails — drives the paywall
 /// price-load failure path: the tap-to-retry control surfaces, and a re-fetch keeps failing, so
 /// the control returns and the sheet is never dismissed by a price-load error. XCUITest-only (the
