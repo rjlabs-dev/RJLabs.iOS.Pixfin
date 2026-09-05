@@ -143,7 +143,7 @@ struct SettingsFeatureTests {
 
     // MARK: - Subscription row
 
-    @Test("subscriptionRowTapped presents Paywall sheet; tracks tap")
+    @Test("subscriptionRowTapped presents guided Paywall sheet; tracks tap")
     func subscriptionRowTappedPresentsPaywall() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: SettingsFeature.State()) {
@@ -157,7 +157,7 @@ struct SettingsFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.subscriptionRowTapped) {
-            $0.paywall = PaywallFeature.State(entryPoint: .settingsSubscription)
+            $0.paywall = PaywallFeature.State(entryPoint: .settingsSubscription, presentation: .guided)
         }
 
         await store.finish()
@@ -343,7 +343,7 @@ struct SettingsFeatureTests {
     func paywallSubscribedDismissesSheet() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = SettingsFeature.State()
-        initial.paywall = PaywallFeature.State(entryPoint: .settingsSubscription)
+        initial.paywall = PaywallFeature.State(entryPoint: .settingsSubscription, presentation: .guided)
         let store = TestStore(initialState: initial) {
             SettingsFeature()
         } withDependencies: {
@@ -446,7 +446,7 @@ struct SettingsFeatureTests {
     @Test("paywall delegate(.dismissed) clears the sheet")
     func paywallDismissedClearsSheet() async {
         var initial = SettingsFeature.State()
-        initial.paywall = PaywallFeature.State(entryPoint: .settingsSubscription)
+        initial.paywall = PaywallFeature.State(entryPoint: .settingsSubscription, presentation: .guided)
         let store = TestStore(initialState: initial) {
             SettingsFeature()
         } withDependencies: {
@@ -1122,7 +1122,7 @@ enum SettingsSheetDismissal: CaseIterable, Sendable {
     func present(on state: inout SettingsFeature.State) {
         switch self {
         case .paywallCloseButton, .paywallSwipeDown, .paywallSubscribed:
-            state.paywall = PaywallFeature.State(entryPoint: .settingsSubscription)
+            state.paywall = PaywallFeature.State(entryPoint: .settingsSubscription, presentation: .guided)
         case .onboardingCloseButton, .onboardingCompleted, .onboardingSwipeDown:
             state.onboarding = OnboardingFeature.State(showsCloseButton: true)
         case .feedbackCloseButton, .feedbackSwipeDown:

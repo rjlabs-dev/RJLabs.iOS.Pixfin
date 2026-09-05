@@ -22,13 +22,25 @@ final class SettingsUITests: PixfinUITestCase {
         XCTAssertTrue(app.buttons[AccessibilityID.Settings.writeReviewRow].exists, "Write a Review row missing")
     }
 
-    /// Free tier: the Current Plan row opens the paywall; closing it returns to Settings.
-    func testSubscriptionRowOpensPaywallOnFreeTier() {
+    /// Free tier: the premium card walks the guided pages; closing returns to Settings.
+    func testSubscriptionCardOpensGuidedPaywallOnFreeTier() {
         let settings = openSettings()   // free tier — no entitlement seeded
+        let settingsScreenshot = XCTAttachment(screenshot: app.screenshot())
+        settingsScreenshot.name = "Settings premium card"
+        settingsScreenshot.lifetime = .keepAlways
+        add(settingsScreenshot)
 
         tapButton(AccessibilityID.Settings.subscriptionRow)
-        let paywall = element(AccessibilityID.Paywall.root)
-        XCTAssertTrue(paywall.waitForExistence(timeout: 5), "Current Plan row did not open the paywall")
+        let paywall = element(AccessibilityID.Paywall.guided)
+        XCTAssertTrue(paywall.waitForExistence(timeout: 5), "Premium card did not open the guided paywall")
+        let paywallScreenshot = XCTAttachment(screenshot: app.screenshot())
+        paywallScreenshot.name = "Settings guided paywall"
+        paywallScreenshot.lifetime = .keepAlways
+        add(paywallScreenshot)
+        tapButton(AccessibilityID.Paywall.guidedValueNext)
+        tapButton(AccessibilityID.Paywall.guidedTrialNext)
+        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.subscribe].waitForExistence(timeout: 5),
+                      "Guided paywall did not reach the plans page")
 
         tapButton(AccessibilityID.Paywall.close)
         XCTAssertTrue(paywall.waitForNonExistence(timeout: 5), "Closing did not dismiss the paywall")
@@ -169,6 +181,10 @@ final class SettingsUITests: PixfinUITestCase {
         tapButton(AccessibilityID.Settings.restoreRow)
         XCTAssertTrue(element(AccessibilityID.Settings.restoreMessage).waitForExistence(timeout: 5),
                       "Restore did not show a result message")
+        XCTAssertTrue(element(AccessibilityID.Settings.subscriptionRow).exists,
+                      "Lifetime access should remain visible after restoring")
+        XCTAssertFalse(app.buttons[AccessibilityID.Settings.subscriptionRow].exists,
+                       "Lifetime access should be informational, without a purchase button")
     }
 
     /// "Send feedback" opens the feedback sheet; its close button dismisses it.

@@ -57,8 +57,8 @@ public struct PaywallFeature {
     }
 
     /// Which shape the sheet takes. `.standard` is the single scrollable
-    /// screen every browse-and-settings entry point opens; `.guided` is the
-    /// three-page flow used after onboarding and for recurring tank prompts,
+    /// screen browsing entry points open; `.guided` is the
+    /// three-page flow used in Settings, after onboarding and for recurring tank prompts,
     /// explaining the creatures and trial before prices. Fixed at presentation,
     /// like the entry point: a sheet never changes shape while it is up.
     public enum Presentation: Hashable, Sendable {
@@ -79,7 +79,7 @@ public struct PaywallFeature {
         /// Which surface opened this paywall. Set once at presentation and
         /// never mutated; every conversion event reads it.
         public let entryPoint: PaywallEntryPoint
-        /// See `Presentation`. Onboarding and recurring tank prompts use `.guided`.
+        /// See `Presentation`. Settings, onboarding and recurring tank prompts use `.guided`.
         public let presentation: Presentation
         /// The guided flow's current page. Meaningless under `.standard`,
         /// where it stays at `.value` and nothing reads it.

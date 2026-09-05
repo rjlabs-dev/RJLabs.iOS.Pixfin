@@ -60,13 +60,8 @@ struct SettingsFeatureSnapshotTests {
         case trialActive
         /// An active auto-renewing subscription.
         ///
-        /// Earns a variant because `Status.Subscribed` is the longest status
-        /// label in several languages — "Suscripción activa", "Assinatura
-        /// ativa" — and the status is what squeezes the row title beside it.
-        /// Every other variant renders a shorter word, so a title that clips
-        /// only here clips in the one state no baseline draws. That is not
-        /// hypothetical: the subscription row was clipped in six locales and
-        /// stayed that way, because the widest case was never rendered.
+        /// Covers the localized status and management action wrapping below
+        /// the premium card title.
         case subscribed
         case checking
         case freeHealthMixed
@@ -98,8 +93,8 @@ struct SettingsFeatureSnapshotTests {
                 state.waterWriteAuthorized = true
                 state.notificationsAuthorized = true
             case .subscribed:
-                // Fixed renewal date, like `.trialActive` above: the row renders
-                // the status word and never the date, but a live `Date()` would
+                // Fixed renewal date, like `.trialActive` above: the card renders
+                // the status and never the date, but a live `Date()` would
                 // still make the state non-deterministic.
                 state.$entitlement.withLock { $0 = Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 0))) }
                 state.stepsAccessible = true

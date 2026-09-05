@@ -255,7 +255,10 @@ public struct SettingsFeature {
                     state.isPresentingManageSubscriptions = true
                     return .none
                 case .notSubscribed:
-                    state.paywall = PaywallFeature.State(entryPoint: .settingsSubscription)
+                    state.paywall = PaywallFeature.State(
+                        entryPoint: .settingsSubscription,
+                        presentation: .guided
+                    )
                     return .none
                 }
 
@@ -663,6 +666,8 @@ public struct SettingsView: View {
 struct SettingsScreenContent: View {
 
     let store: StoreOf<SettingsFeature>
+    @Environment(\.colorScheme) private var colorScheme
+    @ScaledMetric(relativeTo: .title3) private var subscriptionIconSize = 50
 
     var body: some View {
         VStack(spacing: 24) {
@@ -680,44 +685,29 @@ struct SettingsScreenContent: View {
     // MARK: Subscription
 
     private var subscriptionSection: some View {
-        SettingsSection(headerKey: "Settings.Section.Subscription") {
-            SettingsRow(
-                icon: "crown.fill",
-                titleKey: "Settings.Subscription.Row.Title",
-                // Lifetime is a non-consumable — nothing to subscribe to,
-                // no auto-renewal to manage. The row becomes a read-only
-                // status surface (no chevron, no paywall on tap).
-                // Read-only while still resolving — don't route a tap into the
-                // paywall before we know whether they already own premium.
-                isInteractive: !isLifetime && !isChecking,
-                onTap: { store.send(.subscriptionRowTapped) }
-            ) {
-                if isChecking {
-                    HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
+            subscriptionCard
+
+            Button {
+                store.send(.restoreTapped)
+            } label: {
+                HStack(spacing: 8) {
+                    Text("Settings.Subscription.Restore.Title", bundle: .module)
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if store.isRestoring {
                         ProgressView()
                             .controlSize(.small)
-                        Text(subscriptionStatusKey, bundle: .module)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
                     }
-                } else {
-                    Text(subscriptionStatusKey, bundle: .module)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
                 }
+                .foregroundStyle(.tint)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .frame(minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .accessibilityIdentifier(AccessibilityID.Settings.subscriptionRow)
-
-            SettingsRow(
-                icon: "arrow.clockwise",
-                titleKey: "Settings.Subscription.Restore.Title",
-                onTap: { store.send(.restoreTapped) }
-            ) {
-                if store.isRestoring {
-                    ProgressView()
-                        .controlSize(.small)
-                }
-            }
+            .buttonStyle(.plain)
+            .disabled(store.isRestoring)
             .accessibilityIdentifier(AccessibilityID.Settings.restoreRow)
 
             if let restoreMessage = store.restoreMessage {
@@ -733,17 +723,91 @@ struct SettingsScreenContent: View {
         }
     }
 
-    private var subscriptionStatusKey: LocalizedStringKey {
+    @ViewBuilder
+    private var subscriptionCard: some View {
+        Group {
+            // These states are informational, so keep their full contrast and
+            // expose static content instead of a disabled purchase button.
+            if isLifetime || isChecking {
+                subscriptionCardContent
+            } else {
+                Button {
+                    store.send(.subscriptionRowTapped)
+                } label: {
+                    subscriptionCardContent
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(AccessibilityID.Settings.subscriptionRow)
+    }
+
+    private var subscriptionCardContent: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "crown.fill")
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(.tint)
+                .frame(width: subscriptionIconSize, height: subscriptionIconSize)
+                .background(.blue.opacity(colorScheme == .dark ? 0.22 : 0.12),
+                            in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 5) {
+                Text("Settings.Subscription.Row.Title", bundle: .module)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.primary)
+                HStack(spacing: 6) {
+                    if isChecking {
+                        ProgressView()
+                            .controlSize(.small)
+                    }
+                    Text(subscriptionSubtitleKey, bundle: .module)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if !isLifetime && !isChecking {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 20)
+        .background {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(LinearGradient(
+                    colors: [
+                        .blue.opacity(colorScheme == .dark ? 0.22 : 0.13),
+                        .cyan.opacity(colorScheme == .dark ? 0.12 : 0.07),
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ))
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(.blue.opacity(colorScheme == .dark ? 0.45 : 0.28), lineWidth: 1)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private var subscriptionSubtitleKey: LocalizedStringKey {
         // Until the launch reconcile confirms a definitive answer, a non-premium
         // slice might just be StoreKit's pre-sync empty read on a fresh install —
         // show a neutral "Checking…" rather than asserting "Free" to a possible
         // lifetime owner.
         if isChecking { return "Settings.Subscription.Status.Checking" }
         switch store.entitlement.status {
-        case .notSubscribed:    return "Settings.Subscription.Status.Free"
-        case .trialActive:      return "Settings.Subscription.Status.Trial"
-        case .subscribed:       return "Settings.Subscription.Status.Subscribed"
-        case .lifetime:         return "Settings.Subscription.Status.Lifetime"
+        case .notSubscribed:    return "Settings.Subscription.Card.Benefits"
+        case .trialActive:      return "Settings.Subscription.Card.Trial"
+        case .subscribed:       return "Settings.Subscription.Card.Subscribed"
+        case .lifetime:         return "Settings.Subscription.Card.Lifetime"
         }
     }
 
