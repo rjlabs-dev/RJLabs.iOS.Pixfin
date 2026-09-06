@@ -696,7 +696,16 @@ platform :ios do
     # The script resolves each storefront, rewrites tools/pixfin/store-links.json and
     # re-runs the page build itself, so the table and the pages are never committed
     # apart. It exits non-zero on a storefront that has genuinely gone away.
-    sh("node", script)
+    #
+    # `--names` hands it fastlane/metadata so it can also compare each storefront's
+    # live slug against the localized name.txt about to be (or just) uploaded. That
+    # is what makes a chained run useful at all: the store still serves the old name
+    # at upload time, so the refresh itself finds nothing, but the comparison can see
+    # the rename coming and say which storefronts will move once the version ships.
+    # It warns and exits 0 - a pending rename is a legitimate state, not a failure.
+    sh("node", script,
+       "--names", File.join(root, "fastlane", "metadata"),
+       "--version", marketing_version!(File.join(root, BUILD_NUMBER_XCCONFIG)))
 
     # store-links.json and the files that embed it. Deliberately NOT the whole of
     # public/apps/pixfin, which would sweep in screenshots that `web_screenshots` owns
