@@ -405,6 +405,12 @@ public enum AccessibilityID {
         public static let widgetGuideRow = "settings.widget-guide"
         public static let replayOnboardingRow = "settings.replay-onboarding"
         public static let feedbackRow = "settings.feedback"
+        /// "Website" row, and the in-app web screen it pushes (a `HostedWebPageView` over the
+        /// public landing page, the same component the legal rows use).
+        public static let websiteRow = "settings.website"
+        public static let websiteScreen = "settings.website-screen"
+        /// Share button in that screen's navigation bar - sends the page's URL, not a card.
+        public static let websiteShare = "settings.website-screen.share"
         /// About-section legal rows (each pushes `LegalDocumentView`, anchored as `Legal.root`).
         public static let privacyRow = "settings.privacy"
         public static let termsRow = "settings.terms"

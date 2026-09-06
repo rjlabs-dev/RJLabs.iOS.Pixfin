@@ -16,6 +16,7 @@ final class SettingsUITests: PixfinUITestCase {
         // The sound row embeds a Toggle, so it surfaces as a switch (not a plain button) — match
         // it type-agnostically.
         XCTAssertTrue(element(AccessibilityID.Settings.soundToggle).exists, "Sound toggle missing")
+        XCTAssertTrue(app.buttons[AccessibilityID.Settings.websiteRow].exists, "Website row missing")
         XCTAssertTrue(app.buttons[AccessibilityID.Settings.privacyRow].exists, "Privacy row missing")
         // Presence only — tapping deep-links out to the App Store review composer, which can't be
         // driven deterministically on the simulator.
@@ -173,6 +174,26 @@ final class SettingsUITests: PixfinUITestCase {
                       "Terms did not push the legal screen")
         tapBackButton()
         XCTAssertTrue(settings.waitForExistence(timeout: 5), "Did not return to Settings")
+    }
+
+    /// The Website row pushes the landing page as an in-app web screen (never Safari), and
+    /// system back returns to Settings.
+    func testWebsiteOpensInAppWebScreen() {
+        let settings = openSettings()
+
+        tapButton(AccessibilityID.Settings.websiteRow)
+        let website = element(AccessibilityID.Settings.websiteScreen)
+        XCTAssertTrue(website.waitForExistence(timeout: 5), "Website did not push the in-app web screen")
+        // Still inside Pixfin: had the row punted to Safari, the app under test would have
+        // gone to the background and the screen would never appear.
+        XCTAssertEqual(app.state, .runningForeground, "Website row left the app")
+        // Presence only - tapping presents the system share sheet, which can't be driven
+        // deterministically on the simulator.
+        XCTAssertTrue(app.buttons[AccessibilityID.Settings.websiteShare].exists,
+                      "Website screen is missing its share button")
+
+        tapBackButton()
+        XCTAssertTrue(settings.waitForExistence(timeout: 5), "Back did not return to Settings")
     }
 
     /// Restore Purchases: the in-process mock recovers premium, so the row shows a result message.

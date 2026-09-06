@@ -1,8 +1,5 @@
 import Foundation
 import SwiftUI
-#if os(iOS)
-import WebKit
-#endif
 
 /// The two legal documents Pixfin renders in-app. The copy is hosted as
 /// unlisted pages on the studio site (`rjlabs.app/pixfin/…`, `noindex`, not
@@ -51,71 +48,24 @@ public enum LegalDocument: String, Hashable, Sendable, Identifiable, CaseIterabl
     private static let baseURL = URL(string: "https://rjlabs.app/pixfin/v1/")!
 }
 
-/// A pushed, read-only legal screen. No `NavigationStack` of its own — it's a
-/// destination on the presenter's stack (Settings or the Paywall sheet), so the
-/// system supplies the back chevron and there is no close button. The body is a
-/// `WebView` loading `document.url`; the surrounding nav title is native.
+/// A pushed, read-only legal screen: `HostedWebPageView` over `document.url`,
+/// with the document's own native title. The shared view owns the WebView, the
+/// progress bar and the pre-load background; this wrapper exists so the two
+/// legal rows can be pushed by naming a document rather than a URL.
 public struct LegalDocumentView: View {
 
     let document: LegalDocument
-
-    #if os(iOS)
-    /// The observable web-content model (iOS 26 WebKit-for-SwiftUI). Driving the
-    /// `WebView` with an explicit `WebPage` — rather than `WebView(url:)` — is
-    /// what exposes `isLoading` / `estimatedProgress`, the state the top
-    /// progress bar reads. Loaded once via `.onLoad` so a re-appearance of the
-    /// same pushed screen doesn't reload the page.
-    @State private var page = WebPage()
-    #endif
 
     public init(document: LegalDocument) {
         self.document = document
     }
 
     public var body: some View {
-        content
-            .navigationTitle(Text(document.navigationTitleKey, bundle: .module))
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-    }
-
-    @ViewBuilder
-    private var content: some View {
-        #if os(iOS)
-        WebView(page)
-            // Before the HTML paints, the web view's own backing is opaque white
-            // — a jarring flash in Dark Mode. Hide that natural background and
-            // put a semantic one behind it: `systemBackground` is white in Light
-            // / black in Dark, matching the hosted page's own body color in both
-            // modes, so the pre-load frame blends into the loaded page.
-            .webViewContentBackground(.hidden)
-            .background(Color(.systemBackground))
-            .accessibilityIdentifier(AccessibilityID.Legal.root)
-            // A Safari-style determinate bar flush under the nav bar: it fills
-            // with `estimatedProgress` while the page loads, then fades out when
-            // loading completes. Overlaid (not stacked) so the web content never
-            // shifts as the bar appears/disappears.
-            .overlay(alignment: .top) {
-                if page.isLoading {
-                    ProgressView(value: page.estimatedProgress)
-                        .progressViewStyle(.linear)
-                        .animation(.linear(duration: 0.15), value: page.estimatedProgress)
-                        .transition(.opacity)
-                        .accessibilityLabel(Text("Legal.Loading", bundle: .module))
-                }
-            }
-            .animation(.default, value: page.isLoading)
-            .onLoad { _ = page.load(URLRequest(url: document.url)) }
-        #else
-        // `SharedUI` also compiles for watchOS, where WebKit's `WebView` is
-        // unavailable. The legal screen is never presented there; this keeps the
-        // module building with a minimal link to the same hosted page.
-        Link(destination: document.url) {
-            Text(document.navigationTitleKey, bundle: .module)
-        }
-        .accessibilityIdentifier(AccessibilityID.Legal.root)
-        #endif
+        HostedWebPageView(
+            url: document.url,
+            title: Text(document.navigationTitleKey, bundle: .module),
+            accessibilityIdentifier: AccessibilityID.Legal.root
+        )
     }
 }
 

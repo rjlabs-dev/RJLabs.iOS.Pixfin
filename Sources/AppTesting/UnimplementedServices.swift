@@ -263,6 +263,9 @@ public struct UnimplementedSharingService: SharingService {
     public func share(_ content: ShareContent) async {
         Issue.record("SharingService.share should not be called in this test")
     }
+    public func shareURL(_ url: URL) async {
+        Issue.record("SharingService.shareURL should not be called in this test")
+    }
 }
 
 public struct UnimplementedAmbientAudioService: AmbientAudioService {

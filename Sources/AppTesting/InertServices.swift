@@ -182,6 +182,9 @@ public struct InertSharingService: SharingService {
     public func share(_ content: ShareContent) async {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
+    public func shareURL(_ url: URL) async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
 }
 
 public struct InertAmbientAudioService: AmbientAudioService {

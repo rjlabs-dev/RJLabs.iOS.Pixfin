@@ -21,10 +21,19 @@ import SharedUI
 public actor RecordingSharingService: SharingService {
 
     public private(set) var shared: [ShareContent] = []
+    /// Links passed to `shareURL(_:)`, kept apart from `shared` because they are
+    /// a different operation - a card share and a link share are never
+    /// interchangeable, so a test asserting one should not have to filter the
+    /// other out of a mixed list.
+    public private(set) var sharedURLs: [URL] = []
 
     public init() {}
 
     public func share(_ content: ShareContent) async {
         shared.append(content)
+    }
+
+    public func shareURL(_ url: URL) async {
+        sharedURLs.append(url)
     }
 }

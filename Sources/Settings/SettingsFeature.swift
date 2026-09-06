@@ -76,6 +76,14 @@ public struct SettingsFeature {
         /// `navigationDestination(item:)` binding (no close button, no
         /// delegate — it's a pushed read-only leaf).
         var legalDocument: LegalDocument?
+        /// Whether the landing-page web screen is pushed on the Settings stack.
+        ///
+        /// A flag rather than a value the way `legalDocument` is one, because
+        /// there is only ever the single page and its URL is a pure function of
+        /// the app's language - nothing varies at runtime for the state to
+        /// carry. Cleared by the system back chevron through the
+        /// `navigationDestination(isPresented:)` binding.
+        var websitePresented: Bool
 
         public init(
             soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled),
@@ -94,6 +102,7 @@ public struct SettingsFeature {
             self.widgetGuidePresented = false
             self.isPresentingManageSubscriptions = false
             self.legalDocument = nil
+            self.websitePresented = false
         }
 
         /// Public entry point for the parent to push steps-read access down from
@@ -167,6 +176,8 @@ public struct SettingsFeature {
         case replayOnboardingRowTapped
         case feedbackRowTapped
 
+        case websiteRowTapped
+        case websiteShareTapped
         case privacyTapped
         case termsTapped
         case writeReviewRowTapped
@@ -184,6 +195,7 @@ public struct SettingsFeature {
     @Dependency(\.healthKitService)     var healthKitService
     @Dependency(\.notificationsService) var notificationsService
     @Dependency(\.openURL)              var openURL
+    @Dependency(\.sharingService)       var sharingService
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -342,6 +354,24 @@ public struct SettingsFeature {
             case .feedbackRowTapped:
                 state.feedback = FeedbackFeature.State()
                 return .none
+
+            case .websiteRowTapped:
+                // Pushed in-app, exactly like Privacy/Terms below - the app
+                // never punts a page of its own out to Safari. The URL is
+                // resolved in the view rather than carried here; see
+                // `State.websitePresented`.
+                state.websitePresented = true
+                return .none
+
+            case .websiteShareTapped:
+                // The link, not a card: the landing page carries its own Open
+                // Graph title/description/image, so what the receiving app
+                // unfurls is already the pitch. Shares the same per-language URL
+                // the screen is showing, so a German reader sends the German
+                // page.
+                return .run { [sharingService] _ in
+                    await sharingService.shareURL(Self.websiteURL)
+                }
 
             case .privacyTapped:
                 state.legalDocument = .privacy
@@ -553,6 +583,12 @@ public struct SettingsFeature {
             case .feedbackRowTapped:
                 return [.track(.init(id: .settingsFeedbackTapped))]
 
+            case .websiteRowTapped:
+                return [.track(.init(id: .settingsWebsiteTapped))]
+
+            case .websiteShareTapped:
+                return [.track(.init(id: .settingsWebsiteShareTapped))]
+
             case .privacyTapped:
                 return [.track(.init(id: .settingsPrivacyTapped))]
 
@@ -591,6 +627,52 @@ extension SettingsFeature {
     static var writeReviewURLString: String {
         "https://apps.apple.com/app/id\(appStoreID)?action=write-review"
     }
+
+    /// Pixfin's public landing page on the studio site. Listed and indexed -
+    /// the opposite of the `LegalDocument` pages, which are unlisted and
+    /// `noindex`. Unversioned for the same reason: this is a page that is meant
+    /// to keep changing, and every shipped build should get whatever is current.
+    static let websiteBaseURL = URL(string: "https://rjlabs.app/apps/pixfin/")!
+
+    /// The landing page in the language the app is running in.
+    static var websiteURL: URL {
+        // The app bundle's resolved localization, which is what the per-app
+        // Preferred Language override in iOS Settings actually changes.
+        websiteURL(forLocalization: Bundle.main.preferredLocalizations.first)
+    }
+
+    /// Maps an app localization onto the site's page for it.
+    ///
+    /// The site ships one real URL per language rather than one page that
+    /// switches at runtime, and it does no server-side language negotiation, so
+    /// the bare base URL is always English. That makes the app the only thing
+    /// that can route a German reader to the German page, so it does.
+    ///
+    /// Total by construction: anything unrecognized - a future localization the
+    /// site hasn't published yet, or no resolved localization at all - falls
+    /// back to the English page rather than building a URL that 404s. The
+    /// segments are lowercase BCP-47 (`pt-br`, not the store's `pt-BR`), which
+    /// is the shape the site's own directories and `hreflang` links use, and
+    /// `.isDirectory` keeps the trailing slash so the page is fetched at its
+    /// canonical URL instead of via a redirect.
+    static func websiteURL(forLocalization localization: String?) -> URL {
+        guard let localization else { return websiteBaseURL }
+        let segment: String
+        switch localization {
+        case "de":      segment = "de"
+        case "es":      segment = "es"
+        case "fr":      segment = "fr"
+        case "it":      segment = "it"
+        case "ja":      segment = "ja"
+        case "pt":      segment = "pt-br"
+        case "zh-Hans": segment = "zh-hans"
+        case "zh-Hant": segment = "zh-hant"
+        // "en" (the base URL already is the English page), and any
+        // localization the site has not published yet.
+        default:        return websiteBaseURL
+        }
+        return websiteBaseURL.appending(path: segment, directoryHint: .isDirectory)
+    }
 }
 
 // MARK: - View
@@ -628,6 +710,33 @@ public struct SettingsView: View {
             // chevron clears `legalDocument` through this binding.
             .navigationDestination(item: $store.legalDocument) { document in
                 LegalDocumentView(document: document)
+            }
+            // The Website row pushes the same in-app web screen the legal rows
+            // do, over the public landing page instead of an unlisted one.
+            .navigationDestination(isPresented: $store.websitePresented) {
+                HostedWebPageView(
+                    url: SettingsFeature.websiteURL,
+                    // The brand name, not the row's "Website" label: a title
+                    // names the place you have arrived at. It is the same word
+                    // in all nine locales, so `verbatim` rather than a catalog
+                    // entry nobody could translate.
+                    title: Text(verbatim: "Pixfin"),
+                    accessibilityIdentifier: AccessibilityID.Settings.websiteScreen
+                )
+                // Attached here rather than inside the shared view so the legal
+                // screens don't inherit it - there is nothing to send someone
+                // from an unlisted terms page.
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            store.send(.websiteShareTapped)
+                        } label: {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                        .accessibilityLabel(Text("Settings.About.Website.Share", bundle: .module))
+                        .accessibilityIdentifier(AccessibilityID.Settings.websiteShare)
+                    }
+                }
             }
         }
         .onLoad { store.send(.onLoad) }
@@ -994,6 +1103,14 @@ struct SettingsScreenContent: View {
 
     private var aboutSection: some View {
         SettingsSection(headerKey: "Settings.Section.About") {
+            // `globe` is the one unfilled glyph in a section of filled ones:
+            // it's the canonical website symbol and has no `.fill` variant.
+            SettingsRow(
+                icon: "globe",
+                titleKey: "Settings.About.Website",
+                onTap: { store.send(.websiteRowTapped) }
+            )
+            .accessibilityIdentifier(AccessibilityID.Settings.websiteRow)
             SettingsRow(
                 icon: "hand.raised.fill",
                 titleKey: "Settings.About.Privacy",

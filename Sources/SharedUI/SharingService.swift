@@ -201,6 +201,15 @@ public struct StatsShareData: Equatable, Sendable {
 /// (Unimplemented), or capture exactly what was shared (Recording).
 public protocol SharingService: Sendable {
     func share(_ content: ShareContent) async
+    /// Shares a plain link.
+    ///
+    /// A second operation rather than another `ShareContent` case, because
+    /// every case there renders to a card and this one has no pixels at all -
+    /// folding it in would give `renderImage` and `caption` a branch each with
+    /// nothing to return. What the receiving app unfurls is the page's own
+    /// Open Graph metadata, which is why no caption rides along: unlike the
+    /// cards, here the link *is* the payload.
+    func shareURL(_ url: URL) async
 }
 
 public struct SharingServiceImpl: SharingService {
@@ -215,6 +224,16 @@ public struct SharingServiceImpl: SharingService {
         #endif
         // watchOS has no share-sheet surface — no-op. Sharing is iOS-only; the
         // watch never renders or presents share cards.
+    }
+
+    @MainActor
+    public func shareURL(_ url: URL) async {
+        #if os(iOS)
+        // The URL alone, with no companion caption. A `String` beside it would
+        // become the item several targets prefer, and the point of this share is
+        // the link the receiver unfurls.
+        present([url])
+        #endif
     }
 
     #if os(iOS)

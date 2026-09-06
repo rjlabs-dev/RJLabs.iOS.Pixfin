@@ -918,6 +918,118 @@ struct SettingsFeatureTests {
         #expect(recorded == [])
     }
 
+    // MARK: - Website
+
+    @Test("websiteRowTapped pushes the in-app web screen; tracks the tap")
+    func websiteRowTappedPushesWebScreen() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: SettingsFeature.State()) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            // `openURL` is deliberately left unoverridden: its `testValue`
+            // reports an issue when called, so this test fails outright if the
+            // row ever goes back to punting the page out to Safari.
+        }
+
+        await store.send(.websiteRowTapped) {
+            $0.websitePresented = true
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .settingsWebsiteTapped))])
+    }
+
+    @Test("the system back chevron pops the website screen; does not track")
+    func websiteBackClearsPresentation() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        initial.websitePresented = true
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // `navigationDestination(isPresented:)` flips the binding on the back
+        // chevron - no dedicated action, no analytics, mirroring the legal rows.
+        await store.send(.binding(.set(\.websitePresented, false))) {
+            $0.websitePresented = false
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("websiteShareTapped shares the page's link, in the language it is showing")
+    func websiteShareTappedSharesTheLink() async {
+        let recorder = RecordingAnalyticsProvider()
+        let sharer = RecordingSharingService()
+        var initial = SettingsFeature.State()
+        initial.websitePresented = true
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.sharingService = sharer
+        }
+
+        await store.send(.websiteShareTapped)
+
+        await store.finish()
+        // A link, never a card: the page carries its own Open Graph metadata, so
+        // the receiver unfurls the pitch without one.
+        #expect(await sharer.sharedURLs == [SettingsFeature.websiteURL])
+        #expect(await sharer.shared.isEmpty)
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .settingsWebsiteShareTapped))])
+    }
+
+    @Test(
+        "each shipped localization maps to the site's own page for it",
+        arguments: [
+            ("de", "https://rjlabs.app/apps/pixfin/de/"),
+            ("es", "https://rjlabs.app/apps/pixfin/es/"),
+            ("fr", "https://rjlabs.app/apps/pixfin/fr/"),
+            ("it", "https://rjlabs.app/apps/pixfin/it/"),
+            ("ja", "https://rjlabs.app/apps/pixfin/ja/"),
+            ("pt", "https://rjlabs.app/apps/pixfin/pt-br/"),
+            ("zh-Hans", "https://rjlabs.app/apps/pixfin/zh-hans/"),
+            ("zh-Hant", "https://rjlabs.app/apps/pixfin/zh-hant/"),
+        ]
+    )
+    func websiteURLPerLocalization(localization: String, expected: String) {
+        // Locks the two shapes the site actually uses and the app's codes don't:
+        // the store's `pt-BR` is the app's `pt` and the site's `pt-br`, and both
+        // Chinese scripts lowercase. Trailing slash included - it is the site's
+        // canonical form, and without it the fetch costs a redirect. A wrong
+        // segment here is a 404 the app itself cannot detect.
+        #expect(SettingsFeature.websiteURL(forLocalization: localization).absoluteString == expected)
+    }
+
+    @Test("English and any unshipped localization both fall back to the base landing page")
+    func websiteURLFallsBackToEnglish() {
+        // The site does no server-side language negotiation, so the bare URL is
+        // the English page: the right answer for `en`, and the right *failure*
+        // for a localization the site hasn't published yet, since it lands on an
+        // English page rather than a 404.
+        let base = "https://rjlabs.app/apps/pixfin/"
+        #expect(SettingsFeature.websiteURL(forLocalization: "en").absoluteString == base)
+        #expect(SettingsFeature.websiteURL(forLocalization: "ko").absoluteString == base)
+        #expect(SettingsFeature.websiteURL(forLocalization: nil).absoluteString == base)
+    }
+
     // MARK: - Write a Review
 
     @Test("writeReviewRowTapped opens the App Store write-review deep link; tracks tap")
